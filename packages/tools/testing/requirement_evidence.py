@@ -130,7 +130,23 @@ def collect_image(value: str, artifacts: Path, output: Path) -> str:
     dest = output / relative
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, dest)
-    return f"[{caption or source.stem}]({quote(relative.as_posix())})"
+    label = caption or source.stem
+    return f"{label}\n\n![{label}](../{quote(relative.as_posix())})"
+
+
+def property_values(case: ElementTree.Element, name: str) -> list[str]:
+    return [
+        value
+        for prop in case.findall(f"./properties/property[@name='{name}']")
+        if (value := prop.get("value", "").strip())
+    ]
+
+
+def code_block(language: str, content: str) -> list[str]:
+    fence = "```"
+    while fence in content:
+        fence += "`"
+    return [fence + language, content, fence, ""]
 
 
 def render(
@@ -214,12 +230,30 @@ def render(
                 desc = case.find("./properties/property[@name='case_description']")
                 description = desc.get("value", "") if desc is not None else ""
                 identifier = check.node.partition("::")[0] + "::" + case.get("name", "")
-                rows.append(f"- {status}　{description}（{case.get('time', '0')} 秒）　`{identifier}`")
-                for prop in case.findall("./properties/property[@name='measurement']"):
-                    rows.append("  - " + prop.get("value", ""))
+                commands = property_values(case, "command")
+                observations = [
+                    value
+                    for key in ("measurement", "finding", "observation")
+                    for value in property_values(case, key)
+                ]
+                if not check.shot and status == "成功" and (len(commands) != 1 or not observations):
+                    status, detail = "証跡不足", "実行コマンドまたは観測結果がありません"
+                rows.extend([f"### {description or identifier}", "", f"`{identifier}`", ""])
+                rows.extend([f"結果　{status}（{case.get('time', '0')} 秒）", ""])
+                if images:
+                    rows.extend([*images, ""])
+                if not check.shot and commands:
+                    rows.extend(["実行したコマンド", "", *code_block("sh", commands[0])])
+                    result = [f"{identifier}　{status}"]
+                    if status == "成功":
+                        result.extend(observations)
+                    elif detail:
+                        result.append(detail)
+                    rows.extend(["実行結果", "", *code_block("text", "\n".join(result))])
+                elif observations:
+                    rows.extend(code_block("text", "\n".join(observations)))
                 if detail:
-                    rows.append(f"  - {detail}")
-                rows.extend("  - " + image for image in images)
+                    rows.extend([detail, ""])
                 statuses.append(status)
         if any(s in {"失敗", "エラー"} for s in statuses):
             verdict = "不合格"
@@ -240,9 +274,6 @@ def render(
         page = pages / (title + ".md")
         xml = page.with_suffix(".xml")
         ElementTree.ElementTree(evidence).write(xml, encoding="utf-8", xml_declaration=True)
-        rows = [
-            row.replace("  - [", "  - ![").replace("](screenshots/", "](../screenshots/") for row in rows
-        ]
         page.write_text(
             "\n".join(
                 [
