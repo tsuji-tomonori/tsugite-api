@@ -703,6 +703,14 @@ MUTATIONS = (
         "packages/tools/tests/test_infrastructure_docs.py::test_component_parameter_sheet",
     ),
     Mutation(
+        "infra-docs",
+        "全体図の回答生成モデルをツール選択モデルに接続する",
+        "packages/tools/design/architecture_overview.py",
+        '("CHAT_GENERATE", "回答生成",',
+        '("CHAT_TOOL", "回答生成",',
+        "packages/tools/tests/test_architecture_overview.py::test_overview_tracks_deployed_routes_and_models",
+    ),
+    Mutation(
         "stock-lambda",
         "上限と一致する不良数の検品ロットを除外する",
         "packages/sample_api/src/sample_api/apis/receipt_inspections.py",
