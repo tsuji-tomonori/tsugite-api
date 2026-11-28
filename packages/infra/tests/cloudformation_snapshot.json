@@ -9,6 +9,28 @@
     "AWS::Logs::LogGroup": 4
   },
   "Outputs": {
+    "BindingsPrivateGatewayEndpointD470BD81": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "BindingsPrivateGateway82D40AC6"
+            },
+            ".execute-api.ap-northeast-1.",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/",
+            {
+              "Ref": "BindingsPrivateGatewayDeploymentStagesampleE1A5B503"
+            },
+            "/"
+          ]
+        ]
+      }
+    },
     "GatewayEndpoint": {
       "Value": {
         "Fn::GetAtt": [
@@ -34,6 +56,41 @@
         ]
       }
     },
+    "PrivateSampleUrl": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "BindingsPrivateGateway82D40AC6"
+            },
+            ".execute-api.ap-northeast-1.",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/",
+            {
+              "Ref": "BindingsPrivateGatewayDeploymentStagesampleE1A5B503"
+            },
+            "/"
+          ]
+        ]
+      }
+    },
+    "PrivateUpstreamEndpointId": {
+      "Value": {
+        "Ref": "BindingsPrivateNetworkExecuteApiAD75011B"
+      }
+    },
+    "PublicSampleUrl": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BindingsSampleGateway7920B20B",
+          "ApiEndpoint"
+        ]
+      }
+    },
     "TokenEndpoint": {
       "Value": {
         "Fn::Join": [
@@ -55,15 +112,69 @@
     }
   },
   "Resources": {
+    "AWSCDKTriggerCustomResourceProviderCustomResourceProviderHandler97BECD91": "AWS::Lambda::Function",
+    "AWSCDKTriggerCustomResourceProviderCustomResourceProviderRoleE18FAF0A": "AWS::IAM::Role",
     "Access9901B1FF": "AWS::Lambda::Function",
     "AccessLogs8B620ECA": "AWS::Logs::LogGroup",
     "ApiF70053CD": "AWS::Lambda::Function",
     "ApiLogs3D05D88B": "AWS::Logs::LogGroup",
     "Auditors": "AWS::Cognito::UserPoolGroup",
+    "BindingsCheckSampleRoutes6216256E": "Custom::Trigger",
+    "BindingsPrivateEndpointGroupFDAC7E38": "AWS::EC2::SecurityGroup",
+    "BindingsPrivateEndpointGroupfromTsugiteApiBindingsPrivateRelayGroup3D56BF71443102EDEFC": "AWS::EC2::SecurityGroupIngress",
+    "BindingsPrivateFlowLogs064E9E7D": "AWS::Logs::LogGroup",
+    "BindingsPrivateGateway82D40AC6": "AWS::ApiGateway::RestApi",
+    "BindingsPrivateGatewayANYApiPermissionTestTsugiteApiBindingsPrivateGateway79D7ED15ANY0FC68FFB": "AWS::Lambda::Permission",
+    "BindingsPrivateGatewayANYApiPermissionTsugiteApiBindingsPrivateGateway79D7ED15ANYC1FFDBE4": "AWS::Lambda::Permission",
+    "BindingsPrivateGatewayANYB9B6C555": "AWS::ApiGateway::Method",
+    "BindingsPrivateGatewayDeploymentF01207332b094857c598f7019a556a47d9f6f452": "AWS::ApiGateway::Deployment",
+    "BindingsPrivateGatewayDeploymentStagesampleE1A5B503": "AWS::ApiGateway::Stage",
+    "BindingsPrivateGatewayproxyANYAFF9C2F7": "AWS::ApiGateway::Method",
+    "BindingsPrivateGatewayproxyANYApiPermissionTestTsugiteApiBindingsPrivateGateway79D7ED15ANYproxy623456DD": "AWS::Lambda::Permission",
+    "BindingsPrivateGatewayproxyANYApiPermissionTsugiteApiBindingsPrivateGateway79D7ED15ANYproxy29A2DD1F": "AWS::Lambda::Permission",
+    "BindingsPrivateGatewayproxyEF879212": "AWS::ApiGateway::Resource",
+    "BindingsPrivateNetwork3ACA42DC": "AWS::EC2::VPC",
+    "BindingsPrivateNetworkExecuteApiAD75011B": "AWS::EC2::VPCEndpoint",
+    "BindingsPrivateNetworkFlowFlowLog3632DE66": "AWS::EC2::FlowLog",
+    "BindingsPrivateNetworkFlowIAMRoleDefaultPolicyFE94634D": "AWS::IAM::Policy",
+    "BindingsPrivateNetworkFlowIAMRoleE2E418DE": "AWS::IAM::Role",
+    "BindingsPrivateNetworkPrivateSubnet1RouteTable277027CC": "AWS::EC2::RouteTable",
+    "BindingsPrivateNetworkPrivateSubnet1RouteTableAssociation6B4CE188": "AWS::EC2::SubnetRouteTableAssociation",
+    "BindingsPrivateNetworkPrivateSubnet1SubnetA002659D": "AWS::EC2::Subnet",
+    "BindingsPrivateRelayBB959434": "AWS::Lambda::Function",
+    "BindingsPrivateRelayGroup2BAD652C": "AWS::EC2::SecurityGroup",
+    "BindingsPrivateRelayGrouptoTsugiteApiBindingsPrivateEndpointGroupA2C51802443A13701D1": "AWS::EC2::SecurityGroupEgress",
+    "BindingsPrivateRelayServiceRole2F38E771": "AWS::IAM::Role",
+    "BindingsPrivateRelayServiceRoleDefaultPolicy7E3756EF": "AWS::IAM::Policy",
+    "BindingsPrivateSample4F2C46C5": "AWS::Lambda::Function",
+    "BindingsPrivateSampleGroupA86385E5": "AWS::EC2::SecurityGroup",
+    "BindingsPrivateSampleServiceRole370AD123": "AWS::IAM::Role",
     "BindingsProductionSample181511EB": "AWS::Lambda::Function",
     "BindingsProductionSampleServiceRole4AC78C87": "AWS::IAM::Role",
+    "BindingsSampleAccessLog6896C7E7": "AWS::Logs::LogGroup",
+    "BindingsSampleGateway7920B20B": "AWS::ApiGatewayV2::Api",
+    "BindingsSampleGatewayANYproduction52055912": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYproductionProductionSampleIntegration5D341C95": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYproductionProductionSampleIntegrationPermissionED2AE755": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYproductionproxyCAE564F6": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYproductionproxyProductionSampleIntegrationPermission8E07FCA1": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYsandboxC3B5D447": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYsandboxSampleIntegration79D7D1A1": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYsandboxSampleIntegrationPermission59A82B2A": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYsandboxproxy78674193": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYsandboxproxySampleIntegrationPermissionD277AEC6": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYstagingAC64C352": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYstagingStagingSampleIntegration737711EB": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYstagingStagingSampleIntegrationPermissionEC4DBB0B": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYstagingproxyB71D095F": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYstagingproxyStagingSampleIntegrationPermission99B2D201": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayDefaultStage6BE2CF12": "AWS::ApiGatewayV2::Stage",
     "BindingsStagingSample55F4FE1F": "AWS::Lambda::Function",
     "BindingsStagingSampleServiceRoleBB2519F8": "AWS::IAM::Role",
+    "BindingsVerifySamples2EE05553": "AWS::Lambda::Function",
+    "BindingsVerifySamplesCurrentVersion8A54C7E9": "AWS::Lambda::Version",
+    "BindingsVerifySamplesServiceRole1140F8E9": "AWS::IAM::Role",
+    "BindingsVerifySamplesServiceRoleDefaultPolicy9BC5B0BC": "AWS::IAM::Policy",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92": "AWS::Lambda::Function",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1": "AWS::IAM::Role",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726": "AWS::IAM::Policy",

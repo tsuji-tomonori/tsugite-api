@@ -64,6 +64,8 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     )
     with t.div(classes="box"):
         listing_identity(item)
+        owners = [item["owner"]] if item.get("owner") else sorted(ctx["me"]["owners"])
+        field("提供プロジェクト", "listing-owner", options=[(k, k) for k in owners], required=True)
         policy = ctx.get("publication_policy", {})
         if policy.get("guidelines"):
             t.h3("提供ガイドライン")
@@ -84,13 +86,27 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         with t.datalist(id="responsible-people"):
             for person in ctx.get("policy_directory", {}).get("users", []):
                 t.option(person.get("full_name") or person["username"], value=person["username"])
+        t.p("提供する環境を1つ以上指定してください。各環境の接続先は必須です。")
         for env in product_views.ENV:
-            opts = [("", "指定しない")] + [
+            saved = item.get("bindings", {}).get(env, "")
+            direct = saved.startswith(("https://", "private+https://"))
+            mode = "private-url" if saved.startswith("private+") else "public-url"
+            opts = [
+                ("", "提供しない"),
+                ("public-url", "公開HTTPSのURLを指定"),
+                ("private-url", "プライベートAPI GatewayのURLを指定"),
+            ] + [
                 (k, k + " · " + v["owner"])
                 for k, v in ctx["me"]["targets"].items()
                 if v["environment"] == env
             ]
-            field(LABEL[env] + "の接続先", env, options=opts, text=item.get("bindings", {}).get(env, ""))
+            field(LABEL[env] + "の接続先", env, options=opts, text=mode if direct else saved)
+            field(
+                LABEL[env] + "の接続先URL（URLを指定する場合は必須）",
+                env + "-url",
+                text=saved.removeprefix("private+") if direct else "",
+                placeholder="https://… （ステージがある場合は末尾に含める）",
+            )
             product_views.offer_editor(
                 env,
                 item.get("offers", {}).get(env, {}),
@@ -106,10 +122,11 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             placeholder="例：在庫照会に倉庫別の検索を追加",
         )
         field(
-            "接続先のベースパス（任意）",
+            "接続先のベースパス",
             "base-path",
-            text=item.get("base_path", ""),
-            placeholder="/inventory/v1",
+            text=(item.get("base_path") or "/") if asset else "",
+            required=True,
+            placeholder="例：/inventory/v1（ルートの場合は /）",
         )
         with t.label(classes="field"):
             t.span("OpenAPIファイル（JSON）")

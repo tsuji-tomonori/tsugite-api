@@ -535,7 +535,12 @@ def test_upload_updates_existing_listing_with_openapi_metadata(
     )
     js.window.location.hash = "#/edit/stock-id"
     inputs.update(
-        {"production": "live", "offer-production-route": "provider", "release-note": "公開版を更新"}
+        {
+            "production": "live",
+            "base-path": "/",
+            "offer-production-route": "provider",
+            "release-note": "公開版を更新",
+        }
     )
     example = {
         "openapi": "3.1.0",

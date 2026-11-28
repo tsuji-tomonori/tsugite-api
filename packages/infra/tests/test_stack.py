@@ -106,6 +106,12 @@ def test_access_boundaries(tmp_path, request):
 
 # Resource types in this application whose CloudFormation schema has no tag property.
 NO_RESOURCE_TAGS = {
+    "AWS::ApiGateway::Deployment",
+    "AWS::ApiGateway::Method",
+    "AWS::ApiGateway::Resource",
+    "AWS::EC2::SubnetRouteTableAssociation",
+    "AWS::EC2::SecurityGroupIngress",
+    "AWS::EC2::SecurityGroupEgress",
     "AWS::ApiGatewayV2::Authorizer",
     "AWS::ApiGatewayV2::Integration",
     "AWS::ApiGatewayV2::Route",
@@ -120,6 +126,8 @@ NO_RESOURCE_TAGS = {
     "AWS::Lambda::EventInvokeConfig",
     "AWS::Lambda::LayerVersion",
     "AWS::Lambda::Permission",
+    "AWS::Lambda::Version",
+    "Custom::Trigger",
     "AWS::S3::BucketPolicy",
     "Custom::CDKBucketDeployment",
 }
@@ -201,3 +209,34 @@ def test_upstream_bindings_validate_target_and_secret(tmp_path):
         app = App(outdir=str(tmp_path / str(index)), context={"bindings": str(config)})
         with pytest.raises(ValueError, match=message):
             CatalogStack(app, "TsugiteApi")
+
+
+def test_sample_gateway_network_boundary(tmp_path):
+    """サンプルの公開入口とプライベート入口を分離し、VPCエンドポイント1個で中継する。"""
+    template = Template.from_stack(CatalogStack(App(outdir=str(tmp_path)), "TsugiteApi"))
+    template.has_resource_properties("AWS::ApiGatewayV2::Api", {"Name": "TsugiteSampleApi"})
+    template.resource_count_is("AWS::EC2::VPCEndpoint", 1)
+    endpoint_id = next(iter(template.find_resources("AWS::EC2::VPCEndpoint")))
+    template.has_resource_properties(
+        "AWS::ApiGateway::RestApi",
+        {
+            "EndpointConfiguration": {"Types": ["PRIVATE"], "VpcEndpointIds": [{"Ref": endpoint_id}]},
+            "Policy": {
+                "Statement": Match.array_with(
+                    [
+                        Match.object_like(
+                            {"Condition": {"StringEquals": {"aws:SourceVpce": {"Ref": endpoint_id}}}}
+                        )
+                    ]
+                )
+            },
+        },
+    )
+    template.has_resource_properties(
+        "AWS::Lambda::Function", {"Handler": "sample_api.main.handler", "VpcConfig": Match.any_value()}
+    )
+    template.has_resource_properties(
+        "AWS::Lambda::Function",
+        {"Handler": "app.integrations.endpoint_http.private_handler", "VpcConfig": Match.any_value()},
+    )
+    template.resource_count_is("AWS::EC2::NatGateway", 0)

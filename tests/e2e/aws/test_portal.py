@@ -225,6 +225,7 @@ def test_approved_calls_reach_upstream(
             "slug": "stock-lookup",
             "summary": "棚卸し",
             "owner": "supply",
+            "base_path": "/",
             "targets": {env: "sample-" + env for env in STOCK_FUNCTIONS},
             "spec": json.loads((ROOT / "docs/examples/stock.openapi.json").read_text()),
         }

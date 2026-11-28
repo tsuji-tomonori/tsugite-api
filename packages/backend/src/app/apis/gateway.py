@@ -11,6 +11,7 @@ from app.core.catalog import event, record, right_id
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object
 from app.core.openapi import path_items
+from app.core.upstream_targets import resolve_target
 from app.core.workspace import (
     allowed_audience,
     attribute,
@@ -157,8 +158,8 @@ async def invoke(
             raise HTTPException(404, "OpenAPIに定義されていない操作です")
         check_operation(db, asset, actor, request.method + " " + request.state.operation, project)
         target_name = asset_object(asset, "targets").get(environment)
-        binding = workspace_targets(db).get(target_name) if isinstance(target_name, str) else None
-        if not binding or (binding.owner, binding.environment) != (asset.owner, environment):
+        binding = resolve_target(workspace_targets(db), target_name, asset.owner, environment)
+        if not binding:
             raise OperationalRepair(
                 "invalid_target_binding",
                 "対象APIのassets.targetsと配備済み接続先の所有者・環境を照合し、正しい接続設定を復元する。対象環境で呼び出しを確認する。",
@@ -183,7 +184,7 @@ async def invoke(
             dispatch,
             binding,
             request.method,
-            (asset.base_path or "") + path,
+            (asset.base_path or "").rstrip("/") + path,
             request.url.query,
             bytes(body),
             headers,

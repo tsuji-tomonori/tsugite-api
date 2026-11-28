@@ -31,7 +31,7 @@ def test_cloudformation_structure_matches_snapshot(catalog_stack):
     template = Template.from_stack(catalog_stack).to_json()
     actual = {
         "Resources": {
-            key: resource["Type"]
+            (key[:-32] if resource["Type"] == "AWS::Lambda::Version" else key): resource["Type"]
             for key, resource in template["Resources"].items()
             if resource["Metadata"]["Tsugite"]["Component"] != "Chat"
         },
@@ -159,9 +159,9 @@ def test_model_layer_changes_are_isolated(tmp_path):
 
 
 def test_sample_functions_use_python_315(catalog_stack):
-    """3環境のサンプルAPIがすべてPython 3.15で動作する構成になっている。"""
+    """公開3環境とプライベート検証環境のサンプルAPIはPython 3.15で動作する。"""
     Template.from_stack(catalog_stack).resource_properties_count_is(
-        "AWS::Lambda::Function", {"Handler": "sample_api.main.handler", "Runtime": "python3.15"}, 3
+        "AWS::Lambda::Function", {"Handler": "sample_api.main.handler", "Runtime": "python3.15"}, 4
     )
 
 

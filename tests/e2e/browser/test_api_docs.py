@@ -161,6 +161,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "slug": "delivery-estimate",
                         "summary": "梱包数から送料を取得",
                         "owner": "supply",
+                        "base_path": "/",
                         "targets": {"sandbox": "deliver-test"},
                         "spec": delivery_spec(),
                     },

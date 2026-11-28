@@ -128,6 +128,10 @@ def detail_page() -> None:
         t.p(product_views.publication_status(a))
     if a.get("can_review_publication"):
         t.p(a.get("publication_guidelines", ""), classes="terms-text")
+        for env, target in a.get("bindings", {}).items():
+            route = "プライベート " if target.startswith("private+") else ""
+            t.p(product_views.ENV.get(env, env) + "　" + route + target.removeprefix("private+"))
+        t.p("ベースパス　" + (a.get("base_path") or "/"))
         field("公開判断の理由", "publication-reason", required=True)
         btn("公開申請を承認", review_publication, a, True, primary=True)
         btn("公開申請を却下", review_publication, a, False)

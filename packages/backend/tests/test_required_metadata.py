@@ -160,6 +160,7 @@ def test_public_metadata_restricts_catalog_to_direct_value_members(portal, direc
             "name": "雇用区分限定商品",
             "slug": "staff-inventory",
             "summary": "社員の在庫照会",
+            "base_path": "/",
             "targets": {"sandbox": "sample-sandbox"},
             "spec": {
                 "openapi": "3.0.3",

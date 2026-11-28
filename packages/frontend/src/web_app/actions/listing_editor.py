@@ -23,10 +23,25 @@ async def register(publish_now: bool = False) -> None:
         slug = value("api-slug").strip()
     if not editing and not slug:
         raise client.InputError("API識別名を入力してください")
-    chosen = [value(k) for k in product_views.ENV if value(k)]
+    chosen = {env: value(env) for env in product_views.ENV if value(env)}
     if not chosen:
         raise client.InputError("接続先を一つ以上選んでください")
+    base_path = value("base-path").strip()
+    if not base_path:
+        raise client.InputError("接続先のベースパスを入力してください。ルートの場合は / を指定します")
     bindings = ctx["me"]["targets"]
+    owner = value("listing-owner") or ctx["me"]["owners"][0]
+    targets = {}
+    for env, selection in chosen.items():
+        if selection in ("public-url", "private-url"):
+            address = value(env + "-url").strip()
+            if not address.startswith("https://"):
+                raise client.InputError(product_views.ENV[env] + "の接続先にHTTPS URLを入力してください")
+            targets[env] = ("private+" if selection == "private-url" else "") + address
+        else:
+            if bindings[selection]["owner"] != owner:
+                raise client.InputError("選択した提供プロジェクトの接続先を指定してください")
+            targets[env] = selection
     spec_text = value("spec")
     files = document.getElementById("spec-file").files
     if files.length:
@@ -41,16 +56,13 @@ async def register(publish_now: bool = False) -> None:
         raise client.InputError("OpenAPI 3.0 / 3.1 のJSONファイルを指定してください") from exc
     data = {
         "release_note": value("release-note"),
-        "offers": {
-            bindings[k]["environment"]: product_views.read_offer(bindings[k]["environment"], value)
-            for k in chosen
-        },
-        "base_path": value("base-path"),
+        "offers": {env: product_views.read_offer(env, value) for env in chosen},
+        "base_path": base_path,
         "name": value("name") or info.get("title", ""),
         "slug": slug or None,
         "summary": value("summary") or info.get("description") or info.get("title", ""),
-        "owner": bindings[chosen[0]]["owner"],
-        "targets": {bindings[k]["environment"]: k for k in chosen},
+        "owner": owner,
+        "targets": targets,
         "spec": spec,
     }
     if responsible := value("responsible"):

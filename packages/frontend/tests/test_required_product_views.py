@@ -234,10 +234,16 @@ def test_listing_form_preserves_provider_settings(
     """既存商品を開くと識別名を固定し、環境ごとの接続先と承認条件を編集できる。"""
     doc = render(portal_module("components.listing_editor").inventory_form, product)[1]
     assert control(doc, "input", "name").getAttribute("value") == product["name"]
+    assert control(doc, "input", "base-path").hasAttribute("required")
     assert "stock-api" in visible(doc)
     assert not any(e.getAttribute("id") == "api-slug" for e in doc.getElementsByTagName("input"))
-    assert choices(control(doc, "select", "sandbox")) == ["", "stock-test"]
-    assert choices(control(doc, "select", "production")) == ["", "stock-live"]
+    assert choices(control(doc, "select", "sandbox")) == ["", "public-url", "private-url", "stock-test"]
+    assert choices(control(doc, "select", "production")) == [
+        "",
+        "public-url",
+        "private-url",
+        "stock-live",
+    ]
     assert visible(control(doc, "textarea", "offer-sandbox-terms")) == "倉庫内でのみ利用できます"
     assert "department_provider" in choices(control(doc, "select", "offer-sandbox-route"))
 
