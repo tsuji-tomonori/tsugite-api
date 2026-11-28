@@ -6,7 +6,7 @@ GET `/api/catalog-page`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalogPage` · [catalog_page:31](../../../packages/backend/src/app/apis/catalog/catalog.py#L31)
+共通 · `catalogPage` · [catalog_page:33](../../../packages/backend/src/app/apis/catalog/catalog.py#L33)
 
 ## 入力
 
@@ -28,7 +28,10 @@ GET `/api/catalog-page`
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
 | 200 | 正常に処理できました | application/json | [APIカタログの検索結果ページ（CatalogPage）](../db/schemas.md#catalogpage) |
-| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) |
+| 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
 
@@ -37,26 +40,50 @@ GET `/api/catalog-page`
 | このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
 | カタログ掲載APIの識別子 | items[].id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | items[].slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | items[].responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | items[].name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | items[].owner | 必須 | 文字列 |
 | APIの用途・概要 | items[].summary | 必須 | 文字列 |
 | 利用できる提供環境 | items[].environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | items[].publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | items[].publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | items[].publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | items[].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | items[].revision | 必須 | 整数 |
 | ページ番号 | page | 必須 | 整数 |
 | 1ページの表示件数 | page_size | 必須 | 整数 |
 | 検索結果の総件数 | total | 必須 | 整数 |
 
+### 403 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 500 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
 ### 422 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
-| 入力エラーの明細一覧 | detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
-| 入力エラーの発生箇所 | detail[].loc | 必須 | 配列 / 文字列 または 整数 |
-| 入力エラーの説明 | detail[].msg | 必須 | 文字列 |
-| 入力エラーの分類コード | detail[].type | 必須 | 文字列 |
-| エラーになった入力値 | detail[].input | 任意 | 任意の型 |
-| 入力エラーの補足情報 | detail[].ctx | 任意 | オブジェクト |
+| 入力エラーの明細一覧 | (HTTPValidationError).detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
+| 入力エラーの発生箇所 | (HTTPValidationError).detail[].loc | 必須 | 配列 / 文字列 または 整数 |
+| 入力エラーの説明 | (HTTPValidationError).detail[].msg | 必須 | 文字列 |
+| 入力エラーの分類コード | (HTTPValidationError).detail[].type | 必須 | 文字列 |
+| エラーになった入力値 | (HTTPValidationError).detail[].input | 任意 | 任意の型 |
+| 入力エラーの補足情報 | (HTTPValidationError).detail[].ctx | 任意 | オブジェクト |
+| 利用者に表示するエラー内容 | (ErrorDetail).detail | 必須 | 文字列 |
+
+### 401 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 503。
 
@@ -68,27 +95,31 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:107](../../../packages/backend/src/app/core/workspace.py#L107) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_collection:10](../../../packages/backend/src/app/core/catalog_visibility.py#L10) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:33](../../../packages/backend/src/app/core/workspace.py#L33) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:55](../../../packages/backend/src/app/core/workspace.py#L55) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:126](../../../packages/backend/src/app/core/auth.py#L126) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:92](../../../packages/backend/src/app/core/workspace.py#L92) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_collection:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:54](../../../packages/backend/src/app/core/config.py#L54) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:55](../../../packages/backend/src/app/core/config.py#L55) |
 
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.catalog.catalog.catalog_page`
 - `app.apis.catalog.catalog.collection`
+- `app.core.admin_roles.assigned_admins`
+- `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
 - `app.core.auth.current`
 - `app.core.auth.human`
 - `app.core.auth.identify`
+- `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.catalog.listing`
 - `app.core.catalog_rank.concept_vector`
