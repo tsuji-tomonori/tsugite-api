@@ -9,7 +9,7 @@ from runtime.portal_ui import ctx, value
 
 async def search() -> None:
     """入力条件で先頭ページを検索する。"""
-    ctx.update(query=value("search"), env=value("filter-env"), page=1)
+    ctx.update(query=value("search"), env=value("filter-env"), tag=value("filter-tag"), page=1)
     await load()
 
 
@@ -24,7 +24,13 @@ async def load_catalog(page: str) -> None:
     params = {"inventory": str(page == "inventory").lower(), "page": ctx["page"], "q": ctx["query"]}
     if ctx["env"]:
         params["environment"] = ctx["env"]
+    if ctx["tag"]:
+        params["tag"] = ctx["tag"]
     result = await products_api.catalog(params)
     ctx.update(
-        rows=result["items"], total=result["total"], page=result["page"], size=result["page_size"]
+        available_tags=result.get("available_tags", []),
+        rows=result["items"],
+        total=result["total"],
+        page=result["page"],
+        size=result["page_size"],
     )

@@ -60,7 +60,7 @@ def test_search_resets_page_and_submits_filters(
     action = portal_module("actions.catalog")
     client = portal_module("apis.client")
     state = portal_module("runtime.portal_ui").ctx
-    inputs.update({"search": "東京の倉庫", "filter-env": "production"})
+    inputs.update({"search": "東京の倉庫", "filter-env": "production", "filter-tag": "物流"})
     state.update(page=3)
     response = {
         "items": [{"id": "warehouse", "name": "在庫照会"}],
@@ -81,6 +81,7 @@ def test_search_resets_page_and_submits_filters(
         "page": ["1"],
         "q": ["東京の倉庫"],
         "environment": ["production"],
+        "tag": ["物流"],
     }
     assert state["rows"] == response["items"]
     assert state["page"] == 1 and state["total"] == 1
@@ -259,6 +260,7 @@ def test_register_with_openapi_and_environment(
             "api-slug": "stock",
             "name": "在庫照会",
             "summary": "在庫の集計",
+            "catalog-tags": " 棚卸、物流 , ",
             "spec": json.dumps(spec),
             "base-path": "/v1",
             "sandbox": "stock-test",
@@ -278,6 +280,7 @@ def test_register_with_openapi_and_environment(
     assert create.await_args is not None
     path, method, body = create.await_args.args
     assert (path, method) == ("/apis", "POST")
+    assert body["tags"] == ["棚卸", "物流"]
     assert body["spec"] == spec and body["targets"] == {"sandbox": "stock-test"}
     assert (body["slug"], body["name"], body["base_path"], body["release_note"]) == (
         "stock",

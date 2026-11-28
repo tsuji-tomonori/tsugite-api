@@ -30,6 +30,8 @@ ctx: dict[str, Any] = {
     "error": False,
     "busy": False,
     "query": "",
+    "tag": "",
+    "available_tags": [],
     "filters": {
         "hours": "24",
         "minutes": "60",

@@ -6,7 +6,7 @@ GET `/api/catalog-page`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalogPage` · [catalog_page:33](../../../packages/backend/src/app/apis/catalog/catalog.py#L33)
+共通 · `catalogPage` · [catalog_page:35](../../../packages/backend/src/app/apis/catalog/catalog.py#L35)
 
 ## 入力
 
@@ -17,6 +17,7 @@ GET `/api/catalog-page`
 | クエリ | 検索キーワード | q | 任意 | 文字列、最大文字数 `120`、既定値 `""` | form / true | — |
 | クエリ | 自分が提供するAPIを検索するか | inventory | 任意 | 真偽値、既定値 `false` | form / true | — |
 | クエリ | 提供環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 | form / true | — |
+| クエリ | 完全一致で検索する商品タグ | tag | 任意 | 文字列、最大文字数 `40`、既定値 `""` | form / true | — |
 | クエリ | ページ番号 | page | 任意 | 整数、最小値 `1`、最大値 `1000000`、既定値 `1` | form / true | — |
 
 ### リクエストボディ
@@ -37,6 +38,7 @@ GET `/api/catalog-page`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
 | このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
 | カタログ掲載APIの識別子 | items[].id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | items[].slug | 任意 | 文字列 または 空値 |
@@ -44,6 +46,7 @@ GET `/api/catalog-page`
 | API名 | items[].name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | items[].owner | 必須 | 文字列 |
 | APIの用途・概要 | items[].summary | 必須 | 文字列 |
+| 商品を分類するタグ | items[].tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | items[].environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | items[].publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | items[].publication_total | 任意 | 整数 または 空値 |
@@ -121,6 +124,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.catalog.catalog_tags`
 - `app.core.catalog.listing`
 - `app.core.catalog_rank.concept_vector`
 - `app.core.catalog_rank.contains`

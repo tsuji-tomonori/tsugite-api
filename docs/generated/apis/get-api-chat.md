@@ -44,6 +44,7 @@ GET `/api/chat`
 | API名 | products[].name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | products[].owner | 必須 | 文字列 |
 | APIの用途・概要 | products[].summary | 必須 | 文字列 |
+| 商品を分類するタグ | products[].tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | products[].environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | products[].publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | products[].publication_total | 任意 | 整数 または 空値 |
@@ -128,6 +129,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.catalog.catalog_tags`
 - `app.core.catalog.listing`
 - `app.core.catalog_visibility.visible_collection`
 - `app.core.chat_jobs.key_for`

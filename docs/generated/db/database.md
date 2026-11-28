@@ -162,6 +162,7 @@
 | 提供プロジェクトの識別子 | owner | VARCHAR(64) | — | 不可 |
 | API名 | name | VARCHAR(120) | — | 不可 |
 | APIの用途・概要 | summary | TEXT | — | 不可 |
+| 商品を分類するタグの配列（JSON） | tags | TEXT | — | 可 |
 | 接続先APIの基底パス | base_path | VARCHAR(300) | — | 可 |
 | 登録したOpenAPI仕様（JSON） | spec | TEXT | — | 不可 |
 | 環境別の申請項目・利用規約・承認経路（JSON） | offers | TEXT | — | 可 |
