@@ -53,7 +53,7 @@ def test_catalog_sample_is_installed_once(portal, tmp_path):
     from pathlib import Path
 
     from app.integrations.spec_archive import canonical
-    from sample_api.products.parcel_tracking import app
+    from sample_api.apis.parcel_tracking import app
     from sqlalchemy import func, select
     from sqlalchemy.orm import Session
     from tsugite_db.models import Asset, Event, SpecRelease

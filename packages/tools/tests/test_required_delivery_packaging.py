@@ -100,7 +100,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     build_backend.build()
     out = root / "build"
     package = out / "lambda"
-    from sample_api.products.parcel_tracking import app
+    from sample_api.apis.parcel_tracking import app
 
     assert json.loads((package / "catalog-sample.json").read_bytes()) == app.openapi()
     for name in (
