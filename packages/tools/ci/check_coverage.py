@@ -19,7 +19,9 @@ BROWSER_FIXTURE = Path("tests/e2e/browser/conftest.py")
 BROWSER_TRACE = Path("tests/support/pyodide_trace.py")
 
 
-def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_comments=False):
+def coverage_policy(
+    browser_fixture=None, *, previous_agent_root=None, legacy_comments=False, directories=None
+):
     with (ROOT / "pyproject.toml").open("rb") as file:
         config = tomllib.load(file)["tool"]["coverage"]
     # 比較元のコミットでも移動前のエージェントを同じ範囲で計測する。
@@ -27,6 +29,9 @@ def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_co
         roots = config["run"]["source"]
         roots.remove("packages/model/src")
         roots[roots.index("packages/agent/src")] = previous_agent_root
+    if directories is not None:
+        roots = config["run"]["source"]
+        config["run"]["source"] = [root for root in roots if root in directories]
     digest = hashlib.sha256(json.dumps(config, sort_keys=True).encode())
     if browser_fixture is None:
         browser_fixture = (ROOT / BROWSER_FIXTURE).read_text(encoding="utf-8")
@@ -141,6 +146,14 @@ def compatible_baseline(folder, sha):
         coverage_policy(previous_agent_root=root) for root in ("agent", "packages/agent/src/agent")
     }:
         return True
+    # 比較元に存在しない新パッケージは、そのコミットで計測できる行を増やさない。
+    tree = subprocess.run(
+        ["git", "ls-tree", "-drz", "--name-only", sha], cwd=ROOT, capture_output=True
+    )
+    if tree.returncode == 0:
+        directories = set(os.fsdecode(tree.stdout).split("\0"))
+        if policy == coverage_policy(directories=directories):
+            return True
     if fixture.count(recursive) != 1 or policy != coverage_policy(fixture.replace(recursive, flat)):
         return False
     root = "packages/frontend/src/web_app/"
