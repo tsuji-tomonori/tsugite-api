@@ -227,6 +227,7 @@ def measure_base_coverage(sha):
                 "--all-packages",
                 "pytest",
                 "-q",
+                "--import-mode=importlib",
                 *(f"--cov={root}" for root in roots),
                 f"--cov-config={config}",
                 f"--cov-report=xml:{report}",
