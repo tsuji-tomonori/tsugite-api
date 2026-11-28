@@ -67,7 +67,14 @@ def test_private_relay_returns_original_payload(monkeypatch):
     reply = upstream.dispatch(target, "POST", "/items", "k=1", b"\xff", {"x-request-id": "id"})
     assert reply.status_code == 200 and reply.body == b"result"
     send.assert_called_once_with(
-        address, "POST", "/items", "k=1", b"\xff", {"x-request-id": "id"}, private=True, signed_sample=False
+        address,
+        "POST",
+        "/items",
+        "k=1",
+        b"\xff",
+        {"x-request-id": "id"},
+        private=True,
+        signed_sample=False,
     )
     backend.invoke.side_effect = None
     backend.invoke.return_value = {"FunctionError": "Unhandled"}

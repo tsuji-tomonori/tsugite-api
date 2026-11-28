@@ -24,7 +24,7 @@ def resolve_target(bindings, key, owner, environment):
             owner,
             environment,
             address.rstrip("/"),
-        ) and ((private and target.kind == "private_https") or (not private and target.sign_gateway)):
+        ) and ((private and target.kind == "private_https") or (not private and target.kind == "https" and target.sign_gateway)):
             return target
     return Target(
         owner=owner,

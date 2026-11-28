@@ -37,7 +37,11 @@ def exchange(address, method, path, query, body, headers, *, private=False, sign
                 raise
         resource = url.path.rstrip("/") + (path or "/")
         resource += "?" + query if query else ""
-        if private and signed_sample and address.rstrip("/") == os.environ.get("SIGNED_SAMPLE_URL", "").rstrip("/"):
+        if (
+            private
+            and signed_sample
+            and address.rstrip("/") == os.environ.get("SIGNED_SAMPLE_URL", "").rstrip("/")
+        ):
             from botocore.auth import SigV4Auth
             from botocore.awsrequest import AWSRequest
             from botocore.session import get_session

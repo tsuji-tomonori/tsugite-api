@@ -4,6 +4,8 @@ from unittest.mock import Mock
 
 from app.apis import gateway
 from app.apis.catalog import publish
+from app.core.config import Target
+from app.core.upstream_targets import resolve_target
 from fastapi.responses import JSONResponse
 
 from tests.support.catalog import FORM, headers, invocation_headers, publish_asset
@@ -64,3 +66,17 @@ def test_approved_private_target_routes_to_selected_environment(portal, monkeypa
         "GET",
         "/warehouse-stock/items",
     )
+
+
+def test_only_matching_owner_environment_and_route_reuse_sample_signature():
+    """サンプルの署名は所有者・環境・プライベート経路が一致したときだけ使用する。"""
+    address = "https://abcdefghij.execute-api.ap-northeast-1.amazonaws.com/sample"
+    sample = Target(owner="supply", environment="sandbox", kind="private_https", address=address, sign_gateway=True)
+    bindings = {"private-stock-sandbox": sample}
+    signed = resolve_target(bindings, "private+" + address, "supply", "sandbox")
+    assert signed is sample
+    for key, owner, env in (
+        (address, "supply", "sandbox"), ("private+" + address, "finance", "sandbox"),
+        ("private+" + address, "supply", "production"),
+    ):
+        assert not resolve_target(bindings, key, owner, env).sign_gateway

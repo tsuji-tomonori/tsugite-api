@@ -30,6 +30,9 @@ jobs:
       - name: スタックと境界を検証
         run: |
           uv run --locked --all-packages pytest -q packages/infra/tests/test_stack.py packages/infra/tests/test_cdk_regression.py --tb=short
+      - name: 変更した処理を検証
+        if: always()
+        run: uv run --locked --all-packages pytest -q packages/backend/tests/test_endpoint_http.py packages/backend/tests/test_portal_targets.py packages/infra/tests/test_cost.py --tb=short
       - name: ポータルの出品画面を検証
         if: always()
         run: uv run --locked --all-packages pytest -q packages/frontend/tests/test_required_product_actions.py packages/frontend/tests/test_required_product_views.py --tb=short
