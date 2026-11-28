@@ -53,6 +53,8 @@ def listing_identity(item: dict[str, Any]) -> None:
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
     field("用途・説明", "summary", text=item.get("summary", ""))
+    field("タグ（複数はカンマ区切り）", "catalog-tags", text="、".join(item.get("tags", [])), placeholder="在庫、物流")
+    t.small("タグは1件40文字まで、最大20件です。")
 
 
 def inventory_form(asset: dict[str, Any] | None = None) -> None:
@@ -128,7 +130,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                     "承認待ちの間に保存すると、現在の申請は終了します。再申請は最初の承認から始まります。"
                 )
             t.p(
-                "公開中の商品のAPI名・説明だけを変えると、そのまま反映されます。"
+                "公開中の商品のAPI名・説明・タグだけを変えると、そのまま反映されます。"
                 "仕様・接続先・ベースパス・利用条件・公開責任者・版の変更内容を変えると、再公開に承認が必要です。"
             )
             t.p(

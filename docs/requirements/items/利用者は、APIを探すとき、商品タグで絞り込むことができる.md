@@ -1,0 +1,28 @@
+# **利用者**は、**API**を探すとき、**商品タグ**で絞り込むことができる
+
+## 背景
+
+**商品タグ**（提供者が掲載APIに付ける分類名）を使って、複数の提供元にまたがる商品を用途別に探したい。
+
+## なぜ必要か
+
+例えば棚卸に使えるAPIを探すとき、商品名や操作名を覚えていなくても候補を選べるようにするため。
+
+## 決めた方針
+
+提供者は登録・編集時に複数のタグを入力できる。カタログと提供一覧には、閲覧できる検索結果のタグを候補として表示する。タグを選ぶと、キーワードと提供環境の条件も満たす完全一致の商品だけを表示する。
+
+> 実装検証 test_catalog_tag_selection test_publish_and_apply_from_product_page — 表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。
+
+### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `tag-filter.png`
+
+## 却下した方針
+
+OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
+
+### 変更履歴
+
+- 2026-11-28 提供者が付けた分類名から業務に合うAPIを選べるようにした。

@@ -40,6 +40,7 @@ async def register(publish_now: bool = False) -> None:
     except (ValueError, TypeError, KeyError) as exc:
         raise client.InputError("OpenAPI 3.0 / 3.1 のJSONファイルを指定してください") from exc
     data = {
+        "tags": [tag.strip() for tag in value("catalog-tags").replace("、", ",").replace("，", ",").split(",") if tag.strip()],
         "release_note": value("release-note"),
         "offers": {
             bindings[k]["environment"]: product_views.read_offer(bindings[k]["environment"], value)

@@ -3,7 +3,7 @@
 import re
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 from app.schemas.base import DatabaseTime, Input
 from app.schemas.product_contract import (
@@ -23,6 +23,7 @@ Env = Literal[
 ]
 
 
+CatalogTag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=r"^[^,、，\r\n]+$")]
 FieldLabel = Annotated[str, Field(min_length=1, max_length=100)]
 Answer = Annotated[str, Field(min_length=1, max_length=500)]
 Route = Literal[
@@ -124,6 +125,15 @@ class ListingInput(Input):
     name: str = Field(min_length=1, max_length=120)
     #: APIの用途・概要
     summary: str = Field(min_length=1, max_length=1000)
+    #: 商品を分類するタグ
+    tags: list[CatalogTag] = Field(default_factory=list[CatalogTag], max_length=20)
+
+    @field_validator("tags")
+    @classmethod
+    def unique_tags(cls, tags: list[str]) -> list[str]:
+        """入力順を保ち、同じタグを一件にまとめる。"""
+        return list(dict.fromkeys(tags))
+
     #: 環境別の接続先
     targets: dict[Env, str] = Field(min_length=1, max_length=3)
     #: 接続先APIの基底パス
@@ -162,6 +172,8 @@ class Listing(BaseModel):
     owner: str
     #: APIの用途・概要
     summary: str
+    #: 商品を分類するタグ
+    tags: list[str] = Field(default_factory=list[str])
     #: 利用できる提供環境
     environments: list[Env]
     #: 公開を待っている承認段階
@@ -178,6 +190,8 @@ class Listing(BaseModel):
 
 #: APIカタログの検索結果ページ
 class CatalogPage(BaseModel):
+    #: 検索条件に合う閲覧可能な商品に設定されたタグ候補
+    available_tags: list[str] = Field(default_factory=list[str])
     #: このページの掲載API
     items: list[Listing]
     #: ページ番号

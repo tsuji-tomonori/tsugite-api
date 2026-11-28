@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "catalog-tags",
+        "選択した商品タグによる絞り込みを外す",
+        "packages/backend/src/app/apis/catalog/catalog.py",
+        "rows = [row for row in rows if tag in catalog_tags(row)]",
+        "rows = list(rows)",
+        "packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection",
+    ),
+    Mutation(
         "page-heading",
         "画面名から共通の余白を適用するクラスを外す",
         "packages/frontend/src/web_app/components/page_heading.py",

@@ -32,6 +32,11 @@ def record(db: Session, key: str) -> Asset:
     return row
 
 
+def catalog_tags(row: Asset) -> list[str]:
+    """既存の未分類商品を空のタグ一覧として読み込む。"""
+    return json.loads(row.tags) if row.tags else []
+
+
 def listing(row: Asset) -> Listing:
     pending = json.loads(row.publication_request) if row.publication_request else {}
     remaining = pending.get("remaining", [])
@@ -46,6 +51,7 @@ def listing(row: Asset) -> Listing:
         publication_position=total - len(remaining) + 1 if total is not None else None,
         name=row.name,
         summary=row.summary,
+        tags=catalog_tags(row),
         environments=list(asset_object(row, "targets")),
         published=row.published,
         revision=row.revision,
