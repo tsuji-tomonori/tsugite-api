@@ -48,7 +48,7 @@ class CatalogStack(Stack):
         gateway = CatalogGateway(self, "Gateway", prefix, runtime.api, runtime.authorizer)
         delivery = PortalDelivery(self, "Portal", prefix, gateway.api, runtime.origin_secret)
         identity = PortalIdentity(self, "Identities", projects, delivery.url)
-        UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime.role, param)
+        UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime, param)
         preserve_logical_ids(self)
         CfnOutput(self, "GatewayEndpoint", value=gateway.api.api_endpoint)
         CfnOutput(self, "PortalUrl", value=delivery.url)

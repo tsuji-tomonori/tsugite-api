@@ -9,10 +9,12 @@ from functools import lru_cache
 import boto3
 import httpx
 from app.core.config import Target
+from app.integrations.endpoint_http import MAX_BODY, exchange
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
 from botocore.config import Config
 from fastapi import HTTPException, Response
 
-MAX_BODY = 2_000_000
 
 
 @lru_cache
@@ -40,15 +42,47 @@ def https_client(timeout: float) -> httpx.Client:
     )
 
 
+def gateway_headers(target, method, url, body, headers):
+    headers = {**headers, **auth_headers(target)}
+    if target.sign_gateway:
+        session = boto3.Session()
+        request = AWSRequest(method=method, url=url, data=body, headers=headers)
+        signer = SigV4Auth(session.get_credentials().get_frozen_credentials(), "execute-api", session.region_name)
+        signer.add_auth(request)
+        return dict(request.headers.items())
+    return headers
+
+
+def configured_exchange(target, method, path, query, body, headers):
+    if target.kind == "public_https":
+        return exchange(target.address, method, path, query, body, headers)
+    payload = {
+        "address": target.address, "method": method, "path": path, "query": query,
+        "body": base64.b64encode(body).decode(), "headers": headers,
+    }
+    result = aws("lambda").invoke(
+        FunctionName=os.environ["PRIVATE_UPSTREAM_FUNCTION"], Payload=json.dumps(payload).encode()
+    )
+    if result.get("FunctionError"):
+        raise HTTPException(502, "プライベートAPIと通信できませんでした")
+    reply = json.load(result["Payload"])
+    return reply["status"], base64.b64decode(reply["body"]), reply["media"]
+
+
 def probe(target: Target) -> None:
     """Check connectivity before advertising a target. Never invoke its business operation."""
     try:
         if target.kind == "lambda":
             #: 接続先関数の実行（Lambda） / 接続先関数を実行する権限を確認
             aws("lambda").invoke(FunctionName=target.address, InvocationType="DryRun")
+        elif target.kind in {"public_https", "private_https"}:
+            status, _, _ = configured_exchange(target, "HEAD", "/", "", b"", {})
+            if status >= 400 and status not in (404, 405):
+                raise ValueError("接続先の状態を確認してください")
         elif target.kind == "https":
             with https_client(4) as client:
-                reply = client.head(target.address, headers=auth_headers(target))
+                headers = gateway_headers(target, "HEAD", target.address, b"", {})
+                reply = client.head(target.address, headers=headers)
                 if reply.status_code not in (404, 405):
                     reply.raise_for_status()
     except Exception as exc:
@@ -56,6 +90,8 @@ def probe(target: Target) -> None:
 
 
 def dispatch(target: Target, method: str, path: str, query: str, body: bytes, headers: dict) -> Response:
+    if target.kind in {"public_https", "private_https"}:
+        return response(*configured_exchange(target, method, path, query, body, headers))
     if target.kind == "demo":
         from fastapi.testclient import TestClient
         from sample_api.main import PRODUCTS, app
@@ -80,10 +116,10 @@ def dispatch(target: Target, method: str, path: str, query: str, body: bytes, he
         ).encode()
         return response(200, payload, "application/json")
     if target.kind == "https":
-        headers = {**headers, **auth_headers(target)}
-        url = target.address.rstrip("/") + path
+        url = target.address.rstrip("/") + path + ("?" + query if query else "")
+        headers = gateway_headers(target, method, url, body, headers)
         with https_client(12) as client:
-            with client.stream(method, url, params=query, headers=headers, content=body) as r:
+            with client.stream(method, url, headers=headers, content=body) as r:
                 data = bytearray()
                 for chunk in r.iter_bytes():
                     data.extend(chunk)

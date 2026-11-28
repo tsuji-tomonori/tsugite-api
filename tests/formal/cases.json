@@ -974,6 +974,44 @@
       "status": "rejected"
     }
   ],
+  "products.retargetTest": [
+    {
+      "listed": false,
+      "operation": "init",
+      "removed": false,
+      "status": "absent"
+    },
+    {
+      "listed": false,
+      "operation": "submitPublication",
+      "removed": false,
+      "status": "absent"
+    },
+    {
+      "listed": true,
+      "operation": "publish",
+      "removed": false,
+      "status": "absent"
+    },
+    {
+      "listed": true,
+      "operation": "apply",
+      "removed": false,
+      "status": "pending"
+    },
+    {
+      "listed": true,
+      "operation": "approve",
+      "removed": false,
+      "status": "approved"
+    },
+    {
+      "listed": false,
+      "operation": "retarget",
+      "removed": false,
+      "status": "revoked"
+    }
+  ],
   "profiles.profileTest": [
     {
       "hasFullName": false,

@@ -154,9 +154,11 @@ def test_product_history(states, portal):
             ).raise_for_status()
         elif op == "delete":
             portal.delete(url, headers=owner, params=params).raise_for_status()
-        elif op in ("structure", "rename"):
+        elif op in ("structure", "rename", "retarget"):
             if op == "rename":
                 form["name"] = "更新後の名称"
+            elif op == "retarget":
+                form["targets"] = {"sandbox": "private+https://abcdefghij.execute-api.ap-northeast-1.amazonaws.com/sample"}
             else:
                 form["spec"]["info"]["version"] = "2.0"
             portal.put(url, headers=owner, params=params, json=form).raise_for_status()

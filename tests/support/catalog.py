@@ -10,6 +10,7 @@ FORM = {
     "name": "在庫",
     "slug": "stock-lookup",
     "summary": "棚卸しに使う",
+    "base_path": "/",
     "targets": {"sandbox": "sample-sandbox", "production": "sample-production"},
     "spec": SPEC,
 }

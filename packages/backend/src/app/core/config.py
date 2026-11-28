@@ -22,9 +22,10 @@ class Target(BaseModel):
         #: 本番環境
         "production",
     ]
-    kind: Literal["lambda", "https", "demo"]
+    kind: Literal["lambda", "https", "public_https", "private_https", "demo"]
     address: str
     secret_arn: str = ""
+    sign_gateway: bool = False
 
     @model_validator(mode="after")
     def valid_binding(self):

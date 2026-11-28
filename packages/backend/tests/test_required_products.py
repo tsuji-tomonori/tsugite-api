@@ -13,6 +13,7 @@ def _draft():
         "name": "配送日照会",
         "summary": "出荷日を調べる",
         "slug": "delivery-calendar",
+        "base_path": "/",
         "targets": {"sandbox": "sample-sandbox"},
         "spec": {
             "openapi": "3.1.0",
