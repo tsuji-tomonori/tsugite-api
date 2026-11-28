@@ -1,6 +1,8 @@
 """ワークスペースの依存宣言と実際のimportが、Verifyの選択条件に含まれることを確認する。"""
 
 import ast
+import os
+import subprocess
 import tomllib
 
 import yaml
@@ -112,7 +114,23 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         jobs["package"]["strategy"]["matrix"]["package"]
         == "${{ fromJSON(needs.plan.outputs.packages) }}"
     )
-    assert {"plan", "package"} == set(jobs["test"]["needs"])
+    assert {"plan", "package", "http-contract"} == set(jobs["test"]["needs"])
+
+
+def test_http_contract_failure_blocks_the_aggregate_job():
+    """HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。"""
+    workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8"))
+    job = workflow["jobs"]["test"]
+    assert "http-contract" in job["needs"]
+    gate = next(step for step in job["steps"] if "HTTP_CONTRACT_RESULT" in step.get("env", {}))
+    assert gate["env"]["HTTP_CONTRACT_RESULT"] == "${{ needs.http-contract.result }}"
+    assert gate["if"] == "${{ !cancelled() }}"
+    for result in ("success", "failure", "skipped", "cancelled"):
+        env = {**os.environ, "PLAN_RESULT": "success", "PACKAGES": "[]", "PACKAGE_RESULT": "skipped"}
+        outcome = subprocess.run(
+            ["bash", "-e", "-c", gate["run"]], env={**env, "HTTP_CONTRACT_RESULT": result}
+        )
+        assert (outcome.returncode == 0) == (result == "success"), result
 
 
 def test_verify_enforces_package_unit_coverage():

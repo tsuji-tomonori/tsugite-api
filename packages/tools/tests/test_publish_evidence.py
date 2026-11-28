@@ -1,0 +1,145 @@
+"""実際のGit履歴を使い、マージ方式ごとの証跡の保存順と再実行を検証する。"""
+
+import json
+import os
+import subprocess
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "ci/publish_evidence.sh"
+
+
+def test_publish_each_merged_pull_once(tmp_path: Path) -> None:
+    """通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。"""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    remote = tmp_path / "remote"
+    subprocess.run(["git", "init", "-q", "--bare", remote], check=True)
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+    def commit(subject: str) -> str:
+        git("commit", "--allow-empty", "-qm", subject)
+        return git("rev-parse", "HEAD")
+
+    git("init", "-qb", "main")
+    git("config", "user.name", "test")
+    git("config", "user.email", "test@example.com")
+    git("remote", "add", "origin", str(remote))
+    commit("初期化")
+    git("switch", "-qc", "feature")
+    workflow = repo / ".github/workflows/evidence.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.touch()
+    git("add", ".")
+    normal_head = commit("証跡の保存を追加")
+    git("switch", "-q", "main")
+    git("merge", "--no-ff", "-qm", "通常マージ", "feature")
+    normal = git("rev-parse", "HEAD")
+    direct = commit("直接更新")
+    squash = commit("squashマージ")
+    midway = commit("rebase途中")
+    rebase = commit("rebase最終")
+    latest = commit("自動生成")
+    checked = {normal: normal_head, squash: "a" * 40, rebase: "b" * 40}
+    repository = "example/repo"
+    pulls = [
+        {
+            "number": n,
+            "merged_at": "2026-11-28",
+            "base": {"ref": "main", "repo": {"full_name": repository}},
+            "merge_commit_sha": merge,
+            "head": {"sha": head},
+        }
+        for n, (merge, head) in enumerate(checked.items(), 1)
+    ]
+    pulls += [
+        {**pulls[0], "merged_at": None, "merge_commit_sha": direct},
+        {
+            **pulls[1],
+            "base": {"ref": "other", "repo": {"full_name": repository}},
+            "merge_commit_sha": midway,
+        },
+    ]
+    gh = tmp_path / "gh"
+    gh.write_text(
+        r"""#!/bin/bash
+set -eu
+case "$1 $2" in
+    'api --paginate')
+        if [[ "$3" == --slurp ]]; then cat "$PULLS"; exit; fi
+        sha=${3##*head_sha=}
+        sha=${sha%%&*}
+        if [[ "$sha" == "$NORMAL_HEAD" ]]; then number=1; else number=0; fi
+        jq -nc --arg head "$sha" --argjson n "$number" '{workflow_runs:[
+          {id:"unrelated",pull_requests:[{number:999}]},
+          {id:"different-artifact",pull_requests:[]},
+          {id:$head,pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
+        ]}'
+        ;;
+    'run download')
+        dir="${!#}"
+        mkdir "$dir/items"
+        head="$3"
+        case "$head" in
+          unrelated) exit 1 ;;
+          different-artifact) echo 999 > "$dir/source-pr" ;;
+          "$NORMAL_HEAD") ;;
+          "$SQUASH_HEAD") echo 2 > "$dir/source-pr" ;;
+          *) echo 3 > "$dir/source-pr" ;;
+        esac
+        if [[ "$head" == "${BAD_HEAD:-}" ]]; then head=wrong; fi
+        echo "対象コミット　\`$head\`" > "$dir/report.md"
+        echo '<testsuite/>' > "$dir/requirements.xml"
+        ;;
+    *) exit 2 ;;
+esac
+""",
+        encoding="utf-8",
+    )
+    gh.chmod(0o755)
+    records = tmp_path / "pulls.json"
+    records.write_text(json.dumps([pulls[:2], pulls[2:]]))
+
+    def publish(tip: str, bad: str = "", event: int | None = None) -> subprocess.CompletedProcess:
+        env = {
+            **os.environ,
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "PULLS": str(records),
+            "NORMAL_HEAD": normal_head,
+            "SQUASH_HEAD": checked[squash],
+            "GITHUB_EVENT_NAME": "workflow_dispatch" if event is None else "pull_request_target",
+            "TARGET_MERGE": tip if event is not None else "",
+            "TARGET_PR": str(event) if event is not None else "",
+            "TARGET_HEAD": checked.get(tip, normal_head),
+            "BAD_HEAD": bad,
+            "GITHUB_REPOSITORY": repository,
+            "GITHUB_SERVER_URL": "https://github.com",
+            "GITHUB_SHA": tip,
+        }
+        return subprocess.run(["bash", SCRIPT], cwd=repo, env=env, capture_output=True, text=True)
+
+    def saved(trailer: str) -> list[str]:
+        return git(
+            "log", "--reverse", f"--format=%(trailers:key={trailer},valueonly)", "origin/evidence"
+        ).split()
+
+    assert publish(latest, bad=checked[squash]).returncode != 0
+    assert saved("Source-merge") == [normal]
+    records.write_text(json.dumps([[pull for pull in pulls if pull["merge_commit_sha"] != rebase]]))
+    result = publish(rebase, event=3)
+    assert result.returncode == 0, result.stderr
+    assert saved("Source-merge") == list(checked)
+    assert saved("Source-head") == list(checked.values())
+    assert saved("Source-pr") == ["1", "2", "3"]
+    tip = git("rev-parse", "origin/evidence")
+    assert publish(latest).returncode == 0
+    assert publish(normal, event=1).returncode == 0
+    assert publish(normal, event=99).returncode != 0
+    assert publish(direct, event=8).returncode != 0
+    assert git("rev-parse", "origin/evidence") == tip
+    records.write_text(json.dumps([[{**pulls[0], "merge_commit_sha": latest}] * 2]))
+    assert publish(latest).returncode != 0
+    records.write_text("unavailable")
+    assert publish(latest).returncode != 0
+    assert git("rev-parse", "origin/evidence") == tip

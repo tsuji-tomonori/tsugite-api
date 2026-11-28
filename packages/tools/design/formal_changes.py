@@ -75,31 +75,6 @@ def model_declarations(source: str, domain: str) -> dict:
     return {decl["name"]: decl for decl in module["declarations"]}
 
 
-def referenced_names(node) -> Iterator[str]:
-    """Quint式の名前参照と演算子の呼び出しをたどる。"""
-    if isinstance(node, dict):
-        if node.get("kind") == "name":
-            yield node["name"]
-        elif node.get("kind") == "app":
-            yield node["opcode"]
-        for value in node.values():
-            yield from referenced_names(value)
-    elif isinstance(node, list):
-        for value in node:
-            yield from referenced_names(value)
-
-
-def relevant_declarations(declarations: dict, case: str) -> dict:
-    pending = ["init", "step", "safe", case]
-    reached = {}
-    while pending:
-        name = pending.pop()
-        if name in declarations and name not in reached:
-            reached[name] = declarations[name]
-            pending.extend(referenced_names(reached[name]))
-    return reached
-
-
 def model_changes(base: str) -> Callable[[str], bool]:
     changed = set(git("diff", "--name-only", "-z", base, "HEAD", "--", str(FORMAL)).split("\0"))
 
@@ -111,6 +86,13 @@ def model_changes(base: str) -> Callable[[str], bool]:
         return model_declarations(git("show", f"{revision}:{path}"), domain)
 
     @cache
+    def traces(revision: str) -> dict:
+        path = f"{FORMAL}/cases.json"
+        if not git("ls-tree", "--name-only", revision, "--", path):
+            return {}
+        return json.loads(git("show", f"{revision}:{path}"))
+
+    @cache
     def changed_case(ref: str) -> bool:
         if not re.fullmatch(r"[A-Za-z_]\w*\.[A-Za-z_]\w*Test", ref):
             raise ValueError(f"Quintケースの指定が不正です: {ref}")
@@ -118,8 +100,8 @@ def model_changes(base: str) -> Callable[[str], bool]:
         if f"{FORMAL}/{domain}.qnt" not in changed:
             return False
 
-        return relevant_declarations(declarations(base, domain), case) != relevant_declarations(
-            declarations("HEAD", domain), case
+        return declarations(base, domain).get(case) != declarations("HEAD", domain).get(case) or (
+            traces(base).get(ref) != traces("HEAD").get(ref)
         )
 
     return changed_case

@@ -35,6 +35,8 @@ def missing_responses(document, report):
 
 def measure(spec, target, *options):
     output = REPORTS / spec.stem
+    report = output / "coverage.json"
+    report.unlink(missing_ok=True)
     subprocess.run(
         [
             sys.executable,
@@ -49,9 +51,7 @@ def measure(spec, target, *options):
         ],
         check=True,
     )
-    missing = missing_responses(
-        yaml.safe_load(spec.read_text()), json.loads((output / "coverage.json").read_text())
-    )
+    missing = missing_responses(yaml.safe_load(spec.read_text()), json.loads(report.read_text()))
     if missing:
         raise SystemExit(
             "\n".join(

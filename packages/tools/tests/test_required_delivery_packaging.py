@@ -68,6 +68,8 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/frontend/src/web_app/content/guide_search.py",
     ):
         put(tmp_path, path, Path(path).name.encode())
+    config = "deploy/config/catalog-sample.toml"
+    put(tmp_path, config, (build_backend.ROOT / config).read_bytes())
     monkeypatch.setattr(build_backend, "ROOT", tmp_path)
     monkeypatch.setattr(build_chat, "ROOT", tmp_path)
     monkeypatch.setattr(build_chat, "BUILD", tmp_path / "build")
@@ -98,6 +100,9 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     build_backend.build()
     out = root / "build"
     package = out / "lambda"
+    from sample_api.products.parcel_tracking import app
+
+    assert json.loads((package / "catalog-sample.json").read_bytes()) == app.openapi()
     for name in (
         "app/main.py",
         "alembic.ini",

@@ -44,3 +44,58 @@ def test_grants_public_tables_without_altering_the_schema(monkeypatch, chat):
     chat_grants = [s for s in statements if s.startswith("GRANT ") and s.endswith(" TO tsugite_chat")]
     assert chat_grants == (["GRANT SELECT ON assets, asset_routes TO tsugite_chat"] if chat else [])
     assert (f"AWS IAM GRANT tsugite_chat TO '{chat_arn}'" in statements) == chat
+
+
+def test_catalog_sample_is_installed_once(portal, tmp_path):
+    """標準構成の商品を実仕様・検証環境で公開し、再配備では掲載取り下げと既存商品の状態を保つ。"""
+    import json
+    import tomllib
+    from pathlib import Path
+
+    from app.integrations.spec_archive import canonical
+    from sample_api.products.parcel_tracking import app
+    from sqlalchemy import func, select
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Asset, Event, SpecRelease
+    from tsugite_db.session import engine
+
+    from tests.support.catalog import FORM, headers
+
+    sample = tomllib.loads(Path("deploy/config/catalog-sample.toml").read_text())
+    sample["target"] = "stock-sandbox"
+    spec_path = tmp_path / "catalog-sample.json"
+    spec_path.write_bytes(canonical(app.openapi()))
+    existing = (
+        portal.post("/api/apis", headers=headers(portal, "provider"), json=FORM)
+        .raise_for_status()
+        .json()
+    )
+    with Session(engine()) as db, db.begin():
+        migrate.install_catalog_sample(db, sample, spec_path, "first")
+    consumer = headers(portal, "consumer")
+    row = portal.get("/api/apis/" + sample["id"], headers=consumer).raise_for_status().json()
+    assert (row["id"], row["name"], row["slug"], row["published"]) == (
+        sample["id"],
+        sample["name"],
+        sample["slug"],
+        True,
+    )
+    assert row["spec"] == app.openapi() and row["base_path"] == "/parcel-tracking"
+    with Session(engine()) as db, db.begin():
+        asset = db.get_one(Asset, sample["id"])
+        assert json.loads(asset.targets) == {"sandbox": "stock-sandbox"}
+        asset.published = False
+    with Session(engine()) as db, db.begin():
+        migrate.install_catalog_sample(db, sample, spec_path, "again")
+        assert db.get_one(Asset, sample["id"]).published is False
+        original = db.get_one(Asset, existing["id"])
+        assert not original.published and original.revision == existing["revision"]
+        assert (
+            db.scalar(
+                select(func.count()).select_from(SpecRelease).where(SpecRelease.asset_id == sample["id"])
+            )
+            == 1
+        )
+        assert list(db.scalars(select(Event.request_id).where(Event.asset_id == sample["id"]))) == [
+            "first"
+        ]

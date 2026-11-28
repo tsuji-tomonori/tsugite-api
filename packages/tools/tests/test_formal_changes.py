@@ -1,7 +1,9 @@
 """一時リポジトリの分岐点と変更した方針から、同じPRの形式仕様だけを照合する。"""
 
 import json
+import runpy
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -106,8 +108,8 @@ def test_renamed_item_and_other_branch_use_merge_base(pr):
         gate.check(target)
 
 
-def test_only_referenced_runs_or_shared_model_count(pr, monkeypatch):
-    """Quintの解析結果からコメント・内部番号・別ケースを除き、参照ケースの追加や共通モデルの変更を認める。"""
+def test_only_referenced_runs_or_traces_count(pr, monkeypatch):
+    """Quintの解析結果からコメント・内部番号・別ケースを除き、参照ケースの追加や期待状態の変更だけを認める。"""
     path, commit = pr
     model = gate.FORMAL / "review.qnt"
 
@@ -125,6 +127,8 @@ def test_only_referenced_runs_or_shared_model_count(pr, monkeypatch):
         {"qualifier": "run", "name": "approveTest", "expr": {"kind": "int", "value": 1, "id": 1}},
         {"qualifier": "run", "name": "otherTest", "expr": {"value": 2}},
         {"qualifier": "val", "name": "safe", "expr": {"value": True}},
+        {"qualifier": "action", "name": "step", "expr": {"kind": "app", "opcode": "reject"}},
+        {"qualifier": "action", "name": "reject", "expr": {"value": 403}},
     ]
 
     def save():
@@ -137,6 +141,7 @@ def test_only_referenced_runs_or_shared_model_count(pr, monkeypatch):
     declarations[0]["doc"] = "新しいコメント"
     declarations[0]["expr"]["id"] = 88
     declarations[1]["expr"]["value"] = 10
+    declarations[4]["expr"]["value"] = 409
     save()
     with pytest.raises(ValueError, match="review.approveTest"):
         gate.check(base)
@@ -151,4 +156,31 @@ def test_only_referenced_runs_or_shared_model_count(pr, monkeypatch):
         "args": [{"kind": "name", "name": "unused"}],
     }
     save()
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(base)
+    traces = gate.FORMAL / "cases.json"
+    traces.write_text(json.dumps({"review.otherTest": [{"state": "rejected"}]}))
+    save()
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(base)
+    traces.write_text(json.dumps({"review.approveTest": [{"state": "approved"}]}))
+    save()
     gate.check(base)
+
+
+def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
+    """新しいモデルの宣言を差分として認め、不正な形式参照はCLIで理由を返して拒否する。"""
+    path, commit = pr
+    base = commit()
+    path.write_text(item(POLICY.replace("承認する。", "審査する。")))
+    (gate.FORMAL / "review.qnt").write_text("module review { run approveTest = true }")
+    commit()
+    monkeypatch.setattr(gate, "model_declarations", lambda source, domain: {"approveTest": source})
+    gate.check(base)
+    path.write_text(item(POLICY.replace("review.approveTest", "review.safe")))
+    commit()
+    monkeypatch.setattr(sys, "argv", ["formal_changes", "--base", base])
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(gate.__file__, run_name="__main__")
+    assert error.value.code == 1
+    assert "Quintケースの指定が不正です: review.safe" in capsys.readouterr().err
