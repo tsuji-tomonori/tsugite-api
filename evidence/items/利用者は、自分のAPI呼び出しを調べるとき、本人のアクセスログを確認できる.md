@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
+対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E8%87%AA%E5%88%86%E3%81%AEAPI%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E6%9C%AC%E4%BA%BA%E3%81%AE%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%AD%E3%82%B0%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E8%87%AA%E5%88%86%E3%81%AEAPI%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E6%9C%AC%E4%BA%BA%E3%81%AE%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%AD%E3%82%B0%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 
-結果　成功（0.906 秒）
+結果　成功（0.331 秒）
 
 実行したコマンド
 
@@ -65,7 +65,7 @@ L340 成立　ids(lead) == {'own'}
 
 `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support`
 
-結果　成功（10.336 秒）
+結果　成功（7.916 秒）
 
 検索条件を閉じたスマートフォンのアクセスログ一覧
 
@@ -73,44 +73,9 @@ L340 成立　ids(lead) == {'own'}
 
 ### 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。（形式仕様の操作と期待状態を照合する。）
 
-`packages/backend/tests/test_quint_governance.py::test_log_history[audit.auditLogTest]`
-
-結果　成功（0.346 秒）
-
-実行したコマンド
-
-```sh
-/home/runner/work/tsugite-api/tsugite-api/.venv/bin/python -m pytest -q packages/backend/tests --cov --cov-config=pyproject.toml --junitxml=artifacts/packages-backend-tests.xml --given-md=artifacts/packages-backend-tests.md --given-html=artifacts/packages-backend-tests.html
-```
-
-実行結果
-
-```text
-packages/backend/tests/test_quint_governance.py::test_log_history[audit.auditLogTest]　成功
-POST /api/demo/admin → HTTP 200
-PUT /api/workspace/units/corp → HTTP 200
-PUT /api/workspace/units/east → HTTP 200
-PUT /api/workspace/units/desk → HTTP 200
-PUT /api/workspace/units/west → HTTP 200
-PUT /api/workspace/units/field → HTTP 200
-PUT /api/workspace/memberships → HTTP 200（7回）
-POST /api/demo/applicant → HTTP 200
-POST /api/demo/approver → HTTP 200
-POST /api/demo/neighbor → HTTP 200
-POST /api/demo/title-user → HTTP 200
-POST /api/demo/auditor → HTTP 200
-GET /api/access-logs/detail → HTTP 200（4回）
-L142 成立　resp.status_code == step['response']（6回）
-L144 成立　resp.json()['request_id'] == trace（4回）
-GET /api/access-logs/detail → HTTP 404
-GET /api/access-logs/detail → HTTP 403
-```
-
-### 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。（形式仕様の操作と期待状態を照合する。）
-
 `packages/backend/tests/test_quint_governance.py::test_log_history[audit.personalLogTest]`
 
-結果　成功（0.321 秒）
+結果　成功（0.211 秒）
 
 実行したコマンド
 

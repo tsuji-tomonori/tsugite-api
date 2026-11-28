@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
+対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81API%E3%82%92%E4%B8%80%E6%99%82%E7%9A%84%E3%81%AB%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%99%E3%81%A8%E3%81%8D%E3%80%81%E7%9F%AD%E6%9C%9FBearer%E3%82%92%E7%99%BA%E8%A1%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81API%E3%82%92%E4%B8%80%E6%99%82%E7%9A%84%E3%81%AB%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%99%E3%81%A8%E3%81%8D%E3%80%81%E7%9F%AD%E6%9C%9FBearer%E3%82%92%E7%99%BA%E8%A1%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `tests/e2e/browser/test_credentials_console.py::test_credentials_console`
 
-結果　成功（68.465 秒）
+結果　成功（66.174 秒）
 
 短期Bearer・アプリ・システム認証の一覧と対象操作、更新条件
 
@@ -37,49 +37,11 @@ packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.l
 L70 成立　code == step['response']（6回）
 ```
 
-### 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。（形式仕様の操作と期待状態を照合する。）
-
-`packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.operationsTest]`
-
-結果　成功（0.001 秒）
-
-実行したコマンド
-
-```sh
-/home/runner/work/tsugite-api/tsugite-api/.venv/bin/python -m pytest -q packages/backend/tests --cov --cov-config=pyproject.toml --junitxml=artifacts/packages-backend-tests.xml --given-md=artifacts/packages-backend-tests.md --given-html=artifacts/packages-backend-tests.html
-```
-
-実行結果
-
-```text
-packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.operationsTest]　成功
-L70 成立　code == step['response']（4回）
-```
-
-### 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。（形式仕様の操作と期待状態を照合する。）
-
-`packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.rotatedTest]`
-
-結果　成功（0.001 秒）
-
-実行したコマンド
-
-```sh
-/home/runner/work/tsugite-api/tsugite-api/.venv/bin/python -m pytest -q packages/backend/tests --cov --cov-config=pyproject.toml --junitxml=artifacts/packages-backend-tests.xml --given-md=artifacts/packages-backend-tests.md --given-html=artifacts/packages-backend-tests.html
-```
-
-実行結果
-
-```text
-packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.rotatedTest]　成功
-L70 成立　code == step['response']（2回）
-```
-
 ### 認証方式に応じた手順で期限付きトークンを発行し、利用後は対象の認証情報だけを失効させる。（本人の短期Bearerで承認済みAPI全体を呼べる）
 
 `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials[bearer-all]`
 
-結果　成功（0.382 秒）
+結果　成功（0.217 秒）
 
 実行したコマンド
 
@@ -95,10 +57,10 @@ POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/demo/admin → HTTP 200（2回）
 POST /api/apis → HTTP 201
-PUT /api/apis/049286b932b34208b9d7f17587f893ac/publication → HTTP 200
-POST /api/apis/049286b932b34208b9d7f17587f893ac/publication-decisions → HTTP 200
-POST /api/apis/049286b932b34208b9d7f17587f893ac/requests → HTTP 201
-POST /api/requests/049286b932b34208b9d7f17587f893ac/finance/sandbox → HTTP 200
+PUT /api/apis/3c3bef9b5a734211943eb9099a4c3b59/publication → HTTP 200
+POST /api/apis/3c3bef9b5a734211943eb9099a4c3b59/publication-decisions → HTTP 200
+POST /api/apis/3c3bef9b5a734211943eb9099a4c3b59/requests → HTTP 201
+POST /api/requests/3c3bef9b5a734211943eb9099a4c3b59/finance/sandbox → HTTP 200
 GET /api/me → HTTP 200
 PUT /api/workspace/memberships → HTTP 200
 L62 成立　assigned.status_code == 200
@@ -109,7 +71,7 @@ L93 成立　token['token_type'] == 'Bearer' and 0 < token['expires_in'] <= 720
 L94 成立　0 < token['refresh_after'] <= 240 and token['refresh_at'] < token['expires_at']
 L95 成立　portal.get(invoke_url, headers={'Authorization': f"Bearer {token['access_token']}"}).status_code == 200（6回）
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
-DELETE /api/keys/fba913e0538049d59e7ded3bd3358b88 → HTTP 200
+DELETE /api/keys/8d508e7b20f34481b7061dcdfda55708 → HTTP 200
 L106 成立　retired.status_code == 200 and retired.json()['revoked']
 GET /api/keys → HTTP 200
 L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
@@ -119,7 +81,7 @@ L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
 
 `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials[bearer-project]`
 
-結果　成功（0.376 秒）
+結果　成功（0.212 秒）
 
 実行したコマンド
 
@@ -135,10 +97,10 @@ POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/demo/admin → HTTP 200（2回）
 POST /api/apis → HTTP 201
-PUT /api/apis/9724a42ef82d433fa247c0e81173a895/publication → HTTP 200
-POST /api/apis/9724a42ef82d433fa247c0e81173a895/publication-decisions → HTTP 200
-POST /api/apis/9724a42ef82d433fa247c0e81173a895/requests → HTTP 201
-POST /api/requests/9724a42ef82d433fa247c0e81173a895/finance/sandbox → HTTP 200
+PUT /api/apis/33bfbbf456e749e6b316a9f99beb5cfc/publication → HTTP 200
+POST /api/apis/33bfbbf456e749e6b316a9f99beb5cfc/publication-decisions → HTTP 200
+POST /api/apis/33bfbbf456e749e6b316a9f99beb5cfc/requests → HTTP 201
+POST /api/requests/33bfbbf456e749e6b316a9f99beb5cfc/finance/sandbox → HTTP 200
 GET /api/me → HTTP 200
 PUT /api/workspace/memberships → HTTP 200
 L62 成立　assigned.status_code == 200
@@ -149,7 +111,7 @@ L93 成立　token['token_type'] == 'Bearer' and 0 < token['expires_in'] <= 720
 L94 成立　0 < token['refresh_after'] <= 240 and token['refresh_at'] < token['expires_at']
 L95 成立　portal.get(invoke_url, headers={'Authorization': f"Bearer {token['access_token']}"}).status_code == 200（6回）
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
-DELETE /api/keys/22612a4a4de9482aa31f60688396a32a → HTTP 200
+DELETE /api/keys/55c9188ed3e94f80b7154e380667f0ca → HTTP 200
 L106 成立　retired.status_code == 200 and retired.json()['revoked']
 GET /api/keys → HTTP 200
 L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
@@ -159,7 +121,7 @@ L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
 
 `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials[app-personal]`
 
-結果　成功（0.401 秒）
+結果　成功（0.256 秒）
 
 実行したコマンド
 
@@ -175,10 +137,10 @@ POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/demo/admin → HTTP 200（2回）
 POST /api/apis → HTTP 201
-PUT /api/apis/c1f604fe3bb849ec97cb125662a1e126/publication → HTTP 200
-POST /api/apis/c1f604fe3bb849ec97cb125662a1e126/publication-decisions → HTTP 200
-POST /api/apis/c1f604fe3bb849ec97cb125662a1e126/requests → HTTP 201
-POST /api/requests/c1f604fe3bb849ec97cb125662a1e126/finance/sandbox → HTTP 200
+PUT /api/apis/239c6984988b46c198aba11770872c06/publication → HTTP 200
+POST /api/apis/239c6984988b46c198aba11770872c06/publication-decisions → HTTP 200
+POST /api/apis/239c6984988b46c198aba11770872c06/requests → HTTP 201
+POST /api/requests/239c6984988b46c198aba11770872c06/finance/sandbox → HTTP 200
 GET /api/me → HTTP 200
 PUT /api/workspace/memberships → HTTP 200
 L62 成立　assigned.status_code == 200
@@ -192,11 +154,11 @@ L93 成立　token['token_type'] == 'Bearer' and 0 < token['expires_in'] <= 720
 L94 成立　0 < token['refresh_after'] <= 240 and token['refresh_at'] < token['expires_at']
 L95 成立　portal.get(invoke_url, headers={'Authorization': f"Bearer {token['access_token']}"}).status_code == 200（6回）
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
-POST /api/credentials/e22fa6ad58fc455aaed6112f42165059/rotate → HTTP 200
+POST /api/credentials/9e46098cc0cf4234acd6f8f9f7770acc/rotate → HTTP 200
 L101 成立　rotated.status_code == 200
 L102 成立　rotated.json()['client_secret'] != item['client_secret']
 L104 成立　updated_token.status_code == 200 and updated_token.json()['access_token']
-DELETE /api/keys/e22fa6ad58fc455aaed6112f42165059 → HTTP 200
+DELETE /api/keys/9e46098cc0cf4234acd6f8f9f7770acc → HTTP 200
 L106 成立　retired.status_code == 200 and retired.json()['revoked']
 GET /api/keys → HTTP 200
 L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
@@ -206,7 +168,7 @@ L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
 
 `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials[app-for-members]`
 
-結果　成功（0.409 秒）
+結果　成功（0.352 秒）
 
 実行したコマンド
 
@@ -222,10 +184,10 @@ POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/demo/admin → HTTP 200（2回）
 POST /api/apis → HTTP 201
-PUT /api/apis/20bf2ecdae534db58da6a16d76100123/publication → HTTP 200
-POST /api/apis/20bf2ecdae534db58da6a16d76100123/publication-decisions → HTTP 200
-POST /api/apis/20bf2ecdae534db58da6a16d76100123/requests → HTTP 201
-POST /api/requests/20bf2ecdae534db58da6a16d76100123/finance/sandbox → HTTP 200
+PUT /api/apis/281c035ccd294827b678fb3b40464297/publication → HTTP 200
+POST /api/apis/281c035ccd294827b678fb3b40464297/publication-decisions → HTTP 200
+POST /api/apis/281c035ccd294827b678fb3b40464297/requests → HTTP 201
+POST /api/requests/281c035ccd294827b678fb3b40464297/finance/sandbox → HTTP 200
 GET /api/me → HTTP 200
 PUT /api/workspace/memberships → HTTP 200
 L62 成立　assigned.status_code == 200
@@ -239,11 +201,11 @@ L93 成立　token['token_type'] == 'Bearer' and 0 < token['expires_in'] <= 720
 L94 成立　0 < token['refresh_after'] <= 240 and token['refresh_at'] < token['expires_at']
 L95 成立　portal.get(invoke_url, headers={'Authorization': f"Bearer {token['access_token']}"}).status_code == 200（6回）
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
-POST /api/credentials/54cbed30cb674011a18cc19bba9a2f2f/rotate → HTTP 200
+POST /api/credentials/5aa20bbc381949cd8d8292dd4b6a9f87/rotate → HTTP 200
 L101 成立　rotated.status_code == 200
 L102 成立　rotated.json()['client_secret'] != item['client_secret']
 L104 成立　updated_token.status_code == 200 and updated_token.json()['access_token']
-DELETE /api/keys/54cbed30cb674011a18cc19bba9a2f2f → HTTP 200
+DELETE /api/keys/5aa20bbc381949cd8d8292dd4b6a9f87 → HTTP 200
 L106 成立　retired.status_code == 200 and retired.json()['revoked']
 GET /api/keys → HTTP 200
 L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
@@ -253,7 +215,7 @@ L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))
 
 `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials[system-project]`
 
-結果　成功（0.396 秒）
+結果　成功（0.624 秒）
 
 実行したコマンド
 
@@ -269,10 +231,10 @@ POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/demo/admin → HTTP 200（2回）
 POST /api/apis → HTTP 201
-PUT /api/apis/1f03414271854846a24c88a412768dec/publication → HTTP 200
-POST /api/apis/1f03414271854846a24c88a412768dec/publication-decisions → HTTP 200
-POST /api/apis/1f03414271854846a24c88a412768dec/requests → HTTP 201
-POST /api/requests/1f03414271854846a24c88a412768dec/finance/sandbox → HTTP 200
+PUT /api/apis/d6a5616302dc4177a0ca38f2c84a2e1e/publication → HTTP 200
+POST /api/apis/d6a5616302dc4177a0ca38f2c84a2e1e/publication-decisions → HTTP 200
+POST /api/apis/d6a5616302dc4177a0ca38f2c84a2e1e/requests → HTTP 201
+POST /api/requests/d6a5616302dc4177a0ca38f2c84a2e1e/finance/sandbox → HTTP 200
 GET /api/me → HTTP 200
 PUT /api/workspace/memberships → HTTP 200
 L62 成立　assigned.status_code == 200
@@ -285,11 +247,11 @@ L93 成立　token['token_type'] == 'Bearer' and 0 < token['expires_in'] <= 720
 L94 成立　0 < token['refresh_after'] <= 240 and token['refresh_at'] < token['expires_at']
 L95 成立　portal.get(invoke_url, headers={'Authorization': f"Bearer {token['access_token']}"}).status_code == 200（6回）
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
-POST /api/credentials/08466ca7fb8b4476bfb0ceedc497703c/rotate → HTTP 200
+POST /api/credentials/06c1dd4fbb634fcd9abea49bd63987e0/rotate → HTTP 200
 L101 成立　rotated.status_code == 200
 L102 成立　rotated.json()['client_secret'] != item['client_secret']
 L104 成立　updated_token.status_code == 200 and updated_token.json()['access_token']
-DELETE /api/keys/08466ca7fb8b4476bfb0ceedc497703c → HTTP 200
+DELETE /api/keys/06c1dd4fbb634fcd9abea49bd63987e0 → HTTP 200
 L106 成立　retired.status_code == 200 and retired.json()['revoked']
 GET /api/keys → HTTP 200
 L108 成立　any((key['id'] == key_id and key['revoked'] for key in keys))

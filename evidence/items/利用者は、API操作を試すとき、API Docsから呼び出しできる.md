@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
+対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81API%E6%93%8D%E4%BD%9C%E3%82%92%E8%A9%A6%E3%81%99%E3%81%A8%E3%81%8D%E3%80%81API%20Docs%E3%81%8B%E3%82%89%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81API%E6%93%8D%E4%BD%9C%E3%82%92%E8%A9%A6%E3%81%99%E3%81%A8%E3%81%8D%E3%80%81API%20Docs%E3%81%8B%E3%82%89%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens`
 
-結果　成功（0.010 秒）
+結果　成功（0.007 秒）
 
 実行したコマンド
 
@@ -32,7 +32,7 @@ L347 成立　[(span.getAttribute('class'), span.firstChild.data) for span in bl
 
 `tests/e2e/browser/test_api_docs.py::test_openapi_key_console`
 
-結果　成功（11.669 秒）
+結果　成功（9.040 秒）
 
 OpenAPIの参照を解決した配送見積のパラメータ・入力と応答のスキーマ
 
@@ -46,7 +46,7 @@ OpenAPIの参照を解決した配送見積のパラメータ・入力と応答�
 
 `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types[different-grant]`
 
-結果　成功（0.182 秒）
+結果　成功（0.152 秒）
 
 実行したコマンド
 
@@ -61,11 +61,11 @@ packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_ac
 POST /api/demo/consumer → HTTP 200
 POST /api/credentials → HTTP 201
 L565 成立　issued.status_code == 201
-POST /api/credentials/1a2c340f41f14891ad23dc0f8aa0fb98/token-exchange → HTTP 400
+POST /api/credentials/cadf2a5a387b4679889799d94bee4beb/token-exchange → HTTP 400
 L576 成立　invalid.status_code == 400
 L577 成立　invalid.json()['error'] == expected_error and invalid.json()['error_description']
 L578 成立　'access_token' not in invalid.json()
-POST /api/credentials/1a2c340f41f14891ad23dc0f8aa0fb98/token-exchange → HTTP 200
+POST /api/credentials/cadf2a5a387b4679889799d94bee4beb/token-exchange → HTTP 200
 L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_type'] == token_type
 ```
 
@@ -73,7 +73,7 @@ L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_ty
 
 `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types[id-token-kind]`
 
-結果　成功（0.175 秒）
+結果　成功（0.097 秒）
 
 実行したコマンド
 
@@ -88,11 +88,11 @@ packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_ac
 POST /api/demo/consumer → HTTP 200
 POST /api/credentials → HTTP 201
 L565 成立　issued.status_code == 201
-POST /api/credentials/7ce05ac694f340448d78a29ebac5b70a/token-exchange → HTTP 400
+POST /api/credentials/a12e384fe601457690757ab4b0975e69/token-exchange → HTTP 400
 L576 成立　invalid.status_code == 400
 L577 成立　invalid.json()['error'] == expected_error and invalid.json()['error_description']
 L578 成立　'access_token' not in invalid.json()
-POST /api/credentials/7ce05ac694f340448d78a29ebac5b70a/token-exchange → HTTP 200
+POST /api/credentials/a12e384fe601457690757ab4b0975e69/token-exchange → HTTP 200
 L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_type'] == token_type
 ```
 
@@ -100,7 +100,7 @@ L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_ty
 
 `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types[unsupported-result]`
 
-結果　成功（0.179 秒）
+結果　成功（0.102 秒）
 
 実行したコマンド
 
@@ -115,11 +115,11 @@ packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_ac
 POST /api/demo/consumer → HTTP 200
 POST /api/credentials → HTTP 201
 L565 成立　issued.status_code == 201
-POST /api/credentials/2416ca83a5c247fda8a72406423ff5d5/token-exchange → HTTP 400
+POST /api/credentials/55362a4c594c4731bfb5bea9e4c1f5d3/token-exchange → HTTP 400
 L576 成立　invalid.status_code == 400
 L577 成立　invalid.json()['error'] == expected_error and invalid.json()['error_description']
 L578 成立　'access_token' not in invalid.json()
-POST /api/credentials/2416ca83a5c247fda8a72406423ff5d5/token-exchange → HTTP 200
+POST /api/credentials/55362a4c594c4731bfb5bea9e4c1f5d3/token-exchange → HTTP 200
 L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_type'] == token_type
 ```
 
@@ -127,7 +127,7 @@ L580 成立　corrected.status_code == 200 and corrected.json()['issued_token_ty
 
 `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl[existing]`
 
-結果　成功（0.016 秒）
+結果　成功（0.010 秒）
 
 実行したコマンド
 
@@ -149,7 +149,7 @@ L156 成立　'{"stock": 12}' in command
 
 `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl[first-use]`
 
-結果　成功（0.010 秒）
+結果　成功（0.006 秒）
 
 実行したコマンド
 
@@ -171,7 +171,7 @@ L156 成立　'{"stock": 12}' in command
 
 `tests/e2e/browser/test_api_docs.py::test_openapi_key_console`
 
-結果　成功（11.669 秒）
+結果　成功（9.040 秒）
 
 送信中のボタンの右側に文字と同色の砂時計が表示される
 
@@ -185,7 +185,7 @@ L156 成立　'{"stock": 12}' in command
 
 `tests/e2e/browser/test_api_docs.py::test_openapi_key_console`
 
-結果　成功（11.669 秒）
+結果　成功（9.040 秒）
 
 選んだ個人キーでHTTPSの配送見積を呼び出し、3個分の1,050円とリクエストIDを確認
 
@@ -215,31 +215,11 @@ L104 成立　error.status_code == 403（4回）
 L106 成立　allowed == step['permitted']（7回）
 ```
 
-### 本人、別人、共有キーとマシンの権利を区別し、停止・失効を即時反映する。（形式仕様の操作と期待状態を照合する。）
-
-`packages/backend/tests/test_quint_policy.py::test_entitlement_policy[entitlement.stopTest]`
-
-結果　成功（0.001 秒）
-
-実行したコマンド
-
-```sh
-/home/runner/work/tsugite-api/tsugite-api/.venv/bin/python -m pytest -q packages/backend/tests --cov --cov-config=pyproject.toml --junitxml=artifacts/packages-backend-tests.xml --given-md=artifacts/packages-backend-tests.md --given-html=artifacts/packages-backend-tests.html
-```
-
-実行結果
-
-```text
-packages/backend/tests/test_quint_policy.py::test_entitlement_policy[entitlement.stopTest]　成功
-L104 成立　error.status_code == 403（5回）
-L106 成立　allowed == step['permitted']（7回）
-```
-
 ### 承認済み環境だけを表示し、同時実行でも同じ商品の個人認証情報を再利用する。
 
 `packages/frontend/tests/test_api_client.py::test_trial_uses_approved_environments_and_reuses_personal_credential`
 
-結果　成功（0.012 秒）
+結果　成功（0.009 秒）
 
 実行したコマンド
 
