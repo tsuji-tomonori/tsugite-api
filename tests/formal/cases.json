@@ -816,6 +816,38 @@
       "operation": "leave"
     }
   ],
+  "metadataview.supervisorTest": [
+    {
+      "groupLed": false,
+      "memberLinked": false,
+      "ruleActive": false,
+      "visible": false
+    },
+    {
+      "groupLed": true,
+      "memberLinked": true,
+      "ruleActive": false,
+      "visible": false
+    },
+    {
+      "groupLed": true,
+      "memberLinked": true,
+      "ruleActive": true,
+      "visible": true
+    },
+    {
+      "groupLed": true,
+      "memberLinked": false,
+      "ruleActive": true,
+      "visible": false
+    },
+    {
+      "groupLed": false,
+      "memberLinked": true,
+      "ruleActive": true,
+      "visible": false
+    }
+  ],
   "notifications.readTest": [
     {
       "operation": "init",

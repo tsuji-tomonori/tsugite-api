@@ -104,20 +104,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:24](../../../packages/backend/src/app/apis/governance/directory.py#L24) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | D | レコードを削除 | db.delete | [move_record:43](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L43) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [migrate_references:124](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L124) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_tree:129](../../../packages/backend/src/app/apis/governance/directory.py#L129) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_tree:148](../../../packages/backend/src/app/apis/governance/directory.py#L148) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [retire:176](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L176) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [asset_references:52](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L52) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retire:173](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L173) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_tree:130](../../../packages/backend/src/app/apis/governance/directory.py#L130) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_tree:149](../../../packages/backend/src/app/apis/governance/directory.py#L149) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [asset_references:60](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L60) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [retire:177](../../../packages/backend/src/app/apis/governance/unit_lifecycle.py#L177) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:40](../../../packages/backend/src/app/apis/governance/directory.py#L40) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:50](../../../packages/backend/src/app/apis/governance/directory.py#L50) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:55](../../../packages/backend/src/app/apis/governance/directory.py#L55) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:71](../../../packages/backend/src/app/apis/governance/directory.py#L71) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:51](../../../packages/backend/src/app/apis/governance/directory.py#L51) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:56](../../../packages/backend/src/app/apis/governance/directory.py#L56) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:72](../../../packages/backend/src/app/apis/governance/directory.py#L72) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -135,6 +135,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.directory.roster`
 - `app.apis.governance.directory.save_tree`
 - `app.apis.governance.members.administrator`
+- `app.apis.governance.members.projects`
 - `app.apis.governance.unit_lifecycle.asset_references`
 - `app.apis.governance.unit_lifecycle.conflict`
 - `app.apis.governance.unit_lifecycle.delete_unit`

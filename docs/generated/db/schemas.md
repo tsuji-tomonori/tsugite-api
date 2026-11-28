@@ -3322,6 +3322,7 @@
 | 項目の表示名 | label | 必須 | 文字列 |
 | 業務機能で使用中のデータパーツか | builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | public_values | 必須 | 真偽値 |
+| 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 必須 | 文字列 |
 
 <details><summary>JSON Schema</summary>
 
@@ -3340,6 +3341,10 @@
       "title": "項目の表示名",
       "type": "string"
     },
+    "leader_field": {
+      "title": "兼務するメンバーを通じて値を閲覧できるリーダーの所属項目",
+      "type": "string"
+    },
     "public_values": {
       "title": "値の名称を全利用者に公開するか",
       "type": "boolean"
@@ -3349,7 +3354,8 @@
     "key",
     "label",
     "builtin",
-    "public_values"
+    "public_values",
+    "leader_field"
   ],
   "title": "利用者のメタデータ項目",
   "type": "object"
@@ -3366,6 +3372,7 @@
 | --- | --- | --- | --- |
 | 画面に表示する項目名 | label | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 値の名称を全利用者に公開するか | public_values | 任意 | 真偽値、既定値 `false` |
+| 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 任意 | 文字列、最大文字数 `63`、既定値 `""` |
 
 <details><summary>JSON Schema</summary>
 
@@ -3377,6 +3384,12 @@
       "maxLength": 120,
       "minLength": 1,
       "title": "画面に表示する項目名",
+      "type": "string"
+    },
+    "leader_field": {
+      "default": "",
+      "maxLength": 63,
+      "title": "兼務するメンバーを通じて値を閲覧できるリーダーの所属項目",
       "type": "string"
     },
     "public_values": {

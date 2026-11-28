@@ -165,7 +165,7 @@ def test_save_attribute_definition(
     inputs = {"metadata-label": label, "metadata-key": key, "metadata-scope": selected}
     monkeypatch.setattr(view, "value", inputs.__getitem__)
     buttons.click("保存")
-    saved.assert_awaited_once_with(key, {"label": label, "public_values": public})
+    saved.assert_awaited_once_with(key, {"label": label, "public_values": public, "leader_field": ""})
 
 
 def test_profile_lists_assigned_values_and_roles(
