@@ -42,8 +42,14 @@ def exchange(address, method, path, query, body, headers, *, private=False):
             from botocore.awsrequest import AWSRequest
             from botocore.session import get_session
 
-            request = AWSRequest(method=method, url=f"https://{host}{resource}", data=body, headers=headers)
-            signer = SigV4Auth(get_session().get_credentials().get_frozen_credentials(), "execute-api", os.environ["AWS_REGION"])
+            request = AWSRequest(
+                method=method, url=f"https://{host}{resource}", data=body, headers=headers
+            )
+            signer = SigV4Auth(
+                get_session().get_credentials().get_frozen_credentials(),
+                "execute-api",
+                os.environ["AWS_REGION"],
+            )
             signer.add_auth(request)
             headers = dict(request.headers.items())
         conn.request(method, resource, body=body, headers=headers)

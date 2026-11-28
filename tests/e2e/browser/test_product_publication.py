@@ -119,5 +119,11 @@ def test_provider_saves_private_url_from_portal(tmp_path: Path, request: pytest.
         expect(page.locator("#sandbox")).to_have_value("private-url")
         expect(page.locator("#sandbox-url")).to_have_value(address)
         expect(page.locator("#base-path")).to_have_value("/warehouse-stock")
-        capture_image(request.node, "publication", page, "private-target", "下書きの検証環境に保存したプライベートURLとベースパス")
+        capture_image(
+            request.node,
+            "publication",
+            page,
+            "private-target",
+            "下書きの検証環境に保存したプライベートURLとベースパス",
+        )
         browser.close()

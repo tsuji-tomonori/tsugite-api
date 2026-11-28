@@ -86,6 +86,8 @@ class PrivateUpstream(Construct):
         )
         self.sample_url = api.url
         self.relay.add_environment("SIGNED_SAMPLE_URL", api.url)
-        self.relay.add_to_role_policy(iam.PolicyStatement(
-            actions=["execute-api:Invoke"], resources=[api.arn_for_execute_api(stage="sample")]
-        ))
+        self.relay.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=["execute-api:Invoke"], resources=[api.arn_for_execute_api(stage="sample")]
+            )
+        )
