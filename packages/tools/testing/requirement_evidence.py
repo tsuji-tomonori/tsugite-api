@@ -25,6 +25,7 @@ class Check:
     node: str
     suite: str
     shot: str
+    required_ids: tuple[str, ...] = ()
 
 
 def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
@@ -36,7 +37,17 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
         for line in item.read_text(encoding="utf-8").splitlines():
             if not line.startswith(PREFIX):
                 continue
-            parts = line.removeprefix(PREFIX).split(" / ")
+            acceptance, marker, suffix = line.removeprefix(PREFIX).partition("　必須条件 ")
+            required_ids = tuple(token[1:-1] for token in suffix.split())
+            if marker and (
+                not required_ids
+                or any(not value or any(char in value for char in "`[]") for value in required_ids)
+                or " ".join(f"`{value}`" for value in required_ids) != suffix
+                or len(required_ids) != len(set(required_ids))
+            ):
+                errors.append(f"{item.stem}　必須条件の指定が不正です　{line}")
+                continue
+            parts = acceptance.split(" / ")
             node = parts[0].strip("`")
             source, _, name = node.partition("::")
             suite = next((s for s in suites if source.startswith(s + "/")), "")
@@ -69,7 +80,7 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
                     }
             if name not in functions[file]:
                 errors.append(f"{item.stem}　テスト関数がありません　{node}")
-            checks.append(Check(node, suite, shot))
+            checks.append(Check(node, suite, shot, required_ids))
         if not checks:
             errors.append(f"{item.stem}　受入テストがありません")
         requirements[item.stem] = checks
@@ -169,6 +180,16 @@ def render(
                 if (counts and counts != {str(len(results))}) or len(ids) != len(set(ids)):
                     statuses.append("件数不一致")
                     rows.append(f"- 不一致　収集した条件とJUnitの件数が一致しません　`{check.node}`")
+            observed_nodes = {
+                prop.get("value")
+                for case in results
+                for prop in case.findall("./properties/property[@name='nodeid']")
+            }
+            for required_id in check.required_ids:
+                required_node = f"{check.node}[{required_id}]"
+                if required_node not in observed_nodes:
+                    statuses.append("未実行")
+                    rows.append(f"- 必須条件が未実行　`{required_node}`")
             for case in results:
                 evidence.append(case)
                 status = "成功"
