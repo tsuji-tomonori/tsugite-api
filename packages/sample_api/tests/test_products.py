@@ -29,7 +29,7 @@ def test_generated_product_contracts(tmp_path):
 
 
 @pytest.mark.usefixtures("lambda_event_loop")
-def test_each_product_operation_through_lambda():
+def test_each_product_operation_through_lambda(record_property):
     """全商品で5つの業務操作とヘルスチェックを実行し、商品境界とLambda応答を照合する。"""
     client = TestClient(app)
     primary_paths = set()
@@ -59,6 +59,7 @@ def test_each_product_operation_through_lambda():
                 },
                 None,
             )
+            record_property("measurement", f"{method.upper()} {path} → HTTP {result['statusCode']}")
             assert result["statusCode"] == 200, (path, result)
             data = json.loads(result["body"])
             assert data, path
