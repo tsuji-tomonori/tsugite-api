@@ -493,3 +493,39 @@ def test_independent_lambda_package_job_matches_changed_suite(project, chosen):
     outputs = dict(line.split("=", 1) for line in (project / "outputs").read_text().splitlines())
     assert plan["suites"] == [suite]
     assert plan["packages"] == json.loads(outputs["packages"]) == [chosen]
+
+
+def test_cli_plans_a_transitive_backend_lock_update(project, monkeypatch):
+    """新規ロックは全検査、バックエンドの推移的な依存更新は配布物の合成・監査を選ぶ。"""
+    import runpy
+    import sys
+
+    lock = project / "uv.lock"
+    lock.write_text(
+        '[[package]]\nname="backend"\nsource={editable="packages/backend"}\n'
+        'dependencies=[{name="client"},{name="database"}]\n'
+        '[[package]]\nname="database"\nsource={editable="packages/database"}\n'
+        'dependencies=[{name="client"}]\n'
+        '[[package]]\nname="client"\nsource={}\ndependencies=[{name="transport"}]\n'
+        '[[package]]\nname="transport"\nversion="1"\nsource={}\n'
+    )
+    git(project, "add", "uv.lock")
+    git(project, "commit", "-qm", "lock")
+    monkeypatch.setattr(sys, "argv", ["ci_scope", "--inspect-base", "HEAD^"])
+    runpy.run_path(ci_scope.__file__, run_name="__main__")
+    assert "missing=[]" in (project / "outputs").read_text()
+    monkeypatch.setattr(sys, "argv", ["ci_scope", "--base", "HEAD^"])
+    runpy.run_path(ci_scope.__file__, run_name="__main__")
+    plan = project / "artifacts/ci-plan.json"
+    assert json.loads(plan.read_text())["full"]
+    lock.write_text(lock.read_text().replace('version="1"', 'version="2"'))
+    git(project, "add", "uv.lock")
+    git(project, "commit", "-qm", "update transport")
+    runpy.run_path(ci_scope.__file__, run_name="__main__")
+    result = json.loads(plan.read_text())
+    assert not result["full"] and result["synth"] and result["audit"]
+    lock.unlink()
+    git(project, "add", "uv.lock")
+    git(project, "commit", "-qm", "delete lock")
+    runpy.run_path(ci_scope.__file__, run_name="__main__")
+    assert json.loads(plan.read_text())["full"]

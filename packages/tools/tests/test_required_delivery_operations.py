@@ -6,8 +6,10 @@ import re
 import runpy
 import subprocess
 import sys
+from importlib.metadata import distributions
 from pathlib import Path
 from unittest.mock import MagicMock, Mock
+from zipfile import ZipFile
 
 import httpx
 import pytest
@@ -149,8 +151,66 @@ def test_audit_retains_the_generated_report(tmp_path, monkeypatch):
     report.write_text("Rule ID,Compliance\nAwsSolutions-IAM5,Non-Compliant\n")
     monkeypatch.setattr(audit_infra, "ROOT", tmp_path)
     monkeypatch.setattr(audit_infra, "synthesize_report", lambda target: report)
+    monkeypatch.setattr(audit_infra, "audit_layers", lambda build, out: None)
     audit_infra.main()
     assert (tmp_path / "artifacts/cdk-nag.csv").read_bytes() == report.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "flagged",
+    [
+        pytest.param(
+            None, id="clean", marks=pytest.mark.case_detail("全レイヤーの監査成功を受け入れる")
+        ),
+        pytest.param(
+            "decision-model",
+            id="model",
+            marks=pytest.mark.case_detail("判定モデルの指摘を失敗として報告する"),
+        ),
+    ],
+)
+def test_audits_all_packaged_lambda_dependencies(tmp_path, monkeypatch, flagged):
+    """各レイヤーの実配布バージョンを監査し、途中で指摘があっても全件を調べて失敗する。"""
+    reports = {}
+    for name in ("runtime", "sample-api", "decision-model", "model-sdk"):
+        with ZipFile(tmp_path / f"{name}-layer.zip", "w") as layer:
+            layer.writestr(
+                f"python/{name.replace('-', '_')}-1.2.dist-info/METADATA",
+                f"Metadata-Version: 2.1\nName: {name}\nVersion: 1.2\n",
+            )
+
+    def audit(command):
+        assert command[:4] == [sys.executable, "-m", "pip_audit", "--strict"]
+        path = command[command.index("--path") + 1]
+        report = Path(command[command.index("--output") + 1])
+        reports[report.name] = {dist.name: dist.version for dist in distributions(path=[path])}
+        return subprocess.CompletedProcess(command, int(flagged in reports[report.name]))
+
+    monkeypatch.setattr(audit_infra.subprocess, "run", audit)
+    if flagged:
+        with pytest.raises(SystemExit, match=flagged):
+            audit_infra.audit_layers(tmp_path, tmp_path)
+    else:
+        audit_infra.audit_layers(tmp_path, tmp_path)
+    assert reports == {
+        "dependency-audit.json": {"runtime": "1.2"},
+        "dependency-audit-sample-api.json": {"sample-api": "1.2"},
+        "dependency-audit-decision-model.json": {"decision-model": "1.2"},
+        "dependency-audit-model-sdk.json": {"model-sdk": "1.2"},
+    }
+
+
+def test_empty_layer_cannot_pass_dependency_audit(tmp_path):
+    """別の階層のメタデータやパッケージ本体だけでは依存を識別できず、監査を失敗にする。"""
+    with ZipFile(tmp_path / "runtime-layer.zip", "w") as layer:
+        for path in (
+            "another/pkg-1.dist-info/METADATA",
+            "python/pkg/vendor/pkg-1.dist-info/METADATA",
+            "python/pkg/__init__.py",
+        ):
+            layer.writestr(path, "")
+    with pytest.raises(ValueError, match="runtime のレイヤーに依存パッケージ"):
+        audit_infra.audit_layers(tmp_path, tmp_path)
 
 
 def test_emulator_startup_failure_stops_before_pytest(tmp_path, monkeypatch):

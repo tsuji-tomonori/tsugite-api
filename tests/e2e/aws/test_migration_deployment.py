@@ -50,6 +50,7 @@ def test_deploy_migration_lambda(aws, migration_archive):
     resources[layer_id]["Properties"]["Content"] = {"S3Bucket": bucket, "S3Key": "runtime-layer.zip"}
     properties["Code"] = {"S3Bucket": bucket, "S3Key": "migration.zip"}
     properties["Environment"]["Variables"]["DSQL_HOST"] = "127.0.0.1"
+    properties["Environment"]["Variables"]["SPEC_BUCKET"] = bucket
     function["DependsOn"] = [role]
 
     stack = aws.client("cloudformation")
@@ -83,6 +84,15 @@ def test_run_packaged_migration_on_postgresql(aws, migration_archive, tmp_path):
     shutil.unpack_archive(migration_archive, package_dir)
     layer_dir = tmp_path / "opt"
     shutil.unpack_archive(RUNTIME_LAYER, layer_dir)
+    template = json.loads((ROOT / "packages/infra/cdk.out/TsugiteApi.template.json").read_text())
+    (sample,) = [
+        r["Properties"]["CatalogSample"]
+        for r in template["Resources"].values()
+        if "CatalogSample" in r.get("Properties", {})
+    ]
+    bucket = "tsugite-emulator-catalog-specs"
+    s3 = aws.client("s3")
+    s3.create_bucket(Bucket=bucket)
     pg_bin = Path(subprocess.check_output(["pg_config", "--bindir"], text=True).strip())
     with TemporaryDirectory(prefix="tsugite-pg-") as directory:
         data_dir = Path(directory) / "data"
@@ -132,9 +142,14 @@ def test_run_packaged_migration_on_postgresql(aws, migration_archive, tmp_path):
                     str(layer_dir / "python"),
                     directory,
                     revision,
+                    json.dumps(sample),
+                    bucket,
                 ],
                 check=True,
                 timeout=120,
             )
+            key = f"specs/{sample['id']}/{sample['digest']}.json"
+            stored = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
+            assert stored == (package_dir / "catalog-sample.json").read_bytes()
         finally:
             subprocess.run([*control, "-m", "fast", "stop"], check=True, timeout=25)

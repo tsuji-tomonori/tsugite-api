@@ -1,7 +1,9 @@
 """一時リポジトリの分岐点と変更した方針から、同じPRの形式仕様だけを照合する。"""
 
 import json
+import runpy
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -183,3 +185,22 @@ def test_removed_clause_requires_its_own_case_in_the_same_domain(pr, monkeypatch
     monkeypatch.setattr(gate, "model_changes", lambda _: lambda ref: ref == "review.rejectTest")
     with pytest.raises(ValueError, match="review.approveTest"):
         gate.check(base)
+
+
+def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
+    """新しいモデルの宣言を差分として認め、不正な形式参照はCLIで理由を返して拒否する。"""
+    path, commit = pr
+    base = commit()
+    path.write_text(item(POLICY.replace("承認する。", "審査する。")))
+    (gate.FORMAL / "review.qnt").write_text("module review { run approveTest = true }")
+    (gate.FORMAL / "cases.json").write_text(json.dumps({"review.approveTest": [{"approved": True}]}))
+    commit()
+    monkeypatch.setattr(gate, "model_declarations", lambda source, domain: {"approveTest": source})
+    gate.check(base)
+    path.write_text(item(POLICY.replace("review.approveTest", "review.safe")))
+    commit()
+    monkeypatch.setattr(sys, "argv", ["formal_changes", "--base", base])
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(gate.__file__, run_name="__main__")
+    assert error.value.code == 1
+    assert "Quintケースの指定が不正です: review.safe" in capsys.readouterr().err

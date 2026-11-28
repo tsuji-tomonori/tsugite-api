@@ -14,7 +14,14 @@
 
 > 実装検証 test_layer_rebuild_is_reproducible test_backend_layer_changes_only_with_dependencies — 依存を固定して作ったレイヤーのZIP内容とハッシュを比較する。
 
+Lambdaが使う依存宣言またはロック済みの依存が変わった場合、CIは各レイヤーのZIPに含まれるパッケージとバージョンを監査する。いずれかのレイヤーで指摘があれば検証は失敗する。
+
+> 実装検証 test_lambda_dependency_changes_select_the_audit test_audits_all_packaged_lambda_dependencies — 開発工程：依存変更時の差分選択と、実配布物ごとの監査対象と成否を確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_ci_scope.py::test_lambda_dependency_changes_select_the_audit`
+- 受入テスト `packages/tools/tests/test_required_delivery_operations.py::test_audits_all_packaged_lambda_dependencies`
 
 - 受入テスト `packages/tools/tests/test_lambda_layer.py::test_layer_rebuild_is_reproducible`
 - 受入テスト `packages/infra/tests/test_cdk_regression.py::test_backend_layer_changes_only_with_dependencies`
@@ -30,3 +37,4 @@
 - 2026-11-25 判定モデルも専用レイヤーで配布するため、用語にデータを含めた。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
+- 2026-11-28 Lambdaに配布する依存の更新を漏れなく監査するため、検査の対象と合格条件を明記した。

@@ -1,7 +1,9 @@
 """証跡を公開する前に、要件別Markdownの各ケースから実行結果を直接確認できることを検査する。"""
 
 import re
+import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 from xml.etree import ElementTree
@@ -71,6 +73,29 @@ def test_item_requires_observed_evidence(tmp_path):
     for evidence in ("python -m pytest -q", "DELETE /api/items/1 → HTTP 204"):
         page.write_text(original.replace(evidence, ""), encoding="utf-8")
         assert item_errors(tmp_path, ["削除"])
+
+
+def test_replay_result_on_requirement_page(tmp_path):
+    """差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。"""
+    from packages.tools.testing.requirement_evidence import AWS, catalogue, read_results, render
+
+    root = Path(__file__).resolve().parents[3]
+    suite = "packages/backend/tests"
+    node = f"{suite}/test_quint_grants.py::test_grant_history[grants.scopeTest]"
+    junit = tmp_path / "replay.xml"
+    subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", node, f"--junitxml={junit}"], cwd=root, check=True
+    )
+    config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    requirements, errors = catalogue(root, [*config["tool"]["pytest"]["ini_options"]["testpaths"], AWS])
+    title = "開発者は、環境別の利用権を検証するとき、サンプル商品のAPIを呼び出すことができる"
+    cases, errors_reading = read_results([junit])
+    assert not errors and not errors_reading
+    assert render({title: requirements[title]}, {}, [], tmp_path, tmp_path, [], replay=cases)
+    assert item_errors(tmp_path, [title]) == []
+    page = (tmp_path / "items" / f"{title}.md").read_text(encoding="utf-8")
+    assert "判定　部分実行" in page and f"`{node}`" in page
+    assert "→ HTTP 403" in page and "→ HTTP 200" in page
 
 
 if __name__ == "__main__":

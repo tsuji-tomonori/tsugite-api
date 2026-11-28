@@ -165,7 +165,22 @@ def test_every_resource_has_ownership(tmp_path, custom):
             if isinstance(tags, list):
                 tags = {tag["Key"]: tag["Value"] for tag in tags}
             assert tags is not None and ownership.items() <= tags.items(), logical_id
+    migration = next(
+        v["Properties"]
+        for v in resources.values()
+        if "Revision" in v.get("Properties", {}) and v["Type"] == "AWS::CloudFormation::CustomResource"
+    )
+    if not custom:
+        sample = migration["CatalogSample"]
+        parameter = next(
+            v["Properties"]["Value"] for v in resources.values() if v["Type"] == "AWS::SSM::Parameter"
+        )
+        assert (
+            sample["target"] in json.dumps(parameter)
+            and sample["id"] == "a4f3861065a34e548e7b6998e9651858"
+        )
     if custom:
+        assert "CatalogSample" not in migration
         assert "usewarehouseteam" in resources and "Sample9DACD4DE" not in resources
 
 

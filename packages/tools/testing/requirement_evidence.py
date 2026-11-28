@@ -28,13 +28,46 @@ class Check:
     required_ids: tuple[str, ...] = ()
 
 
+def replay_functions(root: Path):
+    domains = {}
+    for path in (root / "packages/backend/tests").glob("test_quint*.py"):
+        for fn in ast.parse(path.read_text()).body:
+            if not isinstance(fn, ast.FunctionDef):
+                continue
+            for deco in fn.decorator_list:
+                if not isinstance(deco, ast.Call) or len(deco.args) != 2:
+                    continue
+                source = deco.args[1]
+                if (
+                    isinstance(source, ast.Call)
+                    and isinstance(source.func, ast.Name)
+                    and source.func.id == "histories"
+                ):
+                    domain = ast.literal_eval(source.args[0])
+                    if domain in domains:
+                        raise ValueError(f"{domain}: 再生先の重複")
+                    domains[domain] = f"{path.relative_to(root).as_posix()}::{fn.name}"
+    return domains
+
+
 def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
     requirements = {}
     errors = []
     functions: dict[Path, set[str]] = {}
+    drivers = replay_functions(root)
     for item in sorted((root / ITEMS).glob("*.md")):
         checks = []
-        for line in item.read_text(encoding="utf-8").splitlines():
+        lines = item.read_text(encoding="utf-8").splitlines()
+        replay_ids = defaultdict(set)
+        for line in lines:
+            if line.startswith("> Quint "):
+                for ref in line.partition(" — ")[0].split()[2:]:
+                    domain = ref.partition(".")[0]
+                    if domain in drivers:
+                        replay_ids[drivers[domain]].add(ref)
+                    else:
+                        errors.append(f"{item.stem}　再生先がありません　{ref}")
+        for line in lines:
             if not line.startswith(PREFIX):
                 continue
             acceptance, marker, suffix = line.removeprefix(PREFIX).partition("　必須条件 ")
@@ -80,7 +113,11 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
                     }
             if name not in functions[file]:
                 errors.append(f"{item.stem}　テスト関数がありません　{node}")
-            checks.append(Check(node, suite, shot, required_ids))
+            if node in replay_ids:
+                for ref in sorted(replay_ids[node].union(required_ids)):
+                    checks.append(Check(f"{node}[{ref}]", suite, shot))
+            else:
+                checks.append(Check(node, suite, shot, required_ids))
         if not checks:
             errors.append(f"{item.stem}　受入テストがありません")
         requirements[item.stem] = checks
@@ -101,7 +138,10 @@ def read_results(reports: Iterable[Path]) -> tuple[dict[str, list[ElementTree.El
         for case in xml.iter("testcase"):
             node = case.find("./properties/property[@name='nodeid']")
             if node is not None and node.get("value"):
-                cases[node.attrib["value"].split("[", 1)[0]].append(case)
+                full_id = node.attrib["value"]
+                cases[full_id].append(case)
+                if "[" in full_id:
+                    cases[full_id.partition("[")[0]].append(case)
             if any(case.find(tag) is not None for tag in ("error", "failure")):
                 errors.append(
                     f"{report.name}　{case.get('classname', '')}.{case.get('name', '')} が失敗"
@@ -149,6 +189,24 @@ def code_block(language: str, content: str) -> list[str]:
     return [fence + language, content, fence, ""]
 
 
+def command_evidence(case: ElementTree.Element) -> tuple[list[str], list[str]]:
+    return property_values(case, "command"), [
+        value
+        for key in ("measurement", "finding", "observation")
+        for value in property_values(case, key)
+    ]
+
+
+def outcome_priority(case: ElementTree.Element, shot: str) -> int:
+    for priority, tag in ((4, "error"), (3, "failure"), (2, "skipped")):
+        if case.find(tag) is not None:
+            return priority
+    if not shot:
+        commands, observations = command_evidence(case)
+        return int(not observations or len(commands) != 1)
+    return 0
+
+
 def render(
     requirements: dict[str, list[Check]],
     cases: dict[str, list[ElementTree.Element]],
@@ -158,6 +216,7 @@ def render(
     errors: list[str],
     *,
     portal_only: bool = False,
+    replay: dict[str, list[ElementTree.Element]] | None = None,
 ) -> bool:
     output.mkdir(parents=True, exist_ok=True)
     pages = output / "items"
@@ -178,15 +237,26 @@ def render(
             scheduled = check.suite in selected and not (
                 portal_only and check.suite == AWS and not check.node.endswith("::test_cognito_browser")
             )
-            if not scheduled:
+            replay_required = replay is not None and "[" in check.node
+            if not scheduled and not replay_required:
                 statuses.append("対象外")
                 rows.append(f"- 差分CIの対象外　`{check.node}`")
                 continue
-            results = cases.get(check.node, [])
+            results = cases.get(check.node, []) if scheduled else []
+            if "[" in check.node:
+                sources = [results] if scheduled else []
+                if replay is not None:
+                    sources.append(replay.get(check.node, []))
+                if any(len(source) != 1 for source in sources):
+                    statuses.append("件数不一致")
+                    rows.append(f"- 不一致　実行予定のJUnitに再生ケースが1件必要です　`{check.node}`")
+                observed = [case for source in sources for case in source]
+                if observed:
+                    results = [max(observed, key=lambda case: outcome_priority(case, check.shot))]
             if not results:
                 statuses.append("未実行")
                 rows.append(f"- 未実行　`{check.node}`")
-            if results:
+            if results and "[" not in check.node:
                 counts = {
                     value.get("value")
                     for case in results
@@ -230,12 +300,7 @@ def render(
                 desc = case.find("./properties/property[@name='case_description']")
                 description = desc.get("value", "") if desc is not None else ""
                 identifier = check.node.partition("::")[0] + "::" + case.get("name", "")
-                commands = property_values(case, "command")
-                observations = [
-                    value
-                    for key in ("measurement", "finding", "observation")
-                    for value in property_values(case, key)
-                ]
+                commands, observations = command_evidence(case)
                 if not check.shot and status == "成功" and (len(commands) != 1 or not observations):
                     status, detail = "証跡不足", "実行コマンドまたは観測結果がありません"
                 rows.extend([f"### {description or identifier}", "", f"`{identifier}`", ""])
@@ -335,6 +400,7 @@ def render(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--replay", type=Path, help="形式仕様の実装再生JUnit")
     parser.add_argument("--plan", type=Path, help="差分CIが今回実行するテスト層")
     parser.add_argument(
         "--artifacts", type=Path, default=Path("artifacts"), help="今回のJUnitと画像のディレクトリ"
@@ -362,6 +428,10 @@ def main() -> int:
     if AWS in selected:
         reports.append(artifacts / "aws-emulator.xml")
     cases, report_errors = read_results(reports)
+    replay = None
+    if args.replay:
+        replay, replay_errors = read_results([args.replay])
+        report_errors.extend(replay_errors)
     return int(
         not render(
             requirements,
@@ -371,6 +441,7 @@ def main() -> int:
             root / "evidence",
             errors + report_errors,
             portal_only=portal_only,
+            replay=replay,
         )
     )
 

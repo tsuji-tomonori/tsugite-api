@@ -1,6 +1,5 @@
 """要件の各方針が実在の検査につながり、Quintに孤立したケースが残らないことを確認する。"""
 
-import ast
 import json
 import os
 from pathlib import Path
@@ -8,37 +7,17 @@ from pathlib import Path
 import yaml
 
 from packages.tools.design.requirements import DEFINITION, read_requirement
+from packages.tools.testing.requirement_evidence import replay_functions
 
 from .project import ROOT
 
 FORMAL = ROOT / "tests/formal"
 
 
-def replay_functions():
-    domains = {}
-    for path in (ROOT / "packages/backend/tests").glob("test_quint*.py"):
-        for fn in ast.parse(path.read_text()).body:
-            if not isinstance(fn, ast.FunctionDef):
-                continue
-            for deco in fn.decorator_list:
-                if not isinstance(deco, ast.Call) or len(deco.args) != 2:
-                    continue
-                source = deco.args[1]
-                if (
-                    isinstance(source, ast.Call)
-                    and isinstance(source.func, ast.Name)
-                    and source.func.id == "histories"
-                ):
-                    domain = ast.literal_eval(source.args[0])
-                    assert domain not in domains, f"{domain}: 再生先の重複"
-                    domains[domain] = f"{path.relative_to(ROOT)}::{fn.name}"
-    return domains
-
-
 def test_formal_requirement_coverage():
     """各方針から実在する受入テストや再生ケースを参照し、モデルの全ケースを使用する。"""
     cases = json.loads((FORMAL / "cases.json").read_text())
-    drivers = replay_functions()
+    drivers = replay_functions(ROOT)
     assert set(drivers) == {path.stem for path in FORMAL.glob("*.qnt")}
     used = set()
     report = [
@@ -103,6 +82,13 @@ def test_verify_runs_models_and_replays():
     )
     assert {"docs/generated/formal/domains.md", "tests/formal/*.qnt"} <= set(
         artifact["path"].splitlines()
+    )
+    bundle = next(step["with"] for step in plan if step.get("with", {}).get("name") == "verify-plan")
+    assert "artifacts/formal/replay.xml" in bundle["path"].splitlines()
+    assert any(
+        "requirement_evidence --plan" in step.get("run", "")
+        and "--replay artifacts/formal/replay.xml" in step["run"]
+        for step in workflow["jobs"]["test"]["steps"]
     )
     script = (FORMAL / "check.sh").read_text()
     for command in (

@@ -265,6 +265,20 @@ def test_lock_changes_follow_transitive_old_and_new_consumers():
     assert ci.lock_projects(old, new) == {"uv.lock"}
 
 
+def test_lambda_dependency_changes_select_the_audit(tmp_path):
+    """Lambdaが使う各依存宣言と推移的なロック変更は、合成と監査の両方を選ぶ。"""
+    for project in ("backend", "database", "agent", "sample_api", "model", "model/decision-model"):
+        path = f"packages/{project}"
+        package = {"name": project, "source": {"editable": path}, "dependencies": [{"name": "shared"}]}
+        old = {"package": [package, {"name": "shared", "version": "1", "source": {}}]}
+        new = {"package": [package, {"name": "shared", "version": "2", "source": {}}]}
+        for changes in ([f"{path}/pyproject.toml"], ci.lock_projects(old, new)):
+            plan = ci.select(changes, SUITES, tmp_path)
+            assert plan["synth"] and plan["audit"], changes
+    assert ci.select(["packages/model/decision-model/uv.lock"], SUITES, tmp_path)["audit"]
+    assert not ci.select(["packages/backend/src/app/main.py"], SUITES, tmp_path)["audit"]
+
+
 def test_template_plan_never_bootstraps_coverage(tmp_path, monkeypatch):
     """PRテンプレートだけの差分はキャッシュがなくても準備やテストを起動せず、空の計測を公開しない。"""
     import json

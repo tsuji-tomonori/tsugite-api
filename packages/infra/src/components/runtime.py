@@ -68,6 +68,7 @@ class ApiRuntime(Construct):
             block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
             encryption=s3.BucketEncryption.S3_MANAGED,
         )
+        self.specifications = archive
         self.api.add_environment("SPEC_BUCKET", archive.bucket_name)
         role.add_to_policy(
             iam.PolicyStatement(actions=["s3:PutObject"], resources=[archive.arn_for_objects("specs/*")])

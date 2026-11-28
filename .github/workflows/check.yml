@@ -124,6 +124,7 @@ jobs:
           name: verify-plan
           path: |
             artifacts/ci-plan.json
+            artifacts/formal/replay.xml
             artifacts/coverage-parts/
             artifacts/coverage.xml
           if-no-files-found: error
@@ -412,8 +413,10 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           EVIDENCE_COMMIT: ${{ github.event.pull_request.head.sha }}
+          EVIDENCE_PR: ${{ github.event.pull_request.number }}
         run: |
-          python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json
+          python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json --replay artifacts/formal/replay.xml
+          printf '%s\n' "$EVIDENCE_PR" > evidence/source-pr
           python3 -m tests.architecture.tools.test_item_evidence
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -421,6 +424,7 @@ jobs:
           name: requirement-evidence
           path: |
             evidence/report.md
+            evidence/source-pr
             evidence/requirements.xml
             evidence/screenshots/
             evidence/items/
@@ -440,19 +444,19 @@ jobs:
             ${{ steps.scope.outputs.synth == 'true' && 'docs/generated/infra/' || '' }}
             ${{ steps.scope.outputs.design == 'true' && 'docs/generated/' || '' }}
 
-      #: 差分判定に成功し、選択されたすべてのパッケージが検証に合格している。
+      #: 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。
       - name: 検証計画と並列ジョブの結果を確認
         if: ${{ !cancelled() }}
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
           TABLE_RESULT: ${{ needs.table-contracts.result }}
-          HTTP_RESULT: ${{ needs.http-contract.result }}
+          HTTP_CONTRACT_RESULT: ${{ needs.http-contract.result }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           PACKAGES: ${{ needs.plan.outputs.packages }}
         run: |
           test "$PLAN_RESULT" = success
           test "$TABLE_RESULT" = success
-          test "$HTTP_RESULT" = success
+          test "$HTTP_CONTRACT_RESULT" = success
           if [ "$PACKAGES" = '[]' ]; then
             test "$PACKAGE_RESULT" = skipped
           else

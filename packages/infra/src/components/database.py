@@ -17,7 +17,7 @@ class CatalogDatabase(Construct):
         self.cluster = dsql.CfnCluster(self, "Default", deletion_protection_enabled=True)
         self.cluster.apply_removal_policy(RemovalPolicy.RETAIN)
 
-    def install_schema(self, role, code, dependencies, chat_role):
+    def install_schema(self, role, code, dependencies, chat_role, sample, specifications):
         migration = catalog_function(
             self,
             "Migration",
@@ -31,6 +31,14 @@ class CatalogDatabase(Construct):
                 actions=["dsql:DbConnectAdmin"], resources=[self.cluster.attr_resource_arn]
             )
         )
+        if sample:
+            migration.add_environment("SPEC_BUCKET", specifications.bucket_name)
+            key = f"specs/{sample['id']}/{sample['digest']}.json"
+            migration.add_to_role_policy(
+                iam.PolicyStatement(
+                    actions=["s3:PutObject"], resources=[specifications.arn_for_objects(key)]
+                )
+            )
         provider = cr.Provider(self, "SchemaProvider", on_event_handler=migration)
         digest = hashlib.sha256()
         for path in sorted((ROOT / "packages/database/migrations").rglob("*.py")):
@@ -41,6 +49,7 @@ class CatalogDatabase(Construct):
             "Schema",
             service_token=provider.service_token,
             properties={
+                **({"CatalogSample": sample} if sample else {}),
                 "Revision": digest.hexdigest(),
                 "RuntimeRoleArn": role.role_arn,
                 "ChatRoleArn": chat_role.role_arn,

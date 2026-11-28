@@ -130,7 +130,6 @@ tasks:
     desc: CDKおよびLambda実行時依存関係を監査（synthの後に実行）
     cmds:
       - '{{.RUN}} python packages/tools/ci/audit_infra.py'
-      - '{{.RUN}} pip-audit --disable-pip --no-deps -r build/runtime.txt --format json --output artifacts/dependency-audit.json'
   test:unit-coverage:
     desc: 各パッケージの単体テストを実行し、行と分岐の下限を検証
     cmds:
