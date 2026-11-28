@@ -417,6 +417,7 @@ jobs:
         run: |
           python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json --replay artifacts/formal/replay.xml
           printf '%s\n' "$EVIDENCE_PR" > evidence/source-pr
+          python3 -m tests.architecture.tools.test_item_evidence
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

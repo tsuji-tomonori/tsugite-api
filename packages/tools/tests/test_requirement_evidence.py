@@ -142,7 +142,7 @@ def test_evidence_links_verified_requirement(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", "example/catalog")
     assert render({"配備条件": [CHECK]}, {}, set(), tmp_path, tmp_path, [])
     page = unquote((tmp_path / "items/配備条件.md").read_text())
-    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS}/配備条件.md" in page
+    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS.as_posix()}/配備条件.md" in page
 
 
 def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
@@ -167,6 +167,8 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
         props = ElementTree.SubElement(case, "properties")
         ElementTree.SubElement(props, "property", name="nodeid", value=f"{node}[{ref}]")
         ElementTree.SubElement(props, "property", name="variants", value="2")
+        ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
+        ElementTree.SubElement(props, "property", name="observation", value=f"{ref} の状態を照合した")
     junit = tmp_path / "results.xml"
     ElementTree.ElementTree(report).write(junit)
     replay, errors = read_results([junit])
@@ -186,6 +188,13 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
     assert not build({}, [suite])
     regular, _ = read_results([junit])
     expected = f"{node}[demo.oneTest]"
+    for source in (replay, regular):
+        props = source[expected][0].find("properties")
+        observation = props.find("property[@name='observation']")
+        props.remove(observation)
+        assert not build(regular, [suite])
+        assert "証跡不足" in (output / "items/動作.md").read_text()
+        props.append(observation)
     ElementTree.SubElement(regular[expected][0], "skipped")
     assert not build(regular, [suite])
     ElementTree.SubElement(replay[expected][0], "failure")
@@ -269,6 +278,7 @@ def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
     aws.write_text(
         f'<testsuite><testcase name="test_cognito_browser"><properties><property name="nodeid" '
         f'value="{node}"/><property name="measurement" value="確認した応答は200"/>'
+        '<property name="command" value="python -m pytest -q tests/e2e/aws"/>'
         "</properties></testcase></testsuite>"
     )
     plan = artifacts / "plan.json"
@@ -311,7 +321,9 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     def result(identifier, outcome=""):
         return (
             f'<testcase name="test_policy[{identifier}]"><properties>'
-            f'<property name="nodeid" value="{CASE}[{identifier}]"/></properties>{outcome}</testcase>'
+            f'<property name="nodeid" value="{CASE}[{identifier}]"/>'
+            '<property name="command" value="python -m pytest"/>'
+            f'<property name="observation" value="条件 {identifier} を観測"/></properties>{outcome}</testcase>'
         )
 
     junit = tmp_path / "junit.xml"
