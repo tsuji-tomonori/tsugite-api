@@ -1,0 +1,249 @@
+"""全移行段階のスキーマとデータ、および先端の物理テーブルと形式仕様の一致を検証する。"""
+
+import ast
+import json
+import os
+import re
+import time
+from contextlib import contextmanager
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+import sqlalchemy as sa
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from tsugite_db.design_names import design_tables
+from tsugite_db.session import engine
+
+MODELS = Path("tests/formal/tables")
+VERSION = "alembic_version"
+
+
+@contextmanager
+def isolated_url(url):
+    if not url.startswith("postgresql"):
+        yield url
+        return
+    admin = sa.create_engine(url)
+    name = "table_test_" + uuid4().hex
+    try:
+        with admin.begin() as conn:
+            conn.execute(sa.schema.CreateSchema(name))
+        isolated = sa.make_url(url).update_query_dict({"options": f"-csearch_path={name}"})
+        yield isolated.render_as_string(hide_password=False)
+    finally:
+        with admin.begin() as conn:
+            conn.execute(sa.schema.DropSchema(name, cascade=True, if_exists=True))
+        admin.dispose()
+
+
+DIALECTS = [pytest.param("sqlite", marks=pytest.mark.case_detail("SQLiteで全移行を検証する"))]
+if os.environ.get("TABLE_TEST_POSTGRES_URL"):
+    DIALECTS.append(
+        pytest.param("postgres", marks=pytest.mark.case_detail("PostgreSQLで全移行を検証する"))
+    )
+
+
+@pytest.fixture(params=DIALECTS)
+def database(request, tmp_path, monkeypatch):
+    url = (
+        os.environ["TABLE_TEST_POSTGRES_URL"]
+        if request.param == "postgres"
+        else f"sqlite:///{tmp_path / 'verify.db'}"
+    )
+    monkeypatch.delenv("DSQL_HOST", raising=False)
+    monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
+    with isolated_url(url) as test_url:
+        monkeypatch.setenv("DATABASE_URL", test_url)
+        engine.cache_clear()
+        try:
+            yield Config("packages/database/alembic.ini"), engine(), url
+        finally:
+            engine().dispose()
+            engine.cache_clear()
+
+
+def schema(db):
+    inspector = sa.inspect(db)
+    return {
+        name: {
+            "columns": {
+                col["name"]: (col["type"].compile(dialect=db.dialect), col["nullable"], col["default"])
+                for col in inspector.get_columns(name)
+            },
+            "primary": inspector.get_pk_constraint(name)["constrained_columns"],
+            "unique": sorted(
+                tuple(key["column_names"]) for key in inspector.get_unique_constraints(name)
+            ),
+            "indexes": inspector.get_indexes(name),
+            "foreign": inspector.get_foreign_keys(name),
+            "checks": inspector.get_check_constraints(name),
+        }
+        for name in inspector.get_table_names()
+    }
+
+
+def declaration(source, name):
+    match = re.search(rf"^\s*pure\s+val\s+{name}\b[^=]*=\s*", source, re.MULTILINE)
+    assert match, name
+    value = source[match.end() :]
+    if name == "additions":
+        match = re.match(r"\[[^\]]*\]", value, re.DOTALL)
+        assert match, name
+        return ast.literal_eval(match[0])
+    if name in {"uniqueKeys", "backfilled"}:
+        match = re.match(r"Set\s*\(([^)]*)\)", value, re.DOTALL)
+        assert match, name
+        value = "[" + match[1] + "]"
+    return json.JSONDecoder().raw_decode(value)[0]
+
+
+def quint_type(datatype):
+    if datatype.startswith("TIMESTAMP"):
+        return "DATETIME"
+    return datatype
+
+
+def contracts():
+    fields = ("columns", "primaryKey", "uniqueKeys", "createdAt", "additions", "backfilled")
+    result = {}
+    for path in MODELS.glob("*.qnt"):
+        source = re.sub(
+            r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
+            lambda token: token[0] if token[0].startswith('"') else " ",
+            path.read_text(),
+            flags=re.DOTALL,
+        )
+        result[path.stem] = {key: declaration(source, key) for key in fields}
+    return result
+
+
+def assert_schema_contract(actual, specs, revision):
+    expected = {name for name, spec in specs.items() if revision >= spec["createdAt"]}
+    assert set(actual) == expected, revision
+    for name, table in actual.items():
+        spec = specs[name]
+        future = {col for rev, col in spec["additions"] if rev > revision}
+        expected_columns = {col for col in spec["columns"] if col.split("|")[0] not in future}
+        columns = {
+            f"{key}|{quint_type(datatype)}|{'nullable' if nullable else 'required'}"
+            for key, (datatype, nullable, _) in table["columns"].items()
+        }
+        assert columns == expected_columns, (revision, name)
+        assert table["primary"] == spec["primaryKey"], (revision, name)
+        unique = sorted(tuple(key) for key in spec["uniqueKeys"] if not future.intersection(key))
+        assert table["unique"] == unique, (revision, name)
+
+
+def test_migrated_tables_match_quint(database):
+    """移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。"""
+    cfg, db, url = database
+    command.upgrade(cfg, "head")
+    actual = schema(db)
+    head = ScriptDirectory.from_config(cfg).get_current_head()
+    assert_schema_contract(actual, contracts(), int(head))
+    with isolated_url(url if db.dialect.name == "postgresql" else "sqlite://") as reference_url:
+        reference = sa.create_engine(reference_url)
+        metadata = sa.MetaData()
+        for table, _ in design_tables():
+            table.to_metadata(metadata)
+        metadata.create_all(reference)
+        try:
+            assert actual == schema(reference)
+        finally:
+            reference.dispose()
+
+
+def tables(db):
+    metadata = sa.MetaData()
+    metadata.reflect(db)
+    if VERSION in metadata.tables:
+        metadata.remove(metadata.tables[VERSION])
+    return metadata.tables
+
+
+def rows(db):
+    with db.connect() as conn:
+        return {
+            name: [dict(row) for row in conn.execute(sa.select(table)).mappings()]
+            for name, table in tables(db).items()
+        }
+
+
+def marker(column, position):
+    match column.type.python_type.__name__:
+        case "bool":
+            return True
+        case "int":
+            return 50 + position
+        case "datetime":
+            return datetime(2001, 2, 3, 4, 5, position % 60)
+        case "str":
+            return f"v{position}"
+        case _:
+            raise ValueError(f"試験値を定義してください: {column}")
+
+
+def fill_new_fields(db, previous):
+    with db.begin() as conn:
+        for name, table in tables(db).items():
+            old_columns = previous.get(name, {}).get("columns", {})
+            values = {
+                c.name: marker(c, position)
+                for position, c in enumerate(table.columns)
+                if c.name not in old_columns
+            }
+            if values:
+                statement = table.update() if name in previous else table.insert()
+                conn.execute(statement.values(**values))
+
+
+def check_upgrade_data(db, before, specs, revision, started):
+    after = rows(db)
+    for name, observed in after.items():
+        expected = before.get(name, [])
+        assert len(observed) == len(expected), (revision, name)
+        for old, new in zip(expected, observed, strict=True):
+            assert {key: new[key] for key in old} == old, (revision, name)
+            for key in new.keys() - old.keys():
+                if key in specs[name]["backfilled"]:
+                    assert new[key] is not None, (revision, name, key)
+                    if (name, key) == ("api_keys", "created"):
+                        assert started <= new[key] <= int(time.time())
+                else:
+                    assert new[key] is None, (revision, name, key)
+    assert before.keys() <= after.keys(), revision
+
+
+def test_each_revision_preserves_data_and_restores_schema(database):
+    """各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。"""
+    cfg, db, _ = database
+    scripts = ScriptDirectory.from_config(cfg)
+    specs = contracts()
+    command.ensure_version(cfg)
+    for step in reversed(list(scripts.walk_revisions())):
+        before_schema, before_data = schema(db), rows(db)
+        started = int(time.time())
+        command.upgrade(cfg, step.revision)
+        upgraded = schema(db)
+        assert_schema_contract(upgraded, specs, int(step.revision))
+        check_upgrade_data(db, before_data, specs, step.revision, started)
+        fill_new_fields(db, before_schema)
+        command.downgrade(cfg, step.down_revision or "base")
+        restored = schema(db)
+        assert {k: v for k, v in restored.items() if k != VERSION} == {
+            k: v for k, v in before_schema.items() if k != VERSION
+        }, step.revision
+        assert rows(db) == before_data, step.revision
+        with db.connect() as conn:
+            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == step.down_revision
+        started = int(time.time())
+        command.upgrade(cfg, step.revision)
+        assert schema(db) == upgraded, step.revision
+        check_upgrade_data(db, before_data, specs, step.revision, started)
+        fill_new_fields(db, before_schema)
+        with db.connect() as conn:
+            assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == step.revision

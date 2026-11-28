@@ -15,7 +15,7 @@ BUILTIN_FIELDS = {
 def metadata_fields(db):
     row = db.get(DirectoryTree, "metadata")
     custom = json.loads(row.units) if row else {}
-    return {**custom, **BUILTIN_FIELDS}
+    return {key: {"leader_field": "", **field} for key, field in (BUILTIN_FIELDS | custom).items()}
 
 
 def parent_kind(kind):

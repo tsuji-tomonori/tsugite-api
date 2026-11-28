@@ -352,6 +352,8 @@ def database_design():
             "",
             f"## {info['table']}（{physical}）",
             "",
+            f"[テーブルの形式仕様](../../../tests/formal/tables/{physical}.qnt)",
+            "",
             f"**1レコードの意味**　{info['grain']}",
             "",
             f"レコード名は「{info['record']}」です。",
