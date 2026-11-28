@@ -19,7 +19,8 @@
 
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
-- 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`
+- 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
+- 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`
 
 ## 却下した方針
 
@@ -28,3 +29,4 @@
 ### 変更履歴
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
+- 2026-11-28 発行操作に対応する認証方式の条件別の実行結果を証跡に求める。

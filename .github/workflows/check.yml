@@ -30,6 +30,12 @@ jobs:
         run: |
           uv python install --default
           echo "$(uv python dir --bin)" >> "$GITHUB_PATH"
+      #: 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。
+      - name: 完了の定義の掲載版を検査
+        run: |
+          uv run --locked --only-group quality-docs python -m packages.tools.design.completion
+          git add -- docs/generated/dev-rules/definition-of-done.md
+          git diff --cached --exit-code -- docs/generated/dev-rules/definition-of-done.md
       #: 分野別のテスト定義と有効なカバレッジ基準から完了の定義を生成できる。
       - name: 完了の定義を生成
         env:
@@ -122,6 +128,61 @@ jobs:
             artifacts/coverage.xml
           if-no-files-found: error
 
+  table-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: table_contracts
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # 実行準備
+      - run: npm ci --prefix tests/formal --ignore-scripts --no-audit
+      #: 変更したテーブルとその形式仕様が同じ変更提案で更新されている。
+      - name: テーブル差分と形式仕様の差分を照合
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: uv run --locked --all-packages python -m tests.formal.tables.changes --base "$BASE_SHA"
+      #: 各テーブルの有限モデルの全到達状態で不変条件が成立する。
+      - name: テーブルごとの不変条件をTLCで検証
+        run: bash tests/formal/tables/check.sh
+      #: 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。
+      - name: SQLiteとPostgreSQLで移行と戻しを再生
+        env:
+          TABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/table_contracts
+        run: uv run --locked --all-packages pytest -q tests/formal/tables/test_changes.py packages/database/tests/test_table_migrations.py --junitxml=artifacts/formal/tables/migrations.xml
+      #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
+      - name: アプリのCRUDとテーブル要件を照合
+        run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: table-verification
+          path: |
+            artifacts/formal/tables/*.log
+            artifacts/formal/tables/*.xml
+            artifacts/formal/tables/*.json
+            tests/formal/tables/**/*.qnt
+          if-no-files-found: error
+
   http-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -129,11 +190,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      #: API・DBの設計書と目次が実装から再生成した内容と一致する。
+      - name: API・DB設計書を再生成して差分を検査
+        run: |
+          uv run --locked --all-packages python -m packages.tools.design.generate
+          git add -A -- docs/generated/README.md docs/generated/apis docs/generated/db
+          git diff --cached --exit-code -- docs/generated/README.md docs/generated/apis docs/generated/db
+      #: 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。
+      - name: 公開操作と受入テストの対応を検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 packages/tools/design/operation_requirements.py --base "$BASE_SHA"
       #: 操作ごとに公開仕様の全ステータスを観測し、実応答の本文を検査する。
       - name: バックエンドと商品APIのHTTP契約を検証
         run: uv run --locked --all-packages python -m packages.tools.testing.http_contracts
@@ -181,7 +254,7 @@ jobs:
           if-no-files-found: error
 
   test:
-    needs: [plan, package]
+    needs: [plan, package, table-contracts, http-contract]
     if: ${{ !cancelled() }}
     permissions:
       contents: read
@@ -372,10 +445,14 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PLAN_RESULT: ${{ needs.plan.result }}
+          TABLE_RESULT: ${{ needs.table-contracts.result }}
+          HTTP_RESULT: ${{ needs.http-contract.result }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           PACKAGES: ${{ needs.plan.outputs.packages }}
         run: |
           test "$PLAN_RESULT" = success
+          test "$TABLE_RESULT" = success
+          test "$HTTP_RESULT" = success
           if [ "$PACKAGES" = '[]' ]; then
             test "$PACKAGE_RESULT" = skipped
           else

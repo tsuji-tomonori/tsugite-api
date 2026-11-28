@@ -17,7 +17,7 @@ import pytest
 def command_cases(root: Path) -> set[str]:
     prefix = "- 受入テスト "
     return {
-        line[len(prefix) :].strip("`")
+        line[len(prefix) :].partition("　必須条件 ")[0].strip("`")
         for path in (root / "docs/requirements/items").glob("*.md")
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.startswith(prefix) and " / " not in line
