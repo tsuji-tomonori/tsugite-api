@@ -17,14 +17,18 @@ def test_public_https_connects_to_verified_address(monkeypatch):
     client, tls, raw = Mock(), Mock(), Mock()
     monkeypatch.setattr(endpoint.http.client, "HTTPSConnection", Mock(return_value=client))
     monkeypatch.setattr(endpoint.ssl, "create_default_context", Mock(return_value=tls))
-    monkeypatch.setattr(socket, "getaddrinfo", Mock(return_value=[(None, None, None, None, ("1.1.1.1", 443))]))
+    monkeypatch.setattr(
+        socket, "getaddrinfo", Mock(return_value=[(None, None, None, None, ("1.1.1.1", 443))])
+    )
     connect = Mock(return_value=raw)
     monkeypatch.setattr(socket, "create_connection", connect)
     client.getresponse.return_value.status = 201
     client.getresponse.return_value.read.return_value = b"ok"
     client.getresponse.return_value.getheader.return_value = "text/plain"
     assert endpoint.exchange("https://api.example.org/v1", "POST", "/items", "a=1", b"{}", {}) == (
-        201, b"ok", "text/plain"
+        201,
+        b"ok",
+        "text/plain",
     )
     connect.assert_called_once_with(("1.1.1.1", 443), timeout=12)
     tls.wrap_socket.assert_called_once_with(raw, server_hostname="api.example.org")
@@ -34,7 +38,9 @@ def test_public_https_connects_to_verified_address(monkeypatch):
 
 def test_public_https_requires_public_address(monkeypatch):
     """公開用URLが内部に解決された場合は業務要求を送る前に終了する。"""
-    monkeypatch.setattr(socket, "getaddrinfo", Mock(return_value=[(None, None, None, None, ("127.0.0.1", 443))]))
+    monkeypatch.setattr(
+        socket, "getaddrinfo", Mock(return_value=[(None, None, None, None, ("127.0.0.1", 443))])
+    )
     with pytest.raises(ValueError, match="グローバル"):
         endpoint.exchange("https://api.example.org", "GET", "/", "", b"", {})
     with pytest.raises(ValueError, match="プライベート"):
@@ -53,12 +59,16 @@ def test_private_relay_returns_original_payload(monkeypatch):
 
     def invoke(FunctionName, Payload):
         assert FunctionName == "relay"
-        return {"Payload": BytesIO(json.dumps(endpoint.private_handler(json.loads(Payload), None)).encode())}
+        return {
+            "Payload": BytesIO(json.dumps(endpoint.private_handler(json.loads(Payload), None)).encode())
+        }
 
     backend.invoke.side_effect = invoke
     reply = upstream.dispatch(target, "POST", "/items", "k=1", b"\xff", {"x-request-id": "id"})
     assert reply.status_code == 200 and reply.body == b"result"
-    send.assert_called_once_with(address, "POST", "/items", "k=1", b"\xff", {"x-request-id": "id"}, private=True)
+    send.assert_called_once_with(
+        address, "POST", "/items", "k=1", b"\xff", {"x-request-id": "id"}, private=True, signed_sample=False
+    )
     backend.invoke.side_effect = None
     backend.invoke.return_value = {"FunctionError": "Unhandled"}
     with pytest.raises(HTTPException, match="プライベートAPI"):

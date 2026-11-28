@@ -45,7 +45,7 @@ def test_cloudformation_structure_matches_snapshot(catalog_stack):
         "Outputs": template["Outputs"],
     }
     expected = json.loads((HERE / "cloudformation_snapshot.json").read_text(encoding="utf-8"))
-    assert actual == expected, json.dumps(actual, ensure_ascii=False, indent=2)
+    assert actual == expected
 
 
 def test_cdk_nag_detects_no_new_findings(tmp_path):

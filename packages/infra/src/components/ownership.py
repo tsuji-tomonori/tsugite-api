@@ -41,7 +41,10 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
             if manager is not None:
                 for key, value in tags.items():
                     manager.set_tag(key, value)
-            elif component == "Bindings" and resource.cfn_resource_type in {"AWS::IAM::Role", "AWS::Lambda::Function"}:
+            elif component == "Bindings" and resource.cfn_resource_type in {
+                "AWS::IAM::Role",
+                "AWS::Lambda::Function",
+            }:
                 resource.add_property_override("Tags", [{"Key": k, "Value": v} for k, v in tags.items()])
             resource.add_metadata("Tsugite", tags)
         super().synthesize(session)

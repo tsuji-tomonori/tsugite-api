@@ -26,7 +26,9 @@ class UpstreamBindings(Construct):
             self, "Private", fn.Code.from_asset(str(ROOT / "build/lambda")), sample_code
         )
         CfnOutput(Stack.of(self), "PrivateUpstreamEndpointId", value=network.endpoint_id)
-        relay_invoke = iam.PolicyStatement(actions=["lambda:InvokeFunction"], resources=[network.relay.function_arn])
+        relay_invoke = iam.PolicyStatement(
+            actions=["lambda:InvokeFunction"], resources=[network.relay.function_arn]
+        )
         runtime.api.add_to_role_policy(relay_invoke)
         runtime.api.add_environment("PRIVATE_UPSTREAM_FUNCTION", network.relay.function_name)
         if network.sample_url:
@@ -34,6 +36,7 @@ class UpstreamBindings(Construct):
                 "owner": "supply",
                 "environment": "sandbox",
                 "kind": "private_https",
+                "sign_gateway": True,
                 "address": network.sample_url,
             }
             CfnOutput(Stack.of(self), "PrivateSampleUrl", value=network.sample_url)
@@ -98,10 +101,16 @@ class UpstreamBindings(Construct):
                 },
             )
             check.add_to_role_policy(relay_invoke)
-            check.add_to_role_policy(iam.PolicyStatement(
-                actions=["execute-api:Invoke"],
-                resources=[gateway.arn_for_execute_api("GET", "/sandbox/warehouse-stock/items/TS-01", "$default")],
-            ))
+            check.add_to_role_policy(
+                iam.PolicyStatement(
+                    actions=["execute-api:Invoke"],
+                    resources=[
+                        gateway.arn_for_execute_api(
+                            "GET", "/sandbox/warehouse-stock/items/TS-01", "$default"
+                        )
+                    ],
+                )
+            )
             triggers.Trigger(self, "CheckSampleRoutes", handler=check, execute_after=[gateway, network])
         for target in targets.values():
             if target["owner"] not in projects or target["environment"] not in (

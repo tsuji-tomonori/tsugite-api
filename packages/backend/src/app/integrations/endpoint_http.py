@@ -13,7 +13,7 @@ from app.core.private_endpoint import private_host
 MAX_BODY = 2_000_000
 
 
-def exchange(address, method, path, query, body, headers, *, private=False):
+def exchange(address, method, path, query, body, headers, *, private=False, signed_sample=False):
     url = urlsplit(address)
     host = url.hostname or ""
     if url.scheme != "https" or not host or url.netloc != host:
@@ -37,7 +37,7 @@ def exchange(address, method, path, query, body, headers, *, private=False):
                 raise
         resource = url.path.rstrip("/") + (path or "/")
         resource += "?" + query if query else ""
-        if private and address.rstrip("/") == os.environ.get("SIGNED_SAMPLE_URL", "").rstrip("/"):
+        if private and signed_sample and address.rstrip("/") == os.environ.get("SIGNED_SAMPLE_URL", "").rstrip("/"):
             from botocore.auth import SigV4Auth
             from botocore.awsrequest import AWSRequest
             from botocore.session import get_session
@@ -72,5 +72,6 @@ def private_handler(event, context):
         base64.b64decode(event["body"]),
         event["headers"],
         private=True,
+        signed_sample=event.get("signed_sample", False),
     )
     return {"status": status, "body": base64.b64encode(body).decode(), "media": media}

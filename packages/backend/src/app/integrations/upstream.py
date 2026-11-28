@@ -59,6 +59,7 @@ def configured_exchange(target, method, path, query, body, headers):
         return exchange(target.address, method, path, query, body, headers)
     payload = {
         "address": target.address,
+        "signed_sample": target.sign_gateway,
         "method": method,
         "path": path,
         "query": query,

@@ -14,7 +14,7 @@ def handler(event, context):
             environment="sandbox",
             kind=kind,
             address=os.environ[name],
-            sign_gateway=kind == "https",
+            sign_gateway=True,
         )
         reply = dispatch(target, "GET", "/warehouse-stock/items/TS-01", "", b"", {})
         if reply.status_code != 200 or json.loads(bytes(reply.body)) != {"sku": "TS-01", "stock": 12}:
