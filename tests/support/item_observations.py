@@ -86,7 +86,9 @@ def observe(item):
         monitor.register_callback(tool, monitor.events.LINE, None)
         monitor.free_tool_id(tool)
         for value, count in observed.items():
-            item.user_properties.append(("observation", value if count == 1 else f"{value}（{count}回）"))
+            item.user_properties.append(
+                ("observation", value if count == 1 else f"{value}（{count}回）")
+            )
 
 
 @pytest.hookimpl(wrapper=True)

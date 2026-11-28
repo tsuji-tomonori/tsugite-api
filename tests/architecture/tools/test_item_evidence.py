@@ -22,7 +22,9 @@ def item_errors(output: Path, titles) -> list[str]:
             props = case.findall("./properties/property")
             node = next((p.get("value", "") for p in props if p.get("name") == "nodeid"), "")
             images = re.findall(r"^!\[[^\n]*?\]\((\.\./screenshots/[^)]+)\)$", section, re.MULTILINE)
-            files = {p.get("value", "").partition("|")[0] for p in props if p.get("name") == "screenshot"}
+            files = {
+                p.get("value", "").partition("|")[0] for p in props if p.get("name") == "screenshot"
+            }
             image_ok = any(
                 unquote(url)[3:] in files and (page.parent / unquote(url)).is_file() for url in images
             )
@@ -35,12 +37,16 @@ def item_errors(output: Path, titles) -> list[str]:
             blocks = {}
             for match in re.finditer(r"^(`{3,})(sh|text)\n([\s\S]*?)\n\1$", section, re.MULTILINE):
                 blocks[match[2]] = match[3]
-            command_ok = command and command == blocks.get("sh") and any(
-                value and value in blocks.get("text", "").splitlines() for value in values
+            command_ok = (
+                command
+                and command == blocks.get("sh")
+                and any(value and value in blocks.get("text", "").splitlines() for value in values)
             )
             has_proof = image_ok if node.startswith("tests/e2e/browser/") or images else command_ok
             if not node or f"`{node}`" not in section or not has_proof:
-                errors.append(f"{title}　{node} の操作後画像または実行コマンド・観測結果が本文にありません")
+                errors.append(
+                    f"{title}　{node} の操作後画像または実行コマンド・観測結果が本文にありません"
+                )
     return errors
 
 

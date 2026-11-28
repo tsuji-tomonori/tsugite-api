@@ -140,7 +140,9 @@ def test_submit_from_inquiries(demo_url: str, request: pytest.FixtureRequest) ->
         expect(incoming.get_by_text(answer, exact=True)).to_be_visible()
         page.reload()
         expect(ticket.get_by_text(answer, exact=True)).to_be_visible()
-        capture_image(request.node, "inquiries", page, "answered", "受付番号と運営の回答を確認した申請者の履歴")
+        capture_image(
+            request.node, "inquiries", page, "answered", "受付番号と運営の回答を確認した申請者の履歴"
+        )
         browser.close()
 
 
