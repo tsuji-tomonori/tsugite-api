@@ -18,4 +18,6 @@ def handler(event, context):
         )
         reply = dispatch(target, "GET", "/warehouse-stock/items/TS-01", "", b"", {})
         if reply.status_code != 200 or json.loads(bytes(reply.body)) != {"sku": "TS-01", "stock": 12}:
-            raise RuntimeError(f"サンプルAPIの応答を確認してください ({target.kind}, HTTP {reply.status_code})")
+            raise RuntimeError(
+                f"サンプルAPIの応答を確認してください ({target.kind}, HTTP {reply.status_code})"
+            )
