@@ -1,4 +1,7 @@
-# 商品情報の取得とカタログ操作を共通化する。
+"""商品情報の取得とカタログ操作を共通化する。"""
+
+import json
+
 from app.core.diagnostics import asset_object
 from app.schemas.catalog import Listing
 from fastapi import HTTPException
@@ -30,10 +33,17 @@ def record(db: Session, key: str) -> Asset:
 
 
 def listing(row: Asset) -> Listing:
+    pending = json.loads(row.publication_request) if row.publication_request else {}
+    remaining = pending.get("remaining", [])
+    total = len(pending["steps"]) if "steps" in pending else None
     return Listing(
         id=row.id,
         slug=row.route.slug if row.route else None,
         owner=row.owner,
+        responsible=row.responsible,
+        publication_stage=remaining[0] if remaining else None,
+        publication_total=total,
+        publication_position=total - len(remaining) + 1 if total is not None else None,
         name=row.name,
         summary=row.summary,
         environments=list(asset_object(row, "targets")),

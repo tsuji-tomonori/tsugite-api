@@ -1,4 +1,4 @@
-# ヘッダーの入力中にAPIとマニュアルの候補を表示する。
+"""ヘッダーの入力中にAPIとマニュアルの候補を表示する。"""
 from __future__ import annotations
 
 import asyncio

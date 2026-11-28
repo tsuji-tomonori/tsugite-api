@@ -1,9 +1,10 @@
-# チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。
+"""チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。"""
+
 import json
 from unittest.mock import Mock
 from uuid import uuid4
 
-from tests.support.catalog import FORM, headers
+from tests.support.catalog import FORM, headers, publish_asset
 
 
 def ask(api, actor, question):
@@ -22,7 +23,7 @@ def test_chat_only_returns_currently_visible_products(portal):
         "/api/apis", headers=provider, json={**FORM, "name": "在庫の下書き", "slug": "stock-draft"}
     ).raise_for_status()
     endpoint = f"/api/apis/{public}/publication"
-    assert portal.put(endpoint, headers=provider, params={"published": True}).status_code == 200
+    assert publish_asset(portal, endpoint.removesuffix("/publication"), provider).status_code == 200
     job, result = ask(portal, consumer, "在庫を確認できるAPIを探して")
     assert result["kind"] == "catalog"
     assert [row["id"] for row in result["products"]] == [public]
@@ -42,7 +43,7 @@ def test_chat_cites_authored_guide_steps(portal):
 
 def test_invalid_worker_step_returns_first_visible_guide_step(portal, monkeypatch):
     """ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。"""
-    import chat_jobs as jobs
+    from app.core import chat_jobs as jobs
 
     consumer = headers(portal, "consumer")
     key, manual = ask(portal, consumer, "APIキーを発行する手順を教えて")
@@ -80,12 +81,12 @@ def test_inquiry_requires_explicit_submission_and_private_reply(portal):
 
 def test_async_chat_resolves_public_product_through_worker(portal, monkeypatch):
     """APIが受け付けた質問をワーカーがDBで検索し、本人の受付番号で公開商品を取得できる。"""
-    import chat_jobs as jobs
+    from app.core import chat_jobs as jobs
 
     provider = headers(portal, "provider")
     consumer = headers(portal, "consumer")
     product = portal.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()["id"]
-    portal.put(f"/api/apis/{product}/publication?published=true", headers=provider).raise_for_status()
+    publish_asset(portal, f"/api/apis/{product}", provider).raise_for_status()
     rows = {}
     table = Mock()
     queue = Mock()

@@ -1,5 +1,4 @@
-# APIの応答モデルを定義する。
-"""Response contracts for handlers that build JSON dictionaries directly."""
+"""JSON辞書を直接組み立てるAPIの応答モデルを定義する。"""
 
 from datetime import datetime
 from typing import Literal, NotRequired, TypedDict
@@ -61,6 +60,8 @@ class MetadataField(TypedDict):
     builtin: bool
     #: 値の名称を全利用者に公開するか
     public_values: bool
+    #: 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目
+    leader_field: str
 
 
 #: ログイン利用者の所属と権限
@@ -172,8 +173,6 @@ class MemberProfile(PersonNames):
 class Member(Person):
     #: 管理者権限を持つか
     admin: bool
-    #: 利用者の役割
-    role: str
     #: 所属プロジェクトの識別子
     project: NotRequired[str]
     #: 削除済みか

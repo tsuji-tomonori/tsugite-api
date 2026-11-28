@@ -1,4 +1,3 @@
-# 合成済みCloudFormationテンプレートから、コンポーネント別の設計書を生成する。
 """合成済みCloudFormationテンプレートから、コンポーネント別の設計書を生成する。"""
 
 import argparse
@@ -7,6 +6,8 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+
+from packages.tools.design import architecture_overview
 
 TEMPLATE = Path("packages/infra/cdk.out/TsugiteApi.template.json")
 OUTPUT = Path("docs/generated/infra")
@@ -90,10 +91,15 @@ def generate(template, out=OUTPUT):
         groups[component].append((logical_id, resource))
 
     out.mkdir(parents=True, exist_ok=True)
+    (out / "architecture.svg").write_text(
+        architecture_overview.render(resources, settings), encoding="utf-8", newline="\n"
+    )
     index = [
         "# インフラ設計書",
         "",
         f"対象テンプレート `{template.name}`。全{len(groups)}コンポーネント、{len(resources)}リソース。",
+        "",
+        "![継手APIのアーキテクチャ全体図](architecture.svg)",
         "",
         "| コンポーネント | リソース数 |",
         "| --- | ---: |",

@@ -1,4 +1,5 @@
-# ユーザー管理の操作を扱う。
+"""ユーザー管理の操作を扱う。"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -23,7 +24,6 @@ async def member_add() -> None:
             "email": username,
             "full_name": full_name,
             "display_name": value("member-display-name") or None,
-            "role": value("member-role"),
             "project": value("member-project"),
         }
     )

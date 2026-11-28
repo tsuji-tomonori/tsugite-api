@@ -1,5 +1,4 @@
-# 業務コードからAPIとデータベースの設計書を生成する。
-"""Generate reviewable Markdown from the app and its local implementation."""
+"""APIとデータベースの実装から、レビュー用の設計書をMarkdownで生成する。"""
 
 import ast
 import inspect
@@ -353,6 +352,8 @@ def database_design():
             "",
             f"## {info['table']}（{physical}）",
             "",
+            f"[テーブルの形式仕様](../../../tests/formal/tables/{physical}.qnt)",
+            "",
             f"**1レコードの意味**　{info['grain']}",
             "",
             f"レコード名は「{info['record']}」です。",
@@ -558,6 +559,7 @@ def generate(out=OUT):
                     "`task docs:api`",
                 ),
                 ("インフラ", "[CDKコンポーネント別の設計書](infra/README.md)", "`task docs:infra`"),
+                ("形式仕様", "[ドメインと不変条件](formal/domains.md)", "`task docs:formal`"),
                 ("開発ルール", "[完了の定義](dev-rules/definition-of-done.md)", "`task docs:quality`"),
             ],
         ),

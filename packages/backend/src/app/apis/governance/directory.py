@@ -1,4 +1,5 @@
-# 部署やプロジェクトの情報を提供する。
+"""部署やプロジェクトの情報を提供する。"""
+
 import json
 
 from app.apis.governance.members import administrator, projects
@@ -6,8 +7,8 @@ from app.apis.governance.profiles import check_managed_identity
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
 from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
-from app.core.metadata import BUILTIN_FIELDS, metadata_fields, parent_kind
-from app.core.workspace import ancestry, retired_units, units
+from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
+from app.core.workspace import ancestry, related_memberships, retired_units, units
 from app.dependencies import DB, User
 from app.schemas import outputs
 from app.schemas.directory import Membership, State, UnitData
@@ -34,7 +35,7 @@ def audit(db, actor, request, action, unit, detail):
     )
 
 
-def roster(db):
+def roster(db, *, current_groups=False):
     members = {
         m.subject: m.username for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
     }
@@ -44,10 +45,11 @@ def roster(db):
         )
         for a in db.scalars(select(Affiliation))
     }
+    group_projects = set(projects()) if current_groups else set()
     legacy = [
         (m.subject, m.project)
         for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
-        if m.project
+        if m.project and m.project not in group_projects
     ]
     if local_demo():
         for who, groups in DEMO_GROUPS.items():
@@ -87,21 +89,39 @@ def manages(actor, tree, key):
 @router.get("/workspace", responses={200: {"model": outputs.Workspace}})
 def workspace(actor: User, db: DB):
     tree = units(db)
-    people, rows = roster(db)
     managed = (
         set(tree)
         if actor.admin
         else {key for key in tree if actor.metadata_leads & ancestry(tree, [key])}
     )
     fields_by_key = metadata_fields(db)
+    led_kinds = {tree[key]["kind"] for key in actor.metadata_leads if key in tree}
+    relations = {
+        kind: field["leader_field"]
+        for kind, field in fields_by_key.items()
+        if not actor.admin and field["leader_field"] in led_kinds
+    }
+    current_groups = PROJECT in relations or PROJECT in relations.values()
+    people, rows = roster(db, current_groups=current_groups)
+    if current_groups:
+        for member in federated_members(db, tree, None, rows):
+            rows.append(member)
+            people.setdefault(member["subject"], member["username"])
+    related = related_memberships(tree, rows, actor.metadata_leads, relations)
     own_units = set(actor.projects).union(*actor.metadata.values())
     public = {key for key, unit in tree.items() if fields_by_key[unit["kind"]]["public_values"]}
-    visible_values = ancestry(tree, own_units | managed | public)
-    visible_units = [unit for key, unit in tree.items() if key in visible_values]
+    visible_values = own_units | managed | public | {key for _, key in related}
+    visible_units = [
+        {**unit, "parent": unit["parent"] if unit["parent"] in visible_values else ""}
+        for key, unit in tree.items()
+        if key in visible_values
+    ]
     visible = [
         r
         for r in rows
-        if r["unit_id"] in managed or (r["subject"] == actor.subject and r["unit_id"] in own_units)
+        if r["unit_id"] in managed
+        or (r["subject"] == actor.subject and r["unit_id"] in own_units)
+        or (r["subject"], r["unit_id"]) in related
     ]
     people_ids = set(people) if actor.admin else {r["subject"] for r in visible}
     profiles = directory_profiles(db, people_ids)
@@ -249,7 +269,7 @@ def federated_members(db, tree, key, known):
         project = retired.get(group_project, group_project)
         if not project:
             continue
-        if key not in ancestry(tree, [project]):
+        if key is not None and key not in ancestry(tree, [project]):
             continue
         for prefix in ("use-", "own-"):
             cursor = {}
@@ -262,6 +282,8 @@ def federated_members(db, tree, key, known):
                 except client.exceptions.ResourceNotFoundException:
                     break
                 for user in page.get("Users", []):
+                    if not user.get("Enabled", True):
+                        continue
                     sub = next((a["Value"] for a in user["Attributes"] if a["Name"] == "sub"), None)
                     if not sub or (sub, project) in seen or db.get(Affiliation, (sub, project)):
                         continue

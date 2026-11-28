@@ -1,4 +1,3 @@
-# ワークスペースの依存宣言と実際のimportが、Verifyの選択条件に含まれることを確認する。
 """ワークスペースの依存宣言と実際のimportが、Verifyの選択条件に含まれることを確認する。"""
 
 import ast
@@ -113,7 +112,7 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         jobs["package"]["strategy"]["matrix"]["package"]
         == "${{ fromJSON(needs.plan.outputs.packages) }}"
     )
-    assert {"plan", "package"} == set(jobs["test"]["needs"])
+    assert {"plan", "package", "table-contracts", "http-contract"} == set(jobs["test"]["needs"])
 
 
 def test_verify_enforces_package_unit_coverage():

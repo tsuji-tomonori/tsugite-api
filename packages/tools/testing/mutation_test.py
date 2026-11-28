@@ -1,4 +1,3 @@
-# 代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。
 """代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。"""
 
 import argparse
@@ -34,12 +33,108 @@ MUTATIONS = (
         "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
     ),
     Mutation(
+        "table-crud",
+        "返すトークンはそのままに短期トークン表の保存期限だけを発行時刻より前にする",
+        "packages/backend/src/app/apis/governance/credentials.py",
+        "                refresh_at,\n                end,",
+        "                refresh_at,\n                issued - 1,",
+        "packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime",
+    ),
+    Mutation(
+        "table-crud",
+        "組織移管で使う短期トークン設定の行削除権限を落とす",
+        "packages/backend/src/app/migrate.py",
+        "GRANT DELETE ON access_rights, affiliations, alert_rules, credential_rules",
+        "GRANT DELETE ON access_rights, affiliations, alert_rules",
+        "packages/backend/tests/test_migrate.py::test_grants_public_tables_without_altering_the_schema",
+    ),
+    Mutation(
+        "table-migration",
+        "既存の認証情報の発行時刻を移行時に補填しない",
+        "packages/database/migrations/versions/v005_credentials.py",
+        "UPDATE api_keys SET created = :stamp WHERE created IS NULL",
+        "UPDATE api_keys SET created = :stamp WHERE created IS NOT NULL",
+        "packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema",
+    ),
+    Mutation(
+        "table-migration",
+        "呼び出し名の一意制約を外す",
+        "packages/database/migrations/versions/v010_asset_routes.py",
+        'sa.Column("slug", sa.String(63), nullable=False, unique=True)',
+        'sa.Column("slug", sa.String(63), nullable=False)',
+        "packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint",
+    ),
+    Mutation(
+        "operation-requirements",
+        "二つ目の公開操作の要件が欠けても許可する",
+        "packages/tools/design/operation_requirements.py",
+        "missing = expected - covered",
+        "missing = set() if covered else expected",
+        "packages/tools/tests/test_operation_requirements.py::test_each_changed_operation_requires_its_acceptance",
+    ),
+    Mutation(
+        "operation-requirements",
+        "DB移行の変更を要件影響から外す",
+        "packages/tools/design/requirements.py",
+        '("packages/database/migrations/", "deploy/config/")',
+        '("deploy/config/",)',
+        "tests/architecture/core/test_requirement_maintenance.py::test_data_and_deployment_change_declares_impact",
+    ),
+    Mutation(
+        "operation-requirements",
+        "受入テストの必須条件が未収集でも合格とする",
+        "packages/tools/testing/requirement_evidence.py",
+        "if required_node not in observed_nodes:",
+        "if False:",
+        "packages/tools/tests/test_requirement_evidence.py::test_required_parameter_ids_survive_collection_changes",
+    ),
+    Mutation(
+        "page-heading",
+        "画面名から共通の余白を適用するクラスを外す",
+        "packages/frontend/src/web_app/components/page_heading.py",
+        't.div(classes="page-heading")',
+        't.div(classes="heading")',
+        "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
+    ),
+    Mutation(
+        "request-progress",
+        "利用申請の判断履歴を無視して常に最初の段階を現在地にする",
+        "packages/frontend/src/web_app/components/request_progress.py",
+        "current = len(decisions)",
+        "current = 0",
+        "packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress",
+    ),
+    Mutation(
+        "publication-progress",
+        "承認順の現在地を一段ずらして表示する",
+        "packages/frontend/src/web_app/components/product_views.py",
+        "if index == position:",
+        "if index == position + 1:",
+        "packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress",
+    ),
+    Mutation(
+        "publication",
+        "指定した順番を飛ばして管理者が公開を承認できる",
+        "packages/backend/src/app/core/publication.py",
+        'return actor.subject != pending["applicant"] and assigned(',
+        'return actor.admin or actor.subject != pending["applicant"] and assigned(',
+        "packages/backend/tests/test_quint_publication.py::test_publication_review",
+    ),
+    Mutation(
+        "chat-wait",
+        "回答待ちの表示からリングを外す",
+        "packages/frontend/src/web_app/components/chat_views.py",
+        'role="status", classes="chat-pending"',
+        'role="status"',
+        "packages/frontend/tests/test_required_guide_home.py::test_waiting_for_a_chat_answer_prevents_a_second_submission",
+    ),
+    Mutation(
         "chat-inquiry",
         "モデルが類似と判定した商品をすべて候補に戻す",
         "packages/agent/src/chat_retrieval.py",
         "if key in grounded][:3]",
         "if key in grounded or key in raw_semantic][:3]",
-        "packages/agent/tests/test_agent_retrieval.py::test_chat_does_not_promote_unrelated_sources",
+        "packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources",
     ),
     Mutation(
         "frontend",
@@ -64,6 +159,14 @@ MUTATIONS = (
         "if admins == {subject}:",
         "if not admins:",
         "packages/backend/tests/test_quint_administrators.py::test_admin_role_handover",
+    ),
+    Mutation(
+        "formal",
+        "Verifyで形式仕様の日本語文書の再生成チェックを省く",
+        "tests/formal/check.sh",
+        'python3 tests/formal/document.py --quint "$quint" --check\n',
+        "",
+        "tests/architecture/core/test_formal_contracts.py::test_verify_runs_models_and_replays",
     ),
     Mutation(
         "formal",
@@ -104,6 +207,22 @@ MUTATIONS = (
         "background-color: currentColor;",
         "background-color: gold;",
         "tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color",
+    ),
+    Mutation(
+        "frontend",
+        "閉じた通知を再描画で復活させる",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        'ctx.update(message="", error=False)',
+        "ctx.update(error=False)",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_dismiss_current_notice",
+    ),
+    Mutation(
+        "frontend",
+        "MFA登録時に設定コードを最初から開く",
+        "packages/frontend/src/web_app/components/login_views.py",
+        't.details(classes="auth-manual")',
+        't.details(classes="auth-manual", open=True)',
+        "packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code",
     ),
     Mutation(
         "frontend",
@@ -162,12 +281,44 @@ MUTATIONS = (
         "packages/infra/tests/test_stack.py::test_access_boundaries",
     ),
     Mutation(
+        "publication",
+        "接続を確認する前に最終承認の記録を確定する",
+        "packages/backend/src/app/apis/catalog/publish.py",
+        "            probe(bindings[name])",
+        "            db.commit()\n            probe(bindings[name])",
+        "packages/backend/tests/test_quint_publication.py::test_publication_review[publication.retryTest]",
+    ),
+    Mutation(
+        "quint-diff",
+        "参照ケースの履歴が変わらなくても定義の差分を認める",
+        "packages/tools/design/formal_changes.py",
+        'if histories(base).get(ref) == histories("HEAD").get(ref):',
+        "if False:",
+        "packages/tools/tests/test_formal_changes.py::test_referenced_run_requires_a_changed_history",
+    ),
+    Mutation(
+        "quint-diff",
+        "他の形式モデルの差分を業務ルールの更新として認める",
+        "packages/tools/design/formal_changes.py",
+        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return False',
+        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return True',
+        "packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain",
+    ),
+    Mutation(
         "requirements",
         "変更した要件の古い履歴を新しい変更理由として認める",
         "packages/tools/design/requirements.py",
         "line in added and re.fullmatch",
         "re.fullmatch",
         "tests/architecture/core/test_requirement_maintenance.py::test_changed_item_requires_new_reason",
+    ),
+    Mutation(
+        "metadata",
+        "兼務先の公開でリーダーの所属項目を照合しない",
+        "packages/backend/src/app/core/workspace.py",
+        'and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]',
+        'and tree[row["unit_id"]]["kind"] in relations',
+        "packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility",
     ),
     Mutation(
         "metadata",
@@ -184,6 +335,14 @@ MUTATIONS = (
         "from .spec_releases import SpecRelease as SpecRelease",
         "",
         "tests/architecture/database/test_persistence.py::test_model_files_match_registered_tables",
+    ),
+    Mutation(
+        "generated-docs",
+        "DB定義書がテーブルと異なる形式仕様を参照する",
+        "packages/tools/design/generate.py",
+        "tests/formal/tables/{physical}.qnt",
+        "tests/formal/tables/other.qnt",
+        "packages/tools/tests/test_design.py::test_database_definitions_link_each_table_model",
     ),
     Mutation(
         "generated-docs",
@@ -256,6 +415,14 @@ MUTATIONS = (
         "return {k: v for k, v in base.items() if k not in retired_units(db)}",
         "return base",
         "packages/backend/tests/test_unit_lifecycle.py::test_project_transfer",
+    ),
+    Mutation(
+        "frontend",
+        "JSONスキーマの項目名を文字列値と同じ色にする",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        'kind = "key"',
+        'kind = "string"',
+        "packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens",
     ),
     Mutation(
         "frontend",
@@ -353,11 +520,27 @@ MUTATIONS = (
     ),
     Mutation(
         "completion",
+        "取得済みのブランチルールが空のときも適用値を省略する",
+        "packages/tools/design/completion.py",
+        "if rules is None:",
+        "if not rules:",
+        "packages/tools/tests/test_completion.py::test_rule_changes_and_test_edits_reach_document",
+    ),
+    Mutation(
+        "completion",
         "ワークフローの実行条件をすべてのPRとして掲載する",
         "packages/tools/design/completion.py",
         'conditions = [node["if"].value for node in (mapping(job), fields) if "if" in node]',
         "conditions = []",
         "packages/tools/tests/test_completion.py::test_workflow_comments_follow_steps",
+    ),
+    Mutation(
+        "frontend",
+        "キー選択時の呼び出しURLの送信先照合を省く",
+        "packages/frontend/src/web_app/apis/manual.py",
+        "not url.startswith(origin + prefix)",
+        "False",
+        "packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange",
     ),
     Mutation(
         "frontend",
@@ -472,9 +655,25 @@ MUTATIONS = (
         "packages/tools/tests/test_infrastructure_docs.py::test_component_parameter_sheet",
     ),
     Mutation(
+        "infra-docs",
+        "全体図の回答生成モデルをツール選択モデルに接続する",
+        "packages/tools/design/architecture_overview.py",
+        '("CHAT_GENERATE", "回答生成",',
+        '("CHAT_TOOL", "回答生成",',
+        "packages/tools/tests/test_architecture_overview.py::test_overview_tracks_deployed_routes_and_models",
+    ),
+    Mutation(
+        "stock-lambda",
+        "上限と一致する不良数の検品ロットを除外する",
+        "packages/sample_api/src/sample_api/apis/receipt_inspections.py",
+        "WHERE defect_count <= ?",
+        "WHERE defect_count < ?",
+        "packages/sample_api/tests/test_products.py::test_inspection_defect_threshold_includes_zero",
+    ),
+    Mutation(
         "stock-lambda",
         "存在しない商品を成功として返す",
-        "packages/sample_api/src/sample_api/database.py",
+        "packages/sample_api/src/sample_api/core/database.py",
         "raise HTTPException(404,",
         "raise HTTPException(200,",
         "packages/sample_api/tests/test_stock_lambda.py::test_stock_response[missing]",
@@ -601,6 +800,14 @@ MUTATIONS = (
     ),
     Mutation(
         "architecture",
+        "英訳が重複するモジュール説明を許可する",
+        "tests/architecture/core/project.py",
+        "len(module.body) > 1",
+        "len(module.body) > 2",
+        "tests/architecture/core/test_rule_checks.py::test_module_purpose_requires_one_japanese_docstring",
+    ),
+    Mutation(
+        "architecture",
         "英語だけのテスト説明を許可する",
         "tests/architecture/core/case_text.py",
         " and bool(KANA.search(text))",
@@ -627,7 +834,7 @@ MUTATIONS = (
         "architecture",
         "共有ガイドの利用も拒否する",
         "tests/architecture/core/dependencies.py",
-        'module == "agent.chat_retrieval" and',
+        'module == "app.core.chat_search" and',
         'module == "agent.unused" and',
         "tests/architecture/core/test_rule_checks.py::test_boundary_checker_accepts_supported_collaboration",
     ),
@@ -941,6 +1148,9 @@ def copy_sources(workspace):
     for folder in ("packages", "deploy/config", "docs/examples", "tests"):
         shutil.copytree(ROOT / folder, workspace / folder, ignore=ignore)
     shutil.copyfile(ROOT / "pyproject.toml", workspace / "pyproject.toml")
+    workflow = workspace / ".github/workflows/check.yml"
+    workflow.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / ".github/workflows/check.yml", workflow)
 
 
 def run_test(workspace, target):

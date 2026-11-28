@@ -1,10 +1,12 @@
-# 全画面に共通するヘッダーとナビゲーションを描画する。
+"""全画面に共通するヘッダーとナビゲーションを描画する。"""
+
 from __future__ import annotations
 
 from typing import Any
 
 from components.controls import btn
 from components.header_search import header_search
+from components.page_heading import page_heading
 from js import document, window
 from pages.login import login_page
 from puepy import Page, t
@@ -20,6 +22,26 @@ def theme_changed(event: Any) -> None:
     mode = str(event.target.value)
     window.localStorage.setItem("visual-mode", mode)
     document.documentElement.setAttribute("data-mode", mode)
+
+
+def dismiss_notice(event: Any) -> None:
+    """入力中の画面を保ったまま、現在の操作結果だけを閉じる。"""
+    ctx.update(message="", error=False)
+    event.currentTarget.closest(".notice").remove()
+
+
+def notice_banner() -> None:
+    """操作結果と閉じるボタンを共通レイアウトに表示する。"""
+    if ctx["message"]:
+        with t.div(classes="notice error" if ctx["error"] else "notice"):
+            t.span(ctx["message"], role="alert" if ctx["error"] else "status")
+            t.button(
+                "×",
+                type="button",
+                classes="notice-close",
+                aria_label="メッセージを閉じる",
+                on_click=dismiss_notice,
+            )
 
 
 def set_navigation(opened: bool) -> None:
@@ -88,12 +110,7 @@ class Portal(Page):
                 btn("ログアウト", logout)
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
-                if ctx["message"]:
-                    t.div(
-                        ctx["message"],
-                        role="alert" if ctx["error"] else "status",
-                        classes="notice error" if ctx["error"] else "notice",
-                    )
+                notice_banner()
                 if ctx["config"]:
                     login_page()
                 else:
@@ -140,21 +157,10 @@ class Portal(Page):
                                 on_click=action(go, entry.path),
                             )
             with t.section(classes="content"):
-                if ctx["message"]:
-                    t.div(
-                        ctx["message"],
-                        role="alert",
-                        classes="notice error" if ctx["error"] else "notice",
-                    )
+                notice_banner()
                 if not screen:
-                    t.h1(title)
+                    page_heading(title)
                     return
                 if not screen.own_heading:
-                    with t.div(classes="page-heading"):
-                        with t.div():
-                            t.h1(title)
-                            if screen.description:
-                                t.p(screen.description, classes="subtitle")
-                        if screen.heading_action:
-                            screen.heading_action()
+                    page_heading(title, screen.description, screen.heading_action)
                 screen.view()

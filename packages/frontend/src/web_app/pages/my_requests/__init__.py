@@ -1,4 +1,5 @@
-# 自分の申請画面の部品とルートを定義する。
+"""自分の申請画面の部品とルートを定義する。"""
+
 from actions.requests import load_requests
 from components.requests import rights_page
 from content import guide_examples as example
@@ -14,6 +15,6 @@ SCREENS = (
         examples={"status": lambda: rights_page(False, [example.REQUEST])},
         group="ワークスペース",
         order=40,
-        description="プロジェクトの申請状況と、承認されたAPIを確認できます。",
+        description="利用申請のステータスと承認経路を確認できます。",
     ),
 )

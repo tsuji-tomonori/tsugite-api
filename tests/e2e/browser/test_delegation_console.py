@@ -1,4 +1,5 @@
-# 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する。
+"""提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する。"""
+
 import os
 from pathlib import Path
 
@@ -6,7 +7,7 @@ import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from tests.support.catalog import FORM, headers
+from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import serve_portal
 
@@ -45,9 +46,7 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
                 json={"subject": subject, "unit_id": dept, "leader": is_lead, "title": "担当"},
             ).raise_for_status()
         asset = api.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()["id"]
-        api.put(
-            "/api/apis/" + asset + "/publication?published=true", headers=provider
-        ).raise_for_status()
+        publish_asset(api, "/api/apis/" + asset, provider).raise_for_status()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         publisher, leader = (browser.new_page(viewport={"width": 1440, "height": 960}) for _ in range(2))
         with browser_evidence(request.node, "approval-policy", publisher, leader) as capture:
@@ -106,6 +105,10 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             consumer.goto(url)
             consumer.get_by_role("button", name="利用チーム", exact=True).click()
             navigate(consumer, "自分の申請")
-            expect(consumer.get_by_text("finance · 検証 · 利用中", exact=False)).to_be_visible()
+            expect(
+                consumer.get_by_role("row")
+                .filter(has_text="finance · 検証")
+                .get_by_text("利用中", exact=True)
+            ).to_be_visible()
             capture(consumer, "auto-approved", "役職の条件に一致して承認された利用申請")
         browser.close()

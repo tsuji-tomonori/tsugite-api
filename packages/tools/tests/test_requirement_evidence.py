@@ -1,4 +1,5 @@
-# 実行予定の単体テストにJUnit結果がなければ、要件を未実行として不合格にする。
+"""実行予定の単体テストにJUnit結果がなければ、要件を未実行として不合格にする。"""
+
 import base64
 from pathlib import Path
 from xml.etree import ElementTree
@@ -126,3 +127,35 @@ def test_evidence_links_verified_requirement(tmp_path, monkeypatch):
     assert render({"配備条件": [CHECK]}, {}, set(), tmp_path, tmp_path, [])
     page = unquote((tmp_path / "items/配備条件.md").read_text())
     assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS}/配備条件.md" in page
+
+
+def test_required_parameter_ids_survive_collection_changes(tmp_path):
+    """今回収集できた一条件が成功しても、要件に指定した別の条件が消えたら未完了とする。"""
+    source = tmp_path / CASE.partition("::")[0]
+    source.parent.mkdir(parents=True)
+    source.write_text("def test_policy(): pass\n")
+    items = tmp_path / ITEMS
+    items.mkdir(parents=True)
+    item = items / "条件.md"
+    suite = {"packages/tools/tests"}
+    marker = f"- 受入テスト `{CASE}`　必須条件 "
+    item.write_text(marker + "`allow` `deny`\n")
+    catalogue_items, errors = catalogue(tmp_path, suite)
+    assert not errors
+
+    def result(identifier, outcome=""):
+        return (
+            f'<testcase name="test_policy[{identifier}]"><properties>'
+            f'<property name="nodeid" value="{CASE}[{identifier}]"/></properties>{outcome}</testcase>'
+        )
+
+    junit = tmp_path / "junit.xml"
+    for second, expected in (("", False), (result("deny", "<skipped/>"), False), (result("deny"), True)):
+        junit.write_text(f"<testsuite>{result('allow')}{second}</testsuite>")
+        cases, errors = read_results([junit])
+        assert render(catalogue_items, cases, suite, tmp_path, tmp_path, errors) is expected
+        if not second:
+            assert CASE + "[deny]" in (tmp_path / "items/条件.md").read_text()
+    for invalid in ("", "`deny` `deny`", "deny"):
+        item.write_text(marker + invalid + "\n")
+        assert catalogue(tmp_path, suite)[1]

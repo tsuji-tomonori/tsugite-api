@@ -1,9 +1,14 @@
-# 提供者・部署・プロジェクトの上限、更新と失効の秒境界、発行後の上限短縮を確認する。
+"""提供者・部署・プロジェクトの上限、更新と失効の秒境界、発行後の上限短縮を確認する。"""
+
 from time import time
 
 from app.core import credential_policy
+from sqlalchemy import select
+from tsugite_db.models import CredentialLease
+from tsugite_db.session import engine
 
 from tests.support.catalog import approved, headers
+from tests.support.table_invariants import check_lease
 
 
 def bearer(token):
@@ -59,6 +64,9 @@ def test_nested_token_lifetime(portal, monkeypatch):
         .raise_for_status()
         .json()
     )
+    with engine().connect() as connection:
+        lease = connection.execute(select(CredentialLease.__table__)).mappings().one()
+        check_lease(lease)
     endpoint = "/api/credentials/" + first["id"] + "/token"
     original = bearer(first["access_token"])
     assert portal.get(path, headers=original).is_success

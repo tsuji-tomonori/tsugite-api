@@ -1,4 +1,5 @@
-# 説明文のみの変更は既存の全体カバレッジを引き継ぎ、実行環境の準備を省ける。
+"""説明文のみの変更は既存の全体カバレッジを引き継ぎ、実行環境の準備を省ける。"""
+
 import subprocess
 from pathlib import Path
 
@@ -208,7 +209,7 @@ def test_agent_sources_select_agent_consumers_and_deployment_checks(tmp_path):
     suites = [*SUITES, ci.ARCHITECTURE]
     (tmp_path / "coverage-parts" / ci.part_name(ci.ARCHITECTURE)).touch()
     for path, expected in (
-        ("packages/agent/src/chat_jobs.py", {ci.AGENT, ci.BACKEND, ci.BROWSER}),
+        ("packages/agent/src/chat_retrieval.py", {ci.AGENT, ci.BACKEND, ci.BROWSER}),
         ("packages/model/src/decision.py", {ci.MODEL}),
         ("packages/model/src/manifest.json", {ci.MODEL}),
     ):

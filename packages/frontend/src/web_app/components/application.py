@@ -1,4 +1,5 @@
-# 利用申請の商品情報とフォームを表示する。
+"""利用申請の商品情報とフォームを表示する。"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -14,7 +15,6 @@ from components.controls import btn, field
 def application_page() -> None:
     """読み込み状態に応じて申請欄を表示する。"""
     a = ctx["detail"]
-    t.h1("利用申請")
     if not a:
         t.p("APIを読み込み中…")
         return

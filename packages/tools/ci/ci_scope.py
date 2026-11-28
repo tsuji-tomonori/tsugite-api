@@ -1,5 +1,4 @@
-# 差分からCIの対象を選びカバレッジを集計する。
-"""Select PR checks and combine coverage from changed suites with the verified merge base."""
+"""差分からCIの検査対象を選び、変更したテスト群と検証済みの分岐点のカバレッジを集計する。"""
 
 import argparse
 import json
@@ -55,7 +54,10 @@ def affected(path, suites):
         or path == "packages/tools/design/sample_openapi.py"
     ):
         return {SAMPLE_API, INFRA, BACKEND, BROWSER, TOOLS, "design", "audit", "aws"}
-    if path.startswith("docs/generated/infra/") or path == "packages/tools/design/infrastructure.py":
+    if path.startswith("docs/generated/infra/") or path in {
+        "packages/tools/design/infrastructure.py",
+        "packages/tools/design/architecture_overview.py",
+    }:
         return {TOOLS, "infra_design"}
     if path.startswith("docs/generated/"):
         return {"design", TOOLS}

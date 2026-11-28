@@ -1,4 +1,4 @@
-# ヘッダーの候補に古い応答や未確定の検索語が反映されないことを確かめる。
+"""ヘッダーの候補に古い応答や未確定の検索語が反映されないことを確かめる。"""
 import asyncio
 from unittest.mock import AsyncMock, Mock, call
 

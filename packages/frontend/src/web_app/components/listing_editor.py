@@ -1,4 +1,5 @@
-# 掲載商品の編集フォームを描画する。
+"""掲載商品の編集フォームを描画する。"""
+
 from __future__ import annotations
 
 import json
@@ -63,6 +64,26 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     )
     with t.div(classes="box"):
         listing_identity(item)
+        policy = ctx.get("publication_policy", {})
+        if policy.get("guidelines"):
+            t.h3("提供ガイドライン")
+            t.p(policy["guidelines"], classes="terms-text")
+        t.p(
+            "公開承認の順番　"
+            + " → ".join(product_views.step_label(s) for s in policy.get("steps", ["admin"]))
+        )
+        with t.label(classes="field"):
+            t.span("公開責任者（空欄の場合は提供プロジェクト）")
+            t.input(
+                id="responsible",
+                list="responsible-people",
+                classes="form-control",
+                placeholder="ユーザー名（メールアドレス）",
+                value=item.get("responsible") or "",
+            )
+        with t.datalist(id="responsible-people"):
+            for person in ctx.get("policy_directory", {}).get("users", []):
+                t.option(person.get("full_name") or person["username"], value=person["username"])
         for env in product_views.ENV:
             opts = [("", "指定しない")] + [
                 (k, k + " · " + v["owner"])
@@ -102,12 +123,20 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             else "",
         )
         if asset:
+            if asset.get("publication_stage"):
+                t.p(
+                    "承認待ちの間に保存すると、現在の申請は終了します。再申請は最初の承認から始まります。"
+                )
+            t.p(
+                "公開中の商品のAPI名・説明だけを変えると、そのまま反映されます。"
+                "仕様・接続先・ベースパス・利用条件・公開責任者・版の変更内容を変えると、再公開に承認が必要です。"
+            )
             t.p(
                 "仕様や接続先を変えると全環境の利用権と申請を終了します。利用条件のみの変更では、変更した環境で再申請が必要です。"
             )
         with t.div(classes="btn-grouping"):
             btn("変更を保存" if asset else "下書きを保存", register)
-            btn("保存して公開", register, True, primary=True)
+            btn("保存して公開申請", register, True, primary=True)
 
 
 def editor() -> None:

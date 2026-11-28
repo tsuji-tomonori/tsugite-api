@@ -1,4 +1,5 @@
-# 商品を探して仕様・利用条件を読み、申請と提供の状態を判断する画面を検証する。
+"""商品を探して仕様・利用条件を読み、申請と提供の状態を判断する画面を検証する。"""
+
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -646,13 +647,23 @@ def test_provider_inventory_distinguishes_listing_status(
         rows=[
             portal["detail"],
             {**portal["detail"], "id": "new", "name": "棚番取得", "published": False},
+            {
+                **portal["detail"],
+                "id": "pending",
+                "name": "在庫更新",
+                "published": False,
+                "publication_stage": "admin",
+                "publication_position": 2,
+                "publication_total": 3,
+            },
         ],
-        total=2,
+        total=3,
     )
     doc = render(portal_module("components.catalog").cards)[1]
     rows = [visible(r) for r in doc.getElementsByTagName("tr")]
     assert any("在庫照会" in row and "公開中" in row for row in rows)
     assert any("棚番取得" in row and ("未掲載" in row or "下書き" in row) for row in rows)
+    assert any("在庫更新" in row and "公開承認待ち（2/3段階）　管理者" in row for row in rows)
 
 
 def test_provider_publication_buttons_follow_status(
@@ -661,7 +672,7 @@ def test_provider_publication_buttons_follow_status(
     """提供者の詳細画面に現在の掲載状態に合った公開操作と、既存の利用権を別々に示す。"""
     portal["me"].update(owners=["supply"], admin=True)
     detail = portal_module("components.listing_detail")
-    for published, action in [(False, "公開する"), (True, "掲載を取り下げる")]:
+    for published, action in [(False, "公開申請する"), (True, "掲載を取り下げる")]:
         portal["detail"]["published"] = published
         doc = render(detail.detail_page)[1]
         assert action in [visible(b) for b in doc.getElementsByTagName("button")]
@@ -789,3 +800,159 @@ def test_restricted_visibility_displays_selected_metadata_values(
     assert {e.getAttribute("value") for e in boxes} == {"employee", "contractor"}
     assert [e.getAttribute("value") for e in boxes if e.hasAttribute("checked")] == audience
     assert "社員" in visible(doc) and "業務委託" in visible(doc)
+
+
+def test_publication_inbox_shows_assigned_reviews_and_admin_settings(
+    portal_module: Module, portal: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """公開審査の担当者には商品への入口を、管理者には承認順の編集欄を表示する。"""
+    module = portal_module("components.requests")
+    portal.update(rows=[], publication_requests=[])
+    ordinary = render(module.inbox)[1]
+    assert "判断を待っている公開申請はありません" in visible(ordinary)
+    assert "提供ガイドラインと公開承認の設定" not in visible(ordinary)
+    portal["me"]["admin"] = True
+    portal.update(
+        publication_requests=[{"id": "s1", "name": "棚卸API"}],
+        publication_policy={"guidelines": "仕様を確認", "steps": ["unit/sales", "person/u1"]},
+        policy_directory={
+            "units": [
+                {"id": "sales", "name": "営業部", "kind": "department"},
+                {"id": "title", "name": "役職", "kind": "title"},
+            ],
+            "users": [{"subject": "u1", "username": "sato", "full_name": "佐藤 明"}],
+        },
+    )
+    events = FormEvents()
+    monkeypatch.setattr(module, "t", events)
+    doc = render(module.inbox)[1]
+    assert doc.getElementsByTagName("a")[0].getAttribute("href") == "#/api/s1"
+    steps = control(doc, "div", "publication-steps")
+    assert [
+        e.getAttribute("value")
+        for e in steps.getElementsByTagName("option")
+        if e.hasAttribute("selected")
+    ] == ["unit/sales", "person/u1"]
+    assert "営業部のリーダー" in visible(steps) and "佐藤 明" in visible(steps)
+    assert "unit/title" not in choices(steps)
+
+    def element(key: str) -> Any:
+        node = control(doc, "div", key)
+        return Namespace(firstElementChild=node.firstChild, appendChild=node.appendChild)
+
+    monkeypatch.setattr(module, "document", Namespace(getElementById=element))
+    add = next(
+        button for button in doc.getElementsByTagName("button") if visible(button) == "承認段階を追加"
+    )
+    events.click(Namespace(target=add))
+    assert len(steps.childNodes) == 3
+    last = steps.lastChild
+    remove = last.getElementsByTagName("button")[0]
+    events.click(
+        Namespace(
+            target=Namespace(
+                getAttribute=remove.getAttribute,
+                closest=lambda _: Namespace(remove=lambda: steps.removeChild(last)),
+            )
+        )
+    )
+    assert len(steps.childNodes) == 2
+
+
+def test_publication_detail_shows_responsibility_and_current_reviewer(
+    portal_module: Module, portal: dict[str, Any], product: dict[str, Any]
+) -> None:
+    """下書きの現在の担当者がガイドラインと責任者を確認し、申請に判断を記録できる。"""
+    product.update(
+        published=False,
+        publication_stage="admin",
+        can_review_publication=True,
+        publication_guidelines="公開前に確認",
+        responsible_label="物流 太郎",
+    )
+    detail = render(portal_module("components.listing_detail").detail_page)[1]
+    assert "公開前に確認" in visible(detail) and "物流 太郎" in visible(detail)
+    assert {"公開申請を承認", "公開申請を却下"} <= {
+        visible(el) for el in detail.getElementsByTagName("button")
+    }
+    portal["me"]["owners"] = ["supply"]
+    portal["publication_policy"] = {"guidelines": "利用規約を掲載", "steps": ["admin"]}
+    portal["policy_directory"]["users"] = [
+        {"subject": "u1", "username": "logistics", "full_name": "物流 太郎"}
+    ]
+    product["responsible"] = "u1"
+    editor = render(portal_module("components.listing_editor").inventory_form, product)[1]
+    assert "利用規約を掲載" in visible(editor)
+    assert control(editor, "input", "responsible").getAttribute("value") == "u1"
+    assert choices(control(editor, "datalist", "responsible-people")) == ["logistics"]
+    owner = render(portal_module("components.listing_detail").publication_actions, product)[1]
+    assert "公開申請を取り下げる" in visible(owner)
+
+
+def test_owner_sees_publication_progress(portal_module: Module, portal: dict[str, Any]) -> None:
+    """同じ担当を含む三段階でも承認済み・承認待ち・未到達を申請順に表示する。"""
+    portal["me"]["owners"] = ["supply"]
+    asset = portal["detail"]
+    asset.update(
+        published=False,
+        publication_stage="admin",
+        publication_steps=["admin", "admin", "department"],
+        publication_position=2,
+        publication_total=3,
+    )
+    page = portal_module("components.listing_detail").detail_page
+    doc = render(page)[1]
+    assert "公開承認待ち（2/3段階）　管理者" in visible(doc)
+    rows = doc.getElementsByTagName("ol")[0].getElementsByTagName("li")
+    assert [visible(row) for row in rows] == [
+        "管理者（承認済み）",
+        "管理者（承認待ち）",
+        "申請者の所属部署の上長（未到達）",
+    ]
+    assert rows[1].getAttribute("aria-current") == "step"
+    asset.update(publication_stage=None, publication_outcome="rejected", publication_reason="仕様を修正")
+    text = visible(render(page)[1])
+    assert "却下されました。理由：仕様を修正" in text and "次回の公開申請（全3段階）" in text
+    asset["publication_outcome"] = "withdrawn"
+    assert "公開申請を取り下げました。" in visible(render(page)[1])
+
+
+def test_applicant_sees_request_progress(portal_module: Module, right: dict[str, Any]) -> None:
+    """同じ担当を含む経路の現在地、各段階の判断と申請の終了を区別できる。"""
+    render_request = portal_module("components.requests").rights_page
+    steps = ["admin", "admin", "unit/finance"]
+    approved = {"stage": "admin", "action": "approve", "actor": "山田", "reason": "用途を確認"}
+    rejected = {**approved, "action": "reject", "reason": "対象外の環境"}
+
+    def progress(status: str, decisions: list[dict[str, str]]) -> tuple[list[str], list[str]]:
+        doc = render(
+            render_request,
+            False,
+            [{**right, "status": status, "application": {"steps": steps, "decisions": decisions}}],
+        )[1]
+        rows = doc.getElementsByTagName("table")[1].getElementsByTagName("tbody")[0]
+        current = [visible(e) for e in doc.getElementsByTagName("p") if "段階" in visible(e)]
+        return [visible(r) for r in rows.getElementsByTagName("tr")], current
+
+    rows, current = progress("pending", [approved])
+    assert current == ["2/3段階　管理者"]
+    assert rows == [
+        "1 管理者 承認済み 山田　用途を確認",
+        "2 管理者 承認待ち —",
+        "3 financeのリーダー 未到達 —",
+    ]
+    rows, current = progress("rejected", [approved, rejected])
+    assert not current and "却下 山田　対象外の環境" in rows[1] and "未到達" in rows[2]
+    rows, current = progress("withdrawn", [approved])
+    assert not current and "取下げ" in rows[1] and "未到達" in rows[2]
+    for status in ("approved", "revoked"):
+        rows, current = progress(status, [approved, approved, {**approved, "stage": steps[2]}])
+        assert not current and all("承認済み" in row for row in rows)
+
+    for evidence, expected in [
+        ({"route": "auto"}, "自動承認"),
+        ({"route": "legacy"}, "商品共通の承認ルール"),
+        ({}, "この申請には承認経路の記録がありません。"),
+    ]:
+        doc = render(render_request, False, [{**right, "application": evidence}])[1]
+        assert expected in visible(doc)

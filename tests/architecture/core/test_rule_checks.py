@@ -1,4 +1,5 @@
-# 各層の違反をインポートの別名・相対参照・完全修飾名でも行番号付きで報告する。
+"""各層の違反をインポートの別名・相対参照・完全修飾名でも行番号付きで報告する。"""
+
 import ast
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ import pytest
 from ..model.model_artifacts import check_model_artifacts, manifest_errors
 from .case_text import is_japanese_case_text
 from .dependencies import dependencies, dependency_violations
-from .project import project_files
+from .project import has_japanese_module_docstring, project_files
 from .test_case_descriptions import case_functions
 from .test_documents import japanese_title
 
@@ -23,10 +24,13 @@ def test_boundary_checker_rejects_cross_layer_imports():
             "from packages.database.src.tsugite_db import models",
             "データベース",
         ),
-        ("packages/infra/app.py", "import chat_jobs as worker", "エージェント"),
-        ("packages/infra/app.py", "from packages.agent.src import chat_jobs", "エージェント"),
-        ("packages/agent/src/chat_jobs.py", "from packages.model.src import completion", "モデル"),
-        ("packages/model/src/completion.py", "import chat_jobs as jobs", "エージェント"),
+        ("packages/infra/app.py", "import chat_retrieval as worker", "エージェント"),
+        ("packages/infra/app.py", "from packages.agent.src import chat_retrieval", "エージェント"),
+        ("packages/agent/src/chat_retrieval.py", "from packages.model.src import completion", "モデル"),
+        ("packages/model/src/completion.py", "import chat_retrieval as jobs", "エージェント"),
+        ("packages/agent/src/chat_retrieval.py", "import boto3", "AWS SDK"),
+        ("packages/agent/src/chat_retrieval.py", "from sqlalchemy.orm import Session", "データベース"),
+        ("packages/agent/src/chat_retrieval.py", "from app.core import chat_jobs", "バックエンド"),
         ("packages/agent/src/chat_retrieval.py", "from web_app import chat_views", "フロント"),
         (
             "packages/agent/src/chat_retrieval.py",
@@ -49,9 +53,9 @@ def test_boundary_checker_rejects_cross_layer_imports():
 def test_boundary_checker_accepts_supported_collaboration():
     """APIのジョブ受付、エージェントのガイド共有、モデル内の参照を許可する。"""
     for path, source in (
-        ("packages/backend/src/app/main.py", "import chat_jobs as jobs"),
+        ("packages/backend/src/app/main.py", "import chat_retrieval as jobs"),
         (
-            "packages/agent/src/chat_retrieval.py",
+            "packages/backend/src/app/core/chat_search.py",
             "from packages.frontend.src.web_app.content.guide_content import GUIDES",
         ),
         ("packages/model/src/completion.py", "import model_runtime"),
@@ -135,3 +139,18 @@ def test_relative_imports_resolve_with_original_line_numbers():
         (2, "portal.views.metrics"),
         (4, "portal.audit"),
     ]
+
+
+def test_module_purpose_requires_one_japanese_docstring():
+    """日本語のモジュール説明を受理し、旧コメント形式と重複した英訳を検出する。"""
+    purpose = '"""商品の公開範囲と利用権を判定する。"""\n'
+    assert has_japanese_module_docstring(purpose + "from __future__ import annotations")
+    assert has_japanese_module_docstring("#!/usr/bin/env python3\n" + purpose)
+    for invalid in (
+        "# 商品の公開範囲を判定する。\n" + purpose,
+        '"商品の公開範囲を判定する。"',
+        '"""Catalog access."""',
+        '"""商品の公開範囲を判定する。\nCatalog access.\n"""',
+        purpose + '"""Catalog access."""',
+    ):
+        assert not has_japanese_module_docstring(invalid), invalid

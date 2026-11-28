@@ -1,8 +1,12 @@
-# 移行時は public のスキーマ権限を変更せず、実行ロールに対象テーブルの権限を付与する。
+"""移行時は public のスキーマ権限を変更せず、実行ロールに対象テーブルの権限を付与する。"""
+
+from collections import defaultdict
 from unittest.mock import MagicMock
 
 import pytest
 from app import migrate
+
+from tests.support.table_crud import model_operations
 
 
 @pytest.mark.parametrize(
@@ -37,9 +41,14 @@ def test_grants_public_tables_without_altering_the_schema(monkeypatch, chat):
     assert "CREATE ROLE tsugite_app WITH LOGIN" in statements
     assert f"AWS IAM GRANT tsugite_app TO '{arn}'" in statements
     assert all("ON SCHEMA public" not in statement for statement in statements)
-    assert any(s.startswith("GRANT SELECT, INSERT, UPDATE ON assets,") for s in statements)
-    assert "GRANT SELECT, INSERT, UPDATE ON portal_member_profiles TO tsugite_app" in statements
-    assert any(s.startswith("GRANT SELECT, INSERT ON spec_releases, audit_events,") for s in statements)
+    operations = {"SELECT": "R", "INSERT": "C", "UPDATE": "U", "DELETE": "D"}
+    granted = defaultdict(set)
+    for sql in statements:
+        if sql.startswith("GRANT ") and sql.endswith(" TO tsugite_app"):
+            privileges, tables = sql.removeprefix("GRANT ").removesuffix(" TO tsugite_app").split(" ON ")
+            for table in tables.split(", "):
+                granted[table].update(operations[priv] for priv in privileges.split(", "))
+    assert granted == {table: ops for table, ops in model_operations().items() if ops}
     chat_grants = [s for s in statements if s.startswith("GRANT ") and s.endswith(" TO tsugite_chat")]
     assert chat_grants == (["GRANT SELECT ON assets, asset_routes TO tsugite_chat"] if chat else [])
     assert (f"AWS IAM GRANT tsugite_chat TO '{chat_arn}'" in statements) == chat

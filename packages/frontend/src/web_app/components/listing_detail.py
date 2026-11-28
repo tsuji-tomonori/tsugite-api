@@ -1,10 +1,11 @@
-# API商品詳細の公開設定と仕様を表示する。
+"""API商品詳細の公開設定と仕様を表示する。"""
+
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from actions.listing_data import publication
+from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
 from content.portal_labels import LABEL
 from js import window
@@ -15,6 +16,7 @@ from runtime.portal_ui import ctx
 
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field
+from components.page_heading import page_heading
 
 
 def policy_form(
@@ -95,7 +97,9 @@ def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
     with t.div(classes="btn-grouping"):
         btn(
-            "掲載を取り下げる" if a["published"] else "公開する",
+            "掲載を取り下げる"
+            if a["published"]
+            else ("公開申請を取り下げる" if a.get("publication_stage") else "公開申請する"),
             publication,
             a,
             primary=not a["published"],
@@ -108,10 +112,10 @@ def detail_page() -> None:
     """商品情報・仕様・操作権限を組み立てる。"""
     a = ctx["detail"]
     if not a:
+        page_heading("APIの詳細")
         t.p("APIを読み込み中…")
         return
-    t.h1(a["name"])
-    t.p(a["summary"])
+    page_heading(a["name"], a["summary"])
     if ctx["me"]["admin"]:
         btn(
             "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
@@ -119,7 +123,16 @@ def detail_page() -> None:
             a,
         )
     t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
+    t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
+    if a.get("publication_stage"):
+        t.p(product_views.publication_status(a))
+    if a.get("can_review_publication"):
+        t.p(a.get("publication_guidelines", ""), classes="terms-text")
+        field("公開判断の理由", "publication-reason", required=True)
+        btn("公開申請を承認", review_publication, a, True, primary=True)
+        btn("公開申請を却下", review_publication, a, False)
     if a["owner"] in ctx["me"]["owners"]:
+        product_views.publication_progress(a)
         publication_actions(a)
         policy_form(
             a,

@@ -1,5 +1,4 @@
-# 所属組織に基づいて商品の公開範囲と利用権を判定する。
-"""Effective membership, catalog audience and invocation boundaries."""
+"""所属組織に基づいて商品の公開範囲と利用権を判定する。"""
 
 import hashlib
 import json
@@ -88,7 +87,6 @@ def populate(db, actor):
         return actor
     tree = units(db)
     projects = set(actor.projects)
-    owners = set(actor.owners)
     account = db.get(Member, actor.subject)
     if (
         account
@@ -98,8 +96,6 @@ def populate(db, actor):
     ):
         inherited = project_ids(db, [account.project])
         projects.update(inherited)
-        if account.role == "provider":
-            owners.update(inherited)
     metadata = defaultdict(set)
     metadata_leads = set()
     leads = set()
@@ -110,7 +106,6 @@ def populate(db, actor):
             continue
         if not m.active:
             projects.discard(m.unit_id)
-            owners.discard(m.unit_id)
             continue
         kind = item["kind"]
         metadata[kind].add(m.unit_id)
@@ -129,7 +124,7 @@ def populate(db, actor):
         metadata={key: frozenset(values) for key, values in metadata.items() if values},
         metadata_leads=frozenset(metadata_leads),
         projects=frozenset(projects),
-        owners=frozenset(owners),
+        owners=frozenset(projects),
         departments=frozenset(ancestry(tree, metadata[DEPARTMENT])),
         leads=frozenset(leads),
         titles=frozenset(titles),
@@ -188,3 +183,27 @@ def delegated(db, actor, asset, grant):
         assigned
         & ancestry(tree, [u for u in applicant_units if tree.get(u, {}).get("kind") == DEPARTMENT])
     )
+
+
+def related_memberships(tree, rows, leads, relations):
+    """担当するグループのメンバーが兼務している値を、設定された項目に限って返す。"""
+    if not relations:
+        return set()
+    supervised_units = set()
+    for unit_id, unit in tree.items():
+        kind = unit["kind"]
+        if kind in relations.values():
+            managers = ancestry(tree, [unit_id]) & leads
+            if any(tree[key]["kind"] == kind for key in managers):
+                supervised_units.add(unit_id)
+    supervised = defaultdict(set)
+    for row in rows:
+        unit_id = row["unit_id"]
+        if unit_id in supervised_units:
+            supervised[row["subject"]].add(tree[unit_id]["kind"])
+    return {
+        (row["subject"], row["unit_id"])
+        for row in rows
+        if row["unit_id"] in tree
+        and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
+    }

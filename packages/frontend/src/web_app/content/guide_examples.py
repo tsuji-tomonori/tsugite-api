@@ -1,4 +1,5 @@
-# 操作ガイドの表示例に使うサンプル値を定義する。
+"""操作ガイドの表示例に使うサンプル値を定義する。"""
+
 from typing import Any
 
 PROJECT: dict[str, Any] = {
@@ -40,6 +41,12 @@ REQUEST = {
     "status": "pending",
     "reason": "棚卸しのため",
     "stage": "provider",
+    "application": {
+        "steps": ["department", "provider"],
+        "decisions": [
+            {"stage": "department", "action": "approve", "actor": "部門長", "reason": "利用目的を確認"}
+        ],
+    },
 }
 KEY = {
     "id": "sample-credential",

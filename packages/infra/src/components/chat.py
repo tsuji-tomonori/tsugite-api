@@ -1,4 +1,5 @@
-# チャット用のLambdaと権限を構成する。
+"""チャット用のLambdaと権限を構成する。"""
+
 import json
 
 from aws_cdk import Aws, Duration, RemovalPolicy, Size
@@ -43,7 +44,7 @@ class PortalChat(Construct):
             self,
             "Worker",
             runtime=EVENT_PYTHON,
-            handler="chat_jobs.handler",
+            handler="app.core.chat_jobs.handler",
             code=backend_code,
             layers=[dependencies],
             role=role,

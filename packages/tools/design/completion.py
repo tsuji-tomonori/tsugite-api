@@ -1,4 +1,3 @@
-# PRのワークフロー、検査設定、テストの定義から完了の定義を生成する。
 """PRのワークフロー、検査設定、テストの定義から完了の定義を生成する。"""
 
 import argparse
@@ -117,7 +116,9 @@ def change_examples(suites, labels):
                 p
                 for p in sorted((ROOT / area).rglob("*.py"))
                 if p.name != "__init__.py"
-                and not {"tests", "dist", "cdk.out", "build"}.intersection(p.parts)
+                and not {"tests", "dist", "cdk.out", "build", ".venv", "node_modules"}.intersection(
+                    p.relative_to(ROOT).parts
+                )
             ).relative_to(ROOT)
             plan = ci_scope.select([example.as_posix()], suites, Path(empty_cache))
             selected = [labels[name] for name in plan["suites"]]
@@ -135,7 +136,16 @@ def render(rules, branch, source_prefix):
     )["tool"]["mypy"]
     suites = config["pytest"]["ini_options"]["testpaths"]
     labels = suite_labels()
-    minimum, drop = coverage_limits(rules)
+    if rules is None:
+        rule_rows = [
+            ("全体の最低行カバレッジ・許容低下幅", "各PRの `definition-of-done` 成果物に適用値を掲載")
+        ]
+    else:
+        minimum, drop = coverage_limits(rules)
+        rule_rows = [
+            ("全体の最低行カバレッジ", f"{float(minimum):g}%以上" if minimum else "下限指定なし"),
+            ("比較元からの低下幅", f"{float(drop):g}ポイント以内" if drop else "低下幅の制限なし"),
+        ]
     coverage = config["coverage"]["run"]
 
     def code(values):
@@ -159,8 +169,7 @@ def render(rules, branch, source_prefix):
                     "単体テストのパッケージ別下限",
                     f"C0 {config['tsugite']['unit-coverage']['line']}%、C1 {config['tsugite']['unit-coverage']['branch']}%",
                 ),
-                ("全体の最低行カバレッジ", f"{float(minimum):g}%以上" if minimum else "下限指定なし"),
-                ("比較元からの低下幅", f"{float(drop):g}ポイント以内" if drop else "低下幅の制限なし"),
+                *rule_rows,
                 ("計測対象", code(coverage["source"])),
                 ("計測から除くパターン", code(coverage.get("omit", []))),
             ],
@@ -226,11 +235,11 @@ def main():
     parser.add_argument("--artifact", action="store_true", help="CIの成果物として保存")
     args = parser.parse_args()
     repo = os.environ.get("GITHUB_REPOSITORY", "{owner}/{repo}")
-    rules = (
-        json.loads(args.rules_file.read_text(encoding="utf-8"))
-        if args.rules_file
-        else branch_rules(repo, args.branch)
-    )
+    rules = None
+    if args.rules_file:
+        rules = json.loads(args.rules_file.read_text(encoding="utf-8"))
+    elif args.artifact:
+        rules = branch_rules(repo, args.branch)
     destination = DOCUMENT
     prefix = "../" * len(destination.parent.parts)
     if args.artifact:

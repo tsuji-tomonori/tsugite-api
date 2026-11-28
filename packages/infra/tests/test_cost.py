@@ -1,4 +1,5 @@
-# 常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。
+"""常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。"""
+
 from collections import Counter
 
 from aws_cdk import App, Environment
@@ -40,7 +41,7 @@ def test_chat_uses_separate_on_demand_python_functions(tmp_path):
     template.has_resource_properties(
         "AWS::Lambda::Function",
         {
-            "Handler": "chat_jobs.handler",
+            "Handler": "app.core.chat_jobs.handler",
             "Runtime": "python3.15",
             "ReservedConcurrentExecutions": Match.absent(),
         },

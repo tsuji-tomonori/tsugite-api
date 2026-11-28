@@ -1,4 +1,3 @@
-# 要件のMarkdown原本を検査し、相対リンクで読める二つの索引を生成する。
 """要件のMarkdown原本を検査し、相対リンクで読める二つの索引を生成する。"""
 
 import argparse
@@ -139,7 +138,10 @@ def check_maintenance(branch: str, base: str, items: list[Requirement], title: s
     changed = set(git("diff", "--no-renames", "--name-only", "-z", diff, "--").split("\0"))
     updated = [item for item in items if item.path.as_posix() in changed]
     runtime = any(
-        path.startswith("packages/") and ("/src/" in path or "/public/" in path) for path in changed
+        (path.startswith("packages/") and ("/src/" in path or "/public/" in path))
+        or path.startswith(("packages/database/migrations/", "deploy/config/"))
+        or path == "packages/database/alembic.ini"
+        for path in changed
     )
     if (
         runtime

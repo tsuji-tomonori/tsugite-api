@@ -1,4 +1,5 @@
-# 入退社とプロフィールの要件を、会員一覧・所属一覧・監査から照合する。
+"""入退社とプロフィールの要件を、会員一覧・所属一覧・監査から照合する。"""
+
 import pytest
 
 from tests.support.catalog import headers
@@ -58,7 +59,7 @@ def test_invitation_profile_and_retirement(portal, role):
         assert len(listing["items"]) <= 1
         members.extend(listing["items"])
     listed = [m for m in members if m["subject"] == subject]
-    assert len(listed) == 1 and listed[0]["role"] == role
+    assert len(listed) == 1 and "role" not in listed[0]
     workspace = portal.get("/api/workspace", headers=admin).json()
     assert any(
         m["subject"] == subject
