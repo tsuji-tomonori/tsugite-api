@@ -29,5 +29,8 @@ async def load_catalog(page: str) -> None:
     result = await products_api.catalog(params)
     ctx.update(
         available_tags=result.get("available_tags", []),
-        rows=result["items"], total=result["total"], page=result["page"], size=result["page_size"]
+        rows=result["items"],
+        total=result["total"],
+        page=result["page"],
+        size=result["page_size"],
     )

@@ -8,7 +8,11 @@ def test_catalog_tag_selection(portal):
     owner, user = headers(portal, "provider"), headers(portal, "consumer")
 
     def register(slug, tags):
-        return portal.post("/api/apis", headers=owner, json={**FORM, "slug": slug, "tags": tags}).raise_for_status().json()
+        return (
+            portal.post("/api/apis", headers=owner, json={**FORM, "slug": slug, "tags": tags})
+            .raise_for_status()
+            .json()
+        )
 
     def page(**params):
         return portal.get("/api/catalog-page", headers=user, params=params).raise_for_status().json()
@@ -31,7 +35,16 @@ def test_catalog_tag_selection(portal):
 
     def edit(**changes):
         current = portal.get(address, headers=owner).raise_for_status().json()
-        return portal.put(address, headers=owner, params={"revision": current["revision"]}, json={**FORM, **changes}).raise_for_status().json()
+        return (
+            portal.put(
+                address,
+                headers=owner,
+                params={"revision": current["revision"]},
+                json={**FORM, **changes},
+            )
+            .raise_for_status()
+            .json()
+        )
 
     assert edit()["tags"] == ["物流", "棚卸"]
     assert edit(tags=["入出庫"])["published"]

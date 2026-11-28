@@ -3,7 +3,15 @@
 import re
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app.schemas.base import DatabaseTime, Input
 from app.schemas.product_contract import (
@@ -23,7 +31,10 @@ Env = Literal[
 ]
 
 
-CatalogTag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=r"^[^,、，\r\n]+$")]
+CatalogTag = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=r"^[^,、，\r\n]+$"),
+]
 FieldLabel = Annotated[str, Field(min_length=1, max_length=100)]
 Answer = Annotated[str, Field(min_length=1, max_length=500)]
 Route = Literal[

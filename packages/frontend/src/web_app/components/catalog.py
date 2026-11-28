@@ -23,7 +23,7 @@ def cards() -> None:
             t.h2(f"API一覧（{count}件）")
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
         with disclosure("検索条件", status="絞り込み中" if filtered else ""):
-            with t.form(classes="searchbar", on_submit=action(search)):
+            with t.form(classes="searchbar catalog-search", on_submit=action(search)):
                 field(
                     "キーワードで検索",
                     "search",
@@ -42,7 +42,12 @@ def cards() -> None:
                     text=ctx["env"],
                 )
                 tags = sorted(set(ctx["available_tags"]) | ({ctx["tag"]} if ctx["tag"] else set()))
-                field("タグ", "filter-tag", options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)], text=ctx["tag"])
+                field(
+                    "タグ",
+                    "filter-tag",
+                    options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)],
+                    text=ctx["tag"],
+                )
                 t.button("検索", type="submit", classes="btn btn-primary")
     if not count:
         with t.div(classes="empty"):

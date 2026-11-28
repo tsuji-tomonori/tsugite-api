@@ -53,7 +53,12 @@ def listing_identity(item: dict[str, Any]) -> None:
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
     field("用途・説明", "summary", text=item.get("summary", ""))
-    field("タグ（複数はカンマ区切り）", "catalog-tags", text="、".join(item.get("tags", [])), placeholder="在庫、物流")
+    field(
+        "タグ（複数はカンマ区切り）",
+        "catalog-tags",
+        text="、".join(item.get("tags", [])),
+        placeholder="在庫、物流",
+    )
     t.small("タグは1件40文字まで、最大20件です。")
 
 
