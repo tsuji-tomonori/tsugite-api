@@ -33,6 +33,14 @@ MUTATIONS = (
         "tests/architecture/api-auth/test_entrypoint.py::test_authorizer_handler_belongs_to_api_auth",
     ),
     Mutation(
+        "catalog-tags",
+        "閲覧可能なタグを絞り込み候補から除く",
+        "packages/frontend/src/web_app/components/catalog.py",
+        'set(ctx["available_tags"])',
+        "set()",
+        "packages/frontend/tests/test_required_product_views.py::test_catalog_displays_matching_product",
+    ),
+    Mutation(
         "item-evidence",
         "観測結果のない成功ケースを受理する",
         "packages/tools/testing/requirement_evidence.py",

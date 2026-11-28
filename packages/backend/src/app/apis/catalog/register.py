@@ -74,6 +74,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
         id=new_id(),
         name=data.name,
         summary=data.summary,
+        tags=json.dumps(data.tags, ensure_ascii=False),
         owner=data.owner,
         responsible=data.responsible,
         base_path=data.base_path,
@@ -143,6 +144,8 @@ def edit(
     if changed or data.release_note != (row.release_note or ""):
         row.published = False
     row.offers = json.dumps(offers, ensure_ascii=False)
+    if "tags" in data.model_fields_set:
+        row.tags = json.dumps(data.tags, ensure_ascii=False)
     row.release_note = data.release_note
     row.name, row.summary, row.spec, row.targets, row.base_path = (
         data.name,
