@@ -172,7 +172,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
-| 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | — | — | — | — | R |
+| 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | R | — | — | — | R |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | — | — | — | R |
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | R | — | — | — | R |
 | メタデータ項目の表示名と選択肢の公開範囲を設定する<br>[PUT `/api/workspace/metadata/{key}`](../apis/put-api-workspace-metadata-key.md) | — | — | — | — | R |
