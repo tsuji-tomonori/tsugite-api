@@ -183,3 +183,27 @@ def delegated(db, actor, asset, grant):
         assigned
         & ancestry(tree, [u for u in applicant_units if tree.get(u, {}).get("kind") == DEPARTMENT])
     )
+
+
+def related_memberships(tree, rows, leads, relations):
+    """担当するグループのメンバーが兼務している値を、設定された項目に限って返す。"""
+    if not relations:
+        return set()
+    supervised_units = set()
+    for unit_id, unit in tree.items():
+        kind = unit["kind"]
+        if kind in relations.values():
+            managers = ancestry(tree, [unit_id]) & leads
+            if any(tree[key]["kind"] == kind for key in managers):
+                supervised_units.add(unit_id)
+    supervised = defaultdict(set)
+    for row in rows:
+        unit_id = row["unit_id"]
+        if unit_id in supervised_units:
+            supervised[row["subject"]].add(tree[unit_id]["kind"])
+    return {
+        (row["subject"], row["unit_id"])
+        for row in rows
+        if row["unit_id"] in tree
+        and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
+    }

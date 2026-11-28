@@ -19,6 +19,7 @@ def field_list() -> None:
     data = ctx.get("workspace")
     if not data:
         return
+    labels = {item["key"]: item["label"] for item in data["metadata_fields"]}
     with t.section(classes="box"):
         if data["admin"]:
             link("項目を追加", "metadata/create", button=True)
@@ -40,13 +41,13 @@ def field_list() -> None:
                                 t.span("使用中", classes="metadata-badge")
                             else:
                                 t.span("任意項目")
-                        t.td("全利用者" if item["public_values"] else "所属者・管理者")
+                        scope = "全利用者" if item["public_values"] else "所属者・管理者"
+                        if source := item.get("leader_field"):
+                            scope += "・所属者の" + labels[source] + "のリーダー"
+                        t.td(scope)
                         if data["admin"]:
                             with t.td():
-                                if not item["builtin"]:
-                                    link("設定を編集", "metadata/edit/" + key)
-                                else:
-                                    t.span("組み込み")
+                                link("設定を編集", "metadata/edit/" + key)
 
 
 def field_editor() -> None:
@@ -59,42 +60,61 @@ def field_editor() -> None:
     fields = {item["key"]: item for item in data["metadata_fields"]}
     editing = len(parts) == 3 and parts[1] == "edit"
     item = fields.get(parts[-1], {}) if editing else {}
-    if parts != ["metadata", "create"] and (not editing or not item or item["builtin"]):
+    if parts != ["metadata", "create"] and (not editing or not item):
         t.p("編集できる項目が見つかりません。")
         return
 
     async def save() -> None:
         key = item["key"] if editing else value("metadata-key")
-        label = value("metadata-label")
+        label = item["label"] if item.get("builtin") else value("metadata-label")
         if not key or not label:
             raise client.InputError("項目名とキーを入力してください")
         if not editing and key in fields:
             raise client.InputError("このキーは使われています")
+        scope = value("metadata-scope")
         await organization_api.save_field(
             key,
-            {"label": label, "public_values": value("metadata-scope") == "all"},
+            {
+                "label": label,
+                "public_values": scope == "all",
+                "leader_field": scope.removeprefix("leader:") if scope.startswith("leader:") else "",
+            },
         )
         await go("metadata")
         ctx["message"] = "メタデータ項目を保存しました"
 
     with t.section(classes="box"):
-        field(
-            "項目名",
-            "metadata-label",
-            text=item.get("label", ""),
-            placeholder="例　雇用区分",
-            required=True,
-        )
+        if item.get("builtin"):
+            t.p("項目名　" + item["label"])
+        else:
+            field(
+                "項目名",
+                "metadata-label",
+                text=item.get("label", ""),
+                placeholder="例　雇用区分",
+                required=True,
+            )
         if editing:
             t.p("キー　" + item["key"])
         else:
             field("キー", "metadata-key", placeholder="例　employment-type", required=True)
+        scope = "all" if item.get("public_values") else "assigned"
+        if source := item.get("leader_field"):
+            scope = "leader:" + source
         field(
             "値の名称を見られる人",
             "metadata-scope",
-            options=[("assigned", "所属者・管理者"), ("all", "全利用者")],
-            text="all" if item.get("public_values") else "assigned",
+            options=[
+                ("assigned", "所属者・管理者"),
+                ("all", "全利用者"),
+                *[
+                    ("leader:" + key, "所属者・管理者・所属者の" + source["label"] + "のリーダー")
+                    for key, source in fields.items()
+                ],
+            ],
+            text=scope,
         )
+        t.p("リーダーには、担当するグループとその配下のメンバーが所属している値が見えます。")
         with t.div(classes="btn-grouping"):
             btn("保存", save, primary=True)
             link("キャンセル", "metadata", button=True)

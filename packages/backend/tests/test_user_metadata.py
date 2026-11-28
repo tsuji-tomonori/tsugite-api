@@ -102,3 +102,41 @@ def test_metadata_audience_and_transfer(portal):
         assign, headers=admin, params={"subject": "consumer", "unit_id": "permanent"}
     ).raise_for_status()
     assert portal.get(asset, headers=user).status_code == 404
+
+
+def test_configurable_visibility_fields(portal):
+    """任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。"""
+    admin, lead, outsider = (headers(portal, name) for name in ("admin", "consumer", "auditor"))
+    base = "/api/workspace"
+
+    def put(path, **body):
+        return portal.put(base + path, json=body, headers=admin)
+
+    def values(actor):
+        return {u["id"]: u for u in portal.get(base, headers=actor).raise_for_status().json()["units"]}
+
+    put("/metadata/company", label="所属会社").raise_for_status()
+    put("/metadata/team-role", label="担当分野", leader_field="company").raise_for_status()
+    put("/units/vendor", kind="company", name="委託先").raise_for_status()
+    put("/units/design", kind="team-role", name="設計").raise_for_status()
+    for subject, key, leader in (
+        ("consumer", "vendor", True),
+        ("provider", "vendor", False),
+        ("provider", "design", False),
+    ):
+        put("/memberships", subject=subject, unit_id=key, leader=leader).raise_for_status()
+    assert "design" in values(lead) and "design" not in values(outsider)
+    assert put("/metadata/team-role", label="担当", leader_field="missing").status_code == 422
+    invalid = put("/metadata/team-role", label="担当", public_values=True, leader_field="company")
+    assert invalid.status_code == 422
+    retained = put("/metadata/team-role", label="担当").raise_for_status().json()
+    assert retained["leader_field"] == "company"
+    put("/metadata/team-role", label="担当", leader_field="department").raise_for_status()
+    assert "design" not in values(lead)
+    put("/units/hidden-parent", kind="department", name="非公開部署").raise_for_status()
+    put("/units/announced", kind="project", name="公開案件", parent="hidden-parent").raise_for_status()
+    put("/metadata/department", label="部署", public_values=False).raise_for_status()
+    put("/metadata/project", label="プロジェクト", public_values=True).raise_for_status()
+    visible = values(outsider)
+    assert "hidden-parent" not in visible and visible["announced"]["parent"] == ""
+    assert "announced" not in portal.get("/api/me", headers=outsider).json()["projects"]
