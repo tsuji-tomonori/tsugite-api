@@ -95,3 +95,29 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(user.get_by_text("テスト実施ID　QA-882", exact=True)).to_be_visible()
         capture_image(request.node, "publication", user, "terms", "本番の利用条件と受理された申請内容")
         browser.close()
+
+
+def test_provider_saves_private_url_from_portal(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """提供者がURLとベースパスを入力し、下書きを開き直して環境別の設定を確認できる。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.goto(url)
+        page.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(page, "提供するAPI")
+        page.get_by_role("button", name="APIを登録", exact=True).click()
+        page.get_by_label("API識別名", exact=True).fill("private-inventory")
+        page.locator("#listing-owner").select_option("supply")
+        page.locator("#sandbox").select_option("private-url")
+        address = "https://abcdefghij.execute-api.ap-northeast-1.amazonaws.com/sample"
+        page.locator("#sandbox-url").fill(address)
+        page.locator("#base-path").fill("/warehouse-stock")
+        page.get_by_role("button", name="下書きを保存").click()
+        expect(page.get_by_role("button", name="公開申請する")).to_be_visible()
+        page.get_by_role("button", name="内容を編集").click()
+        expect(page.locator("#sandbox")).to_have_value("private-url")
+        expect(page.locator("#sandbox-url")).to_have_value(address)
+        expect(page.locator("#base-path")).to_have_value("/warehouse-stock")
+        capture_image(request.node, "publication", page, "private-target", "下書きの検証環境に保存したプライベートURLとベースパス")
+        browser.close()

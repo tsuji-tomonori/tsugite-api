@@ -31,7 +31,7 @@ def test_cloudformation_structure_matches_snapshot(catalog_stack):
     template = Template.from_stack(catalog_stack).to_json()
     actual = {
         "Resources": {
-            key: resource["Type"]
+            (key[:-32] if resource["Type"] == "AWS::Lambda::Version" else key): resource["Type"]
             for key, resource in template["Resources"].items()
             if resource["Metadata"]["Tsugite"]["Component"] != "Chat"
         },

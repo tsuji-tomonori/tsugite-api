@@ -16,7 +16,6 @@ from botocore.config import Config
 from fastapi import HTTPException, Response
 
 
-
 @lru_cache
 def aws(service):
     return boto3.client(
@@ -47,7 +46,9 @@ def gateway_headers(target, method, url, body, headers):
     if target.sign_gateway:
         session = boto3.Session()
         request = AWSRequest(method=method, url=url, data=body, headers=headers)
-        signer = SigV4Auth(session.get_credentials().get_frozen_credentials(), "execute-api", session.region_name)
+        signer = SigV4Auth(
+            session.get_credentials().get_frozen_credentials(), "execute-api", session.region_name
+        )
         signer.add_auth(request)
         return dict(request.headers.items())
     return headers
@@ -57,8 +58,12 @@ def configured_exchange(target, method, path, query, body, headers):
     if target.kind == "public_https":
         return exchange(target.address, method, path, query, body, headers)
     payload = {
-        "address": target.address, "method": method, "path": path, "query": query,
-        "body": base64.b64encode(body).decode(), "headers": headers,
+        "address": target.address,
+        "method": method,
+        "path": path,
+        "query": query,
+        "body": base64.b64encode(body).decode(),
+        "headers": headers,
     }
     result = aws("lambda").invoke(
         FunctionName=os.environ["PRIVATE_UPSTREAM_FUNCTION"], Payload=json.dumps(payload).encode()

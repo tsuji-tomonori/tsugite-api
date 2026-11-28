@@ -13,7 +13,9 @@ def test_portal_target_changes_require_valid_fields(portal):
     """新規商品はベースパスと接続先を必須とし、不正なプライベート接続先を拒否する。"""
     owner = headers(portal, "provider")
     for patch in (
-        {"base_path": ""}, {"targets": {}}, {"targets": {"sandbox": ""}},
+        {"base_path": ""},
+        {"targets": {}},
+        {"targets": {"sandbox": ""}},
         {"targets": {"sandbox": "private+https://example.org/stage"}},
     ):
         assert portal.post("/api/apis", headers=owner, json=FORM | patch).status_code == 422
@@ -40,14 +42,25 @@ def test_approved_private_target_routes_to_selected_environment(portal, monkeypa
     monkeypatch.setattr(gateway, "dispatch", send)
     assert portal.get(invoke_url, headers=call).status_code == 403
     send.assert_not_called()
-    grant = portal.post(url + "/requests", headers=user, json={
-        "project": "finance", "environment": "sandbox", "reason": "検証"
-    }).raise_for_status().json()
-    portal.post("/api/requests/" + grant["id"], headers=owner, json={
-        "action": "approve", "revision": grant["revision"], "reason": "許可"
-    }).raise_for_status()
+    grant = (
+        portal.post(
+            url + "/requests",
+            headers=user,
+            json={"project": "finance", "environment": "sandbox", "reason": "検証"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    portal.post(
+        "/api/requests/" + grant["id"],
+        headers=owner,
+        json={"action": "approve", "revision": grant["revision"], "reason": "許可"},
+    ).raise_for_status()
     assert portal.get(invoke_url, headers=call).raise_for_status().json() == {"sample": True}
     target, method, path, *_ = send.call_args.args
     assert (target.kind, target.address, method, path) == (
-        "private_https", address, "GET", "/warehouse-stock/items"
+        "private_https",
+        address,
+        "GET",
+        "/warehouse-stock/items",
     )

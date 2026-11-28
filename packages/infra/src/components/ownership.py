@@ -32,6 +32,8 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
             component = resource.node.path.removeprefix(stack.node.path + "/").split("/")[0]
             if component.startswith("Custom::CDKBucketDeployment"):
                 component = "Portal"
+            elif component.startswith("AWSCDK.Trigger"):
+                component = "Bindings"
             elif component == "CDKMetadata":
                 component = "Stack"
             tags = {"Application": "TsugiteAPI", "ManagedBy": "AWS-CDK", "Component": component}

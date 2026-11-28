@@ -3,6 +3,7 @@
 import base64
 import http.client
 import ipaddress
+import os
 import socket
 import ssl
 from urllib.parse import urlsplit
@@ -35,7 +36,17 @@ def exchange(address, method, path, query, body, headers, *, private=False):
                 sock.close()
                 raise
         resource = url.path.rstrip("/") + (path or "/")
-        conn.request(method, resource + ("?" + query if query else ""), body=body, headers=headers)
+        resource += "?" + query if query else ""
+        if private and address.rstrip("/") == os.environ.get("SIGNED_SAMPLE_URL", "").rstrip("/"):
+            from botocore.auth import SigV4Auth
+            from botocore.awsrequest import AWSRequest
+            from botocore.session import get_session
+
+            request = AWSRequest(method=method, url=f"https://{host}{resource}", data=body, headers=headers)
+            signer = SigV4Auth(get_session().get_credentials().get_frozen_credentials(), "execute-api", os.environ["AWS_REGION"])
+            signer.add_auth(request)
+            headers = dict(request.headers.items())
+        conn.request(method, resource, body=body, headers=headers)
         reply = conn.getresponse()
         data = reply.read(MAX_BODY + 1)
         if len(data) > MAX_BODY:
@@ -48,7 +59,12 @@ def exchange(address, method, path, query, body, headers, *, private=False):
 def private_handler(event, context):
     """バックエンドの要求をVPCエンドポイント経由で転送する。"""
     status, body, media = exchange(
-        event["address"], event["method"], event["path"], event["query"],
-        base64.b64decode(event["body"]), event["headers"], private=True,
+        event["address"],
+        event["method"],
+        event["path"],
+        event["query"],
+        base64.b64decode(event["body"]),
+        event["headers"],
+        private=True,
     )
     return {"status": status, "body": base64.b64encode(body).decode(), "media": media}

@@ -125,7 +125,9 @@ class ListingInput(Input):
     #: APIの用途・概要
     summary: str = Field(min_length=1, max_length=1000)
     #: 環境別の接続先
-    targets: dict[Env, Annotated[str, Field(min_length=1, max_length=2048)]] = Field(min_length=1, max_length=3)
+    targets: dict[Env, Annotated[str, Field(min_length=1, max_length=2048)]] = Field(
+        min_length=1, max_length=3
+    )
     #: 接続先APIの基底パス
     base_path: str = Field(pattern=r"^(?:/|(?:/[A-Za-z0-9_-]+)+)$", max_length=300)
     #: 提供者が登録したOpenAPI仕様

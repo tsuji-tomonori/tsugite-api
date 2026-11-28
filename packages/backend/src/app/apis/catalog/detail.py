@@ -111,5 +111,5 @@ def detail(
         releases=history(db, a),
         allowed_operations=individual(db, key, actor.subject),
         base_path=a.base_path or "",
-        bindings=asset_object(a, "targets") if a.owner in actor.owners else {},
+        bindings=asset_object(a, "targets") if a.owner in actor.owners or can_review else {},
     )

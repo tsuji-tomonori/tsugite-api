@@ -21,10 +21,14 @@ def resolve_target(bindings, key, owner, environment):
         return None
     for target in bindings.values():
         if (target.owner, target.environment, target.address.rstrip("/")) == (
-            owner, environment, address.rstrip("/")
+            owner,
+            environment,
+            address.rstrip("/"),
         ) and ((private and target.kind == "private_https") or (not private and target.sign_gateway)):
             return target
     return Target(
-        owner=owner, environment=environment,
-        kind="private_https" if private else "public_https", address=address,
+        owner=owner,
+        environment=environment,
+        kind="private_https" if private else "public_https",
+        address=address,
     )
