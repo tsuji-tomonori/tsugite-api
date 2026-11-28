@@ -6,7 +6,7 @@ PUT `/api/apis/{key}/publication`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `publish` · [publish:37](../../../packages/backend/src/app/apis/catalog/publish.py#L37)
+共通 · `publish` · [publish:51](../../../packages/backend/src/app/apis/catalog/publish.py#L51)
 
 ## 入力
 
@@ -26,7 +26,12 @@ PUT `/api/apis/{key}/publication`
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
 | 200 | 正常に処理できました | application/json | [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
-| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) |
+| 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 404 | Not Found | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 503 | Service Unavailable | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
 
@@ -34,25 +39,61 @@ PUT `/api/apis/{key}/publication`
 | --- | --- | --- | --- |
 | カタログ掲載APIの識別子 | id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+
+### 403 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 500 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 404 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 503 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 ### 422 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
-| 入力エラーの明細一覧 | detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
-| 入力エラーの発生箇所 | detail[].loc | 必須 | 配列 / 文字列 または 整数 |
-| 入力エラーの説明 | detail[].msg | 必須 | 文字列 |
-| 入力エラーの分類コード | detail[].type | 必須 | 文字列 |
-| エラーになった入力値 | detail[].input | 任意 | 任意の型 |
-| 入力エラーの補足情報 | detail[].ctx | 任意 | オブジェクト |
+| 入力エラーの明細一覧 | (HTTPValidationError).detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
+| 入力エラーの発生箇所 | (HTTPValidationError).detail[].loc | 必須 | 配列 / 文字列 または 整数 |
+| 入力エラーの説明 | (HTTPValidationError).detail[].msg | 必須 | 文字列 |
+| 入力エラーの分類コード | (HTTPValidationError).detail[].type | 必須 | 文字列 |
+| エラーになった入力値 | (HTTPValidationError).detail[].input | 任意 | 任意の型 |
+| 入力エラーの補足情報 | (HTTPValidationError).detail[].ctx | 任意 | オブジェクト |
+| 利用者に表示するエラー内容 | (ErrorDetail).detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 502, 503。
+### 401 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 422, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -62,58 +103,55 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:107](../../../packages/backend/src/app/core/workspace.py#L107) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:26](../../../packages/backend/src/app/core/catalog.py#L26) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [publish:61](../../../packages/backend/src/app/apis/catalog/publish.py#L61) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:11](../../../packages/backend/src/app/core/catalog.py#L11) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:33](../../../packages/backend/src/app/core/workspace.py#L33) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:55](../../../packages/backend/src/app/core/workspace.py#L55) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:126](../../../packages/backend/src/app/core/auth.py#L126) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:92](../../../packages/backend/src/app/core/workspace.py#L92) |
-| [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | C | レコードを追加 | db.add | [record_release:52](../../../packages/backend/src/app/core/releases.py#L52) |
-| [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [record_release:34](../../../packages/backend/src/app/core/releases.py#L34) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:68](../../../packages/backend/src/app/apis/catalog/publish.py#L68) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [publish:81](../../../packages/backend/src/app/apis/catalog/publish.py#L81) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:82](../../../packages/backend/src/app/apis/catalog/publish.py#L82) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:17](../../../packages/backend/src/app/core/publication.py#L17) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:24](../../../packages/backend/src/app/core/publication.py#L24) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [resolve_person:27](../../../packages/backend/src/app/core/publication.py#L27) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:54](../../../packages/backend/src/app/core/publication.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 接続先関数の実行（Lambda） | lambda | 実行 | 接続先関数を実行する権限を確認 | invoke (DryRun) | [probe:47](../../../packages/backend/src/app/integrations/upstream.py#L47) |
-| API仕様文書の保管（Amazon S3） | s3 | C | API仕様文書を保存 | put_object | [archive_spec:24](../../../packages/backend/src/app/integrations/spec_archive.py#L24) |
-| 秘密情報の保管（Secrets Manager） | secretsmanager | R | 秘密情報の値を取得 | get_secret_value | [auth_headers:28](../../../packages/backend/src/app/integrations/upstream.py#L28) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:54](../../../packages/backend/src/app/core/config.py#L54) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:39](../../../packages/backend/src/app/core/publication.py#L39) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:55](../../../packages/backend/src/app/core/config.py#L55) |
 
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.catalog.publish.publish`
+- `app.core.admin_roles.assigned_admins`
+- `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
 - `app.core.auth.current`
 - `app.core.auth.human`
 - `app.core.auth.identify`
+- `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.catalog.event`
 - `app.core.catalog.listing`
 - `app.core.catalog.record`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
-- `app.core.config.targets`
 - `app.core.diagnostics.asset_object`
-- `app.core.openapi.path_items`
-- `app.core.releases.entries`
-- `app.core.releases.fingerprint`
-- `app.core.releases.record_release`
+- `app.core.publication.publication_policy`
+- `app.core.publication.resolve_person`
+- `app.core.publication.validate_steps`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
 - `app.core.workspace.project_ids`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
-- `app.core.workspace.workspace_targets`
-- `app.integrations.spec_archive.archive_spec`
-- `app.integrations.spec_archive.canonical`
-- `app.integrations.upstream.auth_headers`
-- `app.integrations.upstream.aws`
-- `app.integrations.upstream.https_client`
-- `app.integrations.upstream.probe`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 

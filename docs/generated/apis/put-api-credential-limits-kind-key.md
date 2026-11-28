@@ -6,7 +6,7 @@ PUT `/api/credential-limits/{kind}/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `set_limit_api_credential_limits__kind___key__put` · [set_limit:149](../../../packages/backend/src/app/apis/governance/credential_settings.py#L149)
+共通 · `set_limit_api_credential_limits__kind___key__put` · [set_limit:161](../../../packages/backend/src/app/apis/governance/credential_settings.py#L161)
 
 ## 入力
 
@@ -36,7 +36,10 @@ PUT `/api/credential-limits/{kind}/{key}`
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
 | 200 | 正常に処理できました | application/json | [設定した有効期間上限と継承上限（Limit）](../db/schemas.md#limit) |
-| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) |
+| 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
 
@@ -45,16 +48,36 @@ PUT `/api/credential-limits/{kind}/{key}`
 | 上位の設定による有効期間上限（分） | inherited_minutes | 必須 | 整数 |
 | トークンの有効期間上限（分） | max_minutes | 必須 | 整数 または 空値 |
 
+### 403 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 500 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
 ### 422 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
-| 入力エラーの明細一覧 | detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
-| 入力エラーの発生箇所 | detail[].loc | 必須 | 配列 / 文字列 または 整数 |
-| 入力エラーの説明 | detail[].msg | 必須 | 文字列 |
-| 入力エラーの分類コード | detail[].type | 必須 | 文字列 |
-| エラーになった入力値 | detail[].input | 任意 | 任意の型 |
-| 入力エラーの補足情報 | detail[].ctx | 任意 | オブジェクト |
+| 入力エラーの明細一覧 | (HTTPValidationError).detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
+| 入力エラーの発生箇所 | (HTTPValidationError).detail[].loc | 必須 | 配列 / 文字列 または 整数 |
+| 入力エラーの説明 | (HTTPValidationError).detail[].msg | 必須 | 文字列 |
+| 入力エラーの分類コード | (HTTPValidationError).detail[].type | 必須 | 文字列 |
+| エラーになった入力値 | (HTTPValidationError).detail[].input | 任意 | 任意の型 |
+| 入力エラーの補足情報 | (HTTPValidationError).detail[].ctx | 任意 | オブジェクト |
+| 利用者に表示するエラー内容 | (ErrorDetail).detail | 必須 | 文字列 |
+
+### 401 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 422, 503。
 
@@ -66,24 +89,25 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:121](../../../packages/backend/src/app/apis/governance/credential_settings.py#L121) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:107](../../../packages/backend/src/app/core/workspace.py#L107) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:26](../../../packages/backend/src/app/core/catalog.py#L26) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:22](../../../packages/backend/src/app/apis/governance/directory.py#L22) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_limit:165](../../../packages/backend/src/app/apis/governance/credential_settings.py#L165) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [set_limit:162](../../../packages/backend/src/app/apis/governance/credential_settings.py#L162) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:35](../../../packages/backend/src/app/core/credential_policy.py#L35) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | トークン有効期間の上限（分）を設定 | limit_minutes に代入 | [set_limit:166](../../../packages/backend/src/app/apis/governance/credential_settings.py#L166) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:33](../../../packages/backend/src/app/core/workspace.py#L33) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:55](../../../packages/backend/src/app/core/workspace.py#L55) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:126](../../../packages/backend/src/app/core/auth.py#L126) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:92](../../../packages/backend/src/app/core/workspace.py#L92) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:131](../../../packages/backend/src/app/apis/governance/credential_settings.py#L131) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:24](../../../packages/backend/src/app/apis/governance/directory.py#L24) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_limit:177](../../../packages/backend/src/app/apis/governance/credential_settings.py#L177) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [set_limit:174](../../../packages/backend/src/app/apis/governance/credential_settings.py#L174) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | トークン有効期間の上限（分）を設定 | limit_minutes に代入 | [set_limit:178](../../../packages/backend/src/app/apis/governance/credential_settings.py#L178) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:54](../../../packages/backend/src/app/core/config.py#L54) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:55](../../../packages/backend/src/app/core/config.py#L55) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -92,10 +116,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.credential_settings.set_limit`
 - `app.apis.governance.directory.audit`
 - `app.apis.governance.directory.manages`
+- `app.core.admin_roles.assigned_admins`
+- `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
 - `app.core.auth.current`
 - `app.core.auth.human`
 - `app.core.auth.identify`
+- `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.catalog.record`
 - `app.core.config.local_demo`

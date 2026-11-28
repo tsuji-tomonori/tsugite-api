@@ -30,6 +30,8 @@
 
 ## API利用申請・利用権（access_rights）
 
+[テーブルの形式仕様](../../../tests/formal/tables/access_rights.qnt)
+
 **1レコードの意味**　API・利用プロジェクト・環境の組み合わせごとに、申請から承認・取消までの状態を保存します。個人申請では対象利用者も区別します。
 
 レコード名は「環境別の利用申請・利用権」です。
@@ -53,6 +55,8 @@
 
 ## 利用者の組織所属（affiliations）
 
+[テーブルの形式仕様](../../../tests/formal/tables/affiliations.qnt)
+
 **1レコードの意味**　利用者とメタデータの値の組み合わせごとに、グループ内の役職とリーダー権限を保存します。
 
 レコード名は「組織別の所属記録」です。
@@ -69,6 +73,8 @@
 
 ## データベース移行版管理（alembic_version）
 
+[テーブルの形式仕様](../../../tests/formal/tables/alembic_version.qnt)
+
 **1レコードの意味**　Alembicが適用済みとして管理している最新のマイグレーション版を、移行履歴の先端ごとに1件保存します。
 
 レコード名は「適用済みマイグレーション版」です。
@@ -80,6 +86,8 @@
 <a id="alert_rules"></a>
 
 ## API呼び出し件数の監視設定（alert_rules）
+
+[テーブルの形式仕様](../../../tests/formal/tables/alert_rules.qnt)
 
 **1レコードの意味**　API・利用プロジェクト・環境ごとに、通知・停止の条件と現在の集計件数を保存します。
 
@@ -101,6 +109,8 @@
 <a id="api_keys"></a>
 
 ## API認証情報（api_keys）
+
+[テーブルの形式仕様](../../../tests/formal/tables/api_keys.qnt)
 
 **1レコードの意味**　発行した認証情報ごとに利用範囲、所有者、秘密値の照合情報、失効状態を保存します。
 
@@ -125,6 +135,8 @@
 
 ## API呼び出し識別名（asset_routes）
 
+[テーブルの形式仕様](../../../tests/formal/tables/asset_routes.qnt)
+
 **1レコードの意味**　掲載APIごとに1件を保存し、掲載終了後も再利用を防ぐために保持します。
 
 レコード名は「呼び出し用API識別名」です。
@@ -137,6 +149,8 @@
 <a id="assets"></a>
 
 ## APIカタログ（assets）
+
+[テーブルの形式仕様](../../../tests/formal/tables/assets.qnt)
 
 **1レコードの意味**　提供プロジェクトがカタログに登録したAPIを1件保存します。
 
@@ -152,6 +166,8 @@
 | 登録したOpenAPI仕様（JSON） | spec | TEXT | — | 不可 |
 | 環境別の申請項目・利用規約・承認経路（JSON） | offers | TEXT | — | 可 |
 | 次の公開版の変更説明 | release_note | TEXT | — | 可 |
+| 公開申請の申請者と残りの承認段階（JSON） | publication_request | TEXT | — | 可 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | VARCHAR(180) | — | 可 |
 | 提供環境と接続先の対応（JSON） | targets | TEXT | — | 不可 |
 | 公開範囲と承認条件（JSON） | policy | TEXT | — | 可 |
 | カタログから削除した日時 | removed_at | DATETIME | — | 可 |
@@ -162,6 +178,8 @@
 <a id="audit_events"></a>
 
 ## 監査履歴（audit_events）
+
+[テーブルの形式仕様](../../../tests/formal/tables/audit_events.qnt)
 
 **1レコードの意味**　API登録、利用申請、審査、呼び出しなどで記録された操作を1件保存します。
 
@@ -185,6 +203,8 @@
 
 ## 短期トークンの発行状態（credential_leases）
 
+[テーブルの形式仕様](../../../tests/formal/tables/credential_leases.qnt)
+
 **1レコードの意味**　発行経路・認証情報・利用者の組み合わせごとに、発行済みトークンを再利用できる期間を記録します。
 
 レコード名は「短期トークンの再利用・更新記録」です。
@@ -203,6 +223,8 @@
 
 ## 認証情報の利用制限（credential_rules）
 
+[テーブルの形式仕様](../../../tests/formal/tables/credential_rules.qnt)
+
 **1レコードの意味**　対象のAPI、組織、またはAPIと利用者の組み合わせに対する制限を1件保存します。
 
 レコード名は「対象別の有効期間・操作制限」です。
@@ -218,6 +240,8 @@
 
 ## 組織階層（directory_tree）
 
+[テーブルの形式仕様](../../../tests/formal/tables/directory_tree.qnt)
+
 **1レコードの意味**　メタデータの項目定義、値の階層、廃止・移管先をそれぞれ版管理して保存します。
 
 レコード名は「組織構成の保存記録」です。
@@ -231,6 +255,8 @@
 <a id="inquiries"></a>
 
 ## 運営への問い合わせ（inquiries）
+
+[テーブルの形式仕様](../../../tests/formal/tables/inquiries.qnt)
 
 **1レコードの意味**　利用者から運営に送信された問い合わせと、管理者からの回答を1件ずつ保存します。
 
@@ -249,6 +275,8 @@
 <a id="invocation_logs"></a>
 
 ## API呼び出し履歴（invocation_logs）
+
+[テーブルの形式仕様](../../../tests/formal/tables/invocation_logs.qnt)
 
 **1レコードの意味**　転送APIが記録した1リクエストの呼び出し元、対象、応答結果を保存します。
 
@@ -274,6 +302,8 @@
 
 ## API呼び出しと組織の対応（invocation_units）
 
+[テーブルの形式仕様](../../../tests/formal/tables/invocation_units.qnt)
+
 **1レコードの意味**　呼び出し1件をどの組織の利用実績に含めるか、リクエストと組織の組み合わせで保存します。
 
 レコード名は「呼び出しの組織別集計対象」です。
@@ -287,6 +317,8 @@
 
 ## 通知の既読履歴（notice_reads）
 
+[テーブルの形式仕様](../../../tests/formal/tables/notice_reads.qnt)
+
 **1レコードの意味**　ある利用者がある通知を既読にしたことを1件保存します。
 
 レコード名は「利用者別の既読記録」です。
@@ -299,6 +331,8 @@
 <a id="notices"></a>
 
 ## 通知（notices）
+
+[テーブルの形式仕様](../../../tests/formal/tables/notices.qnt)
 
 **1レコードの意味**　宛先を指定して送信した通知メッセージを1件保存します。
 
@@ -318,6 +352,8 @@
 
 ## 利用者プロフィール（portal_member_profiles）
 
+[テーブルの形式仕様](../../../tests/formal/tables/portal_member_profiles.qnt)
+
 **1レコードの意味**　部署・プロジェクトの所属一覧で表示する利用者の情報を保存します。
 
 レコード名は「利用者1人のプロフィール」です。
@@ -335,6 +371,8 @@
 
 ## ポータル利用者（portal_members）
 
+[テーブルの形式仕様](../../../tests/formal/tables/portal_members.qnt)
+
 **1レコードの意味**　ポータルで管理する利用者1人のアカウント情報を保存します。
 
 レコード名は「利用者アカウント」です。
@@ -350,6 +388,8 @@
 <a id="spec_releases"></a>
 
 ## 商品別API仕様の公開履歴（spec_releases）
+
+[テーブルの形式仕様](../../../tests/formal/tables/spec_releases.qnt)
 
 **1レコードの意味**　商品ごとに公開したAPI仕様の1版を保存します。商品識別子と公開版番号の組み合わせで1件を特定します。
 
