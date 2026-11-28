@@ -475,6 +475,11 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             provider.get_by_role("button", name="検索", exact=True).click()
             expect(provider.get_by_role("heading", name="API一覧（0件）")).to_be_visible()
             expect(provider.get_by_role("link", name="棚卸・在庫照会", exact=True)).to_have_count(0)
+            expect(provider.get_by_text("絞り込み中", exact=True)).to_be_visible()
+            keyword = provider.get_by_label("キーワードで検索")
+            if not keyword.is_visible():
+                provider.locator("summary").filter(has_text="検索条件").click()
+            expect(keyword).to_have_value("棚卸・在庫照会")
             capture(provider, "deleted", "削除した「棚卸・在庫照会」で検索した提供一覧は0件")
             assert api.get(path, headers=call).status_code == 404
         browser.close()

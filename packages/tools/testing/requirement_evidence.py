@@ -119,7 +119,8 @@ def collect_image(value: str, artifacts: Path, output: Path) -> str:
     dest = output / relative
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, dest)
-    return f"![{caption or source.stem}](../{quote(relative.as_posix())})"
+    label = caption or source.stem
+    return f"{label}\n\n![{label}](../{quote(relative.as_posix())})"
 
 
 def property_values(case: ElementTree.Element, name: str) -> list[str]:
