@@ -4,6 +4,8 @@
 
 対象テンプレート `TsugiteApi.template.json`。全8コンポーネント、80リソース。
 
+![継手APIのアーキテクチャ全体図](architecture.svg)
+
 | コンポーネント | リソース数 |
 | --- | ---: |
 | [`Bindings`](component-Bindings.md) | 7 |

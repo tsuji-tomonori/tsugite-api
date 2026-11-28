@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1200" viewBox="0 0 1120 1200" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">継手API｜アーキテクチャ全体図</title>
+<desc id="desc">画面配信とAPI受付から、データ保存、商品APIの実行、チャットのモデル呼び出しまでの主要経路。</desc>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#a1b7cb"/></marker></defs>
+<rect width="1120" height="1200" fill="#101820"/>
+<g font-family="Noto Sans CJK JP, Hiragino Sans, Yu Gothic, sans-serif">
+<path d="M40 37 H77" stroke="#77dfc3" stroke-width="4"/>
+<text x="90" y="43" font-size="17" fill="#77dfc3" font-weight="600">継手API   /   システム設計</text>
+<text x="40" y="110" font-size="48" fill="#e9f1f8" font-weight="700">アーキテクチャ全体図</text>
+<text x="42" y="151" font-size="22" fill="#afbdcc" font-weight="400">ポータルから商品APIとチャットを利用するまで</text>
+<path d="M40 176 H1080 M40 1128 H1080" stroke="#3c4c5d"/>
+<rect x="400" y="205" width="320" height="98" rx="8" fill="#16222e" stroke="#91beff" stroke-width="1.5"/><text x="416" y="229" font-size="15" fill="#91beff" font-weight="600">利用者</text><text x="416" y="260" font-size="23" fill="#e9f1f8" font-weight="700">ブラウザー</text><text x="416" y="286" font-size="16" fill="#afbdcc" font-weight="400">ポータルの操作・商品APIの利用</text>
+<rect x="802" y="221" width="10" height="10" fill="#91beff"/>
+<text x="820" y="233" font-size="16" fill="#afbdcc" font-weight="400">入口・配信</text>
+<rect x="950" y="221" width="10" height="10" fill="#c3afff"/>
+<text x="968" y="233" font-size="16" fill="#afbdcc" font-weight="400">認証・記録</text>
+<rect x="802" y="259" width="10" height="10" fill="#ffbd83"/>
+<text x="820" y="271" font-size="16" fill="#afbdcc" font-weight="400">処理・実行</text>
+<rect x="950" y="259" width="10" height="10" fill="#77dfc3"/>
+<text x="968" y="271" font-size="16" fill="#afbdcc" font-weight="400">データ・設定</text>
+<rect x="40" y="205" width="282" height="98" rx="8" fill="#16222e" stroke="#c3afff" stroke-width="1.5"/><text x="56" y="229" font-size="15" fill="#c3afff" font-weight="600">Amazon Cognito</text><text x="56" y="260" font-size="23" fill="#e9f1f8" font-weight="700">ログイン</text><text x="56" y="286" font-size="16" fill="#afbdcc" font-weight="400">多要素認証が必須</text>
+<path d="M400 254 H324" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="400" y="347" width="320" height="98" rx="8" fill="#16222e" stroke="#91beff" stroke-width="1.5"/><text x="416" y="371" font-size="15" fill="#91beff" font-weight="600">Amazon CloudFront</text><text x="416" y="402" font-size="23" fill="#e9f1f8" font-weight="700">ポータルの入口</text><text x="416" y="428" font-size="16" fill="#afbdcc" font-weight="400">リクエストのパスで振り分け</text>
+<path d="M560 303 V345" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="798" y="347" width="282" height="98" rx="8" fill="#16222e" stroke="#91beff" stroke-width="1.5"/><text x="814" y="371" font-size="15" fill="#91beff" font-weight="600">Amazon S3</text><text x="814" y="402" font-size="23" fill="#e9f1f8" font-weight="700">画面の配信元</text><text x="814" y="428" font-size="16" fill="#afbdcc" font-weight="400">HTML・スタイル・アプリ一式</text>
+<path d="M720 396 H796" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="400" y="489" width="320" height="98" rx="8" fill="#16222e" stroke="#91beff" stroke-width="1.5"/><text x="416" y="513" font-size="15" fill="#91beff" font-weight="600">Amazon API Gateway</text><text x="416" y="544" font-size="23" fill="#e9f1f8" font-weight="700">HTTP API</text><text x="416" y="570" font-size="16" fill="#afbdcc" font-weight="400">ポータル操作・商品API呼び出し</text>
+<path d="M560 445 V487" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<text x="580" y="476" font-size="16" fill="#91beff" font-weight="400"> /api/*</text>
+<rect x="798" y="489" width="282" height="98" rx="8" fill="#16222e" stroke="#c3afff" stroke-width="1.5"/><text x="814" y="513" font-size="15" fill="#c3afff" font-weight="600">AWS Lambda</text><text x="814" y="544" font-size="23" fill="#e9f1f8" font-weight="700">呼び出し認可</text><text x="814" y="570" font-size="16" fill="#afbdcc" font-weight="400">対象経路  /api/invoke/{proxy+}</text>
+<path d="M720 538 H796" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="40" y="489" width="282" height="98" rx="8" fill="#16222e" stroke="#c3afff" stroke-width="1.5"/><text x="56" y="513" font-size="15" fill="#c3afff" font-weight="600">Amazon CloudWatch Logs</text><text x="56" y="544" font-size="23" fill="#e9f1f8" font-weight="700">アクセスログ</text><text x="56" y="570" font-size="16" fill="#afbdcc" font-weight="400">HTTP APIの記録を90日保存</text>
+<path d="M400 538 H324" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="400" y="631" width="320" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="416" y="655" font-size="15" fill="#ffbd83" font-weight="600">AWS Lambda  /  FastAPI</text><text x="416" y="686" font-size="23" fill="#e9f1f8" font-weight="700">バックエンド</text><text x="416" y="712" font-size="16" fill="#afbdcc" font-weight="400">カタログ・公開・利用申請・承認</text>
+<path d="M560 587 V629" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="40" y="631" width="282" height="98" rx="8" fill="#16222e" stroke="#77dfc3" stroke-width="1.5"/><text x="56" y="655" font-size="15" fill="#77dfc3" font-weight="600">Amazon Aurora DSQL</text><text x="56" y="686" font-size="23" fill="#e9f1f8" font-weight="700">業務データ</text><text x="56" y="712" font-size="16" fill="#afbdcc" font-weight="400">商品・組織・利用権・監査記録</text>
+<path d="M400 680 H324" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="798" y="631" width="282" height="98" rx="8" fill="#16222e" stroke="#77dfc3" stroke-width="1.5"/><text x="814" y="655" font-size="15" fill="#77dfc3" font-weight="600">Amazon S3</text><text x="814" y="686" font-size="23" fill="#e9f1f8" font-weight="700">API仕様の保管</text><text x="814" y="712" font-size="16" fill="#afbdcc" font-weight="400">公開したOpenAPI定義の履歴</text>
+<path d="M720 680 H796" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="40" y="804" width="282" height="98" rx="8" fill="#16222e" stroke="#77dfc3" stroke-width="1.5"/><text x="56" y="828" font-size="15" fill="#77dfc3" font-weight="600">AWS Systems Manager</text><text x="56" y="859" font-size="23" fill="#e9f1f8" font-weight="700">接続設定</text><text x="56" y="885" font-size="16" fill="#afbdcc" font-weight="400">Parameter Storeで接続先を特定</text>
+<path d="M450 729 V750 H181 V802" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="40" y="989" width="282" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="56" y="1013" font-size="15" fill="#ffbd83" font-weight="600">CDKの接続先設定</text><text x="56" y="1044" font-size="23" fill="#e9f1f8" font-weight="700">提供元の商品API</text><text x="56" y="1070" font-size="16" fill="#afbdcc" font-weight="400">Lambda 3件</text>
+<path d="M495 729 V770 H352 V1038 H324" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="400" y="804" width="320" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="416" y="828" font-size="15" fill="#ffbd83" font-weight="600">AWS Lambda  /  エージェント</text><text x="416" y="859" font-size="23" fill="#e9f1f8" font-weight="700">チャットワーカー</text><text x="416" y="885" font-size="16" fill="#afbdcc" font-weight="400">業務データの検索・モデルの呼び出し</text>
+<path d="M590 729 V802" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<text x="597" y="758" font-size="16" fill="#ffbd83" font-weight="400">非同期実行</text>
+<rect x="798" y="804" width="282" height="98" rx="8" fill="#16222e" stroke="#77dfc3" stroke-width="1.5"/><text x="814" y="828" font-size="15" fill="#77dfc3" font-weight="600">Amazon DynamoDB</text><text x="814" y="859" font-size="23" fill="#e9f1f8" font-weight="700">チャットジョブ</text><text x="814" y="885" font-size="16" fill="#afbdcc" font-weight="400">進捗と回答を一時保存</text>
+<path d="M720 853 H796" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M690 729 V776 H939 V802" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="398" y="989" width="216" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="414" y="1013" font-size="15" fill="#ffbd83" font-weight="600">AWS Lambda</text><text x="414" y="1044" font-size="23" fill="#e9f1f8" font-weight="700">判定モデル</text><text x="414" y="1070" font-size="16" fill="#afbdcc" font-weight="400">検索用のベクトル化</text>
+<path d="M560 902 V947 H506 V987" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="631" y="989" width="216" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="647" y="1013" font-size="15" fill="#ffbd83" font-weight="600">AWS Lambda</text><text x="647" y="1044" font-size="23" fill="#e9f1f8" font-weight="700">ツール選択</text><text x="647" y="1070" font-size="16" fill="#afbdcc" font-weight="400">検索対象の選択</text>
+<path d="M560 902 V947 H739 V987" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="864" y="989" width="216" height="98" rx="8" fill="#16222e" stroke="#ffbd83" stroke-width="1.5"/><text x="880" y="1013" font-size="15" fill="#ffbd83" font-weight="600">AWS Lambda</text><text x="880" y="1044" font-size="23" fill="#e9f1f8" font-weight="700">回答生成</text><text x="880" y="1070" font-size="16" fill="#afbdcc" font-weight="400">根拠を使った回答</text>
+<path d="M560 902 V947 H972 V987" fill="none" stroke="#a1b7cb" stroke-width="2" marker-end="url(#tip)"/>
+<text x="40" y="1172" font-size="17" fill="#afbdcc" font-weight="400">AWS CDK  /  CloudFormation</text>
+<text x="605" y="1172" font-size="18" fill="#afbdcc" font-weight="400">矢印は要求・参照・書き込みの向きを示します</text>
+</g></svg>
