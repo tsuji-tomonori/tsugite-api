@@ -10,7 +10,7 @@
 | --- | --- |
 | 単体テストのパッケージ別下限 | C0 90%、C1 85% |
 | 全体の最低行カバレッジ・許容低下幅 | 各PRの `definition-of-done` 成果物に適用値を掲載 |
-| 計測対象 | `packages/backend/src/app`、`packages/database`、`packages/frontend/src/web_app`、`packages/infra`、`packages/sample_api/src/sample_api`、`packages/agent/src`、`packages/model/src`、`packages/tools` |
+| 計測対象 | `packages/api-auth/src`、`packages/backend/src/app`、`packages/database`、`packages/frontend/src/web_app`、`packages/infra`、`packages/sample_api/src/sample_api`、`packages/agent/src`、`packages/model/src`、`packages/tools` |
 | 計測から除くパターン | `*/tests/*`、`*/cdk.out/*`、`*/__pycache__/*` |
 
 ## 分野別の変更と必要な検査
@@ -19,13 +19,14 @@
 
 | 分野 | 変更ファイルの例 | 合格が必要なテスト | 追加の検査・生成 |
 | --- | --- | --- | --- |
+| API呼び出し認証 | `packages/api-auth/src/api_auth/authorizer.py` | API呼び出し認証、アーキテクチャ、バックエンド、インフラ、開発ツール | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | サンプルAPI | `packages/sample_api/src/sample_api/apis/bundle_recipes.py` | サンプルAPI、アーキテクチャ、バックエンド、インフラ、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、API設計書・契約の生成、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | エージェント | `packages/agent/src/chat_retrieval.py` | エージェント、アーキテクチャ、バックエンド、インフラ、ブラウザーE2E | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | 推論モデル | `packages/model/src/completion.py` | 推論モデル、アーキテクチャ、インフラ | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
-| バックエンド | `packages/backend/src/app/apis/catalog/apply.py` | エージェント、アーキテクチャ、バックエンド、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
+| バックエンド | `packages/backend/src/app/apis/catalog/apply.py` | API呼び出し認証、エージェント、アーキテクチャ、バックエンド、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | フロントエンド | `packages/frontend/src/web_app/actions/activity.py` | アーキテクチャ、フロントエンド、ブラウザーE2E | Ruff（書式・静的解析）、型検査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | インフラ | `packages/infra/app.py` | アーキテクチャ、インフラ | Ruff（書式・静的解析）、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
-| データベース | `packages/database/migrations/env.py` | エージェント、アーキテクチャ、バックエンド、データベース、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
+| データベース | `packages/database/migrations/env.py` | API呼び出し認証、エージェント、アーキテクチャ、バックエンド、データベース、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | 開発ツール | `packages/tools/ci/audit_infra.py` | アーキテクチャ | Ruff（書式・静的解析）、依存関係・CDK監査、CDK合成・インフラ文書生成 |
 
 ## CIの検査項目と実行条件
@@ -77,7 +78,7 @@
 | ツール | ルール・対象 |
 | --- | --- |
 | Ruff | `E4`、`E7`、`E9`、`F`、`I`、`F631`、`PT011`、`PT012` |
-| Pyright | `packages/agent`、`packages/model`、`packages/backend/src/app`、`packages/database/src/tsugite_db` |
+| Pyright | `packages/api-auth/src`、`packages/agent`、`packages/model`、`packages/backend/src/app`、`packages/database/src/tsugite_db` |
 | Pyright（strict） | `packages/database/src/tsugite_db/models`、`packages/backend/src/app/schemas/catalog.py`、`packages/backend/src/app/schemas/base.py` |
 | mypy（strict=True） | `packages/database/src/tsugite_db/models`、`packages/backend/src/app/schemas/catalog.py`、`packages/backend/src/app/schemas/base.py` |
 | フロントエンドのmypy（strict=True） | `packages/frontend/src/web_app`、`packages/frontend/tests` |
@@ -85,6 +86,18 @@
 ## テストが確認する条件と期待結果
 
 分野ごとにテスト関数を1行ずつ掲載します。条件別の確認内容はテストに付けた日本語の説明から取得します。
+
+### API呼び出し認証（7項目）
+
+| 確認内容 | 条件別の確認内容 | テスト定義 |
+| --- | --- | --- |
+| 呼び出し元と操作を検査した後に利用者とプロジェクトをAPI Gatewayへ返す。 | — | [test_allow_operation](../../../packages/api-auth/tests/test_authorizer.py#L43) |
+| 入口の秘密値、認証方式、パスのいずれかが不正ならDBに接続せず拒否する。 | — | [test_reject_invalid_event_before_database](../../../packages/api-auth/tests/test_authorizer.py#L53) |
+| 認証情報の拒否と認証サービスの障害を区別してログに記録する。 | — | [test_identity_errors](../../../packages/api-auth/tests/test_authorizer.py#L67) |
+| 操作が拒否されたときは監査イベントとアクセスログを同じ要求IDで保存する。 | — | [test_denied_operation_is_audited](../../../packages/api-auth/tests/test_authorizer.py#L75) |
+| 商品を特定できない障害は原因をログに残し、商品にひも付く監査行は作らない。 | — | [test_asset_lookup_errors](../../../packages/api-auth/tests/test_authorizer.py#L87) |
+| 操作パスのない許可済み要求は商品単位の判定結果を返す。 | — | [test_invocation_without_operation](../../../packages/api-auth/tests/test_authorizer.py#L100) |
+| 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L107) |
 
 ### サンプルAPI（6項目）
 
@@ -131,11 +144,12 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（61項目）
+### アーキテクチャ（62項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | 検索の判断処理を単独で配布し、ジョブの永続化をバックエンドに限定する。 | — | [test_agent_publishes_flat_worker_modules](../../../tests/architecture/agent/test_distribution.py#L8) |
+| CDKのAccess関数に指定したモジュールと関数が認証パッケージの配布対象にある。 | — | [test_authorizer_handler_belongs_to_api_auth](../../../tests/architecture/api-auth/test_entrypoint.py#L9) |
 | 公開操作のOpenAPI IDと実装が対応する | — | [test_published_operations_have_stable_ids](../../../tests/architecture/backend/test_routes.py#L6) |
 | FastAPIに登録した業務ルートはapis配下で定義し、下位層からルーターを参照しない。 | — | [test_route_handlers_belong_to_api_layer](../../../tests/architecture/backend/test_routes.py#L18) |
 | 全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。 | — | [test_test_cases_have_japanese_descriptions](../../../tests/architecture/core/test_case_descriptions.py#L20) |
@@ -811,12 +825,12 @@
 | パッケージ別ジョブと集約ジョブのJUnitを残し、合算したXMLに両方の実行行を反映する。 | — | [test_selected_suites_retain_separate_measurements_and_combined_result](../../../packages/tools/tests/test_required_ci_plan.py#L103) |
 | テストが失敗したスイート名を示して不合格にし、そのJUnitを保存する。 | — | [test_suite_failure_reports_which_run_failed](../../../packages/tools/tests/test_required_ci_plan.py#L128) |
 | 比較元の計測は分岐点のクリーンな作業ツリーで行い、PR側の編集を保持する。 | 全体の比較元には分岐点のテストの行数を使う<br>欠けたスイートだけを比較元で補完する | [test_baseline_measurement_uses_clean_checkout](../../../packages/tools/tests/test_required_ci_plan.py#L153) |
-| 変更した分野が必要とするテストと検査を差分計画に含める。 | 共有するガイド検索の変更は推論、画面、APIの検証に波及する<br>共通のガイド本文を変えたら画面と推論の両方を検証する<br>ブラウザー型スタブの変更は型検査とフロント単体を選ぶ<br>スタック全体の変更はインフラ単体と合成・監査を選ぶ<br>共通のログ形式を変えたらAPIと推論・開発ツールの利用箇所も検証する<br>フックの変更はフック検証を起動する<br>要件定義の追加は全層の受入テストを選ぶ<br>生成設計書の変更では設計生成とツール検証を選ぶ<br>サンプルAPIの変更は専用テストと配備・契約の検証を選ぶ<br>実行Layerの変更時は合成と依存監査を実行する<br>推論用配布物の変更時はモデル単体とリソースを検査する<br>チャットジョブの変更時はエージェント単体とAPIの連携を検証する<br>判定ハンドラーの変更時は独立したモデルと配備先のテストを選ぶ<br>AWSの画面操作テストにはエミュレーターとブラウザーを用意する<br>画面操作テストの変更時は画面とブラウザーを用意する<br>API設計の生成変更は生成とツール単体を検証する<br>デモ商品の変更は実際の画面とAWSで確認する<br>構造規則のテストを変更するとそのスイートを起動する | [test_changed_consumer_plan_keeps_each_required_check](../../../packages/tools/tests/test_required_ci_plan.py#L334) |
-| 文書だけを変更した場合、検証済みの全体計測を保存し、追加のテストを要求しない。 | — | [test_document_only_plan_copies_verified_aggregate](../../../packages/tools/tests/test_required_ci_plan.py#L344) |
-| 完了条件のCI成果物は適用ルールの値を示し、検証したコミットのソースにリンクする。 | — | [test_quality_document_links_selected_commit_and_live_policy](../../../packages/tools/tests/test_required_ci_plan.py#L363) |
-| 各パッケージ自身のpytest計測ファイルを読み、実測した行と分岐の達成度で判定する。 | 両方向を通る単体テストの計測で行と分岐の基準を満たす<br>一方向しか通らない単体テストの計測を不合格にする | [test_package_gate_reads_own_suite_measurement](../../../packages/tools/tests/test_required_ci_plan.py#L399) |
-| 単体テストを片方だけ変更したとき、比較元の他方の計測を再利用し合算結果に含める。 | — | [test_plan_preserves_untouched_suite_cache](../../../packages/tools/tests/test_required_ci_plan.py#L422) |
-| 一方のLambdaの単体テストだけを更新すると、そのパッケージをCIの行列と計画に含める。 | エージェントの単体テスト変更はエージェントのジョブで検証する<br>モデルの単体テスト変更はモデルのジョブで検証する | [test_independent_lambda_package_job_matches_changed_suite](../../../packages/tools/tests/test_required_ci_plan.py#L464) |
+| 変更した分野が必要とするテストと検査を差分計画に含める。 | 共有するガイド検索の変更は推論、画面、APIの検証に波及する<br>共通のガイド本文を変えたら画面と推論の両方を検証する<br>ブラウザー型スタブの変更は型検査とフロント単体を選ぶ<br>スタック全体の変更はインフラ単体と合成・監査を選ぶ<br>共通のログ形式を変えたらAPIと推論・開発ツールの利用箇所も検証する<br>フックの変更はフック検証を起動する<br>要件定義の追加は全層の受入テストを選ぶ<br>生成設計書の変更では設計生成とツール検証を選ぶ<br>サンプルAPIの変更は専用テストと配備・契約の検証を選ぶ<br>実行Layerの変更時は合成と依存監査を実行する<br>推論用配布物の変更時はモデル単体とリソースを検査する<br>チャットジョブの変更時はエージェント単体とAPIの連携を検証する<br>判定ハンドラーの変更時は独立したモデルと配備先のテストを選ぶ<br>AWSの画面操作テストにはエミュレーターとブラウザーを用意する<br>画面操作テストの変更時は画面とブラウザーを用意する<br>API設計の生成変更は生成とツール単体を検証する<br>デモ商品の変更は実際の画面とAWSで確認する<br>構造規則のテストを変更するとそのスイートを起動する | [test_changed_consumer_plan_keeps_each_required_check](../../../packages/tools/tests/test_required_ci_plan.py#L342) |
+| 文書だけを変更した場合、検証済みの全体計測を保存し、追加のテストを要求しない。 | — | [test_document_only_plan_copies_verified_aggregate](../../../packages/tools/tests/test_required_ci_plan.py#L352) |
+| 完了条件のCI成果物は適用ルールの値を示し、検証したコミットのソースにリンクする。 | — | [test_quality_document_links_selected_commit_and_live_policy](../../../packages/tools/tests/test_required_ci_plan.py#L371) |
+| 各パッケージ自身のpytest計測ファイルを読み、実測した行と分岐の達成度で判定する。 | 両方向を通る単体テストの計測で行と分岐の基準を満たす<br>一方向しか通らない単体テストの計測を不合格にする | [test_package_gate_reads_own_suite_measurement](../../../packages/tools/tests/test_required_ci_plan.py#L407) |
+| 単体テストを片方だけ変更したとき、比較元の他方の計測を再利用し合算結果に含める。 | — | [test_plan_preserves_untouched_suite_cache](../../../packages/tools/tests/test_required_ci_plan.py#L430) |
+| 一方のLambdaの単体テストだけを更新すると、そのパッケージをCIの行列と計画に含める。 | エージェントの単体テスト変更はエージェントのジョブで検証する<br>モデルの単体テスト変更はモデルのジョブで検証する | [test_independent_lambda_package_job_matches_changed_suite](../../../packages/tools/tests/test_required_ci_plan.py#L472) |
 | 変更したテキストの符号化と改行が規約に一致するときだけ受け付ける。 | 日本語のUTF-8とLFを許可する<br>UTF-8のBOMを拒否する<br>UTF-8として読めないバイトを拒否する<br>途中のCRLFを拒否する<br>末尾の改行がない文書を拒否する<br>末尾に改行が二つある文書を拒否する | [test_text_encoding_and_terminator](../../../packages/tools/tests/test_required_ci_text.py#L65) |
 | ステージ済みの不正な日本語名の文書を特定し、修正をステージしたら画像とともに許可する。 | — | [test_staged_text_uses_index_and_ignores_binary](../../../packages/tools/tests/test_required_ci_text.py#L70) |
 | PR差分は未変更の既存違反を除外し、全体検査は既存違反も検出する。 | — | [test_pull_request_range_and_full_checkout](../../../packages/tools/tests/test_required_ci_text.py#L86) |
@@ -834,14 +848,14 @@
 | 契約の生成を選ぶとAPIの操作とテーブルの日本語カラム定義をJSONで取得できる。 | — | [test_contracts_command_exports_openapi_and_column_names](../../../packages/tools/tests/test_required_delivery_operations.py#L309) |
 | エミュレーターが認証情報を準備しない場合は待機を打ち切り、pytestを起動せず終了する。 | — | [test_emulator_timeout_cleans_up_without_running_pytest](../../../packages/tools/tests/test_required_delivery_operations.py#L323) |
 | 初回登録の各ジョブを再実行しても、既存の管理者がいればCognitoの更新を行わない。 | 既存の管理者がいると招待メールを送信しない<br>既存の管理者がいるとグループを変更しない | [test_bootstrap_workflow_can_be_retried_without_changing_admins](../../../packages/tools/tests/test_required_delivery_operations.py#L351) |
-| API配布物は移行とガイドを含み、固定依存から作る四つのLayerは再ビルドしても一致する。 | — | [test_backend_build_includes_migrations_and_reproducible_layers](../../../packages/tools/tests/test_required_delivery_packaging.py#L78) |
-| ビルドは判定資材を専用Layerに収め、生成関数の配布物にはサーバーとそのライセンスを同梱する。 | — | [test_model_package_pins_native_server_and_carries_its_license](../../../packages/tools/tests/test_required_delivery_packaging.py#L127) |
-| 取得したコミットが固定版と異なる場合は生成サーバーを配布物に含めない。 | — | [test_model_package_rejects_unexpected_source_revision](../../../packages/tools/tests/test_required_delivery_packaging.py#L165) |
-| 生成用の2モデルだけをS3へ送り、各モデルが同一版なら次の配備で再取得・再送信を省く。 | — | [test_model_publisher_reuses_identical_uploaded_version](../../../packages/tools/tests/test_required_delivery_packaging.py#L207) |
-| ダウンロードした重みが公表済みチェックサムに一致しなければアップロードしない。 | — | [test_model_publisher_rejects_damaged_weights](../../../packages/tools/tests/test_required_delivery_packaging.py#L243) |
-| 階層化された画面と補助モジュールを同じパスで配信し、画面CSSを共通CSSの後に置く。 | — | [test_screen_assets_preserve_nested_imports_and_style_order](../../../packages/tools/tests/test_required_delivery_packaging.py#L256) |
-| SPAの設定・画面・ブラウザー実行環境を同じ配信元に配置し、再ビルドでは検証済み資材を使う。 | — | [test_frontend_build_serves_runtime_locally_and_reuses_verified_assets](../../../packages/tools/tests/test_required_delivery_packaging.py#L273) |
-| 判定用の重み・トークナイザーを個別に照合し、どちらかが破損していればLayerを完成させない。 | 判定モデルの重みが固定ハッシュと異なる場合は配布を止める<br>トークナイザーだけが固定ハッシュと異なる場合も配布を止める | [test_decision_layer_rejects_each_damaged_input](../../../packages/tools/tests/test_required_delivery_packaging.py#L342) |
+| API配布物は移行とガイドを含み、固定依存から作る四つのLayerは再ビルドしても一致する。 | — | [test_backend_build_includes_migrations_and_reproducible_layers](../../../packages/tools/tests/test_required_delivery_packaging.py#L79) |
+| ビルドは判定資材を専用Layerに収め、生成関数の配布物にはサーバーとそのライセンスを同梱する。 | — | [test_model_package_pins_native_server_and_carries_its_license](../../../packages/tools/tests/test_required_delivery_packaging.py#L133) |
+| 取得したコミットが固定版と異なる場合は生成サーバーを配布物に含めない。 | — | [test_model_package_rejects_unexpected_source_revision](../../../packages/tools/tests/test_required_delivery_packaging.py#L171) |
+| 生成用の2モデルだけをS3へ送り、各モデルが同一版なら次の配備で再取得・再送信を省く。 | — | [test_model_publisher_reuses_identical_uploaded_version](../../../packages/tools/tests/test_required_delivery_packaging.py#L213) |
+| ダウンロードした重みが公表済みチェックサムに一致しなければアップロードしない。 | — | [test_model_publisher_rejects_damaged_weights](../../../packages/tools/tests/test_required_delivery_packaging.py#L249) |
+| 階層化された画面と補助モジュールを同じパスで配信し、画面CSSを共通CSSの後に置く。 | — | [test_screen_assets_preserve_nested_imports_and_style_order](../../../packages/tools/tests/test_required_delivery_packaging.py#L262) |
+| SPAの設定・画面・ブラウザー実行環境を同じ配信元に配置し、再ビルドでは検証済み資材を使う。 | — | [test_frontend_build_serves_runtime_locally_and_reuses_verified_assets](../../../packages/tools/tests/test_required_delivery_packaging.py#L279) |
+| 判定用の重み・トークナイザーを個別に照合し、どちらかが破損していればLayerを完成させない。 | 判定モデルの重みが固定ハッシュと異なる場合は配布を止める<br>トークナイザーだけが固定ハッシュと異なる場合も配布を止める | [test_decision_layer_rejects_each_damaged_input](../../../packages/tools/tests/test_required_delivery_packaging.py#L348) |
 | 実行予定の単体テストにJUnit結果がなければ、要件を未実行として不合格にする。 | — | [test_unexecuted_requirement_fails](../../../packages/tools/tests/test_requirement_evidence.py#L20) |
 | 同じ要件の一部の条件だけをスキップしても要件を合格にしない。 | — | [test_skipped_requirement_fails](../../../packages/tools/tests/test_requirement_evidence.py#L29) |
 | ブラウザーの成功結果には対応する実画像を必要とし、画像を相対リンクから参照できる。 | — | [test_required_browser_capture](../../../packages/tools/tests/test_requirement_evidence.py#L46) |
