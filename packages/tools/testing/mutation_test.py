@@ -25,6 +25,46 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "ci-release-gates",
+        "HTTP契約の計測結果が欠落しても以前の結果を再利用する",
+        "packages/tools/testing/http_contracts.py",
+        "    report.unlink(missing_ok=True)\n",
+        "",
+        "packages/tools/tests/test_http_contracts.py::test_measurement_fails_if_the_current_report_is_absent",
+    ),
+    Mutation(
+        "ci-release-gates",
+        "HTTP契約検査の失敗を集約結果から除く",
+        ".github/workflows/check.yml",
+        '          test "$HTTP_CONTRACT_RESULT" = success\n',
+        "",
+        "tests/architecture/core/test_ci_scope.py::test_http_contract_failure_blocks_the_aggregate_job",
+    ),
+    Mutation(
+        "ci-release-gates",
+        "データベースの依存更新をレイヤー監査から除く",
+        "packages/tools/ci/ci_scope.py",
+        '{"packages/backend/pyproject.toml", "packages/database/pyproject.toml"}.intersection(paths)',
+        '{"packages/backend/pyproject.toml"}.intersection(paths)',
+        "packages/tools/tests/test_ci_scope.py::test_lambda_dependency_changes_select_the_audit",
+    ),
+    Mutation(
+        "ci-release-gates",
+        "最後のLambdaレイヤーを監査から除く",
+        "packages/tools/ci/audit_infra.py",
+        "in LAMBDA_LAYERS:",
+        "in LAMBDA_LAYERS[:-1]:",
+        "packages/tools/tests/test_required_delivery_operations.py::test_audits_all_packaged_lambda_dependencies",
+    ),
+    Mutation(
+        "publish-evidence",
+        "単親の統合コミットを証跡保存の候補から外す",
+        "packages/tools/ci/publish_evidence.sh",
+        "git rev-list --reverse --first-parent",
+        "git rev-list --reverse --first-parent --merges",
+        "packages/tools/tests/test_publish_evidence.py::test_publish_each_merged_pull_once",
+    ),
+    Mutation(
         "catalog-tags",
         "閲覧可能なタグを絞り込み候補から除く",
         "packages/frontend/src/web_app/components/catalog.py",
@@ -159,6 +199,14 @@ MUTATIONS = (
         "if revision != self.revision or not field.isConnected:\n            return\n        panel",
         "if not field.isConnected:\n            return\n        panel",
         "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
+    ),
+    Mutation(
+        "catalog-sample",
+        "配備サンプルを非公開で初期登録する",
+        "packages/backend/src/app/migrate.py",
+        "published=True,",
+        "published=False,",
+        "packages/backend/tests/test_migrate.py::test_catalog_sample_is_installed_once",
     ),
     Mutation(
         "deployed-e2e",
@@ -319,6 +367,14 @@ MUTATIONS = (
         'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return False',
         'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return True',
         "packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain",
+    ),
+    Mutation(
+        "quint-evidence",
+        "バックエンド全体が対象外のときに形式ケースの再生結果を捨てる",
+        "packages/tools/testing/requirement_evidence.py",
+        "if not scheduled and not replay_required:",
+        "if not scheduled:",
+        "packages/tools/tests/test_requirement_evidence.py::test_requirement_uses_only_its_replay_case",
     ),
     Mutation(
         "requirements",
@@ -650,8 +706,8 @@ MUTATIONS = (
         "evidence",
         "実行結果のない要件を合格にする",
         "packages/tools/testing/requirement_evidence.py",
-        'statuses.append("未実行")',
-        'statuses.append("成功")',
+        'if not results:\n                statuses.append("未実行")',
+        'if not results:\n                statuses.append("成功")',
         "packages/tools/tests/test_requirement_evidence.py::test_unexecuted_requirement_fails",
     ),
     Mutation(

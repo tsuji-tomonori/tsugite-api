@@ -2,10 +2,12 @@
 
 import os
 import time
+import tomllib
+from pathlib import Path
 
 import httpx
 import pytest
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tests.e2e.deployed.account import gateway_origin, is_test_consumer, portal_origin, totp
 
@@ -55,18 +57,27 @@ def signed_in_consumer():
 
 
 def test_consumer_login_and_catalog(signed_in_consumer) -> None:
-    """MFAでログインした専用利用者がカタログを開くと、取得した件数が画面に表示される。"""
+    """専用利用者が配備サンプルを検索すると、一覧のIDと画面のリンクが同じ既知の商品を指す。"""
     page, _ = signed_in_consumer
     origin = portal_origin(os.environ["E2E_PORTAL_URL"])
-    print("カタログを開いて取得結果の表示を確認", flush=True)
-    with page.expect_response(origin + "/api/catalog-page?*") as catalog:
+    sample = tomllib.loads(
+        (Path(__file__).resolve().parents[3] / "deploy/config/catalog-sample.toml").read_text()
+    )
+    with page.expect_response(origin + "/api/catalog-page?*"):
         page.get_by_role("navigation", name="ポータル").get_by_role(
             "button", name="APIカタログ", exact=True
         ).click()
+    page.locator("summary").filter(has_text="検索条件").click()
+    page.get_by_label("キーワードで検索").fill(sample["name"])
+    with page.expect_response(origin + "/api/catalog-page?*") as catalog:
+        page.get_by_role("button", name="検索", exact=True).click()
     assert catalog.value.status == 200
     data = catalog.value.json()
-    assert isinstance(data["items"], list)
+    assert any(row["id"] == sample["id"] and row["name"] == sample["name"] for row in data["items"])
     page.get_by_role("heading", name=f"API一覧（{data['total']}件）", exact=True).wait_for()
+    link = page.get_by_role("table", name="API一覧").locator(f'a[href="#/api/{sample["id"]}"]')
+    expect(link).to_be_visible()
+    expect(link).to_have_text(sample["name"])
 
 
 def test_authenticated_origin_boundary(signed_in_consumer) -> None:

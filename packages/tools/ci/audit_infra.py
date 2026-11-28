@@ -1,8 +1,11 @@
-"""CDKのセキュリティ監査の結果をCIの成果物に書き出す。"""
+"""CDKとLambdaに配布する依存パッケージの監査結果を保存する。"""
 
 import shutil
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from aws_cdk import App, Aspects
 from cdk_nag import AwsSolutionsChecks
@@ -21,11 +24,49 @@ def synthesize_report(target: Path) -> Path:
     return next(target.glob("*NagReport.csv"))
 
 
+def audit_layers(build: Path, out: Path) -> None:
+    from packages.tools.packaging.build_backend import LAMBDA_LAYERS
+
+    failures = []
+    for name, _, _ in LAMBDA_LAYERS:
+        with ZipFile(build / f"{name}-layer.zip") as layer, TemporaryDirectory() as directory:
+            metadata = [
+                path
+                for path in layer.namelist()
+                if path.startswith("python/")
+                and path.count("/") == 2
+                and path.endswith(".dist-info/METADATA")
+            ]
+            if not metadata:
+                raise ValueError(f"{name} のレイヤーに依存パッケージのメタデータがありません")
+            layer.extractall(directory, metadata)
+            filename = "dependency-audit.json" if name == "runtime" else f"dependency-audit-{name}.json"
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pip_audit",
+                    "--strict",
+                    "--path",
+                    str(Path(directory) / "python"),
+                    "--format",
+                    "json",
+                    "--output",
+                    str(out / filename),
+                ]
+            )
+            if result.returncode:
+                failures.append(name)
+    if failures:
+        raise SystemExit("依存パッケージの監査に失敗したレイヤー　" + "、".join(failures))
+
+
 def main():
     report = synthesize_report(ROOT / "build/security-synth")
     out = ROOT / "artifacts"
     out.mkdir(exist_ok=True)
     shutil.copyfile(report, out / "cdk-nag.csv")
+    audit_layers(ROOT / "build", out)
 
 
 if __name__ == "__main__":

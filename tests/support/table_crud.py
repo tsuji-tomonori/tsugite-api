@@ -241,7 +241,7 @@ class Observation:
         options = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["pytest"]["ini_options"]
         requirements, errors = catalogue(ROOT, [*options["testpaths"], AWS])
         assert not errors, errors
-        by_node = defaultdict(list)
+        by_node = defaultdict(set)
         policy_cases = {}
         for title, checks in requirements.items():
             policy_cases[title] = sorted(
@@ -252,14 +252,14 @@ class Observation:
                 }
             )
             for check in checks:
-                by_node[check.node].append(title)
+                by_node[check.node].add(title)
         actual = defaultdict(set)
         totals = defaultdict(set)
         evidence = defaultdict(list)
         for (node, case, route, table, status), ops in sorted(self.records.items()):
             referenced = {
                 title: policy_cases[title]
-                for title in by_node[node]
+                for title in sorted(by_node[node] | by_node[f"{node}[{case}]"])
                 if case not in CASES or case in policy_cases[title]
             }
             assert referenced, f"{node}[{case}]: 受入テストを参照する要件がありません"

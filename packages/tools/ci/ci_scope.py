@@ -187,6 +187,8 @@ def select(paths, suites, cached):
         and "/tests/" not in path
         and any(path.startswith(root + "/") for root in roots)
     }
+    if {"packages/backend/pyproject.toml", "packages/database/pyproject.toml"}.intersection(paths):
+        flags.add("audit")
     full = "full" in flags
     if full:
         flags.update({"types", "design", "aws", "audit", "hooks"})
