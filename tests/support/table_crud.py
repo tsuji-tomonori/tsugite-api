@@ -29,6 +29,9 @@ CONTRACTS = {
         "PUT /api/apis/{key}": {"asset_routes": ""},
         "DELETE /api/apis/{key}": {"assets": "RU", "asset_routes": ""},
     },
+    "test_governance.py::test_listing_revisions": {
+        "DELETE /api/apis/{key}": {"assets": "U", "access_rights": "U", "audit_events": "C"},
+    },
     "test_quint_grants.py::test_grant_history": {
         "POST /api/apis/{key}/requests": {"access_rights": "C"},
         "POST /api/requests/{key:path}": {"access_rights": "RU"},
@@ -155,10 +158,12 @@ class Observation:
     def __init__(self, allowed):
         self.allowed = allowed
         self.records = defaultdict(set)
+        self.api_expectations = {}
 
     @pytest.fixture(autouse=True)
     def observe(self, request, portal, monkeypatch):
         node, _, case_id = request.node.nodeid.partition("[")
+        self.api_expectations[node] = request.function.__doc__
         contracts = CONTRACTS[node.removeprefix(BACKEND)]
         patterns = {route: compile_path(route.split(" ", 1)[1])[0] for route in contracts}
         send = portal.send
@@ -252,7 +257,12 @@ class Observation:
         totals = defaultdict(set)
         evidence = defaultdict(list)
         for (node, case, route, table, status), ops in sorted(self.records.items()):
-            assert by_node[node], f"{node}: 受入テストを参照する要件がありません"
+            referenced = {
+                title: policy_cases[title]
+                for title in by_node[node]
+                if case not in CASES or case in policy_cases[title]
+            }
+            assert referenced, f"{node}[{case}]: 受入テストを参照する要件がありません"
             if 200 <= status < 300:
                 actual[node, route, table].update(ops)
                 totals[table].update(ops)
@@ -261,11 +271,8 @@ class Observation:
                     test=node,
                     case=case or None,
                     quint_case=case if case in CASES else None,
-                    requirements={
-                        title: policy_cases[title]
-                        for title in by_node[node]
-                        if case not in CASES or case in policy_cases[title]
-                    },
+                    requirements=referenced,
+                    api_expectation=self.api_expectations[node],
                     route=route,
                     status=status,
                     observed=sorted(ops),
