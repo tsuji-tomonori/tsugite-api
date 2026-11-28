@@ -71,12 +71,15 @@ def test_approved_private_target_routes_to_selected_environment(portal, monkeypa
 def test_only_matching_owner_environment_and_route_reuse_sample_signature():
     """サンプルの署名は所有者・環境・プライベート経路が一致したときだけ使用する。"""
     address = "https://abcdefghij.execute-api.ap-northeast-1.amazonaws.com/sample"
-    sample = Target(owner="supply", environment="sandbox", kind="private_https", address=address, sign_gateway=True)
+    sample = Target(
+        owner="supply", environment="sandbox", kind="private_https", address=address, sign_gateway=True
+    )
     bindings = {"private-stock-sandbox": sample}
     signed = resolve_target(bindings, "private+" + address, "supply", "sandbox")
     assert signed is sample
     for key, owner, env in (
-        (address, "supply", "sandbox"), ("private+" + address, "finance", "sandbox"),
+        (address, "supply", "sandbox"),
+        ("private+" + address, "finance", "sandbox"),
         ("private+" + address, "supply", "production"),
     ):
         assert not resolve_target(bindings, key, owner, env).sign_gateway

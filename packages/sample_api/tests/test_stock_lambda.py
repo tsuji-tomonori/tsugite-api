@@ -47,3 +47,34 @@ def test_stock_response(path: str, status: int, body: dict[str, object]) -> None
     assert result["statusCode"] == status
     assert result["headers"]["content-type"] == "application/json"
     assert json.loads(result["body"]) == body
+
+
+@pytest.mark.usefixtures("lambda_event_loop")
+def test_sample_serves_public_http_and_private_rest_events(monkeypatch):
+    """公開ゲートウェイの環境パスとプライベートREST APIのステージから同じ在庫を取得する。"""
+    path = "/warehouse-stock/items/TS-01"
+    public_path = "/sandbox" + path
+    monkeypatch.setitem(handler.config, "api_gateway_base_path", "/sandbox")
+    public = handler(
+        {
+            "version": "2.0",
+            "rawPath": public_path,
+            "headers": {},
+            "requestContext": {"http": {"method": "GET", "path": public_path, "sourceIp": "127.0.0.1"}},
+        },
+        None,
+    )
+    monkeypatch.setitem(handler.config, "api_gateway_base_path", "/")
+    private = handler(
+        {
+            "resource": "/{proxy+}",
+            "httpMethod": "GET",
+            "path": path,
+            "headers": {},
+            "requestContext": {"stage": "sample", "identity": {"sourceIp": "10.0.0.1"}},
+        },
+        None,
+    )
+    for response in (public, private):
+        assert response["statusCode"] == 200
+        assert json.loads(response["body"]) == {"sku": "TS-01", "stock": 12}
