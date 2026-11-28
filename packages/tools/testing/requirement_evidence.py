@@ -203,7 +203,7 @@ def outcome_priority(case: ElementTree.Element, shot: str) -> int:
             return priority
     if not shot:
         commands, observations = command_evidence(case)
-        return int(len(commands) != 1 or not observations)
+        return int(not observations or len(commands) != 1)
     return 0
 
 
