@@ -182,6 +182,8 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             mobile.get_by_label("キーワードで検索").fill("岐阜")
             mobile.get_by_label("提供環境").select_option("production")
             mobile.get_by_label("提供環境").press("Tab")
+            expect(mobile.get_by_label("タグ", exact=True)).to_be_focused()
+            mobile.keyboard.press("Tab")
             assert mobile.get_by_role("button", name="検索", exact=True).evaluate(
                 "el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'"
             )
