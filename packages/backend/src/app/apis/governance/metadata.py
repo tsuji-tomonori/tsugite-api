@@ -21,7 +21,7 @@ router = APIRouter()
 #: メタデータ項目の表示名と選択肢の公開範囲を設定する
 @router.put(
     "/workspace/metadata/{key}",
-    responses={**domain_errors(403, 409, 422), 200: {"model": outputs.MetadataField}},
+    responses={**domain_errors(403, 409), 200: {"model": outputs.MetadataField}},
 )
 def save_field(
     #: メタデータ項目の識別子

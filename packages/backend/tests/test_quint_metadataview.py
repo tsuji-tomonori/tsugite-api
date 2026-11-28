@@ -21,11 +21,11 @@ def test_metadata_supervisor_visibility(portal, states):
     put("/memberships", subject="provider", unit_id="joint")
     put("/memberships", subject="consumer", unit_id="joint")
     for state in states:
-        source = "department" if state["enabled"] else ""
+        source = "department" if state["ruleActive"] else ""
         put("/metadata/project", label="プロジェクト", leader_field=source)
-        put("/memberships", subject="auditor", unit_id="division", leader=state["leads"])
+        put("/memberships", subject="auditor", unit_id="division", leader=state["groupLed"])
         put("/memberships", subject="provider", unit_id="team")
-        if not state["shares"]:
+        if not state["memberLinked"]:
             portal.delete(
                 base + "/memberships", headers=admin, params={"subject": "provider", "unit_id": "team"}
             ).raise_for_status()

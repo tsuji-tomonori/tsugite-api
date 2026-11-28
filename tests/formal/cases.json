@@ -818,33 +818,33 @@
   ],
   "metadataview.supervisorTest": [
     {
-      "enabled": false,
-      "leads": false,
-      "shares": false,
+      "groupLed": false,
+      "memberLinked": false,
+      "ruleActive": false,
       "visible": false
     },
     {
-      "enabled": false,
-      "leads": true,
-      "shares": true,
+      "groupLed": true,
+      "memberLinked": true,
+      "ruleActive": false,
       "visible": false
     },
     {
-      "enabled": true,
-      "leads": true,
-      "shares": true,
+      "groupLed": true,
+      "memberLinked": true,
+      "ruleActive": true,
       "visible": true
     },
     {
-      "enabled": true,
-      "leads": true,
-      "shares": false,
+      "groupLed": true,
+      "memberLinked": false,
+      "ruleActive": true,
       "visible": false
     },
     {
-      "enabled": true,
-      "leads": false,
-      "shares": true,
+      "groupLed": false,
+      "memberLinked": true,
+      "ruleActive": true,
       "visible": false
     }
   ],
