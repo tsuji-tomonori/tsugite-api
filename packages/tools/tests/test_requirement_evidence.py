@@ -126,7 +126,7 @@ def test_evidence_links_verified_requirement(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", "example/catalog")
     assert render({"配備条件": [CHECK]}, {}, set(), tmp_path, tmp_path, [])
     page = unquote((tmp_path / "items/配備条件.md").read_text())
-    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS}/配備条件.md" in page
+    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS.as_posix()}/配備条件.md" in page
 
 
 def test_required_parameter_ids_survive_collection_changes(tmp_path):
@@ -146,7 +146,9 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     def result(identifier, outcome=""):
         return (
             f'<testcase name="test_policy[{identifier}]"><properties>'
-            f'<property name="nodeid" value="{CASE}[{identifier}]"/></properties>{outcome}</testcase>'
+            f'<property name="nodeid" value="{CASE}[{identifier}]"/>'
+            '<property name="command" value="python -m pytest"/>'
+            f'<property name="observation" value="条件 {identifier} を観測"/></properties>{outcome}</testcase>'
         )
 
     junit = tmp_path / "junit.xml"
