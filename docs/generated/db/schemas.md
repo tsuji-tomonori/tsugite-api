@@ -249,17 +249,46 @@
 
 </details>
 
+<a id="adminrole"></a>
+
+## 個人の管理者ロール（AdminRole）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 管理者権限を持つか | admin | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "admin": {
+      "title": "管理者権限を持つか",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "admin"
+  ],
+  "title": "個人の管理者ロール",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="affiliation"></a>
 
 ## 利用者の所属情報（Affiliation）
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 対象利用者の識別子 | subject | 必須 | 文字列 |
+| ログイン名 | username | 必須 | 文字列 |
 | メールアドレス | email | 必須 | 文字列 または 空値 |
 | 氏名 | full_name | 必須 | 文字列 または 空値 |
 | 表示名 | display_name | 必須 | 文字列 または 空値 |
-| 対象利用者の識別子 | subject | 必須 | 文字列 |
-| ログイン名 | username | 必須 | 文字列 |
 | 部署・プロジェクトの識別子 | unit_id | 必須 | 文字列 |
 | 役職名 | title | 必須 | 文字列 |
 | 所属先の管理者か | leader | 必須 | 真偽値 |
@@ -329,11 +358,11 @@
     }
   },
   "required": [
+    "subject",
+    "username",
     "email",
     "full_name",
     "display_name",
-    "subject",
-    "username",
     "unit_id",
     "title",
     "leader"
@@ -1261,12 +1290,22 @@
 | --- | --- | --- | --- |
 | カタログ掲載APIの識別子 | id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
+| 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
+| 直近の公開申請を却下した理由 | publication_reason | 任意 | 文字列、既定値 `""` |
+| 公開責任者または提供プロジェクトの表示名 | responsible_label | 任意 | 文字列、既定値 `""` |
+| 公開申請時の提供ガイドライン | publication_guidelines | 任意 | 文字列、既定値 `""` |
+| 現在の利用者が公開判断できるか | can_review_publication | 任意 | 真偽値、既定値 `false` |
 | 管理者が全環境の呼び出しを停止しているか | suspended | 任意 | 真偽値、既定値 `false` |
 | 提供環境ごとの利用条件 | offers | 任意 | オブジェクト（キーに対応する値は[公開中の環境別利用条件（PublishedOffer）](#publishedoffer)） |
 | API仕様の公開履歴 | releases | 任意 | 配列 / [API仕様の公開版（ReleaseEntry）](#releaseentry) |
@@ -1307,6 +1346,11 @@
       "title": "環境別の接続先設定",
       "type": "object"
     },
+    "can_review_publication": {
+      "default": false,
+      "title": "現在の利用者が公開判断できるか",
+      "type": "boolean"
+    },
     "environments": {
       "items": {
         "enum": [
@@ -1338,6 +1382,71 @@
       "title": "提供プロジェクトの識別子",
       "type": "string"
     },
+    "publication_guidelines": {
+      "default": "",
+      "title": "公開申請時の提供ガイドライン",
+      "type": "string"
+    },
+    "publication_outcome": {
+      "anyOf": [
+        {
+          "enum": [
+            "rejected",
+            "withdrawn"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "未掲載の商品で直近の公開申請が終了した理由"
+    },
+    "publication_position": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "現在の承認段階（1始まり）"
+    },
+    "publication_reason": {
+      "default": "",
+      "title": "直近の公開申請を却下した理由",
+      "type": "string"
+    },
+    "publication_stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開を待っている承認段階"
+    },
+    "publication_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "提供者に示す申請時点の承認順、または次回申請の予定順",
+      "type": "array"
+    },
+    "publication_total": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "申請時の承認段階数"
+    },
     "published": {
       "title": "カタログで公開中か",
       "type": "boolean"
@@ -1353,6 +1462,23 @@
       },
       "title": "API仕様の公開履歴",
       "type": "array"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
+    },
+    "responsible_label": {
+      "default": "",
+      "title": "公開責任者または提供プロジェクトの表示名",
+      "type": "string"
     },
     "revision": {
       "title": "更新時の競合検出に使う版番号",
@@ -1435,6 +1561,34 @@
     "project"
   ],
   "title": "利用統計の集計対象",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="errordetail"></a>
+
+## HTTPエラーの内容（ErrorDetail）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "detail": {
+      "title": "利用者に表示するエラー内容",
+      "type": "string"
+    }
+  },
+  "required": [
+    "detail"
+  ],
+  "title": "HTTPエラーの内容",
   "type": "object"
 }
 ```
@@ -1848,7 +2002,6 @@
 | 氏名 | full_name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 招待先メールアドレス | email | 必須 | 文字列、最大文字数 `150`、正規表現 `"^[^\\s@/]+@[^\\s@/]+\\.[^\\s@/]+$"` |
 | 招待先プロジェクトの識別子 | project | 必須 | 文字列 |
-| 利用者の役割 | role | 必須 | 文字列、指定値 利用者（`consumer`）、提供者（`provider`） |
 
 <details><summary>JSON Schema</summary>
 
@@ -1883,21 +2036,12 @@
     "project": {
       "title": "招待先プロジェクトの識別子",
       "type": "string"
-    },
-    "role": {
-      "enum": [
-        "consumer",
-        "provider"
-      ],
-      "title": "利用者の役割",
-      "type": "string"
     }
   },
   "required": [
     "full_name",
     "email",
-    "project",
-    "role"
+    "project"
   ],
   "title": "ポータル利用者の招待内容",
   "type": "object"
@@ -2675,10 +2819,14 @@
 | --- | --- | --- | --- |
 | カタログ掲載APIの識別子 | id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
 
@@ -2711,9 +2859,54 @@
       "title": "提供プロジェクトの識別子",
       "type": "string"
     },
+    "publication_position": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "現在の承認段階（1始まり）"
+    },
+    "publication_stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開を待っている承認段階"
+    },
+    "publication_total": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "申請時の承認段階数"
+    },
     "published": {
       "title": "カタログで公開中か",
       "type": "boolean"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
     },
     "revision": {
       "title": "更新時の競合検出に使う版番号",
@@ -2814,12 +3007,12 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 対象利用者の識別子 | subject | 必須 | 文字列 |
+| ログイン名 | username | 必須 | 文字列 |
 | メールアドレス | email | 必須 | 文字列 または 空値 |
 | 氏名 | full_name | 必須 | 文字列 または 空値 |
 | 表示名 | display_name | 必須 | 文字列 または 空値 |
-| 対象利用者の識別子 | subject | 必須 | 文字列 |
-| ログイン名 | username | 必須 | 文字列 |
-| 利用者の役割 | role | 必須 | 文字列 |
+| 管理者権限を持つか | admin | 必須 | 真偽値 |
 | 所属プロジェクトの識別子 | project | 任意 | 文字列 |
 | 削除済みか | deleted | 任意 | 真偽値 |
 
@@ -2828,6 +3021,10 @@
 ```json
 {
   "properties": {
+    "admin": {
+      "title": "管理者権限を持つか",
+      "type": "boolean"
+    },
     "deleted": {
       "title": "削除済みか",
       "type": "boolean"
@@ -2869,10 +3066,6 @@
       "title": "所属プロジェクトの識別子",
       "type": "string"
     },
-    "role": {
-      "title": "利用者の役割",
-      "type": "string"
-    },
     "subject": {
       "title": "対象利用者の識別子",
       "type": "string"
@@ -2883,12 +3076,12 @@
     }
   },
   "required": [
+    "subject",
+    "username",
     "email",
     "full_name",
     "display_name",
-    "subject",
-    "username",
-    "role"
+    "admin"
   ],
   "title": "ポータル利用者",
   "type": "object"
@@ -3372,6 +3565,7 @@
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | APIの用途・概要 | summary | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
 | 環境別の接続先 | targets | 必須 | オブジェクト（キーに対応する値は文字列）、最小項目数 `1`、最大項目数 `3` |
@@ -3432,6 +3626,18 @@
       "maxLength": 2000,
       "title": "公開版の変更説明",
       "type": "string"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
     },
     "slug": {
       "maxLength": 63,
@@ -3557,7 +3763,7 @@
 | 申請者に表示する案内 | instructions | 任意 | 文字列、最大文字数 `4000`、既定値 `""` |
 | 利用規約の本文 | terms | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
 | 申請の承認経路 | route | 任意 | 文字列、既定値 `"provider"`、指定値 従来方式（`legacy`）、自動承認（`auto`）、提供者（`provider`）、部署（`department`）、部署承認後に提供者が承認（`department_provider`）、個別指定の承認経路（`custom`） |
-| 承認担当の順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(provider\|department\|unit/[a-z][a-z0-9-]{0,62})$"`、最大要素数 `12` |
+| 承認担当の順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|unit/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最大要素数 `12` |
 | 追加の申請項目 | fields | 任意 | 配列 / [利用申請の追加質問（ApplicationField）](#applicationfield)、最大要素数 `20` |
 
 <details><summary>JSON Schema</summary>
@@ -3595,7 +3801,7 @@
     },
     "steps": {
       "items": {
-        "pattern": "^(provider|department|unit/[a-z][a-z0-9-]{0,62})$",
+        "pattern": "^(admin|project_leader|provider|department|unit/[a-z][a-z0-9-]{0,62}|person/[a-zA-Z0-9_.@+-]{1,180})$",
         "type": "string"
       },
       "maxItems": 12,
@@ -3721,11 +3927,11 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 対象利用者の識別子 | subject | 必須 | 文字列 |
+| ログイン名 | username | 必須 | 文字列 |
 | メールアドレス | email | 必須 | 文字列 または 空値 |
 | 氏名 | full_name | 必須 | 文字列 または 空値 |
 | 表示名 | display_name | 必須 | 文字列 または 空値 |
-| 対象利用者の識別子 | subject | 必須 | 文字列 |
-| ログイン名 | username | 必須 | 文字列 |
 
 <details><summary>JSON Schema</summary>
 
@@ -3775,11 +3981,11 @@
     }
   },
   "required": [
+    "subject",
+    "username",
     "email",
     "full_name",
-    "display_name",
-    "subject",
-    "username"
+    "display_name"
   ],
   "title": "利用者の識別情報",
   "type": "object"
@@ -4101,6 +4307,96 @@
 
 </details>
 
+<a id="publicationdecision"></a>
+
+## 公開申請への判断（PublicationDecision）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 承認する場合は真 | approved | 必須 | 真偽値 |
+| 判断対象の商品版 | revision | 必須 | 整数、最小値 `1.0` |
+| 判断の理由 | reason | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "approved": {
+      "title": "承認する場合は真",
+      "type": "boolean"
+    },
+    "reason": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "判断の理由",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1.0,
+      "title": "判断対象の商品版",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "approved",
+    "revision",
+    "reason"
+  ],
+  "title": "公開申請への判断",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="publicationpolicy"></a>
+
+## 管理者が設定する商品公開の条件（PublicationPolicy）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 提供ガイドラインの版（未設定は0） | revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
+| 申請者と審査者が参照する提供指針 | guidelines | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
+| 承認を必要とする順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|unit/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最小要素数 `1`、最大要素数 `12` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "guidelines": {
+      "default": "",
+      "maxLength": 8000,
+      "title": "申請者と審査者が参照する提供指針",
+      "type": "string"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "提供ガイドラインの版（未設定は0）",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "pattern": "^(admin|project_leader|provider|department|unit/[a-z][a-z0-9-]{0,62}|person/[a-zA-Z0-9_.@+-]{1,180})$",
+        "type": "string"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "承認を必要とする順序",
+      "type": "array"
+    }
+  },
+  "title": "管理者が設定する商品公開の条件",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="publishedoffer"></a>
 
 ## 公開中の環境別利用条件（PublishedOffer）
@@ -4234,6 +4530,7 @@
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | APIの用途・概要 | summary | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
 | 環境別の接続先 | targets | 必須 | オブジェクト（キーに対応する値は文字列）、最小項目数 `1`、最大項目数 `3` |
@@ -4294,6 +4591,18 @@
       "maxLength": 2000,
       "title": "公開版の変更説明",
       "type": "string"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
     },
     "slug": {
       "anyOf": [

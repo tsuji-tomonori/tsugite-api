@@ -109,3 +109,35 @@ def test_pull_request_checks_requirements_and_evidence():
         step.get("env", {}).get("EVIDENCE_COMMIT") == "${{ github.event.pull_request.head.sha }}"
         for step in steps
     )
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        pytest.param(
+            "packages/database/migrations/versions/v100.py",
+            id="migration",
+            marks=pytest.mark.case_detail("スキーマ移行の変更にも影響申告が必要である"),
+        ),
+        pytest.param(
+            "deploy/config/http.toml",
+            id="configuration",
+            marks=pytest.mark.case_detail("公開経路を決める配備設定の変更にも影響申告が必要である"),
+        ),
+        pytest.param(
+            "packages/database/alembic.ini",
+            id="migration-config",
+            marks=pytest.mark.case_detail("移行元を決める設定の変更にも影響申告が必要である"),
+        ),
+    ],
+)
+def test_data_and_deployment_change_declares_impact(change, location):
+    """DB移行や配備設定だけの差分でも要件が変わらない理由を求める。"""
+    base, _, commit = change
+    path = Path(location)
+    path.parent.mkdir(parents=True)
+    path.write_text("変更")
+    commit("fix: 配備時の動作を変更")
+    with pytest.raises(ValueError, match="影響なし"):
+        check_maintenance("fix/deploy", base, [], "", "")
+    check_maintenance("fix/deploy", base, [], "", "要件への影響なし：既存値を明示した。")

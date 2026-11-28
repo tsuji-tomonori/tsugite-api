@@ -35,6 +35,13 @@ def test_rule_changes_and_test_edits_reach_document(tmp_path, monkeypatch):
     ]
     result = completion.render(rules, "sample", "../../")
     assert "89%以上" in result and "0.5ポイント以内" in result
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.argv", ["completion"])
+    monkeypatch.setattr(completion, "branch_rules", lambda *_: pytest.fail("掲載版はローカルで生成する"))
+    completion.main()
+    published = completion.DOCUMENT.read_text()
+    assert "各PRの `definition-of-done` 成果物に適用値を掲載" in published
+    assert "下限指定なし" not in published
     assert "全体の最低行カバレッジ | 下限指定なし" in completion.render([], "sample", "../../")
     assert "フロントエンド" in result and "アーキテクチャ" in result
     for suite, label in completion.ci_scope.parallel_packages().items():
