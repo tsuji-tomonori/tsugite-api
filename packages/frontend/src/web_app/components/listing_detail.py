@@ -116,6 +116,8 @@ def detail_page() -> None:
         t.p("APIを読み込み中…")
         return
     page_heading(a["name"], a["summary"])
+    if a.get("tags"):
+        t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
         btn(
             "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",

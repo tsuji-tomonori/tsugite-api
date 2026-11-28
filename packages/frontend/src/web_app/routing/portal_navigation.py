@@ -15,7 +15,7 @@ from routing.screen_registry import resolve
 async def go(page: str, *, query: str | None = None) -> None:
     """画面履歴を更新して遷移する。"""
     if query is not None or (page in ("catalog", "inventory") and page != route()):
-        ctx.update(page=1, query=query or "", env="")
+        ctx.update(page=1, query=query or "", env="", tag="")
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
     window.history.pushState(None, "", "#/" + page)

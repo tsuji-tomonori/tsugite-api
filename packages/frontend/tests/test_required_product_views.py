@@ -167,12 +167,16 @@ def portal(
 
 
 def test_catalog_displays_matching_product(portal_module: Module, portal: dict[str, Any]) -> None:
-    """カタログの商品行に名称・用途・提供元・環境を示し、検索条件を初期状態で閉じる。"""
+    """カタログに商品情報とタグを表示し、検索条件には指定可能なタグを示す。"""
+    portal["available_tags"] = ["物流", "経理"]
+    portal["rows"][0]["tags"] = ["物流"]
     doc = render(portal_module("components.catalog").cards)[1]
     row = next(row for row in doc.getElementsByTagName("tr") if "在庫照会" in visible(row))
     assert all(value in visible(row) for value in ("倉庫ごとの在庫を確認", "supply", "検証", "本番"))
     assert row.getElementsByTagName("a")[0].getAttribute("href") == "#/api/s1"
     assert not doc.getElementsByTagName("details")[0].hasAttribute("open")
+    assert "タグ　物流" in visible(row)
+    assert choices(control(doc, "select", "filter-tag")) == ["", "物流", "経理"]
     assert choices(control(doc, "select", "filter-env")) == ["", "sandbox", "staging", "production"]
 
 

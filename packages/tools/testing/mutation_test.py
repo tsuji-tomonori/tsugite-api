@@ -25,12 +25,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "frontend",
-        "応答待ちに閉じた検索候補を再表示する",
-        "packages/frontend/src/web_app/components/header_search.py",
-        "if revision != self.revision or not field.isConnected:\n            return\n        panel",
-        "if not field.isConnected:\n            return\n        panel",
-        "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
+        "catalog-tags",
+        "閲覧可能なタグを絞り込み候補から除く",
+        "packages/frontend/src/web_app/components/catalog.py",
+        'set(ctx["available_tags"])',
+        "set()",
+        "packages/frontend/tests/test_required_product_views.py::test_catalog_displays_matching_product",
     ),
     Mutation(
         "item-evidence",
@@ -151,6 +151,14 @@ MUTATIONS = (
         'Screen("home", "チャット",',
         'Screen("home", "ホーム",',
         "packages/frontend/tests/test_screen_registry.py::test_existing_routes_and_role_menus",
+    ),
+    Mutation(
+        "frontend",
+        "応答待ちに閉じた検索候補を再表示する",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if revision != self.revision or not field.isConnected:\n            return\n        panel",
+        "if not field.isConnected:\n            return\n        panel",
+        "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
     ),
     Mutation(
         "deployed-e2e",

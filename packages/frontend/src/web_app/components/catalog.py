@@ -22,8 +22,9 @@ def cards() -> None:
     with t.div(classes="list-tools"):
         with t.div(classes="list-count"):
             t.h2(f"API一覧（{count}件）")
-        with disclosure("検索条件", status="絞り込み中" if ctx["query"] or ctx["env"] else ""):
-            with t.form(classes="searchbar", on_submit=action(search)):
+        filtered = ctx["query"] or ctx["env"] or ctx["tag"]
+        with disclosure("検索条件", status="絞り込み中" if filtered else ""):
+            with t.form(classes="searchbar catalog-search", on_submit=action(search)):
                 field(
                     "キーワードで検索",
                     "search",
@@ -41,6 +42,13 @@ def cards() -> None:
                     ],
                     text=ctx["env"],
                 )
+                tags = sorted(set(ctx["available_tags"]) | ({ctx["tag"]} if ctx["tag"] else set()))
+                field(
+                    "タグ",
+                    "filter-tag",
+                    options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)],
+                    text=ctx["tag"],
+                )
                 t.button("検索", type="submit", classes="btn btn-primary")
     if not inventory and ctx["query"] and not ctx["env"]:
         matches = search_guides(ctx["query"])
@@ -54,7 +62,7 @@ def cards() -> None:
     if not count:
         with t.div(classes="empty"):
             t.h3("該当するAPIはありません。")
-            t.p("キーワードや提供環境を変更して検索してください。")
+            t.p("キーワード・提供環境・タグを変更して検索してください。")
         return
     headings = ["API名", "用途", "提供元", "提供環境"]
     if inventory:
@@ -64,6 +72,8 @@ def cards() -> None:
             with t.tr():
                 with t.th(scope="row"):
                     t.a(row["name"], href="#/api/" + row["id"], classes="asset-title")
+                    if row.get("tags"):
+                        t.small("タグ　" + "、".join(row["tags"]), classes="muted")
                 t.td(row["summary"], classes="description")
                 t.td(row["owner"])
                 t.td("、".join(LABEL[env] for env in row["environments"]) or "—")
