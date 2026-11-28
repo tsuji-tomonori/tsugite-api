@@ -19,7 +19,9 @@ BROWSER_FIXTURE = Path("tests/e2e/browser/conftest.py")
 BROWSER_TRACE = Path("tests/support/pyodide_trace.py")
 
 
-def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_comments=False):
+def coverage_policy(
+    browser_fixture=None, *, previous_agent_root=None, legacy_comments=False, directories=None
+):
     with (ROOT / "pyproject.toml").open("rb") as file:
         config = tomllib.load(file)["tool"]["coverage"]
     # 比較元のコミットでも移動前のエージェントを同じ範囲で計測する。
@@ -27,6 +29,9 @@ def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_co
         roots = config["run"]["source"]
         roots.remove("packages/model/src")
         roots[roots.index("packages/agent/src")] = previous_agent_root
+    if directories is not None:
+        roots = config["run"]["source"]
+        config["run"]["source"] = [root for root in roots if root in directories]
     digest = hashlib.sha256(json.dumps(config, sort_keys=True).encode())
     if browser_fixture is None:
         browser_fixture = (ROOT / BROWSER_FIXTURE).read_text(encoding="utf-8")
@@ -141,6 +146,12 @@ def compatible_baseline(folder, sha):
         coverage_policy(previous_agent_root=root) for root in ("agent", "packages/agent/src/agent")
     }:
         return True
+    # 比較元に存在しない新パッケージは、そのコミットで計測できる行を増やさない。
+    tree = subprocess.run(["git", "ls-tree", "-drz", "--name-only", sha], cwd=ROOT, capture_output=True)
+    if tree.returncode == 0:
+        directories = set(os.fsdecode(tree.stdout).split("\0"))
+        if policy == coverage_policy(directories=directories):
+            return True
     if fixture.count(recursive) != 1 or policy != coverage_policy(fixture.replace(recursive, flat)):
         return False
     root = "packages/frontend/src/web_app/"
@@ -220,25 +231,32 @@ def measure_base_coverage(sha):
                     break
             if not (path / "packages/tools").exists() and (path / "tools").is_dir():
                 roots = ["tools" if root == "packages/tools" else root for root in roots]
-            command = [
-                "uv",
-                "run",
-                "--locked",
-                "--all-packages",
-                "pytest",
-                "-q",
-                *(f"--cov={root}" for root in roots),
-                f"--cov-config={config}",
-                f"--cov-report=xml:{report}",
-            ]
-            junit = path / "artifacts/baseline-tests.xml"
-            command.append(f"--junitxml={junit}")
-            result = subprocess.run(command, cwd=path, env=env)
-            if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
-                # pytest-cov は再実行の開始時に前回のデータを消去する。
-                print("Retrying the base measurement after a Playwright timeout", flush=True)
-                result = subprocess.run(command, cwd=path, env=env)
-            result.check_returncode()
+            with (path / "pyproject.toml").open("rb") as file:
+                suites = tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
+            uv = ["uv", "run", "--locked", "--all-packages"]
+            parts = path / "artifacts/baseline-coverage"
+            parts.mkdir()
+            for index, suite in enumerate(suites):
+                # 通常のCIと同じ単位で収集し、同名テストと各スイートの補助モジュールを分離する。
+                junit = parts / f"suite-{index}.xml"
+                suite_env = {**env, "COVERAGE_FILE": str(parts / f".coverage.{index}")}
+                command = [
+                    *uv,
+                    "pytest",
+                    "-q",
+                    suite,
+                    *(f"--cov={root}" for root in roots if (path / root).is_dir()),
+                    f"--cov-config={config}",
+                    "--cov-report=",
+                    f"--junitxml={junit}",
+                ]
+                result = subprocess.run(command, cwd=path, env=suite_env)
+                if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
+                    print(f"Retrying {suite} after a Playwright timeout", flush=True)
+                    result = subprocess.run(command, cwd=path, env=suite_env)
+                result.check_returncode()
+            subprocess.run([*uv, "coverage", "combine", str(parts)], cwd=path, env=env, check=True)
+            subprocess.run([*uv, "coverage", "xml", "-o", str(report)], cwd=path, env=env, check=True)
             return line_coverage(path / report)
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", str(path)], check=True, env=env)

@@ -68,7 +68,7 @@ def render(resources, settings):
     pool = find("Cognito::UserPool")
     gate = find("ApiGatewayV2::Api")
     api = find("Lambda::Function", Handler="app.main.handler")
-    access = find("Lambda::Function", Handler="app.authorizer.handler")
+    access = find("Lambda::Function", Handler="api_auth.authorizer.handler")
     integration = find("ApiGatewayV2::Integration")
     authorizer = find("ApiGatewayV2::Authorizer")
     stage = find("ApiGatewayV2::Stage")

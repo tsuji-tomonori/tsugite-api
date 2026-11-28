@@ -89,3 +89,35 @@ def test_baseline_matches_previous_japanese_header_only(tmp_path, monkeypatch):
     assert coverage.compatible_baseline(tmp_path, "base")
     tracer.write_text('"""通過行を記録する。"""\n\nother_trace()\n', encoding="utf-8")
     assert not coverage.compatible_baseline(tmp_path, "base")
+
+
+def test_new_package_preserves_only_equivalent_baseline(tmp_path, monkeypatch):
+    """新しい計測ディレクトリが比較元に存在せず他の設定が一致するときだけ計測結果を再利用する。"""
+    monkeypatch.setattr(coverage, "BROWSER_FIXTURE", coverage.ROOT / coverage.BROWSER_FIXTURE)
+    monkeypatch.setattr(coverage, "BROWSER_TRACE", coverage.ROOT / coverage.BROWSER_TRACE)
+    monkeypatch.setattr(coverage, "ROOT", tmp_path)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    roots = ["packages/model/src", "packages/agent/src"]
+    config = tmp_path / "pyproject.toml"
+
+    def configure():
+        config.write_text("[tool.coverage.run]\nbranch = true\nsource = " + str(roots) + "\n")
+
+    def tree():
+        subprocess.run(["git", "add", "packages"], cwd=tmp_path, check=True)
+        return subprocess.check_output(["git", "write-tree"], cwd=tmp_path, text=True).strip()
+
+    for root in roots:
+        (tmp_path / root).mkdir(parents=True)
+        (tmp_path / root / "worker.py").touch()
+    configure()
+    marker = tmp_path / coverage.POLICY_FILE
+    marker.parent.mkdir()
+    marker.write_text(coverage.coverage_policy())
+    before = tree()
+    roots.append("packages/api-auth/src")
+    configure()
+    assert coverage.compatible_baseline(tmp_path, before)
+    (tmp_path / roots[-1]).mkdir(parents=True)
+    (tmp_path / roots[-1] / "handler.py").touch()
+    assert not coverage.compatible_baseline(tmp_path, tree())

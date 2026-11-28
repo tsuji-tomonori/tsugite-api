@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "api-auth",
+        "CDKの認証ハンドラーに存在しない関数を指定する",
+        "packages/infra/src/components/runtime.py",
+        '"api_auth.authorizer.handler"',
+        '"api_auth.authorizer.missing"',
+        "tests/architecture/api-auth/test_entrypoint.py::test_authorizer_handler_belongs_to_api_auth",
+    ),
+    Mutation(
         "ci-release-gates",
         "HTTP契約の計測結果が欠落しても以前の結果を再利用する",
         "packages/tools/testing/http_contracts.py",
@@ -323,7 +331,7 @@ MUTATIONS = (
     Mutation(
         "origin-boundary",
         "商品APIが入口の検証を省く",
-        "packages/backend/src/app/authorizer.py",
+        "packages/api-auth/src/api_auth/authorizer.py",
         'if not secrets.compare_digest(headers.get("x-tsugite-origin", ""), os.environ["ORIGIN_SECRET"]):',
         "if False:",
         "packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_each_invocation",
