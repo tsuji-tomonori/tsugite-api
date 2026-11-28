@@ -38,6 +38,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.get_by_label("API識別名", exact=True).fill("stock-and-orders")
         expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
         owner.get_by_label("公開責任者", exact=False).fill("consumer")
+        owner.get_by_label("タグ（複数はカンマ区切り）").fill("物流、棚卸")
         for name in ("sandbox", "staging", "production"):
             owner.locator("#" + name).select_option("sample-" + name)
         prod = owner.locator(".offer-editor").last
@@ -71,6 +72,12 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         approve_in_browser(browser, owner, url, "在庫")
         expect(owner.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
         navigate(user, "APIカタログ")
+        user.locator(".list-disclosure summary").click()
+        user.get_by_label("タグ", exact=True).select_option("棚卸")
+        user.get_by_role("button", name="検索", exact=True).click()
+        expect(user.get_by_text("絞り込み中", exact=True)).to_be_visible()
+        expect(user.get_by_role("row").filter(has_text="在庫")).to_contain_text("タグ　物流、棚卸")
+        capture_image(request.node, "publication", user, "tag-filter", "棚卸タグで絞り込んだAPI一覧")
         user.get_by_role("link", name="在庫", exact=True).click()
         expect(user.get_by_role("heading", name="API操作一覧")).to_be_visible()
         orders = user.locator(".doc-operation", has_text="POST /orders")

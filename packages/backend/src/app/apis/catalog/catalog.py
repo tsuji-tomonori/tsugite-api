@@ -1,6 +1,6 @@
 """商品カタログを検索する。"""
 
-from app.core.catalog import listing
+from app.core.catalog import catalog_tags, listing
 from app.core.catalog_rank import rank_assets
 from app.core.catalog_visibility import visible_collection
 from app.dependencies import DB, User
@@ -24,8 +24,10 @@ def catalog(
     q: str = Query("", max_length=120),
     #: 自分が提供するAPIを検索するか
     inventory: bool = False,
+    #: 完全一致で検索する商品タグ
+    tag: str = Query("", max_length=40),
 ):
-    return [listing(a) for a in collection(db, actor, inventory, q)]
+    return [listing(a) for a in collection(db, actor, inventory, q) if not tag or tag in catalog_tags(a)]
 
 
 #: カタログのAPIをページ単位で取得する
@@ -39,15 +41,21 @@ def catalog_page(
     inventory: bool = False,
     #: 提供環境
     environment: Env | None = None,
+    #: 完全一致で検索する商品タグ
+    tag: str = Query("", max_length=40),
     #: ページ番号
     page: int = Query(1, ge=1, le=1000000),
 ):
     rows = collection(db, actor, inventory, q, environment)
+    available_tags = sorted({label for row in rows for label in catalog_tags(row)})
+    if tag:
+        rows = [row for row in rows if tag in catalog_tags(row)]
     size = 12
     page = min(page, max(1, (len(rows) + size - 1) // size))
     return CatalogPage(
         items=[listing(a) for a in rows[(page - 1) * size : page * size]],
         page=page,
         page_size=size,
+        available_tags=available_tags,
         total=len(rows),
     )

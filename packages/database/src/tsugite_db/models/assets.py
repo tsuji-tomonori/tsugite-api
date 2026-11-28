@@ -29,6 +29,8 @@ class Asset(Base):
     name: Mapped[str] = mapped_column(String(120))
     #: APIの用途・概要
     summary: Mapped[str] = mapped_column(Text)
+    #: 商品を分類するタグの配列（JSON）
+    tags: Mapped[str | None] = mapped_column(Text)
     #: 接続先APIの基底パス
     base_path: Mapped[str | None] = mapped_column(String(300))
     #: 登録したOpenAPI仕様（JSON）
