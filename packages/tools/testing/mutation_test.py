@@ -70,7 +70,7 @@ MUTATIONS = (
         "packages/agent/src/chat_retrieval.py",
         "if key in grounded][:3]",
         "if key in grounded or key in raw_semantic][:3]",
-        "packages/agent/tests/test_agent_retrieval.py::test_chat_does_not_promote_unrelated_sources",
+        "packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources",
     ),
     Mutation(
         "frontend",
@@ -561,7 +561,7 @@ MUTATIONS = (
     Mutation(
         "stock-lambda",
         "上限と一致する不良数の検品ロットを除外する",
-        "packages/sample_api/src/sample_api/products/receipt_inspections.py",
+        "packages/sample_api/src/sample_api/apis/receipt_inspections.py",
         "WHERE defect_count <= ?",
         "WHERE defect_count < ?",
         "packages/sample_api/tests/test_products.py::test_inspection_defect_threshold_includes_zero",
@@ -569,7 +569,7 @@ MUTATIONS = (
     Mutation(
         "stock-lambda",
         "存在しない商品を成功として返す",
-        "packages/sample_api/src/sample_api/database.py",
+        "packages/sample_api/src/sample_api/core/database.py",
         "raise HTTPException(404,",
         "raise HTTPException(200,",
         "packages/sample_api/tests/test_stock_lambda.py::test_stock_response[missing]",
@@ -730,7 +730,7 @@ MUTATIONS = (
         "architecture",
         "共有ガイドの利用も拒否する",
         "tests/architecture/core/dependencies.py",
-        'module == "agent.chat_retrieval" and',
+        'module == "app.core.chat_search" and',
         'module == "agent.unused" and',
         "tests/architecture/core/test_rule_checks.py::test_boundary_checker_accepts_supported_collaboration",
     ),
