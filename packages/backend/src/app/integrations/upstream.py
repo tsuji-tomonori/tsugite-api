@@ -66,6 +66,7 @@ def configured_exchange(target, method, path, query, body, headers):
         "body": base64.b64encode(body).decode(),
         "headers": headers,
     }
+    #: 接続先関数の実行（Lambda） / プライベートAPIの中継関数を呼び出す
     result = aws("lambda").invoke(
         FunctionName=os.environ["PRIVATE_UPSTREAM_FUNCTION"], Payload=json.dumps(payload).encode()
     )
