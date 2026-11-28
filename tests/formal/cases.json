@@ -816,6 +816,38 @@
       "operation": "leave"
     }
   ],
+  "metadataview.supervisorTest": [
+    {
+      "enabled": false,
+      "leads": false,
+      "shares": false,
+      "visible": false
+    },
+    {
+      "enabled": false,
+      "leads": true,
+      "shares": true,
+      "visible": false
+    },
+    {
+      "enabled": true,
+      "leads": true,
+      "shares": true,
+      "visible": true
+    },
+    {
+      "enabled": true,
+      "leads": true,
+      "shares": false,
+      "visible": false
+    },
+    {
+      "enabled": true,
+      "leads": false,
+      "shares": true,
+      "visible": false
+    }
+  ],
   "notifications.readTest": [
     {
       "operation": "init",

@@ -60,6 +60,8 @@ class MetadataField(TypedDict):
     builtin: bool
     #: 値の名称を全利用者に公開するか
     public_values: bool
+    #: 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目
+    leader_field: str
 
 
 #: ログイン利用者の所属と権限

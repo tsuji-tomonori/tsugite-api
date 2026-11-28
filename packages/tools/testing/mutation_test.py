@@ -234,6 +234,14 @@ MUTATIONS = (
     ),
     Mutation(
         "metadata",
+        "兼務先の公開でリーダーの所属項目を照合しない",
+        "packages/backend/src/app/core/workspace.py",
+        'and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]',
+        'and tree[row["unit_id"]]["kind"] in relations',
+        "packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility",
+    ),
+    Mutation(
+        "metadata",
         "任意属性の役職を既存の自動承認条件に含める",
         "packages/backend/src/app/core/workspace.py",
         "if kind not in BUILTIN_FIELDS:\n            continue",

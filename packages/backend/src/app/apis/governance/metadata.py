@@ -21,7 +21,7 @@ router = APIRouter()
 #: メタデータ項目の表示名と選択肢の公開範囲を設定する
 @router.put(
     "/workspace/metadata/{key}",
-    responses={**domain_errors(403, 409), 200: {"model": outputs.MetadataField}},
+    responses={**domain_errors(403, 409, 422), 200: {"model": outputs.MetadataField}},
 )
 def save_field(
     #: メタデータ項目の識別子
@@ -32,14 +32,26 @@ def save_field(
     db: DB,
 ):
     administrator(actor)
-    if key in BUILTIN_FIELDS:
-        raise HTTPException(409, "業務で使用中のデータパーツです")
+    builtin = BUILTIN_FIELDS.get(key)
+    if builtin and data.label != builtin["label"]:
+        raise HTTPException(409, "標準項目の名称は変更できません")
     row = db.get(DirectoryTree, "metadata")
     if row is None:
         row = DirectoryTree(id="metadata", units="{}")
         db.add(row)
     fields = json.loads(row.units)
-    fields[key] = {"key": key, **data.model_dump(), "builtin": False}
+    previous = fields.get(key, builtin or {})
+    leader_field = data.leader_field
+    if "leader_field" not in data.model_fields_set and not data.public_values:
+        leader_field = previous.get("leader_field", "")
+    if leader_field and (data.public_values or leader_field not in (BUILTIN_FIELDS | fields)):
+        raise HTTPException(422, "リーダーの所属項目と公開範囲を確認してください")
+    fields[key] = {
+        "key": key,
+        **data.model_dump(),
+        "leader_field": leader_field,
+        "builtin": bool(builtin),
+    }
     row.units = json.dumps(fields, ensure_ascii=False)
     audit(db, actor, request, "metadata.save", "", key)
     try:
