@@ -30,6 +30,7 @@ POST `/api/apis`
 | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | APIの用途・概要 | summary | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列、最小文字数 `1`、最大文字数 `40`、正規表現 `"^[^,、，\\r\\n]+$"`、最大要素数 `20` |
 | 環境別の接続先 | targets | 必須 | オブジェクト（キーに対応する値は文字列）、最小項目数 `1`、最大項目数 `3` |
 | 接続先APIの基底パス | base_path | 任意 | 文字列、最大文字数 `300`、正規表現 `"^(?:/[A-Za-z0-9_-]+)*$"`、既定値 `""` |
 | 提供者が登録したOpenAPI仕様 | spec | 必須 | オブジェクト |
@@ -67,6 +68,7 @@ POST `/api/apis`
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
@@ -129,7 +131,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:29](../../../packages/backend/src/app/apis/catalog/register.py#L29) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:87](../../../packages/backend/src/app/apis/catalog/register.py#L87) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:88](../../../packages/backend/src/app/apis/catalog/register.py#L88) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -162,6 +164,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.catalog.allowed_spec`
+- `app.core.catalog.catalog_tags`
 - `app.core.catalog.event`
 - `app.core.catalog.listing`
 - `app.core.config.local_demo`

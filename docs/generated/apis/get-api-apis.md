@@ -16,6 +16,7 @@ GET `/api/apis`
 | --- | --- | --- | --- | --- | --- | --- |
 | クエリ | 検索キーワード | q | 任意 | 文字列、最大文字数 `120`、既定値 `""` | form / true | — |
 | クエリ | 自分が提供するAPIを検索するか | inventory | 任意 | 真偽値、既定値 `false` | form / true | — |
+| クエリ | 完全一致で検索する商品タグ | tag | 任意 | 文字列、最大文字数 `40`、既定値 `""` | form / true | — |
 
 ### リクエストボディ
 
@@ -41,6 +42,7 @@ GET `/api/apis`
 | API名 | [].name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | [].owner | 必須 | 文字列 |
 | APIの用途・概要 | [].summary | 必須 | 文字列 |
+| 商品を分類するタグ | [].tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | [].environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | [].publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | [].publication_total | 任意 | 整数 または 空値 |
@@ -115,6 +117,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.catalog.catalog_tags`
 - `app.core.catalog.listing`
 - `app.core.catalog_rank.concept_vector`
 - `app.core.catalog_rank.contains`

@@ -750,6 +750,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
 | このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](#listing) |
 | ページ番号 | page | 必須 | 整数 |
 | 1ページの表示件数 | page_size | 必須 | 整数 |
@@ -760,6 +761,13 @@
 ```json
 {
   "properties": {
+    "available_tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "検索条件に合う閲覧可能な商品に設定されたタグ候補",
+      "type": "array"
+    },
     "items": {
       "items": {
         "$ref": "#/components/schemas/Listing"
@@ -1294,6 +1302,7 @@
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
@@ -1508,6 +1517,13 @@
       "default": false,
       "title": "管理者が全環境の呼び出しを停止しているか",
       "type": "boolean"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "商品を分類するタグ",
+      "type": "array"
     }
   },
   "required": [
@@ -2823,6 +2839,7 @@
 | API名 | name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
 | APIの用途・概要 | summary | 必須 | 文字列 |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列 |
 | 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 | 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
 | 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
@@ -2926,6 +2943,13 @@
     "summary": {
       "title": "APIの用途・概要",
       "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "商品を分類するタグ",
+      "type": "array"
     }
   },
   "required": [
@@ -3568,6 +3592,7 @@
 | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | APIの用途・概要 | summary | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列、最小文字数 `1`、最大文字数 `40`、正規表現 `"^[^,、，\\r\\n]+$"`、最大要素数 `20` |
 | 環境別の接続先 | targets | 必須 | オブジェクト（キーに対応する値は文字列）、最小項目数 `1`、最大項目数 `3` |
 | 接続先APIの基底パス | base_path | 任意 | 文字列、最大文字数 `300`、正規表現 `"^(?:/[A-Za-z0-9_-]+)*$"`、既定値 `""` |
 | 提供者が登録したOpenAPI仕様 | spec | 必須 | オブジェクト |
@@ -3656,6 +3681,17 @@
       "minLength": 1,
       "title": "APIの用途・概要",
       "type": "string"
+    },
+    "tags": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[^,、，\\r\\n]+$",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "商品を分類するタグ",
+      "type": "array"
     },
     "targets": {
       "additionalProperties": {
@@ -4533,6 +4569,7 @@
 | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | APIの用途・概要 | summary | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列、最小文字数 `1`、最大文字数 `40`、正規表現 `"^[^,、，\\r\\n]+$"`、最大要素数 `20` |
 | 環境別の接続先 | targets | 必須 | オブジェクト（キーに対応する値は文字列）、最小項目数 `1`、最大項目数 `3` |
 | 接続先APIの基底パス | base_path | 任意 | 文字列、最大文字数 `300`、正規表現 `"^(?:/[A-Za-z0-9_-]+)*$"`、既定値 `""` |
 | 提供者が登録したOpenAPI仕様 | spec | 必須 | オブジェクト |
@@ -4628,6 +4665,17 @@
       "minLength": 1,
       "title": "APIの用途・概要",
       "type": "string"
+    },
+    "tags": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[^,、，\\r\\n]+$",
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "商品を分類するタグ",
+      "type": "array"
     },
     "targets": {
       "additionalProperties": {
