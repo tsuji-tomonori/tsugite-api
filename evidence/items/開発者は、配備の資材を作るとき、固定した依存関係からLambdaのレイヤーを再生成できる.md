@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82`
+対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82/docs/requirements/items/%E9%96%8B%E7%99%BA%E8%80%85%E3%81%AF%E3%80%81%E9%85%8D%E5%82%99%E3%81%AE%E8%B3%87%E6%9D%90%E3%82%92%E4%BD%9C%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E5%9B%BA%E5%AE%9A%E3%81%97%E3%81%9F%E4%BE%9D%E5%AD%98%E9%96%A2%E4%BF%82%E3%81%8B%E3%82%89Lambda%E3%81%AE%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E3%82%92%E5%86%8D%E7%94%9F%E6%88%90%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E9%96%8B%E7%99%BA%E8%80%85%E3%81%AF%E3%80%81%E9%85%8D%E5%82%99%E3%81%AE%E8%B3%87%E6%9D%90%E3%82%92%E4%BD%9C%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E5%9B%BA%E5%AE%9A%E3%81%97%E3%81%9F%E4%BE%9D%E5%AD%98%E9%96%A2%E4%BF%82%E3%81%8B%E3%82%89Lambda%E3%81%AE%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E3%82%92%E5%86%8D%E7%94%9F%E6%88%90%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/tools/tests/test_lambda_layer.py::test_layer_rebuild_is_reproducible`
 
-結果　成功（0.169 秒）
+結果　成功（0.210 秒）
 
 実行したコマンド
 
@@ -35,7 +35,7 @@ L54 成立　first.read_bytes() != second.read_bytes()
 
 `packages/infra/tests/test_cdk_regression.py::test_backend_layer_changes_only_with_dependencies`
 
-結果　成功（0.855 秒）
+結果　成功（1.142 秒）
 
 実行したコマンド
 

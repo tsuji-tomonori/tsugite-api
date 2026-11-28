@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82`
+対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82/docs/requirements/items/%E7%AE%A1%E7%90%86%E8%80%85%E3%81%AF%E3%80%81API%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E9%81%8B%E7%94%A8%E3%83%AD%E3%82%B0%E3%81%8B%E3%82%89%E5%AF%BE%E8%B1%A1%E3%81%A8%E5%BE%A9%E6%97%A7%E4%BD%9C%E6%A5%AD%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E7%AE%A1%E7%90%86%E8%80%85%E3%81%AF%E3%80%81API%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E9%81%8B%E7%94%A8%E3%83%AD%E3%82%B0%E3%81%8B%E3%82%89%E5%AF%BE%E8%B1%A1%E3%81%A8%E5%BE%A9%E6%97%A7%E4%BD%9C%E6%A5%AD%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable`
 
-結果　成功（0.406 秒）
+結果　成功（0.200 秒）
 
 実行したコマンド
 
@@ -35,7 +35,7 @@ L162 成立　recovered.status_code == 200 and recovered.json()['items'] == []
 
 `packages/backend/tests/test_request_logs.py::test_http_log[0-200-INFO]`
 
-結果　成功（0.007 秒）
+結果　成功（0.009 秒）
 
 実行したコマンド
 
@@ -63,7 +63,7 @@ L95 成立　entry['operator_action'] is None
 
 `packages/backend/tests/test_request_logs.py::test_http_log[1-403-WARN]`
 
-結果　成功（0.002 秒）
+結果　成功（0.004 秒）
 
 実行したコマンド
 
@@ -91,7 +91,7 @@ L95 成立　entry['operator_action'] is None
 
 `packages/backend/tests/test_request_logs.py::test_http_log[2-500-ERROR]`
 
-結果　成功（0.002 秒）
+結果　成功（0.003 秒）
 
 実行したコマンド
 
@@ -119,7 +119,7 @@ L95 成立　entry['operator_action'] is None
 
 `packages/backend/tests/test_request_logs.py::test_http_log[3-503-CRITICAL]`
 
-結果　成功（0.002 秒）
+結果　成功（0.003 秒）
 
 実行したコマンド
 
@@ -149,7 +149,7 @@ L93 成立　'assets' not in response.text
 
 `packages/backend/tests/test_request_logs.py::test_http_log[bad-422-WARN]`
 
-結果　成功（0.002 秒）
+結果　成功（0.003 秒）
 
 実行したコマンド
 
@@ -177,7 +177,7 @@ L95 成立　entry['operator_action'] is None
 
 `packages/backend/tests/test_request_logs.py::test_member_partial_deletion`
 
-結果　成功（0.008 秒）
+結果　成功（0.004 秒）
 
 実行したコマンド
 
@@ -200,7 +200,7 @@ L182 成立　row.username not in str(entry)
 
 `packages/frontend/tests/test_screen_logs.py::test_screen_error_context`
 
-結果　成功（0.002 秒）
+結果　成功（0.003 秒）
 
 実行したコマンド
 

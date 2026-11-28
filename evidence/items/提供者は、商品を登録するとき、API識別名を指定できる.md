@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82`
+対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81%E5%95%86%E5%93%81%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E8%AD%98%E5%88%A5%E5%90%8D%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81%E5%95%86%E5%93%81%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E8%AD%98%E5%88%A5%E5%90%8D%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/backend/tests/test_quint_governance.py::test_reserved_name_history[slug.reservedTest]`
 
-結果　成功（0.197 秒）
+結果　成功（0.293 秒）
 
 実行したコマンド
 
@@ -32,16 +32,16 @@ L256 成立　any((item['slug'] == FORM['slug'] for item in items)) == (step['li
 POST /api/apis → HTTP 201
 POST /api/apis → HTTP 409（2回）
 L246 成立　asset is not None（2回）
-PUT /api/apis/e7400b46be584b9a985093fde1ebdd3e → HTTP 409
+PUT /api/apis/fc17daea358540b9a5842abd080fd041 → HTTP 409
 L252 成立　op == 'delete'
-DELETE /api/apis/e7400b46be584b9a985093fde1ebdd3e → HTTP 200
+DELETE /api/apis/fc17daea358540b9a5842abd080fd041 → HTTP 200
 ```
 
 ### API識別名が必須かつ一意で、登録後に変更や再利用ができない。
 
 `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
 
-結果　成功（0.298 秒）
+結果　成功（0.330 秒）
 
 実行したコマンド
 
@@ -64,10 +64,10 @@ L21 成立　conflict.status_code == 409
 L22 成立　'このAPI識別名はすでに使われています' in conflict.text
 L24 成立　other.raise_for_status().json()['id'] != original['id']
 L27 成立　portal.put(url, headers=owner, params=params, json={**FORM, 'slug': 'renamed'}).status_code == 409（6回）
-PUT /api/apis/c2f1cb9c22414380a1543edb79f488e8 → HTTP 409
-PUT /api/apis/c2f1cb9c22414380a1543edb79f488e8 → HTTP 200
+PUT /api/apis/0af0467cb16144288dadd4af23045c1a → HTTP 409
+PUT /api/apis/0af0467cb16144288dadd4af23045c1a → HTTP 200
 L32 成立　edited['slug'] == original['slug']
-DELETE /api/apis/c2f1cb9c22414380a1543edb79f488e8 → HTTP 200
+DELETE /api/apis/0af0467cb16144288dadd4af23045c1a → HTTP 200
 L34 成立　portal.post('/api/apis', headers=owner, json=FORM).status_code == 409
 ```
 
@@ -75,7 +75,7 @@ L34 成立　portal.post('/api/apis', headers=owner, json=FORM).status_code == 4
 
 `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 
-結果　成功（0.551 秒）
+結果　成功（0.569 秒）
 
 実行したコマンド
 
@@ -90,19 +90,19 @@ packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_name
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-PUT /api/apis/84cf9d1f9679412ca9eb1de9f9d556a6/publication → HTTP 200
+PUT /api/apis/38014cae9e4c456faa0f53c94ade927b/publication → HTTP 200
 POST /api/demo/admin → HTTP 200
-POST /api/apis/84cf9d1f9679412ca9eb1de9f9d556a6/publication-decisions → HTTP 200
-POST /api/apis/84cf9d1f9679412ca9eb1de9f9d556a6/requests → HTTP 201
-POST /api/requests/84cf9d1f9679412ca9eb1de9f9d556a6/finance/sandbox → HTTP 200
+POST /api/apis/38014cae9e4c456faa0f53c94ade927b/publication-decisions → HTTP 200
+POST /api/apis/38014cae9e4c456faa0f53c94ade927b/requests → HTTP 201
+POST /api/requests/38014cae9e4c456faa0f53c94ade927b/finance/sandbox → HTTP 200
 POST /api/credentials → HTTP 201
-GET /api/apis/84cf9d1f9679412ca9eb1de9f9d556a6 → HTTP 200
+GET /api/apis/38014cae9e4c456faa0f53c94ade927b → HTTP 200
 L52 成立　item['slug'] is None
 L53 成立　portal.get(legacy_path, headers=call).status_code == 200
-GET /api/invoke/84cf9d1f9679412ca9eb1de9f9d556a6/sandbox/finance/items → HTTP 200（2回）
+GET /api/invoke/38014cae9e4c456faa0f53c94ade927b/sandbox/finance/items → HTTP 200（2回）
 L54 成立　portal.get(path, headers=call).status_code == 404
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 404
-PUT /api/apis/84cf9d1f9679412ca9eb1de9f9d556a6 → HTTP 200
+PUT /api/apis/38014cae9e4c456faa0f53c94ade927b → HTTP 200
 L61 成立　updated['published'] and updated['slug'] == FORM['slug']
 GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
 L64 成立　named_call.json() == portal.get(legacy_path, headers=call).raise_for_status().json()
@@ -114,7 +114,7 @@ L70 成立　any((row['request_id'] == named_call.headers['x-request-id'] for ro
 
 `tests/e2e/browser/test_portal.py::test_user_flow`
 
-結果　成功（17.867 秒）
+結果　成功（20.006 秒）
 
 SKUを指定し、API Docs内で短期認証を発行して得たHTTPステータスと応答本文
 

@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82`
+対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81URL%E3%82%92%E7%9B%B4%E6%8E%A5%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E5%88%A9%E7%94%A8%E3%81%A7%E3%81%8D%E3%82%8BAPI%E3%82%AD%E3%83%BC%E3%82%92%E9%81%B8%E6%8A%9E%E3%81%97%E3%81%A6%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%99%E3%81%93%E3%81%A8%E3%81%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81URL%E3%82%92%E7%9B%B4%E6%8E%A5%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E5%88%A9%E7%94%A8%E3%81%A7%E3%81%8D%E3%82%8BAPI%E3%82%AD%E3%83%BC%E3%82%92%E9%81%B8%E6%8A%9E%E3%81%97%E3%81%A6%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%99%E3%81%93%E3%81%A8%E3%81%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -34,7 +34,7 @@ L205 成立　not eligible({**key, **changes}, me)（6回）
 
 `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 
-結果　成功（0.003 秒）
+結果　成功（0.004 秒）
 
 実行したコマンド
 
@@ -76,7 +76,7 @@ L257 成立　opts['headers'] == {'Authorization': 'Bearer session', 'X-Tsugite-
 
 `tests/e2e/browser/test_api_docs.py::test_openapi_key_console`
 
-結果　成功（9.851 秒）
+結果　成功（11.669 秒）
 
 配送用キーを選び、秘密値を入力せずに直接指定したURLから送料を取得
 

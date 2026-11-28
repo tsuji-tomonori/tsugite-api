@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82`
+対象コミット　`c66f33f9ed94a9463169010544b08d5df02a32fb`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/86aa7c5c300b29fc17750d2fe1b6a5484e6a6c82/docs/requirements/items/%E7%9B%A3%E6%9F%BB%E6%8B%85%E5%BD%93%E3%81%AF%E3%80%81API%E3%81%AE%E5%88%A9%E7%94%A8%E7%B5%8C%E7%B7%AF%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E6%A5%AD%E5%8B%99%E7%9B%A3%E6%9F%BB%E3%81%A8%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%AD%E3%82%B0%E3%82%92%E7%85%A7%E5%90%88%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/c66f33f9ed94a9463169010544b08d5df02a32fb/docs/requirements/items/%E7%9B%A3%E6%9F%BB%E6%8B%85%E5%BD%93%E3%81%AF%E3%80%81API%E3%81%AE%E5%88%A9%E7%94%A8%E7%B5%8C%E7%B7%AF%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E6%A5%AD%E5%8B%99%E7%9B%A3%E6%9F%BB%E3%81%A8%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%AD%E3%82%B0%E3%82%92%E7%85%A7%E5%90%88%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports`
 
-結果　成功（6.090 秒）
+結果　成功（7.356 秒）
 
 同じ実行の開始と終了を照合した監査担当の画面
 
@@ -22,7 +22,7 @@
 
 `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda-staging]`
 
-結果　成功（2.031 秒）
+結果　成功（2.399 秒）
 
 実行したコマンド
 
@@ -34,37 +34,37 @@
 
 ```text
 tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda-staging]　成功
-却下後 GET 403 → invoke.denied（6a73ebcac1434048a222622d8c8ecd7c）。再申請・承認後 GET 200 → invoke.start / invoke.end（aebb8d6f955544a18bd64e2d0fa30241）。両IDをHTTPアクセスログの同一ステータスと照合。
+却下後 GET 403 → invoke.denied（2b44b2d6e9b4444ebfc7854a8979fa95）。再申請・承認後 GET 200 → invoke.start / invoke.end（9f778f7b3d9144528497598399dbceff）。両IDをHTTPアクセスログの同一ステータスと照合。
 GET /api/me → HTTP 200
 L217 成立　result.status_code == 200
 L219 成立　result.json()['projects'] == ['finance']
 POST /api/apis → HTTP 201
 L234 成立　result.status_code == 201
-PUT /api/apis/08da3e4ef27f410fb801b3a7815d1a7b/publication → HTTP 200
-POST /api/apis/08da3e4ef27f410fb801b3a7815d1a7b/publication-decisions → HTTP 200
+PUT /api/apis/da5b9abee35b47ce976e524ce7daab12/publication → HTTP 200
+POST /api/apis/da5b9abee35b47ce976e524ce7daab12/publication-decisions → HTTP 200
 L238 成立　result.status_code == 200
-POST /api/apis/08da3e4ef27f410fb801b3a7815d1a7b/requests → HTTP 201（2回）
+POST /api/apis/da5b9abee35b47ce976e524ce7daab12/requests → HTTP 201（2回）
 L241 成立　result.status_code == 201
 POST /api/credentials → HTTP 201
 L246 成立　api.get(path, headers=invoker).status_code == 403
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/staging/finance/items → HTTP 403（3回）
-POST /api/requests/08da3e4ef27f410fb801b3a7815d1a7b/finance/staging → HTTP 200（3回）
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/staging/finance/items → HTTP 403（3回）
+POST /api/requests/da5b9abee35b47ce976e524ce7daab12/finance/staging → HTTP 200（3回）
 L251 成立　rejected.status_code == 403
 GET /api/audit → HTTP 200（2回）
 L256 成立　[(e['action'], e['detail']) for e in denied] == [('invoke.denied', '403')]
 L262 成立　api.post(decide, headers=user, json=approval).status_code == 403
-POST /api/requests/08da3e4ef27f410fb801b3a7815d1a7b/finance/staging → HTTP 403
+POST /api/requests/da5b9abee35b47ce976e524ce7daab12/finance/staging → HTTP 403
 L264 成立　result.status_code == 200
 L266 成立　api.get(path.replace('/finance/', '/supply/'), headers=invoker).status_code == 403
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/staging/supply/items → HTTP 403
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/staging/supply/items → HTTP 403
 L268 成立　api.get(f'invoke/{key}/{other}/finance/items', headers=invoker).status_code == 403
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/production/finance/items → HTTP 403
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/staging/finance/items → HTTP 200
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/production/finance/items → HTTP 403
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/staging/finance/items → HTTP 200
 L270 成立　call.status_code == 200
 L271 成立　call.json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}
 L273 成立　api.get(path + '/TS-01', headers=invoker).raise_for_status().json() == {'sku': 'TS-01', 'stock': 12}（2回）
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/staging/finance/items/TS-01 → HTTP 200
-GET /api/invoke/08da3e4ef27f410fb801b3a7815d1a7b/staging/finance/items/UNKNOWN → HTTP 404
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/staging/finance/items/TS-01 → HTTP 200
+GET /api/invoke/da5b9abee35b47ce976e524ce7daab12/staging/finance/items/UNKNOWN → HTTP 404
 L278 成立　missing.status_code == 404
 L279 成立　missing.json() == {'message': '商品が見つかりません'}
 L285 成立　{e['action'] for e in audit} == {'invoke.start', 'invoke.end'}
@@ -85,7 +85,7 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda-production]`
 
-結果　成功（1.975 秒）
+結果　成功（2.587 秒）
 
 実行したコマンド
 
@@ -97,37 +97,37 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 ```text
 tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda-production]　成功
-却下後 GET 403 → invoke.denied（fb5d509378c649df9e9ae1f1a8d050a5）。再申請・承認後 GET 200 → invoke.start / invoke.end（6520842dd2d34c19818d5a87d4af91c2）。両IDをHTTPアクセスログの同一ステータスと照合。
+却下後 GET 403 → invoke.denied（4f1ad18837e0421c9f98fbfac736c32f）。再申請・承認後 GET 200 → invoke.start / invoke.end（8d8b4138ae0e4b69ba9e95f0b4cc1740）。両IDをHTTPアクセスログの同一ステータスと照合。
 GET /api/me → HTTP 200
 L217 成立　result.status_code == 200
 L219 成立　result.json()['projects'] == ['finance']
 POST /api/apis → HTTP 201
 L234 成立　result.status_code == 201
-PUT /api/apis/856070f2f1b24cf297d218c2b2dcc086/publication → HTTP 200
-POST /api/apis/856070f2f1b24cf297d218c2b2dcc086/publication-decisions → HTTP 200
+PUT /api/apis/fc8676b05fc740338a7d993b42bbaf35/publication → HTTP 200
+POST /api/apis/fc8676b05fc740338a7d993b42bbaf35/publication-decisions → HTTP 200
 L238 成立　result.status_code == 200
-POST /api/apis/856070f2f1b24cf297d218c2b2dcc086/requests → HTTP 201（2回）
+POST /api/apis/fc8676b05fc740338a7d993b42bbaf35/requests → HTTP 201（2回）
 L241 成立　result.status_code == 201
 POST /api/credentials → HTTP 201
 L246 成立　api.get(path, headers=invoker).status_code == 403
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/production/finance/items → HTTP 403（3回）
-POST /api/requests/856070f2f1b24cf297d218c2b2dcc086/finance/production → HTTP 200（3回）
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/production/finance/items → HTTP 403（3回）
+POST /api/requests/fc8676b05fc740338a7d993b42bbaf35/finance/production → HTTP 200（3回）
 L251 成立　rejected.status_code == 403
 GET /api/audit → HTTP 200（2回）
 L256 成立　[(e['action'], e['detail']) for e in denied] == [('invoke.denied', '403')]
 L262 成立　api.post(decide, headers=user, json=approval).status_code == 403
-POST /api/requests/856070f2f1b24cf297d218c2b2dcc086/finance/production → HTTP 403
+POST /api/requests/fc8676b05fc740338a7d993b42bbaf35/finance/production → HTTP 403
 L264 成立　result.status_code == 200
 L266 成立　api.get(path.replace('/finance/', '/supply/'), headers=invoker).status_code == 403
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/production/supply/items → HTTP 403
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/production/supply/items → HTTP 403
 L268 成立　api.get(f'invoke/{key}/{other}/finance/items', headers=invoker).status_code == 403
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/sandbox/finance/items → HTTP 403
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/production/finance/items → HTTP 200
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/sandbox/finance/items → HTTP 403
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/production/finance/items → HTTP 200
 L270 成立　call.status_code == 200
 L271 成立　call.json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}
 L273 成立　api.get(path + '/TS-01', headers=invoker).raise_for_status().json() == {'sku': 'TS-01', 'stock': 12}（2回）
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/production/finance/items/TS-01 → HTTP 200
-GET /api/invoke/856070f2f1b24cf297d218c2b2dcc086/production/finance/items/UNKNOWN → HTTP 404
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/production/finance/items/TS-01 → HTTP 200
+GET /api/invoke/fc8676b05fc740338a7d993b42bbaf35/production/finance/items/UNKNOWN → HTTP 404
 L278 成立　missing.status_code == 404
 L279 成立　missing.json() == {'message': '商品が見つかりません'}
 L285 成立　{e['action'] for e in audit} == {'invoke.start', 'invoke.end'}
@@ -148,7 +148,7 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda]`
 
-結果　成功（1.810 秒）
+結果　成功（2.321 秒）
 
 実行したコマンド
 
@@ -160,37 +160,37 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 ```text
 tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-lambda]　成功
-却下後 GET 403 → invoke.denied（e17e564c4f294ab5bfd16207d7c445b4）。再申請・承認後 GET 200 → invoke.start / invoke.end（0aa22a5bf2274ab6aafe89f245e7bb53）。両IDをHTTPアクセスログの同一ステータスと照合。
+却下後 GET 403 → invoke.denied（c70300844c0c4689981370b83236e914）。再申請・承認後 GET 200 → invoke.start / invoke.end（7bd0233d7ecc43aeaff9a47d9bd929ea）。両IDをHTTPアクセスログの同一ステータスと照合。
 GET /api/me → HTTP 200
 L217 成立　result.status_code == 200
 L219 成立　result.json()['projects'] == ['finance']
 POST /api/apis → HTTP 201
 L234 成立　result.status_code == 201
-PUT /api/apis/9866475e47a74ecf8101d79005a023b1/publication → HTTP 200
-POST /api/apis/9866475e47a74ecf8101d79005a023b1/publication-decisions → HTTP 200
+PUT /api/apis/94711033c60342e09f2a3e12928b0e46/publication → HTTP 200
+POST /api/apis/94711033c60342e09f2a3e12928b0e46/publication-decisions → HTTP 200
 L238 成立　result.status_code == 200
-POST /api/apis/9866475e47a74ecf8101d79005a023b1/requests → HTTP 201（2回）
+POST /api/apis/94711033c60342e09f2a3e12928b0e46/requests → HTTP 201（2回）
 L241 成立　result.status_code == 201
 POST /api/credentials → HTTP 201
 L246 成立　api.get(path, headers=invoker).status_code == 403
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/sandbox/finance/items → HTTP 403（3回）
-POST /api/requests/9866475e47a74ecf8101d79005a023b1/finance/sandbox → HTTP 200（3回）
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/sandbox/finance/items → HTTP 403（3回）
+POST /api/requests/94711033c60342e09f2a3e12928b0e46/finance/sandbox → HTTP 200（3回）
 L251 成立　rejected.status_code == 403
 GET /api/audit → HTTP 200（2回）
 L256 成立　[(e['action'], e['detail']) for e in denied] == [('invoke.denied', '403')]
 L262 成立　api.post(decide, headers=user, json=approval).status_code == 403
-POST /api/requests/9866475e47a74ecf8101d79005a023b1/finance/sandbox → HTTP 403
+POST /api/requests/94711033c60342e09f2a3e12928b0e46/finance/sandbox → HTTP 403
 L264 成立　result.status_code == 200
 L266 成立　api.get(path.replace('/finance/', '/supply/'), headers=invoker).status_code == 403
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/sandbox/supply/items → HTTP 403
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/sandbox/supply/items → HTTP 403
 L268 成立　api.get(f'invoke/{key}/{other}/finance/items', headers=invoker).status_code == 403
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/production/finance/items → HTTP 403
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/sandbox/finance/items → HTTP 200
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/production/finance/items → HTTP 403
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/sandbox/finance/items → HTTP 200
 L270 成立　call.status_code == 200
 L271 成立　call.json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}
 L273 成立　api.get(path + '/TS-01', headers=invoker).raise_for_status().json() == {'sku': 'TS-01', 'stock': 12}（2回）
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/sandbox/finance/items/TS-01 → HTTP 200
-GET /api/invoke/9866475e47a74ecf8101d79005a023b1/sandbox/finance/items/UNKNOWN → HTTP 404
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/sandbox/finance/items/TS-01 → HTTP 200
+GET /api/invoke/94711033c60342e09f2a3e12928b0e46/sandbox/finance/items/UNKNOWN → HTTP 404
 L278 成立　missing.status_code == 404
 L279 成立　missing.json() == {'message': '商品が見つかりません'}
 L285 成立　{e['action'] for e in audit} == {'invoke.start', 'invoke.end'}
@@ -211,7 +211,7 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[machine-lambda]`
 
-結果　成功（2.439 秒）
+結果　成功（3.318 秒）
 
 実行したコマンド
 
@@ -223,7 +223,7 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 ```text
 tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[machine-lambda]　成功
-却下後 GET 403 → invoke.denied（2f4b80e2283948d49eb6f785d93c450c）。再申請・承認後 GET 200 → invoke.start / invoke.end（cf797afcec134bfeb5d01baa9f8d05ef）。両IDをHTTPアクセスログの同一ステータスと照合。
+却下後 GET 403 → invoke.denied（fb373cd482724c81ad53b54621d97742）。再申請・承認後 GET 200 → invoke.start / invoke.end（a306d00f7b3d46f6b918a21f6c886d50）。両IDをHTTPアクセスログの同一ステータスと照合。
 GET /api/me → HTTP 200
 L217 成立　result.status_code == 200
 L219 成立　result.json()['projects'] == ['finance']
@@ -233,30 +233,30 @@ L222 成立　api.get('me', headers=headers('no_scope')).status_code == 401
 GET /api/me → HTTP 401
 POST /api/apis → HTTP 201
 L234 成立　result.status_code == 201
-PUT /api/apis/9231c41d90494e31aa7db1de66fbd9c9/publication → HTTP 200
-POST /api/apis/9231c41d90494e31aa7db1de66fbd9c9/publication-decisions → HTTP 200
+PUT /api/apis/f0d04bfb683b499d8831ee68cbbf7293/publication → HTTP 200
+POST /api/apis/f0d04bfb683b499d8831ee68cbbf7293/publication-decisions → HTTP 200
 L238 成立　result.status_code == 200
-POST /api/apis/9231c41d90494e31aa7db1de66fbd9c9/requests → HTTP 201（2回）
+POST /api/apis/f0d04bfb683b499d8831ee68cbbf7293/requests → HTTP 201（2回）
 L241 成立　result.status_code == 201
 L246 成立　api.get(path, headers=invoker).status_code == 403
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/sandbox/finance/items → HTTP 403（3回）
-POST /api/requests/9231c41d90494e31aa7db1de66fbd9c9/finance/sandbox → HTTP 200（3回）
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/sandbox/finance/items → HTTP 403（3回）
+POST /api/requests/f0d04bfb683b499d8831ee68cbbf7293/finance/sandbox → HTTP 200（3回）
 L251 成立　rejected.status_code == 403
 GET /api/audit → HTTP 200（2回）
 L256 成立　[(e['action'], e['detail']) for e in denied] == [('invoke.denied', '403')]
 L262 成立　api.post(decide, headers=user, json=approval).status_code == 403
-POST /api/requests/9231c41d90494e31aa7db1de66fbd9c9/finance/sandbox → HTTP 403
+POST /api/requests/f0d04bfb683b499d8831ee68cbbf7293/finance/sandbox → HTTP 403
 L264 成立　result.status_code == 200
 L266 成立　api.get(path.replace('/finance/', '/supply/'), headers=invoker).status_code == 403
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/sandbox/supply/items → HTTP 403
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/sandbox/supply/items → HTTP 403
 L268 成立　api.get(f'invoke/{key}/{other}/finance/items', headers=invoker).status_code == 403
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/production/finance/items → HTTP 403
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/sandbox/finance/items → HTTP 200
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/production/finance/items → HTTP 403
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/sandbox/finance/items → HTTP 200
 L270 成立　call.status_code == 200
 L271 成立　call.json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}
 L273 成立　api.get(path + '/TS-01', headers=invoker).raise_for_status().json() == {'sku': 'TS-01', 'stock': 12}（2回）
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/sandbox/finance/items/TS-01 → HTTP 200
-GET /api/invoke/9231c41d90494e31aa7db1de66fbd9c9/sandbox/finance/items/UNKNOWN → HTTP 404
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/sandbox/finance/items/TS-01 → HTTP 200
+GET /api/invoke/f0d04bfb683b499d8831ee68cbbf7293/sandbox/finance/items/UNKNOWN → HTTP 404
 L278 成立　missing.status_code == 404
 L279 成立　missing.json() == {'message': '商品が見つかりません'}
 L285 成立　{e['action'] for e in audit} == {'invoke.start', 'invoke.end'}
@@ -277,7 +277,7 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-https]`
 
-結果　成功（2.213 秒）
+結果　成功（2.690 秒）
 
 実行したコマンド
 
@@ -289,33 +289,33 @@ L306 成立　set(matches[0]) == {'event', 'at', 'route', 'operation', 'method',
 
 ```text
 tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream[cognito-https]　成功
-却下後 GET 403 → invoke.denied（8ce1e7db67d242d9bba1cc06bb8a2751）。再申請・承認後 GET 200 → invoke.start / invoke.end（7962b8d56c8d4148a77360f59f716f04）。両IDをHTTPアクセスログの同一ステータスと照合。
+却下後 GET 403 → invoke.denied（c794f19fd6984341944f540436ea36d9）。再申請・承認後 GET 200 → invoke.start / invoke.end（9a2f5967ee5140f78c95044fcb6ffebf）。両IDをHTTPアクセスログの同一ステータスと照合。
 GET /api/me → HTTP 200
 L217 成立　result.status_code == 200
 L219 成立　result.json()['projects'] == ['finance']
 POST /api/apis → HTTP 201
 L234 成立　result.status_code == 201
-PUT /api/apis/cabc7f817ce144549a28c99115858d73/publication → HTTP 200
-POST /api/apis/cabc7f817ce144549a28c99115858d73/publication-decisions → HTTP 200
+PUT /api/apis/135e623b61234d04b3effcdc184f374c/publication → HTTP 200
+POST /api/apis/135e623b61234d04b3effcdc184f374c/publication-decisions → HTTP 200
 L238 成立　result.status_code == 200
-POST /api/apis/cabc7f817ce144549a28c99115858d73/requests → HTTP 201（2回）
+POST /api/apis/135e623b61234d04b3effcdc184f374c/requests → HTTP 201（2回）
 L241 成立　result.status_code == 201
 POST /api/credentials → HTTP 201
 L246 成立　api.get(path, headers=invoker).status_code == 403
-GET /api/invoke/cabc7f817ce144549a28c99115858d73/sandbox/finance/items → HTTP 403（3回）
-POST /api/requests/cabc7f817ce144549a28c99115858d73/finance/sandbox → HTTP 200（3回）
+GET /api/invoke/135e623b61234d04b3effcdc184f374c/sandbox/finance/items → HTTP 403（3回）
+POST /api/requests/135e623b61234d04b3effcdc184f374c/finance/sandbox → HTTP 200（3回）
 L251 成立　rejected.status_code == 403
 GET /api/audit → HTTP 200（2回）
 L256 成立　[(e['action'], e['detail']) for e in denied] == [('invoke.denied', '403')]
 L258 成立　all((method == 'HEAD' for method, _ in calls))
 L262 成立　api.post(decide, headers=user, json=approval).status_code == 403
-POST /api/requests/cabc7f817ce144549a28c99115858d73/finance/sandbox → HTTP 403
+POST /api/requests/135e623b61234d04b3effcdc184f374c/finance/sandbox → HTTP 403
 L264 成立　result.status_code == 200
 L266 成立　api.get(path.replace('/finance/', '/supply/'), headers=invoker).status_code == 403
-GET /api/invoke/cabc7f817ce144549a28c99115858d73/sandbox/supply/items → HTTP 403
+GET /api/invoke/135e623b61234d04b3effcdc184f374c/sandbox/supply/items → HTTP 403
 L268 成立　api.get(f'invoke/{key}/{other}/finance/items', headers=invoker).status_code == 403
-GET /api/invoke/cabc7f817ce144549a28c99115858d73/production/finance/items → HTTP 403
-GET /api/invoke/cabc7f817ce144549a28c99115858d73/sandbox/finance/items → HTTP 200
+GET /api/invoke/135e623b61234d04b3effcdc184f374c/production/finance/items → HTTP 403
+GET /api/invoke/135e623b61234d04b3effcdc184f374c/sandbox/finance/items → HTTP 200
 L270 成立　call.status_code == 200
 L271 成立　call.json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}
 L285 成立　{e['action'] for e in audit} == {'invoke.start', 'invoke.end'}
@@ -338,7 +338,7 @@ L345 成立　[path for method, path in calls if method == 'GET'] == ['/warehous
 
 `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 
-結果　成功（0.874 秒）
+結果　成功（0.906 秒）
 
 実行したコマンド
 
@@ -391,7 +391,7 @@ L340 成立　ids(lead) == {'own'}
 
 `packages/backend/tests/test_quint_governance.py::test_log_history[audit.auditLogTest]`
 
-結果　成功（0.505 秒）
+結果　成功（0.346 秒）
 
 実行したコマンド
 
@@ -426,7 +426,7 @@ GET /api/access-logs/detail → HTTP 403
 
 `packages/backend/tests/test_quint_governance.py::test_log_history[audit.personalLogTest]`
 
-結果　成功（0.602 秒）
+結果　成功（0.321 秒）
 
 実行したコマンド
 
