@@ -7,6 +7,7 @@ from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as fn
 from aws_cdk import aws_ssm as ssm
+from aws_cdk import triggers
 from constructs import Construct
 
 from .functions import EVENT_PYTHON, ROOT
@@ -64,6 +65,22 @@ class UpstreamBindings(Construct):
             role.add_to_policy(iam.PolicyStatement(
                 actions=["execute-api:Invoke"], resources=[gateway.arn_for_execute_api()]
             ))
+            check = fn.Function(
+                self, "VerifySamples", runtime=EVENT_PYTHON,
+                handler="app.integrations.sample_check.handler",
+                code=fn.Code.from_asset(str(ROOT / "build/lambda")), layers=[runtime.dependencies],
+                timeout=Duration.seconds(60), memory_size=512,
+                environment={
+                    "PRIVATE_UPSTREAM_FUNCTION": network.relay.function_name,
+                    "PRIVATE_SAMPLE_URL": network.sample_url,
+                    "PUBLIC_SAMPLE_URL": gateway.api_endpoint + "/sandbox",
+                },
+            )
+            network.relay.grant_invoke(check)
+            check.add_to_role_policy(iam.PolicyStatement(
+                actions=["execute-api:Invoke"], resources=[gateway.arn_for_execute_api()]
+            ))
+            triggers.Trigger(self, "CheckSampleRoutes", handler=check, execute_after=[gateway, network])
         for target in targets.values():
             if target["owner"] not in projects or target["environment"] not in (
                 "sandbox",

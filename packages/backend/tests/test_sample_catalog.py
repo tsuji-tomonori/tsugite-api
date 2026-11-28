@@ -1,5 +1,9 @@
 """カタログでサンプル商品を検索・取得できることを検証する。"""
 
+from sqlalchemy.orm import Session
+from tsugite_db.models import Asset
+from tsugite_db.session import engine
+
 from packages.tools.demo.seed_marketplace import CATALOG, offer, seed
 from tests.support.catalog import SPEC, headers, invocation_headers, publish_asset
 
@@ -10,8 +14,12 @@ def test_seed_replaces_old_contract_and_calls_product(portal):
     user = headers(portal, "consumer")
     parcel = next(product for product in CATALOG if product["slug"] == "parcel-tracking")
     listing = offer(parcel, 1)
-    old = {**listing, "base_path": "", "spec": SPEC}
+    old = {**listing, "base_path": "/", "spec": SPEC}
     key = portal.post("/api/apis", headers=owner, json=old).raise_for_status().json()["id"]
+    # 必須化前の行を再現する。
+    with Session(engine()) as db:
+        db.get_one(Asset, key).base_path = ""
+        db.commit()
     publish_asset(portal, f"/api/apis/{key}", owner).raise_for_status()
     portal.base_url = "http://testserver/api/"
     ids = seed(portal, 1)
