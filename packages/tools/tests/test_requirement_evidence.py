@@ -126,4 +126,4 @@ def test_evidence_links_verified_requirement(tmp_path, monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", "example/catalog")
     assert render({"配備条件": [CHECK]}, {}, set(), tmp_path, tmp_path, [])
     page = unquote((tmp_path / "items/配備条件.md").read_text())
-    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS}/配備条件.md" in page
+    assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS.as_posix()}/配備条件.md" in page

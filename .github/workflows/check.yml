@@ -339,7 +339,9 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           EVIDENCE_COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json
+        run: |
+          python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json
+          python3 -m tests.architecture.tools.test_item_evidence
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

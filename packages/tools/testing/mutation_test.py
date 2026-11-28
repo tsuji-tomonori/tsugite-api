@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "item-evidence",
+        "観測結果のない成功ケースを受理する",
+        "packages/tools/testing/requirement_evidence.py",
+        "(len(commands) != 1 or not observations)",
+        "(len(commands) != 1)",
+        "tests/architecture/tools/test_item_evidence.py::test_item_requires_observed_evidence",
+    ),
+    Mutation(
         "page-heading",
         "画面名から共通の余白を適用するクラスを外す",
         "packages/frontend/src/web_app/components/page_heading.py",
