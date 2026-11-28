@@ -49,13 +49,14 @@ tasks:
       - '{{.RUN}} mypy'
       - '{{.RUN}} mypy --config-file packages/frontend/pyproject.toml'
   docs:
-    desc: APIとインフラの設計書を更新
+    desc: API・インフラの設計書と開発完了の定義を更新
     cmds:
       - task: docs:api
       - task: docs:samples
       - task: docs:infra
+      - task: docs:quality
   docs:quality:
-    desc: PRの検査項目と対象ブランチのカバレッジ基準から完了の定義を生成
+    desc: 検査設定とテスト定義から完了の定義の掲載版を生成
     cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.completion {{.CLI_ARGS}}']
   docs:formal:
     desc: Quintの定義からドメインと不変条件の一覧を生成

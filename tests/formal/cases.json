@@ -1067,43 +1067,99 @@
   "publication.orderedTest": [
     {
       "caller": "",
+      "connected": true,
       "listed": false,
+      "releases": 0,
       "response": 0,
       "stage": 0
     },
     {
       "caller": "admin",
+      "connected": true,
       "listed": false,
+      "releases": 0,
       "response": 403,
       "stage": 0
     },
     {
       "caller": "applicant",
+      "connected": true,
       "listed": false,
+      "releases": 0,
       "response": 403,
       "stage": 0
     },
     {
       "caller": "lead",
+      "connected": true,
       "listed": false,
+      "releases": 0,
       "response": 200,
       "stage": 1
     },
     {
       "caller": "lead",
+      "connected": true,
       "listed": false,
+      "releases": 0,
       "response": 403,
       "stage": 1
     },
     {
       "caller": "admin",
+      "connected": true,
       "listed": true,
+      "releases": 1,
       "response": 200,
       "stage": 2
     },
     {
       "caller": "admin",
+      "connected": true,
       "listed": true,
+      "releases": 1,
+      "response": 409,
+      "stage": 2
+    }
+  ],
+  "publication.retryTest": [
+    {
+      "caller": "",
+      "connected": true,
+      "listed": false,
+      "releases": 0,
+      "response": 0,
+      "stage": 0
+    },
+    {
+      "caller": "lead",
+      "connected": true,
+      "listed": false,
+      "releases": 0,
+      "response": 200,
+      "stage": 1
+    },
+    {
+      "caller": "admin",
+      "connected": false,
+      "listed": false,
+      "releases": 0,
+      "response": 502,
+      "stage": 1
+    },
+    {
+      "caller": "admin",
+      "connected": true,
+      "listed": true,
+      "releases": 1,
+      "response": 200,
+      "stage": 2
+    },
+    {
+      "caller": "admin",
+      "connected": true,
+      "listed": true,
+      "releases": 1,
       "response": 409,
       "stage": 2
     }

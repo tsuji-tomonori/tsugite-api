@@ -1,6 +1,9 @@
 """公開申請と利用申請の承認者をAPI経由で検証する。"""
 
+from importlib import import_module
+
 import pytest
+from fastapi import HTTPException
 
 from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.quint import histories
@@ -25,8 +28,8 @@ def member(portal, admin, name):
 
 
 @pytest.mark.parametrize("states", histories("publication"))
-def test_publication_review(states, portal):
-    """一般メンバーが申請し、指定プロジェクトのリーダーと管理者が順に承認すると公開される。"""
+def test_publication_review(states, portal, monkeypatch):
+    """最終承認の接続失敗で申請と版を保持し、再試行で一度だけ掲載する。"""
     admin = headers(portal, "admin")
     subject, applicant = member(portal, admin, "author")
     leader, lead = member(portal, admin, "lead")
@@ -63,8 +66,15 @@ def test_publication_review(states, portal):
     assert portal.get(url, headers=lead).json()["publication_guidelines"] == rules["guidelines"]
     assert portal.get("/api/publication-requests", headers=lead).json()[0]["id"] == row["id"]
     users = {"admin": admin, "lead": lead, "applicant": applicant}
+    publication = import_module("app.apis.catalog.publish")
+
+    def unavailable(target):
+        raise HTTPException(502, "接続先を確認してください")
+
+    probe = publication.probe
     for state in states[1:]:
         current = portal.get(url, headers=applicant).raise_for_status().json()
+        monkeypatch.setattr(publication, "probe", probe if state["connected"] else unavailable)
         result = portal.post(
             url + "/publication-decisions",
             headers=users[state["caller"]],
@@ -73,15 +83,20 @@ def test_publication_review(states, portal):
         assert result.status_code == state["response"], result.text
         assert bool(portal.get("/api/apis", headers=admin).json()) == state["listed"]
         progress = portal.get(url, headers=applicant).raise_for_status().json()
-        if progress["published"]:
+        assert progress["published"] == state["listed"]
+        assert [release["number"] for release in progress["releases"]] == list(
+            range(state["releases"], 0, -1)
+        )
+        if state["response"] == 502:
+            assert progress["revision"] == current["revision"]
+        if state["listed"]:
             assert progress["publication_steps"] == []
             assert progress["publication_position"] is None
         else:
             assert progress["publication_steps"] == rules["steps"]
             assert progress["publication_total"] == 2
-            assert progress["publication_position"] == (
-                2 if progress["publication_stage"] == "admin" else 1
-            )
+            assert progress["publication_stage"] == rules["steps"][state["stage"]]
+            assert progress["publication_position"] == state["stage"] + 1
 
 
 @pytest.mark.parametrize("states", histories("publicationchanges"))
