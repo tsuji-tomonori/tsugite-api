@@ -147,9 +147,7 @@ def compatible_baseline(folder, sha):
     }:
         return True
     # 比較元に存在しない新パッケージは、そのコミットで計測できる行を増やさない。
-    tree = subprocess.run(
-        ["git", "ls-tree", "-drz", "--name-only", sha], cwd=ROOT, capture_output=True
-    )
+    tree = subprocess.run(["git", "ls-tree", "-drz", "--name-only", sha], cwd=ROOT, capture_output=True)
     if tree.returncode == 0:
         directories = set(os.fsdecode(tree.stdout).split("\0"))
         if policy == coverage_policy(directories=directories):
