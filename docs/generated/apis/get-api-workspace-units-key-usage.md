@@ -6,7 +6,7 @@ GET `/api/workspace/units/{key}/usage`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `usage_api_workspace_units__key__usage_get` · [usage:288](../../../packages/backend/src/app/apis/governance/directory.py#L288)
+共通 · `usage_api_workspace_units__key__usage_get` · [usage:300](../../../packages/backend/src/app/apis/governance/directory.py#L300)
 
 ## 入力
 
@@ -25,7 +25,9 @@ GET `/api/workspace/units/{key}/usage`
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
 | 200 | 正常に処理できました | application/json | [組織のAPI利用実績（Usage）](../db/schemas.md#usage) |
-| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) |
+| 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
 
@@ -33,11 +35,11 @@ GET `/api/workspace/units/{key}/usage`
 | --- | --- | --- | --- |
 | 部署・プロジェクトの識別子 | unit_id | 必須 | 文字列 |
 | 対象組織に所属する利用者 | members | 必須 | 配列 / [利用者の所属情報（Affiliation）](../db/schemas.md#affiliation) |
+| 対象利用者の識別子 | members[].subject | 必須 | 文字列 |
+| ログイン名 | members[].username | 必須 | 文字列 |
 | メールアドレス | members[].email | 必須 | 文字列 または 空値 |
 | 氏名 | members[].full_name | 必須 | 文字列 または 空値 |
 | 表示名 | members[].display_name | 必須 | 文字列 または 空値 |
-| 対象利用者の識別子 | members[].subject | 必須 | 文字列 |
-| ログイン名 | members[].username | 必須 | 文字列 |
 | 部署・プロジェクトの識別子 | members[].unit_id | 必須 | 文字列 |
 | 役職名 | members[].title | 必須 | 文字列 |
 | 所属先の管理者か | members[].leader | 必須 | 真偽値 |
@@ -52,16 +54,24 @@ GET `/api/workspace/units/{key}/usage`
 | API名 | by_api[].name | 必須 | 文字列 |
 | 呼び出し件数 | by_api[].calls | 必須 | 整数 |
 
-### 422 application/json の項目
+### 403 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
-| 入力エラーの明細一覧 | detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
-| 入力エラーの発生箇所 | detail[].loc | 必須 | 配列 / 文字列 または 整数 |
-| 入力エラーの説明 | detail[].msg | 必須 | 文字列 |
-| 入力エラーの分類コード | detail[].type | 必須 | 文字列 |
-| エラーになった入力値 | detail[].input | 任意 | 任意の型 |
-| 入力エラーの補足情報 | detail[].ctx | 任意 | オブジェクト |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 500 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 401 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 503。
 
@@ -73,30 +83,31 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:257](../../../packages/backend/src/app/apis/governance/directory.py#L257) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:44](../../../packages/backend/src/app/apis/governance/directory.py#L44) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:107](../../../packages/backend/src/app/core/workspace.py#L107) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [usage:318](../../../packages/backend/src/app/apis/governance/directory.py#L318) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:33](../../../packages/backend/src/app/core/workspace.py#L33) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:55](../../../packages/backend/src/app/core/workspace.py#L55) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [usage:306](../../../packages/backend/src/app/apis/governance/directory.py#L306) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:282](../../../packages/backend/src/app/apis/governance/directory.py#L282) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:37](../../../packages/backend/src/app/core/member_profiles.py#L37) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:259](../../../packages/backend/src/app/apis/governance/directory.py#L259) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:38](../../../packages/backend/src/app/apis/governance/directory.py#L38) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/governance/directory.py#L48) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:53](../../../packages/backend/src/app/apis/governance/directory.py#L53) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:69](../../../packages/backend/src/app/apis/governance/directory.py#L69) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:126](../../../packages/backend/src/app/core/auth.py#L126) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:45](../../../packages/backend/src/app/core/member_profiles.py#L45) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:92](../../../packages/backend/src/app/core/workspace.py#L92) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:267](../../../packages/backend/src/app/apis/governance/directory.py#L267) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:46](../../../packages/backend/src/app/apis/governance/directory.py#L46) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [usage:330](../../../packages/backend/src/app/apis/governance/directory.py#L330) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [usage:318](../../../packages/backend/src/app/apis/governance/directory.py#L318) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:292](../../../packages/backend/src/app/apis/governance/directory.py#L292) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:269](../../../packages/backend/src/app/apis/governance/directory.py#L269) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:40](../../../packages/backend/src/app/apis/governance/directory.py#L40) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:50](../../../packages/backend/src/app/apis/governance/directory.py#L50) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:55](../../../packages/backend/src/app/apis/governance/directory.py#L55) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:71](../../../packages/backend/src/app/apis/governance/directory.py#L71) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:250](../../../packages/backend/src/app/apis/governance/directory.py#L250) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:54](../../../packages/backend/src/app/core/config.py#L54) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:260](../../../packages/backend/src/app/apis/governance/directory.py#L260) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:55](../../../packages/backend/src/app/core/config.py#L55) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -107,10 +118,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.directory.usage`
 - `app.apis.governance.directory.usage.grouped`
 - `app.apis.governance.members.projects`
+- `app.core.admin_roles.assigned_admins`
+- `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
 - `app.core.auth.current`
 - `app.core.auth.human`
 - `app.core.auth.identify`
+- `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.config.local_demo`
 - `app.core.config.settings`

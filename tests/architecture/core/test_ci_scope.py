@@ -114,7 +114,7 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         jobs["package"]["strategy"]["matrix"]["package"]
         == "${{ fromJSON(needs.plan.outputs.packages) }}"
     )
-    assert {"plan", "package", "http-contract"} == set(jobs["test"]["needs"])
+    assert {"plan", "package", "table-contracts", "http-contract"} == set(jobs["test"]["needs"])
 
 
 def test_http_contract_failure_blocks_the_aggregate_job():
@@ -126,7 +126,13 @@ def test_http_contract_failure_blocks_the_aggregate_job():
     assert gate["env"]["HTTP_CONTRACT_RESULT"] == "${{ needs.http-contract.result }}"
     assert gate["if"] == "${{ !cancelled() }}"
     for result in ("success", "failure", "skipped", "cancelled"):
-        env = {**os.environ, "PLAN_RESULT": "success", "PACKAGES": "[]", "PACKAGE_RESULT": "skipped"}
+        env = {
+            **os.environ,
+            "PLAN_RESULT": "success",
+            "TABLE_RESULT": "success",
+            "PACKAGES": "[]",
+            "PACKAGE_RESULT": "skipped",
+        }
         outcome = subprocess.run(
             ["bash", "-e", "-c", gate["run"]], env={**env, "HTTP_CONTRACT_RESULT": result}
         )

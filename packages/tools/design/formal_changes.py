@@ -1,4 +1,4 @@
-"""プルリクエストで変更した要件の方針を、分岐点からのQuint宣言の差分と照合する。"""
+"""変更した方針を、参照するQuintケースの定義と生成した操作・期待状態の差分に照合する。"""
 
 import argparse
 import json
@@ -75,6 +75,31 @@ def model_declarations(source: str, domain: str) -> dict:
     return {decl["name"]: decl for decl in module["declarations"]}
 
 
+def referenced_names(node) -> Iterator[str]:
+    """Quint式の名前参照と演算子の呼び出しをたどる。"""
+    if isinstance(node, dict):
+        if node.get("kind") == "name":
+            yield node["name"]
+        elif node.get("kind") == "app":
+            yield node["opcode"]
+        for value in node.values():
+            yield from referenced_names(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from referenced_names(value)
+
+
+def relevant_declarations(declarations: dict, case: str) -> dict:
+    pending = [case]
+    reached = {}
+    while pending:
+        name = pending.pop()
+        if name in declarations and name not in reached:
+            reached[name] = declarations[name]
+            pending.extend(referenced_names(reached[name]))
+    return reached
+
+
 def model_changes(base: str) -> Callable[[str], bool]:
     changed = set(git("diff", "--name-only", "-z", base, "HEAD", "--", str(FORMAL)).split("\0"))
 
@@ -86,9 +111,9 @@ def model_changes(base: str) -> Callable[[str], bool]:
         return model_declarations(git("show", f"{revision}:{path}"), domain)
 
     @cache
-    def traces(revision: str) -> dict:
-        path = f"{FORMAL}/cases.json"
-        if not git("ls-tree", "--name-only", revision, "--", path):
+    def histories(revision: str) -> dict:
+        path = FORMAL / "cases.json"
+        if not git("ls-tree", "--name-only", revision, "--", str(path)):
             return {}
         return json.loads(git("show", f"{revision}:{path}"))
 
@@ -100,8 +125,10 @@ def model_changes(base: str) -> Callable[[str], bool]:
         if f"{FORMAL}/{domain}.qnt" not in changed:
             return False
 
-        return declarations(base, domain).get(case) != declarations("HEAD", domain).get(case) or (
-            traces(base).get(ref) != traces("HEAD").get(ref)
+        if histories(base).get(ref) == histories("HEAD").get(ref):
+            return False
+        return relevant_declarations(declarations(base, domain), case) != relevant_declarations(
+            declarations("HEAD", domain), case
         )
 
     return changed_case
@@ -114,12 +141,12 @@ def check(base_ref: str) -> None:
     for path, before, after in changed_items(base):
         old, new = clauses(before), clauses(after)
         added = new - old
-        changed_domains = {ref.split(".")[0] for clause in added for ref in clause.refs}
-        # 同じモデルの新ケースで方針を置き換えたときは、その新ケースの差分を検査する。
+        # 同じ方針の参照を更新した場合は新しいケースで検査する。
         removed = {
             clause
             for clause in old - new
-            if clause.refs and not any(ref.split(".")[0] in changed_domains for ref in clause.refs)
+            if clause.refs
+            and not any(c.refs and (clause.text == c.text or clause.refs & c.refs) for c in added)
         }
         for clause in added:
             if not clause.refs and not clause.implementation_only:
@@ -128,7 +155,7 @@ def check(base_ref: str) -> None:
             if clause.refs and not any(changed_case(ref) for ref in sorted(clause.refs)):
                 refs = " ".join(sorted(clause.refs))
                 errors.append(
-                    f"{path}: {clause.text} — 対応するQuintモデルまたはケースを更新してください: {refs}"
+                    f"{path}: {clause.text} — 対応するQuintケースの定義と生成履歴を更新してください: {refs}"
                 )
     if errors:
         raise ValueError("\n".join(sorted(set(errors))))

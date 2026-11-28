@@ -6,7 +6,7 @@ GET `/api/key-assets`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `key_assets_api_key_assets_get` · [key_assets:61](../../../packages/backend/src/app/apis/governance/keys.py#L61)
+共通 · `key_assets_api_key_assets_get` · [key_assets:63](../../../packages/backend/src/app/apis/governance/keys.py#L63)
 
 ## 入力
 
@@ -23,6 +23,9 @@ GET `/api/key-assets`
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
 | 200 | 正常に処理できました | application/json | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
+| 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
 
@@ -30,12 +33,35 @@ GET `/api/key-assets`
 | --- | --- | --- | --- |
 | カタログ掲載APIの識別子 | [].id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | [].slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | [].responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
 | API名 | [].name | 必須 | 文字列 |
 | 提供プロジェクトの識別子 | [].owner | 必須 | 文字列 |
 | APIの用途・概要 | [].summary | 必須 | 文字列 |
 | 利用できる提供環境 | [].environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | [].publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | [].publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | [].publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | [].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | [].revision | 必須 | 整数 |
+
+### 403 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 500 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 401 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 503。
 
@@ -47,27 +73,31 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [key_assets:65](../../../packages/backend/src/app/apis/governance/keys.py#L65) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:107](../../../packages/backend/src/app/core/workspace.py#L107) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:73](../../../packages/backend/src/app/apis/governance/keys.py#L73) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:33](../../../packages/backend/src/app/core/workspace.py#L33) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:55](../../../packages/backend/src/app/core/workspace.py#L55) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:126](../../../packages/backend/src/app/core/auth.py#L126) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:92](../../../packages/backend/src/app/core/workspace.py#L92) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [key_assets:67](../../../packages/backend/src/app/apis/governance/keys.py#L67) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:75](../../../packages/backend/src/app/apis/governance/keys.py#L75) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:54](../../../packages/backend/src/app/core/config.py#L54) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:55](../../../packages/backend/src/app/core/config.py#L55) |
 
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.governance.keys.key_assets`
+- `app.core.admin_roles.assigned_admins`
+- `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
 - `app.core.auth.current`
 - `app.core.auth.human`
 - `app.core.auth.identify`
+- `app.core.auth.identify_session`
 - `app.core.auth.keyset`
 - `app.core.catalog.listing`
 - `app.core.config.local_demo`

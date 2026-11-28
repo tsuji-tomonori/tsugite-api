@@ -1,10 +1,13 @@
 """全APIの入出力を出力し、再生成時に不要な文書を取り除く。"""
 
 import re
+from pathlib import Path
+
+from tsugite_db.design_names import design_tables
 
 from packages.tools.ci.check_text import violations
 from packages.tools.design.effects import SourceIndex, raw_sql
-from packages.tools.design.generate import SIGNATURE, catalog, generate
+from packages.tools.design.generate import SIGNATURE, catalog, database_design, generate
 
 
 def test_all_routes_inputs_outputs_and_cleanup(tmp_path):
@@ -52,6 +55,17 @@ def test_all_routes_inputs_outputs_and_cleanup(tmp_path):
     assert "| api_keys | U | 秘密値を照合するためのハッシュ値を設定 | digest に代入" in rotate
     ndjson = (pages / "get-api-access-logs-download.md").read_text()
     assert all(t in ndjson for t in ["application/x-ndjson", "X-Next-Cursor", "Content-Disposition"])
+
+
+def test_database_definitions_link_each_table_model():
+    """各テーブルの定義から同じ物理名のQuint仕様を開ける。"""
+    document = "\n".join(database_design())
+    directory = Path(__file__).resolve().parents[3] / "docs/generated/db"
+    for table, _ in design_tables():
+        section = document.split(f'<a id="{table.name}"></a>', 1)[1].split('<a id="', 1)[0]
+        target = f"../../../tests/formal/tables/{table.name}.qnt"
+        assert f"[テーブルの形式仕様]({target})" in section
+        assert (directory / target).resolve().is_file()
 
 
 def test_crud_matrices_cover_all_routes_and_match_per_api_evidence(tmp_path):

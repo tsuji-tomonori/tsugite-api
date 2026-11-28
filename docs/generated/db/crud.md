@@ -25,13 +25,14 @@
 | カタログのAPIを検索する<br>[GET `/api/apis`](../apis/get-api-apis.md) | — | R | — | — | — | — | R | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | — | R | — | — | — | R | C | C | — | — | R | — | — | — | — | — | — | R | — |
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | R/U | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | — |
-| APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | — | R | R |
+| APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | R | — | R | R | — | — | — | — | — | R | R | R |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R/U | R | — | — | — | R | R/U | C | — | — | R | — | — | — | — | — | — | R | C/R |
-| APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | — | R | — |
-| APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | C | — | C/R/U | R | — | — | — | — | — | — | R | — |
+| APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | R | R | — |
+| APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | C | — | C/R/U | R | — | — | — | — | — | R | R | — |
 | APIの公開範囲と申請の承認条件を確認する<br>[GET `/api/apis/{key}/policy`](../apis/get-api-apis-key-policy.md) | — | R | — | — | — | — | R | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIの公開範囲と申請の承認条件を設定する<br>[PUT `/api/apis/{key}/policy`](../apis/put-api-apis-key-policy.md) | — | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | — |
-| APIの公開・掲載取り下げを切り替える<br>[PUT `/api/apis/{key}/publication`](../apis/put-api-apis-key-publication.md) | — | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | C/R |
+| APIの公開・掲載取り下げを切り替える<br>[PUT `/api/apis/{key}/publication`](../apis/put-api-apis-key-publication.md) | — | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | — |
+| 公開申請の現在の段階を承認または却下する<br>[POST `/api/apis/{key}/publication-decisions`](../apis/post-api-apis-key-publication-decisions.md) | — | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | C/R |
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | C/R/U | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | — |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | R | — | — | — | — | R/U | C | — | — | R | — | — | — | — | — | — | R | — |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | R | — | — | — | — | — | R | — | — | R | — | R | R | — | — | — | R | — |
@@ -42,8 +43,8 @@
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | API・組織単位のトークン有効期間上限を確認する<br>[GET `/api/credential-limits/{kind}/{key}`](../apis/get-api-credential-limits-kind-key.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | — | R | — |
 | API・組織単位のトークン有効期間上限を設定する<br>[PUT `/api/credential-limits/{kind}/{key}`](../apis/put-api-credential-limits-kind-key.md) | R | R | — | — | — | — | R | C | — | C/R/U | R | — | — | — | — | — | — | R | — |
-| 利用条件を指定して認証情報を発行する<br>[POST `/api/credentials`](../apis/post-api-credentials.md) | R | R | — | — | C | — | R | C | C/R/U | R | R | — | — | — | — | — | — | R | — |
-| 認証情報の発行時に選べる対象と上限を取得する<br>[GET `/api/credentials/options`](../apis/get-api-credentials-options.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | — | R | — |
+| 利用条件を指定して認証情報を発行する<br>[POST `/api/credentials`](../apis/post-api-credentials.md) | R | R | — | — | C | — | R | C | C/R/U | R | R | — | — | — | — | — | R | R | — |
+| 認証情報の発行時に選べる対象と上限を取得する<br>[GET `/api/credentials/options`](../apis/get-api-credentials-options.md) | R | R | — | — | — | — | R | — | — | R | R | — | — | — | — | — | R | R | — |
 | クライアントシークレットを再発行する<br>[POST `/api/credentials/{key_id}/rotate`](../apis/post-api-credentials-key_id-rotate.md) | — | R | — | — | R/U | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | ポータルから短期アクセストークンを取得する<br>[POST `/api/credentials/{key_id}/token`](../apis/post-api-credentials-key_id-token.md) | R | R | — | — | R | — | — | C | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 利用者のログイン情報を選択した認証情報の短期トークンに交換する<br>[POST `/api/credentials/{key_id}/token-exchange`](../apis/post-api-credentials-key_id-token-exchange.md) | R | R | — | — | R | — | — | C | C/R/U | R | R | — | — | — | — | — | — | R | — |
@@ -68,7 +69,8 @@
 | 本人の氏名と表示名を更新する<br>[PATCH `/api/me/profile`](../apis/patch-api-me-profile.md) | — | R | — | — | — | — | — | C | — | — | R | — | — | — | — | — | C/R/U | R | — |
 | ポータルの利用者を一覧する<br>[GET `/api/members`](../apis/get-api-members.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | ポータルに利用者を招待する<br>[POST `/api/members`](../apis/post-api-members.md) | — | R | — | — | — | — | — | C | — | — | R | — | — | — | — | — | C | C/R | — |
-| ポータルの利用者を削除する<br>[DELETE `/api/members/{subject}`](../apis/delete-api-members-subject.md) | — | R | — | — | — | — | — | C | — | — | R | — | — | — | — | — | C/R/U | C/R/U | — |
+| ポータルの利用者を削除する<br>[DELETE `/api/members/{subject}`](../apis/delete-api-members-subject.md) | — | R | — | — | — | — | — | C | — | — | C/R/U | — | — | — | — | — | C/R/U | C/R/U | — |
+| 利用者の管理者ロールを更新する<br>[PUT `/api/members/{subject}/admin-role`](../apis/put-api-members-subject-admin-role.md) | — | R | — | — | — | — | — | C | — | — | C/R/U | — | — | — | — | — | — | R | — |
 | 管理者が指定した利用者のプロフィールを取得する<br>[GET `/api/members/{subject}/profile`](../apis/get-api-members-subject-profile.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | — | R | — | — | — | — | — | C | — | — | R | — | — | — | — | — | C/R/U | R | — |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metric-dimensions`](../apis/get-api-metric-dimensions.md) | — | R | — | — | — | — | R | — | — | — | R | — | R | R | — | — | — | R | — |
@@ -77,6 +79,9 @@
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | R | R | — | — | — | — | R | C | — | — | R | — | — | — | — | C | — | R | — |
 | 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | R | — | R | — |
 | 通知を既読にする<br>[PUT `/api/notifications/{key}/read`](../apis/put-api-notifications-key-read.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | C/R | R | — | R | — |
+| 提供ガイドラインと公開に必要な承認順を取得する<br>[GET `/api/publication-policy`](../apis/get-api-publication-policy.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
+| 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | — | R | — | — | — | — | — | C | — | — | C/R/U | — | — | — | — | — | — | R | — |
+| 自分が現在審査できる公開申請を一覧する<br>[GET `/api/publication-requests`](../apis/get-api-publication-requests.md) | — | R | — | — | — | — | R | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | R | R | — | — | — | — | R | R | — | — | R | — | — | — | — | — | — | R | — |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
@@ -105,15 +110,16 @@
 | 呼び出し件数の監視ルールを一覧する<br>[GET `/api/alerts`](../apis/get-api-alerts.md) | — | — | — | — | R |
 | 呼び出し件数の通知・停止条件を設定する<br>[PUT `/api/alerts`](../apis/put-api-alerts.md) | — | — | — | — | R |
 | カタログのAPIを検索する<br>[GET `/api/apis`](../apis/get-api-apis.md) | — | — | — | — | R |
-| APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | — | — | C | — | R |
+| APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | R | — | C | — | R |
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | — | — | — | — | R |
 | APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | — | — | — | — | R |
-| APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | — | — | C | — | R |
+| APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R | — | C | — | R |
 | APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | — | — | — | R |
 | APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | — | — | — | R |
 | APIの公開範囲と申請の承認条件を確認する<br>[GET `/api/apis/{key}/policy`](../apis/get-api-apis-key-policy.md) | — | — | — | — | R |
 | APIの公開範囲と申請の承認条件を設定する<br>[PUT `/api/apis/{key}/policy`](../apis/put-api-apis-key-policy.md) | — | — | — | — | R |
-| APIの公開・掲載取り下げを切り替える<br>[PUT `/api/apis/{key}/publication`](../apis/put-api-apis-key-publication.md) | — | 実行 | C | R | R |
+| APIの公開・掲載取り下げを切り替える<br>[PUT `/api/apis/{key}/publication`](../apis/put-api-apis-key-publication.md) | R | — | — | — | R |
+| 公開申請の現在の段階を承認または却下する<br>[POST `/api/apis/{key}/publication-decisions`](../apis/post-api-apis-key-publication-decisions.md) | — | 実行 | C | R | R |
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | — | — | — | — | R |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
@@ -151,6 +157,7 @@
 | ポータルの利用者を一覧する<br>[GET `/api/members`](../apis/get-api-members.md) | R | — | — | — | R |
 | ポータルに利用者を招待する<br>[POST `/api/members`](../apis/post-api-members.md) | C/D | — | — | — | R |
 | ポータルの利用者を削除する<br>[DELETE `/api/members/{subject}`](../apis/delete-api-members-subject.md) | R/D | — | — | — | R |
+| 利用者の管理者ロールを更新する<br>[PUT `/api/members/{subject}/admin-role`](../apis/put-api-members-subject-admin-role.md) | R | — | — | — | R |
 | 管理者が指定した利用者のプロフィールを取得する<br>[GET `/api/members/{subject}/profile`](../apis/get-api-members-subject-profile.md) | R | — | — | — | R |
 | 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | R | — | — | — | R |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metric-dimensions`](../apis/get-api-metric-dimensions.md) | — | — | — | — | R |
@@ -159,6 +166,9 @@
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | — | — | — | — | R |
 | 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | — | — | — | R |
 | 通知を既読にする<br>[PUT `/api/notifications/{key}/read`](../apis/put-api-notifications-key-read.md) | — | — | — | — | R |
+| 提供ガイドラインと公開に必要な承認順を取得する<br>[GET `/api/publication-policy`](../apis/get-api-publication-policy.md) | — | — | — | — | R |
+| 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | R | — | — | — | R |
+| 自分が現在審査できる公開申請を一覧する<br>[GET `/api/publication-requests`](../apis/get-api-publication-requests.md) | — | — | — | — | R |
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |

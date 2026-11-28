@@ -200,6 +200,13 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
     assert not build(regular, [suite])
     assert not build({}, [])
 
+    item = directory / "動作.md"
+    item.write_text(item.read_text().rstrip() + "　必須条件 `demo.oneTest` `demo.otherTest`\n")
+    requirements, errors = catalogue(tmp_path, [suite])
+    assert not errors
+    assert [check.node for check in requirements["動作"]] == [expected, f"{node}[demo.otherTest]"]
+    assert not build({}, [])
+
 
 def test_replay_catalogue_rejects_missing_and_duplicate_drivers(tmp_path):
     """未知のドメインや二重登録を拒否し、補助関数や無関係な装飾子を再生先に数えない。"""
@@ -285,3 +292,35 @@ def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
     aws.unlink()
     assert requirement_evidence.main() == 1
     assert "JUnitを読み込めません　aws-emulator.xml" in report.read_text()
+
+
+def test_required_parameter_ids_survive_collection_changes(tmp_path):
+    """今回収集できた一条件が成功しても、要件に指定した別の条件が消えたら未完了とする。"""
+    source = tmp_path / CASE.partition("::")[0]
+    source.parent.mkdir(parents=True)
+    source.write_text("def test_policy(): pass\n")
+    items = tmp_path / ITEMS
+    items.mkdir(parents=True)
+    item = items / "条件.md"
+    suite = {"packages/tools/tests"}
+    marker = f"- 受入テスト `{CASE}`　必須条件 "
+    item.write_text(marker + "`allow` `deny`\n")
+    catalogue_items, errors = catalogue(tmp_path, suite)
+    assert not errors
+
+    def result(identifier, outcome=""):
+        return (
+            f'<testcase name="test_policy[{identifier}]"><properties>'
+            f'<property name="nodeid" value="{CASE}[{identifier}]"/></properties>{outcome}</testcase>'
+        )
+
+    junit = tmp_path / "junit.xml"
+    for second, expected in (("", False), (result("deny", "<skipped/>"), False), (result("deny"), True)):
+        junit.write_text(f"<testsuite>{result('allow')}{second}</testsuite>")
+        cases, errors = read_results([junit])
+        assert render(catalogue_items, cases, suite, tmp_path, tmp_path, errors) is expected
+        if not second:
+            assert CASE + "[deny]" in (tmp_path / "items/条件.md").read_text()
+    for invalid in ("", "`deny` `deny`", "deny"):
+        item.write_text(marker + invalid + "\n")
+        assert catalogue(tmp_path, suite)[1]

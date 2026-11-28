@@ -79,10 +79,11 @@ def test_removed_quint_policy_cannot_downgrade_to_display(pr):
     """既存の業務ルールを表示例外に置き換えたり要件ごと削除したりすると元のモデル差分が必要になる。"""
     path, commit = pr
     base = commit()
-    path.write_text(item(DISPLAY))
-    commit()
-    with pytest.raises(ValueError, match="review.approveTest"):
-        gate.check(base)
+    for replacement in (DISPLAY, DISPLAY.replace("バナーを閉じる。", "申請を承認する。")):
+        path.write_text(item(replacement))
+        commit()
+        with pytest.raises(ValueError, match="review.approveTest"):
+            gate.check(base)
     path.unlink()
     commit()
     with pytest.raises(ValueError, match="review.approveTest"):
@@ -108,8 +109,8 @@ def test_renamed_item_and_other_branch_use_merge_base(pr):
         gate.check(target)
 
 
-def test_only_referenced_runs_or_traces_count(pr, monkeypatch):
-    """Quintの解析結果からコメント・内部番号・別ケースを除き、参照ケースの追加や期待状態の変更だけを認める。"""
+def test_referenced_run_requires_a_changed_history(pr, monkeypatch):
+    """参照ケースの追加・既存操作の更新を認め、共通宣言や他の履歴だけの変更を拒否する。"""
     path, commit = pr
     model = gate.FORMAL / "review.qnt"
 
@@ -124,14 +125,20 @@ def test_only_referenced_runs_or_traces_count(pr, monkeypatch):
     run = subprocess.run
     monkeypatch.setattr(subprocess, "run", parse)
     declarations = [
-        {"qualifier": "run", "name": "approveTest", "expr": {"kind": "int", "value": 1, "id": 1}},
+        {
+            "qualifier": "run",
+            "name": "approveTest",
+            "expr": {"kind": "name", "name": "approve", "id": 1},
+        },
         {"qualifier": "run", "name": "otherTest", "expr": {"value": 2}},
         {"qualifier": "val", "name": "safe", "expr": {"value": True}},
-        {"qualifier": "action", "name": "step", "expr": {"kind": "app", "opcode": "reject"}},
-        {"qualifier": "action", "name": "reject", "expr": {"value": 403}},
+        {"qualifier": "action", "name": "step", "expr": {"value": 1}},
+        {"qualifier": "action", "name": "approve", "expr": {"value": 1}},
     ]
+    histories = {"review.approveTest": [{"status": "approved"}], "review.otherTest": [{"count": 2}]}
 
     def save():
+        (gate.FORMAL / "cases.json").write_text(json.dumps(histories))
         model.write_text(json.dumps({"modules": [{"name": "review", "declarations": declarations}]}))
         return commit()
 
@@ -141,31 +148,43 @@ def test_only_referenced_runs_or_traces_count(pr, monkeypatch):
     declarations[0]["doc"] = "新しいコメント"
     declarations[0]["expr"]["id"] = 88
     declarations[1]["expr"]["value"] = 10
-    declarations[4]["expr"]["value"] = 409
+    declarations[2]["expr"]["value"] = False
+    declarations[3]["expr"]["value"] = 2
+    histories["review.otherTest"][0]["count"] = 10
     save()
     with pytest.raises(ValueError, match="review.approveTest"):
         gate.check(base)
+    histories["review.approveTest"][0]["status"] = "rejected"
+    save()
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(base)
+    histories["review.approveTest"][0]["status"] = "approved"
     declarations.append({"qualifier": "run", "name": "rejectTest", "expr": {"value": 3}})
+    histories["review.rejectTest"] = [{"status": "rejected"}]
     path.write_text(item(POLICY.replace("review.approveTest", "review.approveTest review.rejectTest")))
     save()
     gate.check(base)
     path.write_text(item(POLICY.replace("承認する。", "却下する。")))
-    declarations[2]["expr"] = {
-        "kind": "app",
-        "opcode": "and",
-        "args": [{"kind": "name", "name": "unused"}],
-    }
+    declarations[4]["expr"]["value"] = 2
     save()
-    with pytest.raises(ValueError, match="review.approveTest"):
+    with pytest.raises(ValueError, match="対応するQuint.*review.approveTest"):
         gate.check(base)
-    traces = gate.FORMAL / "cases.json"
-    traces.write_text(json.dumps({"review.otherTest": [{"state": "rejected"}]}))
-    save()
-    with pytest.raises(ValueError, match="review.approveTest"):
-        gate.check(base)
-    traces.write_text(json.dumps({"review.approveTest": [{"state": "approved"}]}))
+    histories["review.approveTest"][0]["status"] = "rejected"
     save()
     gate.check(base)
+
+
+def test_removed_clause_requires_its_own_case_in_the_same_domain(pr, monkeypatch):
+    """同じモデルの別方針を更新しても、削除した方針のケースに差分が必要になる。"""
+    path, commit = pr
+    other = "申請を却下する。\n\n> Quint review.rejectTest — 却下を観測する。"
+    path.write_text(item(POLICY + "\n\n" + other))
+    base = commit()
+    path.write_text(item(other.replace("申請を却下", "再申請を却下")))
+    commit()
+    monkeypatch.setattr(gate, "model_changes", lambda _: lambda ref: ref == "review.rejectTest")
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(base)
 
 
 def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
@@ -174,6 +193,7 @@ def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
     base = commit()
     path.write_text(item(POLICY.replace("承認する。", "審査する。")))
     (gate.FORMAL / "review.qnt").write_text("module review { run approveTest = true }")
+    (gate.FORMAL / "cases.json").write_text(json.dumps({"review.approveTest": [{"approved": True}]}))
     commit()
     monkeypatch.setattr(gate, "model_declarations", lambda source, domain: {"approveTest": source})
     gate.check(base)

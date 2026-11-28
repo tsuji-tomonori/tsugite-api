@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-73操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+78操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -24,6 +24,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | APIの公開範囲と申請の承認条件を確認する | [GET `/api/apis/{key}/policy`](get-api-apis-key-policy.md) | 共通 | read_api_apis__key__policy_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの公開範囲と申請の承認条件を設定する | [PUT `/api/apis/{key}/policy`](put-api-apis-key-policy.md) | 共通 | configure_api_apis__key__policy_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの公開・掲載取り下げを切り替える | [PUT `/api/apis/{key}/publication`](put-api-apis-key-publication.md) | 共通 | publish | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 公開申請の現在の段階を承認または却下する | [POST `/api/apis/{key}/publication-decisions`](post-api-apis-key-publication-decisions.md) | 共通 | decide_publication_api_apis__key__publication_decisions_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 特定の環境でのAPI利用を申請する | [POST `/api/apis/{key}/requests`](post-api-apis-key-requests.md) | 共通 | apply | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する | [PUT `/api/apis/{key}/suspension`](put-api-apis-key-suspension.md) | 共通 | set_suspension | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監査履歴を検索する | [GET `/api/audit`](get-api-audit.md) | 共通 | audit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -61,6 +62,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | ポータルの利用者を一覧する | [GET `/api/members`](get-api-members.md) | 共通 | list_members_api_members_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ポータルに利用者を招待する | [POST `/api/members`](post-api-members.md) | 共通 | invite_api_members_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ポータルの利用者を削除する | [DELETE `/api/members/{subject}`](delete-api-members-subject.md) | 共通 | remove_member_api_members__subject__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 利用者の管理者ロールを更新する | [PUT `/api/members/{subject}/admin-role`](put-api-members-subject-admin-role.md) | 共通 | update_admin_role_api_members__subject__admin_role_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が指定した利用者のプロフィールを取得する | [GET `/api/members/{subject}/profile`](get-api-members-subject-profile.md) | 共通 | managed_profile_api_members__subject__profile_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が指定した利用者の氏名と表示名を更新する | [PATCH `/api/members/{subject}/profile`](patch-api-members-subject-profile.md) | 共通 | update_managed_profile_api_members__subject__profile_patch | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する | [GET `/api/metric-dimensions`](get-api-metric-dimensions.md) | 共通 | dimensions_api_metric_dimensions_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -69,6 +71,9 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 利用者に通知を送る | [POST `/api/notifications`](post-api-notifications.md) | 共通 | send_api_notifications_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 未読の通知件数を取得する | [GET `/api/notifications/count`](get-api-notifications-count.md) | 共通 | badge_api_notifications_count_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 通知を既読にする | [PUT `/api/notifications/{key}/read`](put-api-notifications-key-read.md) | 共通 | mark_read_api_notifications__key__read_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 提供ガイドラインと公開に必要な承認順を取得する | [GET `/api/publication-policy`](get-api-publication-policy.md) | 共通 | read_publication_policy_api_publication_policy_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 管理者が提供ガイドラインと今後の公開申請の承認順を設定する | [PUT `/api/publication-policy`](put-api-publication-policy.md) | 共通 | configure_publication_policy_api_publication_policy_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 自分が現在審査できる公開申請を一覧する | [GET `/api/publication-requests`](get-api-publication-requests.md) | 共通 | publication_requests_api_publication_requests_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの利用申請を一覧する | [GET `/api/requests`](get-api-requests.md) | 共通 | requests | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) | 共通 | decide | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 個人の利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) | 共通 | decidePersonal | 認証ヘッダー（Authorization: Bearer <資格情報>） |
