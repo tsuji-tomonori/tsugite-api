@@ -36,6 +36,7 @@ GET `/api/me`
 | 項目の表示名 | metadata_fields[].label | 必須 | 文字列 |
 | 業務機能で使用中のデータパーツか | metadata_fields[].builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | metadata_fields[].public_values | 必須 | 真偽値 |
+| 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | metadata_fields[].leader_field | 必須 | 文字列 |
 | 本人のメタデータ（項目キーごとの値の識別子） | metadata | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 管理者が参照できるプロジェクト | known_projects | 必須 | 配列 / 文字列 |
 | 管理者が参照できるプロジェクトの識別子と表示名の対応 | known_project_labels | 任意 | オブジェクト（キーに対応する値は文字列） |

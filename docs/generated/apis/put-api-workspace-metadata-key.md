@@ -30,6 +30,7 @@ PUT `/api/workspace/metadata/{key}`
 | --- | --- | --- | --- |
 | 画面に表示する項目名 | label | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 値の名称を全利用者に公開するか | public_values | 任意 | 真偽値、既定値 `false` |
+| 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 任意 | 文字列、最大文字数 `63`、既定値 `""` |
 
 ## レスポンス
 
@@ -50,6 +51,7 @@ PUT `/api/workspace/metadata/{key}`
 | 項目の表示名 | label | 必須 | 文字列 |
 | 業務機能で使用中のデータパーツか | builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | public_values | 必須 | 真偽値 |
+| 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 必須 | 文字列 |
 
 ### 403 application/json の項目
 
@@ -88,7 +90,7 @@ PUT `/api/workspace/metadata/{key}`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 409, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 409, 422, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -100,12 +102,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:24](../../../packages/backend/src/app/apis/governance/directory.py#L24) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_field:40](../../../packages/backend/src/app/apis/governance/metadata.py#L40) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_field:37](../../../packages/backend/src/app/apis/governance/metadata.py#L37) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_field:41](../../../packages/backend/src/app/apis/governance/metadata.py#L41) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_field:38](../../../packages/backend/src/app/apis/governance/metadata.py#L38) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_field:43](../../../packages/backend/src/app/apis/governance/metadata.py#L43) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_field:55](../../../packages/backend/src/app/apis/governance/metadata.py#L55) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

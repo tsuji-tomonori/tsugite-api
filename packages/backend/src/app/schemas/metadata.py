@@ -11,3 +11,5 @@ class MetadataSettings(Input):
     label: str = Field(min_length=1, max_length=120)
     #: 値の名称を全利用者に公開するか
     public_values: bool = False
+    #: 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目
+    leader_field: str = Field("", max_length=63)
