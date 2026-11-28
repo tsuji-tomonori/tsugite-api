@@ -267,7 +267,7 @@ MUTATIONS = (
     Mutation(
         "origin-boundary",
         "商品APIが入口の検証を省く",
-        "packages/backend/src/app/authorizer.py",
+        "packages/api-auth/src/api_auth/authorizer.py",
         'if not secrets.compare_digest(headers.get("x-tsugite-origin", ""), os.environ["ORIGIN_SECRET"]):',
         "if False:",
         "packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_each_invocation",
@@ -653,6 +653,14 @@ MUTATIONS = (
         'settings(f"{path}[{index}]", item)',
         "settings(path, item)",
         "packages/tools/tests/test_infrastructure_docs.py::test_component_parameter_sheet",
+    ),
+    Mutation(
+        "infra-docs",
+        "全体図の回答生成モデルをツール選択モデルに接続する",
+        "packages/tools/design/architecture_overview.py",
+        '("CHAT_GENERATE", "回答生成",',
+        '("CHAT_TOOL", "回答生成",',
+        "packages/tools/tests/test_architecture_overview.py::test_overview_tracks_deployed_routes_and_models",
     ),
     Mutation(
         "stock-lambda",
