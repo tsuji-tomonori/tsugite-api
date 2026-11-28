@@ -1,5 +1,6 @@
 """CloudFormationによる配備時にデータベースを更新し、削除時もカタログと監査履歴を保持する。"""
 
+import json
 import os
 import re
 from pathlib import Path
@@ -7,9 +8,12 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import text
+from sqlalchemy.orm import Session
+from tsugite_db.models import Asset, AssetRoute, Event
 from tsugite_db.session import engine
 
 from app.core.diagnostics import emit
+from app.core.releases import record_release
 
 
 def handler(event, context):
@@ -58,4 +62,38 @@ def migrate(event):
                 conn.exec_driver_sql("CREATE ROLE tsugite_chat WITH LOGIN")
             conn.exec_driver_sql(f"AWS IAM GRANT tsugite_chat TO '{chat_arn}'")
             conn.exec_driver_sql("GRANT SELECT ON assets, asset_routes TO tsugite_chat")
+    if sample := event["ResourceProperties"].get("CatalogSample"):
+        with Session(engine()) as db, db.begin():
+            install_catalog_sample(db, sample, root / "catalog-sample.json", event["RequestId"])
     return result
+
+
+def install_catalog_sample(db, sample, spec_path, request_id):
+    if db.get(Asset, sample["id"]) is not None:
+        return
+    spec = json.loads(spec_path.read_bytes())
+    row = Asset(
+        id=sample["id"],
+        name=sample["name"],
+        summary=spec["info"]["description"],
+        owner="supply",
+        route=AssetRoute(slug=sample["slug"]),
+        base_path="/" + sample["product"],
+        spec=json.dumps(spec, ensure_ascii=False),
+        targets=json.dumps({"sandbox": sample["target"]}),
+        published=True,
+    )
+    db.add(row)
+    record_release(db, row)
+    db.add(
+        Event(
+            actor="cloudformation",
+            owner=row.owner,
+            asset_id=row.id,
+            action="publish",
+            project=row.owner,
+            environment="sandbox",
+            detail="標準構成の配備サンプルを初期登録",
+            request_id=request_id,
+        )
+    )

@@ -1,5 +1,6 @@
 """DSQL用の方言とローカルのPostgreSQLを使い、配布用マイグレーションをテストする。"""
 
+import json
 import os
 import sys
 from importlib import import_module
@@ -9,7 +10,9 @@ from pathlib import Path
 def main():
     asset = Path(sys.argv[1]).resolve()
     layer = Path(sys.argv[2]).resolve()
-    socket_dir, expected_revision = sys.argv[3:]
+    socket_dir, expected_revision, sample_json, bucket = sys.argv[3:]
+    sample = json.loads(sample_json)
+    os.environ["SPEC_BUCKET"] = bucket
     sys.path[:0] = [str(asset), str(layer)]
     os.environ["LAMBDA_TASK_ROOT"] = str(asset)
 
@@ -32,7 +35,7 @@ def main():
 
     role_arn = "arn:aws:iam::000000000000:role/tsugite-runtime"
     chat_arn = "arn:aws:iam::000000000000:role/tsugite-chat"
-    roles = {"RuntimeRoleArn": role_arn, "ChatRoleArn": chat_arn}
+    roles = {"RuntimeRoleArn": role_arn, "ChatRoleArn": chat_arn, "CatalogSample": sample}
     iam_grants = []
 
     @event.listens_for(database, "before_cursor_execute", retval=True)
@@ -47,7 +50,14 @@ def main():
 
     try:
         for request_type in ("Create", "Update"):
-            result = handler({"RequestType": request_type, "ResourceProperties": roles}, None)
+            result = handler(
+                {
+                    "RequestType": request_type,
+                    "ResourceProperties": roles,
+                    "RequestId": "sample-" + request_type,
+                },
+                None,
+            )
             assert result["PhysicalResourceId"] == "tsugite-catalog-schema"
         assert (
             iam_grants
@@ -61,6 +71,13 @@ def main():
             assert list(connection.scalars(text("SELECT version_num FROM alembic_version"))) == [
                 expected_revision
             ]
+            assert connection.execute(
+                text("SELECT name, published FROM assets WHERE id = :id"), {"id": sample["id"]}
+            ).one() == (sample["name"], True)
+            assert connection.execute(
+                text("SELECT number, digest FROM spec_releases WHERE asset_id = :id"),
+                {"id": sample["id"]},
+            ).one() == (1, sample["digest"])
             connection.exec_driver_sql("SET ROLE tsugite_app")
             assert connection.scalar(text("SELECT current_user")) == "tsugite_app"
             assert connection.scalar(

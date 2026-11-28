@@ -9,6 +9,10 @@ from constructs import Construct
 from .functions import EVENT_PYTHON, ROOT
 
 
+def sample_target(environment):
+    return "stock-" + environment
+
+
 class UpstreamBindings(Construct):
     def __init__(self, scope: Construct, key: str, cfg, include_sample, projects, identity, role, param):
         super().__init__(scope, key)
@@ -28,7 +32,7 @@ class UpstreamBindings(Construct):
                     memory_size=256,
                     timeout=Duration.seconds(10),
                 )
-                targets["stock-" + environment] = {
+                targets[sample_target(environment)] = {
                     "owner": "supply",
                     "environment": environment,
                     "kind": "lambda",

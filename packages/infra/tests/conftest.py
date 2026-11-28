@@ -26,6 +26,10 @@ def cdk_test_assets(tmp_path, monkeypatch):
         (root / "build" / f"{name}-layer.zip").write_bytes(name.encode())
     (root / "deploy/config").mkdir(parents=True)
     copyfile(stack.ROOT / "deploy/config/http.toml", root / "deploy/config/http.toml")
+    copyfile(
+        stack.ROOT / "deploy/config/catalog-sample.toml", root / "deploy/config/catalog-sample.toml"
+    )
+    (root / "build/lambda/catalog-sample.json").write_bytes(b"{}")
     (root / "packages/model/src").mkdir(parents=True)
     copyfile(
         chat.ROOT / "packages/model/src/manifest.json",

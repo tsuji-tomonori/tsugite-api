@@ -2,36 +2,88 @@
 # main に取り込まれた各 PR の Verify 成果物を evidence ブランチに保存する。
 set -euo pipefail
 
+target=${TARGET_MERGE:-$GITHUB_SHA}
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request_target ]]; then
+  : "${TARGET_MERGE:?}" "${TARGET_PR:?}" "${TARGET_HEAD:?}"
+fi
+
+verify_target() {
+  if [[ -n "${TARGET_PR:-}" ]]; then
+    local saved pr
+    saved=$(git -C "$archive" log -1 --format=%H --grep="^Source-merge: $target$")
+    test -n "$saved"
+    pr=$(git -C "$archive" show -s --format='%(trailers:key=Source-pr,valueonly)' "$saved")
+    [[ -z "$pr" || "$pr" == "$TARGET_PR" ]]
+    git -C "$archive" show "$saved:evidence/report.md" | grep -Fx "対象コミット　\`$TARGET_HEAD\`" >/dev/null
+  fi
+}
+
 archive=$(mktemp -d)
 if git show-ref --verify --quiet refs/remotes/origin/evidence; then
   git worktree add --detach "$archive" refs/remotes/origin/evidence
   previous=$(git -C "$archive" log -1 --format='%(trailers:key=Source-merge,valueonly)')
   git rev-parse --verify "${previous}^{commit}" >/dev/null
-  if git merge-base --is-ancestor "$GITHUB_SHA" "$previous"; then
-    echo "この版は保存済みです。"
+  if git merge-base --is-ancestor "$target" "$previous"; then
+    verify_target
+    echo "この版までの保存処理は完了しています。"
     exit 0
   fi
-  git merge-base --is-ancestor "$previous" "$GITHUB_SHA"
+  git merge-base --is-ancestor "$previous" "$target"
 else
-  git worktree add --detach "$archive" "$GITHUB_SHA"
+  git worktree add --detach "$archive" "$target"
   git -C "$archive" switch --orphan evidence
-  first=$(git log --first-parent --diff-filter=A --format=%H "$GITHUB_SHA" -- .github/workflows/evidence.yml)
+  first=$(git log --first-parent --diff-filter=A --format=%H "$target" -- .github/workflows/evidence.yml)
   previous=$(git rev-parse "${first}^1")
 fi
 
-# 後続ジョブが先に動いた場合や再実行時も、未保存のマージを古い順に処理する。
-merges=$(git rev-list --reverse --first-parent --merges "$previous..$GITHUB_SHA")
-for merge in $merges; do
-  head=$(git rev-parse "${merge}^2")
-  run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow check.yml --commit "$head" \
-    --event pull_request --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-  if [[ -z "$run" ]]; then
-    echo "::error::Verify の成功記録が見つかりません ($head)"
+# PR の統合 SHA で照合し、rebase の途中や PR を経由しないコミットを除く。
+pulls=$(mktemp)
+gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&per_page=100" > "$pulls"
+commits=$(git rev-list --reverse --first-parent "$previous..$target")
+for merge in $commits; do
+  match=$(jq -er --arg merge "$merge" --arg repo "$GITHUB_REPOSITORY" '
+    [.[][] | select(.merged_at != null and .merge_commit_sha == $merge and
+                    .base.ref == "main" and .base.repo.full_name == $repo)]
+    | if length == 0 then "skip"
+      elif length == 1 and (.[0].head.sha | test("^[a-f0-9]{40}$")) then
+        .[0] | [.number, .head.sha] | @tsv
+      else error("統合コミットに対応する PR を特定できません") end
+  ' "$pulls")
+  if [[ -n "${TARGET_PR:-}" && "$merge" == "$target" ]]; then
+    expected=$(printf '%s\t%s' "$TARGET_PR" "$TARGET_HEAD")
+    [[ "$match" == skip || "$match" == "$expected" ]]
+    match=$expected
+  fi
+  if [[ "$match" == skip ]]; then
+    continue
+  fi
+  read -r pr head <<< "$match"
+  # 同じ head を使う別の PR の Verify を採用しない。
+  runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?event=pull_request&status=success&head_sha=$head&per_page=100" |
+    jq -r --argjson pr "$pr" '.workflow_runs[] |
+      if any(.pull_requests[]?; .number == $pr) then [.id, "matched"]
+      elif (.pull_requests | length) == 0 then [.id, "unknown"]
+      else empty end | @tsv')
+  snapshot=
+  while read -r run association; do
+    [[ -n "$run" ]] || continue
+    candidate=$(mktemp -d)
+    gh run download "$run" --repo "$GITHUB_REPOSITORY" --name requirement-evidence --dir "$candidate"
+    if [[ -f "$candidate/source-pr" ]]; then
+      if [[ "$(cat "$candidate/source-pr")" != "$pr" ]]; then
+        [[ "$association" != matched ]] || exit 1
+        continue
+      fi
+    elif [[ "$association" != matched ]]; then
+      continue
+    fi
+    snapshot=$candidate
+    break
+  done <<< "$runs"
+  if [[ -z "$snapshot" ]]; then
+    echo "::error::PR #$pr の Verify 成功記録が見つかりません ($head)"
     exit 1
   fi
-
-  snapshot=$(mktemp -d)
-  gh run download "$run" --repo "$GITHUB_REPOSITORY" --name requirement-evidence --dir "$snapshot"
   grep -Fxq "対象コミット　\`$head\`" "$snapshot/report.md"
   test -s "$snapshot/requirements.xml"
   test -d "$snapshot/items"
@@ -59,8 +111,9 @@ PYTHON
   git -C "$archive" add -A -- evidence
   git -C "$archive" -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-    commit -m "docs: 要件別の検証証跡を保存 (${merge:0:12})" \
+    commit --allow-empty -m "docs: 要件別の検証証跡を保存 (${merge:0:12})" \
     -m "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" \
-    -m "Source-merge: $merge"
+    -m "$(printf 'Source-merge: %s\nSource-pr: %s\nSource-head: %s' "$merge" "$pr" "$head")"
   git -C "$archive" push origin HEAD:refs/heads/evidence
 done
+verify_target

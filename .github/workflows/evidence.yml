@@ -1,7 +1,8 @@
 name: Publish requirement evidence
 
 on:
-  push:
+  pull_request_target:
+    types: [closed]
     branches: [main]
   workflow_dispatch:
 
@@ -9,20 +10,27 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.merged)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
       group: publish-requirement-evidence
       queue: max
     permissions:
+      pull-requests: read
       actions: read
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
           fetch-depth: 0
       - name: マージ順に要件別の証跡をコミット
         env:
+          TARGET_MERGE: ${{ github.event.pull_request.merge_commit_sha }}
+          TARGET_HEAD: ${{ github.event.pull_request.head.sha }}
+          TARGET_PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: bash packages/tools/ci/publish_evidence.sh

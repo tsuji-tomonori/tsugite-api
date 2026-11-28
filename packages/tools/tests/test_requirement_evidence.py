@@ -1,9 +1,15 @@
 """実行予定の単体テストにJUnit結果がなければ、要件を未実行として不合格にする。"""
 
 import base64
+import json
+import runpy
+import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
+import pytest
+
+from packages.tools.testing import requirement_evidence
 from packages.tools.testing.requirement_evidence import (
     BROWSER,
     ITEMS,
@@ -11,6 +17,7 @@ from packages.tools.testing.requirement_evidence import (
     catalogue,
     read_results,
     render,
+    replay_functions,
 )
 
 CASE = "packages/tools/tests/test_example.py::test_policy"
@@ -60,11 +67,20 @@ def test_required_browser_capture(tmp_path: Path) -> None:
     (tmp_path / path).parent.mkdir(parents=True)
     (tmp_path / path).write_bytes(b"\x89PNG\r\n\x1a\n")
     assert not render(*args)
-    (tmp_path / path).write_bytes(
-        base64.b64decode(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII="
-        )
+    image = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII="
     )
+    (tmp_path / path).write_bytes(image[:-12])
+    assert not render(*args)
+    assert "末尾が欠落" in (output / "items/商品検索.md").read_text()
+    screenshot = properties.find("property[@name='screenshot']")
+    screenshot.set("value", "screenshots/../catalog.png|検索画面")
+    (tmp_path / "catalog.png").write_bytes(image)
+    assert not render(*args)
+    assert "パスが不正" in (output / "items/商品検索.md").read_text()
+    screenshot.set("value", path + "|検索画面")
+    ElementTree.SubElement(properties, "property", name="screenshot", value="screenshots/unrelated.png")
+    (tmp_path / path).write_bytes(image)
     assert render(*args)
     assert (output / path).read_bytes() == (tmp_path / path).read_bytes()
     detail = (output / "items/商品検索.md").read_text(encoding="utf-8")
@@ -127,6 +143,165 @@ def test_evidence_links_verified_requirement(tmp_path, monkeypatch):
     assert render({"配備条件": [CHECK]}, {}, set(), tmp_path, tmp_path, [])
     page = unquote((tmp_path / "items/配備条件.md").read_text())
     assert f"https://github.com/example/catalog/blob/{'a' * 40}/{ITEMS.as_posix()}/配備条件.md" in page
+
+
+def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
+    """要件に指定した形式ケースだけを差分対象外でも掲載し、欠落・重複や二重実行時の失敗を隠さない。"""
+    directory = tmp_path / ITEMS
+    directory.mkdir(parents=True)
+    source = Path("packages/backend/tests/test_quint_demo.py")
+    (tmp_path / source.parent).mkdir(parents=True)
+    (tmp_path / source).write_text(
+        '@pytest.mark.parametrize("states", histories("demo"))\ndef test_history(states): pass\n'
+    )
+    node = f"{source.as_posix()}::test_history"
+    (directory / "動作.md").write_text(
+        f"> Quint demo.oneTest — 操作後の状態を観測する。\n- 受入テスト `{node}`\n"
+    )
+    suite = source.parent.as_posix()
+    requirements, errors = catalogue(tmp_path, [suite])
+    assert not errors
+    report = ElementTree.Element("testsuite")
+    for ref in ("demo.oneTest", "demo.otherTest"):
+        case = ElementTree.SubElement(report, "testcase", name=f"test_history[{ref}]")
+        props = ElementTree.SubElement(case, "properties")
+        ElementTree.SubElement(props, "property", name="nodeid", value=f"{node}[{ref}]")
+        ElementTree.SubElement(props, "property", name="variants", value="2")
+        ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
+        ElementTree.SubElement(props, "property", name="observation", value=f"{ref} の状態を照合した")
+    junit = tmp_path / "results.xml"
+    ElementTree.ElementTree(report).write(junit)
+    replay, errors = read_results([junit])
+    assert not errors
+    output = tmp_path / "report"
+
+    def build(regular, selected):
+        return render(requirements, regular, selected, tmp_path, output, [], replay=replay)
+
+    assert build({}, [])
+    assert build(replay, [suite])
+    assert render(requirements, replay, [suite], tmp_path, output, [])
+    xml = output / "items/動作.xml"
+    assert [case.get("name") for case in ElementTree.parse(xml).iter("testcase")] == [
+        "test_history[demo.oneTest]"
+    ]
+    assert not build({}, [suite])
+    regular, _ = read_results([junit])
+    expected = f"{node}[demo.oneTest]"
+    for source in (replay, regular):
+        props = source[expected][0].find("properties")
+        observation = props.find("property[@name='observation']")
+        props.remove(observation)
+        assert not build(regular, [suite])
+        assert "証跡不足" in (output / "items/動作.md").read_text()
+        props.append(observation)
+    ElementTree.SubElement(regular[expected][0], "skipped")
+    assert not build(regular, [suite])
+    ElementTree.SubElement(replay[expected][0], "failure")
+    assert not build(regular, [suite])
+    assert ElementTree.parse(xml).find(".//failure") is not None
+    ElementTree.SubElement(regular[expected][0], "error", message="実行準備に失敗")
+    assert not build(regular, [suite])
+    assert ElementTree.parse(xml).find(".//error").get("message") == "実行準備に失敗"
+    replay[expected] = [report[0], report[0]]
+    assert not build({}, [])
+    del replay[expected]
+    assert not build(regular, [suite])
+    assert not build({}, [])
+
+    item = directory / "動作.md"
+    item.write_text(item.read_text().rstrip() + "　必須条件 `demo.oneTest` `demo.otherTest`\n")
+    requirements, errors = catalogue(tmp_path, [suite])
+    assert not errors
+    assert [check.node for check in requirements["動作"]] == [expected, f"{node}[demo.otherTest]"]
+    assert not build({}, [])
+
+
+def test_replay_catalogue_rejects_missing_and_duplicate_drivers(tmp_path):
+    """未知のドメインや二重登録を拒否し、補助関数や無関係な装飾子を再生先に数えない。"""
+    suite = "packages/backend/tests"
+    source = tmp_path / suite / "test_quint_審査.py"
+    source.parent.mkdir(parents=True)
+    declaration = '@pytest.mark.parametrize("states", histories("review"))'
+    source.write_text(
+        f'import pytest\n@helper\n@other("states", fixtures())\n{declaration}\ndef test_replay(states): pass\n'
+    )
+    node = f"{suite}/{source.name}::test_replay"
+    assert replay_functions(tmp_path) == {"review": node}
+    items = tmp_path / ITEMS
+    items.mkdir(parents=True)
+    assert catalogue(tmp_path, [suite]) == ({}, ["要件ファイルがありません"])
+    (items / "審査.md").write_text(f"> Quint absent.runTest — 結果を照合する。\n- 受入テスト `{node}`\n")
+    _, errors = catalogue(tmp_path, [suite])
+    assert any("再生先がありません　absent.runTest" in error for error in errors)
+    source.write_text(source.read_text() + f"{declaration}\ndef test_duplicate(states): pass\n")
+    with pytest.raises(ValueError, match="review: 再生先の重複"):
+        replay_functions(tmp_path)
+
+
+def test_invalid_and_unreadable_test_definitions_are_reported(tmp_path):
+    """不正な受入テストの指定や構文エラーを記録し、同じソースにある他の関数も未確認とする。"""
+    suite = "packages/tools/tests"
+    source = tmp_path / suite / "test_policy.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("def test_policy(:")
+    directory = tmp_path / ITEMS
+    directory.mkdir(parents=True)
+    (directory / "検査.md").write_text(
+        f"- 受入テスト `{suite}/../outside.py::test_bad`\n"
+        f"- 受入テスト `{suite}/test_policy.py::test_policy`\n"
+        f"- 受入テスト `{suite}/test_policy.py::test_again`\n"
+    )
+    _, errors = catalogue(tmp_path, [suite])
+    assert sum("テスト定義を読み込めません" in error for error in errors) == 1
+    assert sum("テスト関数がありません" in error for error in errors) == 2
+    assert any("受入テストの指定が不正" in error for error in errors)
+
+
+def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
+    """差分計画・再生・AWSの必須JUnitを取り違えず、欠落と成功時の実測値を証跡に残す。"""
+    monkeypatch.chdir(tmp_path)
+    suite = "tests/e2e/aws"
+    source = tmp_path / suite / "test_live.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("def test_cognito_browser(): pass\ndef test_aws_data(): pass\n")
+    directory = tmp_path / ITEMS
+    directory.mkdir(parents=True)
+    node = f"{suite}/test_live.py::test_cognito_browser"
+    (directory / "画面.md").write_text(
+        f"- 受入テスト `{node}`\n- 受入テスト `{suite}/test_live.py::test_aws_data`\n"
+    )
+    (tmp_path / "pyproject.toml").write_text("[tool.pytest.ini_options]\ntestpaths=[]\n")
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    aws = artifacts / "aws-emulator.xml"
+    aws.write_text(
+        f'<testsuite><testcase name="test_cognito_browser"><properties><property name="nodeid" '
+        f'value="{node}"/><property name="measurement" value="確認した応答は200"/>'
+        '<property name="command" value="python -m pytest -q tests/e2e/aws"/>'
+        "</properties></testcase></testsuite>"
+    )
+    plan = artifacts / "plan.json"
+    replay = artifacts / "replay.xml"
+    monkeypatch.setattr(sys, "argv", ["evidence", "--plan", str(plan), "--replay", str(replay)])
+    assert requirement_evidence.main() == 1
+    report = tmp_path / "evidence/report.md"
+    assert "今回のCI実行計画がありません" in report.read_text()
+    plan.write_text(json.dumps({"suites": [], "aws": True, "aws_portal_only": True}))
+    assert requirement_evidence.main() == 1
+    assert "JUnitを読み込めません　replay.xml" in report.read_text()
+    replay.write_text("<testsuite/>")
+    with pytest.raises(SystemExit) as result:
+        runpy.run_path(requirement_evidence.__file__, run_name="__main__")
+    assert result.value.code == 0
+    page = (tmp_path / "evidence/items/画面.md").read_text()
+    assert "部分実行" in page and "確認した応答は200" in page and "対象外" in page
+    monkeypatch.setattr(sys, "argv", ["evidence", "--replay", str(replay)])
+    assert requirement_evidence.main() == 1
+    assert "検証未完了" in (tmp_path / "evidence/items/画面.md").read_text()
+    aws.unlink()
+    assert requirement_evidence.main() == 1
+    assert "JUnitを読み込めません　aws-emulator.xml" in report.read_text()
 
 
 def test_required_parameter_ids_survive_collection_changes(tmp_path):

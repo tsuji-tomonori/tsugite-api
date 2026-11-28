@@ -1,5 +1,6 @@
 """カタログのCDKスタックを組み立てる。"""
 
+import hashlib
 import json
 import re
 import tomllib
@@ -9,7 +10,7 @@ from aws_cdk import CfnOutput, Stack
 from aws_cdk import aws_lambda as fn
 from constructs import Construct
 
-from .components.bindings import UpstreamBindings
+from .components.bindings import UpstreamBindings, sample_target
 from .components.chat import PortalChat
 from .components.database import CatalogDatabase
 from .components.delivery import PortalDelivery
@@ -41,7 +42,16 @@ class CatalogStack(Stack):
         database = CatalogDatabase(self, "Database")
         runtime = ApiRuntime(self, "Runtime", database.cluster, param, code, dependency_code)
         chat = PortalChat(self, "Chat", runtime.api, database.cluster, code, runtime.dependencies)
-        schema = database.install_schema(runtime.role, code, runtime.dependencies, chat.worker_role)
+        sample = {}
+        if not config_file:
+            sample = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
+            sample["target"] = sample_target("sandbox")
+            sample["digest"] = hashlib.sha256(
+                (ROOT / "build/lambda/catalog-sample.json").read_bytes()
+            ).hexdigest()
+        schema = database.install_schema(
+            runtime.role, code, runtime.dependencies, chat.worker_role, sample, runtime.specifications
+        )
         schema.node.add_dependency(chat)
         runtime.api.node.add_dependency(schema)
         runtime.authorizer.node.add_dependency(schema)
