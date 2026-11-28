@@ -220,26 +220,32 @@ def measure_base_coverage(sha):
                     break
             if not (path / "packages/tools").exists() and (path / "tools").is_dir():
                 roots = ["tools" if root == "packages/tools" else root for root in roots]
-            command = [
-                "uv",
-                "run",
-                "--locked",
-                "--all-packages",
-                "pytest",
-                "-q",
-                "--import-mode=importlib",
-                *(f"--cov={root}" for root in roots),
-                f"--cov-config={config}",
-                f"--cov-report=xml:{report}",
-            ]
-            junit = path / "artifacts/baseline-tests.xml"
-            command.append(f"--junitxml={junit}")
-            result = subprocess.run(command, cwd=path, env=env)
-            if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
-                # pytest-cov は再実行の開始時に前回のデータを消去する。
-                print("Retrying the base measurement after a Playwright timeout", flush=True)
-                result = subprocess.run(command, cwd=path, env=env)
-            result.check_returncode()
+            with (path / "pyproject.toml").open("rb") as file:
+                suites = tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
+            uv = ["uv", "run", "--locked", "--all-packages"]
+            parts = path / "artifacts/baseline-coverage"
+            parts.mkdir()
+            for index, suite in enumerate(suites):
+                # 通常のCIと同じ単位で収集し、同名テストと各スイートの補助モジュールを分離する。
+                junit = parts / f"suite-{index}.xml"
+                suite_env = {**env, "COVERAGE_FILE": str(parts / f".coverage.{index}")}
+                command = [
+                    *uv,
+                    "pytest",
+                    "-q",
+                    suite,
+                    *(f"--cov={root}" for root in roots if (path / root).is_dir()),
+                    f"--cov-config={config}",
+                    "--cov-report=",
+                    f"--junitxml={junit}",
+                ]
+                result = subprocess.run(command, cwd=path, env=suite_env)
+                if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
+                    print(f"Retrying {suite} after a Playwright timeout", flush=True)
+                    result = subprocess.run(command, cwd=path, env=suite_env)
+                result.check_returncode()
+            subprocess.run([*uv, "coverage", "combine", str(parts)], cwd=path, env=env, check=True)
+            subprocess.run([*uv, "coverage", "xml", "-o", str(report)], cwd=path, env=env, check=True)
             return line_coverage(path / report)
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", str(path)], check=True, env=env)
