@@ -2,14 +2,14 @@
 
 判定　合格
 
-対象コミット　`bec5502871507871e101ac179965525a3d6a7f62`
+対象コミット　`9f9655bbe86328519de166787becaee1a1560670`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/bec5502871507871e101ac179965525a3d6a7f62/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E5%88%9D%E5%9B%9E%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%AE%E3%81%A8%E3%81%8D%E3%80%81QR%E3%82%B3%E3%83%BC%E3%83%89%E3%81%A7%E8%AA%8D%E8%A8%BC%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/9f9655bbe86328519de166787becaee1a1560670/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E5%88%9D%E5%9B%9E%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%AE%E3%81%A8%E3%81%8D%E3%80%81QR%E3%82%B3%E3%83%BC%E3%83%89%E3%81%A7%E8%AA%8D%E8%A8%BC%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
-- 成功　登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。（5.581 秒）　`tests/e2e/browser/test_portal.py::test_mfa_registration_codes`
+- 成功　登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。（6.557 秒）　`tests/e2e/browser/test_portal.py::test_mfa_registration_codes`
   - ![認証アプリ登録の初期表示（テスト用QR）](../screenshots/login/mfa-qr.png)
-- 成功　認証アプリに渡す利用者名・発行元・設定コードが一致し、手入力欄は閉じている。（0.008 秒）　`packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`
+- 成功　認証アプリに渡す利用者名・発行元・設定コードが一致し、手入力欄は閉じている。（0.010 秒）　`packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`
 
 [テスト実行記録（JUnit XML）](%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E5%88%9D%E5%9B%9E%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%81%AE%E3%81%A8%E3%81%8D%E3%80%81QR%E3%82%B3%E3%83%BC%E3%83%89%E3%81%A7%E8%AA%8D%E8%A8%BC%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%A7%E3%81%8D%E3%82%8B.xml)
