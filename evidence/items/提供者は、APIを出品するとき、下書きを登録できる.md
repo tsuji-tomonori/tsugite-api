@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
+対象コミット　`ed2219cd4de1a18762055e8a3db74b8061b6ec7d`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81API%E3%82%92%E5%87%BA%E5%93%81%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E4%B8%8B%E6%9B%B8%E3%81%8D%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/ed2219cd4de1a18762055e8a3db74b8061b6ec7d/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81API%E3%82%92%E5%87%BA%E5%93%81%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81%E4%B8%8B%E6%9B%B8%E3%81%8D%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `tests/e2e/browser/test_portal.py::test_user_flow`
 
-結果　成功（14.362 秒）
+結果　成功（21.131 秒）
 
 提供者が保存した公開前の下書き
 
@@ -43,7 +43,7 @@ L37 成立　reply.status_code == 200 and json.loads(bytes(reply.body))['ok']
 
 `packages/backend/tests/test_integrations.py::test_https_adapter`
 
-結果　成功（0.001 秒）
+結果　成功（0.002 秒）
 
 実行したコマンド
 
@@ -88,7 +88,7 @@ L37 成立　reply.status_code == 200 and json.loads(bytes(reply.body))['ok']
 
 `packages/backend/tests/test_integrations.py::test_https_adapter`
 
-結果　成功（0.001 秒）
+結果　成功（0.002 秒）
 
 実行したコマンド
 
@@ -112,7 +112,7 @@ L70 成立　reply.status_code == 200
 
 `packages/backend/tests/test_quint_grants.py::test_product_history[products.editTest]`
 
-結果　成功（0.218 秒）
+結果　成功（0.325 秒）
 
 実行したコマンド
 
@@ -127,16 +127,16 @@ packages/backend/tests/test_quint_grants.py::test_product_history[products.editT
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-GET /api/apis/acd509d6c50f4cf3910fb04202be629d → HTTP 200（7回）
+GET /api/apis/56479bd30f644c568b5fb28cafbb41a5 → HTTP 200（7回）
 L166 成立　(product.published, bool(product.removed_at)) == (step['listed'], step['removed'])（7回）
 L167 成立　(right.status if right else 'absent') == step['status']（7回）
-PUT /api/apis/acd509d6c50f4cf3910fb04202be629d/publication → HTTP 200
+PUT /api/apis/56479bd30f644c568b5fb28cafbb41a5/publication → HTTP 200
 L132 成立　pending.json()['publication_stage'] == 'admin'
 POST /api/demo/admin → HTTP 200
-POST /api/apis/acd509d6c50f4cf3910fb04202be629d/publication-decisions → HTTP 200
-POST /api/apis/acd509d6c50f4cf3910fb04202be629d/requests → HTTP 201
-POST /api/requests/acd509d6c50f4cf3910fb04202be629d/finance/sandbox → HTTP 200
-PUT /api/apis/acd509d6c50f4cf3910fb04202be629d → HTTP 200（2回）
+POST /api/apis/56479bd30f644c568b5fb28cafbb41a5/publication-decisions → HTTP 200
+POST /api/apis/56479bd30f644c568b5fb28cafbb41a5/requests → HTTP 201
+POST /api/requests/56479bd30f644c568b5fb28cafbb41a5/finance/sandbox → HTTP 200
+PUT /api/apis/56479bd30f644c568b5fb28cafbb41a5 → HTTP 200（2回）
 ```
 
 

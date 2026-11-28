@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
+対象コミット　`ed2219cd4de1a18762055e8a3db74b8061b6ec7d`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AE%E5%AE%9F%E8%A1%8C%E7%AF%84%E5%9B%B2%E3%82%92%E5%88%B6%E9%99%90%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E6%93%8D%E4%BD%9C%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/ed2219cd4de1a18762055e8a3db74b8061b6ec7d/docs/requirements/items/%E6%8F%90%E4%BE%9B%E8%80%85%E3%81%AF%E3%80%81%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AE%E5%AE%9F%E8%A1%8C%E7%AF%84%E5%9B%B2%E3%82%92%E5%88%B6%E9%99%90%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E6%93%8D%E4%BD%9C%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `tests/e2e/browser/test_operation_console.py::test_person_operation_console`
 
-結果　成功（10.223 秒）
+結果　成功（14.458 秒）
 
 提供者が利用者の見積参照・計算を許可し、削除を除外した操作権限
 
@@ -26,7 +26,7 @@
 
 `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 
-結果　成功（0.204 秒）
+結果　成功（0.322 秒）
 
 実行したコマンド
 
@@ -41,22 +41,22 @@ packages/backend/tests/test_operation_policy.py::test_subscriber_operation_polic
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-PUT /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/publication → HTTP 200
+PUT /api/apis/f937fc50e2b4479593c53a7a92761876/publication → HTTP 200
 POST /api/demo/admin → HTTP 200
-POST /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/publication-decisions → HTTP 200
-POST /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/requests → HTTP 201
-POST /api/requests/04a3bb7136e04a5cb58259e2bccf36b6/finance/sandbox → HTTP 200
-GET /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/operation-policy → HTTP 200（4回）
+POST /api/apis/f937fc50e2b4479593c53a7a92761876/publication-decisions → HTTP 200
+POST /api/apis/f937fc50e2b4479593c53a7a92761876/requests → HTTP 201
+POST /api/requests/f937fc50e2b4479593c53a7a92761876/finance/sandbox → HTTP 200
+GET /api/apis/f937fc50e2b4479593c53a7a92761876/operation-policy → HTTP 200（4回）
 L12 成立　policy['operations'] == ['GET /items'] and policy['permissions'] == {}
 GET /api/me → HTTP 200
 L14 成立　subject in {entry['subject'] for entry in policy['members']}
 L15 成立　portal.get(url, headers=user).status_code == 403
-GET /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/operation-policy → HTTP 403
+GET /api/apis/f937fc50e2b4479593c53a7a92761876/operation-policy → HTTP 403
 L20 成立　save(subject, ['DELETE /undefined']).status_code == 422
-PUT /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/operation-policy → HTTP 422（2回）
+PUT /api/apis/f937fc50e2b4479593c53a7a92761876/operation-policy → HTTP 422（2回）
 L21 成立　save('missing', []).status_code == 422
 L23 成立　save(subject, ops).raise_for_status().json() == {'subject': subject, 'operations': ops}（3回）
-PUT /api/apis/04a3bb7136e04a5cb58259e2bccf36b6/operation-policy → HTTP 200（3回）
+PUT /api/apis/f937fc50e2b4479593c53a7a92761876/operation-policy → HTTP 200（3回）
 L25 成立　saved == ({} if ops is None else {subject: ops})（3回）
 ```
 
@@ -64,7 +64,7 @@ L25 成立　saved == ({} if ops is None else {subject: ops})（3回）
 
 `packages/backend/tests/test_quint_policy.py::test_operation_policy[credentials.operationsTest]`
 
-結果　成功（0.000 秒）
+結果　成功（0.001 秒）
 
 実行したコマンド
 

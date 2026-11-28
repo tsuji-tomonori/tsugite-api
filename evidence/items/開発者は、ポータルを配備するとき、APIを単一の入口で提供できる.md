@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
+対象コミット　`ed2219cd4de1a18762055e8a3db74b8061b6ec7d`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E9%96%8B%E7%99%BA%E8%80%85%E3%81%AF%E3%80%81%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%AB%E3%82%92%E9%85%8D%E5%82%99%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E3%82%92%E5%8D%98%E4%B8%80%E3%81%AE%E5%85%A5%E5%8F%A3%E3%81%A7%E6%8F%90%E4%BE%9B%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/ed2219cd4de1a18762055e8a3db74b8061b6ec7d/docs/requirements/items/%E9%96%8B%E7%99%BA%E8%80%85%E3%81%AF%E3%80%81%E3%83%9D%E3%83%BC%E3%82%BF%E3%83%AB%E3%82%92%E9%85%8D%E5%82%99%E3%81%99%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E3%82%92%E5%8D%98%E4%B8%80%E3%81%AE%E5%85%A5%E5%8F%A3%E3%81%A7%E6%8F%90%E4%BE%9B%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `packages/infra/tests/test_stack.py::test_access_boundaries`
 
-結果　成功（0.206 秒）
+結果　成功（0.359 秒）
 
 実行したコマンド
 
@@ -36,7 +36,7 @@ L97 成立　function['Properties']['Environment']['Variables']['ORIGIN_SECRET']
 
 `packages/infra/tests/test_cost.py::test_cost_drivers_are_bounded`
 
-結果　成功（0.220 秒）
+結果　成功（0.336 秒）
 
 実行したコマンド
 
@@ -55,7 +55,7 @@ L32 成立　retention == {30: 7, 90: 1}
 
 `packages/backend/tests/test_auth.py::test_portal_origin_with_valid_access_token[missing]`
 
-結果　成功（0.839 秒）
+結果　成功（1.046 秒）
 
 実行したコマンド
 
@@ -77,7 +77,7 @@ L109 成立　denied.status_code == 403 and denied.json() == {'detail': '入口�
 
 `packages/backend/tests/test_auth.py::test_portal_origin_with_valid_access_token[incorrect]`
 
-結果　成功（0.144 秒）
+結果　成功（0.189 秒）
 
 実行したコマンド
 
@@ -99,7 +99,7 @@ L109 成立　denied.status_code == 403 and denied.json() == {'detail': '入口�
 
 `packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_each_invocation`
 
-結果　成功（0.214 秒）
+結果　成功（0.304 秒）
 
 実行したコマンド
 
@@ -114,14 +114,14 @@ packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_e
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-PUT /api/apis/cc282191cdeb464eabbe0b27692f6dd9/publication → HTTP 200
+PUT /api/apis/db9911cde7e2407da2e269d2ac7bd16d/publication → HTTP 200
 POST /api/demo/admin → HTTP 200
-POST /api/apis/cc282191cdeb464eabbe0b27692f6dd9/publication-decisions → HTTP 200
-POST /api/apis/cc282191cdeb464eabbe0b27692f6dd9/requests → HTTP 201
+POST /api/apis/db9911cde7e2407da2e269d2ac7bd16d/publication-decisions → HTTP 200
+POST /api/apis/db9911cde7e2407da2e269d2ac7bd16d/requests → HTTP 201
 POST /api/credentials → HTTP 201
 L27 成立　handler({**incoming, 'headers': {'authorization': user['Authorization']}}, None) == {'isAuthorized': False}（2回）
 L30 成立　handler(incoming, None) == {'isAuthorized': False}
-POST /api/requests/cc282191cdeb464eabbe0b27692f6dd9/finance/sandbox → HTTP 200（2回）
+POST /api/requests/db9911cde7e2407da2e269d2ac7bd16d/finance/sandbox → HTTP 200（2回）
 L37 成立　handler(incoming, None) == {'isAuthorized': True, 'context': {'subject': 'consumer', 'project': 'finance'}}（2回）
 L43 成立　handler(direct, None) == {'isAuthorized': False}（2回）
 L44 成立　handler({**incoming, 'requestContext': {'requestId': 'wrong-env'}, 'rawPath': incoming['rawPath'].replace('sandbox', 'production')}, None) == {'isAuthorized': False}（5回）

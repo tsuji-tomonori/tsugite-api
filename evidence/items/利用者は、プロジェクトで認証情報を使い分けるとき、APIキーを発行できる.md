@@ -2,9 +2,9 @@
 
 判定　合格
 
-対象コミット　`fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8`
+対象コミット　`ed2219cd4de1a18762055e8a3db74b8061b6ec7d`
 
-[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/fbd3c6ebe3106d83605b6a738f0b0fcd8d5201a8/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%A7%E8%AA%8D%E8%A8%BC%E6%83%85%E5%A0%B1%E3%82%92%E4%BD%BF%E3%81%84%E5%88%86%E3%81%91%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E3%82%AD%E3%83%BC%E3%82%92%E7%99%BA%E8%A1%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
+[検証した要件と変更履歴](https://github.com/tsuji-tomonori/tsugite-api/blob/ed2219cd4de1a18762055e8a3db74b8061b6ec7d/docs/requirements/items/%E5%88%A9%E7%94%A8%E8%80%85%E3%81%AF%E3%80%81%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%A7%E8%AA%8D%E8%A8%BC%E6%83%85%E5%A0%B1%E3%82%92%E4%BD%BF%E3%81%84%E5%88%86%E3%81%91%E3%82%8B%E3%81%A8%E3%81%8D%E3%80%81API%E3%82%AD%E3%83%BC%E3%82%92%E7%99%BA%E8%A1%8C%E3%81%A7%E3%81%8D%E3%82%8B.md)
 
 ## 実行したテストと証跡
 
@@ -12,7 +12,7 @@
 
 `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console`
 
-結果　成功（11.931 秒）
+結果　成功（16.386 秒）
 
 同じプロジェクトの本人専用キーと共有キー。範囲と状態を確認
 
@@ -22,7 +22,7 @@
 
 `tests/e2e/aws/test_scoped_keys.py::test_scoped_keys_reach_https`
 
-結果　成功（2.145 秒）
+結果　成功（2.769 秒）
 
 実行したコマンド
 
@@ -38,16 +38,16 @@ EmulatorのCognitoで同一プロジェクトの2人を認証。共有キーと�
 GET /api/me → HTTP 200（2回）
 L73 成立　peer_identity['projects'] == ['finance'] and peer_identity['subject'] != subject
 POST /api/apis → HTTP 201（2回）
-PUT /api/apis/c0c5fd818d804eb0be9de094dd3b6930/publication → HTTP 200
-POST /api/apis/c0c5fd818d804eb0be9de094dd3b6930/publication-decisions → HTTP 200
-POST /api/apis/c0c5fd818d804eb0be9de094dd3b6930/requests → HTTP 201
-POST /api/requests/c0c5fd818d804eb0be9de094dd3b6930/finance/production → HTTP 200
-PUT /api/apis/d59a5ead403445c8aa01627470555a6a/publication → HTTP 200
-POST /api/apis/d59a5ead403445c8aa01627470555a6a/publication-decisions → HTTP 200
-POST /api/apis/d59a5ead403445c8aa01627470555a6a/requests → HTTP 201
-POST /api/requests/d59a5ead403445c8aa01627470555a6a/finance/production → HTTP 200
+PUT /api/apis/583dbb4d52e54d3898bd5a555abe768d/publication → HTTP 200
+POST /api/apis/583dbb4d52e54d3898bd5a555abe768d/publication-decisions → HTTP 200
+POST /api/apis/583dbb4d52e54d3898bd5a555abe768d/requests → HTTP 201
+POST /api/requests/583dbb4d52e54d3898bd5a555abe768d/finance/production → HTTP 200
+PUT /api/apis/42ca6d9ea396416982ea2f32583ed6f3/publication → HTTP 200
+POST /api/apis/42ca6d9ea396416982ea2f32583ed6f3/publication-decisions → HTTP 200
+POST /api/apis/42ca6d9ea396416982ea2f32583ed6f3/requests → HTTP 201
+POST /api/requests/42ca6d9ea396416982ea2f32583ed6f3/finance/production → HTTP 200
 POST /api/keys → HTTP 201（2回）
-GET /api/invoke/c0c5fd818d804eb0be9de094dd3b6930/production/finance/items → HTTP 200（2回）
+GET /api/invoke/583dbb4d52e54d3898bd5a555abe768d/production/finance/items → HTTP 200（2回）
 L103 成立　success.raise_for_status().json() == {'items': [{'sku': 'TS-01', 'stock': 12}]}（2回）
 GET /api/audit → HTTP 200（2回）
 L108 成立　{e['action'] for e in journal} == {'invoke.start', 'invoke.end'}（2回）
@@ -56,13 +56,13 @@ L114 成立　len(logs) == 1（2回）
 L116 成立　(log['key_id'], log['request_id'], log['method'], log['operation'], log['status']) == (issued[kind]['id'], trace, 'GET', '/items', 200)（6回）
 L126 成立　all((key['secret'] not in sample for key in issued.values()))（2回）
 L128 成立　api.get(read_rates, headers=auth).status_code == 403（2回）
-GET /api/invoke/d59a5ead403445c8aa01627470555a6a/production/finance/rates/JPY → HTTP 403（2回）
-GET /api/invoke/c0c5fd818d804eb0be9de094dd3b6930/production/finance/items → HTTP 403
+GET /api/invoke/42ca6d9ea396416982ea2f32583ed6f3/production/finance/rates/JPY → HTTP 403（2回）
+GET /api/invoke/583dbb4d52e54d3898bd5a555abe768d/production/finance/items → HTTP 403
 L131 成立　stolen.status_code in {401, 403}
-DELETE /api/keys/8bfbd4e42e2844b2b7ecdf6114188213 → HTTP 200
+DELETE /api/keys/ce57ac3723134b3d8af305e77ef01107 → HTTP 200
 L134 成立　api.get(read_stock, headers=auth).status_code in {401, 403}（2回）
-GET /api/invoke/c0c5fd818d804eb0be9de094dd3b6930/production/finance/items → HTTP 401（2回）
-DELETE /api/keys/fdc448159b8b43d48922039e62133450 → HTTP 200
+GET /api/invoke/583dbb4d52e54d3898bd5a555abe768d/production/finance/items → HTTP 401（2回）
+DELETE /api/keys/ffcb22528894402080dbfac6410b56f9 → HTTP 200
 L136 成立　upstream == [('GET', '/warehouse/v1/items')] * 2
 ```
 
@@ -90,7 +90,7 @@ L106 成立　allowed == step['permitted']（7回）
 
 `packages/backend/tests/test_required_credentials.py::test_legacy_credential_inventory_and_independent_revocation[all-approved]`
 
-結果　成功（0.487 秒）
+結果　成功（0.314 秒）
 
 実行したコマンド
 
@@ -105,18 +105,18 @@ packages/backend/tests/test_required_credentials.py::test_legacy_credential_inve
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-PUT /api/apis/c3fd3c320d9148c4a4ae8b660838c9db/publication → HTTP 200
+PUT /api/apis/85fdfe592fe943c2bb64687e2fa9ae6a/publication → HTTP 200
 POST /api/demo/admin → HTTP 200
-POST /api/apis/c3fd3c320d9148c4a4ae8b660838c9db/publication-decisions → HTTP 200
-POST /api/apis/c3fd3c320d9148c4a4ae8b660838c9db/requests → HTTP 201
-POST /api/requests/c3fd3c320d9148c4a4ae8b660838c9db/finance/sandbox → HTTP 200
+POST /api/apis/85fdfe592fe943c2bb64687e2fa9ae6a/publication-decisions → HTTP 200
+POST /api/apis/85fdfe592fe943c2bb64687e2fa9ae6a/requests → HTTP 201
+POST /api/requests/85fdfe592fe943c2bb64687e2fa9ae6a/finance/sandbox → HTTP 200
 GET /api/key-assets → HTTP 200
 L274 成立　available.status_code == 200 and any((asset['id'] == asset_id for asset in available.json()))
 POST /api/keys → HTTP 201（2回）
 L279 成立　response.status_code == 201（2回）
 L282 成立　first['id'] != second['id'] and first['secret'] != second['secret']
 L283 成立　portal.delete(f"/api/keys/{first['id']}", headers=user).json()['revoked']
-DELETE /api/keys/c2011f258c6a48e4a4282ff30a5e5766 → HTTP 200
+DELETE /api/keys/bc57f099b8e448dbaf79ea7a706b1c4f → HTTP 200
 GET /api/keys → HTTP 200
 L285 成立　keys[first['id']]['revoked'] and (not keys[second['id']]['revoked'])
 L286 成立　keys[second['id']]['api_ids'] == payload['api_ids']
@@ -128,7 +128,7 @@ GET /api/invoke/stock-lookup/sandbox/finance/items → HTTP 200
 
 `packages/backend/tests/test_required_credentials.py::test_legacy_credential_inventory_and_independent_revocation[specific-api]`
 
-結果　成功（0.482 秒）
+結果　成功（0.317 秒）
 
 実行したコマンド
 
@@ -143,18 +143,18 @@ packages/backend/tests/test_required_credentials.py::test_legacy_credential_inve
 POST /api/demo/provider → HTTP 200
 POST /api/demo/consumer → HTTP 200
 POST /api/apis → HTTP 201
-PUT /api/apis/4f87160af4b8466a90113f8a27030774/publication → HTTP 200
+PUT /api/apis/22a87ef805a7429eb4d66c6f2ae8b4fe/publication → HTTP 200
 POST /api/demo/admin → HTTP 200
-POST /api/apis/4f87160af4b8466a90113f8a27030774/publication-decisions → HTTP 200
-POST /api/apis/4f87160af4b8466a90113f8a27030774/requests → HTTP 201
-POST /api/requests/4f87160af4b8466a90113f8a27030774/finance/sandbox → HTTP 200
+POST /api/apis/22a87ef805a7429eb4d66c6f2ae8b4fe/publication-decisions → HTTP 200
+POST /api/apis/22a87ef805a7429eb4d66c6f2ae8b4fe/requests → HTTP 201
+POST /api/requests/22a87ef805a7429eb4d66c6f2ae8b4fe/finance/sandbox → HTTP 200
 GET /api/key-assets → HTTP 200
 L274 成立　available.status_code == 200 and any((asset['id'] == asset_id for asset in available.json()))
 POST /api/keys → HTTP 201（2回）
 L279 成立　response.status_code == 201（2回）
 L282 成立　first['id'] != second['id'] and first['secret'] != second['secret']
 L283 成立　portal.delete(f"/api/keys/{first['id']}", headers=user).json()['revoked']
-DELETE /api/keys/f619dbb3354e4e38b81c7e54ae9f11f6 → HTTP 200
+DELETE /api/keys/3f3e7acf4a784a9294bd902e63e17b31 → HTTP 200
 GET /api/keys → HTTP 200
 L285 成立　keys[first['id']]['revoked'] and (not keys[second['id']]['revoked'])
 L286 成立　keys[second['id']]['api_ids'] == payload['api_ids']
