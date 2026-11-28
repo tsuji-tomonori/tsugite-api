@@ -139,12 +139,6 @@ class ListingInput(Input):
     #: 商品を分類するタグ
     tags: list[CatalogTag] = Field(default_factory=list[CatalogTag], max_length=20)
 
-    @field_validator("tags")
-    @classmethod
-    def unique_tags(cls, tags: list[str]) -> list[str]:
-        """入力順を保ち、同じタグを一件にまとめる。"""
-        return list(dict.fromkeys(tags))
-
     #: 環境別の接続先
     targets: dict[Env, str] = Field(min_length=1, max_length=3)
     #: 接続先APIの基底パス
@@ -155,6 +149,12 @@ class ListingInput(Input):
     offers: dict[Env, Offer] | None = None
     #: 公開版の変更説明
     release_note: str = Field("", max_length=2000)
+
+    @field_validator("tags")
+    @classmethod
+    def unique_tags(cls, tags: list[str]) -> list[str]:
+        """入力順を保ち、同じタグを一件にまとめる。"""
+        return list(dict.fromkeys(tags))
 
 
 #: カタログに登録済みのAPIを編集する入力

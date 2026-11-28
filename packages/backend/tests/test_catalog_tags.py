@@ -40,7 +40,7 @@ def test_catalog_tag_selection(portal):
                 address,
                 headers=owner,
                 params={"revision": current["revision"]},
-                json={**FORM, **changes},
+                json={**FORM, "slug": current["slug"], **changes},
             )
             .raise_for_status()
             .json()

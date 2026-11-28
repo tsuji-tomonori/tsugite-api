@@ -26,11 +26,11 @@ class Mutation:
 MUTATIONS = (
     Mutation(
         "catalog-tags",
-        "選択した商品タグによる絞り込みを外す",
-        "packages/backend/src/app/apis/catalog/catalog.py",
-        "rows = [row for row in rows if tag in catalog_tags(row)]",
-        "rows = list(rows)",
-        "packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection",
+        "閲覧可能なタグを絞り込み候補から除く",
+        "packages/frontend/src/web_app/components/catalog.py",
+        'set(ctx["available_tags"])',
+        "set()",
+        "packages/frontend/tests/test_required_product_views.py::test_catalog_displays_matching_product",
     ),
     Mutation(
         "page-heading",
