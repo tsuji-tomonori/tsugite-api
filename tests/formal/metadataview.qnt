@@ -9,7 +9,7 @@ module metadataview {
     ruleActive' = rule, groupLed' = leader, memberLinked' = sharedMember,
     visible' = (rule and leader and sharedMember)
   }
-  action init = showRelated(false, false, false)
+  action init = all { ruleActive' = false, groupLed' = false, memberLinked' = false, visible' = false }
   action step = {
     nondet rule = Bool.oneOf()
     nondet leader = Bool.oneOf()
