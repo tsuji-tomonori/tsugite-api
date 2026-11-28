@@ -33,6 +33,14 @@ MUTATIONS = (
         "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
     ),
     Mutation(
+        "item-evidence",
+        "観測結果のない成功ケースを受理する",
+        "packages/tools/testing/requirement_evidence.py",
+        "(len(commands) != 1 or not observations)",
+        "(len(commands) != 1)",
+        "tests/architecture/tools/test_item_evidence.py::test_item_requires_observed_evidence",
+    ),
+    Mutation(
         "table-crud",
         "返すトークンはそのままに短期トークン表の保存期限だけを発行時刻より前にする",
         "packages/backend/src/app/apis/governance/credentials.py",

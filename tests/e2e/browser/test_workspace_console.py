@@ -234,7 +234,7 @@ def test_consumer_project_directory(tmp_path: Path, request: pytest.FixtureReque
         browser.close()
 
 
-def test_retire_workspace_units(tmp_path: Path) -> None:
+def test_retire_workspace_units(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     """管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "retire.db")}
     with (
@@ -263,8 +263,13 @@ def test_retire_workspace_units(tmp_path: Path) -> None:
         menu(page, "部署")
         page.get_by_role("link", name="child", exact=True).click()
         expect(page.get_by_role("heading", name="new / child", exact=True)).to_be_visible()
+        capture_image(
+            request.node, "workspace", page, "transferred", "移管先 new の配下にある子部署 child"
+        )
         open_form(page, "移管・削除")
         page.get_by_role("button", name="部署を削除", exact=True).click()
         expect(page.get_by_role("table", name="部署一覧")).to_be_visible()
         expect(page.get_by_role("link", name="child", exact=True)).to_have_count(0)
+        expect(page.get_by_role("link", name="new", exact=True)).to_be_visible()
+        capture_image(request.node, "workspace", page, "retired", "child の削除後、new が残った部署一覧")
         browser.close()

@@ -172,6 +172,22 @@ def test_submit_from_inquiries(demo_url: str, request: pytest.FixtureRequest) ->
         page.reload()
         expect(ticket.get_by_role("rowheader", name=key, exact=True)).to_be_visible()
         expect(ticket).to_have_count(1)
+        admin = browser.new_page()
+        admin.goto(demo_url)
+        admin.get_by_role("button", name="管理者", exact=True).click()
+        navigate(admin, "問い合わせ")
+        admin.get_by_label("問い合わせの表示対象").select_option("incoming")
+        incoming = admin.get_by_role("row").filter(has_text=key)
+        incoming.get_by_text("回答する", exact=True).click()
+        answer = "プロジェクトの詳細画面から利用を申請してください。"
+        incoming.get_by_label("回答", exact=True).fill(answer)
+        incoming.get_by_role("button", name="回答を送信").click()
+        expect(incoming.get_by_text(answer, exact=True)).to_be_visible()
+        page.reload()
+        expect(ticket.get_by_text(answer, exact=True)).to_be_visible()
+        capture_image(
+            request.node, "inquiries", page, "answered", "受付番号と運営の回答を確認した申請者の履歴"
+        )
         browser.close()
 
 
@@ -241,6 +257,15 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(mobile.get_by_text("該当するAPIはありません。")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(0)
             capture(mobile, "empty", "該当なしを明示し、検索条件を変更できる画面")
+            desktop.goto(demo_url + "/#/api/" + ids[0])
+            detail = desktop.locator(".doc-operation").filter(has_text="GET /items/{sku}")
+            detail.locator("summary").first.click()
+            schema = detail.get_by_text("application/json のスキーマ", exact=True).first
+            schema.click()
+            fields = schema.locator("..").locator("pre")
+            expect(fields).to_contain_text('"stock"')
+            fields.scroll_into_view_if_needed()
+            capture(desktop, "stock-schema", "倉庫在庫の詳細操作で返るSKUと在庫数の仕様")
         browser.close()
     request.node.user_properties.append(
         (
@@ -406,6 +431,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             capture(admin, "members", "管理者が追加した利用者と所属プロジェクト")
             row.get_by_role("button", name="削除", exact=True).click()
             expect(row).to_have_count(0)
+            capture(admin, "member-removed", "catalog-reader@example.org の削除後のユーザー一覧")
             recipient = "営業部 / 受注から出荷までの納期改善"
             for view, label, field, option, expected in (
                 (admin, "管理者からのお知らせ", "送信先", recipient, "finance"),
@@ -488,7 +514,18 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             provider.get_by_role("button", name="APIを削除").click()
             expect(provider.get_by_text("APIを削除しました")).to_be_visible()
-            capture(provider, "deleted", "削除操作の結果")
+            navigate(provider, "提供するAPI")
+            provider.locator("summary").filter(has_text="検索条件").click()
+            provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
+            provider.get_by_role("button", name="検索", exact=True).click()
+            expect(provider.get_by_role("heading", name="API一覧（0件）")).to_be_visible()
+            expect(provider.get_by_role("link", name="棚卸・在庫照会", exact=True)).to_have_count(0)
+            expect(provider.get_by_text("絞り込み中", exact=True)).to_be_visible()
+            keyword = provider.get_by_label("キーワードで検索")
+            if not keyword.is_visible():
+                provider.locator("summary").filter(has_text="検索条件").click()
+            expect(keyword).to_have_value("棚卸・在庫照会")
+            capture(provider, "deleted", "削除した「棚卸・在庫照会」で検索した提供一覧は0件")
             assert api.get(path, headers=call).status_code == 404
         browser.close()
 
