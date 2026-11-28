@@ -92,6 +92,10 @@ def test_metadata_supervisor_console(tmp_path, request):
         expect(projects.get_by_role("link", name="共同調査")).to_be_visible()
         expect(projects.get_by_role("link", name="別部署の案件")).to_have_count(0)
         capture_image(
-            request.node, "metadata", projects, "metadata-supervisor-projects", "営業部の上長から見た兼務先"
+            request.node,
+            "metadata",
+            projects,
+            "metadata-supervisor-projects",
+            "営業部の上長から見た兼務先",
         )
         browser.close()

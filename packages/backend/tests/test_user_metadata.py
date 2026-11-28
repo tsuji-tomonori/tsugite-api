@@ -129,7 +129,8 @@ def test_configurable_visibility_fields(portal):
     assert put("/metadata/team-role", label="担当", leader_field="missing").status_code == 422
     invalid = put("/metadata/team-role", label="担当", public_values=True, leader_field="company")
     assert invalid.status_code == 422
-    assert put("/metadata/team-role", label="担当").raise_for_status().json()["leader_field"] == "company"
+    retained = put("/metadata/team-role", label="担当").raise_for_status().json()
+    assert retained["leader_field"] == "company"
     put("/metadata/team-role", label="担当", leader_field="department").raise_for_status()
     assert "design" not in values(lead)
     put("/units/hidden-parent", kind="department", name="非公開部署").raise_for_status()
