@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from packages.tools.design.acceptance_history import compare
 
@@ -98,3 +99,35 @@ def test_implementation_change_without_test_change_requires_history(repository):
     ]
     head = repository({path: body + "- 2026-11-29 配送商品を追加した。\n"})
     assert compare(base, head) == []
+
+
+def test_source_binding_survives_formatting_and_requires_reason_to_remove(repository):
+    """組織処理の説明だけの変更は許可し、実行条件の変更と原本指定の解除には理由を求める。"""
+    path = "docs/requirements/items/組織.md"
+    source = "packages/backend/src/lifecycle.py"
+    code = '"""組織。"""\ndef retire():\n    return True\n'
+    body = f"# 組織\n<!-- REQ-068 -->\n\n### 受入テスト\n\n- 実装原本 `{source}`\n\n### 変更履歴\n"
+    base = repository({source: code, path: body})
+    head = repository({source: code.replace("組織。", "組織を削除する。")})
+    assert compare(base, head) == []
+    head = repository({source: code.replace("True", "False")})
+    assert len(compare(base, head)) == 1
+    head = repository({source: code, path: body.replace(f"- 実装原本 `{source}`", "")})
+    assert len(compare(base, head)) == 1
+    head = repository({path: body.replace(source, "missing.py") + "- 2026-11-29 移設。\n"})
+    assert compare(base, head) == ["実装原本が存在しません　missing.py"]
+
+
+def test_verify_requires_history_comparison():
+    """PRの必須計画ジョブは取得した全履歴とPRのベースSHAから受入テストを逆引きする。"""
+    root = Path(__file__).resolve().parents[3]
+    plan = yaml.safe_load((root / ".github/workflows/check.yml").read_text())["jobs"]["plan"]
+    (gate,) = [step for step in plan["steps"] if "design.acceptance_history" in step.get("run", "")]
+    checkout = next(
+        step for step in plan["steps"] if step.get("uses", "").startswith("actions/checkout@")
+    )
+    assert "if" not in plan and "if" not in gate and "continue-on-error" not in gate
+    assert checkout["with"]["fetch-depth"] == 0
+    assert checkout["with"]["ref"] == "${{ github.event.pull_request.head.sha }}"
+    assert gate["env"]["BASE_SHA"] == "${{ github.event.pull_request.base.sha }}"
+    assert gate["run"] == 'python3 -m packages.tools.design.acceptance_history --base "$BASE_SHA"'

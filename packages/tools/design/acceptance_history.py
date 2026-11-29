@@ -112,9 +112,11 @@ def findings(before, after):
         if path in after.sources and path not in after.tree:
             errors.append(f"実装原本が存在しません　{path}")
         old, new = before.tree.get(path), after.tree.get(path)
-        if old == new or (old and new and source_value(path, old) == source_value(path, new)):
-            continue
-        for key in sorted(before.sources.get(path, set()) | after.sources.get(path, set())):
+        previous = before.sources.get(path, set())
+        current = after.sources.get(path, set())
+        unchanged = old == new or (old and new and source_value(path, old) == source_value(path, new))
+        affected = previous - current if unchanged else previous | current
+        for key in sorted(affected):
             if key in after.reasons and not after.reasons[key] - before.reasons.get(key, set()):
                 errors.append(f"{key}: 実装原本の変更を要件の変更履歴に記録してください　{path}")
     for node in sorted(after.tests):

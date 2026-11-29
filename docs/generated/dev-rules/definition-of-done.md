@@ -753,14 +753,16 @@
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
 
-### 開発ツール（151項目）
+### 開発ツール（153項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| 組織削除のE2Eを追加すると、別の要件を同時に編集しても未登録として検出する。 | — | [test_orphan_journey_cannot_pass_with_unrelated_requirement](../../../packages/tools/tests/test_acceptance_history.py#L39) |
-| 12商品から24商品への期待値変更は、同じ検査を参照する全要件に新しい理由を求める。 | — | [test_history_requires_each_owning_requirement](../../../packages/tools/tests/test_acceptance_history.py#L54) |
-| 配備後のテストをPR受入と区別し、廃止した配備先テストの参照が残れば検出する。 | — | [test_deployed_test_requires_its_actual_deployment_link](../../../packages/tools/tests/test_acceptance_history.py#L72) |
-| 商品台帳の整形だけなら通り、テストを変えずに商品を追加した場合も参照元の理由を求める。 | — | [test_implementation_change_without_test_change_requires_history](../../../packages/tools/tests/test_acceptance_history.py#L87) |
+| 組織削除のE2Eを追加すると、別の要件を同時に編集しても未登録として検出する。 | — | [test_orphan_journey_cannot_pass_with_unrelated_requirement](../../../packages/tools/tests/test_acceptance_history.py#L40) |
+| 12商品から24商品への期待値変更は、同じ検査を参照する全要件に新しい理由を求める。 | — | [test_history_requires_each_owning_requirement](../../../packages/tools/tests/test_acceptance_history.py#L55) |
+| 配備後のテストをPR受入と区別し、廃止した配備先テストの参照が残れば検出する。 | — | [test_deployed_test_requires_its_actual_deployment_link](../../../packages/tools/tests/test_acceptance_history.py#L73) |
+| 商品台帳の整形だけなら通り、テストを変えずに商品を追加した場合も参照元の理由を求める。 | — | [test_implementation_change_without_test_change_requires_history](../../../packages/tools/tests/test_acceptance_history.py#L88) |
+| 組織処理の説明だけの変更は許可し、実行条件の変更と原本指定の解除には理由を求める。 | — | [test_source_binding_survives_formatting_and_requires_reason_to_remove](../../../packages/tools/tests/test_acceptance_history.py#L104) |
+| PRの必須計画ジョブは取得した全履歴とPRのベースSHAから受入テストを逆引きする。 | — | [test_verify_requires_history_comparison](../../../packages/tools/tests/test_acceptance_history.py#L121) |
 | 標準構成の接続を描き、認可経路の変更と生成モデルの切り離しを反映する。 | — | [test_overview_tracks_deployed_routes_and_models](../../../packages/tools/tests/test_architecture_overview.py#L16) |
 | 管理者がいないときだけメールで招待し、作成したユーザーの識別子を次のジョブに渡す。 | — | [test_invite_delivers_password_by_email](../../../packages/tools/tests/test_bootstrap_admin.py#L29) |
 | 管理者が既にいるときは招待と権限付与の両方を省く。 | — | [test_existing_admin_skips_writes_in_both_jobs](../../../packages/tools/tests/test_bootstrap_admin.py#L55) |
