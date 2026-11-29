@@ -2,7 +2,7 @@
 
 # Runtime のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -24,265 +24,452 @@
 | [`TsugiteApi-Runtime-Specifications-Policy`](#r-runtimespecificationspolicy001e76f5) | `AWS::S3::BucketPolicy` |
 | [`TsugiteApi-Runtime-TokenSigner`](#r-runtimetokensigner23a3a8a2) | `AWS::SecretsManager::Secret` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-Access` |
-| [`TsugiteApi-Runtime-AccessLogs`](#r-accesslogs8b620eca) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-AccessLogs` |
-| [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-Api` |
-| [`TsugiteApi-Runtime-ApiLogs`](#r-apilogs3d05d88b) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-ApiLogs` |
-| [`TsugiteApi-Runtime-OriginKey`](#r-originkey10cf34fb) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-OriginKey` |
-| [`TsugiteApi-Runtime-RuntimeRole`](#r-runtimerolefd8790a4) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-RuntimeRole` |
-| [`TsugiteApi-Runtime-Specifications`](#r-runtimespecifications07bbfa98) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-Specifications` |
-| [`TsugiteApi-Runtime-TokenSigner`](#r-runtimetokensigner23a3a8a2) | `TsugiteAPI` | `Runtime` | `AWS-CDK` | `TsugiteApi-Runtime-TokenSigner` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-access9901b1ff"></a>
 
-### `TsugiteApi-Runtime-Access`
+## `TsugiteApi-Runtime-Access`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　商品APIの認証情報と利用権を検査する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[2]` | `TsugiteApi-Runtime-RuntimeRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `933f3bd492f55e8267ba9788f38247296fcbf11f884d0d120042d90f34408d77.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.DSQL_HOST` | `${GetAtt:TsugiteApi-Database.Endpoint}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_USER` | `tsugite_app` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.HUB_SETTINGS_PARAMETER` | `/TsugiteApi/portal` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.ORIGIN_SECRET` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.TOKEN_SIGNING_KEY` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `api_auth.authorizer.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Runtime-Dependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Runtime-AccessLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `768` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `60` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `933f3bd492f55e8267ba9788f38247296fcbf11f884d0d120042d90f34408d77.zip` |
+| `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
+| `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
+| `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
+| `Environment.Variables.ORIGIN_SECRET` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` |
+| `Environment.Variables.TOKEN_SIGNING_KEY` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `api_auth.authorizer.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Runtime-AccessLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `60` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-Access` |
 
 <a id="r-runtimeaccesscurrentversionbe034e2a907d7144dfb9c5129b4fea10f62d596b"></a>
 
-### `TsugiteApi-Runtime-Access-CurrentVersion`
+## `TsugiteApi-Runtime-Access-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　商品APIの認証情報と利用権を検査するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-version-dependson) |
-| `Description` | `${Ref:RuntimeAccessCurrentVersionBE034E2A907d7144dfb9c5129b4fea10f62d596bCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Access}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A907d7144dfb9c5129b4fea10f62d596bCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-runtimeaccessapiauthb5993954"></a>
 
-### `TsugiteApi-Runtime-Access-api-auth`
+## `TsugiteApi-Runtime-Access-api-auth`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　商品APIの認証情報と利用権を検査するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-alias-dependson) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Access}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `RuntimeAccessFollowDeployment21E84A47` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Runtime-Access-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionAccess}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `RuntimeAccessFollowDeployment21E84A47` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Access-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionAccess}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-accesslogs8b620eca"></a>
 
-### `TsugiteApi-Runtime-AccessLogs`
+## `TsugiteApi-Runtime-AccessLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　商品APIの認証情報と利用権を検査するときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-AccessLogs` |
 
 <a id="r-apif70053cd"></a>
 
-### `TsugiteApi-Runtime-Api`
+## `TsugiteApi-Runtime-Api`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　ポータルの業務処理と承認済みの商品APIの呼び出しを実行する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[2]` | `TsugiteApi-Runtime-RuntimeRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `e6a85974e50585655f2cc0e4a4f64e67dc0d12a42c5547945ac1ca947db14f29.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.CHAT_TABLE` | `${Ref:TsugiteApi-Chat-Jobs}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.CHAT_WORKER` | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_HOST` | `${GetAtt:TsugiteApi-Database.Endpoint}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_USER` | `tsugite_app` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.HUB_SETTINGS_PARAMETER` | `/TsugiteApi/portal` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.ORIGIN_SECRET` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.SPEC_BUCKET` | `${Ref:TsugiteApi-Runtime-Specifications}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.TOKEN_SIGNING_KEY` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `app.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Runtime-Dependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Runtime-ApiLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `768` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `60` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e6a85974e50585655f2cc0e4a4f64e67dc0d12a42c5547945ac1ca947db14f29.zip` |
+| `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
+| `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
+| `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
+| `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
+| `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
+| `Environment.Variables.ORIGIN_SECRET` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` |
+| `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
+| `Environment.Variables.TOKEN_SIGNING_KEY` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `app.main.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Runtime-ApiLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `60` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-Api` |
 
 <a id="r-runtimeapicurrentversion898cca4be38e081d076f9a587d78354ab3538ec6"></a>
 
-### `TsugiteApi-Runtime-Api-CurrentVersion`
+## `TsugiteApi-Runtime-Api-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　ポータルの業務処理と承認済みの商品APIの呼び出しを実行するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-version-dependson) |
-| `Description` | `${Ref:RuntimeApiCurrentVersion898CCA4Be38e081d076f9a587d78354ab3538ec6Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Be38e081d076f9a587d78354ab3538ec6Commit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-runtimeapibackendb75bf9b8"></a>
 
-### `TsugiteApi-Runtime-Api-backend`
+## `TsugiteApi-Runtime-Api-backend`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　ポータルの業務処理と承認済みの商品APIの呼び出しを実行するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-Schema` | [`DependsOn`](parameters.md#p-aws-lambda-alias-dependson) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `RuntimeApiFollowDeployment23A21634` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Runtime-Api-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionApi}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `RuntimeApiFollowDeployment23A21634` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Api-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionApi}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-apilogs3d05d88b"></a>
 
-### `TsugiteApi-Runtime-ApiLogs`
+## `TsugiteApi-Runtime-ApiLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　ポータルの業務処理と承認済みの商品APIの呼び出しを実行するときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-ApiLogs` |
 
 <a id="r-runtimedependencies72fc0eee"></a>
 
-### `TsugiteApi-Runtime-Dependencies`
+## `TsugiteApi-Runtime-Dependencies`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　バックエンド、認可、移行、チャットワーカーの共通依存を配布する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `CompatibleArchitectures[0]` | `x86_64` | [`CompatibleArchitectures[]`](parameters.md#p-aws-lambda-layerversion-compatiblearchitectures-item) |
-| `CompatibleRuntimes[0]` | `python3.15` | [`CompatibleRuntimes[]`](parameters.md#p-aws-lambda-layerversion-compatibleruntimes-item) |
-| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
-| `Content.S3Key` | `31bcb6f29df3e69b85fe94bce2f958d646657d92f7a617fe69c262945a2fef8e.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
+| `CompatibleArchitectures[0]` | 互換性のある指示セットアーキテクチャのリスト。 | `x86_64` |
+| `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `31bcb6f29df3e69b85fe94bce2f958d646657d92f7a617fe69c262945a2fef8e.zip` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-originkey10cf34fb"></a>
 
-### `TsugiteApi-Runtime-OriginKey`
+## `TsugiteApi-Runtime-OriginKey`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::SecretsManager::Secret`
+
+用途　CloudFrontを通ったAPIリクエストを識別するための共有値を保管する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-aws-secretsmanager-secret-deletionpolicy) |
-| `GenerateSecretString.ExcludePunctuation` | `true` | [`GenerateSecretString.ExcludePunctuation`](parameters.md#p-aws-secretsmanager-secret-generatesecretstring-excludepunctuation) |
-| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-aws-secretsmanager-secret-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Delete` |
+| `GenerateSecretString.ExcludePunctuation` | パスワードから次の句読文字を除外するかどうかを指定します: ! &quot; # $ % &amp; &#x27; ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ { &#124; 〜。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-OriginKey` |
 
 <a id="r-runtimerolefd8790a4"></a>
 
-### `TsugiteApi-Runtime-RuntimeRole`
+## `TsugiteApi-Runtime-RuntimeRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　ポータルの業務処理に必要なデータと接続先へのアクセスを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-RuntimeRole` |
 
 <a id="r-runtimeroledefaultpolicy31263c89"></a>
 
-### `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy`
+## `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　ポータルの業務処理に必要なデータと接続先へのアクセスを許可するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action` | `dsql:DbConnect` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Database.ResourceArn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `ssm:GetParameter` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `arn:${Ref:AWS::Partition}:ssm:${Ref:AWS::Region}:${Ref:AWS::AccountId}:parameter/TsugiteApi/portal` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Resource` | `${GetAtt:TsugiteApi-Runtime-ApiLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Action` | `s3:PutObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Resource` | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Resource` | `${GetAtt:TsugiteApi-Runtime-AccessLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Action[0]` | `dynamodb:GetItem` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Action[1]` | `dynamodb:PutItem` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Action[2]` | `dynamodb:UpdateItem` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Resource` | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[6].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[6].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[6].Resource` | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[7].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[7].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[7].Resource` | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[8].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[8].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[8].Resource` | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[9].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[9].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[9].Resource` | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[0]` | `cognito-idp:AdminCreateUser` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[1]` | `cognito-idp:AdminDeleteUser` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[2]` | `cognito-idp:AdminGetUser` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[3]` | `cognito-idp:AdminAddUserToGroup` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[4]` | `cognito-idp:ListUsers` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Action[5]` | `cognito-idp:ListUsersInGroup` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[10].Resource` | `${GetAtt:TsugiteApi-Identities.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `RuntimeRoleDefaultPolicy31263C89` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Runtime-RuntimeRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `dsql:DbConnect` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Database.ResourceArn}` |
+| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `ssm:GetParameter` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:ssm:${Ref:AWS::Region}:${Ref:AWS::AccountId}:parameter/TsugiteApi/portal` |
+| `PolicyDocument.Statement[2].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[2].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-ApiLogs.Arn}` |
+| `PolicyDocument.Statement[3].Action` | ポリシー文書。 | `s3:PutObject` |
+| `PolicyDocument.Statement[3].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/*` |
+| `PolicyDocument.Statement[4].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[4].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[4].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[4].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-AccessLogs.Arn}` |
+| `PolicyDocument.Statement[5].Action[0]` | ポリシー文書。 | `dynamodb:GetItem` |
+| `PolicyDocument.Statement[5].Action[1]` | ポリシー文書。 | `dynamodb:PutItem` |
+| `PolicyDocument.Statement[5].Action[2]` | ポリシー文書。 | `dynamodb:UpdateItem` |
+| `PolicyDocument.Statement[5].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[5].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` |
+| `PolicyDocument.Statement[6].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[6].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[6].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
+| `PolicyDocument.Statement[7].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[7].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `PolicyDocument.Statement[8].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[8].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[8].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `PolicyDocument.Statement[9].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[9].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[9].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `PolicyDocument.Statement[10].Action[0]` | ポリシー文書。 | `cognito-idp:AdminCreateUser` |
+| `PolicyDocument.Statement[10].Action[1]` | ポリシー文書。 | `cognito-idp:AdminDeleteUser` |
+| `PolicyDocument.Statement[10].Action[2]` | ポリシー文書。 | `cognito-idp:AdminGetUser` |
+| `PolicyDocument.Statement[10].Action[3]` | ポリシー文書。 | `cognito-idp:AdminAddUserToGroup` |
+| `PolicyDocument.Statement[10].Action[4]` | ポリシー文書。 | `cognito-idp:ListUsers` |
+| `PolicyDocument.Statement[10].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
+| `PolicyDocument.Statement[10].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[10].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `RuntimeRoleDefaultPolicy31263C89` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Runtime-RuntimeRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-runtimespecifications07bbfa98"></a>
 
-### `TsugiteApi-Runtime-Specifications`
+## `TsugiteApi-Runtime-Specifications`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::S3::Bucket`
+
+用途　API商品のOpenAPI定義とその版を保管する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-s3-bucket-deletionpolicy) |
-| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | `AES256` | [`BucketEncryption.ServerSideEncryptionConfiguration[].ServerSideEncryptionByDefault.SSEAlgorithm`](parameters.md#p-aws-s3-bucket-bucketencryption-serversideencryptionconfiguration-item-serversideencryptionbydefault-ssealgorithm) |
-| `PublicAccessBlockConfiguration.BlockPublicAcls` | `true` | [`PublicAccessBlockConfiguration.BlockPublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicacls) |
-| `PublicAccessBlockConfiguration.BlockPublicPolicy` | `true` | [`PublicAccessBlockConfiguration.BlockPublicPolicy`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicpolicy) |
-| `PublicAccessBlockConfiguration.IgnorePublicAcls` | `true` | [`PublicAccessBlockConfiguration.IgnorePublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-ignorepublicacls) |
-| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | `true` | [`PublicAccessBlockConfiguration.RestrictPublicBuckets`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-restrictpublicbuckets) |
-| `VersioningConfiguration.Status` | `Enabled` | [`VersioningConfiguration.Status`](parameters.md#p-aws-s3-bucket-versioningconfiguration-status) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-s3-bucket-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | デフォルトの暗号化に使用するサーバー側の暗号化アルゴリズム。 | `AES256` |
+| `PublicAccessBlockConfiguration.BlockPublicAcls` | Amazon S3 がこの Bucket のパブリックアクセス制御リスト (ACLs) をブロックし、この Bucket 内のオブジェクトをブロックするかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.BlockPublicPolicy` | Amazon S3 がこの Bucket のパブリック Bucket ポリシーをブロックすべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.IgnorePublicAcls` | Amazon S3 が、この Bucket の Bucket と object のパブリック ACL を無視すべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | Amazon S3 がこの Bucket の公開 Bucket ポリシーを制限するかどうかを指定します。 | `true` |
+| `VersioningConfiguration.Status` | Bucket のバージョンアップ状態。 | `Enabled` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-Specifications` |
 
 <a id="r-runtimespecificationspolicy001e76f5"></a>
 
-### `TsugiteApi-Runtime-Specifications-Policy`
+## `TsugiteApi-Runtime-Specifications-Policy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::S3::BucketPolicy`
+
+用途　API商品のOpenAPI定義とその版を保管するためのバケットへのアクセス条件を強制する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Bucket` | `${Ref:TsugiteApi-Runtime-Specifications}` | [`Bucket`](parameters.md#p-aws-s3-bucketpolicy-bucket) |
-| `PolicyDocument.Statement[0].Action` | `s3:*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | `false` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Deny` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Principal.AWS` | `*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0]` | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1]` | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `Bucket` | 本ポリシーが適用されるAmazon S3 Bucket の名前。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
+| `PolicyDocument.Statement[0].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:*` |
+| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | 指定した Bucket に追加する権限を含むポリシー文書。 | `false` |
+| `PolicyDocument.Statement[0].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Deny` |
+| `PolicyDocument.Statement[0].Principal.AWS` | 指定した Bucket に追加する権限を含むポリシー文書。 | `*` |
+| `PolicyDocument.Statement[0].Resource[0]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}` |
+| `PolicyDocument.Statement[0].Resource[1]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/*` |
+| `PolicyDocument.Version` | 指定した Bucket に追加する権限を含むポリシー文書。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-runtimetokensigner23a3a8a2"></a>
 
-### `TsugiteApi-Runtime-TokenSigner`
+## `TsugiteApi-Runtime-TokenSigner`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::SecretsManager::Secret`
+
+用途　ポータルが発行するトークンの署名鍵を保管する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-aws-secretsmanager-secret-deletionpolicy) |
-| `GenerateSecretString.ExcludePunctuation` | `true` | [`GenerateSecretString.ExcludePunctuation`](parameters.md#p-aws-secretsmanager-secret-generatesecretstring-excludepunctuation) |
-| `GenerateSecretString.PasswordLength` | `64` | [`GenerateSecretString.PasswordLength`](parameters.md#p-aws-secretsmanager-secret-generatesecretstring-passwordlength) |
-| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-aws-secretsmanager-secret-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Delete` |
+| `GenerateSecretString.ExcludePunctuation` | パスワードから次の句読文字を除外するかどうかを指定します: ! &quot; # $ % &amp; &#x27; ( ) * + , - . / : ; &lt; = &gt; ? @ [ \ ] ^ _ { &#124; 〜。 | `true` |
+| `GenerateSecretString.PasswordLength` | パスワードの長さ。 | `64` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Runtime` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Runtime-TokenSigner` |

@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.return_grading import Appraisal, AppraisalCount, AppraisalRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "disposition TEXT NOT NULL, resale_yen INTEGER NOT NULL)",
     [("R01", "B級", "整備後再販", 800), ("R02", "A級", "再販可", 2500)],
 )
-app = create_product_app(db, "返品査定", "返品伝票の査定区分、再販可否の判定、再販価格を照会します。")
+app = create_asset_app(db, "返品査定", "返品伝票の査定区分、再販可否の判定、再販価格を照会します。")
 
 
 @app.get("/appraisals", summary="返品査定を一覧で取得")

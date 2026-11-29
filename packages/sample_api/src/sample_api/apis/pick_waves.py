@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.pick_waves import PickWave, PickWaveCount, PickWaveRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "bin_code TEXT NOT NULL, open_lines INTEGER NOT NULL)",
     [("W01", "冷蔵", "C-03", 2), ("W02", "常温", "A-12", 15)],
 )
-app = create_product_app(
+app = create_asset_app(
     db, "ピッキング指示", "出荷ウェーブの担当ゾーン、ピック棚番、未完了の行数を照会します。"
 )
 

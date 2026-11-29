@@ -221,7 +221,7 @@ def test_assign_role_in_attribute_group(portal_module: Module, monkeypatch: pyte
     monkeypatch.setattr(view, "btn", buttons)
     monkeypatch.setattr(view, "go", AsyncMock())
     save = AsyncMock(return_value={})
-    monkeypatch.setattr(api, "membership", save)
+    monkeypatch.setattr(api, "save_affiliation", save)
     dom = render(screen.view)[1]
     assert any(o.getAttribute("value") == "u2" for o in dom.getElementsByTagName("option"))
     values = {"org-subject": "u2", "org-title": "契約窓口", "org-leader": "yes"}

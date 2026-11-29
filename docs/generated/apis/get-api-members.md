@@ -115,11 +115,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.members.administrator`
 - `app.apis.governance.members.list_members`
 - `app.apis.governance.members.pool`
 - `app.apis.governance.members.portal_admins`
 - `app.apis.governance.members.projects`
+- `app.apis.governance.members.require_admin`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`

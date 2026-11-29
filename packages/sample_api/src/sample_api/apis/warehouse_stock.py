@@ -3,7 +3,7 @@
 from fastapi import Query
 from fastapi.responses import JSONResponse
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingStock
 from sample_api.schemas.warehouse_stock import StockItem, StockItemCount, StockItemTotal, StockList
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "CREATE TABLE records (sku TEXT PRIMARY KEY, warehouse TEXT NOT NULL, stock INTEGER NOT NULL)",
     [("TS-01", "岐阜", 12)],
 )
-app = create_product_app(db, "倉庫在庫", "SKUごとの在庫数を確認し、棚卸しと引当の差異を調べます。")
+app = create_asset_app(db, "倉庫在庫", "SKUごとの在庫数を確認し、棚卸しと引当の差異を調べます。")
 
 
 @app.get("/items", summary="商品を一覧で取得")

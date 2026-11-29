@@ -28,7 +28,7 @@ def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
             f"{unit['name']} から {person_label({**people.get(row['subject'], {}), **row})} の所属を解除しますか？"
         ):
             params = urlencode({"unit_id": key, "subject": row["subject"]})
-            await organization_api.remove_membership(params)
+            await organization_api.remove_affiliation(params)
             await load()
             ctx["message"] = "所属を解除しました"
 
@@ -71,7 +71,7 @@ def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
                                 btn("所属を解除", remove, row, danger=True)
 
 
-def membership_editor(
+def affiliation_editor(
     root: str,
     unit: dict[str, Any],
     data: dict[str, Any],
@@ -108,7 +108,7 @@ def membership_editor(
         selected = subject or value("org-subject")
         if not selected:
             raise client.InputError("ユーザーを選択してください")
-        await organization_api.membership(
+        await organization_api.save_affiliation(
             {
                 "subject": selected,
                 "unit_id": key,

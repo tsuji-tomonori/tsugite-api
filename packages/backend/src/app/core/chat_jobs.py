@@ -189,12 +189,14 @@ def process(event, fields):
         }
     )
 
-    def products():
+    def load_assets():
         with Session(engine()) as db:
             return visible_collection(db, actor, spec=True)
 
     try:
-        result = ask(event["question"], products, actor, lambda role, data: models(role, data, **fields))
+        result = ask(
+            event["question"], load_assets, actor, lambda role, data: models(role, data, **fields)
+        )
     except OperationalRepair as exc:
         emit(
             "chat.worker_error",

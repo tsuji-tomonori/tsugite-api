@@ -24,13 +24,13 @@ def theme_changed(event: Any) -> None:
     document.documentElement.setAttribute("data-mode", mode)
 
 
-def dismiss_notice(event: Any) -> None:
+def dismiss_result_banner(event: Any) -> None:
     """入力中の画面を保ったまま、現在の操作結果だけを閉じる。"""
     ctx.update(message="", error=False)
     event.currentTarget.closest(".notice").remove()
 
 
-def notice_banner() -> None:
+def result_banner() -> None:
     """操作結果と閉じるボタンを共通レイアウトに表示する。"""
     if ctx["message"]:
         with t.div(classes="notice error" if ctx["error"] else "notice"):
@@ -40,7 +40,7 @@ def notice_banner() -> None:
                 type="button",
                 classes="notice-close",
                 aria_label="メッセージを閉じる",
-                on_click=dismiss_notice,
+                on_click=dismiss_result_banner,
             )
 
 
@@ -110,7 +110,7 @@ class Portal(Page):
                 btn("ログアウト", logout)
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
-                notice_banner()
+                result_banner()
                 if ctx["config"]:
                     login_page()
                 else:
@@ -166,7 +166,7 @@ class Portal(Page):
                                 on_click=action(go, entry.path),
                             )
             with t.section(classes="content"):
-                notice_banner()
+                result_banner()
                 if not screen:
                     page_heading(title)
                     return

@@ -47,10 +47,6 @@ def operation_template(spec: dict, method: str, path: str) -> str | None:
     return None
 
 
-def allowed_path(spec: dict, method: str, path: str) -> bool:
-    return operation_template(spec, method, path) is not None
-
-
 def invocation_asset(db, key):
     asset_id = db.scalar(select(AssetRoute.asset_id).where(AssetRoute.slug == key))
     return record(db, asset_id or key)

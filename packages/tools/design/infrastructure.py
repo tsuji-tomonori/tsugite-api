@@ -106,110 +106,64 @@ def display_value(path, value, names):
     return re.sub(r"(\$\{(?:Ref|GetAtt):)([\w]+)(?=[.}])", lambda m: m[1] + names.get(m[2], m[2]), value)
 
 
-def reference_id(kind, field):
-    return "p-" + (kind + "-" + field).lower().replace("::", "-").replace("[]", "-item").replace(
-        ".*", "-key"
-    ).replace(".", "-")
+def prose(value):
+    return escape(" ".join(value.split()), quote=False).replace("|", "&#124;")
 
 
-def component_page(component, entries, names, catalog, tag_keys):
+def component_page(component, entries, names, catalog, tag_keys, japanese):
     lines = [
         f"# {component} のインフラ設計",
         "",
-        "[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)",
+        "[コンポーネント一覧](README.md)",
         "",
         "## リソース一覧",
         "",
         "| リソース名 | リソースタイプ |",
         "| --- | --- |",
     ]
-    keys = sorted({key for _, r in entries for key in resource_tags(r, tag_keys[r["Type"]])})
-    tags = []
     sections = []
     for logical_id, resource in sorted(entries, key=lambda item: (names[item[0]], item[0])):
-        name = names[logical_id]
+        name = cell(names[logical_id])
         kind = resource["Type"]
-        link = f"[{cell(name)}](#r-{logical_id.lower()})"
-        lines.append(f"| {link} | {cell(kind)} |")
-        assigned = resource_tags(resource, tag_keys[kind])
-        if assigned:
-            values = [
-                cell(expression(assigned[key]) or json.dumps(assigned[key], ensure_ascii=False))
-                if key in assigned
-                else "—"
-                for key in keys
-            ]
-            tags.append("| " + " | ".join([link, *values]) + " |")
+        anchor = "r-" + logical_id.lower()
+        lines.append(f"| [{name}](#{anchor}) | {cell(kind)} |")
         sections.extend(
             [
                 "",
-                f'<a id="r-{logical_id.lower()}"></a>',
+                f'<a id="{anchor}"></a>',
                 "",
-                f"### {cell(name)}",
+                f"## {name}",
                 "",
-                "| 設定項目 | 設定値 | 定義・許容値 |",
+                f"リソースタイプ　{cell(kind)}",
+                "",
+                "用途　" + prose(resource["Metadata"]["Tsugite"]["Description"]),
+                "",
+                "### 設定値",
+                "",
+                "| 設定項目 | 定義 | 設定値 |",
                 "| --- | --- | --- |",
             ]
         )
+        rows = []
         for path, value in resource_settings(resource, tag_keys[kind]):
-            field = catalog[kind, path][0]
-            ref = reference_id(kind, field)
-            sections.append(
-                f"| {cell(path.removeprefix('Properties.'))} | {cell(display_value(path, value, names))} | [{cell(field)}](parameters.md#{ref}) |"
+            source = catalog[kind, path]
+            definition = prose(
+                japanese.get(infra_schema.summary(source), source) or "AWS公開仕様に説明なし"
             )
-    lines.extend(["", "## タグ", ""])
-    lines.extend(
-        [
-            "| リソース名 | " + " | ".join(cell(k) for k in keys) + " |",
-            "| " + " | ".join(["---"] * (len(keys) + 1)) + " |",
-            *tags,
-        ]
-        if tags
-        else ["このコンポーネントに付与するタグはありません。"]
-    )
-    lines.extend(
-        [
-            "",
-            "## 設定値",
-            "",
-            "参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。",
-            *sections,
-        ]
-    )
-    return lines
-
-
-def reference_page(definitions, japanese, region):
-    lines = [
-        "# 設定リファレンス",
-        "",
-        "[コンポーネント一覧](README.md)",
-        "",
-        f"対象リージョンは {cell(region)} です。[AWSのCloudFormationスキーマ](https://github.com/aws-cloudformation/cfn-lint/releases/tag/v1.61.0)から、使用中の項目を掲載します。説明は[AWS CDKのリソース仕様](https://www.npmjs.com/package/@aws-cdk/aws-service-spec/v/0.1.237)でも補っています。",
-        "説明はAWS原文の冒頭を機械翻訳したものです。候補・範囲はスキーマの値で、利用条件や廃止済みの候補は各サービスの仕様を参照してください。",
-    ]
-    for kind, fields in sorted(definitions.items()):
-        lines.extend(["", f"## {kind}", ""])
-        if kind.startswith("AWS::"):
-            slug = kind.removeprefix("AWS::").replace("::", "-").lower()
-            lines.extend(
-                [
-                    f"[AWSリソース仕様](https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/TemplateReference/aws-resource-{slug}.html)",
-                    "",
-                ]
+            rows.append(
+                f"| {cell(path.removeprefix('Properties.'))} | {definition} | {cell(display_value(path, value, names))} |"
             )
-        lines.extend(["| 設定項目 | 説明 | 型・許容値 |", "| --- | --- | --- |"])
-        for field, (source, allowed) in sorted(fields.items()):
-            short = infra_schema.summary(source)
-            description = escape(japanese.get(short, source) or "AWS公開仕様に説明なし").replace(
-                "|", "&#124;"
-            )
-            if short in japanese:
-                original = escape(" ".join(source.split())).replace("|", "&#124;")
-                description += f"<details><summary>原文・適用条件</summary>{original}</details>"
-            anchor = reference_id(kind, field)
-            lines.append(f'| <a id="{anchor}"></a>{cell(field)} | {description} | {cell(allowed)} |')
-    return lines
+        sections.extend(rows or ["| — | 設定項目なし | — |"])
+        sections.extend(["", "### タグ", "", "| キー | 値 |", "| --- | --- |"])
+        assigned = resource_tags(resource, tag_keys[kind])
+        for key, value in sorted(assigned.items()):
+            rendered = expression(value)
+            if rendered is None:
+                rendered = json.dumps(value, ensure_ascii=False)
+            sections.append(f"| {cell(key)} | {cell(display_value('', rendered, names))} |")
+        if not assigned:
+            sections.append("| — | タグなし |")
+    return [*lines, *sections]
 
 
 def generate(
@@ -237,6 +191,9 @@ def generate(
         component = ownership.get("Component")
         if not isinstance(component, str) or not component:
             raise ValueError(f"{logical_id}: Metadata.Tsugite.Component がありません")
+        description = ownership.get("Description")
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"{logical_id}: Metadata.Tsugite.Description がありません")
         names[logical_id] = (
             resource_tags(resource, tag_keys[resource["Type"]]).get("Name")
             or ownership.get("Name")
@@ -245,16 +202,18 @@ def generate(
         groups[component].append((logical_id, resource))
 
     catalog = {}
-    definitions: dict[str, dict] = defaultdict(dict)
     sentences = set()
     for resource in resources.values():
         kind = resource["Type"]
         for path, _ in resource_settings(resource, tag_keys[kind]):
             if (kind, path) in catalog:
                 continue
-            field, source, allowed = infra_schema.definition(schemas.get(kind, {}), path)
-            catalog[kind, path] = (field, source, allowed)
-            definitions[kind][field] = (source, allowed)
+            source = infra_schema.definition(schemas.get(kind, {}), path)
+            if not source and kind == "Custom::CDKBucketDeployment":
+                field = path.removeprefix("Properties.").split(".", 1)[0].split("[", 1)[0]
+                catalog[kind, path] = infra_schema.CDK_BUCKET_DEPLOYMENT.get(field, "")
+            else:
+                catalog[kind, path] = source
             if source and path.startswith("Properties."):
                 sentences.add(infra_schema.summary(source))
     out.mkdir(parents=True, exist_ok=True)
@@ -270,7 +229,9 @@ def generate(
         )
         + "\n",
     )
-    write_page(out / "parameters.md", reference_page(definitions, japanese, region))
+    legacy = out / "parameters.md"
+    if legacy.is_file() and legacy.read_text(encoding="utf-8").startswith(SIGNATURE + "\n"):
+        legacy.unlink()
     infra_schema.write_changed(
         out / "architecture.svg", architecture_overview.render(resources, settings)
     )
@@ -279,9 +240,11 @@ def generate(
         "",
         f"対象テンプレート {cell(template.name)}。全{len(groups)}コンポーネント、{len(resources)}リソース。",
         "",
-        "[マージ済みCIの最新版](https://github.com/tsuji-tomonori/tsugite-api/tree/evidence/infra) · [設定リファレンス](parameters.md)",
+        "[マージ済みCIの最新版](https://github.com/tsuji-tomonori/tsugite-api/tree/evidence/infra)",
         "",
         "リソース名にはNameタグを使います。タグ非対応のリソースはCDKが記録した同じ命名規則の名前、旧テンプレートは論理IDを表示します。",
+        "",
+        f"設定の定義は {cell(region)} のCloudFormationスキーマとAWS CDKのリソース仕様をもとに表示します。参照式は配備時に解決されます。",
         "",
         "![継手APIのアーキテクチャ全体図](architecture.svg)",
         "",
@@ -293,7 +256,9 @@ def generate(
         filename = "component-" + quote(component, safe="") + ".md"
         files.add(filename)
         index.append(f"| [{cell(component)}]({quote(filename)}) | {len(entries)} |")
-        write_page(out / filename, component_page(component, entries, names, catalog, tag_keys))
+        write_page(
+            out / filename, component_page(component, entries, names, catalog, tag_keys, japanese)
+        )
     write_page(out / "README.md", index)
     for page in out.glob("component-*.md"):
         if page.name not in files and page.read_text(encoding="utf-8").startswith(SIGNATURE + "\n"):
