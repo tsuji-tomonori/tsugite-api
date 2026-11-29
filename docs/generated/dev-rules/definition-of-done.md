@@ -163,8 +163,8 @@
 | 全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。 | — | [test_runtime_dependencies_respect_layer_boundaries](../../../tests/architecture/core/test_dependencies.py#L7) |
 | 要件・設計書・生成文書・各層の説明書は、日本語を含む表題で目的を示す。 | — | [test_markdown_documents_have_japanese_titles](../../../tests/architecture/core/test_documents.py#L27) |
 | 全要件のファイル名・要件文・四つの節・共通語彙を索引生成と同じ規則で検査する。 | — | [test_requirements_follow_the_project_vocabulary](../../../tests/architecture/core/test_documents.py#L40) |
-| 各方針から実在する受入テストや再生ケースを参照し、モデルの全ケースを使用する。 | — | [test_formal_requirement_coverage](../../../tests/architecture/core/test_formal_contracts.py#L18) |
-| Verifyが一覧と操作列を再生成し、モデル検査・実装再生と証跡の保存を毎回実行する。 | — | [test_verify_runs_models_and_replays](../../../tests/architecture/core/test_formal_contracts.py#L74) |
+| 各方針から実在する受入テストや再生ケースを参照し、モデルの全ケースを使用する。 | — | [test_formal_requirement_coverage](../../../tests/architecture/core/test_formal_contracts.py#L20) |
+| Verifyが一覧と操作列を再生成し、モデル検査・実装再生と証跡の保存を毎回実行する。 | — | [test_verify_runs_models_and_replays](../../../tests/architecture/core/test_formal_contracts.py#L84) |
 | 全パッケージがuvワークスペースに属し、単体テストと固有のアーキテクチャテストを持つ。 | — | [test_packages_have_collected_tests_and_metadata](../../../tests/architecture/core/test_packages.py#L10) |
 | 全パッケージに適用する行と分岐の下限、およびuvの既定のPyPI取得先を確認する。 | — | [test_workspace_coverage_and_index](../../../tests/architecture/core/test_packages.py#L38) |
 | Pythonの実装と型定義の冒頭に、役割を示す日本語のモジュール説明が一つだけある。 | — | [test_python_files_start_with_japanese_purpose](../../../tests/architecture/core/test_packages.py#L50) |
@@ -301,9 +301,9 @@
 | 退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。 | — | [test_retired_token_history](../../../packages/backend/tests/test_quint_governance.py#L309) |
 | 利用権の操作列を再生し、取消や別環境では接続先への転送が起きない。 | — | [test_grant_history](../../../packages/backend/tests/test_quint_grants.py#L22) |
 | 利用条件と部署・提供者の承認順を再生し、最終判断まで呼び出しを拒否する。 | — | [test_ordered_history](../../../packages/backend/tests/test_quint_grants.py#L66) |
-| 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L113) |
-| 所属属性が一致した場合の自動承認と、環境別の自動承認でも必要な規約同意を照合する。 | — | [test_automatic_decisions](../../../packages/backend/tests/test_quint_grants.py#L175) |
-| アプリ・システムの交換条件を照合し、失効したシークレットや本人資格の過不足を拒否する。 | — | [test_exchange_contract](../../../packages/backend/tests/test_quint_grants.py#L214) |
+| 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L114) |
+| 所属属性が一致した場合の自動承認と、環境別の自動承認でも必要な規約同意を照合する。 | — | [test_automatic_decisions](../../../packages/backend/tests/test_quint_grants.py#L176) |
+| アプリ・システムの交換条件を照合し、失効したシークレットや本人資格の過不足を拒否する。 | — | [test_exchange_contract](../../../packages/backend/tests/test_quint_grants.py#L215) |
 | 部署の配下で兼務する人のプロジェクトだけを表示し、設定・所属・リーダー権限の解除を反映する。 | — | [test_metadata_supervisor_visibility](../../../packages/backend/tests/test_quint_metadataview.py#L10) |
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |

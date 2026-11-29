@@ -65,7 +65,7 @@ def test_publication_review(states, portal, monkeypatch):
     portal.put(policy, headers=admin, json={"revision": 1, "steps": ["admin"]}).raise_for_status()
     assert portal.get(url, headers=lead).json()["publication_guidelines"] == rules["guidelines"]
     assert portal.get("/api/publication-requests", headers=lead).json()[0]["id"] == row["id"]
-    users = {"admin": admin, "lead": lead, "applicant": applicant}
+    users = {"Administrator": admin, "ProjectLeader": lead, "Applicant": applicant}
     publication = import_module("app.apis.catalog.publish")
 
     def unavailable(target):
@@ -77,7 +77,7 @@ def test_publication_review(states, portal, monkeypatch):
         monkeypatch.setattr(publication, "probe", probe if state["connected"] else unavailable)
         result = portal.post(
             url + "/publication-decisions",
-            headers=users[state["caller"]],
+            headers=users[state["caller"]["tag"]],
             json={"approved": True, "revision": current["revision"], "reason": "仕様を確認"},
         )
         assert result.status_code == state["response"], result.text
@@ -159,11 +159,11 @@ def test_named_and_project_usage_approvals(states, portal):
         .raise_for_status()
         .json()
     )
-    actors = {"provider": owner, "person/admin": admin, "project_leader": lead}
+    actors = {"Provider": owner, "NamedPerson": admin, "ProjectLeader": lead}
     for state in states[1:]:
         response = portal.post(
             "/api/requests/" + grant["id"],
-            headers=actors[state["caller"]],
+            headers=actors[state["caller"]["tag"]],
             json={"action": "approve", "reason": "用途確認", "revision": grant["revision"]},
         )
         assert response.status_code == state["response"], response.text

@@ -2,12 +2,14 @@
 
 import json
 import os
+import re
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
 
 from packages.tools.design.policies import policies
-from packages.tools.design.requirements import DEFINITION, read_requirement
+from packages.tools.design.requirements import TERM, read_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
 
 from .project import ROOT
@@ -24,16 +26,23 @@ def test_formal_requirement_coverage():
     report = [
         "# 用語・要件から検証方法をたどる",
         "",
-        "用語は要件の表題と定義元から取得する。各行の方針と検証範囲を併せて確認する。",
+        "用語は共通語彙と要件から取得する。各行の方針と検証範囲を併せて確認する。",
     ]
     term_sources = {}
+    dictionary = json.loads((ROOT / "docs/requirements/terms.json").read_text(encoding="utf-8"))
+    nested = {p.relative_to(FORMAL).as_posix() for p in FORMAL.rglob("*.qnt") if p.parent != FORMAL and "node_modules" not in p.parts}
+    referenced = set()
     for path in sorted((ROOT / "docs/requirements/items").rglob("*.md")):
         requirement = read_requirement(path)
         body = requirement.body
-        terms = requirement.terms | {term for term, _ in DEFINITION.findall(body)}
+        terms = requirement.terms | (set(TERM.findall(body)) & dictionary.keys())
+        for pattern in re.findall(r"^<!-- 形式モデル (\S+) -->$", body, re.MULTILINE):
+            matches = {name for name in nested if fnmatchcase(name, pattern)}
+            assert matches, (path, pattern)
+            referenced.update(matches)
         for term in terms:
-            term_sources.setdefault(term, []).append(path.stem)
-        report.extend(["", f"## {path.stem}", "", "用語　" + "、".join(sorted(terms))])
+            term_sources.setdefault(term, []).append(requirement.identifier)
+        report.extend(["", f"## {requirement.identifier}　{requirement.title}", "", "用語　" + "、".join(sorted(terms))])
         _, tests = body.split("## 決めた方針\n", 1)[1].split("### 受入テスト", 1)
         nodes = {
             line.split(chr(96))[1] for line in tests.splitlines() if line.startswith("- 受入テスト ")
@@ -62,6 +71,7 @@ def test_formal_requirement_coverage():
                         matches = sorted(node for node in nodes if node.endswith("::" + ref))
                         assert matches, (path, ref)
                         report.extend(f"- `{node}`　{reason}" for node in matches)
+    assert referenced == nested, nested - referenced
     assert used == set(cases), f"要件に対応しないケース: {set(cases) - used}"
     if destination := os.getenv("FORMAL_COVERAGE_REPORT"):
         index = ["", "## 用語索引", ""]

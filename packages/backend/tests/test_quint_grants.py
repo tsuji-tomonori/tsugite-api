@@ -106,7 +106,8 @@ def test_ordered_history(states, portal, monkeypatch):
         rows = portal.get("/api/requests", headers=user).raise_for_status().json()
         row = next((r for r in rows if r["asset_id"] == asset), None)
         assert (row["status"] if row else "absent") == step["status"]
-        assert (row.get("stage") or "" if row else "") == step["stage"]
+        stages = {"DepartmentLeader": "department", "Provider": "provider", "Finished": ""}
+        assert (row.get("stage") or "" if row else "") == stages[step["stage"]["tag"]]
 
 
 @pytest.mark.parametrize("states", histories("products"))
@@ -180,12 +181,12 @@ def test_automatic_decisions(states, portal, monkeypatch):
     for i, step in enumerate(states):
         offer = (
             {"offers": {"sandbox": {"route": "auto", "terms": "規約"}}}
-            if step["route"] == "auto"
+            if step["route"]["tag"] == "ConsentRule"
             else {}
         )
         _, url = publish(portal, owner, slug=f"auto-{i}", **offer)
         revision = portal.get(url, headers=owner).json()["revision"]
-        if step["route"] == "legacy":
+        if step["route"]["tag"] == "AttributeRule":
             portal.put(
                 url + "/policy",
                 params={"revision": revision},

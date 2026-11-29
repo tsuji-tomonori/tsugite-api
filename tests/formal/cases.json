@@ -264,7 +264,12 @@
       "matches": false,
       "outcome": "created",
       "previousApproved": false,
-      "route": "legacy",
+      "route": {
+        "tag": "AttributeRule",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
@@ -272,7 +277,12 @@
       "matches": true,
       "outcome": "created",
       "previousApproved": false,
-      "route": "legacy",
+      "route": {
+        "tag": "AttributeRule",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "approved"
     },
     {
@@ -280,7 +290,12 @@
       "matches": true,
       "outcome": "invalid",
       "previousApproved": true,
-      "route": "auto",
+      "route": {
+        "tag": "ConsentRule",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
@@ -288,7 +303,12 @@
       "matches": false,
       "outcome": "created",
       "previousApproved": false,
-      "route": "auto",
+      "route": {
+        "tag": "ConsentRule",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "approved"
     },
     {
@@ -296,7 +316,12 @@
       "matches": false,
       "outcome": "created",
       "previousApproved": true,
-      "route": "legacy",
+      "route": {
+        "tag": "AttributeRule",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     }
   ],
@@ -1429,7 +1454,12 @@
   ],
   "publication.orderedTest": [
     {
-      "caller": "",
+      "caller": {
+        "tag": "Nobody",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "idle",
@@ -1437,7 +1467,12 @@
       "stage": 0
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "forbidden",
@@ -1445,7 +1480,12 @@
       "stage": 0
     },
     {
-      "caller": "applicant",
+      "caller": {
+        "tag": "Applicant",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "forbidden",
@@ -1453,7 +1493,12 @@
       "stage": 0
     },
     {
-      "caller": "lead",
+      "caller": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "allowed",
@@ -1461,7 +1506,12 @@
       "stage": 1
     },
     {
-      "caller": "lead",
+      "caller": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "forbidden",
@@ -1469,7 +1519,12 @@
       "stage": 1
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": true,
       "outcome": "allowed",
@@ -1477,7 +1532,12 @@
       "stage": 2
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": true,
       "outcome": "conflict",
@@ -1487,7 +1547,12 @@
   ],
   "publication.retryTest": [
     {
-      "caller": "",
+      "caller": {
+        "tag": "Nobody",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "idle",
@@ -1495,7 +1560,12 @@
       "stage": 0
     },
     {
-      "caller": "lead",
+      "caller": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": false,
       "outcome": "allowed",
@@ -1503,7 +1573,12 @@
       "stage": 1
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": false,
       "listed": false,
       "outcome": "unreachable",
@@ -1511,7 +1586,12 @@
       "stage": 1
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": true,
       "outcome": "allowed",
@@ -1519,7 +1599,12 @@
       "stage": 2
     },
     {
-      "caller": "admin",
+      "caller": {
+        "tag": "Administrator",
+        "value": {
+          "#tup": []
+        }
+      },
       "connected": true,
       "listed": true,
       "outcome": "conflict",
@@ -1935,55 +2020,100 @@
     {
       "operation": "init",
       "outcome": "idle",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
       "operation": "submit",
       "outcome": "created",
-      "stage": "department",
+      "stage": {
+        "tag": "DepartmentLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "provider",
       "outcome": "forbidden",
-      "stage": "department",
+      "stage": {
+        "tag": "DepartmentLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "applicant",
       "outcome": "forbidden",
-      "stage": "department",
+      "stage": {
+        "tag": "DepartmentLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "invoke",
       "outcome": "forbidden",
-      "stage": "department",
+      "stage": {
+        "tag": "DepartmentLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "department",
       "outcome": "allowed",
-      "stage": "provider",
+      "stage": {
+        "tag": "Provider",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "invoke",
       "outcome": "forbidden",
-      "stage": "provider",
+      "stage": {
+        "tag": "Provider",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     },
     {
       "operation": "provider",
       "outcome": "allowed",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "approved"
     },
     {
       "operation": "invoke",
       "outcome": "allowed",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "approved"
     }
   ],
@@ -1991,31 +2121,56 @@
     {
       "operation": "init",
       "outcome": "idle",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
       "operation": "staleTerms",
       "outcome": "conflict",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
       "operation": "noConsent",
       "outcome": "invalid",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
       "operation": "wrongAnswer",
       "outcome": "invalid",
-      "stage": "",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "absent"
     },
     {
       "operation": "submit",
       "outcome": "created",
-      "stage": "department",
+      "stage": {
+        "tag": "DepartmentLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "status": "pending"
     }
   ],
@@ -2059,7 +2214,12 @@
   "usagereview.orderedTest": [
     {
       "approved": false,
-      "caller": "",
+      "caller": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "idle",
       "stage": {
         "tag": "NamedPerson",
@@ -2070,7 +2230,12 @@
     },
     {
       "approved": false,
-      "caller": "provider",
+      "caller": {
+        "tag": "Provider",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "forbidden",
       "stage": {
         "tag": "NamedPerson",
@@ -2081,7 +2246,12 @@
     },
     {
       "approved": false,
-      "caller": "project_leader",
+      "caller": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "forbidden",
       "stage": {
         "tag": "NamedPerson",
@@ -2092,7 +2262,12 @@
     },
     {
       "approved": false,
-      "caller": "person/admin",
+      "caller": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "allowed",
       "stage": {
         "tag": "ProjectLeader",
@@ -2103,7 +2278,12 @@
     },
     {
       "approved": false,
-      "caller": "person/admin",
+      "caller": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "forbidden",
       "stage": {
         "tag": "ProjectLeader",
@@ -2114,7 +2294,12 @@
     },
     {
       "approved": true,
-      "caller": "project_leader",
+      "caller": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "allowed",
       "stage": {
         "tag": "Finished",
@@ -2125,7 +2310,12 @@
     },
     {
       "approved": true,
-      "caller": "provider",
+      "caller": {
+        "tag": "Provider",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "conflict",
       "stage": {
         "tag": "Finished",
@@ -2136,7 +2326,12 @@
     },
     {
       "approved": true,
-      "caller": "person/admin",
+      "caller": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      },
       "outcome": "forbidden",
       "stage": {
         "tag": "Finished",

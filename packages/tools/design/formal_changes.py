@@ -6,11 +6,13 @@ import re
 import subprocess
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from packages.tools.design.policies import policies
+from packages.tools.design.requirements import DEFINITION
 
 ITEMS = "docs/requirements/items"
 FORMAL = Path("tests/formal")
@@ -164,7 +166,9 @@ def editorial(clause: Clause, before: set[Clause], records: set[str]) -> bool:
 def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[str]:
     changed = git("diff", "--name-only", "-z", base, "HEAD", "--", "tests/formal/*.qnt").split("\0")
     domains = {Path(path).stem for path in changed if path and Path(path).parent == FORMAL}
-    if not domains:
+    nested = {Path(path).relative_to(FORMAL).as_posix() for path in changed if path and Path(path).parent != FORMAL}
+    linked = set()
+    if not domains and not nested:
         return []
     before_after = {name: (before, after) for name, before, after in items}
     errors = []
@@ -175,10 +179,15 @@ def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[st
             ref.partition(".")[0] for clause in clauses(after) | clauses(before) for ref in clause.refs
         }
         affected = domains & references
+        patterns = re.findall(r"^<!-- 形式モデル (\S+) -->$", before + "\n" + after, re.MULTILINE)
+        matches = {name for name in nested if any(fnmatchcase(name, pattern) for pattern in patterns)}
+        linked.update(matches)
+        affected.update(matches)
         if affected and not history(after) - history(before):
             errors.append(
                 f"{path}: {', '.join(sorted(affected))} のモデル変更を変更履歴に追記してください"
             )
+    errors.extend(f"{name}: 形式モデルを参照する要件が必要です" for name in sorted(nested - linked))
     return errors
 
 
@@ -187,10 +196,16 @@ def check(base_ref: str) -> None:
     changed_case = model_changes(base)
     errors = []
     items = list(changed_items(base))
+    glossary = Path(ITEMS).parent / "terms.json"
+    terms = json.loads(glossary.read_text(encoding="utf-8")) if glossary.is_file() else {}
     for path, before, after in items:
         old_id = re.search(r"^<!-- (REQ-\d+) -->$", before, re.MULTILINE)
         if old_id and after and old_id[0] not in after.splitlines():
             errors.append(f"{path}: 既存の要件ID {old_id[1]} を維持してください")
+        if not old_id and terms:
+            before = DEFINITION.sub(
+                lambda m: f"**{m[1]}**" if terms.get(m[1]) == m[2] else m[0], before
+            )
         old, new = clauses(before), clauses(after)
         # 移行前の原本に識別子を付けただけの条件は、従来の本文と参照で照合する。
         old = {
