@@ -771,6 +771,14 @@ MUTATIONS = (
     ),
     Mutation(
         "infra-docs",
+        "既存訳があっても全件を再翻訳する",
+        "packages/tools/design/infra_schema.py",
+        "missing = sorted(sentences - result.keys())",
+        "missing = sorted(sentences)",
+        "packages/tools/tests/test_infrastructure_docs.py::test_schema_translation_delta",
+    ),
+    Mutation(
+        "infra-docs",
         "パラメーターシートから配列の添字を落とす",
         "packages/tools/design/infrastructure.py",
         'settings(f"{path}[{index}]", item)',
