@@ -125,7 +125,7 @@ def test_membership_editor_shows_current_role(portal_module: Module) -> None:
     chief = person("chief", "accounting", "chief@example.test", "日野徹", "会計担当")
     chief.update(unit_id="ledger", leader=True, title="会計主任", active=True)
     dom = render(
-        member_ui.membership_editor, "projects", project, workspace([project], [chief]), "chief"
+        member_ui.affiliation_editor, "projects", project, workspace([project], [chief]), "chief"
     )[1]
     assert "chief@example.test" in content(dom)
     assert any(node.getAttribute("value") == "会計主任" for node in dom.getElementsByTagName("input"))
@@ -242,8 +242,8 @@ def test_save_membership_for_selected_unit(
     monkeypatch.setattr(views, "btn", buttons)
     monkeypatch.setattr(views, "go", AsyncMock())
     save = AsyncMock(return_value={})
-    monkeypatch.setattr(org, "membership", save)
-    render(views.membership_editor, "projects", project, data, None if is_new else subject)
+    monkeypatch.setattr(org, "save_affiliation", save)
+    render(views.affiliation_editor, "projects", project, data, None if is_new else subject)
     buttons.click("所属を保存")
     assert save.await_args is not None
     body = save.await_args.args[0]
@@ -404,7 +404,7 @@ def test_remove_membership_from_detail(
     monkeypatch.setattr(views, "load", AsyncMock())
     monkeypatch.setattr(portal_module("js").window, "confirm", lambda _: confirm, raising=False)
     remove = AsyncMock(return_value={})
-    monkeypatch.setattr(org, "remove_membership", remove)
+    monkeypatch.setattr(org, "remove_affiliation", remove)
     dom = render(views.members_view, "projects", project, data)[1]
     assert "staff@example.test" in content(dom)
     buttons.click("所属を解除")
@@ -433,12 +433,12 @@ def test_load_more_candidates_for_membership(
     candidate = person("u-01", "stock-user", "staff@example.test", "森恵", "連絡窓口")
     get = AsyncMock(return_value={"items": [candidate], "next": "", "projects": ["stock"]})
     monkeypatch.setattr(org, "members", get)
-    render(view.membership_editor, "projects", project, tree, None)
+    render(view.affiliation_editor, "projects", project, tree, None)
     buttons.click("登録ユーザーを読み込む")
     get.assert_awaited_once()
     ui = portal_module("runtime.portal_ui")
     dom = render(
-        lambda: view.membership_editor("projects", project, tree, None, draft=ui.ctx.get("member_form"))
+        lambda: view.affiliation_editor("projects", project, tree, None, draft=ui.ctx.get("member_form"))
     )[1]
     assert any(
         option.getAttribute("value") == "u-01"

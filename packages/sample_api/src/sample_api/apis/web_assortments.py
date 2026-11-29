@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.web_assortments import Listing, ListingCount, ListingRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "seller_sku TEXT NOT NULL, visible_days INTEGER NOT NULL)",
     [("EC01", "自社通販", "TS-01", 2), ("EC02", "モール", "TS-02", 18)],
 )
-app = create_product_app(db, "掲載枠", "掲載SKUと販売チャネルごとの公開期間を調べます。")
+app = create_asset_app(db, "掲載枠", "掲載SKUと販売チャネルごとの公開期間を調べます。")
 
 
 @app.get("/listings", summary="掲載枠を一覧で取得")

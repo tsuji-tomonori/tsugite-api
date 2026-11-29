@@ -14,7 +14,7 @@ CATALOG = json.loads((ROOT / "docs/examples/marketplace.json").read_text(encodin
 
 
 @cache
-def product_spec(slug):
+def asset_spec(slug):
     return yaml.safe_load(
         (ROOT / "docs/generated/sample-api" / f"{slug}.yaml").read_text(encoding="utf-8")
     )
@@ -57,7 +57,7 @@ def offer(product, edition=None):
         "summary": product["summary"],
         "targets": {env: "sample-" + env},
         "base_path": "/" + product["slug"],
-        "spec": deepcopy(product_spec(product["slug"])),
+        "spec": deepcopy(asset_spec(product["slug"])),
     }
 
 

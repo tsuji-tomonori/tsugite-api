@@ -2,13 +2,13 @@
 
 import json
 
-from app.apis.governance.members import administrator, projects
+from app.apis.governance.members import projects, require_admin
 from app.apis.governance.profiles import check_managed_identity
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
 from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
 from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
-from app.core.workspace import ancestry, related_memberships, retired_units, units
+from app.core.workspace import ancestry, related_affiliations, retired_units, units
 from app.dependencies import DB, User
 from app.schemas import outputs
 from app.schemas.directory import Membership, State, UnitData
@@ -107,7 +107,7 @@ def workspace(actor: User, db: DB):
         for member in federated_members(db, tree, None, rows):
             rows.append(member)
             people.setdefault(member["subject"], member["username"])
-    related = related_memberships(tree, rows, actor.metadata_leads, relations)
+    related = related_affiliations(tree, rows, actor.metadata_leads, relations)
     own_units = set(actor.projects).union(*actor.metadata.values())
     public = {key for key, unit in tree.items() if fields_by_key[unit["kind"]]["public_values"]}
     visible_values = own_units | managed | public | {key for _, key in related}
@@ -164,7 +164,7 @@ def unit(
 ):
     import re
 
-    administrator(actor)
+    require_admin(actor)
     tree = units(db)
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", key) or key.startswith("person-"):
         raise HTTPException(422, "識別子を確認してください")
@@ -191,7 +191,7 @@ def unit(
 )
 def assign(data: Membership, request: Request, actor: User, db: DB):
     request.state.target_subject_id = data.subject
-    administrator(actor)
+    require_admin(actor)
     if data.unit_id not in units(db):
         raise HTTPException(404)
     member = db.get(Member, data.subject)
@@ -221,7 +221,7 @@ def unassign(
     actor: User,
     db: DB,
 ):
-    administrator(actor)
+    require_admin(actor)
     if unit_id not in units(db):
         raise HTTPException(404)
     row = db.get(Affiliation, (subject, unit_id))

@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.count_variances import Variance, VarianceCount, VarianceRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "reason_code TEXT NOT NULL, variance_units INTEGER NOT NULL)",
     [("V01", "第一倉庫", "未計上入荷", 1), ("V02", "第二倉庫", "未計上出荷", 9)],
 )
-app = create_product_app(
+app = create_asset_app(
     db, "棚卸し差異", "棚卸し票の保管区画、差異理由、帳簿と実棚の差異数を照会します。"
 )
 

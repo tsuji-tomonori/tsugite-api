@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.receipt_inspections import Inspection, InspectionCount, InspectionRange
@@ -12,9 +12,7 @@ db = SampleDatabase(
     "lot_code TEXT NOT NULL, defect_count INTEGER NOT NULL)",
     [("I01", "東荷受口", "L-71", 0), ("I02", "西荷受口", "L-92", 3)],
 )
-app = create_product_app(
-    db, "入荷検品", "検品票ごとに検品場所、ロット番号、検出した不良数を照会します。"
-)
+app = create_asset_app(db, "入荷検品", "検品票ごとに検品場所、ロット番号、検出した不良数を照会します。")
 
 
 @app.get("/inspections", summary="入荷検品を一覧で取得")

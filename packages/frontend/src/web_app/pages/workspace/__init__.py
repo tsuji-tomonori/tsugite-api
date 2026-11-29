@@ -2,7 +2,7 @@
 
 from actions.workspace import load_workspace
 from components.workspace import usage_settings, view
-from components.workspace_members import membership_editor
+from components.workspace_members import affiliation_editor
 from content import guide_examples as example
 from routing.screen_registry import Screen
 
@@ -16,7 +16,7 @@ SCREENS = (
         examples={
             "limits": lambda: usage_settings(example.PROJECT, example.LIMIT),
             "suspend": lambda: usage_settings(example.PROJECT, {"me": example.USER}),
-            "organization": lambda: membership_editor(
+            "organization": lambda: affiliation_editor(
                 "projects", example.PROJECT, {"users": [example.USER], "memberships": []}, None, draft={}
             ),
         },

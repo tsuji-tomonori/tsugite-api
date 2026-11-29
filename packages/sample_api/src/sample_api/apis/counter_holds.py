@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.counter_holds import Hold, HoldCount, HoldRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "pickup_code TEXT NOT NULL, days_left INTEGER NOT NULL)",
     [("H01", "北口", "U-31", 1), ("H02", "南口", "U-90", 7)],
 )
-app = create_product_app(
+app = create_asset_app(
     db, "店頭取り置き", "取り置き伝票の受取窓口、引換番号、保管期限までの残日数を確認します。"
 )
 

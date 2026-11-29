@@ -15,7 +15,7 @@ from tsugite_db.models import Base
 from tsugite_db.session import engine
 
 from packages.tools.design.formal_changes import clauses
-from packages.tools.testing.requirement_evidence import AWS, ITEMS, catalogue
+from packages.tools.testing.requirement_evidence import AWS, ITEMS, catalog
 from tests.support.quint import CASES
 from tests.support.table_invariants import check_rows, check_transfer
 
@@ -239,7 +239,7 @@ class Observation:
 
     def report(self):
         options = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["pytest"]["ini_options"]
-        requirements, errors = catalogue(ROOT, [*options["testpaths"], AWS])
+        requirements, errors = catalog(ROOT, [*options["testpaths"], AWS])
         assert not errors, errors
         by_node = defaultdict(set)
         policy_cases = {}

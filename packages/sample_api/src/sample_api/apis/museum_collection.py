@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.museum_collection import Exhibit, ExhibitCount, ExhibitRange
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (accession TEXT PRIMARY KEY, gallery TEXT NOT NULL, year INTEGER NOT NULL)",
     [("A01", "陶芸室", 1880), ("A02", "絵画室", 1930)],
 )
-app = create_product_app(db, "美術館収蔵品", "収蔵品を展示室や制作年で検索します。")
+app = create_asset_app(db, "美術館収蔵品", "収蔵品を展示室や制作年で検索します。")
 
 
 @app.get("/exhibits", summary="収蔵品を一覧で取得")
