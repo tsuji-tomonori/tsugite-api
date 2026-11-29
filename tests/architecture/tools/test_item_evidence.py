@@ -68,7 +68,7 @@ def item_errors(output: Path, titles) -> list[str]:
                     and len(blocks) == len(expected) + bool(values)
                     and blocks[: len(expected)] == expected
                     and all(cmd.startswith("curl ") for cmd, _ in exchanges)
-                    and "証跡不足" not in section
+                    and re.search(r"^結果　成功（[^\n]+ 秒）$", section, re.MULTILINE) is not None
                 )
             samples = [
                 p.attrib["value"].strip()

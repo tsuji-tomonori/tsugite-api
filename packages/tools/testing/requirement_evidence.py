@@ -4,7 +4,6 @@ import argparse
 import ast
 import json
 import os
-import re
 import shutil
 import sys
 import tomllib
@@ -15,12 +14,14 @@ from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from packages.tools.design.policies import policies
 from packages.tools.design.requirements import requirement_id
 
 ITEMS = Path("docs/requirements/items")
 AWS = "tests/e2e/aws"
 BROWSER = "tests/e2e/browser"
 PREFIX = "- 受入テスト "
+HTTP_RESULTS = {f"HTTP {status}" for status in range(100, 600)}
 
 
 @dataclass(frozen=True)
@@ -211,7 +212,7 @@ def observed_evidence(case: ElementTree.Element):
             and len(pair) == 2
             and all(isinstance(v, str) for v in pair)
             and pair[0].startswith("curl ")
-            and re.fullmatch(r"HTTP [1-5][0-9]{2}", pair[1])
+            and pair[1] in HTTP_RESULTS
         ):
             return [], observations, False
         calls.append(tuple(pair))
@@ -261,11 +262,7 @@ def render(
         page_stem = title
         if title in source_items:
             body = source.read_text(encoding="utf-8")
-            policy = body.partition("## 決めた方針\n")[2].partition("\n### 受入テスト")[0]
-            criteria = [
-                f"- {key}　{condition.strip()}"
-                for key, condition in re.findall(r"<!-- (AC-\d+) -->\s*\n([^\n<>]+)", policy)
-            ]
+            criteria = [f"- {condition.key}　{condition.text}" for condition in policies(body)]
             page_stem = requirement_id(body) or title
             heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
