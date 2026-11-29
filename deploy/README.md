@@ -10,4 +10,5 @@
 | GitHub Environment | Variables | Secrets | 設定を使うワークフロー |
 | --- | --- | --- | --- |
 | `cloudfront-e2e` | `E2E_GATEWAY_ENDPOINT`、`E2E_PORTAL_URL`、`E2E_SUBJECT` | `E2E_PASSWORD`、`E2E_TOTP_SEED`、`E2E_USERNAME` | [CloudFront portal E2E](../.github/workflows/deployed-e2e.yml)、[Deploy to AWS](../.github/workflows/deploy.yml) |
+| `evidence-publish` | `EVIDENCE_APP_CLIENT_ID` | `EVIDENCE_APP_PRIVATE_KEY` | [Publish requirement evidence](../.github/workflows/evidence.yml) |
 | `main` | `AWS_DEPLOY_ROLE_ARN`、`AWS_REGION` | `BOOTSTRAP_ADMIN_EMAIL` | [Create initial administrator](../.github/workflows/bootstrap-admin.yml)、[Deploy to AWS](../.github/workflows/deploy.yml) |

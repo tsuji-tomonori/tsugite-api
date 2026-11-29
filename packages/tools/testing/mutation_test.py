@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "evidence-publisher",
+        "証跡のpushに標準トークンを渡す",
+        ".github/workflows/evidence.yml",
+        "token: ${{ steps.publisher.outputs.token }}",
+        "token: ${{ github.token }}",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
+    ),
+    Mutation(
         "mutation-scope",
         "変異定義だけの変更を全層に広げる",
         "packages/tools/testing/mutation_test.py",
