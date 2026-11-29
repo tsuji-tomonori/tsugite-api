@@ -19,13 +19,15 @@ app = create_product_app(db, "発注受付", "購買依頼を送信し、受け�
 
 @app.get("/orders", summary="発注を一覧で取得")
 def list_orders() -> list[PurchaseOrder]:
-    return db.all("SELECT * FROM records ORDER BY order_id")
+    return db.all(PurchaseOrder, "SELECT * FROM records ORDER BY order_id")
 
 
 @app.post("/orders", summary="見本の仕入先で発注結果を試算")
 def preview_order(request: OrderRequest) -> PurchaseOrder:
     return db.one(
-        "SELECT order_id, supplier, ? AS units FROM records ORDER BY order_id LIMIT 1", request.units
+        PurchaseOrder,
+        "SELECT order_id, supplier, ? AS units FROM records ORDER BY order_id LIMIT 1",
+        request.units,
     )
 
 
@@ -35,14 +37,17 @@ def preview_order(request: OrderRequest) -> PurchaseOrder:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(order_id: str) -> PurchaseOrder:
-    return db.one("SELECT * FROM records WHERE order_id = ?", order_id)
+    return db.one(PurchaseOrder, "SELECT * FROM records WHERE order_id = ?", order_id)
 
 
 @app.get("/suppliers", summary="仕入先ごとの発注件数を集計")
 def by_supplier() -> list[PurchaseOrderCount]:
-    return db.all("SELECT supplier, COUNT(*) AS count FROM records GROUP BY supplier ORDER BY supplier")
+    return db.all(
+        PurchaseOrderCount,
+        "SELECT supplier, COUNT(*) AS count FROM records GROUP BY supplier ORDER BY supplier",
+    )
 
 
 @app.get("/ordered-units", summary="数量の合計を取得")
 def units_summary() -> PurchaseOrderTotal:
-    return db.one("SELECT SUM(units) AS total FROM records")
+    return db.one(PurchaseOrderTotal, "SELECT SUM(units) AS total FROM records")

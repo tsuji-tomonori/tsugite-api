@@ -52,7 +52,7 @@ def workflow_checks(source, link):
                 continue
             if not prefix.startswith("#:") or not prefix[2:].strip():
                 raise ValueError(f"{WORKFLOW}:{index + 1}: 検査の説明を #: コメントで指定してください")
-            title = fields.get("name", fields.get("run"))
+            title = fields.get("name", fields["run"])
             conditions = [node["if"].value for node in (mapping(job), fields) if "if" in node]
             yield (
                 link(title.value, WORKFLOW, index + 1),

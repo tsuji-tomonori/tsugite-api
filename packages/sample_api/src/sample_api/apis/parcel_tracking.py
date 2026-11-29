@@ -16,7 +16,7 @@ app = create_product_app(db, "配送追跡", "送り状番号に対応する荷�
 
 @app.get("/parcels", summary="荷物を一覧で取得")
 def list_parcels() -> list[Parcel]:
-    return db.all("SELECT * FROM records ORDER BY parcel")
+    return db.all(Parcel, "SELECT * FROM records ORDER BY parcel")
 
 
 @app.get(
@@ -25,19 +25,23 @@ def list_parcels() -> list[Parcel]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(parcel: str) -> Parcel:
-    return db.one("SELECT * FROM records WHERE parcel = ?", parcel)
+    return db.one(Parcel, "SELECT * FROM records WHERE parcel = ?", parcel)
 
 
 @app.get("/delivery-statuses", summary="配送状況ごとの荷物件数を集計")
 def by_status() -> list[ParcelCount]:
-    return db.all("SELECT status, COUNT(*) AS count FROM records GROUP BY status ORDER BY status")
+    return db.all(
+        ParcelCount, "SELECT status, COUNT(*) AS count FROM records GROUP BY status ORDER BY status"
+    )
 
 
 @app.get("/light-parcels", summary="重量（g）が上限以下の荷物を取得")
 def below_limit(maximum: int = Query(750, description="重量（g）の上限")) -> list[Parcel]:
-    return db.all("SELECT * FROM records WHERE weight_grams <= ? ORDER BY weight_grams, parcel", maximum)
+    return db.all(
+        Parcel, "SELECT * FROM records WHERE weight_grams <= ? ORDER BY weight_grams, parcel", maximum
+    )
 
 
 @app.get("/shipment-weight", summary="重量（g）の合計を取得")
 def weight_grams_summary() -> ParcelTotal:
-    return db.one("SELECT SUM(weight_grams) AS total FROM records")
+    return db.one(ParcelTotal, "SELECT SUM(weight_grams) AS total FROM records")

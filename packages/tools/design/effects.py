@@ -8,13 +8,15 @@ from importlib.util import resolve_name
 from pathlib import Path
 
 import sqlglot
+from sqlalchemy import Table
 from sqlglot import exp
+from sqlglot.errors import SqlglotError
 from tsugite_db.models import Base
 from tsugite_db.source_docs import read_source
 
 ROOT = Path(__file__).resolve().parents[3]
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
-SQL_PARSE_ERRORS = (ValueError, sqlglot.errors.SqlglotError)
+SQL_PARSE_ERRORS = (ValueError, SqlglotError)
 
 
 @cache
@@ -103,7 +105,11 @@ class SourceIndex:
         self.functions = {}
         self.scopes = {}
         self.paths = {}
-        self.models = {m.class_.__name__: m.local_table.name for m in Base.registry.mappers}
+        self.models = {}
+        for mapper in Base.registry.mappers:
+            if not isinstance(mapper.local_table, Table):
+                raise TypeError(f"{mapper.class_.__name__} の物理テーブルが特定できません")
+            self.models[mapper.class_.__name__] = mapper.local_table.name
         for root in roots or [ROOT / "packages/backend/src", ROOT / "packages/database/src"]:
             for path in sorted(root.rglob("*.py")):
                 module = ".".join(path.relative_to(root).with_suffix("").parts).removesuffix(".__init__")

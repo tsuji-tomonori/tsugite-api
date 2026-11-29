@@ -163,7 +163,7 @@ def inventory():
         tagged = tags is not None and bool(meta) and meta.items() <= tags.items()
         count += tagged
         kind = "AWSタグ" if tagged else ("テンプレートの管理情報" if tags is None and meta else "要確認")
-        group = meta.get("Component", "未設定")
+        group = meta.get("Component") or "未設定"
         rows.append(
             f"<tr><td>{escape(name)}<small>{escape(r['Type'])}</small></td><td>{escape(COMPONENTS.get(group, group))}</td><td>{kind}</td></tr>"
         )

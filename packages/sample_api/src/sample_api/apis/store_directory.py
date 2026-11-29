@@ -16,7 +16,7 @@ app = create_product_app(db, "店舗ディレクトリ", "店舗コード、所�
 
 @app.get("/stores", summary="店舗を一覧で取得")
 def list_stores() -> list[Store]:
-    return db.all("SELECT * FROM records ORDER BY store_code")
+    return db.all(Store, "SELECT * FROM records ORDER BY store_code")
 
 
 @app.get(
@@ -25,19 +25,19 @@ def list_stores() -> list[Store]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(store_code: str) -> Store:
-    return db.one("SELECT * FROM records WHERE store_code = ?", store_code)
+    return db.one(Store, "SELECT * FROM records WHERE store_code = ?", store_code)
 
 
 @app.get("/service-areas", summary="市区町村ごとの店舗件数を集計")
 def by_city() -> list[StoreCount]:
-    return db.all("SELECT city, COUNT(*) AS count FROM records GROUP BY city ORDER BY city")
+    return db.all(StoreCount, "SELECT city, COUNT(*) AS count FROM records GROUP BY city ORDER BY city")
 
 
 @app.get("/small-stores", summary="座席数が上限以下の店舗を取得")
 def below_limit(maximum: int = Query(32, description="座席数の上限")) -> list[Store]:
-    return db.all("SELECT * FROM records WHERE seats <= ? ORDER BY seats, store_code", maximum)
+    return db.all(Store, "SELECT * FROM records WHERE seats <= ? ORDER BY seats, store_code", maximum)
 
 
 @app.get("/seat-capacity", summary="座席数の合計を取得")
 def seats_summary() -> StoreTotal:
-    return db.one("SELECT SUM(seats) AS total FROM records")
+    return db.one(StoreTotal, "SELECT SUM(seats) AS total FROM records")

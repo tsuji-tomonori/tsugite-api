@@ -1250,6 +1250,25 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
     )
 
 
+def changed_layers(paths: set[str]) -> set[str]:
+    """変更した配布単位・開発ツールの分野に登録した変異を選ぶ。"""
+
+    def area(path: str) -> tuple[str, ...]:
+        parts = Path(path).parts
+        if parts[:2] == ("packages", "tools") or parts[:1] == ("tests",):
+            return parts[:3]
+        return parts[:2] if parts[:1] == ("packages",) else parts
+
+    if paths & {"packages/tools/testing/mutation_test.py", ".github/workflows/mutation.yml"}:
+        return {entry.layer for entry in MUTATIONS}
+    changed = {area(path) for path in paths}
+    return {
+        entry.layer
+        for entry in MUTATIONS
+        if area(entry.source) in changed or entry.test.partition("::")[0] in paths
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
@@ -1262,9 +1281,7 @@ def main():
                 ["git", "diff", "--name-only", "-z", f"{args.list_layers}...HEAD"]
             )
             changed = {os.fsdecode(path) for path in files.split(b"\0")}
-            layers = {
-                m.layer for m in MUTATIONS if m.source in changed or m.test.partition("::")[0] in changed
-            }
+            layers = changed_layers(changed)
         print("layers=" + json.dumps(sorted(layers)))
         return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]

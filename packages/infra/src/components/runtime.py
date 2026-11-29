@@ -1,5 +1,7 @@
 """APIの実行環境を構成する。"""
 
+from typing import cast
+
 from aws_cdk import ArnFormat, Stack
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as fn
@@ -23,7 +25,11 @@ class ApiRuntime(Construct):
                 password_length=64, exclude_punctuation=True
             ),
         )
-        role = iam.Role(self, "RuntimeRole", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"))
+        role = iam.Role(
+            self,
+            "RuntimeRole",
+            assumed_by=cast(iam.IPrincipal, iam.ServicePrincipal("lambda.amazonaws.com")),
+        )
         runtime_env = {
             "TOKEN_SIGNING_KEY": token_signer.secret_value.unsafe_unwrap(),
             "DSQL_HOST": cluster.attr_endpoint,
