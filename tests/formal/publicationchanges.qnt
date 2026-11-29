@@ -3,13 +3,13 @@
 module publicationchanges {
   var pending: bool
   var operation: str
-  var response: int
-  action init = all { pending' = false, operation' = "init", response' = 0 }
-  action submit = all { pending' = true, operation' = "submit", response' = 200 }
+  var outcome: str
+  action init = all { pending' = false, operation' = "init", outcome' = "idle" }
+  action submit = all { pending' = true, operation' = "submit", outcome' = "allowed" }
   action close(op: str): bool = all {
-    pending, pending' = false, operation' = op, response' = 200
+    pending, pending' = false, operation' = op, outcome' = "allowed"
   }
-  action oldDecision = all { pending' = pending, operation' = "stale", response' = 409 }
+  action oldDecision = all { pending' = pending, operation' = "stale", outcome' = "conflict" }
   action step = any { submit, close("reject"), close("edit"), close("withdraw"), oldDecision }
   /// 却下、編集、取下げの直後には、審査待ちの申請は残らない。
   val safe = Set("reject", "edit", "withdraw").contains(operation) implies not(pending)

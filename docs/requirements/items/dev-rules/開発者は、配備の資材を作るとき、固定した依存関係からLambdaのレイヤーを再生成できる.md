@@ -1,8 +1,9 @@
 # **開発者**は、**配備**の資材を作るとき、固定した依存関係からLambdaの**レイヤー**を再生成できる
+<!-- REQ-090 -->
 
 ## 背景
 
-**レイヤー**（Lambda関数と別に配布するライブラリやデータのまとまり）を複数の関数が使う。
+**レイヤー**を複数の関数が使う。
 
 ## なぜ必要か
 
@@ -10,10 +11,12 @@
 
 ## 決めた方針
 
+<!-- AC-01 -->
 ロックした依存関係からレイヤーを作る。同じ入力から再生成したZIPは同じハッシュになり、関数コードだけの変更では依存レイヤーは変わらない。
 
 > 実装検証 test_layer_rebuild_is_reproducible test_backend_layer_changes_only_with_dependencies — 依存を固定して作ったレイヤーのZIP内容とハッシュを比較する。
 
+<!-- AC-02 -->
 Lambdaが使う依存宣言またはロック済みの依存が変わった場合、CIは各レイヤーのZIPに含まれるパッケージとバージョンを監査する。いずれかのレイヤーで指摘があれば検証は失敗する。
 
 > 実装検証 test_lambda_dependency_changes_select_the_audit test_audits_all_packaged_lambda_dependencies — 開発工程：依存変更時の差分選択と、実配布物ごとの監査対象と成否を確認する。
@@ -26,10 +29,6 @@ Lambdaが使う依存宣言またはロック済みの依存が変わった場�
 - 受入テスト `packages/tools/tests/test_lambda_layer.py::test_layer_rebuild_is_reproducible`
 - 受入テスト `packages/infra/tests/test_cdk_regression.py::test_backend_layer_changes_only_with_dependencies`
 
-## 却下した方針
-
-却下の記録なし。
-
 ### 変更履歴
 
 - 2026-11-25 #17 の再現可能なレイヤー配布を受入条件にした。
@@ -38,3 +37,4 @@ Lambdaが使う依存宣言またはロック済みの依存が変わった場�
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 Lambdaに配布する依存の更新を漏れなく監査するため、検査の対象と合格条件を明記した。
+- 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。

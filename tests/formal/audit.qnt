@@ -5,14 +5,15 @@ module audit {
   var view: str
   var own: bool
   var within: bool
-  var response: int
+  var priorReader: str
+  var outcome: str
   action read(asRole: str, page: str, mine: bool, led: bool): bool = all {
-    role' = asRole, view' = page, own' = mine, within' = led,
-    response' = if (page == "personal") (if (mine) 200 else 404)
-                else if (asRole == "member") 403
-                else if (asRole == "lead" and not(led)) 404 else 200
+    priorReader' = role, role' = asRole, view' = page, own' = mine, within' = led,
+    outcome' = if (page == "personal") (if (mine) "allowed" else "absent")
+                else if (asRole == "member") "forbidden"
+                else if (asRole == "lead" and not(led)) "absent" else "allowed"
   }
-  action init = all { own' = true, response' = 200, role' = "member", view' = "personal", within' = false }
+  action init = all { priorReader' = "member", own' = true, outcome'  = "allowed", role' = "member", view' = "personal", within' = false }
   action step = {
     nondet r = Set("member", "lead", "admin", "auditor").oneOf()
     nondet p = Set("personal", "audit").oneOf()
@@ -20,8 +21,9 @@ module audit {
     nondet led = Bool.oneOf()
     read(r, p, mine, led)
   }
-  /// 本人のアクセスログを取得できた場合、対象の呼び出しは本人のものである。
-  val safe = (view == "personal" and response == 200) implies own
+  /// 本人のアクセスログを取得できた場合、対象は本人の呼び出しに限る。管理者の後に一般利用者が監査画面を開いても権限を引き継がない。
+  val safe = ((priorReader == "admin" and role == "member" and view == "audit") implies outcome == "forbidden")
+    and ((view == "personal" and outcome == "allowed") implies own)
   run personalLogTest = init.then(read("member","personal",false,true))
     .then(read("admin","personal",false,true)).then(read("lead","personal",false,true))
   run auditLogTest = init.then(read("lead","audit",false,true)).then(read("lead","audit",false,false))

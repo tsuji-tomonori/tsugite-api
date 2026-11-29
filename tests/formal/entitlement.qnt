@@ -1,28 +1,34 @@
 /// 利用権の主体と呼び出し制限
-/// 同じ商品、プロジェクト、環境について、利用権と呼び出し元の種別、利用停止やキー失効などの制限を扱う。
+/// 利用権の切り替えと、同時に有効になる停止・公開範囲・キー失効を扱う。
 module entitlement {
   var scope: str
   var caller: str
-  var gate: str
+  var gates: Set[str]
   var permitted: bool
-  action check(right: str, who: str, restriction: str): bool = all {
-    scope' = right, caller' = who, gate' = restriction,
-    permitted' = (restriction == "open" and
-      (right == "project" or (right == "personal" and who == "holder")))
+  action init = all { caller' = "holder", gates' = Set(), permitted' = false, scope' = "absent" }
+  action evaluate(right: str, who: str, blocked: Set[str]): bool = all {
+    scope' = right, caller' = who, gates' = blocked,
+    permitted' = (blocked == Set() and (right == "project" or (right == "personal" and who == "holder")))
   }
-  action init = all { caller' = "holder", gate' = "open", permitted' = false, scope' = "absent" }
-  action step = {
-    nondet right = Set("absent", "project", "personal").oneOf()
-    nondet who = Set("holder", "colleague", "machine", "shared").oneOf()
-    nondet restriction = Set("open", "suspended", "stopped", "outside", "revokedKey").oneOf()
-    check(right, who, restriction)
+  action identity(right: str, who: str): bool = evaluate(right, who, gates)
+  action limit(kind: str, enable: bool): bool =
+    evaluate(scope, caller, if (enable) gates.union(Set(kind)) else gates.exclude(Set(kind)))
+  action step = any {
+    { nondet right = Set("absent","project","personal").oneOf()
+      nondet who = Set("holder","colleague","machine","shared").oneOf()
+      identity(right, who) },
+    { nondet kind = Set("suspended","stopped","outside","revokedKey").oneOf()
+      nondet enable = Bool.oneOf()
+      limit(kind, enable) }
   }
-  /// 呼び出しが許可されるには、利用権が存在し、呼び出しを妨げる制限が有効になっていないことが必要である。
-  val safe = permitted implies gate == "open" and scope != "absent"
-  run principalTest = init.then(check("personal","holder","open")).then(check("personal","colleague","open"))
-    .then(check("personal","shared","open")).then(check("personal","machine","open"))
-    .then(check("project","colleague","open")).then(check("project","machine","open"))
-  run stopTest = init.then(check("project","holder","open")).then(check("project","holder","suspended"))
-    .then(check("project","holder","stopped")).then(check("project","holder","outside"))
-    .then(check("project","holder","revokedKey")).then(check("project","holder","open"))
+  /// 制限を一つ解除しても他の制限が残る間は許可されず、個人の利用権は本人だけに有効である。
+  val safe = (gates != Set() implies not(permitted))
+    and (permitted implies scope == "project" or (scope == "personal" and caller == "holder"))
+  run principalTest = init.then(identity("personal","holder")).then(identity("personal","colleague"))
+    .then(identity("personal","shared")).then(identity("personal","machine"))
+    .then(identity("project","colleague")).then(identity("project","machine"))
+  run stopTest = init.then(identity("project","holder")).then(limit("suspended",true))
+    .then(limit("stopped",true)).then(limit("suspended",false)).then(limit("outside",true))
+    .then(limit("revokedKey",true)).then(limit("outside",false)).then(limit("stopped",false))
+    .then(limit("revokedKey",false))
 }

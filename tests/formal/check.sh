@@ -6,9 +6,12 @@ cd "$root"
 quint="$root/tests/formal/node_modules/.bin/quint"
 out="$root/artifacts/formal"
 mkdir -p "$out"
+for model in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do
+    "$quint" typecheck "$model"
+done
 python3 tests/formal/document.py --quint "$quint" --check
 python3 tests/formal/generate.py --quint "$quint"
-for spec in "$root"/tests/formal/*.qnt; do
+for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do
     model=$(basename "$spec" .qnt)
     mkdir -p "$out/$model"
     (cd "$out/$model" && "$quint" verify "$spec" --backend=tlc --invariant=safe) > "$out/$model.log" 2>&1 || {
@@ -16,4 +19,6 @@ for spec in "$root"/tests/formal/*.qnt; do
         exit 1
     }
 done
-FORMAL_COVERAGE_REPORT="$out/coverage.md" uv run --locked --package tsugite-backend --group dev python -m pytest -q tests/formal/test_policy_parser.py tests/architecture/core/test_formal_contracts.py packages/backend/tests/test_quint*.py --junitxml="$out/replay.xml"
+"$quint" test "$root/tests/formal/compositions/listing.qnt" --backend=typescript --seed=1
+python3 tests/formal/sample.py --quint "$quint" --output "$out/samples.json"
+QUINT_SAMPLES="$out/samples.json" FORMAL_COVERAGE_REPORT="$out/coverage.md" uv run --locked --package tsugite-backend --group dev python -m pytest -q tests/formal/test_policy_parser.py tests/architecture/core/test_formal_contracts.py packages/backend/tests/test_quint*.py --junitxml="$out/replay.xml"

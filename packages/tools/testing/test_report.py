@@ -422,7 +422,7 @@ def build():
     <header><h1>継手API テスト結果</h1><p>{date} 開始 · 対象コミット <code>{escape(rev[:12])}</code></p>
     <p class="numbers">{summary}</p>{gaps}<nav><a href="#flow">業務フロー</a><a href="#review">デザインレビュー</a><a href="#observed">実行記録</a><a href="#screens">画面の記録</a><a href="#cases">全テストケース</a><a href="#cdk">CDKのタグ</a></nav></header>
     <section id="flow"><h2>公開から利用終了まで</h2>{review_table(results, JOURNEYS)}</section>
-    <section id="review"><h2>デザインレビュー</h2><p>Amazon DataZoneの提供者インベントリ、公開カタログ、プロジェクト単位の利用申請を設計の基準にしました。ライトテーマは2026年11月13日（日本時間）に公開されたAWSコンソールの画像を基準にしました。薄いグレーの背景に白いカードを置き、主要操作を濃色、リンクを下線付きで表示します。ダークテーマの色と日本語の書体は継手APIの設計値です。<a href="https://x.com/darkosubotica/status/2121022986144895310">更新後の画面を紹介した投稿</a>。</p>{design}<p>実装画面と操作テストによるレビューです。実利用者によるユーザビリティ調査や同時アクセスの負荷測定は今回の対象外です。</p></section>
+    <section id="review"><h2>デザインレビュー</h2><p>Amazon DataZoneの提供者インベントリ、公開カタログ、プロジェクト単位の利用申請を設計の基準にしました。ライトテーマは薄いグレーの背景と白いカードを使い、主要操作を濃色、リンクを下線付きで表示します。</p>{design}<p>実装画面と操作テストによるレビューです。実利用者によるユーザビリティ調査や同時アクセスの負荷測定は今回の対象外です。</p></section>
     <section id="observed"><h2>業務応答とログの照合記録</h2>{"".join(findings) or "実行記録なし"}</section>
     <section id="screens"><h2>画面の記録</h2>{"".join(reversed(galleries)) or "画面記録はありません。"}</section>
     <section id="cases"><h2>テストケースと実行結果</h2>{"".join(tables)}</section>

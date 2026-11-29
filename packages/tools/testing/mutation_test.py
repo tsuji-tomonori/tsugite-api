@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "formal-history",
+        "参照モデルの変更に要件の履歴を求めない",
+        "packages/tools/design/formal_changes.py",
+        "    errors.extend(check_model_history(base, items))",
+        "",
+        "packages/tools/tests/test_formal_changes.py::test_model_change_requires_referencing_history",
+    ),
+    Mutation(
         "portal-usability",
         "理由の入力後に利用権取消の確認を省く",
         "packages/frontend/src/web_app/actions/requests.py",

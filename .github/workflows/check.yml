@@ -72,10 +72,12 @@ jobs:
           name: formal-verification
           path: |
             artifacts/formal/*.log
+            artifacts/formal/samples.json
             artifacts/formal/replay.xml
             artifacts/formal/coverage.md
             docs/generated/formal/domains.md
             tests/formal/*.qnt
+            tests/formal/compositions/*.qnt
             tests/formal/cases.json
           if-no-files-found: error
       #: 各要件に実在する受入テストと証跡の取得方法が定義されている。
