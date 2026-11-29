@@ -284,6 +284,14 @@ MUTATIONS = (
         "packages/frontend/tests/test_screen_registry.py::test_existing_routes_and_role_menus",
     ),
     Mutation(
+        "frontend",
+        "応答待ちに閉じた検索候補を再表示する",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if revision != self.revision or not field.isConnected:\n            return\n        panel",
+        "if not field.isConnected:\n            return\n        panel",
+        "packages/frontend/tests/test_header_search.py::test_superseded_suggestions",
+    ),
+    Mutation(
         "catalog-sample",
         "配備サンプルを非公開で初期登録する",
         "packages/backend/src/app/migrate.py",
