@@ -1,16 +1,16 @@
 """固定したLinux用の依存パッケージから、Dockerを使わずにバックエンドのLambda配布物を作る。"""
 
+import ast
 import csv
 import io
 import os
 import shutil
 import subprocess
 import tomllib
+from importlib.util import resolve_name
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
-
-from packages.tools.packaging.function_bundle import bundle
 
 ROOT = Path(__file__).resolve().parents[3]
 LAMBDA_LAYERS = (
@@ -101,6 +101,44 @@ def build_layers():
             check=True,
         )
         sync_layer(requirements, build_dir / f"{name}-layer.zip", python_version)
+
+
+def imports(path, relative):
+    package = ".".join(relative.parent.parts)
+    for node in ast.walk(ast.parse(path.read_bytes())):
+        if isinstance(node, ast.Import):
+            yield from (item.name for item in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            module = resolve_name("." * node.level + (node.module or ""), package)
+            yield module
+            yield from (f"{module}.{item.name}" for item in node.names)
+
+
+def bundle(source, target, handler, extras=()):
+    pending = [Path(handler), *extras]
+    copied = set()
+    if target.exists():
+        shutil.rmtree(target)
+    while pending:
+        relative = pending.pop()
+        if relative in copied:
+            continue
+        copied.add(relative)
+        path = source / relative
+        dest = target / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+        if relative.suffix != ".py":
+            continue
+        for module in imports(path, relative):
+            parts = Path(*module.split("."))
+            for directory in (parts, *parts.parents):
+                init = directory / "__init__.py"
+                if (source / init).is_file() and init not in copied:
+                    pending.append(init)
+            candidate = parts.with_suffix(".py")
+            if (source / candidate).is_file() and candidate not in copied:
+                pending.append(candidate)
 
 
 def build():

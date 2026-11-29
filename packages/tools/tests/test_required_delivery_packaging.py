@@ -139,8 +139,6 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
 
 def test_function_bundle_isolates_handler_imports(tmp_path):
     """パッケージ初期化・相対参照・移行資材を含め、他の関数専用のモジュールを除外する。"""
-    from packages.tools.packaging.function_bundle import bundle
-
     src = tmp_path / "src"
     for path, code in {
         "app/main.py": "from . import shared\nimport common.codec",
@@ -155,7 +153,7 @@ def test_function_bundle_isolates_handler_imports(tmp_path):
         put(src, path, code.encode())
     target = tmp_path / "build"
     for _ in range(2):
-        bundle(src, target, "app/main.py", [Path("alembic.ini")])
+        build_backend.bundle(src, target, "app/main.py", [Path("alembic.ini")])
         assert {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()} == {
             "app/main.py",
             "app/__init__.py",
