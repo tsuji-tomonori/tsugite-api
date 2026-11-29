@@ -158,6 +158,7 @@ def test_baseline_measurement_uses_clean_checkout(project, monkeypatch, per_suit
     base = git(project, "rev-parse", "HEAD")
     real_run = subprocess.run
     executions = []
+    measurements = {}
 
     def run(command, *args, **kwargs):
         if command[0] == "git":
@@ -166,9 +167,15 @@ def test_baseline_measurement_uses_clean_checkout(project, monkeypatch, per_suit
         assert "return 7" in (directory / tracked).read_text()
         if "pytest" in command:
             executions.append(directory)
-            out = directory / "artifacts"
-            out.mkdir(exist_ok=True)
-            (out / "coverage.xml").write_text('<coverage lines-covered="91" lines-valid="100"/>')
+            selected = command[command.index("-q") + 1]
+            part = Path(kwargs["env"]["COVERAGE_FILE"])
+            assert selected not in measurements and part not in measurements.values()
+            measurements[selected] = part
+            part.write_bytes(b"measured")
+        elif "combine" in command:
+            assert set(Path(command[-1]).glob(".coverage.*")) == set(measurements.values())
+        elif "xml" in command:
+            (directory / command[-1]).write_text('<coverage lines-covered="91" lines-valid="100"/>')
         elif any(str(arg).endswith("ci_coverage_parts.py") for arg in command):
             assert command[-1] == suite
             executions.append(directory)
@@ -185,7 +192,8 @@ def test_baseline_measurement_uses_clean_checkout(project, monkeypatch, per_suit
         assert len(cache_files) == 1 and cache_files[0].read_bytes() == b"isolated measurement"
     else:
         assert check_coverage.measure_base_coverage(base) == 91
-    assert len(executions) == 1 and not executions[0].exists()
+        assert set(measurements) == {"packages/frontend/tests", "packages/tools/tests"}
+    assert len(set(executions)) == 1 and not executions[0].exists()
     assert "return 8" in (project / tracked).read_text()
 
 

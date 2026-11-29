@@ -70,3 +70,45 @@ def test_mutation_verdict() -> None:
     assert not mutation_test.detected(0, [case("skipped")])
     assert not mutation_test.detected(1, [case("error"), case("failure")])
     assert not mutation_test.detected(2, [case("failure")])
+
+
+def test_release_tags_record_published_commit(tmp_path, request):
+    """配備元のコミットに関数別タグを作り、再実行と既存タグの衝突を区別する。"""
+    import json
+    import os
+
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/deploy.yml").read_text())
+    job = workflow["jobs"]["release-tags"]
+    assert job["needs"] == "deploy" and job["permissions"] == {"contents": "write"}
+    command = job["steps"][0]["run"]
+    gh = tmp_path / "gh"
+    gh.write_text(
+        "#!/bin/bash\nset -eu\n"
+        'if [[ "$2" == "--method" ]]; then\n'
+        "  key=${6#ref=refs/tags/}; key=${key//\\//_}\n"
+        '  test ! -e "$key" && echo "${8#sha=}" > "$key"\n'
+        "else\n"
+        '  key=${2#*/ref/tags/}; cat "${key//\\//_}"\nfi\n'
+    )
+    gh.chmod(0o755)
+    sha = "a" * 40
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": "org/repo",
+        "RELEASES": json.dumps({"backend": {"commit": sha, "version": "3"}}),
+    }
+    for _ in range(2):
+        subprocess.run(
+            ["bash", "-eu", "-o", "pipefail", "-c", command], cwd=tmp_path, env=env, check=True
+        )
+    ref = tmp_path / "lambda_backend_v3"
+    assert ref.read_text().strip() == sha
+    ref.write_text("b" * 40)
+    result = subprocess.run(["bash", "-eu", "-c", command], cwd=tmp_path, env=env)
+    assert result.returncode != 0 and ref.read_text() == "b" * 40
+    request.node.user_properties.append(
+        ("measurement", "lambda/backend/v3 の作成・再実行に成功し、異なるコミットへの付け替えを拒否")
+    )

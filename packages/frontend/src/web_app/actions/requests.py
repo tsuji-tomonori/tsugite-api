@@ -5,18 +5,28 @@ from __future__ import annotations
 from typing import Any
 
 from apis import access as access_api
-from apis import organization, products
+from apis import client, organization, products
 from components.product_views import selected_step
-from js import document
+from js import document, window
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
 
 
 async def decide(row: dict[str, Any], decision: str) -> None:
     """選択した申請に判断結果を記録する。"""
+    field_id = "reason-" + row["id"]
+    reason = value(field_id)
+    if not reason:
+        raise client.FieldError({field_id: "理由を入力してください。"})
+    verb = {"reject": "却下します", "revoke": "利用権を取り消します", "withdraw": "取り下げます"}.get(
+        decision
+    )
+    if verb and not window.confirm(f"{row.get('asset_name') or row.get('asset_id', '')}：{verb}か？"):
+        ctx["keep_form"] = True
+        return
     await access_api.review(
         row["id"],
-        {"action": decision, "revision": row["revision"], "reason": value("reason-" + row["id"])},
+        {"action": decision, "revision": row["revision"], "reason": reason},
     )
     await load()
     ctx["message"] = "申請状態を更新しました"

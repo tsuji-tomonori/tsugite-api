@@ -106,6 +106,13 @@ for path in Path(sys.argv[1]).glob("*.xml"):
 PYTHON
 
   # 対象外となった要件の旧画像などが今回の証跡に混ざらないよう、毎回入れ替える。
+  if [[ -d "$snapshot/infra" ]]; then
+    test -s "$snapshot/infra/README.md"
+    test -s "$snapshot/infra/parameters.md"
+    rm -rf -- "$archive/infra"
+    mv "$snapshot/infra" "$archive/infra"
+    git -C "$archive" add -A -- infra
+  fi
   rm -rf -- "$archive/evidence"
   mv "$snapshot" "$archive/evidence"
   git -C "$archive" add -A -- evidence

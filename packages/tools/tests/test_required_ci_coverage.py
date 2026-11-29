@@ -95,7 +95,10 @@ def test_combined_branch_rules_and_exact_measurement(tmp_path):
     """複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。"""
     rules = [code_rule(83, 0), {"type": "required_status_checks"}, code_rule(84, 5), code_rule(79, 1)]
     assert check_coverage.coverage_limits(rules) == (84, 1)
-    assert check_coverage.coverage_limits([]) == (0, 0)
+    with pytest.raises(ValueError, match="code_coverage"):
+        check_coverage.coverage_limits([])
+    with pytest.raises(ValueError, match="code_coverage"):
+        check_coverage.coverage_limits([code_rule(0, 0)])
     assert check_coverage.line_coverage(measured(tmp_path, 169, 200)) == Decimal("84.5")
 
 
@@ -163,6 +166,7 @@ def test_baseline_download_verifies_source_and_artifact(
         "base": {"ref": "main", "repo": {"full_name": repository}},
     }
     responses = {
+        "actions/runs": {"workflow_runs": []},
         f"commits/{merge}/pulls": [pr],
         f"git/commits/{merge}": {
             "tree": {"sha": "merged-tree"},
@@ -191,3 +195,21 @@ def test_baseline_download_verifies_source_and_artifact(
         assert "123" in args and "line-coverage" in args and str(tmp_path) in args
     else:
         command.assert_not_called()
+
+
+def test_main_baseline_precedes_merged_pr(tmp_path, monkeypatch):
+    """mainの指定SHAに成功した計測があればPRを検索せずにその成果物を使う。"""
+    runs = {
+        "workflow_runs": [
+            {"path": ".github/workflows/main-quality.yml", "event": "pull_request", "id": 1},
+            {"path": ".github/workflows/main-quality.yml", "event": "push", "id": 2},
+        ]
+    }
+    api = Mock(return_value=runs)
+    download = Mock(return_value=True)
+    monkeypatch.setattr(check_coverage, "github_json", api)
+    monkeypatch.setattr(check_coverage, "download_artifact", download)
+    assert check_coverage.download_merged_coverage("org/project", "main", "abc", tmp_path)
+    assert api.call_count == 1 and "head_sha=abc" in api.call_args.args
+    assert "branch=main" in api.call_args.args and "status=success" in api.call_args.args
+    download.assert_called_once_with("org/project", 2, tmp_path)

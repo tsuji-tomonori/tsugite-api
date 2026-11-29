@@ -14,9 +14,14 @@ def cdk_test_assets(tmp_path, monkeypatch):
     root = tmp_path / "assets"
     for relative in (
         "build/lambda/handler.py",
+        "build/backend/handler.py",
+        "build/migration/app/migrate.py",
+        "build/chat-worker/app/core/chat_jobs.py",
+        "build/authorizer/api_auth/authorizer.py",
         "build/sample-api/sample_api/main.py",
         "build/chat-decision/decision.py",
-        "build/chat-llm/completion.py",
+        "build/chat-tool/completion.py",
+        "build/chat-generate/completion.py",
         "packages/frontend/dist/index.html",
     ):
         asset = root / relative

@@ -27,6 +27,9 @@ Resources:
     UpdateReplacePolicy: Retain
     Properties:
       Url: https://token.actions.githubusercontent.com
+      Tags:
+        - Key: Name
+          Value: !Sub '${AWS::StackName}-GitHubOidcProvider'
       ClientIdList:
         - sts.amazonaws.com
 
@@ -60,6 +63,8 @@ Resources:
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-file-publishing-role-${AWS::AccountId}-${AWS::Region}
       Tags:
+        - Key: Name
+          Value: !Sub '${AWS::StackName}-GitHubDeployRole'
         - Key: Application
           Value: TsugiteAPI
         - Key: ManagedBy
@@ -68,6 +73,9 @@ Resources:
   BootstrapAdminPolicy:
     Type: AWS::IAM::Policy
     Condition: EnableBootstrapAdmin
+    Metadata:
+      Tsugite:
+        Name: BootstrapAdminPolicy
     Properties:
       PolicyName: BootstrapPortalAdmin
       Roles: [!Ref GitHubDeployRole]

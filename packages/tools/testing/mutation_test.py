@@ -1,10 +1,13 @@
 """代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。"""
 
 import argparse
+import ast
+import json
 import os
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,6 +27,78 @@ class Mutation:
 
 
 MUTATIONS = (
+    Mutation(
+        "evidence-publisher",
+        "証跡のpushに標準トークンを渡す",
+        ".github/workflows/evidence.yml",
+        "token: ${{ steps.publisher.outputs.token }}",
+        "token: ${{ github.token }}",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
+    ),
+    Mutation(
+        "mutation-scope",
+        "変異定義だけの変更を全層に広げる",
+        "packages/tools/testing/mutation_test.py",
+        "\n    if old_runner != new_runner:\n",
+        "\n    if True:\n",
+        "packages/tools/tests/test_required_ci_mutation.py::test_catalogue_diff_selects_only_affected_layers",
+    ),
+    Mutation(
+        "document-sources",
+        "配備環境のシークレットを掲載しない",
+        "packages/tools/design/entrypoints.py",
+        "settings[kind].add(key)",
+        'if kind != "secrets": settings[kind].add(key)',
+        "tests/architecture/core/test_document_sources.py::test_published_entrypoints_match_sources",
+    ),
+    Mutation(
+        "frontend",
+        "古い401応答で別のログインも破棄する",
+        "packages/frontend/src/web_app/apis/client.py",
+        'if result.status == 401 and token and store.getItem("access") == token:',
+        "if result.status == 401:",
+        "packages/frontend/tests/test_required_guide_client.py::test_late_unauthorized_response_preserves_new_login",
+    ),
+    Mutation(
+        "acceptance-history",
+        "同じテストを参照する最初の要件だけを検査する",
+        "packages/tools/design/acceptance_history.py",
+        "after.owners.get(node, set())):",
+        "after.owners.get(node, set()))[:1]:",
+        "packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement",
+    ),
+    Mutation(
+        "acceptance-history",
+        "要件から参照されていないE2Eを受け入れる",
+        "packages/tools/design/acceptance_history.py",
+        "if node.startswith(E2E) and node not in after.owners:",
+        "if False:",
+        "packages/tools/tests/test_acceptance_history.py::test_orphan_journey_cannot_pass_with_unrelated_requirement",
+    ),
+    Mutation(
+        "formal-history",
+        "参照モデルの変更に要件の履歴を求めない",
+        "packages/tools/design/formal_changes.py",
+        "    errors.extend(check_model_history(base, items))",
+        "",
+        "packages/tools/tests/test_formal_changes.py::test_model_change_requires_referencing_history",
+    ),
+    Mutation(
+        "api-auth",
+        "CDKの認証ハンドラーに存在しない関数を指定する",
+        "packages/infra/src/components/runtime.py",
+        '"api_auth.authorizer.handler"',
+        '"api_auth.authorizer.missing"',
+        "tests/architecture/api-auth/test_entrypoint.py::test_authorizer_handler_belongs_to_api_auth",
+    ),
+    Mutation(
+        "lambda-release",
+        "関数の旧版を削除して切り戻せなくする",
+        "packages/infra/src/components/releases.py",
+        "version.apply_removal_policy(RemovalPolicy.RETAIN)",
+        "version.apply_removal_policy(RemovalPolicy.DESTROY)",
+        "packages/infra/tests/test_cdk_regression.py::test_published_versions_follow_only_their_function_inputs",
+    ),
     Mutation(
         "ci-release-gates",
         "HTTP契約の計測結果が欠落しても以前の結果を再利用する",
@@ -76,8 +151,8 @@ MUTATIONS = (
         "item-evidence",
         "観測結果のない成功ケースを受理する",
         "packages/tools/testing/requirement_evidence.py",
-        "(len(commands) != 1 or not observations)",
-        "(len(commands) != 1)",
+        'status == "成功" and not proven',
+        'status == "成功" and False',
         "tests/architecture/tools/test_item_evidence.py::test_item_requires_observed_evidence",
     ),
     Mutation(
@@ -331,7 +406,7 @@ MUTATIONS = (
     Mutation(
         "origin-boundary",
         "商品APIが入口の検証を省く",
-        "packages/backend/src/app/authorizer.py",
+        "packages/api-auth/src/api_auth/authorizer.py",
         'if not secrets.compare_digest(headers.get("x-tsugite-origin", ""), os.environ["ORIGIN_SECRET"]):',
         "if False:",
         "packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_each_invocation",
@@ -364,8 +439,8 @@ MUTATIONS = (
         "quint-diff",
         "他の形式モデルの差分を業務ルールの更新として認める",
         "packages/tools/design/formal_changes.py",
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return False',
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return True',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return False',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return True',
         "packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain",
     ),
     Mutation(
@@ -682,8 +757,8 @@ MUTATIONS = (
         "ci-scope",
         "データベース変更時にAPIのテストを外す",
         "packages/tools/ci/ci_scope.py",
-        'return {DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
-        'return {DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
         "tests/architecture/core/test_ci_scope.py::test_workspace_dependency_changes_verify_consumers",
     ),
     Mutation(
@@ -717,6 +792,14 @@ MUTATIONS = (
         '("skipped", "スキップ")',
         '("skipped", "成功")',
         "packages/tools/tests/test_requirement_evidence.py::test_skipped_requirement_fails",
+    ),
+    Mutation(
+        "infra-docs",
+        "既存訳があっても全件を再翻訳する",
+        "packages/tools/design/infra_schema.py",
+        "missing = sorted(sentences - result.keys())",
+        "missing = sorted(sentences)",
+        "packages/tools/tests/test_infrastructure_docs.py::test_schema_translation_delta",
     ),
     Mutation(
         "infra-docs",
@@ -1188,6 +1271,14 @@ MUTATIONS = (
     ),
     Mutation(
         "infra",
+        "リソース名を自動生成ID付きの名前に戻す",
+        "packages/infra/src/components/ownership.py",
+        '"Name": resource_name(resource)',
+        '"Name": stack.get_logical_id(resource)',
+        "packages/infra/tests/test_stack.py::test_every_resource_has_ownership",
+    ),
+    Mutation(
+        "infra",
         "リソースの管理者タグの値を誤る",
         "packages/infra/src/components/ownership.py",
         '"ManagedBy": "AWS-CDK"',
@@ -1210,19 +1301,24 @@ MUTATIONS = (
         "if False:",
         "packages/tools/tests/test_bootstrap_admin.py::test_replaced_user_cannot_be_promoted",
     ),
+    Mutation(
+        "portal-usability",
+        "理由の入力後に利用権取消の確認を省く",
+        "packages/frontend/src/web_app/actions/requests.py",
+        "if verb and not window.confirm(",
+        "if False and not window.confirm(",
+        "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
+    ),
 )
 
 
 def copy_sources(workspace):
-    ignore = shutil.ignore_patterns(
-        "dist", "cdk.out", "node_modules", ".venv", "__pycache__", "*.egg-info"
-    )
-    for folder in ("packages", "deploy/config", "docs/examples", "tests"):
-        shutil.copytree(ROOT / folder, workspace / folder, ignore=ignore)
-    shutil.copyfile(ROOT / "pyproject.toml", workspace / "pyproject.toml")
-    workflow = workspace / ".github/workflows/check.yml"
-    workflow.parent.mkdir(parents=True)
-    shutil.copyfile(ROOT / ".github/workflows/check.yml", workflow)
+    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
+    for name in filter(None, paths):
+        path = Path(os.fsdecode(name))
+        target = workspace / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, target)
 
 
 def run_test(workspace, target):
@@ -1252,10 +1348,113 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
     )
 
 
+def catalogue_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
+    """実行器の構文と、層ごとの静的な変異定義を分ける。"""
+    tree = ast.parse(source)
+    layers: dict[str, set[str]] = {}
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or ast.unparse(node.targets[0]) != "MUTATIONS":
+            continue
+        if not isinstance(node.value, ast.Tuple):
+            break
+        for entry in node.value.elts:
+            if (
+                not isinstance(entry, ast.Call)
+                or ast.unparse(entry.func) != "Mutation"
+                or entry.keywords
+            ):
+                raise ValueError("静的な変異定義ではありません")
+            values = [ast.literal_eval(arg) for arg in entry.args]
+            if len(values) != 6 or not all(isinstance(value, str) for value in values):
+                raise ValueError("変異定義の引数が不正です")
+            layers.setdefault(values[0], set()).add(ast.dump(entry))
+        node.value.elts.clear()
+        return ast.dump(tree), layers
+    raise ValueError("変異定義がありません")
+
+
+def catalogue_changes(previous: str, current: str) -> set[str] | None:
+    """実行器が同じなら、追加・削除・更新された定義が属する層を返す。"""
+    try:
+        old_runner, old = catalogue_snapshot(previous)
+        new_runner, new = catalogue_snapshot(current)
+    except (SyntaxError, ValueError) as error:
+        print(f"変異定義を比較できないため全層を検証します: {error}", file=sys.stderr)
+        return None
+    if old_runner != new_runner:
+        return None
+    return {layer for layer in new if old.get(layer) != new[layer]}
+
+
+def changed_layers(paths: set[str], catalogue: set[str] | None = None) -> set[str]:
+    """変更した配布単位・開発ツールの分野に登録した変異を選ぶ。"""
+
+    def area(path: str) -> tuple[str, ...]:
+        parts = Path(path).parts
+        if parts[:2] == ("packages", "tools") or parts[:1] == ("tests",):
+            return parts[:3]
+        return parts[:2] if parts[:1] == ("packages",) else parts
+
+    runner = "packages/tools/testing/mutation_test.py"
+    shared = {
+        ".github/workflows/mutation.yml",
+        "Taskfile.yml",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        "conftest.py",
+    }
+    if paths & shared or (runner in paths and catalogue is None):
+        return {entry.layer for entry in MUTATIONS}
+    changed = {area(path) for path in paths - {runner}}
+    return (catalogue or set()) | {
+        entry.layer
+        for entry in MUTATIONS
+        if area(entry.source) in changed or entry.test.partition("::")[0] in paths
+    }
+
+
+def parallel_groups(layers: set[str]) -> list[list[str]]:
+    """ケース数の多い層から、割り当て済みのケース数が最少の組へ配る。"""
+    counts = Counter(entry.layer for entry in MUTATIONS)
+    groups: list[list[str]] = [[] for _ in range(min(8, len(layers)))]
+    for layer in sorted(layers, key=lambda name: (-counts[name], name)):
+        group = min(groups, key=lambda names: sum(counts[name] for name in names))
+        group.append(layer)
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
+    parser.add_argument("--list-layers", metavar="BASE")
     args = parser.parse_args()
+    if args.list_layers is not None:
+        layers = {entry.layer for entry in MUTATIONS}
+        if args.list_layers:
+            base = subprocess.check_output(
+                ["git", "merge-base", args.list_layers, "HEAD"], text=True
+            ).strip()
+            files = subprocess.check_output(
+                ["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD"]
+            )
+            changed = {os.fsdecode(path) for path in files.split(b"\0") if path}
+            runner = Path(__file__).relative_to(ROOT).as_posix()
+            catalogue = None
+            if runner in changed:
+                old = subprocess.run(["git", "show", f"{base}:{runner}"], capture_output=True)
+                if old.returncode == 0:
+                    catalogue = catalogue_changes(
+                        old.stdout.decode(), Path(__file__).read_text(encoding="utf-8")
+                    )
+            layers = changed_layers(changed, catalogue)
+        browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
+        groups = [
+            {"layers": group, "browser": bool(browser_layers.intersection(group))}
+            for group in parallel_groups(layers)
+        ]
+        print("groups=" + json.dumps(groups))
+        return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []
     with TemporaryDirectory(prefix="tsugite-mutation-") as directory:

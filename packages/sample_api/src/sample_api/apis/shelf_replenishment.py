@@ -17,7 +17,7 @@ app = create_product_app(db, "売場補充指示", "売場の陳列棚ごとに�
 
 @app.get("/refills", summary="売場補充指示を一覧で取得")
 def list_refills() -> list[Refill]:
-    return db.all("SELECT * FROM records ORDER BY refill_id")
+    return db.all(Refill, "SELECT * FROM records ORDER BY refill_id")
 
 
 @app.get(
@@ -26,24 +26,27 @@ def list_refills() -> list[Refill]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(refill_id: str) -> Refill:
-    return db.one("SELECT * FROM records WHERE refill_id = ?", refill_id)
+    return db.one(Refill, "SELECT * FROM records WHERE refill_id = ?", refill_id)
 
 
 @app.get("/refill-aisles", summary="売場補充指示を売場別に集計")
 def by_aisle() -> list[RefillCount]:
-    return db.all("SELECT aisle, COUNT(*) AS count FROM records GROUP BY aisle ORDER BY aisle")
+    return db.all(
+        RefillCount, "SELECT aisle, COUNT(*) AS count FROM records GROUP BY aisle ORDER BY aisle"
+    )
 
 
 @app.get("/small-refills", summary="補充予定数が指定値以下の売場補充指示を取得")
 def below_limit(maximum: int = Query(6, description="補充予定数の上限")) -> list[Refill]:
     return db.all(
-        "SELECT * FROM records WHERE refill_units <= ? ORDER BY refill_units, refill_id", maximum
+        Refill, "SELECT * FROM records WHERE refill_units <= ? ORDER BY refill_units, refill_id", maximum
     )
 
 
 @app.get("/refill-volumes", summary="補充予定数の最小値と最大値を取得")
 def refill_units_summary() -> RefillRange:
     return db.one(
+        RefillRange,
         "SELECT MIN(refill_units) AS minimum_refill_units, "
-        "MAX(refill_units) AS maximum_refill_units FROM records"
+        "MAX(refill_units) AS maximum_refill_units FROM records",
     )

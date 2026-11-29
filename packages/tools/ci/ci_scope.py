@@ -9,6 +9,7 @@ import sys
 import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 from xml.etree import ElementTree
 
 from packages.tools.ci.check_coverage import (
@@ -28,6 +29,8 @@ TOOLS = "packages/tools/tests"
 ARCHITECTURE = "tests/architecture"
 AGENT = "packages/agent/tests"
 MODEL = "packages/model/tests"
+#: API呼び出し認証
+API_AUTH = "packages/api-auth/tests"
 #: バックエンド
 BACKEND = "packages/backend/tests"
 #: データベース
@@ -48,7 +51,22 @@ def affected(path, suites):
         if path.startswith(suite + "/"):
             return {suite, "types"} if suite in {AGENT, MODEL, FRONTEND} else {suite}
     if path.startswith("docs/requirements/items/"):
-        return FULL
+        item = Path(path)
+        if item.suffix != ".md" or not item.is_file():
+            return FULL
+        from packages.tools.testing.requirement_evidence import AWS, PREFIX
+
+        targets = set()
+        for line in item.read_text(encoding="utf-8").splitlines():
+            if line.startswith(PREFIX):
+                source = line.removeprefix(PREFIX).lstrip("`").partition("::")[0]
+                suite = next((suite for suite in [*suites, AWS] if source.startswith(suite + "/")), "")
+                if not suite:
+                    return FULL
+                targets.add("aws" if suite == AWS else suite)
+        return targets or FULL
+    if path == "packages/tools/testing/mutation_test.py":
+        return {TOOLS}
     if (
         path.startswith(("packages/sample_api/", "docs/generated/sample-api/"))
         or path == "packages/tools/design/sample_openapi.py"
@@ -56,6 +74,8 @@ def affected(path, suites):
         return {SAMPLE_API, INFRA, BACKEND, BROWSER, TOOLS, "design", "audit", "aws"}
     if path.startswith("docs/generated/infra/") or path in {
         "packages/tools/design/infrastructure.py",
+        "packages/tools/design/infra_schema.py",
+        "packages/tools/design/infra_translate.py",
         "packages/tools/design/architecture_overview.py",
     }:
         return {TOOLS, "infra_design"}
@@ -68,11 +88,25 @@ def affected(path, suites):
     ):
         return set()
     if path == "packages/backend/src/app/core/log_record.py":
-        return {AGENT, MODEL, BACKEND, FRONTEND, BROWSER, TOOLS, INFRA, "types", "aws", "aws_portal"}
+        return {
+            API_AUTH,
+            AGENT,
+            MODEL,
+            BACKEND,
+            FRONTEND,
+            BROWSER,
+            TOOLS,
+            INFRA,
+            "types",
+            "aws",
+            "aws_portal",
+        }
+    if path.startswith("packages/api-auth/"):
+        return {API_AUTH, BACKEND, INFRA, TOOLS, "types", "aws", "audit"}
     if path.startswith("packages/backend/"):
-        return {AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
+        return {API_AUTH, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
     if path.startswith("packages/database/"):
-        return {DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
+        return {API_AUTH, DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
     if path.endswith(("/web_app/content/guide_content.py", "/web_app/content/guide_search.py")):
         return {AGENT, FRONTEND, BROWSER, BACKEND, "types"}
     if path == "packages/tools/packaging/build_frontend.py":
@@ -88,7 +122,7 @@ def affected(path, suites):
     if path.startswith("packages/frontend/"):
         return {FRONTEND, BROWSER}
     if path == "packages/agent/pyproject.toml":
-        return {AGENT, BACKEND, BROWSER, INFRA, TOOLS, "types", "audit", "aws"}
+        return {API_AUTH, AGENT, BACKEND, BROWSER, INFRA, TOOLS, "types", "audit", "aws"}
     if path.startswith("packages/agent/"):
         return {AGENT, BACKEND, BROWSER, INFRA, "types", "audit", "aws"}
     if path.startswith("packages/model/"):
@@ -140,10 +174,10 @@ def lock_projects(previous, current):
     }:
         return {"uv.lock"}
     versions = []
-    owners = {}
+    owners: dict[str, set[str]] = {}
     for lock in (previous, current):
-        entries = {}
-        graph = {}
+        entries: dict[str, list[dict[str, Any]]] = {}
+        graph: dict[str, set[str]] = {}
         members = {}
         for package in lock["package"]:
             name = package["name"]
@@ -189,6 +223,12 @@ def select(paths, suites, cached):
     }
     if {"packages/backend/pyproject.toml", "packages/database/pyproject.toml"}.intersection(paths):
         flags.add("audit")
+    if any(
+        p.startswith(("packages/infra/", "packages/tools/", "packages/sample_api/"))
+        and p.endswith(".py")
+        for p in paths
+    ):
+        flags.add("types")
     full = "full" in flags
     if full:
         flags.update({"types", "design", "aws", "audit", "hooks"})
@@ -249,6 +289,33 @@ def parallel_packages():
 def configured_suites():
     with Path("pyproject.toml").open("rb") as file:
         return tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
+
+
+def main_suites():
+    """同じツリーの成功した計測を引き継ぎ、欠けたスイートだけをmainで再計測する。"""
+    suites = configured_suites()
+    reused = []
+    if os.environ["GITHUB_EVENT_NAME"] == "push":
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            found = download_merged_coverage(
+                os.environ["GITHUB_REPOSITORY"],
+                os.environ["GITHUB_REF_NAME"],
+                os.environ["GITHUB_SHA"],
+                cache,
+            )
+            if found and compatible_coverage(cache):
+                PARTS.mkdir(parents=True, exist_ok=True)
+                for suite in suites:
+                    part = cache / "coverage-parts" / part_name(suite)
+                    index = part.with_suffix(".json")
+                    if part.is_file() and index.is_file():
+                        for file in (part, index):
+                            shutil.copyfile(file, PARTS / file.name)
+                        reused.append(suite)
+    remaining = [suite for suite in suites if suite not in reused]
+    print(f"比較元から引き継ぐスイート: {reused}\n再計測するスイート: {remaining}")
+    write_outputs({"suites": remaining, "reused": bool(reused)})
 
 
 def scope_inputs(base):
@@ -374,7 +441,7 @@ def write_coverage_report(destination):
     coverage = Coverage(source=[str(Path.cwd())])
     coverage.load()
     coverage.xml_report(outfile=str(destination))
-    totals = {}
+    totals: dict[str, list[int]] = {}
     for entry in ElementTree.parse(destination).iter("class"):
         path = Path(entry.attrib["filename"])
         area = path.parts[1] if path.parts[0] == "packages" else path.parts[0]
@@ -391,6 +458,10 @@ def run_suites():
     plan_data = json.loads((ARTIFACTS / "ci-plan.json").read_text())
     suites = plan_data["suites"]
     parallel = {f"packages/{package}/tests" for package in plan_data["packages"]}
+    if BROWSER in suites and "BROWSER_JOB_RESULT" in os.environ:
+        if os.environ["BROWSER_JOB_RESULT"] != "success":
+            raise ValueError("選択されたブラウザーE2Eが完了していません")
+        parallel.add(BROWSER)
     try:
         run_parts([suite for suite in suites if suite not in parallel])
     finally:
@@ -400,6 +471,10 @@ def run_suites():
             if junit.is_file():
                 reports.extend(ElementTree.parse(junit).iter("testsuite"))
         ElementTree.ElementTree(reports).write(ARTIFACTS / "junit.xml", encoding="utf-8")
+    combine_coverage()
+
+
+def combine_coverage():
     parts = [PARTS / part_name(suite) for suite in configured_suites()]
     measured = [str(part) for part in parts if part.stat().st_size]
     subprocess.run([sys.executable, "-m", "coverage", "combine", "--keep", *measured], check=True)
@@ -412,10 +487,17 @@ if __name__ == "__main__":
     command.add_argument("--base")
     command.add_argument("--inspect-base")
     command.add_argument("--measure-base")
+    command.add_argument("--combine-main", action="store_true")
+    command.add_argument("--main-suites", action="store_true")
     command.add_argument("--run-suites", action="store_true")
     args = parser.parse_args()
     if args.base:
         plan(args.base)
+    elif args.main_suites:
+        main_suites()
+    elif args.combine_main:
+        combine_coverage()
+        (ARTIFACTS / POLICY_FILE).write_text(coverage_policy() + "\n")
     elif args.inspect_base:
         inspect_base(args.inspect_base)
     elif args.measure_base:

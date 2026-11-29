@@ -61,7 +61,7 @@ def display_names(enum):
     return {
         enum[item.targets[0].id].value: source.label(item)
         for item in cls.body
-        if isinstance(item, ast.Assign)
+        if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name)
     }
 
 
@@ -165,6 +165,8 @@ def catalog(demo):
         for route in iter_route_contexts(app.routes):
             if not isinstance(route.original_route, APIRoute):
                 continue
+            if route.path is None or route.endpoint is None or route.methods is None:
+                raise ValueError("API設計書に必要なパス・エンドポイント・メソッドがありません")
             path = route.path_format
             for method in sorted(route.methods):
                 op = schema["paths"].get(path, {}).get(method.lower())
@@ -291,11 +293,11 @@ def contract(spec, path, op):
     else:
         lines.append("なし。")
     lines += ["", "## レスポンス", ""]
-    rows = []
+    response_rows = []
     for code, raw in op.get("responses", {}).items():
         r = reference(spec, raw)
         if op.get("x-design-proxy") and code == "200":
-            rows.append(
+            response_rows.append(
                 (
                     "転送先による",
                     "転送先のHTTPステータスとボディ",
@@ -305,7 +307,7 @@ def contract(spec, path, op):
             )
             continue
         for media, data in (r.get("content") or {"—": {}}).items():
-            rows.append(
+            response_rows.append(
                 (
                     code,
                     r.get("description", ""),
@@ -315,7 +317,7 @@ def contract(spec, path, op):
             )
         for key, value in r.get("headers", {}).items():
             hdr = reference(spec, value)
-            rows.append(
+            response_rows.append(
                 (
                     code,
                     f"応答ヘッダー {hdr['x-ja-name']}（{key}）",
@@ -323,7 +325,7 @@ def contract(spec, path, op):
                     schema_label(spec, hdr.get("schema")),
                 )
             )
-    lines += grid(["ステータス", "説明", "形式・条件", "スキーマ"], rows)
+    lines += grid(["ステータス", "説明", "形式・条件", "スキーマ"], response_rows)
     for code, raw in op.get("responses", {}).items():
         for media, data in reference(spec, raw).get("content", {}).items():
             lines += field_table(spec, data, f"### {code} {media} の項目")
@@ -413,7 +415,7 @@ def generate(out=OUT):
     overview = []
     crud = []
     unresolved = []
-    services = {}
+    services: dict[str, str] = {}
     for (path, method), (route, op) in sorted(records.items()):
         slug = "-".join(
             "".join(group)
@@ -488,7 +490,7 @@ def generate(out=OUT):
                 ]
         lines += ["", "## SQL・AWSの操作"]
         grouped = defaultdict(set)
-        evidence = {"SQL": [], "AWS": []}
+        evidence: dict[str, list[tuple[str, ...]]] = {"SQL": [], "AWS": []}
         for kind, resource, action, func, line, detail in sorted(facts.effects):
             grouped[kind, resource].update(action.split("/"))
             if kind == "SQL":

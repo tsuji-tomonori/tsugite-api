@@ -1,6 +1,7 @@
 """Quintの実行履歴を再生成し、pytestが読む入力と期待状態の差分を検出する。"""
 
 import argparse
+import difflib
 import json
 import subprocess
 from pathlib import Path
@@ -12,6 +13,12 @@ CASES = ROOT / "cases.json"
 
 def decode(value):
     if isinstance(value, dict):
+        if set(value) == {"#set"}:
+            return {
+                "#set": sorted(
+                    (decode(v) for v in value["#set"]), key=lambda v: json.dumps(v, sort_keys=True)
+                )
+            }
         if set(value) == {"#bigint"}:
             return int(value["#bigint"])
         return {key: decode(item) for key, item in value.items() if key != "#meta"}
@@ -49,7 +56,7 @@ def generate(quint, directory):
             if trace["#meta"]["status"] != "passed" or len(states) < 2:
                 raise ValueError(f"{model}:{name}: 完了した操作列がありません")
             cases[f"{model.stem}.{name}"] = states
-    return json.dumps(cases, ensure_ascii=False, indent=2) + "\n"
+    return json.dumps(cases, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
 if __name__ == "__main__":
@@ -62,4 +69,14 @@ if __name__ == "__main__":
     if args.write:
         CASES.write_text(generated, encoding="utf-8")
     elif generated != CASES.read_text(encoding="utf-8"):
+        print(
+            "".join(
+                difflib.unified_diff(
+                    CASES.read_text(encoding="utf-8").splitlines(True),
+                    generated.splitlines(True),
+                    fromfile="a/tests/formal/cases.json",
+                    tofile="b/tests/formal/cases.json",
+                )
+            )
+        )
         raise SystemExit("Quintケースに差分があります。generate.py --write で更新してください")

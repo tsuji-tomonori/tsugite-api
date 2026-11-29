@@ -19,7 +19,9 @@ BROWSER_FIXTURE = Path("tests/e2e/browser/conftest.py")
 BROWSER_TRACE = Path("tests/support/pyodide_trace.py")
 
 
-def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_comments=False):
+def coverage_policy(
+    browser_fixture=None, *, previous_agent_root=None, legacy_comments=False, directories=None
+):
     with (ROOT / "pyproject.toml").open("rb") as file:
         config = tomllib.load(file)["tool"]["coverage"]
     # 比較元のコミットでも移動前のエージェントを同じ範囲で計測する。
@@ -27,6 +29,9 @@ def coverage_policy(browser_fixture=None, *, previous_agent_root=None, legacy_co
         roots = config["run"]["source"]
         roots.remove("packages/model/src")
         roots[roots.index("packages/agent/src")] = previous_agent_root
+    if directories is not None:
+        roots = config["run"]["source"]
+        config["run"]["source"] = [root for root in roots if root in directories]
     digest = hashlib.sha256(json.dumps(config, sort_keys=True).encode())
     if browser_fixture is None:
         browser_fixture = (ROOT / BROWSER_FIXTURE).read_text(encoding="utf-8")
@@ -66,6 +71,24 @@ def line_coverage(path):
 
 
 def download_merged_coverage(repository, branch, sha, folder):
+    runs = github_json(
+        f"repos/{repository}/actions/runs",
+        "-f",
+        f"branch={branch}",
+        "-f",
+        f"head_sha={sha}",
+        "-f",
+        "status=success",
+        "-f",
+        "per_page=100",
+    )["workflow_runs"]
+    for run in runs:
+        if (
+            run["path"] == ".github/workflows/main-quality.yml"
+            and run["event"] in {"push", "schedule", "workflow_dispatch"}
+            and download_artifact(repository, run["id"], folder)
+        ):
+            return True
     pulls = github_json(f"repos/{repository}/commits/{sha}/pulls")
     base_tree = github_json(f"repos/{repository}/git/commits/{sha}")["tree"]["sha"]
     for pull in pulls:
@@ -92,33 +115,33 @@ def download_merged_coverage(repository, branch, sha, folder):
         )
         for run in result["workflow_runs"]:
             run_id = run["id"]
-            artifacts = github_json(
-                f"repos/{repository}/actions/runs/{run_id}/artifacts",
-                "-f",
-                f"name={BASELINE_ARTIFACT}",
-            )["artifacts"]
-            if not any(not artifact["expired"] for artifact in artifacts):
-                continue
-
-            pull_number = pull["number"]
-            print(f"Using coverage from merged pull request #{pull_number}, run {run_id}")
-            subprocess.run(
-                [
-                    "gh",
-                    "run",
-                    "download",
-                    str(run_id),
-                    "--name",
-                    BASELINE_ARTIFACT,
-                    "--dir",
-                    str(folder),
-                    "--repo",
-                    repository,
-                ],
-                check=True,
-            )
-            return True
+            if download_artifact(repository, run_id, folder):
+                return True
     return False
+
+
+def download_artifact(repository, run_id, folder):
+    artifacts = github_json(
+        f"repos/{repository}/actions/runs/{run_id}/artifacts", "-f", f"name={BASELINE_ARTIFACT}"
+    )["artifacts"]
+    if not any(item["name"] == BASELINE_ARTIFACT and not item["expired"] for item in artifacts):
+        return False
+    subprocess.run(
+        [
+            "gh",
+            "run",
+            "download",
+            str(run_id),
+            "--name",
+            BASELINE_ARTIFACT,
+            "--dir",
+            str(folder),
+            "--repo",
+            repository,
+        ],
+        check=True,
+    )
+    return True
 
 
 def compatible_baseline(folder, sha):
@@ -141,6 +164,12 @@ def compatible_baseline(folder, sha):
         coverage_policy(previous_agent_root=root) for root in ("agent", "packages/agent/src/agent")
     }:
         return True
+    # 比較元に存在しない新パッケージは、そのコミットで計測できる行を増やさない。
+    tree = subprocess.run(["git", "ls-tree", "-drz", "--name-only", sha], cwd=ROOT, capture_output=True)
+    if tree.returncode == 0:
+        directories = set(os.fsdecode(tree.stdout).split("\0"))
+        if policy == coverage_policy(directories=directories):
+            return True
     if fixture.count(recursive) != 1 or policy != coverage_policy(fixture.replace(recursive, flat)):
         return False
     root = "packages/frontend/src/web_app/"
@@ -220,25 +249,32 @@ def measure_base_coverage(sha):
                     break
             if not (path / "packages/tools").exists() and (path / "tools").is_dir():
                 roots = ["tools" if root == "packages/tools" else root for root in roots]
-            command = [
-                "uv",
-                "run",
-                "--locked",
-                "--all-packages",
-                "pytest",
-                "-q",
-                *(f"--cov={root}" for root in roots),
-                f"--cov-config={config}",
-                f"--cov-report=xml:{report}",
-            ]
-            junit = path / "artifacts/baseline-tests.xml"
-            command.append(f"--junitxml={junit}")
-            result = subprocess.run(command, cwd=path, env=env)
-            if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
-                # pytest-cov は再実行の開始時に前回のデータを消去する。
-                print("Retrying the base measurement after a Playwright timeout", flush=True)
-                result = subprocess.run(command, cwd=path, env=env)
-            result.check_returncode()
+            with (path / "pyproject.toml").open("rb") as file:
+                suites = tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
+            uv = ["uv", "run", "--locked", "--all-packages"]
+            parts = path / "artifacts/baseline-coverage"
+            parts.mkdir()
+            for index, suite in enumerate(suites):
+                # 通常のCIと同じ単位で収集し、同名テストと各スイートの補助モジュールを分離する。
+                junit = parts / f"suite-{index}.xml"
+                suite_env = {**env, "COVERAGE_FILE": str(parts / f".coverage.{index}")}
+                command = [
+                    *uv,
+                    "pytest",
+                    "-q",
+                    suite,
+                    *(f"--cov={root}" for root in roots if (path / root).is_dir()),
+                    f"--cov-config={config}",
+                    "--cov-report=",
+                    f"--junitxml={junit}",
+                ]
+                result = subprocess.run(command, cwd=path, env=suite_env)
+                if result.returncode == 1 and junit.is_file() and only_browser_timeouts(junit):
+                    print(f"Retrying {suite} after a Playwright timeout", flush=True)
+                    result = subprocess.run(command, cwd=path, env=suite_env)
+                result.check_returncode()
+            subprocess.run([*uv, "coverage", "combine", str(parts)], cwd=path, env=env, check=True)
+            subprocess.run([*uv, "coverage", "xml", "-o", str(report)], cwd=path, env=env, check=True)
             return line_coverage(path / report)
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", str(path)], check=True, env=env)
@@ -256,11 +292,15 @@ def branch_rules(repository, branch):
 
 def coverage_limits(rules):
     thresholds = [rule["parameters"] for rule in rules if rule["type"] == "code_coverage"]
+    if not thresholds:
+        raise ValueError("ブランチに code_coverage ルールがありません")
     minimum = max((rule.get("minimum_coverage", 0) for rule in thresholds), default=0)
     max_drop = min(
         (drop for rule in thresholds if (drop := rule.get("max_coverage_drop", 0)) > 0),
         default=0,
     )
+    if not minimum and not max_drop:
+        raise ValueError("code_coverage に有効な下限または低下幅が必要です")
     return minimum, max_drop
 
 

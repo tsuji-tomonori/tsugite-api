@@ -2,202 +2,181 @@
 
 # Identities のインフラ設計
 
-[コンポーネント一覧](README.md)
+[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
 
 ## リソース一覧
 
-| 論理ID | リソースタイプ | CDKの構成パス |
+| リソース名 | リソースタイプ |
+| --- | --- |
+| [`TsugiteApi-Identities`](#r-identities1d2fc062) | `AWS::Cognito::UserPool` |
+| [`TsugiteApi-Identities-Auditors`](#r-auditors) | `AWS::Cognito::UserPoolGroup` |
+| [`TsugiteApi-Identities-HubScope`](#r-identitieshubscopeac0542b3) | `AWS::Cognito::UserPoolResourceServer` |
+| [`TsugiteApi-Identities-Login`](#r-identitieslogin52266816) | `AWS::Cognito::UserPoolDomain` |
+| [`TsugiteApi-Identities-Machine-finance`](#r-identitiesmachinefinance215ed571) | `AWS::Cognito::UserPoolClient` |
+| [`TsugiteApi-Identities-Machine-supply`](#r-identitiesmachinesupply12cfcb77) | `AWS::Cognito::UserPoolClient` |
+| [`TsugiteApi-Identities-PortalAdmins`](#r-portaladmins) | `AWS::Cognito::UserPoolGroup` |
+| [`TsugiteApi-Identities-WebClient`](#r-identitieswebclienta2442e52) | `AWS::Cognito::UserPoolClient` |
+| [`TsugiteApi-Identities-own-finance`](#r-ownfinance) | `AWS::Cognito::UserPoolGroup` |
+| [`TsugiteApi-Identities-own-supply`](#r-ownsupply) | `AWS::Cognito::UserPoolGroup` |
+| [`TsugiteApi-Identities-use-finance`](#r-usefinance) | `AWS::Cognito::UserPoolGroup` |
+| [`TsugiteApi-Identities-use-supply`](#r-usesupply) | `AWS::Cognito::UserPoolGroup` |
+
+## タグ
+
+| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
+| --- | --- | --- | --- | --- |
+| [`TsugiteApi-Identities`](#r-identities1d2fc062) | `TsugiteAPI` | `Identities` | `AWS-CDK` | `TsugiteApi-Identities` |
+
+## 設定値
+
+参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
+
+<a id="r-identities1d2fc062"></a>
+
+### `TsugiteApi-Identities`
+
+| 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
-| [Auditors](#auditors) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/Auditors` |
-| [Identities1D2FC062](#identities1d2fc062) | AWS::Cognito::UserPool | `TsugiteApi/Identities/Default/Resource` |
-| [IdentitiesHubScopeAC0542B3](#identitieshubscopeac0542b3) | AWS::Cognito::UserPoolResourceServer | `TsugiteApi/Identities/Default/HubScope/Resource` |
-| [IdentitiesLogin52266816](#identitieslogin52266816) | AWS::Cognito::UserPoolDomain | `TsugiteApi/Identities/Default/Login/Resource` |
-| [IdentitiesMachinefinance215ED571](#identitiesmachinefinance215ed571) | AWS::Cognito::UserPoolClient | `TsugiteApi/Identities/Default/Machine-finance/Resource` |
-| [IdentitiesMachinesupply12CFCB77](#identitiesmachinesupply12cfcb77) | AWS::Cognito::UserPoolClient | `TsugiteApi/Identities/Default/Machine-supply/Resource` |
-| [IdentitiesWebClientA2442E52](#identitieswebclienta2442e52) | AWS::Cognito::UserPoolClient | `TsugiteApi/Identities/Default/WebClient/Resource` |
-| [PortalAdmins](#portaladmins) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/PortalAdmins` |
-| [ownfinance](#ownfinance) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/own-finance` |
-| [ownsupply](#ownsupply) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/own-supply` |
-| [usefinance](#usefinance) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/use-finance` |
-| [usesupply](#usesupply) | AWS::Cognito::UserPoolGroup | `TsugiteApi/Identities/use-supply` |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-cognito-userpool-deletionpolicy) |
+| `AccountRecoverySetting.RecoveryMechanisms[0].Name` | `verified_phone_number` | [`AccountRecoverySetting.RecoveryMechanisms[].Name`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-name) |
+| `AccountRecoverySetting.RecoveryMechanisms[0].Priority` | `1` | [`AccountRecoverySetting.RecoveryMechanisms[].Priority`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-priority) |
+| `AccountRecoverySetting.RecoveryMechanisms[1].Name` | `verified_email` | [`AccountRecoverySetting.RecoveryMechanisms[].Name`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-name) |
+| `AccountRecoverySetting.RecoveryMechanisms[1].Priority` | `2` | [`AccountRecoverySetting.RecoveryMechanisms[].Priority`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-priority) |
+| `AdminCreateUserConfig.AllowAdminCreateUserOnly` | `true` | [`AdminCreateUserConfig.AllowAdminCreateUserOnly`](parameters.md#p-aws-cognito-userpool-admincreateuserconfig-allowadmincreateuseronly) |
+| `EmailVerificationMessage` | `The verification code to your new account is {####}` | [`EmailVerificationMessage`](parameters.md#p-aws-cognito-userpool-emailverificationmessage) |
+| `EmailVerificationSubject` | `Verify your new account` | [`EmailVerificationSubject`](parameters.md#p-aws-cognito-userpool-emailverificationsubject) |
+| `EnabledMfas[0]` | `SOFTWARE_TOKEN_MFA` | [`EnabledMfas[]`](parameters.md#p-aws-cognito-userpool-enabledmfas-item) |
+| `MfaConfiguration` | `ON` | [`MfaConfiguration`](parameters.md#p-aws-cognito-userpool-mfaconfiguration) |
+| `Policies.PasswordPolicy.MinimumLength` | `14` | [`Policies.PasswordPolicy.MinimumLength`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-minimumlength) |
+| `Policies.PasswordPolicy.RequireLowercase` | `true` | [`Policies.PasswordPolicy.RequireLowercase`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requirelowercase) |
+| `Policies.PasswordPolicy.RequireNumbers` | `true` | [`Policies.PasswordPolicy.RequireNumbers`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requirenumbers) |
+| `Policies.PasswordPolicy.RequireSymbols` | `true` | [`Policies.PasswordPolicy.RequireSymbols`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requiresymbols) |
+| `Policies.PasswordPolicy.RequireUppercase` | `true` | [`Policies.PasswordPolicy.RequireUppercase`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requireuppercase) |
+| `SmsVerificationMessage` | `The verification code to your new account is {####}` | [`SmsVerificationMessage`](parameters.md#p-aws-cognito-userpool-smsverificationmessage) |
+| `VerificationMessageTemplate.DefaultEmailOption` | `CONFIRM_WITH_CODE` | [`VerificationMessageTemplate.DefaultEmailOption`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-defaultemailoption) |
+| `VerificationMessageTemplate.EmailMessage` | `The verification code to your new account is {####}` | [`VerificationMessageTemplate.EmailMessage`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-emailmessage) |
+| `VerificationMessageTemplate.EmailSubject` | `Verify your new account` | [`VerificationMessageTemplate.EmailSubject`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-emailsubject) |
+| `VerificationMessageTemplate.SmsMessage` | `The verification code to your new account is {####}` | [`VerificationMessageTemplate.SmsMessage`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-smsmessage) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-cognito-userpool-updatereplacepolicy) |
 
-## パラメーターシート
+<a id="r-auditors"></a>
 
-項目名はCloudFormationの階層、配列の添字は0始まりです。`${Ref:…}` と `${GetAtt:…}` は配備時に解決される参照を示します。
+### `TsugiteApi-Identities-Auditors`
 
-### Auditors
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `audit` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Auditors` |
-| `Properties.GroupName` | `audit` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+<a id="r-identitieshubscopeac0542b3"></a>
 
-### Identities1D2FC062
+### `TsugiteApi-Identities-HubScope`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DeletionPolicy` | `Retain` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/Resource` |
-| `Properties.AccountRecoverySetting.RecoveryMechanisms[0].Name` | `verified_phone_number` |
-| `Properties.AccountRecoverySetting.RecoveryMechanisms[0].Priority` | `1` |
-| `Properties.AccountRecoverySetting.RecoveryMechanisms[1].Name` | `verified_email` |
-| `Properties.AccountRecoverySetting.RecoveryMechanisms[1].Priority` | `2` |
-| `Properties.AdminCreateUserConfig.AllowAdminCreateUserOnly` | `true` |
-| `Properties.EmailVerificationMessage` | `The verification code to your new account is {####}` |
-| `Properties.EmailVerificationSubject` | `Verify your new account` |
-| `Properties.EnabledMfas[0]` | `SOFTWARE_TOKEN_MFA` |
-| `Properties.MfaConfiguration` | `ON` |
-| `Properties.Policies.PasswordPolicy.MinimumLength` | `14` |
-| `Properties.Policies.PasswordPolicy.RequireLowercase` | `true` |
-| `Properties.Policies.PasswordPolicy.RequireNumbers` | `true` |
-| `Properties.Policies.PasswordPolicy.RequireSymbols` | `true` |
-| `Properties.Policies.PasswordPolicy.RequireUppercase` | `true` |
-| `Properties.SmsVerificationMessage` | `The verification code to your new account is {####}` |
-| `Properties.UserPoolTags.Application` | `TsugiteAPI` |
-| `Properties.UserPoolTags.Component` | `Identities` |
-| `Properties.UserPoolTags.ManagedBy` | `AWS-CDK` |
-| `Properties.VerificationMessageTemplate.DefaultEmailOption` | `CONFIRM_WITH_CODE` |
-| `Properties.VerificationMessageTemplate.EmailMessage` | `The verification code to your new account is {####}` |
-| `Properties.VerificationMessageTemplate.EmailSubject` | `Verify your new account` |
-| `Properties.VerificationMessageTemplate.SmsMessage` | `The verification code to your new account is {####}` |
-| `UpdateReplacePolicy` | `Retain` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Identifier` | `hub` | [`Identifier`](parameters.md#p-aws-cognito-userpoolresourceserver-identifier) |
+| `Name` | `hub` | [`Name`](parameters.md#p-aws-cognito-userpoolresourceserver-name) |
+| `Scopes[0].ScopeDescription` | `Call approved APIs` | [`Scopes[].ScopeDescription`](parameters.md#p-aws-cognito-userpoolresourceserver-scopes-item-scopedescription) |
+| `Scopes[0].ScopeName` | `invoke` | [`Scopes[].ScopeName`](parameters.md#p-aws-cognito-userpoolresourceserver-scopes-item-scopename) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolresourceserver-userpoolid) |
 
-### IdentitiesHubScopeAC0542B3
+<a id="r-identitieslogin52266816"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/HubScope/Resource` |
-| `Properties.Identifier` | `hub` |
-| `Properties.Name` | `hub` |
-| `Properties.Scopes[0].ScopeDescription` | `Call approved APIs` |
-| `Properties.Scopes[0].ScopeName` | `invoke` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+### `TsugiteApi-Identities-Login`
 
-### IdentitiesLogin52266816
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Domain` | `tsugite-${Ref:AWS::AccountId}-${Ref:AWS::Region}-c6b70e` | [`Domain`](parameters.md#p-aws-cognito-userpooldomain-domain) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpooldomain-userpoolid) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/Login/Resource` |
-| `Properties.Domain` | `tsugite-${Ref:AWS::AccountId}-${Ref:AWS::Region}-c6b70e` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+<a id="r-identitiesmachinefinance215ed571"></a>
 
-### IdentitiesMachinefinance215ED571
+### `TsugiteApi-Identities-Machine-finance`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/Machine-finance/Resource` |
-| `Properties.AllowedOAuthFlows[0]` | `client_credentials` |
-| `Properties.AllowedOAuthFlowsUserPoolClient` | `true` |
-| `Properties.AllowedOAuthScopes[0]` | `${Ref:IdentitiesHubScopeAC0542B3}/invoke` |
-| `Properties.ClientName` | `tsugite-finance` |
-| `Properties.GenerateSecret` | `true` |
-| `Properties.SupportedIdentityProviders[0]` | `COGNITO` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AllowedOAuthFlows[0]` | `client_credentials` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
+| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
+| `AllowedOAuthScopes[0]` | `${Ref:TsugiteApi-Identities-HubScope}/invoke` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
+| `ClientName` | `tsugite-finance` | [`ClientName`](parameters.md#p-aws-cognito-userpoolclient-clientname) |
+| `GenerateSecret` | `true` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
+| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
 
-### IdentitiesMachinesupply12CFCB77
+<a id="r-identitiesmachinesupply12cfcb77"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/Machine-supply/Resource` |
-| `Properties.AllowedOAuthFlows[0]` | `client_credentials` |
-| `Properties.AllowedOAuthFlowsUserPoolClient` | `true` |
-| `Properties.AllowedOAuthScopes[0]` | `${Ref:IdentitiesHubScopeAC0542B3}/invoke` |
-| `Properties.ClientName` | `tsugite-supply` |
-| `Properties.GenerateSecret` | `true` |
-| `Properties.SupportedIdentityProviders[0]` | `COGNITO` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+### `TsugiteApi-Identities-Machine-supply`
 
-### IdentitiesWebClientA2442E52
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AllowedOAuthFlows[0]` | `client_credentials` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
+| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
+| `AllowedOAuthScopes[0]` | `${Ref:TsugiteApi-Identities-HubScope}/invoke` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
+| `ClientName` | `tsugite-supply` | [`ClientName`](parameters.md#p-aws-cognito-userpoolclient-clientname) |
+| `GenerateSecret` | `true` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
+| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/Default/WebClient/Resource` |
-| `Properties.AllowedOAuthFlows[0]` | `code` |
-| `Properties.AllowedOAuthFlowsUserPoolClient` | `true` |
-| `Properties.AllowedOAuthScopes[0]` | `openid` |
-| `Properties.CallbackURLs[0]` | `https://${GetAtt:PortalDF61C365.DomainName}/` |
-| `Properties.ExplicitAuthFlows[0]` | `ALLOW_USER_PASSWORD_AUTH` |
-| `Properties.ExplicitAuthFlows[1]` | `ALLOW_USER_SRP_AUTH` |
-| `Properties.ExplicitAuthFlows[2]` | `ALLOW_REFRESH_TOKEN_AUTH` |
-| `Properties.GenerateSecret` | `false` |
-| `Properties.LogoutURLs[0]` | `https://${GetAtt:PortalDF61C365.DomainName}/` |
-| `Properties.PreventUserExistenceErrors` | `ENABLED` |
-| `Properties.SupportedIdentityProviders[0]` | `COGNITO` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+<a id="r-portaladmins"></a>
 
-### PortalAdmins
+### `TsugiteApi-Identities-PortalAdmins`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/PortalAdmins` |
-| `Properties.GroupName` | `admin` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `admin` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
 
-### ownfinance
+<a id="r-identitieswebclienta2442e52"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/own-finance` |
-| `Properties.GroupName` | `own-finance` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+### `TsugiteApi-Identities-WebClient`
 
-### ownsupply
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AllowedOAuthFlows[0]` | `code` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
+| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
+| `AllowedOAuthScopes[0]` | `openid` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
+| `CallbackURLs[0]` | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` | [`CallbackURLs[]`](parameters.md#p-aws-cognito-userpoolclient-callbackurls-item) |
+| `ExplicitAuthFlows[0]` | `ALLOW_USER_PASSWORD_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
+| `ExplicitAuthFlows[1]` | `ALLOW_USER_SRP_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
+| `ExplicitAuthFlows[2]` | `ALLOW_REFRESH_TOKEN_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
+| `GenerateSecret` | `false` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
+| `LogoutURLs[0]` | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` | [`LogoutURLs[]`](parameters.md#p-aws-cognito-userpoolclient-logouturls-item) |
+| `PreventUserExistenceErrors` | `ENABLED` | [`PreventUserExistenceErrors`](parameters.md#p-aws-cognito-userpoolclient-preventuserexistenceerrors) |
+| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/own-supply` |
-| `Properties.GroupName` | `own-supply` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+<a id="r-ownfinance"></a>
 
-### usefinance
+### `TsugiteApi-Identities-own-finance`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/use-finance` |
-| `Properties.GroupName` | `use-finance` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `own-finance` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
 
-### usesupply
+<a id="r-ownsupply"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Identities` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Identities/use-supply` |
-| `Properties.GroupName` | `use-supply` |
-| `Properties.UserPoolId` | `${Ref:Identities1D2FC062}` |
+### `TsugiteApi-Identities-own-supply`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `own-supply` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+
+<a id="r-usefinance"></a>
+
+### `TsugiteApi-Identities-use-finance`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `use-finance` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+
+<a id="r-usesupply"></a>
+
+### `TsugiteApi-Identities-use-supply`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `GroupName` | `use-supply` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
+| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |

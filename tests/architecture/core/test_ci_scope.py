@@ -101,8 +101,6 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
     for command, output in {
         "task synth": "synth",
         "task audit": "audit",
-        "task emulator:install": "aws",
-        "task browser:install": "chromium",
         "task docs:infra:render": "synth",
     }.items():
         assert steps[command] == f"steps.scope.outputs.{output} == 'true'", command
@@ -114,7 +112,16 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         jobs["package"]["strategy"]["matrix"]["package"]
         == "${{ fromJSON(needs.plan.outputs.packages) }}"
     )
-    assert {"plan", "package", "table-contracts", "http-contract"} == set(jobs["test"]["needs"])
+    assert {
+        "plan",
+        "package",
+        "table-contracts",
+        "http-contract",
+        "emulator",
+        "browser",
+        "static-types",
+        "mutation",
+    } == set(jobs["test"]["needs"])
 
 
 def test_http_contract_failure_blocks_the_aggregate_job():
@@ -129,6 +136,13 @@ def test_http_contract_failure_blocks_the_aggregate_job():
         env = {
             **os.environ,
             "PLAN_RESULT": "success",
+            "BROWSER_RESULT": "skipped",
+            "BROWSER_SELECTED": "false",
+            "AWS_SELECTED": "false",
+            "EMULATOR_RESULT": "skipped",
+            "MUTATION_RESULT": "success",
+            "TYPES_RESULT": "skipped",
+            "TYPES_SELECTED": "false",
             "TABLE_RESULT": "success",
             "PACKAGES": "[]",
             "PACKAGE_RESULT": "skipped",
@@ -152,3 +166,37 @@ def test_verify_enforces_package_unit_coverage():
     assert measure < gate
     assert steps[gate]["if"] == steps[measure]["if"]
     assert not steps[gate].get("continue-on-error", False)
+
+
+def test_release_policy_workflows():
+    """本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。"""
+
+    def load(name):
+        return yaml.load(
+            (ROOT / ".github/workflows" / name).read_text(encoding="utf-8"), Loader=yaml.BaseLoader
+        )
+
+    verify = load("check.yml")
+    gate = load("pr-gate.yml")
+    main = load("main-quality.yml")
+    deploy = load("deploy.yml")
+    assert "edited" not in verify["on"]["pull_request"]["types"]
+    assert "edited" in gate["on"]["pull_request"]["types"]
+    assert gate["jobs"]["test"]["steps"][-1]["run"].endswith("verified_run.sh check.yml")
+    assert main["on"]["push"]["branches"] == ["main"] and main["on"]["schedule"]
+    assert set(main["jobs"]["baseline"]["needs"]) == {"plan", "measure"}
+    assert "needs.measure.result == 'success'" in main["jobs"]["baseline"]["if"]
+    assert main["jobs"]["mutation"]["uses"] == "./.github/workflows/mutation.yml"
+    assert "failure()" in main["jobs"]["notify"]["if"]
+    merge = next(
+        step["run"] for step in deploy["jobs"]["verify-merge"]["steps"] if step.get("id") == "merge"
+    )
+    for required in (
+        "$GITHUB_SHA^{tree}",
+        "$PR_HEAD^{tree}",
+        "verified_run.sh check.yml",
+        "verified_run.sh pr-gate.yml",
+        "verified_run.sh main-quality.yml push",
+    ):
+        assert merge.index(required) < merge.index('echo "merged=true"')
+    assert "deployed-e2e" in deploy["jobs"]["notify"]["needs"]

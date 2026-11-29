@@ -243,11 +243,12 @@ class Observation:
         assert not errors, errors
         by_node = defaultdict(set)
         policy_cases = {}
+        sources = {p.stem: p for p in (ROOT / ITEMS).rglob("*.md")}
         for title, checks in requirements.items():
             policy_cases[title] = sorted(
                 {
                     case
-                    for clause in clauses((ROOT / ITEMS / (title + ".md")).read_text())
+                    for clause in clauses(sources[title].read_text(encoding="utf-8"))
                     for case in clause.refs
                 }
             )

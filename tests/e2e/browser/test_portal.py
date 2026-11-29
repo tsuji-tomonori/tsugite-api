@@ -234,8 +234,20 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 expect(view.get_by_label("キーワードで検索")).to_be_hidden()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
+            first = mobile.locator(".result-table tbody tr").first
+            for title in ("用途", "提供環境", "提供元"):
+                cell = first.locator(f'[data-label="{title}"]')
+                expect(cell).to_be_visible()
+                bounds = cell.bounding_box()
+                assert bounds and 0 <= bounds["x"] < bounds["x"] + bounds["width"] <= 390
             capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
             desktop.get_by_role("button", name="次へ").click()
+            expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
+            assert "page=2" in desktop.url
+            desktop.get_by_label("ページ番号").fill("40")
+            desktop.get_by_role("button", name="移動", exact=True).click()
+            expect(desktop.get_by_text("40 / 40 ページ")).to_be_visible()
+            desktop.go_back()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
             desktop.get_by_role("button", name="前へ").click()
             expect(desktop.get_by_text("1–12 件を表示")).to_be_visible()
@@ -252,6 +264,10 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(6)
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())
+            shared = mobile.url
+            assert "environment=production" in shared and "q=" in shared
+            mobile.reload()
+            expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
             mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")
@@ -359,7 +375,15 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             mode.select_option("light")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
             page.get_by_label("API・マニュアルを検索").fill("配送")
-            page.get_by_label("API・マニュアルを検索").press("Enter")
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            with page.expect_event("dialog"):
+                page.get_by_label("API・マニュアルを検索").press("Enter")
+            expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+            expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
+            page.once("dialog", lambda dialog: dialog.accept())
+            with page.expect_event("dialog"):
+                page.get_by_label("API・マニュアルを検索").press("Enter")
+            expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
             expect(page.locator(".result-table tbody tr")).to_have_count(1)
             expect(link).to_contain_text("配送")
             mode.select_option("auto")
@@ -478,7 +502,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
             user.get_by_role("button", name=re.compile(r"UTC · 1$")).click()
-            denied = user.get_by_role("row").filter(has=user.get_by_role("cell", name="429", exact=True))
+            denied = user.get_by_role("row").filter(
+                has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
+            )
             expect(denied).to_contain_text("GET /items")
             capture(user, "access", "グラフから開いた同じ時間帯のアクセスログ")
             with user.expect_download() as saved:
@@ -516,7 +542,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             provider.get_by_role("button", name="APIを削除").click()
             expect(provider.get_by_text("APIを削除しました")).to_be_visible()
-            navigate(provider, "提供するAPI")
+            expect(provider.locator("#portal-nav [aria-current=page]")).to_have_text("提供するAPI")
             provider.locator("summary").filter(has_text="検索条件").click()
             provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
             provider.get_by_role("button", name="検索", exact=True).click()
@@ -533,14 +559,15 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
 
 
 def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """スマートフォンでログインし、確認コードを入力して元のカタログへ戻れる。"""
+    """スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。"""
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        context = browser.new_context(viewport={"width": 390, "height": 844})
+        page = context.new_page()
         token = page.request.post(demo_url + "/api/demo/consumer").json()["access_token"]
-        page.route(
+        context.route(
             "**/api/config",
             lambda route: route.fulfill(
                 json={
@@ -560,7 +587,7 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
             else:
                 route.fulfill(json={"AuthenticationResult": {"AccessToken": token}})
 
-        page.route("**/identity", identity)
+        context.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("member")
         page.get_by_label("パスワード", exact=True).fill("example-password")
@@ -569,11 +596,28 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         page.get_by_role("button", name="確認してログイン").click()
         expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible()
         capture_image(request.node, "login", page, "signed-in", "認証後に戻ったカタログ")
+        page.evaluate("sessionStorage.setItem('pkce', 'tab-only')")
+        second = context.new_page()
+        second.goto(demo_url + "/#/catalog", wait_until="commit")
+        expect(second.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible(
+            timeout=30000
+        )
+        assert second.evaluate("sessionStorage.getItem('pkce')") is None
+        assert token not in second.evaluate("JSON.stringify(localStorage)")
+        capture_image(
+            request.node, "login", second, "signed-in-new-tab", "再ログインせずに別タブで開いたカタログ"
+        )
         assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
-        page.get_by_role("button", name="ナビゲーション", exact=True).click()
-        expect(page.get_by_label("API・マニュアルを検索")).to_be_visible()
-        page.get_by_role("button", name="ログアウト").click()
+        second.get_by_role("button", name="ナビゲーション", exact=True).click()
+        expect(second.get_by_label("API・マニュアルを検索")).to_be_visible()
+        second.get_by_role("button", name="ログアウト").click()
+        expect(second.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
         expect(page.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
+        capture_image(
+            request.node, "login", page, "signed-out-peer", "別タブのログアウトが反映された元のタブ"
+        )
+        page.reload()
+        expect(page.get_by_label("ユーザー名", exact=True)).to_be_visible()
         assert page.url.startswith(demo_url + "/")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()

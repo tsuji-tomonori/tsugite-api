@@ -1,9 +1,11 @@
 """非公開S3、呼び出しの認可、キャッシュと配信の設定が設計どおりである。"""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
+import yaml
 from aws_cdk import App, Environment
 from aws_cdk.assertions import Match, Template
 
@@ -36,7 +38,7 @@ def test_access_boundaries(tmp_path, request):
         "AWS::CloudFormation::CustomResource", {"Properties": {"Revision": Match.any_value()}}
     )
     functions = template.find_resources("AWS::Lambda::Function")
-    for handler in ("app.main.handler", "app.authorizer.handler"):
+    for handler in ("app.main.handler", "api_auth.authorizer.handler"):
         (runtime,) = (f for f in functions.values() if f["Properties"].get("Handler") == handler)
         assert schema in runtime["DependsOn"]
     template.has_resource_properties(
@@ -90,7 +92,7 @@ def test_access_boundaries(tmp_path, request):
     assert header["HeaderValue"] == {
         "Fn::Join": ["", ["{{resolve:secretsmanager:", {"Ref": secret_id}, ":SecretString:::}}"]]
     }
-    for handler in ("app.main.handler", "app.authorizer.handler"):
+    for handler in ("app.main.handler", "api_auth.authorizer.handler"):
         (function,) = template.find_resources(
             "AWS::Lambda::Function", {"Properties": {"Handler": handler}}
         ).values()
@@ -120,6 +122,8 @@ NO_RESOURCE_TAGS = {
     "AWS::Lambda::EventInvokeConfig",
     "AWS::Lambda::LayerVersion",
     "AWS::Lambda::Permission",
+    "AWS::Lambda::Alias",
+    "AWS::Lambda::Version",
     "AWS::S3::BucketPolicy",
     "Custom::CDKBucketDeployment",
 }
@@ -141,7 +145,14 @@ def test_every_resource_has_ownership(tmp_path, custom):
     app = App(outdir=str(tmp_path / "out"), context={"bindings": str(config)} if custom else {})
     stack = CatalogStack(app, "TsugiteApi", analytics_reporting=True)
     resources = Template.from_stack(stack).to_json()["Resources"]
+    assert stack.tags.tag_values()["Name"] == "TsugiteApi"
+    names = {key: item["Metadata"]["Tsugite"]["Name"] for key, item in resources.items()}
+    assert len(set(names.values())) == len(resources)
+    assert names["ApiF70053CD"] == "TsugiteApi-Runtime-Api"
+    assert names["Web3C8945DB"] == "TsugiteApi-Portal-Web"
     for logical_id, resource in resources.items():
+        assert names[logical_id].startswith("TsugiteApi-"), logical_id
+        assert not re.search(r"[0-9A-F]{8}", names[logical_id]), logical_id
         ownership = resource.get("Metadata", {}).get("Tsugite")
         assert ownership is not None, logical_id
         assert ownership["Application"] == "TsugiteAPI" and ownership["ManagedBy"] == "AWS-CDK", (
@@ -216,3 +227,15 @@ def test_upstream_bindings_validate_target_and_secret(tmp_path):
         app = App(outdir=str(tmp_path / str(index)), context={"bindings": str(config)})
         with pytest.raises(ValueError, match=message):
             CatalogStack(app, "TsugiteApi")
+
+
+def test_deployment_resource_names():
+    """配備用スタックのIAMリソースを論理名で識別できる。"""
+    template = Path("deploy/aws/github-actions-oidc.yml")
+    resources = yaml.load(template.read_text(), Loader=yaml.BaseLoader)["Resources"]
+    for logical_id, resource in resources.items():
+        if resource["Type"] == "AWS::IAM::Policy":
+            assert resource["Metadata"]["Tsugite"]["Name"] == logical_id
+        else:
+            tags = {tag["Key"]: tag["Value"] for tag in resource["Properties"]["Tags"]}
+            assert tags["Name"] == "${AWS::StackName}-" + logical_id

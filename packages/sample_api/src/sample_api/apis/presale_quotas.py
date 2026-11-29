@@ -19,7 +19,7 @@ app = create_product_app(
 
 @app.get("/presales", summary="予約販売枠を一覧で取得")
 def list_presales() -> list[Presale]:
-    return db.all("SELECT * FROM records ORDER BY presale_id")
+    return db.all(Presale, "SELECT * FROM records ORDER BY presale_id")
 
 
 @app.get(
@@ -28,24 +28,30 @@ def list_presales() -> list[Presale]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(presale_id: str) -> Presale:
-    return db.one("SELECT * FROM records WHERE presale_id = ?", presale_id)
+    return db.one(Presale, "SELECT * FROM records WHERE presale_id = ?", presale_id)
 
 
 @app.get("/presale-campaigns", summary="予約販売枠をキャンペーン別に集計")
 def by_campaign() -> list[PresaleCount]:
-    return db.all("SELECT campaign, COUNT(*) AS count FROM records GROUP BY campaign ORDER BY campaign")
+    return db.all(
+        PresaleCount,
+        "SELECT campaign, COUNT(*) AS count FROM records GROUP BY campaign ORDER BY campaign",
+    )
 
 
 @app.get("/limited-presales", summary="予約可能数が指定値以下の予約販売枠を取得")
 def below_limit(maximum: int = Query(4, description="予約可能数の上限")) -> list[Presale]:
     return db.all(
-        "SELECT * FROM records WHERE remaining_slots <= ? ORDER BY remaining_slots, presale_id", maximum
+        Presale,
+        "SELECT * FROM records WHERE remaining_slots <= ? ORDER BY remaining_slots, presale_id",
+        maximum,
     )
 
 
 @app.get("/presale-capacities", summary="予約可能数の最小値と最大値を取得")
 def remaining_slots_summary() -> PresaleRange:
     return db.one(
+        PresaleRange,
         "SELECT MIN(remaining_slots) AS minimum_remaining_slots, "
-        "MAX(remaining_slots) AS maximum_remaining_slots FROM records"
+        "MAX(remaining_slots) AS maximum_remaining_slots FROM records",
     )

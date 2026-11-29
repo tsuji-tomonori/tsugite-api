@@ -19,7 +19,7 @@ app = create_product_app(
 
 @app.get("/waves", summary="ピッキング指示を一覧で取得")
 def list_waves() -> list[PickWave]:
-    return db.all("SELECT * FROM records ORDER BY wave_id")
+    return db.all(PickWave, "SELECT * FROM records ORDER BY wave_id")
 
 
 @app.get(
@@ -28,22 +28,27 @@ def list_waves() -> list[PickWave]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(wave_id: str) -> PickWave:
-    return db.one("SELECT * FROM records WHERE wave_id = ?", wave_id)
+    return db.one(PickWave, "SELECT * FROM records WHERE wave_id = ?", wave_id)
 
 
 @app.get("/pick-zones", summary="ピッキング指示を担当ゾーン別に集計")
 def by_zone() -> list[PickWaveCount]:
-    return db.all("SELECT zone, COUNT(*) AS count FROM records GROUP BY zone ORDER BY zone")
+    return db.all(
+        PickWaveCount, "SELECT zone, COUNT(*) AS count FROM records GROUP BY zone ORDER BY zone"
+    )
 
 
 @app.get("/short-waves", summary="未完了行数が指定値以下のピッキング指示を取得")
 def below_limit(maximum: int = Query(2, description="未完了行数の上限")) -> list[PickWave]:
-    return db.all("SELECT * FROM records WHERE open_lines <= ? ORDER BY open_lines, wave_id", maximum)
+    return db.all(
+        PickWave, "SELECT * FROM records WHERE open_lines <= ? ORDER BY open_lines, wave_id", maximum
+    )
 
 
 @app.get("/wave-workloads", summary="未完了行数の最小値と最大値を取得")
 def open_lines_summary() -> PickWaveRange:
     return db.one(
+        PickWaveRange,
         "SELECT MIN(open_lines) AS minimum_open_lines, "
-        "MAX(open_lines) AS maximum_open_lines FROM records"
+        "MAX(open_lines) AS maximum_open_lines FROM records",
     )

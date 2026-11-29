@@ -2,194 +2,219 @@
 
 # Bindings のインフラ設計
 
-[コンポーネント一覧](README.md)
+[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
 
 ## リソース一覧
 
-| 論理ID | リソースタイプ | CDKの構成パス |
+| リソース名 | リソースタイプ |
+| --- | --- |
+| [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `AWS::SSM::Parameter` |
+| [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-ProductionSample-sample-production`](#r-bindingsproductionsamplesampleproductionb0a48ac0) | `AWS::Lambda::Alias` |
+| [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-Sample-sample-sandbox`](#r-bindingssamplesamplesandbox79763d16) | `AWS::Lambda::Alias` |
+| [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
+
+## タグ
+
+| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
+| --- | --- | --- | --- | --- |
+| [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-PortalSettings` |
+| [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-ProductionSample` |
+| [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
+| [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-Sample` |
+| [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-Sample-ServiceRole` |
+| [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-StagingSample` |
+| [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
+
+## 設定値
+
+参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
+
+<a id="r-portalsettings3d69e125"></a>
+
+### `TsugiteApi-Bindings-PortalSettings`
+
+| 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
-| [BindingsProductionSample181511EB](#bindingsproductionsample181511eb) | AWS::Lambda::Function | `TsugiteApi/Bindings/ProductionSample/Resource` |
-| [BindingsProductionSampleServiceRole4AC78C87](#bindingsproductionsampleservicerole4ac78c87) | AWS::IAM::Role | `TsugiteApi/Bindings/ProductionSample/ServiceRole/Resource` |
-| [BindingsStagingSample55F4FE1F](#bindingsstagingsample55f4fe1f) | AWS::Lambda::Function | `TsugiteApi/Bindings/StagingSample/Resource` |
-| [BindingsStagingSampleServiceRoleBB2519F8](#bindingsstagingsampleservicerolebb2519f8) | AWS::IAM::Role | `TsugiteApi/Bindings/StagingSample/ServiceRole/Resource` |
-| [PortalSettings3D69E125](#portalsettings3d69e125) | AWS::SSM::Parameter | `TsugiteApi/Bindings/PortalSettings/Resource` |
-| [Sample9DACD4DE](#sample9dacd4de) | AWS::Lambda::Function | `TsugiteApi/Bindings/Sample/Resource` |
-| [SampleServiceRole93281BDB](#sampleservicerole93281bdb) | AWS::IAM::Role | `TsugiteApi/Bindings/Sample/ServiceRole/Resource` |
+| `Name` | `/TsugiteApi/portal` | [`Name`](parameters.md#p-aws-ssm-parameter-name) |
+| `Type` | `String` | [`Type`](parameters.md#p-aws-ssm-parameter-type) |
+| `Value.domain` | `https://${Ref:TsugiteApi-Identities-Login}.auth.${Ref:AWS::Region}.amazoncognito.com` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.issuer` | `${GetAtt:TsugiteApi-Identities.ProviderURL}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.machine_projects[0].client` | `${Ref:TsugiteApi-Identities-Machine-supply}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.machine_projects[0].project` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.machine_projects[1].client` | `${Ref:TsugiteApi-Identities-Machine-finance}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.machine_projects[1].project` | `finance` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.pool_id` | `${Ref:TsugiteApi-Identities}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.portal_client` | `${Ref:TsugiteApi-Identities-WebClient}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.projects[0]` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.projects[1]` | `finance` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-production.address` | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-production.environment` | `production` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-production.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-production.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-sandbox.address` | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-sandbox.environment` | `sandbox` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-sandbox.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-sandbox.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-staging.address` | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-staging.environment` | `staging` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-staging.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-staging.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 
-## パラメーターシート
+<a id="r-bindingsproductionsample181511eb"></a>
 
-項目名はCloudFormationの階層、配列の添字は0始まりです。`${Ref:…}` と `${GetAtt:…}` は配備時に解決される参照を示します。
+### `TsugiteApi-Bindings-ProductionSample`
 
-### BindingsProductionSample181511EB
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DependsOn[0]` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
+| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
+| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
+| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
+| `Role` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
+| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
+| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DependsOn[0]` | `BindingsProductionSampleServiceRole4AC78C87` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:asset:is-bundled` | `false` |
-| `Metadata.aws:asset:path` | `asset.19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c` |
-| `Metadata.aws:asset:property` | `Code` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/ProductionSample/Resource` |
-| `Properties.Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.Code.S3Key` | `19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c.zip` |
-| `Properties.Handler` | `sample_api.main.handler` |
-| `Properties.MemorySize` | `256` |
-| `Properties.Role` | `${GetAtt:BindingsProductionSampleServiceRole4AC78C87.Arn}` |
-| `Properties.Runtime` | `python3.15` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
-| `Properties.Timeout` | `10` |
+<a id="r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33"></a>
 
-### BindingsProductionSampleServiceRole4AC78C87
+### `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/ProductionSample/ServiceRole/Resource` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` |
-| `Properties.AssumeRolePolicyDocument.Version` | `2012-10-17` |
-| `Properties.ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cc70dd7bcef9e229bd981ac4c38584f33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 
-### BindingsStagingSample55F4FE1F
+<a id="r-bindingsproductionsampleservicerole4ac78c87"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DependsOn[0]` | `BindingsStagingSampleServiceRoleBB2519F8` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:asset:is-bundled` | `false` |
-| `Metadata.aws:asset:path` | `asset.19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c` |
-| `Metadata.aws:asset:property` | `Code` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/StagingSample/Resource` |
-| `Properties.Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.Code.S3Key` | `19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c.zip` |
-| `Properties.Handler` | `sample_api.main.handler` |
-| `Properties.MemorySize` | `256` |
-| `Properties.Role` | `${GetAtt:BindingsStagingSampleServiceRoleBB2519F8.Arn}` |
-| `Properties.Runtime` | `python3.15` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
-| `Properties.Timeout` | `10` |
+### `TsugiteApi-Bindings-ProductionSample-ServiceRole`
 
-### BindingsStagingSampleServiceRoleBB2519F8
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/StagingSample/ServiceRole/Resource` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` |
-| `Properties.AssumeRolePolicyDocument.Version` | `2012-10-17` |
-| `Properties.ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
+<a id="r-bindingsproductionsamplesampleproductionb0a48ac0"></a>
 
-### PortalSettings3D69E125
+### `TsugiteApi-Bindings-ProductionSample-sample-production`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/PortalSettings/Resource` |
-| `Properties.Name` | `/TsugiteApi/portal` |
-| `Properties.Tags.Application` | `TsugiteAPI` |
-| `Properties.Tags.Component` | `Bindings` |
-| `Properties.Tags.ManagedBy` | `AWS-CDK` |
-| `Properties.Type` | `String` |
-| `Properties.Value.domain` | `https://${Ref:IdentitiesLogin52266816}.auth.${Ref:AWS::Region}.amazoncognito.com` |
-| `Properties.Value.issuer` | `${GetAtt:Identities1D2FC062.ProviderURL}` |
-| `Properties.Value.machine_projects[0].client` | `${Ref:IdentitiesMachinesupply12CFCB77}` |
-| `Properties.Value.machine_projects[0].project` | `supply` |
-| `Properties.Value.machine_projects[1].client` | `${Ref:IdentitiesMachinefinance215ED571}` |
-| `Properties.Value.machine_projects[1].project` | `finance` |
-| `Properties.Value.pool_id` | `${Ref:Identities1D2FC062}` |
-| `Properties.Value.portal_client` | `${Ref:IdentitiesWebClientA2442E52}` |
-| `Properties.Value.projects[0]` | `supply` |
-| `Properties.Value.projects[1]` | `finance` |
-| `Properties.Value.targets.stock-production.address` | `${GetAtt:BindingsProductionSample181511EB.Arn}` |
-| `Properties.Value.targets.stock-production.environment` | `production` |
-| `Properties.Value.targets.stock-production.kind` | `lambda` |
-| `Properties.Value.targets.stock-production.owner` | `supply` |
-| `Properties.Value.targets.stock-sandbox.address` | `${GetAtt:Sample9DACD4DE.Arn}` |
-| `Properties.Value.targets.stock-sandbox.environment` | `sandbox` |
-| `Properties.Value.targets.stock-sandbox.kind` | `lambda` |
-| `Properties.Value.targets.stock-sandbox.owner` | `supply` |
-| `Properties.Value.targets.stock-staging.address` | `${GetAtt:BindingsStagingSample55F4FE1F.Arn}` |
-| `Properties.Value.targets.stock-staging.environment` | `staging` |
-| `Properties.Value.targets.stock-staging.kind` | `lambda` |
-| `Properties.Value.targets.stock-staging.owner` | `supply` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsProductionSampleFollowDeployment84890A05` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionProductionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
 
-### Sample9DACD4DE
+<a id="r-sample9dacd4de"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DependsOn[0]` | `SampleServiceRole93281BDB` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:asset:is-bundled` | `false` |
-| `Metadata.aws:asset:path` | `asset.19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c` |
-| `Metadata.aws:asset:property` | `Code` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/Sample/Resource` |
-| `Properties.Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.Code.S3Key` | `19f19e4f404e94f836c541993346c071acca77bbce3c8675a33977e769cdab9c.zip` |
-| `Properties.Handler` | `sample_api.main.handler` |
-| `Properties.MemorySize` | `256` |
-| `Properties.Role` | `${GetAtt:SampleServiceRole93281BDB.Arn}` |
-| `Properties.Runtime` | `python3.15` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
-| `Properties.Timeout` | `10` |
+### `TsugiteApi-Bindings-Sample`
 
-### SampleServiceRole93281BDB
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DependsOn[0]` | `TsugiteApi-Bindings-Sample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
+| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
+| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
+| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
+| `Role` | `${GetAtt:TsugiteApi-Bindings-Sample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
+| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
+| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Bindings` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Bindings/Sample/ServiceRole/Resource` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` |
-| `Properties.AssumeRolePolicyDocument.Version` | `2012-10-17` |
-| `Properties.ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Bindings` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
+<a id="r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a"></a>
+
+### `TsugiteApi-Bindings-Sample-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsSampleCurrentVersionE902B04609c64292bdafbae34be2a5979af6ef3aCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+
+<a id="r-sampleservicerole93281bdb"></a>
+
+### `TsugiteApi-Bindings-Sample-ServiceRole`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+
+<a id="r-bindingssamplesamplesandbox79763d16"></a>
+
+### `TsugiteApi-Bindings-Sample-sample-sandbox`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsSampleFollowDeploymentDE6CB9A1` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+
+<a id="r-bindingsstagingsample55f4fe1f"></a>
+
+### `TsugiteApi-Bindings-StagingSample`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DependsOn[0]` | `TsugiteApi-Bindings-StagingSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
+| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
+| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
+| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
+| `Role` | `${GetAtt:TsugiteApi-Bindings-StagingSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
+| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
+| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+
+<a id="r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c"></a>
+
+### `TsugiteApi-Bindings-StagingSample-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsStagingSampleCurrentVersion943F835Fb8378c88d3f38f388ddfd93b5765938cCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+
+<a id="r-bindingsstagingsampleservicerolebb2519f8"></a>
+
+### `TsugiteApi-Bindings-StagingSample-ServiceRole`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+
+<a id="r-bindingsstagingsamplesamplestaging780dc128"></a>
+
+### `TsugiteApi-Bindings-StagingSample-sample-staging`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsStagingSampleFollowDeployment26C28614` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionStagingSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |

@@ -1,0 +1,43 @@
+# **開発者**は、環境別の**利用権**を検証するとき、サンプル商品の**API**を呼び出すことができる
+<!-- REQ-088 -->
+
+## 背景
+
+サンプルを含む構成では環境別の接続先から商品を試せる。
+
+## なぜ必要か
+
+承認された環境と商品を使い、実際の入力と応答を確認するため。
+
+## 決めた方針
+
+<!-- AC-01 -->
+検証・準本番・本番の接続先で商品ごとのベースパスを指定する。[生成された商品仕様](../../../generated/sample-api/)の全商品が各5つの業務操作とGET /healthを提供する。公開用OpenAPIはFastAPIの定義と一致し、別商品の操作をその商品のパスでは呼び出せない。
+
+> Quint grants.scopeTest — 商品・環境・プロジェクトが異なる呼び出しは転送しない。
+> 実装検証 test_generated_product_contracts test_each_product_operation_through_lambda test_approved_calls_reach_upstream test_packaged_sample_products test_marketplace_contracts — 配布ZIPの全商品と代表6商品の承認後のHTTPS応答、実際のOpenAPI、環境別の接続先とLambdaの応答を照合する。
+
+### 受入テスト
+
+- 実装原本 `docs/examples/marketplace.json`
+
+- 受入テスト `tests/e2e/aws/test_resources.py::test_packaged_sample_products`
+- 受入テスト `tests/e2e/aws/test_portal.py::test_marketplace_contracts`
+- 公開操作 `warehouse-stock/list_items_items_get` → `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
+- 受入テスト `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
+
+- 受入テスト `packages/sample_api/tests/test_products.py::test_generated_product_contracts`
+- 受入テスト `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
+- 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
+- 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
+
+### 変更履歴
+
+- 2026-11-25 #27 の在庫サンプルを #58 の12商品・3環境の構成へ更新した。
+
+- 2026-11-26 方針ごとの検証先と観測する結果を明記した。
+- 2026-11-29 在庫一覧の実装が宣言した応答モデルを返すようにし、既存のLambda応答との互換性を照合した。
+- 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
+- 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。
+- 2026-11-29 AC-01 規則変更なし：#76 で24商品になった後も残っていた旧件数を取り除いた。対象は生成した商品仕様の全件で、利用権の境界は同じ。
+- 2026-11-29 商品台帳を変えた場合は、商品固有の操作と環境別検証の両方を照合する。

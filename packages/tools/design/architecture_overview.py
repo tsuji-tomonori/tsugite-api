@@ -55,7 +55,13 @@ def render(resources, settings):
 
     def refs(key, field):
         value = props.get(key, {}).get(field, "")
-        return re.findall(r"\$\{(?:Ref|GetAtt):([^}.]+)", value)
+        result = re.findall(r"\$\{(?:Ref|GetAtt):([^}.]+)", value)
+        return [
+            next(iter(refs(ref, "FunctionName")), ref)
+            if resources.get(ref, {}).get("Type") == "AWS::Lambda::Alias"
+            else ref
+            for ref in result
+        ]
 
     def related(key, field, target):
         return target in refs(key, field)
@@ -68,7 +74,7 @@ def render(resources, settings):
     pool = find("Cognito::UserPool")
     gate = find("ApiGatewayV2::Api")
     api = find("Lambda::Function", Handler="app.main.handler")
-    access = find("Lambda::Function", Handler="app.authorizer.handler")
+    access = find("Lambda::Function", Handler="api_auth.authorizer.handler")
     integration = find("ApiGatewayV2::Integration")
     authorizer = find("ApiGatewayV2::Authorizer")
     stage = find("ApiGatewayV2::Stage")
@@ -143,7 +149,7 @@ def render(resources, settings):
         VIOLET,
         "Amazon Cognito",
         "ログイン",
-        mfa.get(props.get(pool, {}).get("MfaConfiguration"), "利用者を認証"),
+        mfa.get(props.get(pool, {}).get("MfaConfiguration", ""), "利用者を認証"),
     )
     link(pool, "M400 254 H324")
     node(edge, 400, 347, 320, BLUE, "Amazon CloudFront", "ポータルの入口", "リクエストのパスで振り分け")

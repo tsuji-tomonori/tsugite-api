@@ -59,7 +59,10 @@ def distribution_root(tmp_path, monkeypatch):
     for path in (
         "packages/agent/src/agent/retrieval.py",
         "packages/sample_api/src/sample_api/handler.py",
+        "packages/api-auth/src/api_auth/authorizer.py",
         "packages/backend/src/app/main.py",
+        "packages/backend/src/app/migrate.py",
+        "packages/backend/src/app/core/chat_jobs.py",
         "packages/backend/src/app/core/log_record.py",
         "packages/database/src/tsugite_db/models.py",
         "packages/database/migrations/versions/v007_inquiries.py",
@@ -112,6 +115,11 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         "packages/frontend/src/web_app/content/guide_content.py",
     ):
         assert (package / name).read_bytes() == Path(name).name.encode()
+    auth = out / "api-auth"
+    assert (auth / "api_auth/authorizer.py").read_bytes() == b"authorizer.py"
+    assert (auth / "app/core/log_record.py").is_file()
+    assert (auth / "tsugite_db/models.py").is_file()
+    assert not (package / "api_auth").exists()
     assert versions == {
         "runtime": "3.15",
         "sample-api": "3.15",
@@ -127,6 +135,34 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     build_backend.build()
     for layer, original in archives.items():
         assert layer.read_bytes() == original
+
+
+def test_function_bundle_isolates_handler_imports(tmp_path):
+    """パッケージ初期化・相対参照・移行資材を含め、他の関数専用のモジュールを除外する。"""
+    src = tmp_path / "src"
+    for path, code in {
+        "app/main.py": "from . import shared\nimport common.codec",
+        "app/__init__.py": "from .init import setup",
+        "app/init.py": "setup = True",
+        "app/shared.py": "from app.main import handler",
+        "app/worker.py": "import common.worker_only",
+        "common/worker_only.py": "",
+        "common/codec.py": "",
+        "alembic.ini": "[alembic]",
+    }.items():
+        put(src, path, code.encode())
+    target = tmp_path / "build"
+    for _ in range(2):
+        build_backend.bundle(src, target, "app/main.py", [Path("alembic.ini")])
+        assert {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()} == {
+            "app/main.py",
+            "app/__init__.py",
+            "app/init.py",
+            "app/shared.py",
+            "common/codec.py",
+            "alembic.ini",
+        }
+        (target / "obsolete.py").touch()
 
 
 def test_model_package_pins_native_server_and_carries_its_license(distribution_root, monkeypatch):

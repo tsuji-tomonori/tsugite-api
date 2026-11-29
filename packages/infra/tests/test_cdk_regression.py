@@ -73,7 +73,7 @@ def test_backend_layer_changes_only_with_dependencies(tmp_path):
         resources = Template.from_stack(CatalogStack(app, "TsugiteApi")).to_json()["Resources"]
         handlers = {
             "app.main.handler",
-            "app.authorizer.handler",
+            "api_auth.authorizer.handler",
             "app.migrate.handler",
             "app.core.chat_jobs.handler",
         }
@@ -93,7 +93,7 @@ def test_backend_layer_changes_only_with_dependencies(tmp_path):
         return layer, functions["app.main.handler"]["Code"]
 
     baseline_layer, baseline_code = synth("baseline")
-    code = stack.ROOT / "build/lambda/handler.py"
+    code = stack.ROOT / "build/backend/handler.py"
     code.write_text("print('logic update')\n", encoding="utf-8")
     layer, updated_code = synth("code-update")
     assert layer == baseline_layer
@@ -188,9 +188,68 @@ def test_gateway_http_integrations_use_fastapi(catalog_stack):
     for integration in integrations.values():
         props = integration["Properties"]
         assert props["IntegrationType"] == "AWS_PROXY"
-        function, attribute = props["IntegrationUri"]["Fn::GetAtt"]
-        assert attribute == "Arn"
+        alias = template.find_resources("AWS::Lambda::Alias")[props["IntegrationUri"]["Ref"]]
+        assert alias["Properties"]["Name"] == "live"
+        function = alias["Properties"]["FunctionName"]["Ref"]
         assert functions[function]["Properties"]["Handler"] in {
             "app.main.handler",
             "sample_api.main.handler",
         }
+
+
+def test_published_versions_follow_only_their_function_inputs(tmp_path, monkeypatch, request):
+    """コミットだけの変更、単独の関数変更、共有Layer変更で発行対象と切り戻し先を照合する。"""
+
+    def synth(commit, name):
+        monkeypatch.setenv("GITHUB_SHA", commit)
+        AssetStaging.clear_asset_hash_cache()
+        app = App(outdir=str(tmp_path / name))
+        template = Template.from_stack(CatalogStack(app, "TsugiteApi")).to_json()
+        resources = template["Resources"]
+        records = {}
+        for alias in resources.values():
+            if alias["Type"] != "AWS::Lambda::Alias":
+                continue
+            props = alias["Properties"]
+            assert props["Name"] == "live"
+            condition, current, pin = props["FunctionVersion"]["Fn::If"]
+            assert template["Conditions"][condition] == {"Fn::Equals": [pin, "0"]}
+            assert template["Parameters"][pin["Ref"]]["Default"] == "0"
+            version_id, attribute = current["Fn::GetAtt"]
+            version = resources[version_id]
+            assert attribute == "Version"
+            assert version["Properties"]["FunctionName"] == props["FunctionName"]
+            assert version["DeletionPolicy"] == version["UpdateReplacePolicy"] == "Retain"
+            stamp = version["Properties"]["Description"]["Ref"]
+            assert stamp == version_id + "Commit" and template["Parameters"][stamp]["Default"] == commit
+            records[pin["Ref"].removeprefix("LiveVersion")] = version_id
+        return records
+
+    baseline = synth("a" * 40, "initial")
+    assert set(baseline) == {
+        "Api",
+        "Access",
+        "Migration",
+        "Worker",
+        "Decision",
+        "Tool",
+        "Generate",
+        "Sample",
+        "StagingSample",
+        "ProductionSample",
+    }
+    assert synth("b" * 40, "unrelated") == baseline
+    (stack.ROOT / "build/backend/handler.py").write_text("changed")
+    changed = synth("c" * 40, "backend")
+    assert {key for key in changed if baseline[key] != changed[key]} == {"Api"}
+    (stack.ROOT / "build/runtime-layer.zip").write_bytes(b"changed")
+    layered = synth("d" * 40, "layer")
+    assert {key for key in layered if layered[key] != changed[key]} == {
+        "Api",
+        "Worker",
+        "Migration",
+        "Access",
+    }
+    request.node.user_properties.append(
+        ("measurement", "全10関数。コミットのみで0件、バックエンド単独で1件、共有Layerで4件を更新")
+    )

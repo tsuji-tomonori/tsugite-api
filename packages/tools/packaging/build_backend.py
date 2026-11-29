@@ -1,18 +1,20 @@
 """固定したLinux用の依存パッケージから、Dockerを使わずにバックエンドのLambda配布物を作る。"""
 
+import ast
 import csv
 import io
 import os
 import shutil
 import subprocess
 import tomllib
+from importlib.util import resolve_name
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[3]
 LAMBDA_LAYERS = (
-    ("runtime", "3.15", ["--package", "tsugite-backend", "--no-dev"]),
+    ("runtime", "3.15", ["--package", "tsugite-api-auth", "--no-dev"]),
     ("sample-api", "3.15", ["--package", "tsugite-sample-api", "--no-dev"]),
     ("decision-model", "3.14", ["--project", "packages/model/decision-model", "--no-dev"]),
     ("model-sdk", "3.15", ["--package", "tsugite-model", "--no-dev"]),
@@ -101,6 +103,44 @@ def build_layers():
         sync_layer(requirements, build_dir / f"{name}-layer.zip", python_version)
 
 
+def imports(path, relative):
+    package = ".".join(relative.parent.parts)
+    for node in ast.walk(ast.parse(path.read_bytes())):
+        if isinstance(node, ast.Import):
+            yield from (item.name for item in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            module = resolve_name("." * node.level + (node.module or ""), package)
+            yield module
+            yield from (f"{module}.{item.name}" for item in node.names)
+
+
+def bundle(source, target, handler, extras=()):
+    pending = [Path(handler), *extras]
+    copied = set()
+    if target.exists():
+        shutil.rmtree(target)
+    while pending:
+        relative = pending.pop()
+        if relative in copied:
+            continue
+        copied.add(relative)
+        path = source / relative
+        dest = target / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+        if relative.suffix != ".py":
+            continue
+        for module in imports(path, relative):
+            parts = Path(*module.split("."))
+            for directory in (parts, *parts.parents):
+                init = directory / "__init__.py"
+                if (source / init).is_file() and init not in copied:
+                    pending.append(init)
+            candidate = parts.with_suffix(".py")
+            if (source / candidate).is_file() and candidate not in copied:
+                pending.append(candidate)
+
+
 def build():
     build_layers()
     # The emulator also deploys this self-contained asset, without a Lambda layer.
@@ -108,15 +148,15 @@ def build():
     with TemporaryDirectory(dir=sample.parent) as stage:
         with ZipFile(ROOT / "build/sample-api-layer.zip") as dependencies:
             dependencies.extractall(stage)
-        bundle = Path(stage) / "python"
+        sample_bundle = Path(stage) / "python"
         shutil.copytree(
             ROOT / "packages/sample_api/src/sample_api",
-            bundle / "sample_api",
+            sample_bundle / "sample_api",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         if sample.exists():
             shutil.rmtree(sample)
-        bundle.rename(sample)
+        sample_bundle.rename(sample)
     dest = ROOT / "build/lambda"
     if dest.exists():
         shutil.rmtree(dest)
@@ -124,8 +164,8 @@ def build():
     from app.integrations.spec_archive import canonical
     from sample_api.main import PRODUCTS
 
-    sample = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
-    (dest / "catalog-sample.json").write_bytes(canonical(PRODUCTS[sample["product"]].openapi()))
+    sample_config = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
+    (dest / "catalog-sample.json").write_bytes(canonical(PRODUCTS[sample_config["product"]].openapi()))
     shutil.copytree(
         ROOT / "packages/backend/src/app", dest / "app", ignore=shutil.ignore_patterns("__pycache__")
     )
@@ -150,6 +190,22 @@ def build():
     (dest / guide_path).mkdir(parents=True)
     for name in ("guide_content.py", "guide_search.py"):
         shutil.copy(ROOT / guide_path / name, dest / guide_path / name)
+    auth = ROOT / "build/api-auth"
+    if auth.exists():
+        shutil.rmtree(auth)
+    shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
+    for shared in ("app", "tsugite_db"):
+        shutil.copytree(dest / shared, auth / shared)
+    bundle(dest, dest.parent / "backend", "app/main.py")
+    bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")
+    migration_files = [p.relative_to(dest) for p in (dest / "migrations").rglob("*.py")]
+    bundle(
+        dest,
+        dest.parent / "migration",
+        "app/migrate.py",
+        [Path("alembic.ini"), Path("catalog-sample.json"), *migration_files],
+    )
+    bundle(auth, dest.parent / "authorizer", "api_auth/authorizer.py")
     for path in dest.rglob("__pycache__"):
         shutil.rmtree(path)
 

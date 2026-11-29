@@ -8,7 +8,7 @@ from urllib.parse import quote, urlencode
 from apis import client
 from apis import session as session_api
 from js import window
-from routing.portal_navigation import go, load
+from routing.portal_navigation import can_leave, go, load
 
 from runtime.portal_ui import INITIAL_STATE, ctx, value
 
@@ -28,6 +28,8 @@ async def login(persona: str) -> None:
 
 async def logout() -> None:
     """セッションを破棄してログイン画面へ戻る。"""
+    if not can_leave():
+        return
     portal_login = client.store.getItem("portal_login")
     client.store.removeItem("portal_login")
     client.store.removeItem("access")

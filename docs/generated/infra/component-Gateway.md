@@ -2,172 +2,148 @@
 
 # Gateway のインフラ設計
 
-[コンポーネント一覧](README.md)
+[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
 
 ## リソース一覧
 
-| 論理ID | リソースタイプ | CDKの構成パス |
+| リソース名 | リソースタイプ |
+| --- | --- |
+| [`TsugiteApi-Gateway`](#r-gateway43cb3636) | `AWS::ApiGatewayV2::Api` |
+| [`TsugiteApi-Gateway-ANY--api--invoke--{proxy+}`](#r-gatewayanyapiinvokeproxybd262200) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI`](#r-gatewayanyapiinvokeproxyfastapid630882a) | `AWS::ApiGatewayV2::Integration` |
+| [`TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI-Permission`](#r-gatewayanyapiinvokeproxyfastapipermission90fa3531) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Gateway-ANY--api--{proxy+}`](#r-gatewayanyapiproxyddde8d72) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Gateway-ANY--api--{proxy+}-FastAPI-Permission`](#r-gatewayanyapiproxyfastapipermission50f5be38) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Gateway-DefaultStage`](#r-gatewaydefaultstage5d47cca1) | `AWS::ApiGatewayV2::Stage` |
+| [`TsugiteApi-Gateway-HttpAccessLog`](#r-httpaccesslog2f8a15f0) | `AWS::Logs::LogGroup` |
+| [`TsugiteApi-Gateway-ProjectAccess`](#r-gatewayprojectaccesseed0d117) | `AWS::ApiGatewayV2::Authorizer` |
+| [`TsugiteApi-Gateway-TsugiteApiGatewayProjectAccess-Permission`](#r-gatewaytsugiteapigatewayprojectaccess032035capermission78664b72) | `AWS::Lambda::Permission` |
+
+## タグ
+
+| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
+| --- | --- | --- | --- | --- |
+| [`TsugiteApi-Gateway`](#r-gateway43cb3636) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway` |
+| [`TsugiteApi-Gateway-DefaultStage`](#r-gatewaydefaultstage5d47cca1) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway-DefaultStage` |
+| [`TsugiteApi-Gateway-HttpAccessLog`](#r-httpaccesslog2f8a15f0) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway-HttpAccessLog` |
+
+## 設定値
+
+参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
+
+<a id="r-gateway43cb3636"></a>
+
+### `TsugiteApi-Gateway`
+
+| 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
-| [Gateway43CB3636](#gateway43cb3636) | AWS::ApiGatewayV2::Api | `TsugiteApi/Gateway/Default/Resource` |
-| [GatewayANYapiinvokeproxyBD262200](#gatewayanyapiinvokeproxybd262200) | AWS::ApiGatewayV2::Route | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/Resource` |
-| [GatewayANYapiinvokeproxyFastAPID630882A](#gatewayanyapiinvokeproxyfastapid630882a) | AWS::ApiGatewayV2::Integration | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/FastAPI/Resource` |
-| [GatewayANYapiinvokeproxyFastAPIPermission90FA3531](#gatewayanyapiinvokeproxyfastapipermission90fa3531) | AWS::Lambda::Permission | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/FastAPI-Permission` |
-| [GatewayANYapiproxyDDDE8D72](#gatewayanyapiproxyddde8d72) | AWS::ApiGatewayV2::Route | `TsugiteApi/Gateway/Default/ANY--api--{proxy+}/Resource` |
-| [GatewayANYapiproxyFastAPIPermission50F5BE38](#gatewayanyapiproxyfastapipermission50f5be38) | AWS::Lambda::Permission | `TsugiteApi/Gateway/Default/ANY--api--{proxy+}/FastAPI-Permission` |
-| [GatewayDefaultStage5D47CCA1](#gatewaydefaultstage5d47cca1) | AWS::ApiGatewayV2::Stage | `TsugiteApi/Gateway/Default/DefaultStage/Resource` |
-| [GatewayProjectAccessEED0D117](#gatewayprojectaccesseed0d117) | AWS::ApiGatewayV2::Authorizer | `TsugiteApi/Gateway/Default/ProjectAccess/Resource` |
-| [GatewayTsugiteApiGatewayProjectAccess032035CAPermission78664B72](#gatewaytsugiteapigatewayprojectaccess032035capermission78664b72) | AWS::Lambda::Permission | `TsugiteApi/Gateway/Default/TsugiteApiGatewayProjectAccess032035CA-Permission` |
-| [HttpAccessLog2F8A15F0](#httpaccesslog2f8a15f0) | AWS::Logs::LogGroup | `TsugiteApi/Gateway/HttpAccessLog/Resource` |
+| `Name` | `Gateway` | [`Name`](parameters.md#p-aws-apigatewayv2-api-name) |
+| `ProtocolType` | `HTTP` | [`ProtocolType`](parameters.md#p-aws-apigatewayv2-api-protocoltype) |
 
-## パラメーターシート
+<a id="r-gatewayanyapiinvokeproxybd262200"></a>
 
-項目名はCloudFormationの階層、配列の添字は0始まりです。`${Ref:…}` と `${GetAtt:…}` は配備時に解決される参照を示します。
+### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}`
 
-### Gateway43CB3636
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-route-apiid) |
+| `AuthorizationType` | `CUSTOM` | [`AuthorizationType`](parameters.md#p-aws-apigatewayv2-route-authorizationtype) |
+| `AuthorizerId` | `${Ref:TsugiteApi-Gateway-ProjectAccess}` | [`AuthorizerId`](parameters.md#p-aws-apigatewayv2-route-authorizerid) |
+| `RouteKey` | `ANY /api/invoke/{proxy+}` | [`RouteKey`](parameters.md#p-aws-apigatewayv2-route-routekey) |
+| `Target` | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` | [`Target`](parameters.md#p-aws-apigatewayv2-route-target) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/Resource` |
-| `Properties.Name` | `Gateway` |
-| `Properties.ProtocolType` | `HTTP` |
-| `Properties.Tags.Application` | `TsugiteAPI` |
-| `Properties.Tags.Component` | `Gateway` |
-| `Properties.Tags.ManagedBy` | `AWS-CDK` |
+<a id="r-gatewayanyapiinvokeproxyfastapid630882a"></a>
 
-### GatewayANYapiinvokeproxyBD262200
+### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/Resource` |
-| `Properties.ApiId` | `${Ref:Gateway43CB3636}` |
-| `Properties.AuthorizationType` | `CUSTOM` |
-| `Properties.AuthorizerId` | `${Ref:GatewayProjectAccessEED0D117}` |
-| `Properties.RouteKey` | `ANY /api/invoke/{proxy+}` |
-| `Properties.Target` | `integrations/${Ref:GatewayANYapiinvokeproxyFastAPID630882A}` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-integration-apiid) |
+| `IntegrationType` | `AWS_PROXY` | [`IntegrationType`](parameters.md#p-aws-apigatewayv2-integration-integrationtype) |
+| `IntegrationUri` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`IntegrationUri`](parameters.md#p-aws-apigatewayv2-integration-integrationuri) |
+| `PayloadFormatVersion` | `2.0` | [`PayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-integration-payloadformatversion) |
 
-### GatewayANYapiinvokeproxyFastAPID630882A
+<a id="r-gatewayanyapiinvokeproxyfastapipermission90fa3531"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/FastAPI/Resource` |
-| `Properties.ApiId` | `${Ref:Gateway43CB3636}` |
-| `Properties.IntegrationType` | `AWS_PROXY` |
-| `Properties.IntegrationUri` | `${GetAtt:ApiF70053CD.Arn}` |
-| `Properties.PayloadFormatVersion` | `2.0` |
+### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI-Permission`
 
-### GatewayANYapiinvokeproxyFastAPIPermission90FA3531
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
+| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/invoke/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ANY--api--invoke--{proxy+}/FastAPI-Permission` |
-| `Properties.Action` | `lambda:InvokeFunction` |
-| `Properties.FunctionName` | `${GetAtt:ApiF70053CD.Arn}` |
-| `Properties.Principal` | `apigateway.amazonaws.com` |
-| `Properties.SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:Gateway43CB3636}/*/*/api/invoke/{proxy+}` |
+<a id="r-gatewayanyapiproxyddde8d72"></a>
 
-### GatewayANYapiproxyDDDE8D72
+### `TsugiteApi-Gateway-ANY--api--{proxy+}`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ANY--api--{proxy+}/Resource` |
-| `Properties.ApiId` | `${Ref:Gateway43CB3636}` |
-| `Properties.AuthorizationType` | `NONE` |
-| `Properties.RouteKey` | `ANY /api/{proxy+}` |
-| `Properties.Target` | `integrations/${Ref:GatewayANYapiinvokeproxyFastAPID630882A}` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-route-apiid) |
+| `AuthorizationType` | `NONE` | [`AuthorizationType`](parameters.md#p-aws-apigatewayv2-route-authorizationtype) |
+| `RouteKey` | `ANY /api/{proxy+}` | [`RouteKey`](parameters.md#p-aws-apigatewayv2-route-routekey) |
+| `Target` | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` | [`Target`](parameters.md#p-aws-apigatewayv2-route-target) |
 
-### GatewayANYapiproxyFastAPIPermission50F5BE38
+<a id="r-gatewayanyapiproxyfastapipermission50f5be38"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ANY--api--{proxy+}/FastAPI-Permission` |
-| `Properties.Action` | `lambda:InvokeFunction` |
-| `Properties.FunctionName` | `${GetAtt:ApiF70053CD.Arn}` |
-| `Properties.Principal` | `apigateway.amazonaws.com` |
-| `Properties.SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:Gateway43CB3636}/*/*/api/{proxy+}` |
+### `TsugiteApi-Gateway-ANY--api--{proxy+}-FastAPI-Permission`
 
-### GatewayDefaultStage5D47CCA1
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
+| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/DefaultStage/Resource` |
-| `Properties.AccessLogSettings.DestinationArn` | `${GetAtt:HttpAccessLog2F8A15F0.Arn}` |
-| `Properties.AccessLogSettings.Format.project` | `$context.authorizer.project` |
-| `Properties.AccessLogSettings.Format.requestId` | `$context.requestId` |
-| `Properties.AccessLogSettings.Format.route` | `$context.routeKey` |
-| `Properties.AccessLogSettings.Format.status` | `$context.status` |
-| `Properties.AccessLogSettings.Format.subject` | `$context.authorizer.subject` |
-| `Properties.ApiId` | `${Ref:Gateway43CB3636}` |
-| `Properties.AutoDeploy` | `true` |
-| `Properties.StageName` | `$default` |
-| `Properties.Tags.Application` | `TsugiteAPI` |
-| `Properties.Tags.Component` | `Gateway` |
-| `Properties.Tags.ManagedBy` | `AWS-CDK` |
+<a id="r-gatewaydefaultstage5d47cca1"></a>
 
-### GatewayProjectAccessEED0D117
+### `TsugiteApi-Gateway-DefaultStage`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/ProjectAccess/Resource` |
-| `Properties.ApiId` | `${Ref:Gateway43CB3636}` |
-| `Properties.AuthorizerPayloadFormatVersion` | `2.0` |
-| `Properties.AuthorizerResultTtlInSeconds` | `0` |
-| `Properties.AuthorizerType` | `REQUEST` |
-| `Properties.AuthorizerUri` | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${GetAtt:Access9901B1FF.Arn}/invocations` |
-| `Properties.EnableSimpleResponses` | `true` |
-| `Properties.IdentitySource[0]` | `$request.header.Authorization` |
-| `Properties.Name` | `ProjectAccess` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AccessLogSettings.DestinationArn` | `${GetAtt:TsugiteApi-Gateway-HttpAccessLog.Arn}` | [`AccessLogSettings.DestinationArn`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-destinationarn) |
+| `AccessLogSettings.Format.project` | `$context.authorizer.project` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
+| `AccessLogSettings.Format.requestId` | `$context.requestId` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
+| `AccessLogSettings.Format.route` | `$context.routeKey` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
+| `AccessLogSettings.Format.status` | `$context.status` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
+| `AccessLogSettings.Format.subject` | `$context.authorizer.subject` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
+| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-stage-apiid) |
+| `AutoDeploy` | `true` | [`AutoDeploy`](parameters.md#p-aws-apigatewayv2-stage-autodeploy) |
+| `StageName` | `$default` | [`StageName`](parameters.md#p-aws-apigatewayv2-stage-stagename) |
 
-### GatewayTsugiteApiGatewayProjectAccess032035CAPermission78664B72
+<a id="r-httpaccesslog2f8a15f0"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/Default/TsugiteApiGatewayProjectAccess032035CA-Permission` |
-| `Properties.Action` | `lambda:InvokeFunction` |
-| `Properties.FunctionName` | `${GetAtt:Access9901B1FF.Arn}` |
-| `Properties.Principal` | `apigateway.amazonaws.com` |
-| `Properties.SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:Gateway43CB3636}/authorizers/${Ref:GatewayProjectAccessEED0D117}` |
+### `TsugiteApi-Gateway-HttpAccessLog`
 
-### HttpAccessLog2F8A15F0
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
+| `RetentionInDays` | `90` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DeletionPolicy` | `Retain` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Gateway` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Gateway/HttpAccessLog/Resource` |
-| `Properties.RetentionInDays` | `90` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Gateway` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
-| `UpdateReplacePolicy` | `Retain` |
+<a id="r-gatewayprojectaccesseed0d117"></a>
+
+### `TsugiteApi-Gateway-ProjectAccess`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-authorizer-apiid) |
+| `AuthorizerPayloadFormatVersion` | `2.0` | [`AuthorizerPayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerpayloadformatversion) |
+| `AuthorizerResultTtlInSeconds` | `0` | [`AuthorizerResultTtlInSeconds`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerresultttlinseconds) |
+| `AuthorizerType` | `REQUEST` | [`AuthorizerType`](parameters.md#p-aws-apigatewayv2-authorizer-authorizertype) |
+| `AuthorizerUri` | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${Ref:TsugiteApi-Runtime-Access-api-auth}/invocations` | [`AuthorizerUri`](parameters.md#p-aws-apigatewayv2-authorizer-authorizeruri) |
+| `EnableSimpleResponses` | `true` | [`EnableSimpleResponses`](parameters.md#p-aws-apigatewayv2-authorizer-enablesimpleresponses) |
+| `IdentitySource[0]` | `$request.header.Authorization` | [`IdentitySource[]`](parameters.md#p-aws-apigatewayv2-authorizer-identitysource-item) |
+| `Name` | `ProjectAccess` | [`Name`](parameters.md#p-aws-apigatewayv2-authorizer-name) |
+
+<a id="r-gatewaytsugiteapigatewayprojectaccess032035capermission78664b72"></a>
+
+### `TsugiteApi-Gateway-TsugiteApiGatewayProjectAccess-Permission`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Access-api-auth}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
+| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/authorizers/${Ref:TsugiteApi-Gateway-ProjectAccess}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |

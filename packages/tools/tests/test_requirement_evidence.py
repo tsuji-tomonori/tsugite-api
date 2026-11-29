@@ -82,6 +82,14 @@ def test_required_browser_capture(tmp_path: Path) -> None:
     ElementTree.SubElement(properties, "property", name="screenshot", value="screenshots/unrelated.png")
     (tmp_path / path).write_bytes(image)
     assert render(*args)
+    pair = Check(check.node, BROWSER, "catalog.png", extra_shots=("detail.png",))
+    assert not render({"商品検索": [pair]}, *args[1:])
+    (tmp_path / "screenshots/ui/detail.png").write_bytes(image)
+    ElementTree.SubElement(
+        properties, "property", name="screenshot", value="screenshots/ui/detail.png|詳細"
+    )
+    assert render({"商品検索": [pair]}, *args[1:])
+    assert (output / "screenshots/ui/detail.png").is_file()
     assert (output / path).read_bytes() == (tmp_path / path).read_bytes()
     detail = (output / "items/商品検索.md").read_text(encoding="utf-8")
     assert "![検索画面](../screenshots/ui/catalog.png)" in detail
@@ -336,3 +344,33 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     for invalid in ("", "`deny` `deny`", "deny"):
         item.write_text(marker + invalid + "\n")
         assert catalogue(tmp_path, suite)[1]
+
+
+def test_http_capture_pairs_each_response_with_its_request():
+    """同期と非同期の呼び出しを再送せず、認証情報を伏せたcurlと実測ステータスを対にする。"""
+    import asyncio
+    from types import SimpleNamespace
+
+    import httpx
+
+    from tests.support.item_observations import capture_http
+
+    item = SimpleNamespace(user_properties=[])
+    transport = httpx.MockTransport(lambda req: httpx.Response(200 if req.method == "POST" else 403))
+    url = "https://fixture.example/api/requests?limit=2&token=secret-query"
+    headers = {"Authorization": "Bearer secret-header"}
+
+    async def denied():
+        async with httpx.AsyncClient(transport=transport) as client:
+            await client.get(url, headers=headers)
+
+    with capture_http(item), httpx.Client(transport=transport) as client:
+        client.post(url, headers=headers, json={"action": "approve", "revision": 2})
+        asyncio.run(denied())
+    assert item.user_properties[0] == ("http_count", "2")
+    first, second = [json.loads(raw) for _, raw in item.user_properties[1:]]
+    assert [first[1], second[1]] == ["HTTP 200", "HTTP 403"]
+    assert "-X POST" in first[0] and "--data-binary" in first[0] and '"revision":2' in first[0]
+    assert "-X GET" in second[0] and "limit=2" in second[0] and "/api/requests" in second[0]
+    assert "ACCESS_TOKEN" in first[0] and "ENCODED_QUERY_VALUE" in second[0]
+    assert "secret-" not in str(item.user_properties)

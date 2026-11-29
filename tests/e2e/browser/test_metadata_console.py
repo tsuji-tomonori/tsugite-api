@@ -20,7 +20,9 @@ def test_metadata_assignment_console(tmp_path, request):
         admin = browser.new_page()
         admin.goto(url)
         admin.get_by_role("button", name="管理者", exact=True).click()
-        admin.get_by_role("button", name="属性一覧", exact=True).click()
+        admin.get_by_role("navigation", name="ポータル").get_by_role(
+            "link", name="属性一覧", exact=True
+        ).click()
         fields = admin.get_by_role("table", name="メタデータ項目")
         expect(fields.get_by_text("使用中", exact=True)).to_have_count(2)
         admin.get_by_role("link", name="項目を追加").click()
@@ -29,7 +31,7 @@ def test_metadata_assignment_console(tmp_path, request):
         admin.get_by_role("button", name="保存", exact=True).click()
         expect(fields.get_by_role("link", name="雇用区分")).to_be_visible()
         admin.get_by_role("navigation", name="ポータル").get_by_role(
-            "button", name="雇用区分", exact=True
+            "link", name="雇用区分", exact=True
         ).click()
         admin.get_by_role("link", name="値を追加").click()
         admin.get_by_label("名称", exact=True).fill("業務委託")
@@ -42,14 +44,18 @@ def test_metadata_assignment_console(tmp_path, request):
         user = browser.new_page()
         user.goto(url)
         user.get_by_role("button", name="利用チーム", exact=True).click()
-        user.get_by_role("button", name="自分のプロフィール", exact=True).click()
+        user.get_by_role("navigation", name="ポータル").get_by_role(
+            "link", name="自分のプロフィール", exact=True
+        ).click()
         profile = user.get_by_role("table", name="利用者のメタデータ")
         expect(profile.get_by_role("row").filter(has_text="雇用区分")).to_contain_text("業務委託")
         expect(profile.get_by_role("row").filter(has_text="プロジェクト")).to_contain_text("finance")
         capture_image(
             request.node, "metadata", profile, "user-metadata", "本人の雇用区分とプロジェクトを確認"
         )
-        user.get_by_role("button", name="属性一覧", exact=True).click()
+        user.get_by_role("navigation", name="ポータル").get_by_role(
+            "link", name="属性一覧", exact=True
+        ).click()
         expect(user.get_by_role("link", name="項目を追加")).to_have_count(0)
         browser.close()
 
@@ -76,7 +82,9 @@ def test_metadata_supervisor_console(tmp_path, request):
         put("memberships", unit_id="cross", subject="provider")
         admin.goto(url)
         admin.get_by_role("button", name="管理者", exact=True).click()
-        admin.get_by_role("button", name="属性一覧", exact=True).click()
+        admin.get_by_role("navigation", name="ポータル").get_by_role(
+            "link", name="属性一覧", exact=True
+        ).click()
         fields = admin.get_by_role("table", name="メタデータ項目")
         project_link = admin.get_by_role("link", name="プロジェクト", exact=True)
         row = fields.get_by_role("row").filter(has=project_link)
@@ -87,7 +95,9 @@ def test_metadata_supervisor_console(tmp_path, request):
         lead = browser.new_page()
         lead.goto(url)
         lead.get_by_role("button", name="利用チーム", exact=True).click()
-        lead.get_by_role("button", name="プロジェクト", exact=True).click()
+        lead.get_by_role("navigation", name="ポータル").get_by_role(
+            "link", name="プロジェクト", exact=True
+        ).click()
         projects = lead.get_by_role("table", name="プロジェクト一覧")
         expect(projects.get_by_role("link", name="共同調査")).to_be_visible()
         expect(projects.get_by_role("link", name="別部署の案件")).to_have_count(0)

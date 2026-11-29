@@ -20,6 +20,7 @@ def test_deployed_resources(aws, resources):
         "Application": "TsugiteAPI",
         "ManagedBy": "AWS-CDK",
         "Component": "Portal",
+        "Name": "TsugiteApi-Portal-Web",
     }.items()
     index = Path("packages/frontend/dist/index.html").read_bytes()
     s3.put_object(Bucket=bucket, Key="index.html", Body=index)
@@ -60,7 +61,9 @@ def test_deployed_resources(aws, resources):
     )
     api = gateway.get_api(ApiId=api_id)
     assert api["Tags"]["Component"] == "Gateway"
-    assert functions.list_tags(Resource=arn)["Tags"]["Component"] == "Bindings"
+    assert api["Tags"]["Name"] == "TsugiteApi-Gateway"
+    tags = functions.list_tags(Resource=arn)["Tags"]
+    assert tags["Component"] == "Bindings" and tags["Name"] == "TsugiteApi-Bindings-Sample"
     endpoint = api["ApiEndpoint"]
     assert endpoint.startswith(os.environ["AWS_ENDPOINT_URL"] + "/")
     with urlopen(
@@ -74,7 +77,13 @@ def test_deployed_resources(aws, resources):
 def test_create_dsql_cluster(aws):
     """DSQLクラスターが削除保護付きで稼働状態になる"""
     db = aws.client("dsql")
-    cluster = db.create_cluster(deletionProtectionEnabled=True)
+    template = json.loads(Path("packages/infra/cdk.out/TsugiteApi.template.json").read_text())
+    (cluster_config,) = [
+        resource["Properties"]
+        for resource in template["Resources"].values()
+        if resource["Type"] == "AWS::DSQL::Cluster"
+    ]
+    cluster = db.create_cluster(deletionProtectionEnabled=cluster_config["DeletionProtectionEnabled"])
     for _ in range(40):
         state = db.get_cluster(identifier=cluster["identifier"])
         if state["status"] == "ACTIVE":

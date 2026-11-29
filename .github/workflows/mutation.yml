@@ -1,0 +1,63 @@
+name: Mutation
+on:
+  workflow_call:
+    inputs:
+      base:
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.layers.outputs.groups }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: layers
+        env:
+          BASE: ${{ inputs.base }}
+        run: python3 packages/tools/testing/mutation_test.py --list-layers "$BASE" >> "$GITHUB_OUTPUT"
+  mutate:
+    name: 変異検証 (${{ join(matrix.layers, ', ') }})
+    needs: select
+    if: needs.select.outputs.groups != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - run: uv tool install go-task-bin==3.54.0
+      - if: matrix.browser
+        run: task browser:install
+      - name: 変異前後の対象テストを比較
+        env:
+          LAYERS: ${{ toJSON(matrix.layers) }}
+        run: |
+          set -o pipefail
+          mkdir -p mutation-results
+          result=0
+          while IFS= read -r layer; do
+            task test:mutation -- --layer "$layer" 2>&1 | tee "mutation-results/$layer.log" || result=1
+          done < <(jq -r '.[]' <<< "$LAYERS")
+          exit "$result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mutation-${{ strategy.job-index }}
+          path: mutation-results/*.log
+          if-no-files-found: error

@@ -32,7 +32,7 @@ tasks:
   lint:
     desc: 書式と静的検査
     cmds:
-      - '{{.RUN}} ruff format --check .'
+      - '{{.RUN}} ruff format --diff .'
       - '{{.RUN}} ruff check .'
       - task: text
   format:
@@ -48,13 +48,19 @@ tasks:
       - '{{.RUN}} pyright --project {{.DECISION}}'
       - '{{.RUN}} mypy'
       - '{{.RUN}} mypy --config-file packages/frontend/pyproject.toml'
+      - '{{.RUN}} mypy --config-file packages/tools/pyproject.toml'
   docs:
     desc: API・インフラの設計書と開発完了の定義を更新
     cmds:
+      - task: docs:entrypoints
       - task: docs:api
       - task: docs:samples
       - task: docs:infra
       - task: docs:quality
+  docs:entrypoints:
+    desc: 起動手順と配備環境の設定一覧を生成
+    cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.entrypoints']
+
   docs:quality:
     desc: 検査設定とテスト定義から完了の定義の掲載版を生成
     cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.completion {{.CLI_ARGS}}']
@@ -76,23 +82,6 @@ tasks:
   docs:api:
     desc: OpenAPI仕様とSQL・AWSのCRUD設計書をMarkdownに出力
     cmds: ['{{.RUN}} python -m packages.tools.design.generate']
-  docs:commit:
-    desc: CIで再生成した設計書の差分だけを既定ブランチへ反映
-    preconditions:
-      - test "$GITHUB_ACTIONS" = true
-      - test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH"
-    cmds:
-      - task: docs
-      - |
-        # A newer push has its own verification and publication run.
-        if [ "$(git ls-remote --exit-code origin "refs/heads/$DEFAULT_BRANCH" | cut -f1)" != "$GITHUB_SHA" ]; then
-          exit 0
-        fi
-        git add -A -- docs/generated
-        if ! git diff --cached --quiet -- docs/generated; then
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c core.hooksPath=/dev/null commit -m 'docs: regenerate API implementation design' --only -- docs/generated
-          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
-        fi
   demo:
     desc: ローカルポータルを起動
     cmds: ['{{.MANAGE}} demo {{.CLI_ARGS}}']
@@ -147,6 +136,9 @@ tasks:
   test:model:
     desc: モデル推論と重み取得の単体テスト
     cmds: ['uv run --locked --package tsugite-model --group dev pytest -q packages/model/tests {{.CLI_ARGS}}']
+  test:api-auth:
+    desc: API呼び出し認証の単体テスト
+    cmds: ['uv run --locked --package tsugite-api-auth --group dev pytest -q packages/api-auth/tests {{.CLI_ARGS}}']
   test:backend:
     desc: バックエンドの単体・APIテスト
     cmds: ['{{.RUN}} pytest -q packages/backend/tests {{.CLI_ARGS}}']

@@ -10,12 +10,22 @@ from puepy.core import Tag
 from runtime.portal_ui import action
 
 
-def btn(label: str, fn: Callable[..., Awaitable[None]] | None, *args: Any, primary: bool = False) -> Tag:
+def btn(
+    label: str,
+    fn: Callable[..., Awaitable[None]] | None,
+    *args: Any,
+    primary: bool = False,
+    danger: bool = False,
+) -> Tag:
     """クリックで非同期処理を実行するボタンを作る。"""
     return t.button(
         label,
         type="button",
-        classes="btn btn-primary" if primary else "btn btn-outline-secondary",
+        classes="btn btn-danger"
+        if danger
+        else "btn btn-primary"
+        if primary
+        else "btn btn-outline-secondary",
         **({"on_click": action(fn, *args)} if fn is not None else {}),
     )
 
@@ -28,6 +38,8 @@ def field(
     text: str = "",
     placeholder: str = "",
     required: bool | None = None,
+    on_change: Callable[[Any], None] | None = None,
+    disabled: bool = False,
 ) -> None:
     """ラベルと必須表示を持つ入力欄を作る。"""
     with t.label(classes="field"):
@@ -36,7 +48,12 @@ def field(
         t.span(label, id=name + "-label")
         if options is not None:
             with t.select(
-                id=name, required=bool(required), aria_labelledby=name + "-label", classes="form-select"
+                id=name,
+                required=bool(required),
+                disabled=disabled,
+                aria_labelledby=name + "-label",
+                classes="form-select",
+                **({"on_change": on_change} if on_change else {}),
             ):
                 for key, title in options:
                     t.option(title, value=key, selected=(key == text))

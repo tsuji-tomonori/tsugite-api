@@ -4,6 +4,7 @@ import sqlite3
 from functools import cached_property
 
 from fastapi import HTTPException
+from pydantic import BaseModel
 
 
 class SampleDatabase:
@@ -22,11 +23,11 @@ class SampleDatabase:
         db.execute("PRAGMA query_only = ON")
         return db
 
-    def all(self, query, *params):
-        return [dict(row) for row in self.connection.execute(query, params)]
+    def all[T: BaseModel](self, model: type[T], query: str, *params: object) -> list[T]:
+        return [model.model_validate(dict(row)) for row in self.connection.execute(query, params)]
 
-    def one(self, query, *params):
+    def one[T: BaseModel](self, model: type[T], query: str, *params: object) -> T:
         row = self.connection.execute(query, params).fetchone()
         if row is None:
             raise HTTPException(404, "該当するデータがありません")
-        return dict(row)
+        return model.model_validate(dict(row))
