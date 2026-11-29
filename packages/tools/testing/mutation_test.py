@@ -28,20 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "naming",
-        "標準名と別名の重複を許可する",
-        "packages/tools/design/requirements.py",
-        "if spelling in owners:",
-        "if False:",
-        "packages/tools/tests/test_requirements.py::test_vocabulary_rejects_ambiguous_or_missing_names",
-    ),
-    Mutation(
-        "naming",
-        "非同期関数を命名検査から外す",
-        "tests/architecture/core/test_identifiers.py",
-        "(ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)",
-        "(ast.FunctionDef, ast.ClassDef)",
-        "tests/architecture/core/test_identifiers.py::test_identifier_rules_detect_nested_and_async_declarations",
+        "evidence-publisher",
+        "証跡のpushに標準トークンを渡す",
+        ".github/workflows/evidence.yml",
+        "token: ${{ steps.publisher.outputs.token }}",
+        "token: ${{ github.token }}",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
     ),
     Mutation(
         "mutation-scope",
@@ -1300,6 +1292,22 @@ MUTATIONS = (
         'if not any(attr == {"Name": "sub", "Value": subject} for attr in user["UserAttributes"]):',
         "if False:",
         "packages/tools/tests/test_bootstrap_admin.py::test_replaced_user_cannot_be_promoted",
+    ),
+    Mutation(
+        "naming",
+        "標準名と別名の重複を許可する",
+        "packages/tools/design/requirements.py",
+        "if spelling in owners:",
+        "if False:",
+        "packages/tools/tests/test_requirements.py::test_vocabulary_rejects_ambiguous_or_missing_names",
+    ),
+    Mutation(
+        "naming",
+        "非同期関数を命名検査から外す",
+        "tests/architecture/core/test_identifiers.py",
+        "(ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)",
+        "(ast.FunctionDef, ast.ClassDef)",
+        "tests/architecture/core/test_identifiers.py::test_identifier_rules_detect_nested_and_async_declarations",
     ),
 )
 
