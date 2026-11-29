@@ -30,18 +30,26 @@ def item_errors(output: Path, titles) -> list[str]:
             }
             required = {entry.attrib["name"] for entry in case.findall("required-image")}
             visible = {Path(unquote(url)).name for url in images}
-            image_ok = bool(images) and required <= visible and all(
-                unquote(url)[3:] in files and (page.parent / unquote(url)).is_file() for url in images
+            image_ok = (
+                bool(images)
+                and required <= visible
+                and all(
+                    unquote(url)[3:] in files and (page.parent / unquote(url)).is_file()
+                    for url in images
+                )
             )
             blocks = [
                 (m[2], m[3])
                 for m in re.finditer(r"^(`{3,})(sh|text)\n([\s\S]*?)\n\1$", section, re.MULTILINE)
             ]
-            exchanges = [json.loads(p.attrib["value"]) for p in props if p.get("name") == "http_exchange"]
+            exchanges = [
+                json.loads(p.attrib["value"]) for p in props if p.get("name") == "http_exchange"
+            ]
             values = [
                 p.attrib["value"].strip()
                 for p in props
-                if p.get("name") in {"observation", "measurement", "finding"} and p.get("value", "").strip()
+                if p.get("name") in {"observation", "measurement", "finding"}
+                and p.get("value", "").strip()
             ]
             expected = [
                 block for command, result in exchanges for block in (("sh", command), ("text", result))
@@ -82,13 +90,17 @@ def test_item_requires_observed_evidence(tmp_path):
     assert not render(*args)
     ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
     assert not render(*args)
-    legacy = ElementTree.SubElement(props, "property", name="observation", value="DELETE /api/items/1 → HTTP 204")
+    legacy = ElementTree.SubElement(
+        props, "property", name="observation", value="DELETE /api/items/1 → HTTP 204"
+    )
     assert not render(*args)
     props.remove(legacy)
     command = "curl -X DELETE https://example.test/api/items/1"
     ElementTree.SubElement(props, "property", name="http_count", value="2")
     for status in ("HTTP 204", "HTTP 404"):
-        ElementTree.SubElement(props, "property", name="http_exchange", value=json.dumps([command, status]))
+        ElementTree.SubElement(
+            props, "property", name="http_exchange", value=json.dumps([command, status])
+        )
     assert render(*args)
     assert item_errors(tmp_path, ["削除"]) == []
     page = tmp_path / "items/削除.md"

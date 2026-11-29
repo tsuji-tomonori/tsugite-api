@@ -85,7 +85,9 @@ def test_required_browser_capture(tmp_path: Path) -> None:
     pair = Check(check.node, BROWSER, "catalog.png", extra_shots=("detail.png",))
     assert not render({"商品検索": [pair]}, *args[1:])
     (tmp_path / "screenshots/ui/detail.png").write_bytes(image)
-    ElementTree.SubElement(properties, "property", name="screenshot", value="screenshots/ui/detail.png|詳細")
+    ElementTree.SubElement(
+        properties, "property", name="screenshot", value="screenshots/ui/detail.png|詳細"
+    )
     assert render({"商品検索": [pair]}, *args[1:])
     assert (output / "screenshots/ui/detail.png").is_file()
     assert (output / path).read_bytes() == (tmp_path / path).read_bytes()
@@ -342,6 +344,7 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     for invalid in ("", "`deny` `deny`", "deny"):
         item.write_text(marker + invalid + "\n")
         assert catalogue(tmp_path, suite)[1]
+
 
 def test_http_capture_pairs_each_response_with_its_request():
     """同期と非同期の呼び出しを再送せず、認証情報を伏せたcurlと実測ステータスを対にする。"""

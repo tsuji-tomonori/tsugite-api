@@ -72,7 +72,9 @@ def curl_exchange(request, response, variables):
         elif name == "authorization" and value.startswith("Bearer "):
             header = "'Authorization: Bearer '" + variable("ACCESS_TOKEN", value)
         else:
-            header = shlex.quote(name + ": ") + variable("HEADER_" + re.sub(r"\W", "_", name.upper()), value)
+            header = shlex.quote(name + ": ") + variable(
+                "HEADER_" + re.sub(r"\W", "_", name.upper()), value
+            )
         args.extend(["-H", header])
     try:
         body = request.content
@@ -83,10 +85,16 @@ def curl_exchange(request, response, variables):
         if body and request.headers.get("content-type") == "application/json":
             try:
                 fields = json.loads(body)
-            except (ValueError, UnicodeError):
+            except ValueError:
                 fields = None
             if isinstance(fields, dict) and fields.keys() <= {
-                "action", "approved", "environment", "project", "reason", "revision", "terms_accepted"
+                "action",
+                "approved",
+                "environment",
+                "project",
+                "reason",
+                "revision",
+                "terms_accepted",
             }:
                 data = shlex.quote(json.dumps(fields, ensure_ascii=False, separators=(",", ":")))
         args.extend(["--data-binary", data])

@@ -352,16 +352,20 @@ def render(
                 if images:
                     rows.extend([*images, ""])
                 if calls:
-                    rows.extend([
-                        "実際のリクエストをcurlで表記しています。BASE_URLは検証先のオリジンです。"
-                        "認証情報や個別の入力は環境変数で示し、異なる値には別の番号を付けています。",
-                        "",
-                    ])
+                    rows.extend(
+                        [
+                            "実際のリクエストをcurlで表記しています。BASE_URLは検証先のオリジンです。"
+                            "認証情報や個別の入力は環境変数で示し、異なる値には別の番号を付けています。",
+                            "",
+                        ]
+                    )
                     for command, result in calls:
                         rows.extend(code_block("sh", command))
                         rows.extend(code_block("text", result))
                 if observations:
-                    rows.extend(["検査した条件・測定値", "", *code_block("text", "\n".join(observations))])
+                    rows.extend(
+                        ["検査した条件・測定値", "", *code_block("text", "\n".join(observations))]
+                    )
                 if detail:
                     rows.extend([detail, ""])
                 statuses.append(status)
