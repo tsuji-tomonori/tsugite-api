@@ -52,10 +52,15 @@ tasks:
   docs:
     desc: API・インフラの設計書と開発完了の定義を更新
     cmds:
+      - task: docs:entrypoints
       - task: docs:api
       - task: docs:samples
       - task: docs:infra
       - task: docs:quality
+  docs:entrypoints:
+    desc: 起動手順と配備環境の設定一覧を生成
+    cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.entrypoints']
+
   docs:quality:
     desc: 検査設定とテスト定義から完了の定義の掲載版を生成
     cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.completion {{.CLI_ARGS}}']

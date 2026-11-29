@@ -36,6 +36,14 @@ MUTATIONS = (
         "packages/tools/tests/test_required_ci_mutation.py::test_catalogue_diff_selects_only_affected_layers",
     ),
     Mutation(
+        "document-sources",
+        "配備環境のシークレットを掲載しない",
+        "packages/tools/design/entrypoints.py",
+        "settings[kind].add(key)",
+        'if kind != "secrets": settings[kind].add(key)',
+        "tests/architecture/core/test_document_sources.py::test_published_entrypoints_match_sources",
+    ),
+    Mutation(
         "frontend",
         "古い401応答で別のログインも破棄する",
         "packages/frontend/src/web_app/apis/client.py",
