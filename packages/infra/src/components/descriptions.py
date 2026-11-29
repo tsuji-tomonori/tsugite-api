@@ -59,13 +59,13 @@ def resource_description(name: str, kind: str) -> str:
     """スタック名を除いた構成名から用途を解決し、未定義の構成は合成時に知らせる。"""
     if name in PURPOSES:
         return PURPOSES[name] + "。"
-    for prefix, purpose in (
+    for prefix, action in (
         ("Identities-Machine-", "のアプリがクライアント認証で商品APIを呼び出せるようにする"),
         ("Identities-own-", "の商品を管理する利用者を識別する"),
         ("Identities-use-", "の商品を利用するメンバーを識別する"),
     ):
         if name.startswith(prefix):
-            return f"プロジェクト「{name.removeprefix(prefix)}」{purpose}。"
+            return f"プロジェクト「{name.removeprefix(prefix)}」{action}。"
     if name.startswith("Gateway-"):
         if kind == "AWS::ApiGatewayV2::Route":
             if "--invoke--" in name:
