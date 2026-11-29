@@ -4,4 +4,4 @@ from actions.listing_data import load_listing
 from components.listing_editor import editor
 from routing.screen_registry import Screen
 
-SCREENS = (Screen("edit/", "掲載内容を編集", editor, load_listing),)
+SCREENS = (Screen("edit/", "掲載内容を編集", editor, load_listing, parent="inventory"),)

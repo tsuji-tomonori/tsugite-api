@@ -34,8 +34,8 @@ def test_detail_timestamps_and_answers(portal_module: Callable[[str], ModuleType
     """過去分の推定時刻と実測時刻を区別し、質問には選んだ記録の結果と識別子で答える。"""
     display = portal_module("content.access_log_display")
     fields = dict(display.detail_fields(ROW))
-    assert fields["呼び出し開始"] == "2026-11-23 09:57:08.653 UTC（推定）"
-    assert fields["応答"].endswith("09.010 UTC（記録時刻から推定）")
+    assert fields["呼び出し開始"].endswith("2026-11-23 09:57:08.653 UTC）（推定）")
+    assert fields["応答"].endswith("09.010 UTC）（記録時刻から推定）")
     assert fields["処理時間"] == "357 ms" and fields["キーID"] == "なし"
     assert "rate_limited" in display.answer_log_question(ROW, "エラーの原因は？")
     assert "357 ms" in display.answer_log_question(ROW, "何秒？")

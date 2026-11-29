@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from content.access_log_display import local_time
 from puepy import t
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx
@@ -29,7 +30,7 @@ def metrics_view() -> None:
     with t.section(classes="box"):
         t.h2(MEASURES[key])
         t.p(
-            data["start"][:16].replace("T", " ") + " ～ " + data["end"][:16].replace("T", " ") + " UTC",
+            local_time(data["start"]) + " ～ " + local_time(data["end"]),
             classes="muted",
         )
         if not any(p["calls"] for p in pts):
@@ -40,12 +41,12 @@ def metrics_view() -> None:
             t.summary("データを表で確認")
             with t.div(classes="table-scroll"), t.table():
                 with t.thead(), t.tr():
-                    for title in ("期間の開始（UTC）", MEASURES[key], "記録"):
+                    for title in ("期間の開始", MEASURES[key], "記録"):
                         t.th(title)
                 with t.tbody():
                     for p in pts:
                         with t.tr():
-                            t.td(p["at"][:16].replace("T", " "))
+                            t.td(local_time(p["at"]), title=p["at"])
                             t.td(str(p[key]))
                             with t.td():
                                 btn("ログを見る", inspect_bucket, p["at"], data["minutes"])

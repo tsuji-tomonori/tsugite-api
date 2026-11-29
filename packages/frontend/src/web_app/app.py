@@ -10,7 +10,8 @@ from apis import session as session_api
 from apis.invocation import fetch
 from js import document, window
 from pyodide.ffi.wrappers import add_event_listener
-from routing.portal_navigation import load
+from routing.portal_navigation import before_unload, history_changed
+from routing.portal_navigation import load as load
 from runtime.portal_session import refresh_session
 from runtime.portal_shell import Portal, adapt_navigation
 from runtime.portal_ui import action, app, ctx, render, run
@@ -47,7 +48,8 @@ async def start() -> None:
 
 app.page()(Portal)
 add_event_listener(window.matchMedia("(max-width: 780px)"), "change", adapt_navigation)
-add_event_listener(window, "popstate", action(load))
+add_event_listener(window, "popstate", action(history_changed))
+add_event_listener(window, "beforeunload", before_unload)
 render()
 asyncio.ensure_future(run(start))
 

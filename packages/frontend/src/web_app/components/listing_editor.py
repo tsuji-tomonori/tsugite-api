@@ -7,6 +7,7 @@ from typing import Any
 
 from actions.listing_editor import register
 from content.portal_labels import LABEL
+from js import document
 from puepy import t
 from runtime.portal_ui import ctx, route
 
@@ -48,7 +49,7 @@ def listing_identity(item: dict[str, Any]) -> None:
     if item.get("slug"):
         t.p("API識別名　" + item["slug"])
     else:
-        field("API識別名", "api-slug", placeholder="stock-lookup")
+        field("API識別名", "api-slug", placeholder="stock-lookup", required=True)
         t.small(
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
@@ -69,7 +70,14 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         "出品する環境の接続先とOpenAPI 3.0 / 3.1のJSONを選びます。API名と説明はファイルから取り込めます。",
         classes="muted",
     )
-    with t.div(classes="box"):
+
+    def dirty(event: Any) -> None:
+        ctx["editor_dirty"] = True
+
+    def change_target(event: Any) -> None:
+        document.getElementById("conditions-" + str(event.target.id)).hidden = not event.target.value
+
+    with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
         listing_identity(item)
         policy = ctx.get("publication_policy", {})
         if policy.get("guidelines"):
@@ -97,14 +105,21 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 for k, v in ctx["me"]["targets"].items()
                 if v["environment"] == env
             ]
-            field(LABEL[env] + "の接続先", env, options=opts, text=item.get("bindings", {}).get(env, ""))
-            product_views.offer_editor(
+            field(
+                LABEL[env] + "の接続先",
                 env,
-                item.get("offers", {}).get(env, {}),
-                field,
-                bool(asset),
-                ctx["policy_directory"]["units"],
+                options=opts,
+                text=item.get("bindings", {}).get(env, ""),
+                on_change=change_target,
             )
+            with t.div(id="conditions-" + env, hidden=not item.get("bindings", {}).get(env)):
+                product_views.offer_editor(
+                    env,
+                    item.get("offers", {}).get(env, {}),
+                    field,
+                    bool(asset),
+                    ctx["policy_directory"]["units"],
+                )
         field(
             "この版の変更内容",
             "release-note",

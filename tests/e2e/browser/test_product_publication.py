@@ -35,7 +35,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.get_by_role("button", name="提供チーム", exact=True).click()
         navigate(owner, "提供するAPI")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
-        owner.get_by_label("API識別名", exact=True).fill("stock-and-orders")
+        owner.get_by_label("API識別名（必須）", exact=True).fill("stock-and-orders")
         expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
         owner.get_by_label("公開責任者", exact=False).fill("consumer")
         owner.get_by_label("タグ（複数はカンマ区切り）").fill("物流、棚卸")

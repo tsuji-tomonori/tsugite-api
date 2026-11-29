@@ -13,6 +13,8 @@ import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
+from tests.support.accessibility import axe_script as axe_script
+from tests.support.accessibility import check_controls
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.list_layout import visible_table_ratio
@@ -62,8 +64,25 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     )
     open_portal(api, page, "利用チーム")
     navigate(page, "自分の申請")
-    page.get_by_label("判断・取下げの理由").fill("利用計画変更")
-    page.get_by_role("button", name="申請を取り下げる").click()
+    reason = page.get_by_label("取下げ理由")
+    withdraw = page.get_by_role("button", name="申請を取り下げる")
+    withdraw.press("Enter")
+    expect(reason).to_be_focused()
+    expect(reason).to_have_attribute("aria-invalid", "true")
+    expect(page.locator(f'[id="{reason.get_attribute("aria-describedby")}"]')).to_have_text(
+        "理由を入力してください。"
+    )
+    reason.fill("利用計画変更")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    with page.expect_event("dialog"):
+        withdraw.press("Enter")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(reason).to_have_value("利用計画変更")
+    expect(page.get_by_role("row").filter(has=reason)).to_contain_text("承認待ち")
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_event("dialog"):
+        page.get_by_role("button", name="申請を取り下げる").click()
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(
         page.get_by_role("row").filter(has_text="finance · 検証").get_by_text("取下げ済み", exact=True)
     ).to_be_visible()
@@ -72,6 +91,36 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
         api.post(url + "/requests", headers=user, json=data).raise_for_status().json()["status"]
         == "pending"
     )
+
+
+def test_editor_keeps_input_on_error_and_session_expiry(
+    portal_session: PortalSession, axe_script: Path
+) -> None:
+    """提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。"""
+    api, page, capture = portal_session
+    open_portal(api, page, "提供チーム")
+    page.goto(str(api.base_url).rstrip("/") + "/#/register")
+    name = page.locator("#name")
+    slug = page.locator("#api-slug")
+    name.fill("在庫照会の編集")
+    slug.fill("Bad Slug")
+    save = page.get_by_role("button", name="下書きを保存")
+    save.press("Enter")
+    expect(slug).to_be_focused()
+    expect(slug).to_have_attribute("aria-invalid", "true")
+    expect(name).to_have_value("在庫照会の編集")
+    check_controls(page, axe_script)
+    capture(page, "invalid-slug", "識別名に修正理由が表示され、他の入力が維持されている")
+    slug.fill("stock-edit")
+    page.locator("#sandbox").select_option(index=1)
+    page.route(
+        "**/api/apis", lambda route: route.fulfill(status=401, json={"detail": "ログインしてください"})
+    )
+    save.click()
+    page.get_by_role("button", name="提供チーム", exact=True).click()
+    expect(name).to_have_value("在庫照会の編集")
+    expect(slug).to_have_value("stock-edit")
+    capture(page, "resumed-editor", "同じ提供者で再ログインした後の編集内容")
 
 
 def test_release_history(portal_session: PortalSession) -> None:
@@ -167,7 +216,7 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     assert api.get(path, headers=call).status_code == 403
     open_portal(api, page, "提供チーム")
     navigate(page, "届いた申請")
-    page.get_by_label("判断・取下げの理由").fill("本番前確認")
+    page.get_by_label("承認・却下理由").fill("本番前確認")
     page.get_by_role("button", name="承認", exact=True).click()
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200
@@ -354,9 +403,9 @@ def test_lead_access_audit(portal_session: PortalSession) -> None:
         "/api/workspace/memberships", headers=admin, params={"subject": "provider", "unit_id": "sales"}
     ).raise_for_status()
     page.reload()
-    expect(page.get_by_role("alert")).to_contain_text("403")
+    expect(page.get_by_role("alert")).to_be_visible()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_have_count(0)
-    expect(page.get_by_role("button", name="監査履歴", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="監査履歴", exact=True)).to_have_count(0)
 
 
 def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:

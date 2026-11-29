@@ -1,6 +1,6 @@
 """カタログのタグ登録と、閲覧範囲内での完全一致検索を確認する。"""
 
-from tests.support.catalog import FORM, headers, publish_asset
+from tests.support.catalog import FORM, approved, headers, publish_asset
 
 
 def test_catalog_tag_selection(portal):
@@ -59,3 +59,13 @@ def test_invalid_catalog_tags(portal):
     owner = headers(portal, "provider")
     for tags in (["  "], ["在庫、物流"], ["a" * 41], [str(i) for i in range(21)]):
         assert portal.post("/api/apis", headers=owner, json={**FORM, "tags": tags}).status_code == 422
+
+
+def test_owner_sees_counts_for_edit(portal):
+    """提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。"""
+    owner, user = headers(portal, "provider"), headers(portal, "consumer")
+    _, url, _ = approved(portal, owner, user)
+    assert portal.get(url, headers=owner).raise_for_status().json()["access_counts"] == {
+        "sandbox": {"approved": 1}
+    }
+    assert portal.get(url, headers=user).raise_for_status().json()["access_counts"] == {}
