@@ -22,7 +22,8 @@ def test_overview_tracks_deployed_routes_and_models(tmp_path):
     for text in (
         "Amazon CloudFront",
         "呼び出し認可",
-        "Lambda 3件",
+        "/api/invoke/{proxy+}",
+        "HTTPS 3件",
         "回答生成",
         "非同期実行",
         "多要素認証が必須",

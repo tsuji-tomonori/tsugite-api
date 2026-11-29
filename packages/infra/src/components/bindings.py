@@ -1,5 +1,7 @@
 """上流APIの接続設定を構成する。"""
 
+from typing import cast
+
 from aws_cdk import CfnOutput, Duration, Stack
 from aws_cdk import aws_apigatewayv2 as http
 from aws_cdk import aws_apigatewayv2_authorizers as authorizers
@@ -27,7 +29,13 @@ class UpstreamBindings(Construct):
             access_log = logs.LogGroup(
                 self, "SampleAccessLog", retention=logs.RetentionDays.THREE_MONTHS
             )
-            gateway.default_stage.node.default_child.access_log_settings = http.CfnStage.AccessLogSettingsProperty(
+            default_stage = gateway.default_stage
+            if default_stage is None:
+                raise ValueError("アクセスログの設定には既定ステージが必要です")
+            stage = default_stage.node.default_child
+            if not isinstance(stage, http.CfnStage):
+                raise TypeError("既定ステージのCloudFormationリソースを取得できません")
+            stage.access_log_settings = http.CfnStage.AccessLogSettingsProperty(
                 destination_arn=access_log.log_group_arn,
                 format='{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status"}',
             )
@@ -48,7 +56,7 @@ class UpstreamBindings(Construct):
                     timeout=Duration.seconds(10),
                 )
                 integration = integrations.HttpLambdaIntegration(
-                    name + "Integration", live_alias(sample, "sample-" + environment)
+                    name + "Integration", cast(fn.IFunction, live_alias(sample, "sample-" + environment))
                 )
                 for route in ("/" + environment, "/" + environment + "/{proxy+}"):
                     gateway.add_routes(
