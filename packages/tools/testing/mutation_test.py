@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -1373,6 +1374,16 @@ def changed_layers(paths: set[str], catalogue: set[str] | None = None) -> set[st
     }
 
 
+def parallel_groups(layers: set[str]) -> list[list[str]]:
+    """ケース数の多い層から、割り当て済みのケース数が最少の組へ配る。"""
+    counts = Counter(entry.layer for entry in MUTATIONS)
+    groups: list[list[str]] = [[] for _ in range(min(8, len(layers)))]
+    for layer in sorted(layers, key=lambda name: (-counts[name], name)):
+        group = min(groups, key=lambda names: sum(counts[name] for name in names))
+        group.append(layer)
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
@@ -1398,8 +1409,11 @@ def main():
                     )
             layers = changed_layers(changed, catalogue)
         browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
-        print("layers=" + json.dumps(sorted(layers)))
-        print("browser_layers=" + json.dumps(sorted(layers & browser_layers)))
+        groups = [
+            {"layers": group, "browser": bool(browser_layers.intersection(group))}
+            for group in parallel_groups(layers)
+        ]
+        print("groups=" + json.dumps(groups))
         return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []

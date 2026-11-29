@@ -78,6 +78,20 @@ def test_catalogue_diff_selects_only_affected_layers():
             assert layers == selected | mutation_test.changed_layers({"packages/model/src/inference.py"})
 
 
+def test_parallel_groups_cover_each_selected_layer_once():
+    """少数の層は個別に、全層は最大8組で、重複や漏れなく同じ順序で並列実行する。"""
+    layers = {entry.layer for entry in mutation_test.MUTATIONS}
+    assert mutation_test.parallel_groups(set()) == []
+    assert {tuple(group) for group in mutation_test.parallel_groups({"infra", "frontend"})} == {
+        ("infra",),
+        ("frontend",),
+    }
+    groups = mutation_test.parallel_groups(layers)
+    assert len(groups) == 8
+    assert sorted(layer for group in groups for layer in group) == sorted(layers)
+    assert groups == mutation_test.parallel_groups(set(reversed(sorted(layers))))
+
+
 def test_mutation_layer_selection_tracks_package_and_runner_changes():
     """変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。"""
     layers = mutation_test.changed_layers({"packages/frontend/src/web_app/new_view.py"})
