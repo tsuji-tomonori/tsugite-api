@@ -5,9 +5,10 @@ import os
 from playwright.sync_api import sync_playwright
 
 from tests.support.portal_server import ROOT
+from tests.support.screenshots import capture_image
 
 
-def test_busy_icon_follows_button_color() -> None:
+def test_busy_icon_follows_button_color(request) -> None:
     """通常・主要ボタンは各配色で待機中だけ文字と同色のアイコンを表示する。"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -19,7 +20,8 @@ def test_busy_icon_follows_button_color() -> None:
         for mode, forced in (("light", "none"), ("dark", "none"), ("light", "active")):
             page.evaluate("mode => document.documentElement.style.colorScheme = mode", mode)
             page.emulate_media(forced_colors=forced)
-            for button in page.get_by_role("button").all():
+            for name in ("検索", "保存"):
+                button = page.get_by_role("button", name=name, exact=True)
                 button.evaluate("el => el.setAttribute('aria-busy', 'true')")
                 assert button.evaluate("""el => {
                     const icon = getComputedStyle(el, '::after');
@@ -27,6 +29,10 @@ def test_busy_icon_follows_button_color() -> None:
                         && parseFloat(icon.width) > 0 && parseFloat(icon.height) > 0
                         && icon.backgroundColor === getComputedStyle(el).color;
                 }""")
+                if mode == "dark" and name == "保存":
+                    capture_image(
+                        request.node, mode, button, "busy-primary-dark", "ダーク配色で保存ボタンが待機中"
+                    )
                 button.evaluate("el => el.removeAttribute('aria-busy')")
                 assert button.evaluate("el => getComputedStyle(el, '::after').content") == "none"
         browser.close()

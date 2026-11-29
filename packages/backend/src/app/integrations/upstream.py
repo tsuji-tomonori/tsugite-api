@@ -68,11 +68,11 @@ def probe(target: Target) -> None:
             aws("lambda").invoke(FunctionName=target.address, InvocationType="DryRun")
         elif target.kind == "https":
             with https_client(4) as client:
-                reply = client.head(
-                    target.address,
-                    headers=auth_headers(target),
-                    auth=sign_gateway_request if target.sign_gateway else None,
-                )
+                headers = auth_headers(target)
+                if target.sign_gateway:
+                    reply = client.head(target.address, headers=headers, auth=sign_gateway_request)
+                else:
+                    reply = client.head(target.address, headers=headers)
                 if reply.status_code not in (404, 405):
                     reply.raise_for_status()
     except Exception as exc:
