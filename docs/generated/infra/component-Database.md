@@ -10,8 +10,10 @@
 | --- | --- |
 | [`TsugiteApi-Database`](#r-database) | `AWS::DSQL::Cluster` |
 | [`TsugiteApi-Database-Migration`](#r-migrationc13a4580) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f324d136f0248d87fb0140861d5ebab98c33) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Database-Migration-ServiceRole`](#r-migrationserviceroled1a96261) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`](#r-migrationserviceroledefaultpolicyadf9dcd5) | `AWS::IAM::Policy` |
+| [`TsugiteApi-Database-Migration-migration`](#r-databasemigrationmigration0da171fd) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Database-MigrationLogs`](#r-migrationlogs670d4322) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Database-Schema`](#r-schema) | `AWS::CloudFormation::CustomResource` |
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent`](#r-schemaproviderframeworkonevent33cc9cf6) | `AWS::Lambda::Function` |
@@ -52,7 +54,7 @@
 | `DependsOn[0]` | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `DependsOn[1]` | `TsugiteApi-Database-Migration-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `b388890a2cd6d8c6a191246b4207c7f1224545b230f193daeb4ef76a16e2e4e9.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Code.S3Key` | `a838dc01a3dc5f95cfb73a33b1cd528974afcbcde3799b6973d1600fac04c964.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Environment.Variables.DSQL_HOST` | `${GetAtt:TsugiteApi-Database.Endpoint}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
 | `Environment.Variables.DSQL_USER` | `admin` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
 | `Environment.Variables.SPEC_BUCKET` | `${Ref:TsugiteApi-Runtime-Specifications}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
@@ -63,6 +65,17 @@
 | `Role` | `${GetAtt:TsugiteApi-Database-Migration-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `60` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+
+<a id="r-databasemigrationcurrentversiondda7f324d136f0248d87fb0140861d5ebab98c33"></a>
+
+### `TsugiteApi-Database-Migration-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:DatabaseMigrationCurrentVersionDDA7F324d136f0248d87fb0140861d5ebab98c33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Database-Migration}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 
 <a id="r-migrationserviceroled1a96261"></a>
 
@@ -96,6 +109,18 @@
 | `PolicyName` | `MigrationServiceRoleDefaultPolicyADF9DCD5` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
 | `Roles[0]` | `${Ref:TsugiteApi-Database-Migration-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
 
+<a id="r-databasemigrationmigration0da171fd"></a>
+
+### `TsugiteApi-Database-Migration-migration`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Database-Migration}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `DatabaseMigrationFollowDeploymentD585B672` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Database-Migration-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionMigration}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+
 <a id="r-migrationlogs670d4322"></a>
 
 ### `TsugiteApi-Database-MigrationLogs`
@@ -113,27 +138,35 @@
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-aws-cloudformation-customresource-deletionpolicy) |
-| `DependsOn[0]` | `TsugiteApi-Chat-Decision` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-DecisionDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[2]` | `TsugiteApi-Chat-DecisionLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[3]` | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[4]` | `TsugiteApi-Chat-DecisionRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[5]` | `TsugiteApi-Chat-DecisionWeights` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[6]` | `TsugiteApi-Chat-Generate` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[7]` | `TsugiteApi-Chat-GenerateLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[8]` | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[9]` | `TsugiteApi-Chat-GenerateRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[10]` | `TsugiteApi-Chat-Jobs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[11]` | `TsugiteApi-Chat-SdkDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[12]` | `TsugiteApi-Chat-Tool` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[13]` | `TsugiteApi-Chat-ToolLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[14]` | `TsugiteApi-Chat-ToolRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[15]` | `TsugiteApi-Chat-ToolRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[16]` | `TsugiteApi-Chat-Worker-EventInvokeConfig` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[17]` | `TsugiteApi-Chat-Worker` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[18]` | `TsugiteApi-Chat-WorkerLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[19]` | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[20]` | `TsugiteApi-Chat-WorkerRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[0]` | `TsugiteApi-Chat-Decision-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[1]` | `TsugiteApi-Chat-Decision-decision` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[2]` | `TsugiteApi-Chat-Decision` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[3]` | `TsugiteApi-Chat-DecisionDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[4]` | `TsugiteApi-Chat-DecisionLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[5]` | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[6]` | `TsugiteApi-Chat-DecisionRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[7]` | `TsugiteApi-Chat-DecisionWeights` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[8]` | `TsugiteApi-Chat-Generate-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[9]` | `TsugiteApi-Chat-Generate-generate` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[10]` | `TsugiteApi-Chat-Generate` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[11]` | `TsugiteApi-Chat-GenerateLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[12]` | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[13]` | `TsugiteApi-Chat-GenerateRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[14]` | `TsugiteApi-Chat-Jobs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[15]` | `TsugiteApi-Chat-SdkDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[16]` | `TsugiteApi-Chat-Tool-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[17]` | `TsugiteApi-Chat-Tool` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[18]` | `TsugiteApi-Chat-Tool-tool` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[19]` | `TsugiteApi-Chat-ToolLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[20]` | `TsugiteApi-Chat-ToolRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[21]` | `TsugiteApi-Chat-ToolRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[22]` | `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[23]` | `TsugiteApi-Chat-Worker-chat-worker` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[24]` | `TsugiteApi-Chat-Worker-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[25]` | `TsugiteApi-Chat-Worker` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[26]` | `TsugiteApi-Chat-WorkerLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[27]` | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
+| `DependsOn[28]` | `TsugiteApi-Chat-WorkerRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
 | `CatalogSample.digest` | `05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
 | `CatalogSample.id` | `a4f3861065a34e548e7b6998e9651858` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
 | `CatalogSample.name` | `配送追跡（配備サンプル）` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
@@ -157,7 +190,7 @@
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
 | `Code.S3Key` | `5c9fd00ba20b9f0f8161f2bd2ccae0f9c29df2b76d34155b8bf281abc354adc8.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Description` | `AWS CDK resource provider framework - onEvent (TsugiteApi/Database/SchemaProvider)` | [`Description`](parameters.md#p-aws-lambda-function-description) |
-| `Environment.Variables.USER_ON_EVENT_FUNCTION_ARN` | `${GetAtt:TsugiteApi-Database-Migration.Arn}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
+| `Environment.Variables.USER_ON_EVENT_FUNCTION_ARN` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
 | `Handler` | `framework.onEvent` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
 | `LoggingConfig.ApplicationLogLevel` | `FATAL` | [`LoggingConfig.ApplicationLogLevel`](parameters.md#p-aws-lambda-function-loggingconfig-applicationloglevel) |
 | `LoggingConfig.LogFormat` | `JSON` | [`LoggingConfig.LogFormat`](parameters.md#p-aws-lambda-function-loggingconfig-logformat) |
@@ -185,11 +218,10 @@
 | --- | --- | --- |
 | `PolicyDocument.Statement[0].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
 | `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0]` | `${GetAtt:TsugiteApi-Database-Migration.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1]` | `${GetAtt:TsugiteApi-Database-Migration.Arn}:*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
 | `PolicyDocument.Statement[1].Action` | `lambda:GetFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
 | `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `${GetAtt:TsugiteApi-Database-Migration.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Resource` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
 | `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
 | `PolicyName` | `SchemaProviderframeworkonEventServiceRoleDefaultPolicyB5A9A421` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
 | `Roles[0]` | `${Ref:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |

@@ -431,18 +431,24 @@ jobs:
       #: フロントエンドの配布物を生成できる。
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
         if: steps.scope.outputs.frontend_build == 'true'
-      #: 合成済みテンプレートからリソース一覧とパラメーターシートを生成できる。
-      - name: NameタグとAWSの設定定義からインフラ設計書を差分更新
+      # 実行準備
+      - name: 直近の公開済み翻訳を復元
         if: steps.scope.outputs.synth == 'true'
-        env:
-          AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
         run: |
           if git cat-file -e origin/evidence:infra/translations.json 2>/dev/null; then
             git show origin/evidence:infra/translations.json > "$RUNNER_TEMP/infra-translations.json"
-            export INFRA_PREVIOUS_TRANSLATIONS="$RUNNER_TEMP/infra-translations.json"
           fi
-          task docs:infra:render
-          cp -r docs/generated/infra evidence/infra
+      #: 合成済みテンプレートのNameタグとAWS仕様から、設定説明・許容値・タグ表を差分生成できる。
+      - name: インフラ設計書を生成
+        if: steps.scope.outputs.synth == 'true'
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+          INFRA_PREVIOUS_TRANSLATIONS: ${{ runner.temp }}/infra-translations.json
+        run: task docs:infra:render
+      #: マージ後に公開するインフラ設計書を証跡と一緒に保存できる。
+      - name: 生成した設計書を証跡に含める
+        if: steps.scope.outputs.synth == 'true'
+        run: cp -r docs/generated/infra evidence/infra
       #: OpenAPI・テーブル定義・API設計書を生成できる。
       - run: task contracts docs:api
         if: steps.scope.outputs.design == 'true'

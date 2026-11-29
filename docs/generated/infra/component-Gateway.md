@@ -60,7 +60,7 @@
 | --- | --- | --- |
 | `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-integration-apiid) |
 | `IntegrationType` | `AWS_PROXY` | [`IntegrationType`](parameters.md#p-aws-apigatewayv2-integration-integrationtype) |
-| `IntegrationUri` | `${GetAtt:TsugiteApi-Runtime-Api.Arn}` | [`IntegrationUri`](parameters.md#p-aws-apigatewayv2-integration-integrationuri) |
+| `IntegrationUri` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`IntegrationUri`](parameters.md#p-aws-apigatewayv2-integration-integrationuri) |
 | `PayloadFormatVersion` | `2.0` | [`PayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-integration-payloadformatversion) |
 
 <a id="r-gatewayanyapiinvokeproxyfastapipermission90fa3531"></a>
@@ -70,7 +70,7 @@
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${GetAtt:TsugiteApi-Runtime-Api.Arn}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
 | `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
 | `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/invoke/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
 
@@ -92,7 +92,7 @@
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${GetAtt:TsugiteApi-Runtime-Api.Arn}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
 | `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
 | `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
 
@@ -132,7 +132,7 @@
 | `AuthorizerPayloadFormatVersion` | `2.0` | [`AuthorizerPayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerpayloadformatversion) |
 | `AuthorizerResultTtlInSeconds` | `0` | [`AuthorizerResultTtlInSeconds`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerresultttlinseconds) |
 | `AuthorizerType` | `REQUEST` | [`AuthorizerType`](parameters.md#p-aws-apigatewayv2-authorizer-authorizertype) |
-| `AuthorizerUri` | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${GetAtt:TsugiteApi-Runtime-Access.Arn}/invocations` | [`AuthorizerUri`](parameters.md#p-aws-apigatewayv2-authorizer-authorizeruri) |
+| `AuthorizerUri` | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${Ref:TsugiteApi-Runtime-Access-api-auth}/invocations` | [`AuthorizerUri`](parameters.md#p-aws-apigatewayv2-authorizer-authorizeruri) |
 | `EnableSimpleResponses` | `true` | [`EnableSimpleResponses`](parameters.md#p-aws-apigatewayv2-authorizer-enablesimpleresponses) |
 | `IdentitySource[0]` | `$request.header.Authorization` | [`IdentitySource[]`](parameters.md#p-aws-apigatewayv2-authorizer-identitysource-item) |
 | `Name` | `ProjectAccess` | [`Name`](parameters.md#p-aws-apigatewayv2-authorizer-name) |
@@ -144,6 +144,6 @@
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${GetAtt:TsugiteApi-Runtime-Access.Arn}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
+| `FunctionName` | `${Ref:TsugiteApi-Runtime-Access-api-auth}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
 | `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
 | `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/authorizers/${Ref:TsugiteApi-Gateway-ProjectAccess}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |

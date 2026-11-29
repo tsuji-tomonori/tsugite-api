@@ -211,6 +211,6 @@
 | `Prune` | `true` | [`Prune`](parameters.md#p-custom-cdkbucketdeployment-prune) |
 | `ServiceToken` | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` | [`ServiceToken`](parameters.md#p-custom-cdkbucketdeployment-servicetoken) |
 | `SourceBucketNames[0].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`SourceBucketNames`](parameters.md#p-custom-cdkbucketdeployment-sourcebucketnames) |
-| `SourceObjectKeys[0]` | `38bbf994083f6a160503534be223387f11c1b90eeb0744926cfdb67e3eeb3ea1.zip` | [`SourceObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-sourceobjectkeys) |
+| `SourceObjectKeys[0]` | `617549f097d6420e43764840ed17d2b2e07e84acd70f0c47b039e7273dab6c36.zip` | [`SourceObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-sourceobjectkeys) |
 | `WaitForDistributionInvalidation` | `true` | [`WaitForDistributionInvalidation`](parameters.md#p-custom-cdkbucketdeployment-waitfordistributioninvalidation) |
 | `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-custom-cdkbucketdeployment-updatereplacepolicy) |

@@ -237,6 +237,17 @@
 | <a id="p-aws-iam-role-assumerolepolicydocument"></a>`AssumeRolePolicyDocument` | この役割に関連付けられている信頼ポリシー。<details><summary>原文・適用条件</summary>The trust policy that is associated with this role. Trust policies define which entities can assume the role. You can associate only one trust policy with a role. For an example of a policy that can be used to assume a role, see [Template Examples](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-iam-role.html#aws-resource-iam-role--examples). For more information about the elements that you can use in an IAM policy, see [Policy Elements Reference](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html) in the *User Guide*.</details> | `オブジェクト、文字列、最小文字数 1、最大文字数 131072、パターン ^[\u0009\u000A\u000D\u0020-\u00FF]+$` |
 | <a id="p-aws-iam-role-managedpolicyarns-item"></a>`ManagedPolicyArns[]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。<details><summary>原文・適用条件</summary>A list of Amazon Resource Names (ARNs) of the IAM managed policies that you want to attach to the role. For more information about ARNs, see [Amazon Resource Names (ARNs) and Service Namespaces](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the *General Reference*.</details> | <code>文字列、パターン arn:(aws&#91;a-zA-Z-&#93;&#42;)?:iam::(&#92;d{12}&#124;&#91;Aa&#93;&#91;Ww&#93;&#91;Ss&#93;):policy/&#91;a-zA-Z&#95;0-9+=,.@&#92;-&#95;/&#93;+</code> |
 
+## AWS::Lambda::Alias
+
+[AWSリソース仕様](https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-alias.html)
+
+| 設定項目 | 説明 | 型・許容値 |
+| --- | --- | --- |
+| <a id="p-aws-lambda-alias-dependson"></a>`DependsOn` | 先に作成するリソース | `同じテンプレートのリソース参照` |
+| <a id="p-aws-lambda-alias-functionname"></a>`FunctionName` | ラムダ関数の名前。<details><summary>原文・適用条件</summary>The name of the Lambda function.</details> | `文字列` |
+| <a id="p-aws-lambda-alias-functionversion"></a>`FunctionVersion` | エイリアスが呼び出す関数バージョン。<details><summary>原文・適用条件</summary>The function version that the alias invokes.</details> | <code>文字列、最小文字数 0、最大文字数 1024、パターン ^(&#92;$LATEST(&#92;.PUBLISHED)?&#124;&#91;0-9&#93;&#42;)$</code> |
+| <a id="p-aws-lambda-alias-name"></a>`Name` | エイリアスの名前。<details><summary>原文・適用条件</summary>The name of the alias.</details> | `文字列、最小文字数 1、最大文字数 128、パターン ^(?!^[0-9]+$)([a-zA-Z0-9-_]+)$` |
+
 ## AWS::Lambda::EventInvokeConfig
 
 [AWSリソース仕様](https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-eventinvokeconfig.html)
@@ -293,6 +304,18 @@
 | <a id="p-aws-lambda-permission-functionname"></a>`FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function<details><summary>原文・適用条件</summary>The name or ARN of the Lambda function, version, or alias. **Name formats** + *Function name* – ``my-function`` (name-only), ``my-function:v1`` (with alias). + *Function ARN* – ``arn:aws:lambda:us-west-2:123456789012:function:my-function``. + *Partial ARN* – ``123456789012:function:my-function``. You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.</details> | <code>文字列、最小文字数 1、最大文字数 140、パターン ^(arn:(aws&#91;a-zA-Z-&#93;&#42;)?:lambda:)?((eusc-)?&#91;a-z&#93;{2}((-gov)&#124;(-iso(&#91;a-z&#93;?)))?-&#91;a-z&#93;+-&#92;d{1}:)?(&#92;d{12}:)?(function:)?(&#91;a-zA-Z0-9-&#95;&#93;+)(:(&#92;$LATEST(&#92;.PUBLISHED)?&#124;&#91;a-zA-Z0-9-&#95;&#93;+))?$</code> |
 | <a id="p-aws-lambda-permission-principal"></a>`Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。<details><summary>原文・適用条件</summary>The AWS-service, AWS-account, IAM user, or IAM role that invokes the function. If you specify a service, use ``SourceArn`` or ``SourceAccount`` to limit who can invoke the function through that service.</details> | `文字列、最小文字数 1、最大文字数 256、パターン ^.*$` |
 | <a id="p-aws-lambda-permission-sourcearn"></a>`SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。<details><summary>原文・適用条件</summary>For AWS-services, the ARN of the AWS resource that invokes the function. For example, an Amazon S3 bucket or Amazon SNS topic. Note that Lambda configures the comparison using the ``StringLike`` operator.</details> | <code>文字列、最小文字数 12、最大文字数 1024、パターン ^arn:(aws&#91;a-zA-Z0-9-&#93;&#42;):(&#91;a-zA-Z0-9&#92;-&#93;)+:((eusc-)?&#91;a-z&#93;{2}((-gov)&#124;(-iso(&#91;a-z&#93;?)))?-&#91;a-z&#93;+-&#92;d{1})?:(&#92;d{12})?:(.&#42;)$</code> |
+
+## AWS::Lambda::Version
+
+[AWSリソース仕様](https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-version.html)
+
+| 設定項目 | 説明 | 型・許容値 |
+| --- | --- | --- |
+| <a id="p-aws-lambda-version-deletionpolicy"></a>`DeletionPolicy` | スタック削除時の扱い | `Delete / Retain / RetainExceptOnCreate / Snapshot（対応リソースのみ）` |
+| <a id="p-aws-lambda-version-dependson"></a>`DependsOn` | 先に作成するリソース | `同じテンプレートのリソース参照` |
+| <a id="p-aws-lambda-version-description"></a>`Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。<details><summary>原文・適用条件</summary>A description for the version to override the description in the function configuration. Updates are not supported for this property.</details> | `文字列、最小文字数 0、最大文字数 256` |
+| <a id="p-aws-lambda-version-functionname"></a>`FunctionName` | ラムダ関数の名前。<details><summary>原文・適用条件</summary>The name of the Lambda function.</details> | <code>文字列、最小文字数 1、最大文字数 140、パターン ^(arn:(aws&#91;a-zA-Z-&#93;&#42;)?:lambda:)?((eusc-)?&#91;a-z&#93;{2}((-gov)&#124;(-iso(&#91;a-z&#93;?)))?-&#91;a-z&#93;+-&#92;d{1}:)?(&#92;d{12}:)?(function:)?(&#91;a-zA-Z0-9-&#95;&#93;+)(:(&#92;$LATEST&#124;&#91;a-zA-Z0-9-&#95;&#93;+))?$</code> |
+| <a id="p-aws-lambda-version-updatereplacepolicy"></a>`UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete / Retain / Snapshot（対応リソースのみ）` |
 
 ## AWS::Logs::LogGroup
 

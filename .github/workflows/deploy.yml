@@ -63,6 +63,7 @@ jobs:
     needs: verify-merge
     outputs:
       deployed: ${{ steps.current.outputs.deploy }}
+      releases: ${{ steps.releases.outputs.records }}
       gateway_endpoint: ${{ steps.boundary.outputs.gateway_endpoint }}
       portal_url: ${{ steps.boundary.outputs.portal_url }}
     environment: main
@@ -130,6 +131,13 @@ jobs:
         if: steps.current.outputs.deploy == 'true'
         run: uv run --locked --all-packages python -m packages.tools.operations.manage deploy --require-approval never --outputs-file "$RUNNER_TEMP/stack-outputs.json"
 
+      - name: 関数ごとの公開番号とコミットを読み取る
+        id: releases
+        if: steps.current.outputs.deploy == 'true'
+        run: |
+          records=$(jq -cer '.TsugiteApi.LambdaReleases | fromjson | select(length > 0)' "$RUNNER_TEMP/stack-outputs.json")
+          echo "records=$records" >> "$GITHUB_OUTPUT"
+
       - name: Verify the deployed CloudFront and API Gateway origin boundary
         id: boundary
         if: steps.current.outputs.deploy == 'true'
@@ -141,6 +149,32 @@ jobs:
           echo "gateway_endpoint=$gateway" >> "$GITHUB_OUTPUT"
           portal=$(jq -er '.TsugiteApi.PortalUrl | strings | select(length > 0)' "$STACK_OUTPUTS")
           echo "portal_url=$portal" >> "$GITHUB_OUTPUT"
+
+  release-tags:
+    needs: deploy
+    if: always() && needs.deploy.outputs.releases != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 関数の公開元コミットにタグを付ける
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES: ${{ needs.deploy.outputs.releases }}
+        run: |
+          entries=$(jq -er 'to_entries[] | [.key, .value.version, .value.commit] | @tsv' <<< "$RELEASES")
+          while IFS=$'\t' read -r name version commit; do
+            [[ "$name" =~ ^[a-z][a-z0-9-]*$ && "$version" =~ ^[1-9][0-9]*$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
+            ref="tags/lambda/$name/v$version"
+            api="repos/$GITHUB_REPOSITORY/git"
+            existing=$(gh api "$api/ref/$ref" --jq '.object.sha' 2>/dev/null) || existing=""
+            if [[ -z "$existing" ]]; then
+              gh api --method POST "$api/refs" -f "ref=refs/$ref" -f "sha=$commit" >/dev/null ||
+                test "$(gh api "$api/ref/$ref" --jq '.object.sha')" = "$commit"
+            else
+              test "$existing" = "$commit"
+            fi
+          done <<< "$entries"
 
   deployed-e2e:
     needs: deploy
@@ -177,7 +211,7 @@ jobs:
 
 
   notify:
-    needs: [verify-merge, deploy, deployed-e2e]
+    needs: [verify-merge, deploy, deployed-e2e, release-tags]
     if: failure()
     runs-on: ubuntu-latest
     permissions:

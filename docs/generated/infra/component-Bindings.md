@@ -10,11 +10,17 @@
 | --- | --- |
 | [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `AWS::SSM::Parameter` |
 | [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-ProductionSample-sample-production`](#r-bindingsproductionsamplesampleproductionb0a48ac0) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-Sample-sample-sandbox`](#r-bindingssamplesamplesandbox79763d16) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
+| [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
 
 ## タグ
 
@@ -50,15 +56,15 @@
 | `Value.portal_client` | `${Ref:TsugiteApi-Identities-WebClient}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.projects[0]` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.projects[1]` | `finance` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-production.address` | `${GetAtt:TsugiteApi-Bindings-ProductionSample.Arn}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-production.address` | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-production.environment` | `production` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-production.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-production.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-sandbox.address` | `${GetAtt:TsugiteApi-Bindings-Sample.Arn}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-sandbox.address` | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-sandbox.environment` | `sandbox` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-sandbox.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-sandbox.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-staging.address` | `${GetAtt:TsugiteApi-Bindings-StagingSample.Arn}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Value.targets.stock-staging.address` | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-staging.environment` | `staging` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-staging.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
 | `Value.targets.stock-staging.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
@@ -78,6 +84,17 @@
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
+<a id="r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33"></a>
+
+### `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cc70dd7bcef9e229bd981ac4c38584f33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+
 <a id="r-bindingsproductionsampleservicerole4ac78c87"></a>
 
 ### `TsugiteApi-Bindings-ProductionSample-ServiceRole`
@@ -89,6 +106,18 @@
 | `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+
+<a id="r-bindingsproductionsamplesampleproductionb0a48ac0"></a>
+
+### `TsugiteApi-Bindings-ProductionSample-sample-production`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsProductionSampleFollowDeployment84890A05` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionProductionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
 
 <a id="r-sample9dacd4de"></a>
 
@@ -105,6 +134,17 @@
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
+<a id="r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a"></a>
+
+### `TsugiteApi-Bindings-Sample-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsSampleCurrentVersionE902B04609c64292bdafbae34be2a5979af6ef3aCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+
 <a id="r-sampleservicerole93281bdb"></a>
 
 ### `TsugiteApi-Bindings-Sample-ServiceRole`
@@ -116,6 +156,18 @@
 | `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+
+<a id="r-bindingssamplesamplesandbox79763d16"></a>
+
+### `TsugiteApi-Bindings-Sample-sample-sandbox`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsSampleFollowDeploymentDE6CB9A1` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
 
 <a id="r-bindingsstagingsample55f4fe1f"></a>
 
@@ -132,6 +184,17 @@
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
+<a id="r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c"></a>
+
+### `TsugiteApi-Bindings-StagingSample-CurrentVersion`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
+| `Description` | `${Ref:BindingsStagingSampleCurrentVersion943F835Fb8378c88d3f38f388ddfd93b5765938cCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+
 <a id="r-bindingsstagingsampleservicerolebb2519f8"></a>
 
 ### `TsugiteApi-Bindings-StagingSample-ServiceRole`
@@ -143,3 +206,15 @@
 | `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
 | `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+
+<a id="r-bindingsstagingsamplesamplestaging780dc128"></a>
+
+### `TsugiteApi-Bindings-StagingSample-sample-staging`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
+| `FunctionVersion.Fn::If[0]` | `BindingsStagingSampleFollowDeployment26C28614` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionStagingSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
+| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
