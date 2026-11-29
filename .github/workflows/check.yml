@@ -83,6 +83,11 @@ jobs:
       #: 各要件に実在する受入テストと証跡の取得方法が定義されている。
       - name: 要件別の受入テスト定義を検査
         run: python3 -m packages.tools.testing.requirement_evidence --check
+      #: 全E2Eから要件を逆引きし、変更された受入テストの参照元に変更理由がある。
+      - name: 受入テストから要件原本の更新漏れを検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 -m packages.tools.design.acceptance_history --base "$BASE_SHA"
       #: 機能追加には新しい要件があり、変更した要件には日付と変更理由がある。
       - name: 要件一覧と用語一覧を生成し、機能追加と要件の変更履歴を検査
         env:

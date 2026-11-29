@@ -5,9 +5,10 @@ import os
 from playwright.sync_api import sync_playwright
 
 from tests.support.portal_server import ROOT
+from tests.support.screenshots import capture_image
 
 
-def test_busy_icon_follows_button_color() -> None:
+def test_busy_icon_follows_button_color(request) -> None:
     """通常・主要ボタンは各配色で待機中だけ文字と同色のアイコンを表示する。"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -27,6 +28,10 @@ def test_busy_icon_follows_button_color() -> None:
                         && parseFloat(icon.width) > 0 && parseFloat(icon.height) > 0
                         && icon.backgroundColor === getComputedStyle(el).color;
                 }""")
+                if mode == "dark" and button.get_attribute("class") == "btn-primary":
+                    capture_image(
+                        request.node, mode, button, "busy-primary-dark", "ダーク配色で保存ボタンが待機中"
+                    )
                 button.evaluate("el => el.removeAttribute('aria-busy')")
                 assert button.evaluate("el => getComputedStyle(el, '::after').content") == "none"
         browser.close()

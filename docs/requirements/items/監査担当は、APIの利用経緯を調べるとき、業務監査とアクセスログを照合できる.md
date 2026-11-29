@@ -14,7 +14,7 @@
 <!-- AC-01 -->
 **業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。
 
-> 実装検証 test_approved_calls_reach_upstream — 同じリクエストIDに属する実際のログと業務監査を突き合わせる。
+> 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable — 接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。
 
 <!-- AC-02 -->
 管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。公開・申請・承認は業務操作履歴から照合する。
@@ -23,6 +23,8 @@
 > 実装検証 test_auditor_cross_checks_exports — 同じリクエストIDに属する実際のログと業務監査を突き合わせる。
 
 ### 受入テスト
+
+- 受入テスト `tests/e2e/aws/test_portal.py::test_upstream_unavailable`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `trace-audit.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
@@ -38,3 +40,4 @@
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 権限の異なる閲覧者が続けて監査ログを照会する場合を検査する。
+- 2026-11-29 接続先の停止を導入した 0f66df75 の応答と監査・アクセス記録の照合を受入先に加えた。
