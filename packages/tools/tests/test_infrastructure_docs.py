@@ -152,3 +152,57 @@ def test_region_schemas_and_verified_download(tmp_path, monkeypatch):
     (infra_schema.CACHE / infra_schema.SCHEMA_SHA).write_bytes(b"wrong")
     with pytest.raises(ValueError, match="SHA-256"):
         infra_schema.load_schemas("ap-northeast-1", [])
+
+
+def test_documentation_fills_missing_nested_descriptions(tmp_path, monkeypatch):
+    """AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。"""
+    import gzip
+    import io
+    import tarfile
+
+    dataset = {
+        "resource": {
+            "entities": [
+                {
+                    "$id": "r",
+                    "cloudFormationType": "AWS::Test::Used",
+                    "properties": {
+                        "Mode": {"documentation": "The mode. Valid values are `ON` or `OFF`."}
+                    },
+                },
+                {"$id": "s", "cloudFormationType": "AWS::Test::Unused"},
+            ]
+        },
+        "typeDefinition": {
+            "entities": [
+                {"$id": "t", "name": "Detail", "properties": {"Count": {"documentation": "The count."}}}
+            ]
+        },
+        "usesType": {"forward": {"r": [{"$id": "t"}]}},
+    }
+    archive = tmp_path / "spec.tgz"
+    data = gzip.compress(json.dumps({"schema": dataset}).encode())
+    with tarfile.open(archive, "w:gz") as package:
+        info = tarfile.TarInfo("package/db.json.gz")
+        info.size = len(data)
+        package.addfile(info, io.BytesIO(data))
+    monkeypatch.setattr(infra_schema, "verified_file", lambda url, sha: archive)
+    nested = {"properties": {"Count": {"type": "integer", "maximum": 7}}}
+    schema = {
+        "properties": {"Mode": {"type": "string", "description": "The mode."}},
+        "definitions": {"Detail": nested},
+    }
+    infra_schema.add_documentation({"AWS::Test::Used": schema})
+    assert nested["properties"]["Count"] == {
+        "description": "The count.",
+        "maximum": 7,
+        "type": "integer",
+    }
+    assert infra_schema.definition(schema, "Properties.Mode")[2] == "文字列、候補 ON / OFF"
+    assert "HTTP / AWS" in infra_schema.domain(
+        {"description": "One of the following:\n`HTTP`: ...\n`AWS`: ..."}
+    )
+    assert "候補" not in infra_schema.domain(
+        {"description": "Valid values are any string matching `ARN`."}
+    )
+    assert not infra_schema.matches(r"\p{L}", "A")

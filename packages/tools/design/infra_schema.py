@@ -11,6 +11,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from packages.tools.design import infra_translate
+
 CACHE = Path("build/infra-reference")
 SCHEMA_URL = (
     "https://files.pythonhosted.org/packages/12/ee/19b224f0c957d748ed8ed22ecb615f099d5fdc4a9d8c488fae546d423f82/"
@@ -109,8 +111,9 @@ def add_documentation(schemas):
             pairs.append((schema.get("definitions", {}).get(nested["name"], {}), nested))
         for node, documented in pairs:
             for key, prop in node.get("properties", {}).items():
-                if not prop.get("description"):
-                    prop["description"] = documented["properties"].get(key, {}).get("documentation", "")
+                details = documented["properties"].get(key, {}).get("documentation", "")
+                if details.startswith(prop.get("description", "")):
+                    prop["description"] = details
 
 
 def resolve(schema, node):
@@ -123,8 +126,16 @@ def resolve(schema, node):
 def domain(node):
     types = node.get("type", [])
     pieces = [LABELS.get(t, t) for t in ([types] if isinstance(types, str) else types)]
-    if node.get("enum"):
-        pieces.append("候補 " + " / ".join(str(x) for x in node["enum"]))
+    choices = node.get("enum")
+    if not choices:
+        description = node.get("description", "")
+        explicit = re.search(r"\bvalid values are (.+?)(?:\.(?:\s|$)|$)", description, re.I)
+        if explicit and re.fullmatch(r"(?:`+[^`]+`+|\s|,|or|and)+", explicit[1]):
+            choices = re.findall(r"`+([^`]+)`+", explicit[1])
+        elif "One of the following:" in description:
+            choices = re.findall(r"^\s*`+([^`]+)`+\s*:", description, re.M)
+    if choices:
+        pieces.append("候補 " + " / ".join(str(x) for x in choices))
     pieces.extend(f"{label} {node[key]}" for key, label in LIMITS.items() if key in node)
     return "、".join(pieces) or "スキーマに明記なし"
 
@@ -192,7 +203,7 @@ def translate_new(sentences):
                 "run",
                 "--no-project",
                 "--script",
-                str(Path(__file__).with_name("infra_translate.py")),
+                infra_translate.__file__,
                 str(model),
                 str(batch),
             ],
@@ -213,6 +224,9 @@ def translations(sentences, target, translate=translate_new):
     missing = sorted(sentences - result.keys())
     if missing:
         result.update(zip(missing, translate(missing), strict=True))
+    for source, japanese in result.items():
+        if "authorizer" in source.lower():
+            result[source] = japanese.replace("作者", "オーソライザー").replace("オーサライザ", "オーソライザー")
     print(
         f"設定説明 {len(sentences)} 件、既存訳 {len(result) - len(missing)} 件、新規翻訳 {len(missing)} 件"
     )
