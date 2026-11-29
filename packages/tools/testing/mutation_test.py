@@ -26,12 +26,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "lambda-release",
-        "関数の旧版を削除して切り戻せなくする",
-        "packages/infra/src/components/releases.py",
-        "version.apply_removal_policy(RemovalPolicy.RETAIN)",
-        "version.apply_removal_policy(RemovalPolicy.DESTROY)",
-        "packages/infra/tests/test_cdk_regression.py::test_published_versions_follow_only_their_function_inputs",
+        "frontend",
+        "古い401応答で別のログインも破棄する",
+        "packages/frontend/src/web_app/apis/client.py",
+        'if result.status == 401 and token and store.getItem("access") == token:',
+        "if result.status == 401:",
+        "packages/frontend/tests/test_required_guide_client.py::test_late_unauthorized_response_preserves_new_login",
     ),
     Mutation(
         "formal-history",
@@ -48,6 +48,14 @@ MUTATIONS = (
         '"api_auth.authorizer.handler"',
         '"api_auth.authorizer.missing"',
         "tests/architecture/api-auth/test_entrypoint.py::test_authorizer_handler_belongs_to_api_auth",
+    ),
+    Mutation(
+        "lambda-release",
+        "関数の旧版を削除して切り戻せなくする",
+        "packages/infra/src/components/releases.py",
+        "version.apply_removal_policy(RemovalPolicy.RETAIN)",
+        "version.apply_removal_policy(RemovalPolicy.DESTROY)",
+        "packages/infra/tests/test_cdk_regression.py::test_published_versions_follow_only_their_function_inputs",
     ),
     Mutation(
         "ci-release-gates",

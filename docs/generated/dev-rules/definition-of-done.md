@@ -443,7 +443,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（245項目）
+### フロントエンド（246項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -500,6 +500,7 @@
 | 画面で起きた処理エラーは、対象API・画面の処理・指定したリクエストIDで照合できる。 | — | [test_ui_report_can_be_correlated_to_an_api_response](../../../packages/frontend/tests/test_required_guide_client.py#L70) |
 | 接続先の失敗応答がJSONでなくても、HTTP状態を含む案内を返す。 | — | [test_non_json_failure_retains_http_status](../../../packages/frontend/tests/test_required_guide_client.py#L93) |
 | 認証コードはユーザープールに直接POSTし、失敗時には次の操作を日本語で案内する。 | 確認コードを認証APIへ直接送り成功を受け取る。<br>確認コードが違うときは新しいコードの入力を日本語で促す。<br>認証サービスの一時障害は日本語で再ログインを案内する。 | [test_user_pool_directly_receives_the_authenticator_code](../../../packages/frontend/tests/test_required_guide_client.py#L136) |
+| 古い通信が401になっても、その間に切り替わったログインを破棄しない。 | — | [test_late_unauthorized_response_preserves_new_login](../../../packages/frontend/tests/test_required_guide_client.py#L163) |
 | 検索した商品とガイドに元情報へのリンクを付け、質問への回答と操作手順を表示する。 | — | [test_chat_cites_each_product_and_guide](../../../packages/frontend/tests/test_required_guide_home.py#L13) |
 | 候補を返せない回答では、その理由を伝えて商品や手順のリンクを表示しない。 | 候補がない場合は検索結果の説明だけを表示する。<br>扱えない質問には対応する範囲の案内を表示する。<br>処理の失敗時に商品や手順を表示せず案内を伝える。 | [test_chat_explains_a_reply_without_sources](../../../packages/frontend/tests/test_required_guide_home.py#L77) |
 | 作成中のチャットは同じ受付番号で再確認し、確定した回答を返す。 | — | [test_polling_keeps_the_receipt_until_ready](../../../packages/frontend/tests/test_required_guide_home.py#L86) |
@@ -745,8 +746,8 @@
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L149) |
 | 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L235) |
 | 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L340) |
-| スマートフォンでログインし、確認コードを入力して元のカタログへ戻れる。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L490) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L537) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L490) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L555) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L17) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L53) |
