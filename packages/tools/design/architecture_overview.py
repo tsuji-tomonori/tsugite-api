@@ -55,7 +55,13 @@ def render(resources, settings):
 
     def refs(key, field):
         value = props.get(key, {}).get(field, "")
-        return re.findall(r"\$\{(?:Ref|GetAtt):([^}.]+)", value)
+        result = re.findall(r"\$\{(?:Ref|GetAtt):([^}.]+)", value)
+        return [
+            next(iter(refs(ref, "FunctionName")), ref)
+            if resources.get(ref, {}).get("Type") == "AWS::Lambda::Alias"
+            else ref
+            for ref in result
+        ]
 
     def related(key, field, target):
         return target in refs(key, field)

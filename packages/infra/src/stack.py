@@ -18,12 +18,15 @@ from .components.functions import ROOT
 from .components.gateway import CatalogGateway
 from .components.identity import PortalIdentity
 from .components.ownership import CatalogSynthesizer, preserve_logical_ids
+from .components.releases import live_alias, record_releases
 from .components.runtime import ApiRuntime
 
 
 class CatalogStack(Stack):
     def __init__(self, scope: Construct, key: str, **kwargs):
         super().__init__(scope, key, synthesizer=CatalogSynthesizer(), **kwargs)
+        self.node.set_context("@aws-cdk/aws-lambda:recognizeVersionProps", True)
+        self.node.set_context("@aws-cdk/aws-lambda:recognizeLayerVersion", True)
         self.tags.set_tag("Component", "Stack")
         self.tags.set_tag("Application", "TsugiteAPI")
         self.tags.set_tag("ManagedBy", "AWS-CDK")
@@ -37,12 +40,19 @@ class CatalogStack(Stack):
         if any(not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", p) for p in projects):
             raise ValueError("invalid project name")
         param = "/" + self.stack_name + "/portal"
-        code = fn.Code.from_asset(str(ROOT / "build/lambda"))
-        auth_code = fn.Code.from_asset(str(ROOT / "build/api-auth"))
+        code = fn.Code.from_asset(str(ROOT / "build/backend"))
+        auth_code = fn.Code.from_asset(str(ROOT / "build/authorizer"))
         dependency_code = fn.Code.from_asset(str(ROOT / "build/runtime-layer.zip"))
         database = CatalogDatabase(self, "Database")
         runtime = ApiRuntime(self, "Runtime", database.cluster, param, code, auth_code, dependency_code)
-        chat = PortalChat(self, "Chat", runtime.api, database.cluster, code, runtime.dependencies)
+        chat = PortalChat(
+            self,
+            "Chat",
+            runtime.api,
+            database.cluster,
+            fn.Code.from_asset(str(ROOT / "build/chat-worker")),
+            runtime.dependencies,
+        )
         sample = {}
         if not config_file:
             sample = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
@@ -51,16 +61,28 @@ class CatalogStack(Stack):
                 (ROOT / "build/lambda/catalog-sample.json").read_bytes()
             ).hexdigest()
         schema = database.install_schema(
-            runtime.role, code, runtime.dependencies, chat.worker_role, sample, runtime.specifications
+            runtime.role,
+            fn.Code.from_asset(str(ROOT / "build/migration")),
+            runtime.dependencies,
+            chat.worker_role,
+            sample,
+            runtime.specifications,
         )
         schema.node.add_dependency(chat)
         runtime.api.node.add_dependency(schema)
         runtime.authorizer.node.add_dependency(schema)
-        gateway = CatalogGateway(self, "Gateway", prefix, runtime.api, runtime.authorizer)
+        gateway = CatalogGateway(
+            self,
+            "Gateway",
+            prefix,
+            live_alias(runtime.api, "backend"),
+            live_alias(runtime.authorizer, "api-auth"),
+        )
         delivery = PortalDelivery(self, "Portal", prefix, gateway.api, runtime.origin_secret)
         identity = PortalIdentity(self, "Identities", projects, delivery.url)
         UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime.role, param)
         preserve_logical_ids(self)
+        record_releases(self)
         CfnOutput(self, "GatewayEndpoint", value=gateway.api.api_endpoint)
         CfnOutput(self, "PortalUrl", value=delivery.url)
         CfnOutput(self, "UserPoolId", value=identity.pool.user_pool_id)

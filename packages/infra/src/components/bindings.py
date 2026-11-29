@@ -7,6 +7,7 @@ from aws_cdk import aws_ssm as ssm
 from constructs import Construct
 
 from .functions import EVENT_PYTHON, ROOT
+from .releases import live_alias
 
 
 def sample_target(environment):
@@ -36,7 +37,7 @@ class UpstreamBindings(Construct):
                     "owner": "supply",
                     "environment": environment,
                     "kind": "lambda",
-                    "address": sample.function_arn,
+                    "address": live_alias(sample, "sample-" + environment).function_arn,
                 }
         for target in targets.values():
             if target["owner"] not in projects or target["environment"] not in (
