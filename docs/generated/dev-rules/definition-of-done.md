@@ -432,7 +432,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（245項目）
+### フロントエンド（246項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -515,20 +515,20 @@
 | ライト・ダークを選ぶと選択した表示モードを文書に反映しブラウザーに記憶する。 | — | [test_theme_is_applied_and_remembered](../../../packages/frontend/tests/test_required_guide_navigation.py#L83) |
 | 初回パスワードの確認結果に応じて、ログインを確定するか入力をやり直す。 | 初回のパスワードが一致するとログインを完了できる。<br>確認入力が一致しなければ認証を送信せず再入力を案内する。 | [test_initial_password_requires_confirmation_before_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L114) |
 | モバイルの検索でカタログへ進むと、検索語を引き継ぎメニューを閉じる。 | — | [test_search_from_mobile_navigation_opens_catalog_with_query](../../../packages/frontend/tests/test_required_guide_navigation.py#L158) |
-| デモの利用者として入ると本人の所属を読み込み、ログアウトで未ログイン状態に戻る。 | — | [test_demo_login_and_logout_restore_anonymous_home](../../../packages/frontend/tests/test_required_guide_navigation.py#L177) |
-| 追加確認の回答は最初のログインと同じユーザープールと継続セッションに送り、成功後にログインする。 | 認証アプリの確認コードを招待先利用者の継続セッションで送る。<br>初回パスワードを同じ利用者の継続セッションで設定する。 | [test_login_challenge_continues_the_same_user_pool_session](../../../packages/frontend/tests/test_required_guide_navigation.py#L228) |
-| 認証サービスから資格情報も次の操作も返らないときは、再ログインを日本語で案内する。 | — | [test_incomplete_authentication_asks_for_a_new_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L261) |
-| ガイド記事のブックマークは対象の内容を表示し、元の一覧に戻れる。 | 共有されたガイドURLから認証情報の手順を直接開ける。<br>見つからないガイドでは一覧へ戻る案内を表示する。 | [test_guide_article_can_be_opened_from_a_bookmark](../../../packages/frontend/tests/test_required_guide_navigation.py#L290) |
-| 現在の利用者区分を日本語で識別できる。 | 一般利用者に利用者の役割名を表示する。<br>提供プロジェクトを担当する人には共通の利用者名を表示する。<br>全体監査権限を持つ人には監査担当の役割名を表示する。<br>全体管理権限を持つ人には管理者の役割名を表示する。 | [test_header_identifies_the_current_role](../../../packages/frontend/tests/test_required_guide_navigation.py#L338) |
-| 画面を狭めるとメニューを折り畳み、十分に広くしたときはメニューを表示する。 | — | [test_mobile_breakpoint_closes_navigation_and_desktop_reveals_it](../../../packages/frontend/tests/test_required_guide_navigation.py#L347) |
-| ローカルのデモでは業務の役割を選ぶか追加済み利用者のメールアドレスでログインできる。 | — | [test_demo_login_lets_the_reader_choose_a_role_or_invited_user](../../../packages/frontend/tests/test_required_guide_navigation.py#L360) |
-| 画面操作の失敗を利用者と運用担当に伝え、再操作できる状態に戻す。 | 入力内容を見直すケースはWARNとし、操作をやり直せる状態に戻る。<br>予想しない画面エラーをERRORとし、利用者に結果を表示する。 | [test_failed_ui_action_releases_the_page_and_reports_its_severity](../../../packages/frontend/tests/test_required_guide_navigation.py#L398) |
-| ログイン後に別の画面に進むと、最新の所属と本人の未読件数を読み込む。 | — | [test_navigation_refreshes_personal_profile_and_unread_count_after_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L430) |
-| 認証アプリの初回登録でコードを間違えても、同じ登録画面で新しいコードを確認してログインできる。 | — | [test_totp_enrollment_can_retry_a_mistyped_code](../../../packages/frontend/tests/test_required_guide_navigation.py#L456) |
-| 処理結果や存在しないページを表示しても共通メニューから次の仕事へ移れる。 | 操作完了のメッセージを現在の画面で確認できる。<br>操作に失敗しても画面に日本語で理由を示す。<br>ブックマークの画面が存在しない場合はガイドとメニューに戻れる。 | [test_portal_feedback_and_missing_pages_preserve_navigation](../../../packages/frontend/tests/test_required_guide_navigation.py#L513) |
-| パスワードを忘れた利用者は再設定フォームへ進み、コードを送る前にログインへ戻れる。 | — | [test_forgot_password_link_can_return_to_the_original_login_form](../../../packages/frontend/tests/test_required_guide_navigation.py#L550) |
-| ヘッダーから用途を検索すると、その語句を指定したカタログへ移る。 | — | [test_header_search_opens_a_catalog_for_the_entered_words](../../../packages/frontend/tests/test_required_guide_navigation.py#L582) |
-| 全画面の閉じるボタンで現在の通知が消え、次の通知を表示できる。 | ログイン前の完了通知を閉じる。<br>ログイン前のエラーを閉じる。<br>ログイン後の完了通知を閉じる。<br>ログイン後のエラーを閉じる。 | [test_dismiss_current_notice](../../../packages/frontend/tests/test_required_guide_navigation.py#L618) |
+| デモの利用者として入ると本人の所属を読み込み、ログアウトで未ログイン状態に戻る。 | — | [test_demo_login_and_logout_restore_anonymous_home](../../../packages/frontend/tests/test_required_guide_navigation.py#L179) |
+| 追加確認の回答は最初のログインと同じユーザープールと継続セッションに送り、成功後にログインする。 | 認証アプリの確認コードを招待先利用者の継続セッションで送る。<br>初回パスワードを同じ利用者の継続セッションで設定する。 | [test_login_challenge_continues_the_same_user_pool_session](../../../packages/frontend/tests/test_required_guide_navigation.py#L230) |
+| 認証サービスから資格情報も次の操作も返らないときは、再ログインを日本語で案内する。 | — | [test_incomplete_authentication_asks_for_a_new_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L263) |
+| ガイド記事のブックマークは対象の内容を表示し、元の一覧に戻れる。 | 共有されたガイドURLから認証情報の手順を直接開ける。<br>見つからないガイドでは一覧へ戻る案内を表示する。 | [test_guide_article_can_be_opened_from_a_bookmark](../../../packages/frontend/tests/test_required_guide_navigation.py#L292) |
+| 現在の利用者区分を日本語で識別できる。 | 一般利用者に利用者の役割名を表示する。<br>提供プロジェクトを担当する人には共通の利用者名を表示する。<br>全体監査権限を持つ人には監査担当の役割名を表示する。<br>全体管理権限を持つ人には管理者の役割名を表示する。 | [test_header_identifies_the_current_role](../../../packages/frontend/tests/test_required_guide_navigation.py#L340) |
+| 画面を狭めるとメニューを折り畳み、十分に広くしたときはメニューを表示する。 | — | [test_mobile_breakpoint_closes_navigation_and_desktop_reveals_it](../../../packages/frontend/tests/test_required_guide_navigation.py#L349) |
+| ローカルのデモでは業務の役割を選ぶか追加済み利用者のメールアドレスでログインできる。 | — | [test_demo_login_lets_the_reader_choose_a_role_or_invited_user](../../../packages/frontend/tests/test_required_guide_navigation.py#L362) |
+| 画面操作の失敗を利用者と運用担当に伝え、再操作できる状態に戻す。 | 入力内容を見直すケースはWARNとし、操作をやり直せる状態に戻る。<br>予想しない画面エラーをERRORとし、利用者に結果を表示する。 | [test_failed_ui_action_releases_the_page_and_reports_its_severity](../../../packages/frontend/tests/test_required_guide_navigation.py#L400) |
+| ログイン後に別の画面に進むと、最新の所属と本人の未読件数を読み込む。 | — | [test_navigation_refreshes_personal_profile_and_unread_count_after_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L432) |
+| 認証アプリの初回登録でコードを間違えても、同じ登録画面で新しいコードを確認してログインできる。 | — | [test_totp_enrollment_can_retry_a_mistyped_code](../../../packages/frontend/tests/test_required_guide_navigation.py#L458) |
+| 処理結果や存在しないページを表示しても共通メニューから次の仕事へ移れる。 | 操作完了のメッセージを現在の画面で確認できる。<br>操作に失敗しても画面に日本語で理由を示す。<br>ブックマークの画面が存在しない場合はガイドとメニューに戻れる。 | [test_portal_feedback_and_missing_pages_preserve_navigation](../../../packages/frontend/tests/test_required_guide_navigation.py#L515) |
+| パスワードを忘れた利用者は再設定フォームへ進み、コードを送る前にログインへ戻れる。 | — | [test_forgot_password_link_can_return_to_the_original_login_form](../../../packages/frontend/tests/test_required_guide_navigation.py#L552) |
+| ヘッダーから用途を検索すると、その語句を指定したカタログへ移る。 | — | [test_header_search_opens_a_catalog_for_the_entered_words](../../../packages/frontend/tests/test_required_guide_navigation.py#L584) |
+| 全画面の閉じるボタンで現在の通知が消え、次の通知を表示できる。 | ログイン前の完了通知を閉じる。<br>ログイン前のエラーを閉じる。<br>ログイン後の完了通知を閉じる。<br>ログイン後のエラーを閉じる。 | [test_dismiss_current_notice](../../../packages/frontend/tests/test_required_guide_navigation.py#L620) |
 | 指定したUTC期間・API・環境・プロジェクト・応答コードを適用し、該当データを再読込する。 | メトリクスでは集計条件と表示指標を適用する<br>アクセスログでは条件とリクエストIDを適用し先頭ページに戻る | [test_apply_monitoring_filters](../../../packages/frontend/tests/test_required_monitoring.py#L30) |
 | 開始と終了を直接選ばない場合、選択した時間数を直近のUTC期間に変換する。 | — | [test_relative_period_uses_utc](../../../packages/frontend/tests/test_required_monitoring.py#L78) |
 | 集計画面の読込は組織の選択肢を取得し、期間とプロジェクトを保持してAPIの実績を表示用に渡す。 | — | [test_metrics_page_loads_organization_filter_and_period](../../../packages/frontend/tests/test_required_monitoring.py#L89) |
@@ -626,6 +626,7 @@
 | URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L628) |
 | 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L684) |
 | 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L718) |
+| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L776) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -731,23 +732,23 @@
 | ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L31) |
 | 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L100) |
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L149) |
-| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L241) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L346) |
-| スマートフォンでログインし、確認コードを入力して元のカタログへ戻れる。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L496) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L543) |
+| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L251) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L356) |
+| スマートフォンでログインし、確認コードを入力して元のカタログへ戻れる。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L506) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L553) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L17) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
-| 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L53) |
-| 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L90) |
-| 利用者が商品画面で旧版と新版の版番号、追加された操作と提供者の説明を確認できる。 | — | [test_release_history](../../../tests/e2e/browser/test_requirement_flows.py#L117) |
-| 部署リーダーの判断が済むまで提供者は承認できず、最終承認後に呼び出しが成功する。 | — | [test_ordered_review](../../../tests/e2e/browser/test_requirement_flows.py#L151) |
-| 拒否を記録した対象APIを管理者が一時停止し、許可済みの呼び出しだけを対象別に止められる。 | — | [test_admin_stops_target_after_denial](../../../tests/e2e/browser/test_requirement_flows.py#L217) |
-| 利用者が2ページ目の1件を開き、同じリクエストIDで質問と問い合わせを送れる。 | — | [test_access_log_detail_and_support](../../../tests/e2e/browser/test_requirement_flows.py#L260) |
-| 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L316) |
-| 部署リーダーが配下の別人の呼び出しを監査し、リーダー解除後は詳細を再表示できない。 | — | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L362) |
-| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L402) |
-| 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L438) |
-| 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L464) |
+| 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L55) |
+| 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L92) |
+| 利用者が商品画面で旧版と新版の版番号、追加された操作と提供者の説明を確認できる。 | — | [test_release_history](../../../tests/e2e/browser/test_requirement_flows.py#L122) |
+| 部署リーダーの判断が済むまで提供者は承認できず、最終承認後に呼び出しが成功する。 | — | [test_ordered_review](../../../tests/e2e/browser/test_requirement_flows.py#L156) |
+| 拒否を記録した対象APIを管理者が一時停止し、許可済みの呼び出しだけを対象別に止められる。 | — | [test_admin_stops_target_after_denial](../../../tests/e2e/browser/test_requirement_flows.py#L222) |
+| 利用者が2ページ目の1件を開き、同じリクエストIDで質問と問い合わせを送れる。 | — | [test_access_log_detail_and_support](../../../tests/e2e/browser/test_requirement_flows.py#L265) |
+| 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L321) |
+| 部署リーダーが配下の別人の呼び出しを監査し、リーダー解除後は詳細を再表示できない。 | — | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L367) |
+| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L407) |
+| 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L443) |
+| 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L469) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L13) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L29) |
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |

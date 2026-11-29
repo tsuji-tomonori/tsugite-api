@@ -771,3 +771,25 @@ def test_publication_settings_and_decisions_use_displayed_revision(
         "POST",
         {"revision": 7, "approved": False, "reason": "方針に適合"},
     )
+
+
+def test_review_requires_reason_and_confirmation(
+    portal_module: Module, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。"""
+    action = portal_module("actions.requests")
+    client = portal_module("apis.client")
+    row = {"id": "r1", "revision": 3, "asset_name": "棚卸"}
+    review = AsyncMock()
+    confirm = Mock(return_value=False)
+    monkeypatch.setattr(action.access_api, "review", review)
+    monkeypatch.setattr(action.window, "confirm", confirm)
+    with pytest.raises(client.FieldError) as error:
+        asyncio.run(action.decide(row, "revoke"))
+    assert "reason-r1" in error.value.fields
+    confirm.assert_not_called()
+    inputs["reason-r1"] = "利用終了"
+    asyncio.run(action.decide(row, "revoke"))
+    confirm.assert_called_once()
+    assert "棚卸" in confirm.call_args.args[0]
+    review.assert_not_awaited()

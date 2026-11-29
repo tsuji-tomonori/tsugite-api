@@ -30,6 +30,8 @@ def application_page() -> None:
 def application_panel(a: dict[str, Any], me: dict[str, Any]) -> None:
     """対象と利用条件を入力する欄を組み立てる。"""
 
+    projects = [p for p in me["projects"] if p != me["personal_project"]]
+
     def project_changed(event: Any) -> None:
         control = document.getElementById("grant-kind")
         personal = event.target.value == me["personal_project"]
@@ -43,13 +45,13 @@ def application_panel(a: dict[str, Any], me: dict[str, Any]) -> None:
             "project",
             on_change=project_changed,
             required=True,
-            options=[(p, p) for p in me["projects"]] + [(me["personal_project"], "個人ワークスペース")],
+            options=[(p, p) for p in projects] + [(me["personal_project"], "個人ワークスペース")],
         )
         field(
             "申請対象",
             "grant-kind",
-            disabled=not me["projects"],
-            text="project" if me["projects"] else "personal",
+            disabled=not projects,
+            text="project" if projects else "personal",
             required=True,
             options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
         )

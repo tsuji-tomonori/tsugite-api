@@ -198,6 +198,12 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
             desktop.get_by_role("button", name="次へ").click()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
+            assert "page=2" in desktop.url
+            desktop.get_by_label("ページ番号").fill("40")
+            desktop.get_by_role("button", name="移動", exact=True).click()
+            expect(desktop.get_by_text("40 / 40 ページ")).to_be_visible()
+            desktop.go_back()
+            expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
             desktop.get_by_role("button", name="前へ").click()
             expect(desktop.get_by_text("1–12 件を表示")).to_be_visible()
             mobile.locator("summary").filter(has_text="検索条件").click()
@@ -213,6 +219,10 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(6)
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())
+            shared = mobile.url
+            assert "environment=production" in shared and "q=" in shared
+            mobile.reload()
+            expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
             mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")

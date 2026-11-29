@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "portal-usability",
+        "理由の入力後に利用権取消の確認を省く",
+        "packages/frontend/src/web_app/actions/requests.py",
+        "if verb and not window.confirm(",
+        "if False and not window.confirm(",
+        "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
+    ),
+    Mutation(
         "api-auth",
         "CDKの認証ハンドラーに存在しない関数を指定する",
         "packages/infra/src/components/runtime.py",

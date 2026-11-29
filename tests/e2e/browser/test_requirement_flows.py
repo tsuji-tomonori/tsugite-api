@@ -13,6 +13,8 @@ import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
+from tests.support.accessibility import axe_script as axe_script
+from tests.support.accessibility import check_controls
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.list_layout import visible_table_ratio
@@ -87,7 +89,9 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     )
 
 
-def test_editor_keeps_input_on_error_and_session_expiry(portal_session: PortalSession) -> None:
+def test_editor_keeps_input_on_error_and_session_expiry(
+    portal_session: PortalSession, axe_script: Path
+) -> None:
     """提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。"""
     api, page, capture = portal_session
     open_portal(api, page, "提供チーム")
@@ -101,6 +105,7 @@ def test_editor_keeps_input_on_error_and_session_expiry(portal_session: PortalSe
     expect(slug).to_be_focused()
     expect(slug).to_have_attribute("aria-invalid", "true")
     expect(name).to_have_value("在庫照会の編集")
+    check_controls(page, axe_script)
     capture(page, "invalid-slug", "識別名に修正理由が表示され、他の入力が維持されている")
     slug.fill("stock-edit")
     page.locator("#sandbox").select_option(index=1)
