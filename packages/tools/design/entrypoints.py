@@ -67,7 +67,9 @@ task demo
         "| GitHub Environment | Variables | Secrets | 設定を使うワークフロー |",
         "| --- | --- | --- | --- |",
     ]
-    environments = defaultdict(lambda: {"vars": set(), "secrets": set(), "links": set()})
+    environments: dict[str, dict[str, set[str]]] = defaultdict(
+        lambda: {"vars": set(), "secrets": set(), "links": set()}
+    )
     for path in sorted((*workflows.glob("*.yml"), *workflows.glob("*.yaml"))):
         workflow = read_yaml(path)
         for job in workflow["jobs"].values():
