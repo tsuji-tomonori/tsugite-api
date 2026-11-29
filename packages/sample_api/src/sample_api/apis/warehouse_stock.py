@@ -17,7 +17,7 @@ app = create_product_app(db, "倉庫在庫", "SKUごとの在庫数を確認し�
 
 @app.get("/items", summary="商品を一覧で取得")
 def list_items() -> StockList:
-    return {"items": db.all("SELECT sku, stock FROM records ORDER BY sku")}
+    return StockList(items=db.all(StockItem, "SELECT sku, stock FROM records ORDER BY sku"))
 
 
 @app.get(
@@ -26,24 +26,27 @@ def list_items() -> StockList:
     responses={404: {"model": MissingStock, "description": "該当なし"}},
 )
 def detail(sku: str) -> StockItem:
-    return db.one("SELECT sku, stock FROM records WHERE sku = ?", sku)
+    return db.one(StockItem, "SELECT sku, stock FROM records WHERE sku = ?", sku)
 
 
 @app.get("/warehouses", summary="倉庫ごとの商品件数を集計")
 def by_warehouse() -> list[StockItemCount]:
     return db.all(
-        "SELECT warehouse, COUNT(*) AS count FROM records GROUP BY warehouse ORDER BY warehouse"
+        StockItemCount,
+        "SELECT warehouse, COUNT(*) AS count FROM records GROUP BY warehouse ORDER BY warehouse",
     )
 
 
 @app.get("/low-stock", summary="在庫数が上限以下の商品を取得")
 def below_limit(maximum: int = Query(12, description="在庫数の上限")) -> list[StockItem]:
-    return db.all("SELECT sku, stock FROM records WHERE stock <= ? ORDER BY stock, sku", maximum)
+    return db.all(
+        StockItem, "SELECT sku, stock FROM records WHERE stock <= ? ORDER BY stock, sku", maximum
+    )
 
 
 @app.get("/stock-total", summary="在庫数の合計を取得")
 def stock_summary() -> StockItemTotal:
-    return db.one("SELECT SUM(stock) AS total FROM records")
+    return db.one(StockItemTotal, "SELECT SUM(stock) AS total FROM records")
 
 
 @app.exception_handler(404)

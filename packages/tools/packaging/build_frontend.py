@@ -12,6 +12,13 @@ from pathlib import Path
 from typing import IO, Any
 
 from tinycss2 import parse_component_value_list
+from tinycss2.ast import (
+    CurlyBracketsBlock,
+    FunctionBlock,
+    IdentToken,
+    ParenthesesBlock,
+    SquareBracketsBlock,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 DIST = ROOT / "packages/frontend/dist"
@@ -42,14 +49,14 @@ def cloudscape_tokens(css: str) -> list[str]:
     pending = parse_component_value_list(css, skip_comments=True)
     while pending:
         token = pending.pop()
-        if token.type == "function":
+        if isinstance(token, FunctionBlock):
             args = token.arguments
             if token.lower_name == "var":
                 first = next((arg for arg in args if arg.type != "whitespace"), None)
-                if first and first.type == "ident" and first.value.startswith("--cs-"):
+                if isinstance(first, IdentToken) and first.value.startswith("--cs-"):
                     names.add(first.value.removeprefix("--cs-"))
             pending.extend(args)
-        elif token.type in {"() block", "[] block", "{} block"}:
+        elif isinstance(token, (ParenthesesBlock, SquareBracketsBlock, CurlyBracketsBlock)):
             pending.extend(token.content)
     return sorted(names)
 

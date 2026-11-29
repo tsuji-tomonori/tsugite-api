@@ -19,7 +19,7 @@ app = create_product_app(
 
 @app.get("/inspections", summary="入荷検品を一覧で取得")
 def list_inspections() -> list[Inspection]:
-    return db.all("SELECT * FROM records ORDER BY inspection_id")
+    return db.all(Inspection, "SELECT * FROM records ORDER BY inspection_id")
 
 
 @app.get(
@@ -28,24 +28,29 @@ def list_inspections() -> list[Inspection]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(inspection_id: str) -> Inspection:
-    return db.one("SELECT * FROM records WHERE inspection_id = ?", inspection_id)
+    return db.one(Inspection, "SELECT * FROM records WHERE inspection_id = ?", inspection_id)
 
 
 @app.get("/inspection-docks", summary="入荷検品を荷受口別に集計")
 def by_dock() -> list[InspectionCount]:
-    return db.all("SELECT dock, COUNT(*) AS count FROM records GROUP BY dock ORDER BY dock")
+    return db.all(
+        InspectionCount, "SELECT dock, COUNT(*) AS count FROM records GROUP BY dock ORDER BY dock"
+    )
 
 
 @app.get("/low-defect-lots", summary="不良数が指定値以下の入荷検品を取得")
 def below_limit(maximum: int = Query(0, description="不良数の上限")) -> list[Inspection]:
     return db.all(
-        "SELECT * FROM records WHERE defect_count <= ? ORDER BY defect_count, inspection_id", maximum
+        Inspection,
+        "SELECT * FROM records WHERE defect_count <= ? ORDER BY defect_count, inspection_id",
+        maximum,
     )
 
 
 @app.get("/inspection-defects", summary="不良数の最小値と最大値を取得")
 def defect_count_summary() -> InspectionRange:
     return db.one(
+        InspectionRange,
         "SELECT MIN(defect_count) AS minimum_defect_count, "
-        "MAX(defect_count) AS maximum_defect_count FROM records"
+        "MAX(defect_count) AS maximum_defect_count FROM records",
     )

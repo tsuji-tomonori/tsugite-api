@@ -16,7 +16,7 @@ app = create_product_app(db, "営業日カレンダー", "次の営業日を照�
 
 @app.get("/calendar", summary="営業日を一覧で取得")
 def list_calendar() -> list[BusinessDay]:
-    return db.all("SELECT * FROM records ORDER BY business_date")
+    return db.all(BusinessDay, "SELECT * FROM records ORDER BY business_date")
 
 
 @app.get(
@@ -26,6 +26,7 @@ def list_calendar() -> list[BusinessDay]:
 )
 def next_day(on_or_after: date = date(2026, 11, 24)) -> BusinessDay:
     return db.one(
+        BusinessDay,
         "SELECT * FROM records WHERE business_date >= ? ORDER BY business_date LIMIT 1",
         on_or_after.isoformat(),
     )
@@ -37,14 +38,16 @@ def next_day(on_or_after: date = date(2026, 11, 24)) -> BusinessDay:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(business_date: str) -> BusinessDay:
-    return db.one("SELECT * FROM records WHERE business_date = ?", business_date)
+    return db.one(BusinessDay, "SELECT * FROM records WHERE business_date = ?", business_date)
 
 
 @app.get("/offices", summary="事業所ごとの営業日件数を集計")
 def by_office() -> list[BusinessDayCount]:
-    return db.all("SELECT office, COUNT(*) AS count FROM records GROUP BY office ORDER BY office")
+    return db.all(
+        BusinessDayCount, "SELECT office, COUNT(*) AS count FROM records GROUP BY office ORDER BY office"
+    )
 
 
 @app.get("/opening-hours", summary="営業時間の合計を取得")
 def hours_summary() -> BusinessDayTotal:
-    return db.one("SELECT SUM(hours) AS total FROM records")
+    return db.one(BusinessDayTotal, "SELECT SUM(hours) AS total FROM records")

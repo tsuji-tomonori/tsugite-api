@@ -1,6 +1,7 @@
 """代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。"""
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -380,8 +381,8 @@ MUTATIONS = (
         "quint-diff",
         "他の形式モデルの差分を業務ルールの更新として認める",
         "packages/tools/design/formal_changes.py",
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return False',
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return True',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return False',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return True',
         "packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain",
     ),
     Mutation(
@@ -698,8 +699,8 @@ MUTATIONS = (
         "ci-scope",
         "データベース変更時にAPIのテストを外す",
         "packages/tools/ci/ci_scope.py",
-        'return {DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
-        'return {DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
         "tests/architecture/core/test_ci_scope.py::test_workspace_dependency_changes_verify_consumers",
     ),
     Mutation(
@@ -1230,15 +1231,12 @@ MUTATIONS = (
 
 
 def copy_sources(workspace):
-    ignore = shutil.ignore_patterns(
-        "dist", "cdk.out", "node_modules", ".venv", "__pycache__", "*.egg-info"
-    )
-    for folder in ("packages", "deploy/config", "docs/examples", "tests"):
-        shutil.copytree(ROOT / folder, workspace / folder, ignore=ignore)
-    shutil.copyfile(ROOT / "pyproject.toml", workspace / "pyproject.toml")
-    workflow = workspace / ".github/workflows/check.yml"
-    workflow.parent.mkdir(parents=True)
-    shutil.copyfile(ROOT / ".github/workflows/check.yml", workflow)
+    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
+    for name in filter(None, paths):
+        path = Path(os.fsdecode(name))
+        target = workspace / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, target)
 
 
 def run_test(workspace, target):
@@ -1268,10 +1266,42 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
     )
 
 
+def changed_layers(paths: set[str]) -> set[str]:
+    """変更した配布単位・開発ツールの分野に登録した変異を選ぶ。"""
+
+    def area(path: str) -> tuple[str, ...]:
+        parts = Path(path).parts
+        if parts[:2] == ("packages", "tools") or parts[:1] == ("tests",):
+            return parts[:3]
+        return parts[:2] if parts[:1] == ("packages",) else parts
+
+    if paths & {"packages/tools/testing/mutation_test.py", ".github/workflows/mutation.yml"}:
+        return {entry.layer for entry in MUTATIONS}
+    changed = {area(path) for path in paths}
+    return {
+        entry.layer
+        for entry in MUTATIONS
+        if area(entry.source) in changed or entry.test.partition("::")[0] in paths
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
+    parser.add_argument("--list-layers", metavar="BASE")
     args = parser.parse_args()
+    if args.list_layers is not None:
+        layers = {entry.layer for entry in MUTATIONS}
+        if args.list_layers:
+            files = subprocess.check_output(
+                ["git", "diff", "--name-only", "-z", f"{args.list_layers}...HEAD"]
+            )
+            changed = {os.fsdecode(path) for path in files.split(b"\0")}
+            layers = changed_layers(changed)
+        browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
+        print("layers=" + json.dumps(sorted(layers)))
+        print("browser_layers=" + json.dumps(sorted(layers & browser_layers)))
+        return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []
     with TemporaryDirectory(prefix="tsugite-mutation-") as directory:

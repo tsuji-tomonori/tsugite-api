@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from apis import activity as activity_api
 from js import window
@@ -31,7 +31,7 @@ async def download_audit() -> None:
         "action": ctx["audit_action"],
         "request_id": ctx["audit_id"],
         "limit": 250,
-        "until": datetime.now(timezone.utc).isoformat(),
+        "until": datetime.now(UTC).isoformat(),
     }
     offset = 0
     while True:

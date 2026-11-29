@@ -17,6 +17,7 @@ tsugite-frontend = { workspace = true }
 tsugite-infra = { workspace = true }
 
 [tool.uv]
+required-version = "==0.13.10"
 constraint-dependencies = ["pydantic>=2,<3", "sqlalchemy>=2,<3", "aws-cdk-lib>=2.278,<3"]
 
 [dependency-groups]
@@ -66,11 +67,11 @@ line-length = 105
 extend-exclude = ["build", "cdk.out", "dist", "artifacts"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "F631", "PT011", "PT012"]
+select = ["E4", "E7", "E9", "F", "I", "B006", "B009", "B010", "B012", "B014", "B015", "B016", "B018", "B020", "B026", "B032", "B904", "S307", "S501", "S502", "S602", "S701", "UP", "F631", "PT011", "PT012"]
 
 [tool.pyright]
-include = ["packages/api-auth/src","packages/agent","packages/model","packages/backend/src/app","packages/database/src/tsugite_db"]
-extraPaths = ["packages/api-auth/src","packages/agent/src","packages/model/src","packages/backend/src","packages/backend/src/app/core","packages/database/src"]
+include = ["packages/infra/src", "packages/tools/ci", "packages/tools/demo", "packages/tools/design", "packages/tools/operations", "packages/tools/packaging", "packages/tools/testing", "packages/sample_api/src", "packages/api-auth/src","packages/agent","packages/model","packages/backend/src/app","packages/database/src/tsugite_db"]
+extraPaths = ["packages/sample_api/src", "packages/infra/src", "packages/api-auth/src","packages/agent/src","packages/model/src","packages/backend/src","packages/backend/src/app/core","packages/database/src"]
 pythonVersion = "3.15"
 exclude = ["packages/model/src/decision.py", "**/.venv", "**/__pycache__"]
 strict = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog.py", "packages/backend/src/app/schemas/base.py"]

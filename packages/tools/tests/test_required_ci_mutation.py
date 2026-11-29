@@ -51,3 +51,13 @@ def test_local_mutation_compares_target_before_and_after(monkeypatch, assertion,
     monkeypatch.setattr(sys, "argv", ["mutation_test", "--layer", "tools"])
     monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
     assert mutation_test.main() == status
+
+
+def test_mutation_layer_selection_tracks_package_and_runner_changes():
+    """変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。"""
+    layers = mutation_test.changed_layers({"packages/frontend/src/web_app/new_view.py"})
+    assert "frontend" in layers and "model" not in layers
+    assert not mutation_test.changed_layers({"README.md"})
+    assert mutation_test.changed_layers({".github/workflows/mutation.yml"}) == {
+        m.layer for m in mutation_test.MUTATIONS
+    }
