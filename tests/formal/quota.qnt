@@ -41,3 +41,4 @@ module quota {
   run notifyTest = init.then(reset("configure",false)).then(start("a")).then(reserve("a"))
     .then(start("a")).then(start("b")).then(reserve("a")).then(reserve("b")).then(reset("configure",true))
     .then(start("a")).then(reserve("a"))
+}
