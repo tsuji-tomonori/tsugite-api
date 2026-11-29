@@ -6,7 +6,7 @@ GET `/api/publication-requests`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `publication_requests_api_publication_requests_get` · [publication_requests:115](../../../packages/backend/src/app/apis/catalog/publish.py#L115)
+共通 · `publication_requests_api_publication_requests_get` · [publication_requests:149](../../../packages/backend/src/app/apis/catalog/publish.py#L149)
 
 ## 入力
 
@@ -22,7 +22,7 @@ GET `/api/publication-requests`
 
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
-| 200 | 正常に処理できました | application/json | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
+| 200 | 正常に処理できました | application/json | 配列 / [閲覧者が審査できる公開申請（ReviewListing）](../db/schemas.md#reviewlisting) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
@@ -44,6 +44,8 @@ GET `/api/publication-requests`
 | 現在の承認段階（1始まり） | [].publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | [].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | [].revision | 必須 | 整数 |
+| 公開審査中の各段階の担当と状態 | [].publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
+| 現在の利用者が判断できる段階番号 | [].reviewable | 任意 | 配列 / 整数 |
 
 ### 403 application/json の項目
 
@@ -75,7 +77,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [publication_requests:117](../../../packages/backend/src/app/apis/catalog/publish.py#L117) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [publication_requests:151](../../../packages/backend/src/app/apis/catalog/publish.py#L151) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -105,7 +107,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.settings`
 - `app.core.diagnostics.asset_object`
 - `app.core.publication.assigned`
+- `app.core.publication.review_progress`
+- `app.core.publication.reviewable`
 - `app.core.publication.reviewer`
+- `app.core.review_flow.node_states`
+- `app.core.review_flow.pending_nodes`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

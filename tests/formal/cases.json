@@ -73,6 +73,94 @@
       "target": "second"
     }
   ],
+  "approvalflow.joinTest": [
+    {
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "required": true,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "required": true,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": 1,
+      "required": true,
+      "second": true
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": 2,
+      "required": true,
+      "second": true
+    },
+    {
+      "finished": false,
+      "first": true,
+      "node": 0,
+      "required": true,
+      "second": true
+    },
+    {
+      "finished": true,
+      "first": true,
+      "node": 2,
+      "required": true,
+      "second": true
+    }
+  ],
+  "approvalflow.skipTest": [
+    {
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "required": true,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "required": false,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": 1,
+      "required": false,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": false,
+      "node": 2,
+      "required": false,
+      "second": false
+    },
+    {
+      "finished": false,
+      "first": true,
+      "node": 0,
+      "required": false,
+      "second": false
+    },
+    {
+      "finished": true,
+      "first": true,
+      "node": 2,
+      "required": false,
+      "second": false
+    }
+  ],
   "audience.visibilityTest": [
     {
       "sources": {

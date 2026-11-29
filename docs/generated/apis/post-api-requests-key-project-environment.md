@@ -6,7 +6,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decide` · [decide:30](../../../packages/backend/src/app/apis/catalog/decide.py#L30)
+共通 · `decide` · [decide:32](../../../packages/backend/src/app/apis/catalog/decide.py#L32)
 
 ## 入力
 
@@ -31,6 +31,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 判断するフロー内の段階番号（0始まり） | node | 任意 | 整数、最小値 `0.0` または 空値 |
 | 申請への処理（承認・却下・取り下げ・取消） | action | 必須 | 文字列、指定値 承認（`approve`）、却下（`reject`）、取消（`revoke`）、取り下げ（`withdraw`） |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数、最小値 `1.0` |
 | 審査・取り下げ・取消の理由 | reason | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
@@ -51,6 +52,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 | 利用申請・利用権の識別子 | id | 必須 | 文字列 |
 | カタログ掲載APIの識別子 | asset_id | 必須 | 文字列 |
 | 利用プロジェクトの識別子 | project | 必須 | 文字列 |
@@ -61,9 +63,20 @@ POST `/api/requests/{key}/{project}/{environment}`
 | カタログ掲載APIの名称 | asset_name | 任意 | 文字列、既定値 `""` |
 | 審査・取消の理由 | decision_reason | 任意 | 文字列 または 空値 |
 | 申請時に保存した利用条件・回答・審査履歴 | application | 任意 | [申請時点の利用条件と審査記録（ApplicationEvidence）](../db/schemas.md#applicationevidence) |
+| 申請一覧で表示する各段階の状態 | application.states | 任意 | 配列 / 文字列 |
+| 提出時のフロー定義 | application.flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](../db/schemas.md#reviewnode) |
+| 審査できる担当 | application.flow[].reviewer | 必須 | 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"` |
+| すべて完了している必要がある先行段階の添字 | application.flow[].after | 任意 | 配列 / 整数、最大要素数 `32` |
+| この段階を実行する条件 | application.flow[].when | 任意 | [申請を受け付けた時点で評価する分岐条件（ReviewCondition）](../db/schemas.md#reviewcondition) または 空値、既定値 `null` |
+| 判定に用いる申請属性 | application.flow[].when(ReviewCondition).field | 必須 | 文字列、指定値 判定に用いる申請属性（`environment`）、判定に用いる申請属性（`project`）、判定に用いる申請属性（`department`） |
+| 属性と比較する値 | application.flow[].when(ReviewCondition).value | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 値を含む場合に段階を実行するか | application.flow[].when(ReviewCondition).matches | 任意 | 真偽値、既定値 `true` |
+| 条件に該当しない段階の添字 | application.skipped | 任意 | 配列 / 整数 |
+| 承認を完了した段階の添字 | application.completed | 任意 | 配列 / 整数 |
 | 申請の承認経路 | application.route | 任意 | 文字列 |
 | 承認担当の順序 | application.steps | 任意 | 配列 / 文字列 |
 | 段階ごとの審査結果 | application.decisions | 任意 | 配列 / [承認段階ごとの審査記録（ReviewStep）](../db/schemas.md#reviewstep) |
+| フロー内の段階番号 | application.decisions[].node | 任意 | 整数 |
 | この段階の審査日時 | application.decisions[].at | 必須 | 文字列 |
 | この段階の承認担当 | application.decisions[].stage | 必須 | 文字列 |
 | 審査を行った利用者 | application.decisions[].actor | 必須 | 文字列 |
@@ -122,7 +135,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 422, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -132,13 +145,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:45](../../../packages/backend/src/app/apis/catalog/decide.py#L45) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:74](../../../packages/backend/src/app/apis/catalog/decide.py#L74) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:78](../../../packages/backend/src/app/apis/catalog/decide.py#L78) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:79](../../../packages/backend/src/app/apis/catalog/decide.py#L79) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:81](../../../packages/backend/src/app/apis/catalog/decide.py#L81) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:82](../../../packages/backend/src/app/apis/catalog/decide.py#L82) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:83](../../../packages/backend/src/app/apis/catalog/decide.py#L83) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:47](../../../packages/backend/src/app/apis/catalog/decide.py#L47) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:89](../../../packages/backend/src/app/apis/catalog/decide.py#L89) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:93](../../../packages/backend/src/app/apis/catalog/decide.py#L93) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:94](../../../packages/backend/src/app/apis/catalog/decide.py#L94) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:96](../../../packages/backend/src/app/apis/catalog/decide.py#L96) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:97](../../../packages/backend/src/app/apis/catalog/decide.py#L97) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:98](../../../packages/backend/src/app/apis/catalog/decide.py#L98) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
@@ -173,6 +186,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.settings`
 - `app.core.offers.can_review`
 - `app.core.publication.assigned`
+- `app.core.publication.reviewable`
+- `app.core.review_flow.node_states`
+- `app.core.review_flow.pending_nodes`
+- `app.core.review_flow.select_node`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.delegated`

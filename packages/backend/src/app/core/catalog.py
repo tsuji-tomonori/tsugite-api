@@ -48,7 +48,11 @@ def listing(row: Asset) -> Listing:
         responsible=row.responsible,
         publication_stage=remaining[0] if remaining else None,
         publication_total=total,
-        publication_position=total - len(remaining) + 1 if total is not None else None,
+        publication_position=len(pending["completed"]) + 1
+        if pending.get("flow")
+        else total - len(remaining) + 1
+        if total is not None
+        else None,
         name=row.name,
         summary=row.summary,
         tags=asset_tags(row),

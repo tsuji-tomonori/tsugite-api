@@ -9,6 +9,14 @@ from puepy import t
 
 from components.list_layout import result_table
 from components.product_views import step_label
+from components.review_flow import STATUS
+
+
+def graph_progress(evidence: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:
+    """申請時の各段階と現在の状態を表示順に返す。"""
+    return [
+        (node, STATUS[state]) for node, state in zip(evidence["flow"], evidence["states"], strict=True)
+    ]
 
 
 def reviewer(step: str) -> str:
@@ -29,6 +37,14 @@ def request_status(row: dict[str, Any]) -> None:
     steps = evidence.get("steps", [])
     t.strong(LABEL[status], classes=status)
     current = len(evidence.get("decisions", []))
+    if evidence.get("flow"):
+        if status == "pending":
+            pending = graph_progress(evidence)
+            t.p(
+                "承認待ち　"
+                + "・".join(reviewer(node["reviewer"]) for node, state in pending if state == "承認待ち")
+            )
+        return
     if status == "pending" and steps and current < len(steps):
         t.p(f"{current + 1}/{len(steps)}段階　{reviewer(steps[current])}")
     elif status == "pending" and evidence.get("route") == "legacy":
@@ -44,6 +60,23 @@ def request_progress(row: dict[str, Any]) -> None:
     current = len(decisions)
     with t.details():
         t.summary("承認経路")
+        if evidence.get("flow"):
+            records = {d["node"]: d for d in decisions}
+            with result_table("承認経路", ("段階", "承認担当", "状態", "判断者・理由")):
+                for i, (node, state) in enumerate(graph_progress(evidence)):
+                    decision = records.get(i, {})
+                    with t.tr():
+                        t.th(str(i + 1), scope="row")
+                        t.td(reviewer(node["reviewer"]))
+                        t.td(
+                            "却下"
+                            if decision.get("action") == "reject"
+                            else "終了"
+                            if status != "pending" and state == "承認待ち"
+                            else state
+                        )
+                        t.td((decision["actor"] + "　" + decision["reason"]) if decision else "—")
+            return
         if not steps:
             route = evidence.get("route")
             if route == "auto":

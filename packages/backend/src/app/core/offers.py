@@ -3,7 +3,8 @@
 import json
 from typing import Any
 
-from app.core.publication import assigned
+from app.core.publication import assigned, reviewable
+from app.core.review_flow import pending_nodes, start_flow
 from app.core.workspace import delegated
 from fastapi import HTTPException
 from tsugite_db.models import now
@@ -46,9 +47,16 @@ def submission(asset, data, actor):
         "department": ["department"],
         "custom": offer.get("steps", []),
     }.get(route, [])
+    state = {}
+    stage = steps[0] if steps else None
+    if route == "flow":
+        state = start_flow(offer["flow"], {data.environment}, data.project, actor.departments)
+        steps = [node["reviewer"] for i, node in enumerate(offer["flow"]) if i not in state["skipped"]]
+        stage = offer["flow"][pending_nodes(state)[0]]["reviewer"]
     if "department" in steps and not actor.departments:
         raise HTTPException(422, "部署承認には申請者の所属部署を登録してください")
     evidence = {
+        **state,
         "route": route,
         "steps": steps,
         "decisions": [],
@@ -59,12 +67,14 @@ def submission(asset, data, actor):
         "version": str(asset.revision),
         "answers": data.answers,
     }
-    return json.dumps(evidence, ensure_ascii=False), route, steps[0] if steps else None
+    return json.dumps(evidence, ensure_ascii=False), route, stage
 
 
 def can_review(db, actor, asset, grant):
     if grant.applicant == actor.subject:
         return False
     if grant.stage:
+        if grant.application.get("flow"):
+            return bool(reviewable(grant.application, actor, asset.owner))
         return assigned(grant.stage, actor, asset.owner, grant.application.get("departments", []))
     return asset.owner in actor.owners or delegated(db, actor, asset, grant)

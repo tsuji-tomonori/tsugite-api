@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Any
 
 from apis import client
 from apis import organization as organization_api
@@ -87,7 +88,14 @@ async def register(publish_now: bool = False) -> None:
                 or row.get("bindings", {}) != data["targets"]
                 or (row.get("base_path") or "") != data["base_path"]
             )
-            defaults = {"route": "legacy", "terms": "", "instructions": "", "steps": [], "fields": []}
+            defaults: dict[str, Any] = {
+                "flow": None,
+                "route": "legacy",
+                "terms": "",
+                "instructions": "",
+                "steps": [],
+                "fields": [],
+            }
             changed = {
                 env
                 for env in previous.keys() | selected.keys()

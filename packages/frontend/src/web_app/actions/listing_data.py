@@ -35,7 +35,16 @@ async def review_publication(
         return
     await products_api.decide_publication(
         asset["id"],
-        {"revision": asset["revision"], "approved": approved, "reason": reason},
+        {
+            **(
+                {"node": int(value("publication-node-" + asset["id"]))}
+                if asset.get("reviewable")
+                else {}
+            ),
+            "revision": asset["revision"],
+            "approved": approved,
+            "reason": reason,
+        },
     )
     if field_id == "publication-reason":
         await go("inbox")

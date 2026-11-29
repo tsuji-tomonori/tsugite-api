@@ -6,7 +6,7 @@ GET `/api/publication-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:90](../../../packages/backend/src/app/apis/catalog/publish.py#L90)
+共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:111](../../../packages/backend/src/app/apis/catalog/publish.py#L111)
 
 ## 入力
 
@@ -31,9 +31,16 @@ GET `/api/publication-policy`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 条件と先行段階を持つ承認フロー | flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](../db/schemas.md#reviewnode)、最小要素数 `1`、最大要素数 `32` または 空値 |
+| 審査できる担当 | flow[].reviewer | 必須 | 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"` |
+| すべて完了している必要がある先行段階の添字 | flow[].after | 任意 | 配列 / 整数、最大要素数 `32` |
+| この段階を実行する条件 | flow[].when | 任意 | [申請を受け付けた時点で評価する分岐条件（ReviewCondition）](../db/schemas.md#reviewcondition) または 空値、既定値 `null` |
+| 判定に用いる申請属性 | flow[].when(ReviewCondition).field | 必須 | 文字列、指定値 判定に用いる申請属性（`environment`）、判定に用いる申請属性（`project`）、判定に用いる申請属性（`department`） |
+| 属性と比較する値 | flow[].when(ReviewCondition).value | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 値を含む場合に段階を実行するか | flow[].when(ReviewCondition).matches | 任意 | 真偽値、既定値 `true` |
 | 提供ガイドラインの版（未設定は0） | revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
 | 申請者と審査者が参照する提供指針 | guidelines | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
-| 承認を必要とする順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|unit/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最小要素数 `1`、最大要素数 `12` |
+| 承認を必要とする順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最小要素数 `1`、最大要素数 `12` |
 
 ### 403 application/json の項目
 
@@ -66,7 +73,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:17](../../../packages/backend/src/app/core/publication.py#L17) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |

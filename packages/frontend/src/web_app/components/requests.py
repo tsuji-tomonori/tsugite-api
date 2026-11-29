@@ -15,6 +15,7 @@ from components import product_views
 from components.controls import btn, field
 from components.list_layout import result_table
 from components.request_progress import request_progress, request_status
+from components.review_flow import flow_editor
 
 
 def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
@@ -54,7 +55,9 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                             + row["applicant"]
                         )
                     t.p("利用目的　" + row["reason"])
-                    if incoming and (stage := row.get("stage")):
+                    if incoming and row.get("reviewable"):
+                        product_views.review_node_field(row, False)
+                    elif incoming and (stage := row.get("stage")):
                         t.p(product_views.step_label(stage) + "の承認待ち")
                     evidence = row.get("application", {})
                     for decision in evidence.get("decisions", []) if incoming else []:
@@ -127,6 +130,11 @@ def inbox() -> None:
             elif target.getAttribute("data-remove") == "step":
                 target.closest(".approval-step").remove()
 
+        def switch_flow(event: Any) -> None:
+            visual = str(event.target.value) == "flow"
+            document.getElementById("publication-visual").hidden = not visual
+            document.getElementById("publication-serial").hidden = visual
+
         with t.details(classes="box", on_click=manage):
             t.summary("提供ガイドラインと公開承認の設定")
             field(
@@ -135,13 +143,27 @@ def inbox() -> None:
                 textarea=True,
                 text=policy.get("guidelines", ""),
             )
-            t.p("上から順に承認を求めます。保存後に届く公開申請から適用します。")
-            with t.div(id="publication-steps"):
-                for step in policy.get("steps", ["admin"]):
-                    product_views.step_row(step, units)
-            with t.div(id="publication-template", hidden=True):
-                product_views.step_row("admin", units)
-            t.button("承認段階を追加", type="button", classes="btn", data_add="step")
+            field(
+                "公開承認の編集方法",
+                "publication-mode",
+                options=[("serial", "順番を指定"), ("flow", "図で承認フローを組む")],
+                text="flow" if policy.get("flow") else "serial",
+                on_change=switch_flow,
+            )
+            with t.div(id="publication-visual", hidden=not policy.get("flow")):
+                flow_editor(
+                    "publication",
+                    policy.get("flow") or product_views.serial_flow(policy.get("steps") or ["admin"]),
+                    product_views.approval_options(),
+                )
+            with t.div(id="publication-serial", hidden=bool(policy.get("flow"))):
+                t.p("上から順に承認を求めます。保存後に届く公開申請から適用します。")
+                with t.div(id="publication-steps"):
+                    for step in policy.get("steps", ["admin"]):
+                        product_views.step_row(step, units)
+                with t.div(id="publication-template", hidden=True):
+                    product_views.step_row("admin", units)
+                t.button("承認段階を追加", type="button", classes="btn", data_add="step")
             btn("提供ガイドラインと承認順を保存", save_guidelines)
     t.h2("公開申請")
     with t.ul():

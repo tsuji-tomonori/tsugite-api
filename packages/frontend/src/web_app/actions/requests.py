@@ -7,6 +7,7 @@ from typing import Any
 from apis import access as access_api
 from apis import client, organization, products
 from components.product_views import selected_step
+from components.review_flow import read_flow
 from js import document, window
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
@@ -26,7 +27,12 @@ async def decide(row: dict[str, Any], decision: str) -> None:
         return
     await access_api.review(
         row["id"],
-        {"action": decision, "revision": row["revision"], "reason": reason},
+        {
+            **({"node": int(value("node-" + row["id"]))} if row.get("reviewable") else {}),
+            "action": decision,
+            "revision": row["revision"],
+            "reason": reason,
+        },
     )
     await load()
     ctx["message"] = "申請状態を更新しました"
@@ -49,7 +55,11 @@ async def save_guidelines() -> None:
         {
             "revision": ctx["publication_policy"]["revision"],
             "guidelines": value("publication-guidelines"),
-            "steps": [selected_step(rows.item(i)) for i in range(rows.length)],
+            **(
+                {"flow": read_flow("publication")}
+                if value("publication-mode") == "flow"
+                else {"steps": [selected_step(rows.item(i)) for i in range(rows.length)]}
+            ),
         }
     )
     await load()
