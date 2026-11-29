@@ -351,6 +351,12 @@ def render(
                 rows.extend([f"結果　{status}（{case.get('time', '0')} 秒）", ""])
                 if images:
                     rows.extend([*images, ""])
+                for key, label in (
+                    ("trace_sample", "同じ呼び出しの業務監査とアクセスログ"),
+                    ("access_sample", "アクセスログ"),
+                ):
+                    for sample in property_values(case, key):
+                        rows.extend([label, "", *code_block("json", sample)])
                 if calls:
                     rows.extend(
                         [

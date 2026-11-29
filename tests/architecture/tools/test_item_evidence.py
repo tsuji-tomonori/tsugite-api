@@ -70,7 +70,14 @@ def item_errors(output: Path, titles) -> list[str]:
                     and all(cmd.startswith("curl ") for cmd, _ in exchanges)
                     and "証跡不足" not in section
                 )
-            if not node or f"`{node}`" not in section or not has_proof:
+            samples = [
+                p.attrib["value"].strip()
+                for p in props
+                if p.get("name") in {"trace_sample", "access_sample"} and p.get("value", "").strip()
+            ]
+            visible_samples = re.findall(r"^(`{3,})json\n([\s\S]*?)\n\1$", section, re.MULTILINE)
+            samples_ok = sorted(samples) == sorted(value for _, value in visible_samples)
+            if not node or f"`{node}`" not in section or not has_proof or not samples_ok:
                 errors.append(
                     f"{title}　{node} の操作後画像または実行コマンド・観測結果が本文にありません"
                 )
@@ -97,6 +104,8 @@ def test_item_requires_observed_evidence(tmp_path):
     props.remove(legacy)
     command = "curl -X DELETE https://example.test/api/items/1"
     ElementTree.SubElement(props, "property", name="http_count", value="2")
+    trace = '{"request_id": "call-1", "status": 204}'
+    ElementTree.SubElement(props, "property", name="trace_sample", value=trace)
     for status in ("HTTP 204", "HTTP 404"):
         ElementTree.SubElement(
             props, "property", name="http_exchange", value=json.dumps([command, status])
@@ -106,7 +115,7 @@ def test_item_requires_observed_evidence(tmp_path):
     page = tmp_path / "items/削除.md"
     original = page.read_text(encoding="utf-8")
     assert "pytest -q" not in original
-    for evidence in (command, "HTTP 204", "HTTP 404"):
+    for evidence in (command, "HTTP 204", "HTTP 404", trace):
         page.write_text(original.replace(evidence, ""), encoding="utf-8")
         assert item_errors(tmp_path, ["削除"])
     props.remove(props.findall("property[@name='http_exchange']")[0])
