@@ -53,6 +53,31 @@ def test_local_mutation_compares_target_before_and_after(monkeypatch, assertion,
     assert mutation_test.main() == status
 
 
+def test_catalogue_diff_selects_only_affected_layers():
+    """定義だけの差分を層単位で合算し、共通処理や動的定義の変更は全層に戻す。"""
+    runner = "packages/tools/testing/mutation_test.py"
+    first = 'Mutation("infra", "タグ", "source", "before", "after", "test")'
+    second = first.replace("infra", "frontend").replace("タグ", "画面")
+    old = f"MUTATIONS = ({first}, {second},)\n"
+    for current, expected in [
+        (old.replace("タグ", "タグ名", 1), {"infra"}),
+        (old.replace(first, first + ", " + first.replace("infra", "model")), {"model"}),
+        (old.replace(first, first.replace("infra", "frontend")), {"frontend"}),
+        (old.replace(first + ", ", ""), set()),
+        (old.replace(first, first + ", " + first.replace("タグ", "別名")), {"infra"}),
+        (old + "# 説明\n", set()),
+        (old + "run()\n", None),
+        (old.replace(first, "make_case()"), None),
+    ]:
+        selected = mutation_test.catalogue_changes(old, current)
+        assert selected == expected
+        layers = mutation_test.changed_layers({runner, "packages/model/src/inference.py"}, selected)
+        if selected is None:
+            assert layers == {entry.layer for entry in mutation_test.MUTATIONS}
+        else:
+            assert layers == selected | mutation_test.changed_layers({"packages/model/src/inference.py"})
+
+
 def test_mutation_layer_selection_tracks_package_and_runner_changes():
     """変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。"""
     layers = mutation_test.changed_layers({"packages/frontend/src/web_app/new_view.py"})
