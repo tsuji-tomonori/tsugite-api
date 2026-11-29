@@ -3,6 +3,8 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from packages.tools.ci import ci_scope as ci
 
 SUITES = [ci.AGENT, ci.MODEL, ci.BACKEND, ci.DATABASE, ci.FRONTEND, ci.INFRA, ci.BROWSER, ci.TOOLS]
@@ -22,6 +24,26 @@ def test_docs_reuse_complete_report(tmp_path):
     plan = ci.select(["README.md", "docs/design/portal.md"], SUITES, tmp_path)
     assert plan["reuse_xml"]
     assert not any(value for key, value in plan.items() if key != "reuse_xml")
+
+
+def test_requirement_scope_includes_acceptance_suites(tmp_path, monkeypatch):
+    """要件の受入層と同時変更を合わせ、参照不明や削除では全検証に戻す。"""
+    monkeypatch.chdir(tmp_path)
+    item = Path("docs/requirements/items/変更した要件.md")
+    item.parent.mkdir(parents=True)
+    item.write_text(
+        "- 受入テスト `packages/infra/tests/test_stack.py::test_tags`\n"
+        "- 受入テスト `tests/e2e/aws/test_resources.py::test_tags`\n",
+        encoding="utf-8",
+    )
+    plan = ci.select([item.as_posix(), "packages/frontend/public/ui.css"], SUITES, tmp_path)
+    assert set(plan["suites"]) == {ci.INFRA, ci.FRONTEND, ci.BROWSER}
+    assert plan["aws"] and not plan["aws_portal_only"] and not plan["full"]
+    for invalid in ("説明のみ", "- 受入テスト `unknown/test.py::test_x`"):
+        item.write_text(invalid, encoding="utf-8")
+        assert ci.select([item.as_posix()], SUITES, tmp_path)["full"]
+    item.unlink()
+    assert ci.select([item.as_posix()], SUITES, tmp_path)["full"]
 
 
 def test_component_tests_and_mixed_changes(tmp_path):
@@ -279,6 +301,40 @@ def test_lambda_dependency_changes_select_the_audit(tmp_path):
     assert not ci.select(["packages/backend/src/app/main.py"], SUITES, tmp_path)["audit"]
 
 
+def test_main_remeasures_missing_parts_and_all_nightly(tmp_path, monkeypatch):
+    """mainは同じ計測条件で索引もある層だけを引き継ぎ、定期検証は全層を実行する。"""
+    monkeypatch.chdir(tmp_path)
+    for name, value in {
+        "GITHUB_EVENT_NAME": "push",
+        "GITHUB_REPOSITORY": "owner/project",
+        "GITHUB_REF_NAME": "main",
+        "GITHUB_SHA": "merged",
+    }.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(ci, "configured_suites", lambda: [ci.AGENT, ci.MODEL])
+    outputs = {}
+    monkeypatch.setattr(ci, "write_outputs", outputs.update)
+
+    def download(repo, branch, sha, cache):
+        assert (repo, branch, sha) == ("owner/project", "main", "merged")
+        cached_report(cache)
+        (cache / ci.POLICY_FILE).write_text(ci.coverage_policy())
+        (cache / "coverage-parts" / ci.part_name(ci.AGENT)).with_suffix(".json").write_text("[]")
+        return True
+
+    monkeypatch.setattr(ci, "download_merged_coverage", download)
+    ci.main_suites()
+    assert outputs == {"suites": [ci.MODEL], "reused": True}
+    assert (ci.PARTS / ci.part_name(ci.AGENT)).is_file()
+    monkeypatch.setattr(ci, "compatible_coverage", lambda _: False)
+    ci.main_suites()
+    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "reused": False}
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    monkeypatch.setattr(ci, "download_merged_coverage", lambda *args: pytest.fail("定期検証で再利用"))
+    ci.main_suites()
+    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "reused": False}
+
+
 def test_template_plan_never_bootstraps_coverage(tmp_path, monkeypatch):
     """PRテンプレートだけの差分はキャッシュがなくても準備やテストを起動せず、空の計測を公開しない。"""
     import json
@@ -307,9 +363,9 @@ def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monke
 
     monkeypatch.chdir(tmp_path)
     ci.PARTS.mkdir(parents=True)
-    suites = [ci.AGENT, ci.MODEL, ci.BACKEND]
+    suites = [ci.AGENT, ci.MODEL, ci.BACKEND, ci.DATABASE, ci.SAMPLE_API]
     packages = [Path(suite).parent.name for suite in suites if suite in ci.parallel_packages()]
-    assert packages == ["agent", "model"]
+    assert packages == ["agent", "model", "database", "sample_api"]
     (ci.ARTIFACTS / "ci-plan.json").write_text(json.dumps({"packages": packages, "suites": suites}))
     for suite in suites:
         name = ci.part_name(suite)
@@ -322,6 +378,6 @@ def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monke
     monkeypatch.setattr(ci, "write_coverage_report", lambda path: None)
     ci.run_suites()
     assert remaining == [ci.BACKEND]
-    assert commands[0][-3:] == [str(ci.PARTS / ci.part_name(suite)) for suite in suites]
+    assert commands[0][-len(suites) :] == [str(ci.PARTS / ci.part_name(suite)) for suite in suites]
     report = ci.ElementTree.parse(ci.ARTIFACTS / "junit.xml")
     assert [row.attrib["name"] for row in report.iter("testsuite")] == suites
