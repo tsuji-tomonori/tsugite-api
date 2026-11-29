@@ -6,9 +6,13 @@ import re
 import subprocess
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from packages.tools.design.policies import policies
+from packages.tools.design.requirements import DEFINITION
 
 ITEMS = "docs/requirements/items"
 FORMAL = Path("tests/formal")
@@ -24,6 +28,7 @@ class Clause:
     text: str
     refs: frozenset[str]
     implementation_only: bool
+    key: str = ""
 
 
 def clauses(body: str) -> set[Clause]:
@@ -31,26 +36,29 @@ def clauses(body: str) -> set[Clause]:
     if not policy:
         return set()
     developer = body.startswith("# **開発者**は、")
-    blocks = policy.strip().split("\n\n")
     result = set()
-    for text, evidence in zip(blocks[::2], blocks[1::2], strict=True):
+    for condition in policies(body):
         refs = set()
         exception = False
-        for line in evidence.splitlines():
+        for line in condition.evidence:
             method, _, reason = line.partition(" — ")
             if method.startswith("> Quint "):
                 refs.update(method.removeprefix("> Quint ").split())
             elif method.startswith("> 実装検証 test_"):
                 category, _, detail = reason.partition("：")
                 exception |= bool(detail.strip()) and (
-                    category == "表示のみ" or (developer and category == "開発工程")
+                    category == "表示のみ"
+                    or (developer and category == "開発工程")
+                    or (body.startswith("# 品質目標　") and category in {"配備テンプレート", "信頼境界"})
                 )
-        result.add(Clause(" ".join(text.split()), frozenset(refs), exception))
+        result.add(Clause(" ".join(condition.text.split()), frozenset(refs), exception, condition.key))
     return result
 
 
 def changed_items(base: str) -> Iterator[tuple[str, str, str]]:
-    fields = iter(git("diff", "-M", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1])
+    fields = iter(
+        git("diff", "-M25%", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1]
+    )
     for status in fields:
         old = new = next(fields)
         if status.startswith("R"):
@@ -105,14 +113,14 @@ def model_changes(base: str) -> Callable[[str], bool]:
 
     @cache
     def declarations(revision: str, domain: str) -> dict:
-        path = f"{FORMAL}/{domain}.qnt"
+        path = (FORMAL / f"{domain}.qnt").as_posix()
         if not git("ls-tree", "--name-only", revision, "--", path):
             return {}
         return model_declarations(git("show", f"{revision}:{path}"), domain)
 
     @cache
     def histories(revision: str) -> dict:
-        path = FORMAL / "cases.json"
+        path = (FORMAL / "cases.json").as_posix()
         if not git("ls-tree", "--name-only", revision, "--", str(path)):
             return {}
         return json.loads(git("show", f"{revision}:{path}"))
@@ -122,7 +130,7 @@ def model_changes(base: str) -> Callable[[str], bool]:
         if not re.fullmatch(r"[A-Za-z_]\w*\.[A-Za-z_]\w*Test", ref):
             raise ValueError(f"Quintケースの指定が不正です: {ref}")
         domain, case = ref.split(".")
-        if f"{FORMAL}/{domain}.qnt" not in changed:
+        if (FORMAL / f"{domain}.qnt").as_posix() not in changed:
             return False
 
         if histories(base).get(ref) == histories("HEAD").get(ref):
@@ -134,19 +142,105 @@ def model_changes(base: str) -> Callable[[str], bool]:
     return changed_case
 
 
+def history(body: str) -> set[str]:
+    return {
+        line
+        for line in body.partition("### 変更履歴\n")[2].splitlines()
+        if re.fullmatch(r"- \d{4}-\d{2}-\d{2} \S.*", line)
+    }
+
+
+def editorial(clause: Clause, before: set[Clause], records: set[str]) -> bool:
+    return (
+        bool(clause.key)
+        and any(
+            old.key == clause.key
+            and old.refs == clause.refs
+            and old.implementation_only == clause.implementation_only
+            for old in before
+        )
+        and any(re.fullmatch(rf"- \S+ {clause.key} 規則変更なし：\S.*", line) for line in records)
+    )
+
+
+def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[str]:
+    changed = git("diff", "--name-only", "-z", base, "HEAD", "--", "tests/formal/*.qnt").split("\0")
+    domains = {Path(path).stem for path in changed if path and Path(path).parent == FORMAL}
+    nested = {
+        Path(path).relative_to(FORMAL).as_posix()
+        for path in changed
+        if path and Path(path).parent != FORMAL
+    }
+    linked = set()
+    if not domains and not nested:
+        return []
+    before_after = {name: (before, after) for name, before, after in items}
+    errors = []
+    for path in sorted(Path(ITEMS).rglob("*.md")):
+        body = path.read_text(encoding="utf-8")
+        before, after = before_after.get(path.as_posix(), (body, body))
+        references = {
+            ref.partition(".")[0] for clause in clauses(after) | clauses(before) for ref in clause.refs
+        }
+        affected = domains & references
+        patterns = re.findall(r"^<!-- 形式モデル (\S+) -->$", before + "\n" + after, re.MULTILINE)
+        matches = {name for name in nested if any(fnmatchcase(name, pattern) for pattern in patterns)}
+        linked.update(matches)
+        affected.update(matches)
+        if affected and not history(after) - history(before):
+            errors.append(
+                f"{path}: {', '.join(sorted(affected))} のモデル変更を変更履歴に追記してください"
+            )
+    errors.extend(f"{name}: 形式モデルを参照する要件が必要です" for name in sorted(nested - linked))
+    return errors
+
+
 def check(base_ref: str) -> None:
     base = git("merge-base", base_ref, "HEAD").strip()
     changed_case = model_changes(base)
     errors = []
-    for path, before, after in changed_items(base):
+    items = list(changed_items(base))
+    glossary = Path(ITEMS).parent / "terms.json"
+    terms = json.loads(glossary.read_text(encoding="utf-8")) if glossary.is_file() else {}
+    for path, before, after in items:
+        old_id = re.search(r"^<!-- (REQ-\d+) -->$", before, re.MULTILINE)
+        if old_id and after and old_id[0] not in after.splitlines():
+            errors.append(f"{path}: 既存の要件ID {old_id[1]} を維持してください")
+        if not old_id and terms:
+            before = DEFINITION.sub(lambda m: f"**{m[1]}**" if terms.get(m[1]) == m[2] else m[0], before)
         old, new = clauses(before), clauses(after)
-        added = new - old
+        # 移行前の原本に識別子を付けただけの条件は、従来の本文と参照で照合する。
+        old = {
+            next(
+                (
+                    c
+                    for c in new
+                    if not prev.key
+                    and c.text == prev.text
+                    and c.refs == prev.refs
+                    and c.implementation_only == prev.implementation_only
+                ),
+                prev,
+            )
+            for prev in old
+        }
+        added = {c for c in new - old if not editorial(c, old, history(after) - history(before))}
+        exempt = {c.key for c in (new - old) - added}
         # 同じ方針の参照を更新した場合は新しいケースで検査する。
         removed = {
             clause
             for clause in old - new
             if clause.refs
-            and not any(c.refs and (clause.text == c.text or clause.refs & c.refs) for c in added)
+            and clause.key not in exempt
+            and not any(
+                c.refs
+                and (
+                    clause.key == c.key
+                    if clause.key and c.key
+                    else (clause.text == c.text or clause.refs & c.refs)
+                )
+                for c in added
+            )
         }
         for clause in added:
             if not clause.refs and not clause.implementation_only:
@@ -157,6 +251,7 @@ def check(base_ref: str) -> None:
                 errors.append(
                     f"{path}: {clause.text} — 対応するQuintケースの定義と生成履歴を更新してください: {refs}"
                 )
+    errors.extend(check_model_history(base, items))
     if errors:
         raise ValueError("\n".join(sorted(set(errors))))
 

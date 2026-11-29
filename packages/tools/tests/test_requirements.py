@@ -106,3 +106,65 @@ def test_feature_requires_added_requirement(tmp_path, monkeypatch):
     write_item(ITEMS, FIRST.replace("探すとき", "比較するとき"), "検索範囲を指定する。")
     commit()
     check_feature("feat/catalog", base, generate(ITEMS, output))
+
+
+def test_stable_requirement_and_development_indexes(tmp_path):
+    """表題を直しても要件IDで索引を開け、開発規約と品質目標を別の一覧から参照できる。"""
+    import json
+
+    items = tmp_path / "items"
+    rules = items / "dev-rules"
+    rules.mkdir(parents=True)
+    terms = {"開発者": "開発する人", "検索": "探す操作"}
+    (tmp_path / "terms.json").write_text(json.dumps(terms), encoding="utf-8")
+    first = write_item(rules, "**開発者**は、**検索**できる", "検索を支援する。")
+    body = first.read_text(encoding="utf-8").replace("\n", "\n<!-- REQ-501 -->\n", 1)
+    first.write_text(body, encoding="utf-8")
+    goal = items / "REQ-502.md"
+    goal.write_text(
+        body.replace("REQ-501", "REQ-502").replace("**開発者**は、**検索**できる", "品質目標　応答時間"),
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    generate(items, out)
+    assert "REQ-501" not in (out / "index.md").read_text(encoding="utf-8")
+    assert "REQ-502" in (out / "index.md").read_text(encoding="utf-8")
+    assert "items/dev-rules/" in (out / "dev-rules.md").read_text(encoding="utf-8")
+    first.write_text(body.replace("**検索**できる", "結果を**検索**できる"), encoding="utf-8")
+    generate(items, out)
+    assert "### REQ-501" in (out / "dev-rules.md").read_text(encoding="utf-8")
+    goal.write_text(body, encoding="utf-8")
+    with pytest.raises(ValueError, match="一意の要件ID"):
+        generate(items, out)
+
+
+def test_existing_requirement_can_add_an_acceptance_condition(tmp_path, monkeypatch):
+    """既存の要件IDで受入条件を増やすと機能追加を記録でき、同じ条件の移動だけでは通らない。"""
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return check_output(["git", "-c", "core.hooksPath=/dev/null", *args], encoding="utf-8").strip()
+
+    def commit():
+        git("add", ".")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "test")
+
+    git("init", "-q")
+    ITEMS.mkdir(parents=True)
+    path = write_item(ITEMS)
+    first = path.read_text(encoding="utf-8").replace("\n", "\n<!-- REQ-001 -->\n", 1)
+    first = first.replace("公開範囲で検索する。", "<!-- AC-01 -->\n公開範囲で検索する。")
+    path.write_text(first, encoding="utf-8")
+    commit()
+    base = git("rev-parse", "HEAD")
+    out = tmp_path / "out"
+    path = path.rename(ITEMS / "REQ-001.md")
+    commit()
+    with pytest.raises(ValueError, match="新しい受入条件"):
+        check_feature("feat/search", base, generate(ITEMS, out))
+    second = first.replace(
+        "## 却下した方針", "<!-- AC-02 -->\n検索結果を並べ替える。\n\n## 却下した方針"
+    )
+    path.write_text(second, encoding="utf-8")
+    commit()
+    check_feature("feat/search", base, generate(ITEMS, out))

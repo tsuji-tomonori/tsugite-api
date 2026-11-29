@@ -106,7 +106,8 @@ def test_ordered_history(states, portal, monkeypatch):
         rows = portal.get("/api/requests", headers=user).raise_for_status().json()
         row = next((r for r in rows if r["asset_id"] == asset), None)
         assert (row["status"] if row else "absent") == step["status"]
-        assert (row.get("stage") or "" if row else "") == step["stage"]
+        stages = {"DepartmentLeader": "department", "Provider": "provider", "Finished": ""}
+        assert (row.get("stage") or "" if row else "") == stages[step["stage"]["tag"]]
 
 
 @pytest.mark.parametrize("states", histories("products"))
@@ -124,7 +125,7 @@ def test_product_history(states, portal):
     url = "/api/apis/" + asset
     grant_id = f"{asset}/finance/sandbox"
     for step in states:
-        op = step["operation"]
+        op = step["productOperation"]
         record = portal.get(url, headers=owner).raise_for_status().json()
         params = {"revision": record["revision"]}
         if op == "submitPublication":
@@ -162,9 +163,13 @@ def test_product_history(states, portal):
             portal.put(url, headers=owner, params=params, json=form).raise_for_status()
         with Session(engine()) as db:
             product = db.get_one(Asset, asset)
+            assert bool(product.publication_request) == step["pendingReview"]
             right = db.get(Access, grant_id)
-            assert (product.published, bool(product.removed_at)) == (step["listed"], step["removed"])
-            assert (right.status if right else "absent") == step["status"]
+            assert (product.published, bool(product.removed_at)) == (
+                step["catalogListed"],
+                step["removed"],
+            )
+            assert (right.status if right else "absent") == step["accessStatus"]
 
 
 @pytest.mark.parametrize("states", histories("automatic"))
@@ -176,12 +181,12 @@ def test_automatic_decisions(states, portal, monkeypatch):
     for i, step in enumerate(states):
         offer = (
             {"offers": {"sandbox": {"route": "auto", "terms": "規約"}}}
-            if step["route"] == "auto"
+            if step["route"]["tag"] == "ConsentRule"
             else {}
         )
         _, url = publish(portal, owner, slug=f"auto-{i}", **offer)
         revision = portal.get(url, headers=owner).json()["revision"]
-        if step["route"] == "legacy":
+        if step["route"]["tag"] == "AttributeRule":
             portal.put(
                 url + "/policy",
                 params={"revision": revision},
@@ -231,16 +236,22 @@ def test_exchange_contract(states, portal):
             .raise_for_status()
             .json()
         )
-        updated = (
-            portal.post(f"/api/credentials/{item['id']}/rotate", headers=user).raise_for_status().json()
-        )
-        keys[mode] = item["client_id"], item["client_secret"], updated["client_secret"]
-    for step in states:
-        client, old, current = keys[step["mode"]]
+        keys[mode] = item
+    initial = {kind: key["client_secret"] for kind, key in keys.items()}
+    for step in states[1:]:
+        mode = {"App": "app", "System": "system"}[step["mode"]["tag"]]
+        key = keys[mode]
+        if step["operation"] == "rotate":
+            rotated = portal.post(
+                f"/api/credentials/{key['id']}/rotate", headers=user
+            ).raise_for_status()
+            key["client_secret"] = rotated.json()["client_secret"]
+            continue
+        secret = initial[mode] if step["original"] else key["client_secret"]
         resp = portal.post(
             "/api/auth/token",
             headers=user if step["identity"] else {},
-            json={"client_id": client, "client_secret": current if step["secretValid"] else old},
+            json={"client_id": key["client_id"], "client_secret": secret},
         )
         assert resp.status_code == step["response"], resp.text
         assert ("access_token" in resp.json()) == (step["response"] == 200)

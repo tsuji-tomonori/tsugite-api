@@ -73,23 +73,28 @@ def test_threshold_history(states, portal, monkeypatch):
     token = invocation_headers(portal, user)
     now = 600
     monkeypatch.setattr(alerts, "time", lambda: now)
-    portal.put(
-        "/api/alerts",
-        headers=owner,
-        json={
-            "asset_id": key,
-            "project": "finance",
-            "environment": "sandbox",
-            "threshold": 2,
-            "minutes": 1,
-            "stop": True,
-        },
-    ).raise_for_status()
     for step in states:
-        if step["operation"] == "invoke":
-            assert portal.get(path, headers=token).status_code == step["response"]
-        elif step["operation"] == "nextWindow":
+        op = step["operation"]
+        if op in ("init", "configure"):
+            portal.put(
+                "/api/alerts",
+                headers=owner,
+                json={
+                    "asset_id": key,
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "threshold": 2,
+                    "minutes": 1,
+                    "stop": step["stop"],
+                },
+            ).raise_for_status()
+        elif op == "invoke":
+            expected = 200 if step["outcome"] == "allowed" else 429
+            assert portal.get(path, headers=token).status_code == expected
+        elif op == "nextWindow":
             now += 60
+        rules = portal.get("/api/alerts", headers=owner).raise_for_status().json()
+        assert next(r for r in rules if r["asset_id"] == key)["calls"] == step["calls"]
         unread = portal.get("/api/notifications/count", headers=user).raise_for_status().json()["unread"]
         assert unread == step["notified"]
 
@@ -298,3 +303,28 @@ def test_directory_email_history(states):
                 profile = db.get_one(MemberProfile, "user")
                 assert profile.full_name == "利用 太郎"
                 assert profile.email == (contact if step["updated"] else "old@example.test")
+
+
+@pytest.mark.parametrize("states", histories("retirement"))
+def test_retired_token_history(states, portal, monkeypatch):
+    """退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。"""
+    from unittest.mock import Mock
+
+    from app.apis import gateway
+    from starlette.responses import Response
+
+    owner, user, admin = (headers(portal, role) for role in ("provider", "consumer", "admin"))
+    _, _, path = approved(portal, owner, user)
+    token = invocation_headers(portal, user)
+    upstream = Mock(return_value=Response(status_code=200))
+    monkeypatch.setattr(gateway, "dispatch", upstream)
+    for step in states[1:]:
+        before = upstream.call_count
+        if step["operation"] == "retire":
+            portal.delete(
+                "/api/members/consumer", headers=admin, params={"username": "consumer"}
+            ).raise_for_status()
+        else:
+            response = portal.get(path, headers=token)
+            assert response.status_code == (403 if step["retired"] else 200)
+        assert upstream.call_count - before == int(step["forwarded"])

@@ -153,7 +153,7 @@ def compare(base_ref):
                 snapshots.append(json.loads(subprocess.check_output(command, cwd=root, env=env)))
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", baseline], check=True)
-    check_links(*snapshots, {p: p.read_text(encoding="utf-8") for p in ITEMS.glob("*.md")}, updated)
+    check_links(*snapshots, {p: p.read_text(encoding="utf-8") for p in ITEMS.rglob("*.md")}, updated)
 
 
 if __name__ == "__main__":

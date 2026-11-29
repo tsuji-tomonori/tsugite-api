@@ -18,6 +18,7 @@ def item(policy):
     return (
         f"# **利用者**は、操作できる\n\n## 決めた方針\n\n{policy}\n\n### 受入テスト\n\n"
         "- 受入テスト `packages/frontend/tests/test_banner.py::test_banner`\n"
+        f"\n### 変更履歴\n\n- 2026-11-29 {policy.splitlines()[0]} {policy.partition(chr(8212))[0].splitlines()[-1]}\n"
     )
 
 
@@ -204,3 +205,56 @@ def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
         runpy.run_path(gate.__file__, run_name="__main__")
     assert error.value.code == 1
     assert "Quintケースの指定が不正です: review.safe" in capsys.readouterr().err
+
+
+def test_editorial_reason_is_scoped_to_existing_condition(pr):
+    """文言修正の理由は指定した既存条件だけに有効で、次のPRには引き継がれない。"""
+    path, commit = pr
+    original = item("<!-- AC-01 -->\n" + POLICY)
+    path.write_text(original)
+    base = commit()
+    changed = original.replace("申請を承認する。", "対象の申請を承認する。", 1)
+    path.write_text(changed + "- 2026-11-29 AC-02 規則変更なし：主語を明記した。\n")
+    commit()
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(base)
+    path.write_text(changed + "- 2026-11-29 AC-01 規則変更なし：対象を明記した。\n")
+    second = commit()
+    gate.check(base)
+    path.write_text(path.read_text().replace("対象の申請を承認する。", "却下する。"))
+    commit()
+    with pytest.raises(ValueError, match="review.approveTest"):
+        gate.check(second)
+
+
+def test_model_change_requires_referencing_history(pr):
+    """要件を変えずに参照モデルを変えると失敗し、別の要件への履歴追記では解除されない。"""
+    path, commit = pr
+    base = commit()
+    (gate.FORMAL / "review.qnt").write_text("module review {}")
+    commit()
+    with pytest.raises(ValueError, match="変更履歴"):
+        gate.check(base)
+    path.write_text(path.read_text() + "- 2026-11-29 順序の探索を追加した。\n")
+    commit()
+    gate.check(base)
+
+
+def test_condition_contains_multiple_paragraphs_and_list():
+    """条件IDの下に説明と箇条書きを併記しても、続く複数の検証先を同じ条件に対応させる。"""
+    body = item("<!-- AC-04 -->\n第一段落。\n\n- 第一条件\n- 第二条件\n\n" + POLICY)
+    (condition,) = gate.clauses(body)
+    assert condition.key == "AC-04" and "第一段落。" in condition.text
+    assert condition.refs == {"review.approveTest"}
+
+
+def test_requirement_id_survives_title_edit(pr):
+    """表題を直しても登録済みの要件IDを変更した場合は拒否する。"""
+    path, commit = pr
+    original = item(POLICY).replace("\n", "\n<!-- REQ-777 -->\n", 1)
+    path.write_text(original)
+    base = commit()
+    path.write_text(original.replace("REQ-777", "REQ-778"))
+    commit()
+    with pytest.raises(ValueError, match="既存の要件ID"):
+        gate.check(base)

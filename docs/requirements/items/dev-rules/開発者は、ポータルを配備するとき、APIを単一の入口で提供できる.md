@@ -1,4 +1,5 @@
 # **開発者**は、**ポータル**を**配備**するとき、**API**を単一の入口で提供できる
+<!-- REQ-076 -->
 
 ## 背景
 
@@ -10,6 +11,7 @@
 
 ## 決めた方針
 
+<!-- AC-01 -->
 CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Aurora DSQLを利用する。従量課金を基本とし、NATゲートウェイを必要としない構成にする。
 
 > 実装検証 test_access_boundaries test_cost_drivers_are_bounded test_portal_origin_with_valid_access_token test_gateway_authorizer_rechecks_each_invocation — CloudFrontとオリジンの制限は合成テンプレートと実ハンドラーで確認する。
@@ -34,3 +36,4 @@ CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Auror
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 
 - 2026-11-28 単一入口の保証を、配備先で正規の利用者トークンを使った本人照会でも検証する。
+- 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
