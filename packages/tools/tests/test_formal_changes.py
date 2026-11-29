@@ -18,6 +18,7 @@ def item(policy):
     return (
         f"# **利用者**は、操作できる\n\n## 決めた方針\n\n{policy}\n\n### 受入テスト\n\n"
         "- 受入テスト `packages/frontend/tests/test_banner.py::test_banner`\n"
+        f"\n### 変更履歴\n\n- 2026-11-29 {policy.splitlines()[0]} {policy.partition(chr(8212))[0].splitlines()[-1]}\n"
     )
 
 

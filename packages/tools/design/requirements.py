@@ -1,6 +1,7 @@
 """要件のMarkdown原本を検査し、相対リンクで読める二つの索引を生成する。"""
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -22,6 +23,11 @@ class Requirement:
     actor: str
     terms: set[str]
     body: str
+    identifier: str = ""
+
+    @property
+    def title(self) -> str:
+        return self.body.splitlines()[0].removeprefix("# ").replace("**", "")
 
 
 def read_requirement(path: Path) -> Requirement:
@@ -30,27 +36,32 @@ def read_requirement(path: Path) -> Requirement:
     body = path.read_text(encoding="utf-8")
     heading, _, rest = body.partition("\n")
     title = heading.removeprefix("# ")
-    if not heading.startswith("# ") or TERM.sub(r"\1", title) != path.stem:
+    marker = re.match(r"<!-- (REQ-\d{3,}) -->\n", rest)
+    identifier = marker[1] if marker else ""
+    if marker:
+        rest = rest[marker.end():]
+    if not heading.startswith("# ") or (not identifier and TERM.sub(r"\1", title) != path.stem):
         raise ValueError(f"{path}: 要件文をそのままファイル名にしてください")
-    sentence = re.fullmatch(r"(.+?)は、([^、]+?)とき、([^、]+?)できる", title)
-    if not sentence:
-        raise ValueError(f"{path}: 主体は、条件のとき、操作できる の順で書いてください")
-    actor, condition, action = sentence.groups()
-    if not TERM.fullmatch(actor) or not all(TERM.search(part) for part in (condition, action)):
-        raise ValueError(f"{path}: 主体・条件・操作の共通語彙を太字で指定してください")
+    sentence = re.fullmatch(r"(.+?)は、(?:([^、]+?とき)、)?([^、]+?)できる", title)
+    if title.startswith("品質目標　"):
+        actor = "品質目標"
+    elif sentence and TERM.fullmatch(sentence[1]) and TERM.search(sentence[3]):
+        actor = sentence[1][2:-2]
+    else:
+        raise ValueError(f"{path}: 主体と操作、または品質目標を書いてください")
     sections = re.split(r"^## (.+)$", rest, flags=re.MULTILINE)
     if (
         sections[0].strip()
-        or tuple(sections[1::2]) != SECTIONS
+        or tuple(sections[1::2]) not in (SECTIONS, SECTIONS[:-1])
         or not all(section.strip() for section in sections[2::2])
         or re.search(r"^# ", rest, re.MULTILINE)
     ):
         raise ValueError(f"{path}: 4つの見出しとそれぞれの本文が必要です")
-    return Requirement(path, actor[2:-2], set(TERM.findall(title)), body)
+    return Requirement(path, actor, set(TERM.findall(title)), body, identifier)
 
 
 def link(item: Requirement) -> str:
-    return f"[{item.path.stem}](items/{quote(item.path.name)})"
+    return f"[{item.title}](items/{quote(item.path.name)})"
 
 
 def generate(source: Path, output: Path) -> list[Requirement]:
@@ -58,24 +69,40 @@ def generate(source: Path, output: Path) -> list[Requirement]:
     if not items or any(item.path.suffix != ".md" for item in items):
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
+    registry = source.parent / "terms.json"
+    vocabulary = json.loads(registry.read_text(encoding="utf-8")) if registry.is_file() else {}
+    identifiers = set()
     definitions: dict[str, tuple[str, Requirement]] = {}
     groups: dict[str, list[Requirement]] = defaultdict(list)
     for item in items:
+        if registry.is_file() and (not item.identifier or item.identifier in identifiers):
+            raise ValueError(f"{item.path}: 一意の要件IDが必要です")
+        identifiers.add(item.identifier)
         groups[item.actor].append(item)
         for term, meaning in DEFINITION.findall(item.body.partition("\n")[2]):
+            if registry.is_file():
+                raise ValueError(f"{item.path}: {term} の定義は terms.json に記載してください")
             if term in definitions:
                 raise ValueError(f"{item.path}: {term} は {definitions[term][1].path} で定義済みです")
             definitions[term] = (meaning, item)
     for item in items:
-        unknown = item.terms - definitions.keys()
+        unknown = item.terms - definitions.keys() - vocabulary.keys()
         if unknown:
             raise ValueError(f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}")
 
     index = ["# 要件一覧", "", "[用語一覧](glossary.md)", "", f"全{len(items)}件。"]
+    dev = ["# 開発規約", "", "[製品要件](index.md)"]
+    index.extend(["", "[開発規約](dev-rules.md)"])
     for actor, group in sorted(groups.items()):
-        index.extend(["", f"## {actor}", ""])
-        index.extend(f"- {link(item)}" for item in group)
+        target = dev if actor == "開発者" else index
+        target.extend(["", f"## {actor}", ""])
+        for item in sorted(group, key=lambda i: i.identifier):
+            if item.identifier:
+                target.extend([f"### {item.identifier}", ""])
+            target.extend([link(item), ""])
     glossary = ["# 用語一覧", "", "[要件一覧](index.md)"]
+    for term, meaning in sorted(vocabulary.items()):
+        glossary.extend(["", f"## {term}", "", meaning])
     for term, (meaning, item) in sorted(definitions.items()):
         glossary.extend(["", f"## {term}", "", meaning, "", f"定義元　{link(item)}"])
 
@@ -86,7 +113,7 @@ def generate(source: Path, output: Path) -> list[Requirement]:
             old.unlink()
     for item in items:
         (copies / item.path.name).write_text(item.body, encoding="utf-8", newline="\n")
-    for name, lines in (("index.md", index), ("glossary.md", glossary)):
+    for name, lines in (("index.md", index), ("dev-rules.md", dev), ("glossary.md", glossary)):
         (output / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return items
 
@@ -180,6 +207,13 @@ def main() -> None:
     args = parser.parse_args()
     try:
         items = generate(ITEMS, Path("artifacts/requirements"))
+        for name in ("index.md", "glossary.md", "dev-rules.md"):
+            artifact = Path("artifacts/requirements") / name
+            published = ITEMS.parent / name
+            if args.branch and (not published.exists() or published.read_bytes() != artifact.read_bytes()):
+                raise ValueError(f"{published}: 要件一覧を再生成してください")
+            if not args.branch:
+                published.write_bytes(artifact.read_bytes())
         if args.base:
             check_maintenance(
                 args.branch,

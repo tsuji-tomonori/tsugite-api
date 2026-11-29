@@ -3,12 +3,12 @@
 module usagereview {
   var stage: str
   var caller: str
-  var response: int
+  var outcome: str
   var approved: bool
-  action init = all { stage' = "person/admin", caller' = "", response' = 0, approved' = false }
+  action init = all { stage' = "person/admin", caller' = "", outcome' = "idle", approved' = false }
   action decide(by: str): bool = {
     val allowed = stage == by and not(approved)
-    all { caller' = by, response' = if (allowed) 200 else if (approved and by != "person/admin") 409 else 403,
+    all { caller' = by, outcome' = if (allowed) "allowed" else if (approved and by != "person/admin") "conflict" else "forbidden",
           stage' = if (not(allowed)) stage else if (stage == "person/admin") "project_leader" else "",
           approved' = (approved or (allowed and stage == "project_leader")) }
   }

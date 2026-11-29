@@ -162,6 +162,7 @@ def test_product_history(states, portal):
             portal.put(url, headers=owner, params=params, json=form).raise_for_status()
         with Session(engine()) as db:
             product = db.get_one(Asset, asset)
+            assert bool(product.publication_request) == step["pendingReview"]
             right = db.get(Access, grant_id)
             assert (product.published, bool(product.removed_at)) == (step["listed"], step["removed"])
             assert (right.status if right else "absent") == step["status"]

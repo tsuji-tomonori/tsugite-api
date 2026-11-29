@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+from packages.tools.design.policies import policies
 from packages.tools.design.requirements import DEFINITION, read_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
 
@@ -33,16 +34,14 @@ def test_formal_requirement_coverage():
         for term in terms:
             term_sources.setdefault(term, []).append(path.stem)
         report.extend(["", f"## {path.stem}", "", "用語　" + "、".join(sorted(terms))])
-        policy, tests = body.split("## 決めた方針\n", 1)[1].split("### 受入テスト", 1)
+        _, tests = body.split("## 決めた方針\n", 1)[1].split("### 受入テスト", 1)
         nodes = {
             line.split(chr(96))[1] for line in tests.splitlines() if line.startswith("- 受入テスト ")
         }
-        blocks = policy.strip().split("\n\n")
-        assert len(blocks) % 2 == 0, f"{path.name}: 方針段落ごとに検証方法を指定してください"
-        for clause, evidence in zip(blocks[::2], blocks[1::2], strict=True):
-            assert clause.strip() and not clause.startswith("> "), (path, clause)
-            report.extend(["", clause, ""])
-            for line in evidence.splitlines():
+        for condition in policies(body):
+            assert condition.key, (path, "受入条件の識別子がありません")
+            report.extend(["", f"### {condition.key}", "", condition.text, ""])
+            for line in condition.evidence:
                 prefix, sep, reason = line.partition(" — ")
                 assert sep and reason.strip(), (path, line)
                 kind, _, keys = prefix.partition(" ")
