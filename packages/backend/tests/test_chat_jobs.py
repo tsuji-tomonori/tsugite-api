@@ -31,7 +31,7 @@ def test_worker_dispatch_and_result_lifecycle(monkeypatch):
     assert jobs.status(actor.subject, "request") == {}
     assert jobs.status("別の利用者", "request") is None
 
-    def answer(question, products, viewer, models):
+    def answer(question, load_assets, viewer, models):
         assert question == "検索" and viewer == actor
         return {"kind": "catalog", "keys": ["api"]}
 

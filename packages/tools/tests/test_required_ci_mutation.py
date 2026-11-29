@@ -69,7 +69,7 @@ def test_catalogue_diff_selects_only_affected_layers():
         (old + "run()\n", None),
         (old.replace(first, "make_case()"), None),
     ]:
-        selected = mutation_test.catalogue_changes(old, current)
+        selected = mutation_test.catalog_changes(old, current)
         assert selected == expected
         layers = mutation_test.changed_layers({runner, "packages/model/src/inference.py"}, selected)
         if selected is None:

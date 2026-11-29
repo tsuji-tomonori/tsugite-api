@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.power_meters import PowerMeter, PowerMeterCount, PowerMeterTotal
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (meter_id TEXT PRIMARY KEY, site TEXT NOT NULL, kwh INTEGER NOT NULL)",
     [("M03", "工場", 85), ("M09", "事務所", 20)],
 )
-app = create_product_app(db, "電力使用量", "電力計を設置場所や消費電力量（kWh）で検索します。")
+app = create_asset_app(db, "電力使用量", "電力計を設置場所や消費電力量（kWh）で検索します。")
 
 
 @app.get("/meters", summary="電力計を一覧で取得")

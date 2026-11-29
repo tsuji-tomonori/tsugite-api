@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.rail_services import TrainService, TrainServiceCount, TrainServiceRange
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (train_id TEXT PRIMARY KEY, line TEXT NOT NULL, delay_minutes INTEGER NOT NULL)",
     [("T12", "本線", 0), ("T24", "支線", 8)],
 )
-app = create_product_app(db, "列車運行", "列車を路線や遅延時間（分）で検索します。")
+app = create_asset_app(db, "列車運行", "列車を路線や遅延時間（分）で検索します。")
 
 
 @app.get("/trains", summary="列車を一覧で取得")

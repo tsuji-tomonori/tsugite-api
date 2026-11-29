@@ -2,7 +2,7 @@
 
 # Chat のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -38,430 +38,795 @@
 | [`TsugiteApi-Chat-WorkerRole`](#r-chatworkerrole318bb11d) | `AWS::IAM::Role` |
 | [`TsugiteApi-Chat-WorkerRole-DefaultPolicy`](#r-chatworkerroledefaultpolicy6ac3b172) | `AWS::IAM::Policy` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Chat-Decision`](#r-chatdecision5371bbb2) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-Decision` |
-| [`TsugiteApi-Chat-DecisionLogs`](#r-chatdecisionlogsb0e5327f) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-DecisionLogs` |
-| [`TsugiteApi-Chat-DecisionRole`](#r-chatdecisionrole0e801db4) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-DecisionRole` |
-| [`TsugiteApi-Chat-Generate`](#r-chatgeneratea82a2061) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-Generate` |
-| [`TsugiteApi-Chat-GenerateLogs`](#r-chatgeneratelogs5817eaa9) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-GenerateLogs` |
-| [`TsugiteApi-Chat-GenerateRole`](#r-chatgeneraterole68bf8276) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-GenerateRole` |
-| [`TsugiteApi-Chat-Jobs`](#r-chatjobs8d34933e) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-Jobs` |
-| [`TsugiteApi-Chat-Tool`](#r-chattool7cafc729) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-Tool` |
-| [`TsugiteApi-Chat-ToolLogs`](#r-chattoollogs48b47b23) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-ToolLogs` |
-| [`TsugiteApi-Chat-ToolRole`](#r-chattoolrole91ab8291) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-ToolRole` |
-| [`TsugiteApi-Chat-Worker`](#r-chatworker936aca13) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-Worker` |
-| [`TsugiteApi-Chat-WorkerLogs`](#r-chatworkerlogsbc291e87) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-WorkerLogs` |
-| [`TsugiteApi-Chat-WorkerRole`](#r-chatworkerrole318bb11d) | `TsugiteAPI` | `Chat` | `AWS-CDK` | `TsugiteApi-Chat-WorkerRole` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-chatdecision5371bbb2"></a>
 
-### `TsugiteApi-Chat-Decision`
+## `TsugiteApi-Chat-Decision`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　問い合わせの意図を判定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-DecisionRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `e81a6ca72fbc631bc7a52dcb55691e97ed4530bcbaed1d2e5b0a56121ab56191.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.MODEL_ROLE` | `decision` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.TOKENIZERS_PARALLELISM` | `false` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `EphemeralStorage.Size` | `512` | [`EphemeralStorage.Size`](parameters.md#p-aws-lambda-function-ephemeralstorage-size) |
-| `Handler` | `decision.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Chat-DecisionDependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `Layers[1]` | `${Ref:TsugiteApi-Chat-DecisionWeights}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Chat-DecisionLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `3008` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Chat-DecisionRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.14` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `35` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e81a6ca72fbc631bc7a52dcb55691e97ed4530bcbaed1d2e5b0a56121ab56191.zip` |
+| `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `decision` |
+| `Environment.Variables.TOKENIZERS_PARALLELISM` | 環境変数キー値のペア。 | `false` |
+| `EphemeralStorage.Size` | 関数の /tmp ディレクトリのサイズ。 | `512` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `decision.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Chat-DecisionDependencies}` |
+| `Layers[1]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Chat-DecisionWeights}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Chat-DecisionLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `3008` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Chat-DecisionRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.14` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `35` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-Decision` |
 
 <a id="r-chatdecisioncurrentversion07af862f4b1f462540bd592804b52702abe63fdc"></a>
 
-### `TsugiteApi-Chat-Decision-CurrentVersion`
+## `TsugiteApi-Chat-Decision-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　問い合わせの意図を判定するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:ChatDecisionCurrentVersion07AF862F4b1f462540bd592804b52702abe63fdcCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Decision}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatDecisionCurrentVersion07AF862F4b1f462540bd592804b52702abe63fdcCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Decision}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatdecisiondecision6ec4d701"></a>
 
-### `TsugiteApi-Chat-Decision-decision`
+## `TsugiteApi-Chat-Decision-decision`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　問い合わせの意図を判定するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Decision}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `ChatDecisionFollowDeployment82EB099F` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Chat-Decision-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionDecision}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Decision}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatDecisionFollowDeployment82EB099F` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Decision-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionDecision}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatdecisiondependencies749f360c"></a>
 
-### `TsugiteApi-Chat-DecisionDependencies`
+## `TsugiteApi-Chat-DecisionDependencies`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　判定モデルに必要な推論ライブラリを配布する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `CompatibleArchitectures[0]` | `x86_64` | [`CompatibleArchitectures[]`](parameters.md#p-aws-lambda-layerversion-compatiblearchitectures-item) |
-| `CompatibleRuntimes[0]` | `python3.14` | [`CompatibleRuntimes[]`](parameters.md#p-aws-lambda-layerversion-compatibleruntimes-item) |
-| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
-| `Content.S3Key` | `85ec33f20ffd83495be07cea5235d18cf355290c4ef8e2d23060b1d4bfcfb4a0.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
+| `CompatibleArchitectures[0]` | 互換性のある指示セットアーキテクチャのリスト。 | `x86_64` |
+| `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `85ec33f20ffd83495be07cea5235d18cf355290c4ef8e2d23060b1d4bfcfb4a0.zip` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatdecisionlogsb0e5327f"></a>
 
-### `TsugiteApi-Chat-DecisionLogs`
+## `TsugiteApi-Chat-DecisionLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　問い合わせの意図を判定するときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-DecisionLogs` |
 
 <a id="r-chatdecisionrole0e801db4"></a>
 
-### `TsugiteApi-Chat-DecisionRole`
+## `TsugiteApi-Chat-DecisionRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　問い合わせの意図を判定するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-DecisionRole` |
 
 <a id="r-chatdecisionroledefaultpolicy18aa4fed"></a>
 
-### `TsugiteApi-Chat-DecisionRole-DefaultPolicy`
+## `TsugiteApi-Chat-DecisionRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　問い合わせの意図を判定するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Chat-DecisionLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `ChatDecisionRoleDefaultPolicy18AA4FED` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Chat-DecisionRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-DecisionLogs.Arn}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `ChatDecisionRoleDefaultPolicy18AA4FED` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Chat-DecisionRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatdecisionweightsd4c5004b"></a>
 
-### `TsugiteApi-Chat-DecisionWeights`
+## `TsugiteApi-Chat-DecisionWeights`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　問い合わせの判定に使う学習済みの重みを配布する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `CompatibleArchitectures[0]` | `x86_64` | [`CompatibleArchitectures[]`](parameters.md#p-aws-lambda-layerversion-compatiblearchitectures-item) |
-| `CompatibleRuntimes[0]` | `python3.14` | [`CompatibleRuntimes[]`](parameters.md#p-aws-lambda-layerversion-compatibleruntimes-item) |
-| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
-| `Content.S3Key` | `e4c69b1fcff868cbf0083cce6b7c88a9bc81054a625b4f8d95d564fddab17722.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
+| `CompatibleArchitectures[0]` | 互換性のある指示セットアーキテクチャのリスト。 | `x86_64` |
+| `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `e4c69b1fcff868cbf0083cce6b7c88a9bc81054a625b4f8d95d564fddab17722.zip` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatgeneratea82a2061"></a>
 
-### `TsugiteApi-Chat-Generate`
+## `TsugiteApi-Chat-Generate`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　検索結果をもとにチャットの回答を生成する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-GenerateRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `9c16bedab1065306950f3c939ba4f00ef5f600b976bce8aa27bcb2e9c20b984c.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.MODEL_BUCKET` | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.MODEL_ROLE` | `generate` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.TOKENIZERS_PARALLELISM` | `false` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `EphemeralStorage.Size` | `512` | [`EphemeralStorage.Size`](parameters.md#p-aws-lambda-function-ephemeralstorage-size) |
-| `Handler` | `completion.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Chat-SdkDependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Chat-GenerateLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `3008` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Chat-GenerateRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `65` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `9c16bedab1065306950f3c939ba4f00ef5f600b976bce8aa27bcb2e9c20b984c.zip` |
+| `Environment.Variables.MODEL_BUCKET` | 環境変数キー値のペア。 | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` |
+| `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `generate` |
+| `Environment.Variables.TOKENIZERS_PARALLELISM` | 環境変数キー値のペア。 | `false` |
+| `EphemeralStorage.Size` | 関数の /tmp ディレクトリのサイズ。 | `512` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `completion.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Chat-SdkDependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Chat-GenerateLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `3008` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Chat-GenerateRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `65` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-Generate` |
 
 <a id="r-chatgeneratecurrentversion56c6f4d961551f8954cec9c316c8f57dd182e22c"></a>
 
-### `TsugiteApi-Chat-Generate-CurrentVersion`
+## `TsugiteApi-Chat-Generate-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　検索結果をもとにチャットの回答を生成するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:ChatGenerateCurrentVersion56C6F4D961551f8954cec9c316c8f57dd182e22cCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Generate}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatGenerateCurrentVersion56C6F4D961551f8954cec9c316c8f57dd182e22cCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Generate}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatgenerategenerateb0de9051"></a>
 
-### `TsugiteApi-Chat-Generate-generate`
+## `TsugiteApi-Chat-Generate-generate`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　検索結果をもとにチャットの回答を生成するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Generate}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `ChatGenerateFollowDeployment90B48D41` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Chat-Generate-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionGenerate}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Generate}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatGenerateFollowDeployment90B48D41` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Generate-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionGenerate}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatgeneratelogs5817eaa9"></a>
 
-### `TsugiteApi-Chat-GenerateLogs`
+## `TsugiteApi-Chat-GenerateLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　検索結果をもとにチャットの回答を生成するときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-GenerateLogs` |
 
 <a id="r-chatgeneraterole68bf8276"></a>
 
-### `TsugiteApi-Chat-GenerateRole`
+## `TsugiteApi-Chat-GenerateRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　検索結果をもとにチャットの回答を生成するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-GenerateRole` |
 
 <a id="r-chatgenerateroledefaultpolicy2c2238fa"></a>
 
-### `TsugiteApi-Chat-GenerateRole-DefaultPolicy`
+## `TsugiteApi-Chat-GenerateRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　検索結果をもとにチャットの回答を生成するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Chat-GenerateLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `s3:GetObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `arn:${Ref:AWS::Partition}:s3:::cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}/tsugite-chat-models/generate/*/model.gguf` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `ChatGenerateRoleDefaultPolicy2C2238FA` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Chat-GenerateRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-GenerateLogs.Arn}` |
+| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:s3:::cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}/tsugite-chat-models/generate/*/model.gguf` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `ChatGenerateRoleDefaultPolicy2C2238FA` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Chat-GenerateRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatjobs8d34933e"></a>
 
-### `TsugiteApi-Chat-Jobs`
+## `TsugiteApi-Chat-Jobs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::DynamoDB::Table`
+
+用途　非同期のチャット処理の進捗と回答を期限付きで保存する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-aws-dynamodb-table-deletionpolicy) |
-| `AttributeDefinitions[0].AttributeName` | `pk` | [`AttributeDefinitions[].AttributeName`](parameters.md#p-aws-dynamodb-table-attributedefinitions-item-attributename) |
-| `AttributeDefinitions[0].AttributeType` | `S` | [`AttributeDefinitions[].AttributeType`](parameters.md#p-aws-dynamodb-table-attributedefinitions-item-attributetype) |
-| `BillingMode` | `PAY_PER_REQUEST` | [`BillingMode`](parameters.md#p-aws-dynamodb-table-billingmode) |
-| `KeySchema[0].AttributeName` | `pk` | [`KeySchema`](parameters.md#p-aws-dynamodb-table-keyschema) |
-| `KeySchema[0].KeyType` | `HASH` | [`KeySchema`](parameters.md#p-aws-dynamodb-table-keyschema) |
-| `TimeToLiveSpecification.AttributeName` | `expires` | [`TimeToLiveSpecification.AttributeName`](parameters.md#p-aws-dynamodb-table-timetolivespecification-attributename) |
-| `TimeToLiveSpecification.Enabled` | `true` | [`TimeToLiveSpecification.Enabled`](parameters.md#p-aws-dynamodb-table-timetolivespecification-enabled) |
-| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-aws-dynamodb-table-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Delete` |
+| `AttributeDefinitions[0].AttributeName` | 属性の名前。 | `pk` |
+| `AttributeDefinitions[0].AttributeType` | 属性のデータタイプ: + S - 属性は型文字列 + N - 属性は型番 + B - 属性は型バイナリです | `S` |
+| `BillingMode` | 読み込みと書き込みのスループットと容量の管理方法についての料金を指定します。 | `PAY_PER_REQUEST` |
+| `KeySchema[0].AttributeName` | テーブルの主キーを構成する属性を指定します。 | `pk` |
+| `KeySchema[0].KeyType` | テーブルの主キーを構成する属性を指定します。 | `HASH` |
+| `TimeToLiveSpecification.AttributeName` | TTL属性の名前は、テーブル内のアイテムの有効期限を格納するために使われます。 + TTLを有効にするか、TTLが既に有効になっている場合、または TTL が要求されます。 + このプロパティを更新するには、まず TTL を無効にし、 TTL を新しい属性名で有効化する必要があります。 | `expires` |
+| `TimeToLiveSpecification.Enabled` | テーブルの TTL が有効 (true) か無効 (false) であるかどうかを示します。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-Jobs` |
 
 <a id="r-chatsdkdependencies5a6bb05f"></a>
 
-### `TsugiteApi-Chat-SdkDependencies`
+## `TsugiteApi-Chat-SdkDependencies`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　ツール選択と回答生成の関数で共通の依存パッケージを読み込む。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `CompatibleArchitectures[0]` | `x86_64` | [`CompatibleArchitectures[]`](parameters.md#p-aws-lambda-layerversion-compatiblearchitectures-item) |
-| `CompatibleRuntimes[0]` | `python3.15` | [`CompatibleRuntimes[]`](parameters.md#p-aws-lambda-layerversion-compatibleruntimes-item) |
-| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
-| `Content.S3Key` | `fc2a839c07ea37e7b78eede853627d9a5414ba378f78d24a60e9934eecf7819f.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
+| `CompatibleArchitectures[0]` | 互換性のある指示セットアーキテクチャのリスト。 | `x86_64` |
+| `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `fc2a839c07ea37e7b78eede853627d9a5414ba378f78d24a60e9934eecf7819f.zip` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chattool7cafc729"></a>
 
-### `TsugiteApi-Chat-Tool`
+## `TsugiteApi-Chat-Tool`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　問い合わせに適したツールを選ぶ。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Chat-ToolRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-ToolRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `10d557b28c6b2387f3bccb623f5fb18904e245222b5b3cedb10c29f27107ecd1.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.MODEL_BUCKET` | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.MODEL_ROLE` | `tool` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.TOKENIZERS_PARALLELISM` | `false` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `EphemeralStorage.Size` | `512` | [`EphemeralStorage.Size`](parameters.md#p-aws-lambda-function-ephemeralstorage-size) |
-| `Handler` | `completion.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Chat-SdkDependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Chat-ToolLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `3008` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Chat-ToolRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `65` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `10d557b28c6b2387f3bccb623f5fb18904e245222b5b3cedb10c29f27107ecd1.zip` |
+| `Environment.Variables.MODEL_BUCKET` | 環境変数キー値のペア。 | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` |
+| `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `tool` |
+| `Environment.Variables.TOKENIZERS_PARALLELISM` | 環境変数キー値のペア。 | `false` |
+| `EphemeralStorage.Size` | 関数の /tmp ディレクトリのサイズ。 | `512` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `completion.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Chat-SdkDependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Chat-ToolLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `3008` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Chat-ToolRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `65` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-Tool` |
 
 <a id="r-chattoolcurrentversion49722303cf45c15d83001d8f508d26da65ecdfc4"></a>
 
-### `TsugiteApi-Chat-Tool-CurrentVersion`
+## `TsugiteApi-Chat-Tool-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　問い合わせに適したツールを選ぶための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:ChatToolCurrentVersion49722303cf45c15d83001d8f508d26da65ecdfc4Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Tool}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatToolCurrentVersion49722303cf45c15d83001d8f508d26da65ecdfc4Commit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Tool}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chattooltool87d5efac"></a>
 
-### `TsugiteApi-Chat-Tool-tool`
+## `TsugiteApi-Chat-Tool-tool`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　問い合わせに適したツールを選ぶときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Tool}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `ChatToolFollowDeployment8B673D27` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Chat-Tool-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionTool}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Tool}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatToolFollowDeployment8B673D27` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Tool-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionTool}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chattoollogs48b47b23"></a>
 
-### `TsugiteApi-Chat-ToolLogs`
+## `TsugiteApi-Chat-ToolLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　問い合わせに適したツールを選ぶときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-ToolLogs` |
 
 <a id="r-chattoolrole91ab8291"></a>
 
-### `TsugiteApi-Chat-ToolRole`
+## `TsugiteApi-Chat-ToolRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　問い合わせに適したツールを選ぶための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-ToolRole` |
 
 <a id="r-chattoolroledefaultpolicy0a394e2c"></a>
 
-### `TsugiteApi-Chat-ToolRole-DefaultPolicy`
+## `TsugiteApi-Chat-ToolRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　問い合わせに適したツールを選ぶために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Chat-ToolLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `s3:GetObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `arn:${Ref:AWS::Partition}:s3:::cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}/tsugite-chat-models/tool/*/model.gguf` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `ChatToolRoleDefaultPolicy0A394E2C` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Chat-ToolRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-ToolLogs.Arn}` |
+| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:s3:::cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}/tsugite-chat-models/tool/*/model.gguf` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `ChatToolRoleDefaultPolicy0A394E2C` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Chat-ToolRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatworker936aca13"></a>
 
-### `TsugiteApi-Chat-Worker`
+## `TsugiteApi-Chat-Worker`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分ける。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-WorkerRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `3ffcef5b2977652be9d4ab7b6b2d0f741706d04ae3ed9dbf5f2e59253bf6484f.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.CHAT_DECISION` | `${Ref:TsugiteApi-Chat-Decision-decision}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.CHAT_GENERATE` | `${Ref:TsugiteApi-Chat-Generate-generate}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.CHAT_TABLE` | `${Ref:TsugiteApi-Chat-Jobs}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.CHAT_TOOL` | `${Ref:TsugiteApi-Chat-Tool-tool}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_HOST` | `${GetAtt:TsugiteApi-Database.Endpoint}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_USER` | `tsugite_chat` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `app.core.chat_jobs.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Runtime-Dependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Chat-WorkerLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `768` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Chat-WorkerRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `145` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `3ffcef5b2977652be9d4ab7b6b2d0f741706d04ae3ed9dbf5f2e59253bf6484f.zip` |
+| `Environment.Variables.CHAT_DECISION` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Decision-decision}` |
+| `Environment.Variables.CHAT_GENERATE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Generate-generate}` |
+| `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
+| `Environment.Variables.CHAT_TOOL` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Tool-tool}` |
+| `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
+| `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_chat` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `app.core.chat_jobs.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Chat-WorkerLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Chat-WorkerRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `145` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-Worker` |
 
 <a id="r-chatworkercurrentversioncff833b26135595c31f43376dbbbfc3a2bb9e38e"></a>
 
-### `TsugiteApi-Chat-Worker-CurrentVersion`
+## `TsugiteApi-Chat-Worker-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:ChatWorkerCurrentVersionCFF833B26135595c31f43376dbbbfc3a2bb9e38eCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Worker}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatWorkerCurrentVersionCFF833B26135595c31f43376dbbbfc3a2bb9e38eCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Worker}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatworkerchatworkerdc92333d"></a>
 
-### `TsugiteApi-Chat-Worker-chat-worker`
+## `TsugiteApi-Chat-Worker-chat-worker`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Worker}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `ChatWorkerFollowDeploymentB6C53D83` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Chat-Worker-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionWorker}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Worker}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatWorkerFollowDeploymentB6C53D83` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Worker-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionWorker}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatworkerchatworkereventinvokeconfig5524288a"></a>
 
-### `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig`
+## `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::EventInvokeConfig`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるときの非同期イベントの有効期限と再試行回数を制御する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Chat-Worker}` | [`FunctionName`](parameters.md#p-aws-lambda-eventinvokeconfig-functionname) |
-| `MaximumEventAgeInSeconds` | `120` | [`MaximumEventAgeInSeconds`](parameters.md#p-aws-lambda-eventinvokeconfig-maximumeventageinseconds) |
-| `MaximumRetryAttempts` | `0` | [`MaximumRetryAttempts`](parameters.md#p-aws-lambda-eventinvokeconfig-maximumretryattempts) |
-| `Qualifier.Fn::Select[0]` | `7` | [`Qualifier`](parameters.md#p-aws-lambda-eventinvokeconfig-qualifier) |
-| `Qualifier.Fn::Select[1].Fn::Split[0]` | `:` | [`Qualifier`](parameters.md#p-aws-lambda-eventinvokeconfig-qualifier) |
-| `Qualifier.Fn::Select[1].Fn::Split[1]` | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` | [`Qualifier`](parameters.md#p-aws-lambda-eventinvokeconfig-qualifier) |
+| `FunctionName` | Lambda関数の名前。 *Minimum* : 1 *Maximum* : 64 *Pattern* : ([a-zA-Z0-9-_]+) | `${Ref:TsugiteApi-Chat-Worker}` |
+| `MaximumEventAgeInSeconds` | Lambdaが処理する機能に送信するリクエストの最大年齢。 | `120` |
+| `MaximumRetryAttempts` | 関数がエラーを返すときに再試行する回数の最大数。 | `0` |
+| `Qualifier.Fn::Select[0]` | バージョンまたはエイリアスの識別子。 - *Version* - バージョン番号。 - *Alias* - エイリアス名。 - *Latest* - 未公開バージョンを指定するには、$LATESTを使用します。 | `7` |
+| `Qualifier.Fn::Select[1].Fn::Split[0]` | バージョンまたはエイリアスの識別子。 - *Version* - バージョン番号。 - *Alias* - エイリアス名。 - *Latest* - 未公開バージョンを指定するには、$LATESTを使用します。 | `:` |
+| `Qualifier.Fn::Select[1].Fn::Split[1]` | バージョンまたはエイリアスの識別子。 - *Version* - バージョン番号。 - *Alias* - エイリアス名。 - *Latest* - 未公開バージョンを指定するには、$LATESTを使用します。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-chatworkerlogsbc291e87"></a>
 
-### `TsugiteApi-Chat-WorkerLogs`
+## `TsugiteApi-Chat-WorkerLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-WorkerLogs` |
 
 <a id="r-chatworkerrole318bb11d"></a>
 
-### `TsugiteApi-Chat-WorkerRole`
+## `TsugiteApi-Chat-WorkerRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Chat` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Chat-WorkerRole` |
 
 <a id="r-chatworkerroledefaultpolicy6ac3b172"></a>
 
-### `TsugiteApi-Chat-WorkerRole-DefaultPolicy`
+## `TsugiteApi-Chat-WorkerRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分けるために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action` | `dsql:DbConnect` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Database.ResourceArn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `${GetAtt:TsugiteApi-Chat-WorkerLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Resource` | `${Ref:TsugiteApi-Chat-Decision-decision}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[3].Resource` | `${Ref:TsugiteApi-Chat-Tool-tool}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[4].Resource` | `${Ref:TsugiteApi-Chat-Generate-generate}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Action[0]` | `dynamodb:GetItem` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Action[1]` | `dynamodb:UpdateItem` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[5].Resource` | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `ChatWorkerRoleDefaultPolicy6AC3B172` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Chat-WorkerRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `dsql:DbConnect` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Database.ResourceArn}` |
+| `PolicyDocument.Statement[1].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[1].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-WorkerLogs.Arn}` |
+| `PolicyDocument.Statement[2].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Decision-decision}` |
+| `PolicyDocument.Statement[3].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[3].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Tool-tool}` |
+| `PolicyDocument.Statement[4].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[4].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[4].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Generate-generate}` |
+| `PolicyDocument.Statement[5].Action[0]` | ポリシー文書。 | `dynamodb:GetItem` |
+| `PolicyDocument.Statement[5].Action[1]` | ポリシー文書。 | `dynamodb:UpdateItem` |
+| `PolicyDocument.Statement[5].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[5].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `ChatWorkerRoleDefaultPolicy6AC3B172` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Chat-WorkerRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |

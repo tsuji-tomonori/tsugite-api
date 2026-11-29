@@ -6,6 +6,8 @@ from pathlib import Path
 
 from aws_cdk import CfnResource, DefaultStackSynthesizer, TagManager
 
+from .descriptions import resource_description
+
 
 def preserve_logical_ids(stack):
     """Keep existing physical resources when moving their constructs under new parents."""
@@ -43,15 +45,20 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
                 component = "Portal"
             elif component == "CDKMetadata":
                 component = "Stack"
+            name = resource_name(resource)
             tags = {
                 "Application": "TsugiteAPI",
                 "ManagedBy": "AWS-CDK",
                 "Component": component,
-                "Name": resource_name(resource),
+                "Name": name,
             }
             manager = TagManager.of(resource)
             if manager is not None:
                 for key, value in tags.items():
                     manager.set_tag(key, value)
-            resource.add_metadata("Tsugite", tags)
+            relative_name = name.removeprefix(stack.node.path.replace("/", "-") + "-")
+            resource.add_metadata(
+                "Tsugite",
+                tags | {"Description": resource_description(relative_name, resource.cfn_resource_type)},
+            )
         super().synthesize(session)

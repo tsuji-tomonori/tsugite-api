@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from app.apis.gateway import allowed_path, operation_template
+from app.apis.gateway import operation_template
 from pytest_given import given, scenario, then, when
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
@@ -207,9 +207,8 @@ def test_route_contract():
     """OpenAPIの固定パスを優先し、許可された操作だけを通す"""
     spec = {"paths": {"/notes/{id}": {"get": {}}, "/notes/admin": {"post": {}}}}
     assert operation_template(spec, "GET", "/notes/123") == "/notes/{id}"
-    assert allowed_path(spec, "GET", "/notes/123")
-    assert not allowed_path(spec, "GET", "/notes/admin")
-    assert not allowed_path(spec, "GET", "/notes/..")
+    assert operation_template(spec, "GET", "/notes/admin") is None
+    assert operation_template(spec, "GET", "/notes/..") is None
 
 
 def test_demo_disabled_on_lambda(monkeypatch):

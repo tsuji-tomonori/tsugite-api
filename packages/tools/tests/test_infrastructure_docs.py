@@ -15,7 +15,9 @@ def test_component_parameter_sheet(tmp_path):
     resources = {
         "OriginalId": {
             "Type": "AWS::SSM::Parameter",
-            "Metadata": {"Tsugite": {"Component": "Bindings"}},
+            "Metadata": {
+                "Tsugite": {"Component": "Bindings", "Description": "実行時の接続先を保管する。"}
+            },
             "Properties": {
                 "Tags": [{"Key": "Name", "Value": "設定パラメーター"}],
                 "Value": {
@@ -29,7 +31,11 @@ def test_component_parameter_sheet(tmp_path):
         "Helper": {
             "Type": "Custom::Helper",
             "Metadata": {
-                "Tsugite": {"Component": "Portal", "Name": "配備ヘルパー"},
+                "Tsugite": {
+                    "Component": "Portal",
+                    "Name": "配備ヘルパー",
+                    "Description": "画面を配備する。",
+                },
                 "aws:cdk:path": "内部パス",
             },
         },
@@ -40,19 +46,22 @@ def test_component_parameter_sheet(tmp_path):
     sheet = (out / "component-Bindings.md").read_text(encoding="utf-8")
     assert "2コンポーネント、2リソース" in index
     assert "[`設定パラメーター`](#r-originalid)" in sheet and "Custom::Helper" not in sheet
-    assert "| `Value.targets[0].arn` | `${GetAtt:Fn.Arn}` |" in sheet
-    assert "| `Unknown.Fn::If[1]` | `${Ref:Target}` |" in sheet
-    assert "| `Text.enabled` | `false` |" in sheet
-    assert "| `Text.empty` | `（空の配列）` |" in sheet
-    assert "| `Text.prefix` | <code>a&#124;b</code> |" in sheet
-    assert "| `DeletionPolicy` | `Retain` |" in sheet
+    assert "| `Value.targets[0].arn` | AWS公開仕様に説明なし | `${GetAtt:Fn.Arn}` |" in sheet
+    assert "| `Unknown.Fn::If[1]` | AWS公開仕様に説明なし | `${Ref:Target}` |" in sheet
+    assert "| `Text.enabled` | AWS公開仕様に説明なし | `false` |" in sheet
+    assert "| `Text.empty` | AWS公開仕様に説明なし | `（空の配列）` |" in sheet
+    assert "| `Text.prefix` | AWS公開仕様に説明なし | <code>a&#124;b</code> |" in sheet
+    assert "| `DeletionPolicy` | スタック削除時の扱い | `Retain` |" in sheet
     portal = (out / "component-Portal.md").read_text(encoding="utf-8")
     assert "配備ヘルパー" in portal and "内部パス" not in portal
     assert "Tags[" not in sheet and "Metadata" not in sheet
-    tag_table = sheet.split("## タグ")[1].split("## 設定値")[0]
-    assert (
-        "| リソース名 | `Name` |" in tag_table and "](#r-originalid) | `設定パラメーター` |" in tag_table
-    )
+    section = sheet.split("## `設定パラメーター`")[1]
+    assert "リソースタイプ　`AWS::SSM::Parameter`" in section
+    assert "用途　実行時の接続先を保管する。" in section
+    settings_table, tag_table = section.split("### タグ")
+    assert "| 設定項目 | 定義 | 設定値 |" in settings_table and "| `Name` |" not in settings_table
+    assert "| `Name` | `設定パラメーター` |" in tag_table
+    assert "| — | タグなし |" in portal and "| — | 設定項目なし | — |" in portal
 
     expected = {p.name: p.read_bytes() for p in out.iterdir()}
     generate(template, out, schemas={})
@@ -73,8 +82,20 @@ def test_missing_component_identifies_resource(tmp_path):
         generate(template, tmp_path / "docs", schemas={})
 
 
+def test_missing_resource_description(tmp_path):
+    """空白だけの用途は、該当するリソース名を示して設計書の生成を止める。"""
+    template = tmp_path / "stack.template.json"
+    resource = {
+        "Type": "Custom::Thing",
+        "Metadata": {"Tsugite": {"Component": "Portal", "Description": " "}},
+    }
+    template.write_text(json.dumps({"Resources": {"MissingPurpose": resource}}))
+    with pytest.raises(ValueError, match=r"MissingPurpose: Metadata.Tsugite.Description"):
+        generate(template, tmp_path / "docs", schemas={})
+
+
 def test_schema_translation_delta(tmp_path):
-    """ネストした定義と制約を掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。"""
+    """ネストした定義と設定値を同じ行に掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。"""
     schema = {
         "properties": {"Rules": {"type": "array", "items": {"$ref": "#/definitions/Rule"}}},
         "definitions": {
@@ -90,14 +111,21 @@ def test_schema_translation_delta(tmp_path):
     schemas = {"AWS::Example::Thing": schema}
     resource = {
         "Type": "AWS::Example::Thing",
-        "Metadata": {"Tsugite": {"Component": "Runtime"}},
+        "Metadata": {"Tsugite": {"Component": "Runtime", "Description": "実行設定を読み込む。"}},
         "Properties": {"Tags": {"Name": "実行設定"}, "Rules": [{"Mode": "ON", "Size": 4}, {"Size": 5}]},
     }
     template = tmp_path / "template.json"
     resource["DependsOn"] = "Other"
     other = {
-        "Type": "Custom::Helper",
-        "Metadata": {"Tsugite": {"Name": "ヘルパー", "Component": "Runtime"}},
+        "Type": "Custom::CDKBucketDeployment",
+        "Properties": {"Prune": False},
+        "Metadata": {
+            "Tsugite": {
+                "Name": "ヘルパー",
+                "Component": "Runtime",
+                "Description": "実行設定を読み込む。",
+            }
+        },
     }
     template.write_text(
         json.dumps(
@@ -115,12 +143,19 @@ def test_schema_translation_delta(tmp_path):
         generate(template, out, schemas=schemas, translate=translate)
 
     render()
-    reference = (out / "parameters.md").read_text()
-    assert "Rules[].Mode" in reference and "候補 ON / OFF" in reference
-    assert "訳 The size." in reference and "最小 0、最大 8" in reference
-    sheet = (out / "component-Runtime.md").read_text()
-    assert "`DependsOn` | `ヘルパー`" in sheet and "CDK" not in sheet
-    assert "Rules[1].Size" in sheet
+    assert not (out / "parameters.md").exists()
+    sheet = (out / "component-Runtime.md").read_text(encoding="utf-8")
+    assert (
+        "| `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `false` |"
+        in sheet
+    )
+    first = sheet.split("## `実行設定`")[1].split("### タグ")[0]
+    assert "| `Rules[0].Mode` | 訳 The mode. | `ON` |" in first
+    assert "| `Rules[1].Size` | 訳 The size. | `5` |" in first
+    assert "| `DependsOn` | 先に作成するリソース | `ヘルパー` |" in first
+    assert (
+        "型・許容値" not in sheet and "parameters.md" not in sheet and "AWS::CDK::Metadata" not in sheet
+    )
     timestamps = {f: f.stat().st_mtime_ns for f in out.iterdir()}
     render()
     assert calls == [["The mode.", "The size."]]
@@ -129,7 +164,7 @@ def test_schema_translation_delta(tmp_path):
     render()
     assert calls[-1] == ["New size."]
     assert "The size." not in (out / "translations.json").read_text()
-    assert (out / "component-Runtime.md").stat().st_mtime_ns == timestamps[out / "component-Runtime.md"]
+    assert "訳 New size." in (out / "component-Runtime.md").read_text(encoding="utf-8")
 
 
 def test_region_schemas_and_verified_download(tmp_path, monkeypatch):
@@ -198,11 +233,5 @@ def test_documentation_fills_missing_nested_descriptions(tmp_path, monkeypatch):
         "maximum": 7,
         "type": "integer",
     }
-    assert infra_schema.definition(schema, "Properties.Mode")[2] == "文字列、候補 ON / OFF"
-    assert "HTTP / AWS" in infra_schema.domain(
-        {"description": "One of the following:\n`HTTP`: ...\n`AWS`: ..."}
-    )
-    assert "候補" not in infra_schema.domain(
-        {"description": "Valid values are any string matching `ARN`."}
-    )
+    assert infra_schema.definition(schema, "Properties.Mode").startswith("The mode.")
     assert not infra_schema.matches(r"\p{L}", "A")

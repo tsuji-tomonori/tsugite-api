@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.exchange_rates import ExchangeRate, ExchangeRateCount, ExchangeRateRange
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (currency TEXT PRIMARY KEY, region TEXT NOT NULL, rate INTEGER NOT NULL)",
     [("JPY", "日本", 1), ("USD", "米国", 150)],
 )
-app = create_product_app(db, "為替レート", "円換算に使う基準通貨と適用レートを取得します。")
+app = create_asset_app(db, "為替レート", "円換算に使う基準通貨と適用レートを取得します。")
 
 
 @app.get("/rates", summary="為替レートを一覧で取得")

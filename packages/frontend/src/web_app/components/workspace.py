@@ -15,7 +15,7 @@ from components import credential_views
 from components import workspace_views as directory
 from components.controls import btn, field
 from components.page_heading import page_heading
-from components.workspace_members import members_view, membership_editor
+from components.workspace_members import affiliation_editor, members_view
 from components.workspace_monitor import monitoring_view
 
 
@@ -98,11 +98,11 @@ def monitor_panel(target: UnitView) -> None:
         unavailable()
 
 
-def membership_panel(target: UnitView) -> None:
+def affiliation_panel(target: UnitView) -> None:
     """管理者に対象者の所属編集欄を表示する。"""
     if len(target.parts) in (2, 3) and target.data["admin"]:
         subject = target.parts[2] if len(target.parts) == 3 else None
-        membership_editor(target.root, target.unit, target.data, subject)
+        affiliation_editor(target.root, target.unit, target.data, subject)
     else:
         unavailable()
 
@@ -153,7 +153,7 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         return
     directory.link("詳細に戻る", directory.url(root, "detail", unit["id"]))
     # 旧URLやパーセント符号化された操作名でも同じ権限検査を通す。
-    panel = draw or {"edit": edit_panel, "monitor": monitor_panel, "member": membership_panel}.get(
+    panel = draw or {"edit": edit_panel, "monitor": monitor_panel, "member": affiliation_panel}.get(
         parts[0]
     )
     if panel:

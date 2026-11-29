@@ -19,3 +19,17 @@ def test_components_do_not_import_the_stack():
             if imported.split(".")[:2] == ["src", "stack"]:
                 errors.append(f"{path.relative_to(ROOT)}:{line}: {imported}")
     assert not errors, errors
+
+
+def test_cdk_description_assertion_is_present():
+    """CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。"""
+    source = ROOT / "packages/infra/tests/test_cdk_regression.py"
+    tests = {
+        node.name: node
+        for node in ast.parse(source.read_bytes()).body
+        if isinstance(node, ast.FunctionDef)
+    }
+    body = tests["test_every_resource_has_description"]
+    calls = {ast.unparse(node.func) for node in ast.walk(body) if isinstance(node, ast.Call)}
+    assert {"Template.from_stack", "template.all_resources", "Match.string_like_regexp"} <= calls
+    assert any(isinstance(node, ast.Constant) and node.value == "Description" for node in ast.walk(body))

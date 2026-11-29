@@ -4,7 +4,7 @@ import json
 from typing import Annotated
 
 from app.apis.governance.directory import audit
-from app.apis.governance.members import administrator
+from app.apis.governance.members import require_admin
 from app.core.metadata import BUILTIN_FIELDS
 from app.dependencies import DB, User
 from app.schemas import outputs
@@ -31,7 +31,7 @@ def save_field(
     actor: User,
     db: DB,
 ):
-    administrator(actor)
+    require_admin(actor)
     builtin = BUILTIN_FIELDS.get(key)
     if builtin and data.label != builtin["label"]:
         raise HTTPException(409, "標準項目の名称は変更できません")

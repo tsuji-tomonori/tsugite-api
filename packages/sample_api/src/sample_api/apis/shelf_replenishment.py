@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.shelf_replenishment import Refill, RefillCount, RefillRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "shelf_label TEXT NOT NULL, refill_units INTEGER NOT NULL)",
     [("F01", "日用品", "棚A-2", 6), ("F02", "飲料", "棚B-1", 24)],
 )
-app = create_product_app(db, "売場補充指示", "売場の陳列棚ごとに補充指示と補充予定数を確認します。")
+app = create_asset_app(db, "売場補充指示", "売場の陳列棚ごとに補充指示と補充予定数を確認します。")
 
 
 @app.get("/refills", summary="売場補充指示を一覧で取得")

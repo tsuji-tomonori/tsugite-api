@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from aws_cdk import App, AssetStaging, Environment
-from aws_cdk.assertions import Template
+from aws_cdk.assertions import Match, Template
 
 from packages.infra.src import stack
 from packages.infra.src.stack import CatalogStack
@@ -24,6 +24,17 @@ def catalog_stack(tmp_path):
         env=Environment(account="111111111111", region="ap-northeast-1"),
         analytics_reporting=False,
     )
+
+
+def test_every_resource_has_description(catalog_stack):
+    """各リソース型の全件に空白以外の用途が合成されることをCDKで検査する。"""
+    template = Template.from_stack(catalog_stack)
+    kinds = {resource["Type"] for resource in template.to_json()["Resources"].values()}
+    assert kinds
+    for kind in kinds:
+        template.all_resources(
+            kind, {"Metadata": {"Tsugite": {"Description": Match.string_like_regexp(r"\S")}}}
+        )
 
 
 def test_cloudformation_structure_matches_snapshot(catalog_stack):
