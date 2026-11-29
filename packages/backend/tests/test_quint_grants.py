@@ -124,7 +124,7 @@ def test_product_history(states, portal):
     url = "/api/apis/" + asset
     grant_id = f"{asset}/finance/sandbox"
     for step in states:
-        op = step["operation"]
+        op = step["productOperation"]
         record = portal.get(url, headers=owner).raise_for_status().json()
         params = {"revision": record["revision"]}
         if op == "submitPublication":
@@ -164,8 +164,8 @@ def test_product_history(states, portal):
             product = db.get_one(Asset, asset)
             assert bool(product.publication_request) == step["pendingReview"]
             right = db.get(Access, grant_id)
-            assert (product.published, bool(product.removed_at)) == (step["listed"], step["removed"])
-            assert (right.status if right else "absent") == step["status"]
+            assert (product.published, bool(product.removed_at)) == (step["catalogListed"], step["removed"])
+            assert (right.status if right else "absent") == step["accessStatus"]
 
 
 @pytest.mark.parametrize("states", histories("automatic"))

@@ -246,3 +246,15 @@ def test_condition_contains_multiple_paragraphs_and_list():
     condition, = gate.clauses(body)
     assert condition.key == "AC-04" and "第一段落。" in condition.text
     assert condition.refs == {"review.approveTest"}
+
+
+def test_requirement_id_survives_title_edit(pr):
+    """表題を直しても登録済みの要件IDを変更した場合は拒否する。"""
+    path, commit = pr
+    original = item(POLICY).replace("\n", "\n<!-- REQ-777 -->\n", 1)
+    path.write_text(original)
+    base = commit()
+    path.write_text(original.replace("REQ-777", "REQ-778"))
+    commit()
+    with pytest.raises(ValueError, match="既存の要件ID"):
+        gate.check(base)

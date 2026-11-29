@@ -1225,148 +1225,148 @@
   ],
   "products.deleteTest": [
     {
-      "listed": false,
-      "operation": "init",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "init",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "submitPublication",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": true,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "submitPublication",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "publish",
+      "accessStatus": "absent",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "publish",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "apply",
+      "accessStatus": "pending",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "pending"
+      "productOperation": "apply",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "approve",
+      "accessStatus": "approved",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "approved"
+      "productOperation": "approve",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "delete",
+      "accessStatus": "revoked",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": true,
-      "status": "revoked"
+      "productOperation": "delete",
+      "removed": true
     }
   ],
   "products.editTest": [
     {
-      "listed": false,
-      "operation": "init",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "init",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "submitPublication",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": true,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "submitPublication",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "rename",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "rename",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "submitPublication",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": true,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "submitPublication",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "publish",
+      "accessStatus": "absent",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "publish",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "apply",
+      "accessStatus": "pending",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "pending"
+      "productOperation": "apply",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "approve",
+      "accessStatus": "approved",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "approved"
+      "productOperation": "approve",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "rename",
+      "accessStatus": "approved",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "approved"
+      "productOperation": "rename",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "structure",
+      "accessStatus": "revoked",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "revoked"
+      "productOperation": "structure",
+      "removed": false
     }
   ],
   "products.pendingEditTest": [
     {
-      "listed": false,
-      "operation": "init",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "init",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "submitPublication",
+      "accessStatus": "absent",
+      "catalogListed": false,
       "pendingReview": true,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "submitPublication",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "publish",
+      "accessStatus": "absent",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "absent"
+      "productOperation": "publish",
+      "removed": false
     },
     {
-      "listed": true,
-      "operation": "apply",
+      "accessStatus": "pending",
+      "catalogListed": true,
       "pendingReview": false,
-      "removed": false,
-      "status": "pending"
+      "productOperation": "apply",
+      "removed": false
     },
     {
-      "listed": false,
-      "operation": "structure",
+      "accessStatus": "rejected",
+      "catalogListed": false,
       "pendingReview": false,
-      "removed": false,
-      "status": "rejected"
+      "productOperation": "structure",
+      "removed": false
     }
   ],
   "profiles.profileTest": [

@@ -7,10 +7,10 @@ module listing {
   action apply = all { p::apply, g::apply }
   action approve = all { p::approve, g::approve }
   action unpublish = all { p::unpublish, g::unpublish }
-  action invoke = all { p::result("invoke", p::listed, false, p::status), g::invokeFor(true,true,true) }
+  action invoke = all { p::result("invoke", p::catalogListed, false, p::accessStatus), g::invokeFor(true,true,true) }
   action step = any { apply, approve, unpublish, invoke }
   /// 掲載を取り下げても両モデルの利用権は一致し、既存の承認済み利用権による呼び出しが通る。
-  val safe = p::listed == g::listed and p::status == g::status and
-    (g::operation == "invoke" implies g::forwarded == (p::status == "approved"))
+  val safe = p::catalogListed == g::listed and p::accessStatus == g::status and
+    (g::operation == "invoke" implies g::forwarded == (p::accessStatus == "approved"))
   run delistTest = init.then(apply).then(approve).then(unpublish).then(invoke).expect(g::forwarded)
 }

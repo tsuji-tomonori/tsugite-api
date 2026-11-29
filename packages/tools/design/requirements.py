@@ -97,7 +97,9 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         for decision in re.findall(r"^<!-- ADR (.+?) -->$", item.body, re.MULTILINE):
             reason = item.body.partition("## なぜ必要か\n")[2].partition("\n## ")[0].strip()
             excluded = item.body.partition("## 却下した方針\n")[2].partition("### 変更履歴")[0].strip()
-            decisions.extend(["", f"## {decision}", "", reason, "", link(item)])
+            context = item.body.partition("## 背景\n")[2].partition("\n## ")[0]
+            context = re.sub(r"<!-- ADR .+? -->", "", context).strip()
+            decisions.extend(["", f"## {decision}", "", context, "", reason, "", link(item)])
             if excluded:
                 decisions.extend(["", f"比較した案　{excluded}"])
     dev = ["# 開発規約", "", "[製品要件](index.md)"]

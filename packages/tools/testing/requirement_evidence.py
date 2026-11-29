@@ -4,6 +4,7 @@ import argparse
 import ast
 import json
 import os
+import re
 import shutil
 import sys
 import tomllib
@@ -48,6 +49,11 @@ def replay_functions(root: Path):
                         raise ValueError(f"{domain}: 再生先の重複")
                     domains[domain] = f"{path.relative_to(root).as_posix()}::{fn.name}"
     return domains
+
+
+def evidence_name(body: str, fallback: str) -> str:
+    marker = re.search(r"^<!-- (REQ-\d{3,}) -->$", body, re.MULTILINE)
+    return marker[1] if marker else fallback
 
 
 def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
@@ -233,8 +239,11 @@ def render(
     for title, checks in requirements.items():
         source = source_items.get(title, ITEMS / (title + ".md"))
         heading = title
+        page_stem = title
         if title in source_items:
-            heading = source.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ").replace("**", "")
+            body = source.read_text(encoding="utf-8")
+            page_stem = evidence_name(body, title)
+            heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
@@ -341,7 +350,7 @@ def render(
             ElementTree.SubElement(record, "failure", message=verdict).text = "\n".join(rows)
         elif verdict != "合格":
             ElementTree.SubElement(record, "skipped", message=verdict)
-        page = pages / (title + ".md")
+        page = pages / (page_stem + ".md")
         xml = page.with_suffix(".xml")
         ElementTree.ElementTree(evidence).write(xml, encoding="utf-8", xml_declaration=True)
         page.write_text(
