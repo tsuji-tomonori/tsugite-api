@@ -14,6 +14,8 @@ from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from packages.tools.design.requirements import requirement_id
+
 ITEMS = Path("docs/requirements/items")
 AWS = "tests/e2e/aws"
 BROWSER = "tests/e2e/browser"
@@ -55,7 +57,7 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
     errors = []
     functions: dict[Path, set[str]] = {}
     drivers = replay_functions(root)
-    for item in sorted((root / ITEMS).glob("*.md")):
+    for item in sorted((root / ITEMS).rglob("*.md")):
         checks = []
         lines = item.read_text(encoding="utf-8").splitlines()
         replay_ids = defaultdict(set)
@@ -229,7 +231,15 @@ def render(
     suite = ElementTree.Element("testsuite", name="要件別の受入テスト")
     verdicts: Counter[str] = Counter()
     failed = bool(errors)
+    source_items = {path.stem: path for path in ITEMS.rglob("*.md")}
     for title, checks in requirements.items():
+        source = source_items.get(title, ITEMS / (title + ".md"))
+        heading = title
+        page_stem = title
+        if title in source_items:
+            body = source.read_text(encoding="utf-8")
+            page_stem = requirement_id(body) or title
+            heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
@@ -336,13 +346,13 @@ def render(
             ElementTree.SubElement(record, "failure", message=verdict).text = "\n".join(rows)
         elif verdict != "合格":
             ElementTree.SubElement(record, "skipped", message=verdict)
-        page = pages / (title + ".md")
+        page = pages / (page_stem + ".md")
         xml = page.with_suffix(".xml")
         ElementTree.ElementTree(evidence).write(xml, encoding="utf-8", xml_declaration=True)
         page.write_text(
             "\n".join(
                 [
-                    f"# {title}",
+                    f"# {heading}",
                     "",
                     f"判定　{verdict}",
                     "",
@@ -350,7 +360,7 @@ def render(
                         [
                             f"対象コミット　`{commit}`",
                             "",
-                            f"[検証した要件と変更履歴](https://github.com/{repository}/blob/{commit}/{ITEMS.as_posix()}/{quote(page.name)})",
+                            f"[検証した要件と変更履歴](https://github.com/{repository}/blob/{commit}/{quote(source.as_posix())})",
                             "",
                         ]
                         if commit
@@ -367,7 +377,7 @@ def render(
             encoding="utf-8",
             newline="\n",
         )
-        lines.append(f"- [{verdict}　{title}](items/{quote(page.name)})")
+        lines.append(f"- [{verdict}　{heading}](items/{quote(page.name)})")
     if errors:
         record = ElementTree.SubElement(suite, "testcase", classname="ci", name="実行と定義の検査")
         ElementTree.SubElement(record, "error", message="要件検証を完了できません").text = "\n".join(

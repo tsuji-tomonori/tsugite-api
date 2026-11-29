@@ -1,6 +1,7 @@
 """Quintのドキュメントコメントからドメインと不変条件の一覧を生成する。"""
 
 import argparse
+import difflib
 import json
 import os
 import subprocess
@@ -89,11 +90,23 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
-        generated = render(args.quint, sorted(FORMAL.glob("*.qnt")), DOCUMENT)
+        models = [*sorted(FORMAL.glob("*.qnt")), *sorted((FORMAL / "compositions").glob("*.qnt"))]
+        generated = render(args.quint, models, DOCUMENT)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error)) from error
     if args.check:
         if not DOCUMENT.is_file() or DOCUMENT.read_text(encoding="utf-8") != generated:
+            current = DOCUMENT.read_text(encoding="utf-8") if DOCUMENT.is_file() else ""
+            print(
+                "".join(
+                    difflib.unified_diff(
+                        current.splitlines(True),
+                        generated.splitlines(True),
+                        fromfile="a/docs/generated/formal/domains.md",
+                        tofile="b/docs/generated/formal/domains.md",
+                    )
+                )
+            )
             raise SystemExit("形式仕様の文書に差分があります。task docs:formal で再生成してください")
     else:
         DOCUMENT.parent.mkdir(parents=True, exist_ok=True)

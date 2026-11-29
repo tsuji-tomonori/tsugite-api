@@ -1,6 +1,7 @@
 """要件のMarkdown原本を検査し、相対リンクで読める二つの索引を生成する。"""
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -22,6 +23,16 @@ class Requirement:
     actor: str
     terms: set[str]
     body: str
+    identifier: str = ""
+
+    @property
+    def title(self) -> str:
+        return self.body.splitlines()[0].removeprefix("# ").replace("**", "")
+
+
+def requirement_id(body: str) -> str:
+    marker = re.fullmatch(r"<!-- (REQ-\d{3,}) -->", body.partition("\n")[2].partition("\n")[0])
+    return marker[1] if marker else ""
 
 
 def read_requirement(path: Path) -> Requirement:
@@ -30,64 +41,106 @@ def read_requirement(path: Path) -> Requirement:
     body = path.read_text(encoding="utf-8")
     heading, _, rest = body.partition("\n")
     title = heading.removeprefix("# ")
-    if not heading.startswith("# ") or TERM.sub(r"\1", title) != path.stem:
+    identifier = requirement_id(body)
+    if identifier:
+        rest = rest.partition("\n")[2]
+    if not heading.startswith("# ") or (not identifier and TERM.sub(r"\1", title) != path.stem):
         raise ValueError(f"{path}: 要件文をそのままファイル名にしてください")
-    sentence = re.fullmatch(r"(.+?)は、([^、]+?)とき、([^、]+?)できる", title)
-    if not sentence:
-        raise ValueError(f"{path}: 主体は、条件のとき、操作できる の順で書いてください")
-    actor, condition, action = sentence.groups()
-    if not TERM.fullmatch(actor) or not all(TERM.search(part) for part in (condition, action)):
-        raise ValueError(f"{path}: 主体・条件・操作の共通語彙を太字で指定してください")
+    sentence = re.fullmatch(r"(.+?)は、(?:([^、]+?とき)、)?([^、]+?)できる", title)
+    if title.startswith("品質目標　"):
+        actor = "品質目標"
+    elif sentence and TERM.fullmatch(sentence[1]) and TERM.search(sentence[3]):
+        actor = sentence[1][2:-2]
+    else:
+        raise ValueError(f"{path}: 主体と操作、または品質目標を書いてください")
     sections = re.split(r"^## (.+)$", rest, flags=re.MULTILINE)
     if (
         sections[0].strip()
-        or tuple(sections[1::2]) != SECTIONS
+        or tuple(sections[1::2]) not in (SECTIONS, SECTIONS[:-1])
         or not all(section.strip() for section in sections[2::2])
         or re.search(r"^# ", rest, re.MULTILINE)
     ):
         raise ValueError(f"{path}: 4つの見出しとそれぞれの本文が必要です")
-    return Requirement(path, actor[2:-2], set(TERM.findall(title)), body)
+    return Requirement(path, actor, set(TERM.findall(title)), body, identifier)
 
 
 def link(item: Requirement) -> str:
-    return f"[{item.path.stem}](items/{quote(item.path.name)})"
+    subpath = (
+        Path("dev-rules") / item.path.name
+        if item.path.parent.name == "dev-rules"
+        else Path(item.path.name)
+    )
+    return f"[{item.title}](items/{quote(subpath.as_posix())})"
 
 
 def generate(source: Path, output: Path) -> list[Requirement]:
-    items = [read_requirement(path) for path in sorted(source.iterdir())]
+    items = [read_requirement(path) for path in sorted(source.rglob("*.md"))]
     if not items or any(item.path.suffix != ".md" for item in items):
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
+    registry = source.parent / "terms.json"
+    vocabulary = json.loads(registry.read_text(encoding="utf-8")) if registry.is_file() else {}
+    identifiers = set()
     definitions: dict[str, tuple[str, Requirement]] = {}
     groups: dict[str, list[Requirement]] = defaultdict(list)
     for item in items:
+        if registry.is_file() and (not item.identifier or item.identifier in identifiers):
+            raise ValueError(f"{item.path}: 一意の要件IDが必要です")
+        identifiers.add(item.identifier)
         groups[item.actor].append(item)
         for term, meaning in DEFINITION.findall(item.body.partition("\n")[2]):
+            if registry.is_file():
+                raise ValueError(f"{item.path}: {term} の定義は terms.json に記載してください")
             if term in definitions:
                 raise ValueError(f"{item.path}: {term} は {definitions[term][1].path} で定義済みです")
             definitions[term] = (meaning, item)
     for item in items:
-        unknown = item.terms - definitions.keys()
+        unknown = item.terms - definitions.keys() - vocabulary.keys()
         if unknown:
             raise ValueError(f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}")
 
     index = ["# 要件一覧", "", "[用語一覧](glossary.md)", "", f"全{len(items)}件。"]
+    decisions = ["# 設計判断", "", "[構成図とコンポーネント](../generated/infra/README.md)"]
+    for item in items:
+        for decision in re.findall(r"^<!-- ADR (.+?) -->$", item.body, re.MULTILINE):
+            reason = item.body.partition("## なぜ必要か\n")[2].partition("\n## ")[0].strip()
+            excluded = item.body.partition("## 却下した方針\n")[2].partition("### 変更履歴")[0].strip()
+            context = item.body.partition("## 背景\n")[2].partition("\n## ")[0]
+            context = re.sub(r"<!-- ADR .+? -->", "", context).strip()
+            decisions.extend(["", f"## {decision}", "", context, "", reason, "", link(item)])
+            if excluded:
+                decisions.extend(["", f"比較した案　{excluded}"])
+    dev = ["# 開発規約", "", "[製品要件](index.md)"]
+    index.extend(["", "[開発規約](dev-rules.md)"])
     for actor, group in sorted(groups.items()):
-        index.extend(["", f"## {actor}", ""])
-        index.extend(f"- {link(item)}" for item in group)
+        target = dev if actor == "開発者" else index
+        target.extend(["", f"## {actor}", ""])
+        for item in sorted(group, key=lambda i: i.identifier):
+            if item.identifier:
+                target.extend([f"### {item.identifier}", ""])
+            target.extend([link(item), ""])
     glossary = ["# 用語一覧", "", "[要件一覧](index.md)"]
+    for term, meaning in sorted(vocabulary.items()):
+        glossary.extend(["", f"## {term}", "", meaning])
     for term, (meaning, item) in sorted(definitions.items()):
         glossary.extend(["", f"## {term}", "", meaning, "", f"定義元　{link(item)}"])
 
     copies = output / "items"
     copies.mkdir(parents=True, exist_ok=True)
-    for old in copies.glob("*.md"):
-        if not (source / old.name).exists():
+    for old in copies.rglob("*.md"):
+        if not (source / old.relative_to(copies)).exists():
             old.unlink()
     for item in items:
-        (copies / item.path.name).write_text(item.body, encoding="utf-8", newline="\n")
-    for name, lines in (("index.md", index), ("glossary.md", glossary)):
-        (output / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        copy = copies / item.path.relative_to(source)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_text(item.body, encoding="utf-8", newline="\n")
+    for name, lines in (
+        ("index.md", index),
+        ("dev-rules.md", dev),
+        ("decisions.md", decisions),
+        ("glossary.md", glossary),
+    ):
+        (output / name).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
     return items
 
 
@@ -96,6 +149,30 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
         return
     if not base:
         raise ValueError("featブランチの新規要件を検査するには --base が必要です")
+    if any(item.identifier for item in items):
+        ancestor = subprocess.check_output(["git", "merge-base", base, "HEAD"], text=True).strip()
+        previous = subprocess.run(
+            ["git", "grep", "-h", "-E", "^<!-- (REQ|AC)-[0-9]+ -->", ancestor, "--", ITEMS.as_posix()],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        if previous.returncode not in (0, 1):
+            previous.check_returncode()
+        conditions: dict[str, set[str]] = {}
+        key = ""
+        for marker in previous.stdout.splitlines():
+            if marker.startswith("<!-- REQ-"):
+                key = marker[5:-4]
+                conditions[key] = set()
+            elif key:
+                conditions[key].add(marker)
+        for item in items:
+            markers = set(re.findall(r"^<!-- AC-\d+ -->$", item.body, re.MULTILINE))
+            if item.identifier and (
+                item.identifier not in conditions or markers - conditions[item.identifier]
+            ):
+                return
+        raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
     paths = (
         subprocess.check_output(
             [
@@ -113,8 +190,9 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
         .decode("utf-8")
         .split("\0")
     )
-    if not set(paths).intersection(item.path.as_posix() for item in items):
-        raise ValueError("featブランチには新規の要件ファイルが1件以上必要です")
+    if set(paths).intersection(item.path.as_posix() for item in items):
+        return
+    raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
 
 
 def check_maintenance(branch: str, base: str, items: list[Requirement], title: str, body: str) -> None:
@@ -180,6 +258,15 @@ def main() -> None:
     args = parser.parse_args()
     try:
         items = generate(ITEMS, Path("artifacts/requirements"))
+        for name in ("index.md", "glossary.md", "dev-rules.md", "decisions.md"):
+            artifact = Path("artifacts/requirements") / name
+            published = ITEMS.parent / name
+            if args.branch and (
+                not published.exists() or published.read_bytes() != artifact.read_bytes()
+            ):
+                raise ValueError(f"{published}: 要件一覧を再生成してください")
+            if not args.branch:
+                published.write_bytes(artifact.read_bytes())
         if args.base:
             check_maintenance(
                 args.branch,

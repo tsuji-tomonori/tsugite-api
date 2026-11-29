@@ -32,7 +32,7 @@ tasks:
   lint:
     desc: 書式と静的検査
     cmds:
-      - '{{.RUN}} ruff format --check .'
+      - '{{.RUN}} ruff format --diff .'
       - '{{.RUN}} ruff check .'
       - task: text
   format:

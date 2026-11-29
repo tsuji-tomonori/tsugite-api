@@ -20,24 +20,24 @@ def test_audience_policy(states):
     """限定公開における提供元・所属・直接属性の各条件を照合する。"""
     org = {"desk": {"parent": "east"}, "east": {"parent": ""}}
     for step in states:
-        source = step["source"]
+        sources = set(step["sources"]["#set"])
         actor = Actor(
             "member",
             frozenset({"field"}),
-            frozenset({"owner"}) if source == "owner" else frozenset(),
+            frozenset({"owner"}) if "owner" in sources else frozenset(),
             False,
             False,
             departments=frozenset(workspace.ancestry(org, {"desk"})),
             metadata={"contract": frozenset({"full-time"})},
         )
         policy = {
-            "visibility": "all" if source == "public" else "restricted",
-            "projects": ["field" if source == "project" else "another"],
-            "departments": ["east" if source == "ancestor" else "west"],
-            "metadata_values": ["full-time" if source == "directAttribute" else "all-contracts"],
+            "visibility": "all" if "public" in sources else "restricted",
+            "projects": ["field" if "project" in sources else "another"],
+            "departments": ["east" if "ancestor" in sources else "west"],
+            "metadata_values": ["full-time" if "directAttribute" in sources else "all-contracts"],
         }
         asset = SimpleNamespace(owner="owner", policy=json.dumps(policy))
-        assert workspace.allowed_audience(asset, actor) == step["visible"], source
+        assert workspace.allowed_audience(asset, actor) == step["visible"], sources
 
 
 @pytest.mark.parametrize("states", histories("credentials"))
@@ -75,7 +75,7 @@ def test_entitlement_policy(states, monkeypatch):
     """本人、別人、共有キーとマシンの権利を区別し、停止・失効を即時反映する。"""
     monkeypatch.setattr(gateway, "check_member", lambda *_: None)
     for step in states:
-        right, who, gate = step["scope"], step["caller"], step["gate"]
+        right, who, gates = step["scope"], step["caller"], set(step["gates"]["#set"])
         actor = Actor(
             "peer" if who == "colleague" else "person",
             frozenset({"field"}),
@@ -85,8 +85,8 @@ def test_entitlement_policy(states, monkeypatch):
             key_id="key",
             key_shared=who == "shared",
         )
-        asset = SimpleNamespace(id="product", suspended=gate == "suspended")
-        key = SimpleNamespace(revoked=gate == "revokedKey", project="field", scopes="[]")
+        asset = SimpleNamespace(id="product", suspended="suspended" in gates)
+        key = SimpleNamespace(revoked="revokedKey" in gates, project="field", scopes="[]")
         rows = {(PortalKey, "key"): key}
         if right != "absent":
             principal = "person" if right == "personal" else ""
@@ -95,8 +95,8 @@ def test_entitlement_policy(states, monkeypatch):
             )
         db = Mock()
         db.get.side_effect = lambda model, pk: rows.get((model, pk))
-        monkeypatch.setattr(gateway, "allowed_audience", lambda *_: gate != "outside")
-        monkeypatch.setattr(gateway, "stopped", lambda *_: gate == "stopped")
+        monkeypatch.setattr(gateway, "allowed_audience", lambda *_: "outside" not in gates)
+        monkeypatch.setattr(gateway, "stopped", lambda *_: "stopped" in gates)
         try:
             gateway.authorize(db, asset, "field", "production", actor)
             allowed = True

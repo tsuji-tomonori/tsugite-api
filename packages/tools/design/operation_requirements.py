@@ -160,7 +160,7 @@ def compare(base_ref):
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", baseline], check=True)
     before, after = snapshots
-    check_links(before, after, {p: p.read_text(encoding="utf-8") for p in ITEMS.glob("*.md")}, updated)
+    check_links(before, after, {p: p.read_text(encoding="utf-8") for p in ITEMS.rglob("*.md")}, updated)
 
 
 if __name__ == "__main__":

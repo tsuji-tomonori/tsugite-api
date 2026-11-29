@@ -17,7 +17,7 @@ python3 tests/formal/generate.py --quint tests/formal/node_modules/.bin/quint --
 
 TLCは有限モデルの到達状態を検査する。別の工程で、Quintが出力したITFの日時・内部番号を取り除き、テスト用の操作と期待値をcases.jsonに保存する。Pythonの再生テストは業務関数またはFastAPIを呼び、観測結果を比較する。拒否時の転送有無は接続先の呼び出し回数でも確かめる。単体テストで扱う参照モデルと境界は各テストのfixtureに記述する。
 
-Verifyのformal-verification成果物に用語・方針・再生テストの対応表（coverage.md）、TLCログ、再生JUnit、操作列を保存する。要件原本の受入テストは既存の要件別証跡にも掲載される。名前付きの再生ケース数とTLCの到達状態数は別の指標として扱う。
+Verifyのformal-verification成果物に用語・方針・再生テストの対応表（coverage.md）、TLCログ、再生JUnit、操作列を保存する。要件原本の受入テストは既存の要件別証跡にも掲載される。名前付きケースに加え、公開範囲・利用権・認証情報・メール同期・トークン交換・通知・利用上限・退職の各モデルで固定seedから8本ずつ、最大10操作の履歴を生成し、同じ実装ドライバーで再生する。探索した状態数はTLCログ、抽出した操作列はsamples.json、実装での成否はreplay.xmlで確認する。
 
 ## ドメインと不変条件の一覧を更新する
 
