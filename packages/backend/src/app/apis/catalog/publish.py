@@ -5,13 +5,20 @@ import json
 from app.apis.governance.directory import audit
 from app.core.catalog import event, listing, record
 from app.core.diagnostics import asset_object
-from app.core.publication import publication_policy, reviewable, reviewer, validate_flow, validate_steps
+from app.core.publication import (
+    publication_policy,
+    review_progress,
+    reviewable,
+    reviewer,
+    validate_flow,
+    validate_steps,
+)
 from app.core.releases import record_release
 from app.core.review_flow import pending_nodes, select_node, start_flow
 from app.core.workspace import workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
-from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy
+from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy, ReviewListing
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
@@ -138,14 +145,21 @@ def configure_publication_policy(data: PublicationPolicy, request: Request, acto
 
 
 #: 自分が現在審査できる公開申請を一覧する
-@router.get("/publication-requests", response_model=list[Listing])
+@router.get("/publication-requests", response_model=list[ReviewListing])
 def publication_requests(actor: User, db: DB):
     rows = db.scalars(
         select(Asset)
         .options(defer(Asset.spec))
         .where(Asset.publication_request.is_not(None), Asset.removed_at.is_(None))
     )
-    return [listing(asset) for asset in rows if reviewer(asset, actor)]
+    return [
+        ReviewListing(
+            **listing(asset).model_dump(),
+            **review_progress(json.loads(asset.publication_request), actor, asset.owner),
+        )
+        for asset in rows
+        if asset.publication_request and reviewer(asset, actor)
+    ]
 
 
 #: 公開申請の現在の段階を承認または却下する

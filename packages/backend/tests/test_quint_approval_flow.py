@@ -42,6 +42,8 @@ def test_parallel_review(states, portal):
     row = portal.put(url + "/publication?published=true", headers=owner).raise_for_status().json()
     portal.put(policy, headers=admin, json={"revision": 1, "steps": ["admin"]}).raise_for_status()
     assert not portal.get(url, headers=owner).json()["can_review_publication"]
+    listed = portal.get("/api/publication-requests", headers=admin).raise_for_status().json()[0]
+    assert listed["reviewable"] == [0] and listed["publication_nodes"][2]["state"] == "waiting"
     for scope in ("publication", "usage"):
         if scope == "usage":
             row = (

@@ -5009,6 +5009,166 @@
 
 </details>
 
+<a id="reviewlisting"></a>
+
+## 閲覧者が審査できる公開申請（ReviewListing）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| カタログ掲載APIの識別子 | id | 必須 | 文字列 |
+| 呼び出しURLで使うAPI識別名 | slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
+| API名 | name | 必須 | 文字列 |
+| 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
+| APIの用途・概要 | summary | 必須 | 文字列 |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列 |
+| 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
+| カタログで公開中か | published | 必須 | 真偽値 |
+| 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
+| 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "environments": {
+      "items": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "利用できる提供環境",
+      "type": "array"
+    },
+    "id": {
+      "title": "カタログ掲載APIの識別子",
+      "type": "string"
+    },
+    "name": {
+      "title": "API名",
+      "type": "string"
+    },
+    "owner": {
+      "title": "提供プロジェクトの識別子",
+      "type": "string"
+    },
+    "publication_nodes": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "公開審査中の各段階の担当と状態",
+      "type": "array"
+    },
+    "publication_position": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "現在の承認段階（1始まり）"
+    },
+    "publication_stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開を待っている承認段階"
+    },
+    "publication_total": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "申請時の承認段階数"
+    },
+    "published": {
+      "title": "カタログで公開中か",
+      "type": "boolean"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
+    },
+    "reviewable": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "現在の利用者が判断できる段階番号",
+      "type": "array"
+    },
+    "revision": {
+      "title": "更新時の競合検出に使う版番号",
+      "type": "integer"
+    },
+    "slug": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "呼び出しURLで使うAPI識別名"
+    },
+    "summary": {
+      "title": "APIの用途・概要",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "商品を分類するタグ",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "owner",
+    "summary",
+    "environments",
+    "published",
+    "revision"
+  ],
+  "title": "閲覧者が審査できる公開申請",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="reviewnode"></a>
 
 ## 承認フロー内の一つの段階（ReviewNode）
@@ -5484,6 +5644,65 @@
     "stopped"
   ],
   "title": "組織の利用停止設定",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="taskreview"></a>
+
+## 自分が判断を終えた承認依頼（TaskReview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 判断時刻 | at | 必須 | 文字列、形式 `"date-time"` |
+| 対象商品の名称 | name | 必須 | 文字列 |
+| 審査の種類と結果 | action | 必須 | 文字列 |
+| 判断理由 | detail | 必須 | 文字列 |
+| 対象プロジェクト | project | 必須 | 文字列 |
+| 対象環境 | environment | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "action": {
+      "title": "審査の種類と結果",
+      "type": "string"
+    },
+    "at": {
+      "format": "date-time",
+      "title": "判断時刻",
+      "type": "string"
+    },
+    "detail": {
+      "title": "判断理由",
+      "type": "string"
+    },
+    "environment": {
+      "title": "対象環境",
+      "type": "string"
+    },
+    "name": {
+      "title": "対象商品の名称",
+      "type": "string"
+    },
+    "project": {
+      "title": "対象プロジェクト",
+      "type": "string"
+    }
+  },
+  "required": [
+    "at",
+    "name",
+    "action",
+    "detail",
+    "project",
+    "environment"
+  ],
+  "title": "自分が判断を終えた承認依頼",
   "type": "object"
 }
 ```

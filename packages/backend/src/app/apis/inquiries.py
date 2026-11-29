@@ -53,10 +53,14 @@ def get_inquiries(
     db: DB,
     #: すべての利用者の問い合わせを表示するか
     incoming: bool = False,
+    #: 回答済みまたは未回答の問い合わせだけを取得するか
+    answered: bool | None = None,
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
 ):
     query = select(Inquiry)
+    if answered is not None:
+        query = query.where(Inquiry.answer.is_not(None) if answered else Inquiry.answer.is_(None))
     if incoming:
         if not actor.admin:
             raise HTTPException(403)
@@ -65,7 +69,9 @@ def get_inquiries(
     return [
         result(row)
         for row in db.scalars(
-            query.order_by(Inquiry.at.desc(), Inquiry.id.desc()).offset(offset).limit(21)
+            query.order_by((Inquiry.answered_at if answered else Inquiry.at).desc(), Inquiry.id.desc())
+            .offset(offset)
+            .limit(21)
         )
     ]
 

@@ -7,11 +7,12 @@ from app.dependencies import DB, User
 from app.schemas import outputs
 from app.schemas.base import database_time
 from app.schemas.errors import domain_errors
-from app.schemas.notifications import Message
+from app.schemas.notifications import Message, TaskReview
 from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
-from tsugite_db.models import Access, Event, Notice, NoticeRead
+from sqlalchemy.orm import aliased
+from tsugite_db.models import Access, Asset, Event, Notice, NoticeRead
 
 router = APIRouter()
 
@@ -135,3 +136,35 @@ def mark_read(
             if not db.get(NoticeRead, (key, actor.subject)):
                 raise
     return {"read": True}
+
+
+#: 自分が手動で審査した段階を新しい順に取得する
+@router.get("/task-reviews", response_model=list[TaskReview], operation_id="taskReviews")
+def task_reviews(
+    actor: User,
+    db: DB,
+    #: 先頭から読み飛ばす件数
+    offset: int = Query(0, ge=0),
+):
+    submitted = aliased(Event)
+    automatic = exists().where(
+        submitted.action == "apply",
+        submitted.request_id == Event.request_id,
+        submitted.asset_id == Event.asset_id,
+        submitted.actor == Event.actor,
+    )
+    query = (
+        select(Event.at, Asset.name, Event.action, Event.detail, Event.project, Event.environment)
+        .join(Asset, Asset.id == Event.asset_id)
+        .where(
+            Event.actor == actor.subject,
+            Event.action.in_(
+                ("approve", "reject", "step.approve", "publication.approve", "publication.reject")
+            ),
+            ~((Event.action == "approve") & automatic),
+        )
+        .order_by(Event.at.desc(), Event.id.desc())
+        .offset(offset)
+        .limit(21)
+    )
+    return db.execute(query).mappings().all()

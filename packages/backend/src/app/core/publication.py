@@ -5,7 +5,7 @@ import json
 import boto3
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
-from app.core.review_flow import pending_nodes
+from app.core.review_flow import node_states, pending_nodes
 from app.core.workspace import units
 from app.schemas.catalog import PublicationPolicy
 from botocore.exceptions import BotoCoreError, ClientError
@@ -116,3 +116,15 @@ def reviewer(asset, actor):
     return actor.subject != pending["applicant"] and assigned(
         pending["remaining"][0], actor, asset.owner, pending["departments"]
     )
+
+
+def review_progress(pending, actor, owner):
+    if not pending.get("flow"):
+        return {}
+    return {
+        "publication_nodes": [
+            {"reviewer": node["reviewer"], "state": state}
+            for node, state in zip(pending["flow"], node_states(pending), strict=True)
+        ],
+        "reviewable": reviewable(pending, actor, owner) if pending["applicant"] != actor.subject else [],
+    }

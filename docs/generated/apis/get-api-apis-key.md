@@ -6,7 +6,7 @@ GET `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `detail` · [detail:27](../../../packages/backend/src/app/apis/catalog/detail.py#L27)
+共通 · `detail` · [detail:26](../../../packages/backend/src/app/apis/catalog/detail.py#L26)
 
 ## 入力
 
@@ -131,19 +131,19 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:35](../../../packages/backend/src/app/apis/catalog/detail.py#L35) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:97](../../../packages/backend/src/app/apis/catalog/detail.py#L97) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:34](../../../packages/backend/src/app/apis/catalog/detail.py#L34) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:96](../../../packages/backend/src/app/apis/catalog/detail.py#L96) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:64](../../../packages/backend/src/app/apis/catalog/detail.py#L64) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:79](../../../packages/backend/src/app/apis/catalog/detail.py#L79) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:63](../../../packages/backend/src/app/apis/catalog/detail.py#L63) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:78](../../../packages/backend/src/app/apis/catalog/detail.py#L78) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:52](../../../packages/backend/src/app/apis/catalog/detail.py#L52) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:51](../../../packages/backend/src/app/apis/catalog/detail.py#L51) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:51](../../../packages/backend/src/app/apis/catalog/detail.py#L51) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:50](../../../packages/backend/src/app/apis/catalog/detail.py#L50) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [history:66](../../../packages/backend/src/app/core/releases.py#L66) |
@@ -176,6 +176,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.offers.describe`
 - `app.core.publication.assigned`
 - `app.core.publication.publication_policy`
+- `app.core.publication.review_progress`
 - `app.core.publication.reviewable`
 - `app.core.publication.reviewer`
 - `app.core.releases.history`

@@ -509,3 +509,48 @@ def test_applicant_tracks_review(portal_session: PortalSession) -> None:
     expect(table.get_by_role("row").nth(2).locator('[aria-current="step"]')).to_have_text("承認待ち")
     expect(table.get_by_role("row").nth(3)).to_contain_text("未到達")
     capture(page, "applicant-progress", "申請者が確認する全3段階の承認経路と2段階目の担当")
+
+
+def test_notification_task_board(portal_session: PortalSession) -> None:
+    """通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    asset = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
+    url = "/api/apis/" + asset["id"]
+    api.put(url + "/publication", params={"published": True}, headers=owner).raise_for_status()
+    question = "利用開始日はいつですか"
+    inquiry_id = "10000000000000000000000000000001"
+    api.post(
+        "/api/inquiries", headers=user, json={"inquiry_id": inquiry_id, "question": question}
+    ).raise_for_status()
+    open_portal(api, page, "管理者")
+    page.get_by_role("button", name=re.compile("通知を開く")).click()
+    page.get_by_role("link", name="タスクボードを開く").click()
+    pending = page.get_by_role("region", name="要対応", exact=True)
+    done = page.get_by_role("region", name="完了", exact=True)
+    approval = pending.get_by_role("article").filter(has_text="公開承認依頼")
+    inquiry = pending.get_by_role("article").filter(has_text=question)
+    expect(approval).to_contain_text("管理者")
+    expect(inquiry).to_be_visible()
+    capture(page, "pending-tasks", "要対応列に並んだ公開承認依頼と未回答の問い合わせ")
+    approval.get_by_role("button", name="この段階を承認").click()
+    expect(approval.get_by_label("判断理由")).to_be_focused()
+    approval.get_by_label("判断理由").fill("仕様と接続先を確認")
+    approval.drag_to(done)
+    expect(done).to_contain_text("仕様と接続先を確認")
+    expect(approval).to_have_count(0)
+    inquiry.get_by_label("回答", exact=False).fill("本日から利用できます")
+    inquiry.get_by_role("button", name="回答を送信").press("Enter")
+    expect(done).to_contain_text("本日から利用できます")
+    page.reload()
+    expect(done).to_contain_text("仕様と接続先を確認")
+    expect(done).to_contain_text("本日から利用できます")
+    expect(pending.get_by_role("article")).to_have_count(0)
+    assert api.get(url, headers=owner).raise_for_status().json()["published"]
+    assert (
+        api.get("/api/inquiries", headers=user, params={"answered": True})
+        .raise_for_status()
+        .json()[0]["answer"]
+        == "本日から利用できます"
+    )
+    capture(page, "completed-tasks", "再読込後の完了列に残った本人の承認理由と問い合わせの回答")

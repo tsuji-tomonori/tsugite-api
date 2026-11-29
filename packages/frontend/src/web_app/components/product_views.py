@@ -10,6 +10,7 @@ from js import document
 from puepy import t
 from runtime.portal_ui import ctx
 
+from components.controls import field
 from components.review_flow import STATUS, flow_editor, flow_preview, read_flow
 
 ENV = {"sandbox": "基本版（検証）", "staging": "準本番", "production": "本番"}
@@ -46,6 +47,19 @@ def field_row(spec: dict[str, Any]) -> None:
 def step_label(step: str) -> str:
     """承認ステップの表示名を返す。"""
     return dict(approval_options()).get(step, step)
+
+
+def review_node_field(row: dict[str, Any], publication: bool) -> None:
+    """画面内で対象の申請と担当段階を一意に選べるようにする。"""
+    if row.get("reviewable"):
+        nodes = row["publication_nodes"] if publication else row["application"]["flow"]
+        field(
+            "判断する段階",
+            ("publication-node-" if publication else "node-") + row["id"],
+            options=[
+                (str(i), f"{i + 1}. " + step_label(nodes[i]["reviewer"])) for i in row["reviewable"]
+            ],
+        )
 
 
 def publication_status(asset: dict[str, Any]) -> str:

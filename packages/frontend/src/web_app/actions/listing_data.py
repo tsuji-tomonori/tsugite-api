@@ -23,24 +23,33 @@ async def publication(asset: dict[str, Any]) -> None:
     ctx["message"] = "掲載状態を更新しました"
 
 
-async def review_publication(asset: dict[str, Any], approved: bool) -> None:
+async def review_publication(
+    asset: dict[str, Any], approved: bool, field_id: str = "publication-reason"
+) -> None:
     """現在の公開承認段階に判断を記録する。"""
-    reason = value("publication-reason")
+    reason = value(field_id)
     if not reason:
-        raise client.FieldError({"publication-reason": "公開判断の理由を入力してください。"})
+        raise client.FieldError({field_id: "公開判断の理由を入力してください。"})
     if not approved and not window.confirm("公開申請を却下しますか？"):
         ctx["keep_form"] = True
         return
     await products_api.decide_publication(
         asset["id"],
         {
-            **({"node": int(value("publication-node"))} if asset.get("reviewable") else {}),
+            **(
+                {"node": int(value("publication-node-" + asset["id"]))}
+                if asset.get("reviewable")
+                else {}
+            ),
             "revision": asset["revision"],
             "approved": approved,
             "reason": reason,
         },
     )
-    await go("inbox")
+    if field_id == "publication-reason":
+        await go("inbox")
+    else:
+        await load()
     ctx["message"] = "公開申請の判断を記録しました"
 
 

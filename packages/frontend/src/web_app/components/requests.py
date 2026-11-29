@@ -56,20 +56,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                         )
                     t.p("利用目的　" + row["reason"])
                     if incoming and row.get("reviewable"):
-                        field(
-                            "判断する段階",
-                            "node-" + row["id"],
-                            options=[
-                                (
-                                    str(i),
-                                    f"{i + 1}. "
-                                    + product_views.step_label(
-                                        row["application"]["flow"][i]["reviewer"]
-                                    ),
-                                )
-                                for i in row["reviewable"]
-                            ],
-                        )
+                        product_views.review_node_field(row, False)
                     elif incoming and (stage := row.get("stage")):
                         t.p(product_views.step_label(stage) + "の承認待ち")
                     evidence = row.get("application", {})

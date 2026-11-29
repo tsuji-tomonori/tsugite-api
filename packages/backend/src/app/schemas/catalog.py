@@ -216,12 +216,16 @@ class CatalogPage(BaseModel):
     total: int
 
 
-#: カタログ掲載APIの詳細
-class Detail(Listing):
+#: 閲覧者が審査できる公開申請
+class ReviewListing(Listing):
     #: 公開審査中の各段階の担当と状態
     publication_nodes: list[dict[str, str]] = Field(default_factory=list[dict[str, str]])
     #: 現在の利用者が判断できる段階番号
     reviewable: list[int] = Field(default_factory=list[int])
+
+
+#: カタログ掲載APIの詳細
+class Detail(ReviewListing):
     #: 提供者に表示する環境・状態別の利用権と申請の件数
     access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     #: 提供者に示す申請時点の承認順、または次回申請の予定順
