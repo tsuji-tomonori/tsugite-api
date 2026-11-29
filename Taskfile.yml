@@ -48,6 +48,7 @@ tasks:
       - '{{.RUN}} pyright --project {{.DECISION}}'
       - '{{.RUN}} mypy'
       - '{{.RUN}} mypy --config-file packages/frontend/pyproject.toml'
+      - '{{.RUN}} mypy --config-file packages/tools/pyproject.toml'
   docs:
     desc: API・インフラの設計書と開発完了の定義を更新
     cmds:
@@ -76,23 +77,6 @@ tasks:
   docs:api:
     desc: OpenAPI仕様とSQL・AWSのCRUD設計書をMarkdownに出力
     cmds: ['{{.RUN}} python -m packages.tools.design.generate']
-  docs:commit:
-    desc: CIで再生成した設計書の差分だけを既定ブランチへ反映
-    preconditions:
-      - test "$GITHUB_ACTIONS" = true
-      - test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH"
-    cmds:
-      - task: docs
-      - |
-        # A newer push has its own verification and publication run.
-        if [ "$(git ls-remote --exit-code origin "refs/heads/$DEFAULT_BRANCH" | cut -f1)" != "$GITHUB_SHA" ]; then
-          exit 0
-        fi
-        git add -A -- docs/generated
-        if ! git diff --cached --quiet -- docs/generated; then
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' -c core.hooksPath=/dev/null commit -m 'docs: regenerate API implementation design' --only -- docs/generated
-          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
-        fi
   demo:
     desc: ローカルポータルを起動
     cmds: ['{{.MANAGE}} demo {{.CLI_ARGS}}']

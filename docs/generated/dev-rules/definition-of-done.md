@@ -1,6 +1,14 @@
 # 開発完了の定義
 
-`main` 向けのPRは、差分に応じて選ばれた検査に合格することが完了条件です。各テストのリンクから、条件と期待結果を実装で確認できます。
+## マージ前
+
+`main` 向けの必須チェック `test` は、最新のPR本文による要件検査と同じ先端コミットのVerify成功を確認します。
+差分で選んだ変異の検出結果は `mutation-層名` に保存します。対象検査の失敗・中断・未実行は未完了です。
+
+## マージ後
+
+同じ統合コミットの [デプロイと本番E2E](../../../.github/workflows/deploy.yml) が実際に成功し、[証跡の保存](../../../.github/workflows/evidence.yml) で対応する Source-merge を確認した時点で完了です。
+本番E2Eが失敗した場合は起票されたIssueから実行記録を確認します。復旧は対象マージのrevert PRを同じ検証・配備経路で反映します。
 
 ## 全体の行カバレッジ
 
@@ -20,14 +28,14 @@
 | 分野 | 変更ファイルの例 | 合格が必要なテスト | 追加の検査・生成 |
 | --- | --- | --- | --- |
 | API呼び出し認証 | `packages/api-auth/src/api_auth/authorizer.py` | API呼び出し認証、アーキテクチャ、バックエンド、インフラ、開発ツール | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
-| サンプルAPI | `packages/sample_api/src/sample_api/apis/bundle_recipes.py` | サンプルAPI、アーキテクチャ、バックエンド、インフラ、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、API設計書・契約の生成、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
+| サンプルAPI | `packages/sample_api/src/sample_api/apis/bundle_recipes.py` | サンプルAPI、アーキテクチャ、バックエンド、インフラ、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | エージェント | `packages/agent/src/chat_retrieval.py` | エージェント、アーキテクチャ、バックエンド、インフラ、ブラウザーE2E | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | 推論モデル | `packages/model/src/completion.py` | 推論モデル、アーキテクチャ、インフラ | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | バックエンド | `packages/backend/src/app/apis/catalog/apply.py` | API呼び出し認証、エージェント、アーキテクチャ、バックエンド、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | フロントエンド | `packages/frontend/src/web_app/actions/activity.py` | アーキテクチャ、フロントエンド、ブラウザーE2E | Ruff（書式・静的解析）、型検査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
-| インフラ | `packages/infra/app.py` | アーキテクチャ、インフラ | Ruff（書式・静的解析）、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
+| インフラ | `packages/infra/app.py` | アーキテクチャ、インフラ | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
 | データベース | `packages/database/migrations/env.py` | API呼び出し認証、エージェント、アーキテクチャ、バックエンド、データベース、ブラウザーE2E、開発ツール | Ruff（書式・静的解析）、型検査、API設計書・契約の生成、CDK合成・インフラ文書生成、AWSエミュレーターE2E |
-| 開発ツール | `packages/tools/ci/audit_infra.py` | アーキテクチャ | Ruff（書式・静的解析）、依存関係・CDK監査、CDK合成・インフラ文書生成 |
+| 開発ツール | `packages/tools/ci/audit_infra.py` | アーキテクチャ | Ruff（書式・静的解析）、型検査、依存関係・CDK監査、CDK合成・インフラ文書生成 |
 
 ## CIの検査項目と実行条件
 
@@ -35,51 +43,53 @@
 
 | 検査 | 確認内容 | 実行条件 |
 | --- | --- | --- |
-| [完了の定義の掲載版を検査](../../../.github/workflows/check.yml#L34) | 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。 | すべてのPR |
-| [完了の定義を生成](../../../.github/workflows/check.yml#L40) | 分野別のテスト定義と有効なカバレッジ基準から完了の定義を生成できる。 | すべてのPR |
-| [要件の方針とQuintモデルのPR差分を照合](../../../.github/workflows/check.yml#L62) | 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。 | すべてのPR |
-| [要件とQuintの操作列を照合](../../../.github/workflows/check.yml#L67) | 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。 | すべてのPR |
-| [要件別の受入テスト定義を検査](../../../.github/workflows/check.yml#L84) | 各要件に実在する受入テストと証跡の取得方法が定義されている。 | すべてのPR |
-| [要件一覧と用語一覧を生成し、機能追加と要件の変更履歴を検査](../../../.github/workflows/check.yml#L87) | 機能追加には新しい要件があり、変更した要件には日付と変更理由がある。 | すべてのPR |
-| [テーブル差分と形式仕様の差分を照合](../../../.github/workflows/check.yml#L163) | 変更したテーブルとその形式仕様が同じ変更提案で更新されている。 | すべてのPR |
-| [テーブルごとの不変条件をTLCで検証](../../../.github/workflows/check.yml#L168) | 各テーブルの有限モデルの全到達状態で不変条件が成立する。 | すべてのPR |
-| [SQLiteとPostgreSQLで移行と戻しを再生](../../../.github/workflows/check.yml#L171) | 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。 | すべてのPR |
-| [アプリのCRUDとテーブル要件を照合](../../../.github/workflows/check.yml#L176) | 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。 | すべてのPR |
-| [API・DB設計書を再生成して差分を検査](../../../.github/workflows/check.yml#L203) | API・DBの設計書と目次が実装から再生成した内容と一致する。 | すべてのPR |
-| [公開操作と受入テストの対応を検査](../../../.github/workflows/check.yml#L209) | 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。 | すべてのPR |
-| [バックエンドと商品APIのHTTP契約を検証](../../../.github/workflows/check.yml#L214) | 操作ごとに公開仕様の全ステータスを観測し、実応答の本文を検査する。 | すべてのPR |
-| [IBM ValidatorとRedoclyで全公開仕様を検査](../../../.github/workflows/check.yml#L217) | IBMのREST設計規則と共通エラーのOpenAPI規約を満たす。 | すべてのPR |
-| [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L246) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
-| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L296) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
-| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L300) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
-| [task lint](../../../.github/workflows/check.yml#L316) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
-| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L319) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
-| [task types](../../../.github/workflows/check.yml#L328) | 設定対象のPyrightとmypyの型検査がともに通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.types == 'true'` |
-| [task test:hooks](../../../.github/workflows/check.yml#L331) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
-| [task synth](../../../.github/workflows/check.yml#L340) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L343) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L354) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
-| [task docs:infra:render](../../../.github/workflows/check.yml#L357) | 合成済みテンプレートからリソース一覧とパラメーターシートを生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [task contracts docs:api](../../../.github/workflows/check.yml#L360) | OpenAPI・テーブル定義・API設計書を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L363) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [task audit](../../../.github/workflows/check.yml#L369) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
-| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L372) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L377) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [task test:aws](../../../.github/workflows/check.yml#L381) | AWSエミュレーターで対象のE2Eが成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && (success() \|\| steps.suites.outcome == 'failure') && steps.scope.outputs.aws == 'true' && steps.scope.outputs.aws_portal_only != 'true' }}` |
-| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L384) | ポータルに限定した検証ではCognitoを使うブラウザーテストが成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && (success() \|\| steps.suites.outcome == 'failure') && steps.scope.outputs.aws_portal_only == 'true' }}` |
-| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L387) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
-| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L405) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
-| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L414) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [Build screenshot report](../../../.github/workflows/check.yml#L435) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
-| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L450) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [完了の定義の掲載版を検査](../../../.github/workflows/check.yml#L38) | 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。 | すべてのPR |
+| [完了の定義を生成](../../../.github/workflows/check.yml#L44) | 分野別のテスト定義と有効なカバレッジ基準から完了の定義を生成できる。 | すべてのPR |
+| [要件の方針とQuintモデルのPR差分を照合](../../../.github/workflows/check.yml#L66) | 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。 | すべてのPR |
+| [要件とQuintの操作列を照合](../../../.github/workflows/check.yml#L71) | 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。 | すべてのPR |
+| [要件別の受入テスト定義を検査](../../../.github/workflows/check.yml#L88) | 各要件に実在する受入テストと証跡の取得方法が定義されている。 | すべてのPR |
+| [テーブル差分と形式仕様の差分を照合](../../../.github/workflows/check.yml#L154) | 変更したテーブルとその形式仕様が同じ変更提案で更新されている。 | すべてのPR |
+| [テーブルごとの不変条件をTLCで検証](../../../.github/workflows/check.yml#L159) | 各テーブルの有限モデルの全到達状態で不変条件が成立する。 | すべてのPR |
+| [SQLiteとPostgreSQLで移行と戻しを再生](../../../.github/workflows/check.yml#L162) | 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。 | すべてのPR |
+| [アプリのCRUDとテーブル要件を照合](../../../.github/workflows/check.yml#L167) | 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。 | すべてのPR |
+| [uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed](../../../.github/workflows/check.yml#L194) | 本番用E2Eを認証情報なしで収集できる。 | すべてのPR |
+| [API・DB設計書を再生成して差分を検査](../../../.github/workflows/check.yml#L196) | API・DBの設計書と目次が実装から再生成した内容と一致する。 | すべてのPR |
+| [公開操作と受入テストの対応を検査](../../../.github/workflows/check.yml#L202) | 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。 | すべてのPR |
+| [バックエンドと商品APIのHTTP契約を検証](../../../.github/workflows/check.yml#L207) | 操作ごとに公開仕様の全ステータスを観測し、実応答の本文を検査する。 | すべてのPR |
+| [IBM ValidatorとRedoclyで全公開仕様を検査](../../../.github/workflows/check.yml#L210) | IBMのREST設計規則と共通エラーのOpenAPI規約を満たす。 | すべてのPR |
+| [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L240) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
+| [task types](../../../.github/workflows/check.yml#L270) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser](../../../.github/workflows/check.yml#L288) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
+| [task test:aws](../../../.github/workflows/check.yml#L314) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
+| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L317) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
+| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L378) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
+| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L382) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
+| [task lint](../../../.github/workflows/check.yml#L398) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
+| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L401) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
+| [task test:hooks](../../../.github/workflows/check.yml#L410) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
+| [task synth](../../../.github/workflows/check.yml#L413) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L416) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L427) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
+| [task docs:infra:render](../../../.github/workflows/check.yml#L430) | 合成済みテンプレートからリソース一覧とパラメーターシートを生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [task contracts docs:api](../../../.github/workflows/check.yml#L433) | OpenAPI・テーブル定義・API設計書を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L436) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [task audit](../../../.github/workflows/check.yml#L442) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
+| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L445) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L452) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L456) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
+| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L474) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
+| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L483) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [Build screenshot report](../../../.github/workflows/check.yml#L507) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
+| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L522) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
 
 ### 静的解析の設定
 
 | ツール | ルール・対象 |
 | --- | --- |
-| Ruff | `E4`、`E7`、`E9`、`F`、`I`、`F631`、`PT011`、`PT012` |
-| Pyright | `packages/api-auth/src`、`packages/agent`、`packages/model`、`packages/backend/src/app`、`packages/database/src/tsugite_db` |
+| Ruff | `E4`、`E7`、`E9`、`F`、`I`、`B006`、`B009`、`B010`、`B012`、`B014`、`B015`、`B016`、`B018`、`B020`、`B026`、`B032`、`B904`、`S307`、`S501`、`S502`、`S602`、`S701`、`UP`、`F631`、`PT011`、`PT012` |
+| Pyright | `packages/infra/src`、`packages/tools/ci`、`packages/tools/demo`、`packages/tools/design`、`packages/tools/operations`、`packages/tools/packaging`、`packages/tools/testing`、`packages/sample_api/src`、`packages/api-auth/src`、`packages/agent`、`packages/model`、`packages/backend/src/app`、`packages/database/src/tsugite_db` |
 | Pyright（strict） | `packages/database/src/tsugite_db/models`、`packages/backend/src/app/schemas/catalog.py`、`packages/backend/src/app/schemas/base.py` |
+| インフラ・開発ツール・商品APIのmypy | `packages/infra/src`、`packages/tools/ci`、`packages/tools/demo`、`packages/tools/design`、`packages/tools/operations`、`packages/tools/packaging`、`packages/tools/testing`、`packages/sample_api/src` |
 | mypy（strict=True） | `packages/database/src/tsugite_db/models`、`packages/backend/src/app/schemas/catalog.py`、`packages/backend/src/app/schemas/base.py` |
 | フロントエンドのmypy（strict=True） | `packages/frontend/src/web_app`、`packages/frontend/tests` |
 
@@ -144,7 +154,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（65項目）
+### アーキテクチャ（66項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -158,8 +168,9 @@
 | PR説明・CSS・各層のテスト変更で、キャッシュがなくても無関係な層やCDKを起動しない。 | — | [test_verify_skips_unrelated_packages_even_without_coverage](../../../tests/architecture/core/test_ci_scope.py#L68) |
 | AWSエミュレーターは合成済みテンプレートを使い、モデル定義の変更はCDKの単体テストでも検証する。 | — | [test_emulator_and_model_manifest_verify_deployment_inputs](../../../tests/architecture/core/test_ci_scope.py#L84) |
 | Verifyが差分判定の出力を使い、対象外のCDK合成・AWS・ブラウザー・単体テストを起動しない。 | — | [test_workflow_runs_expensive_steps_only_for_selected_outputs](../../../tests/architecture/core/test_ci_scope.py#L97) |
-| HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。 | — | [test_http_contract_failure_blocks_the_aggregate_job](../../../tests/architecture/core/test_ci_scope.py#L120) |
-| CIは単体テストの計測後にパッケージ別の行・分岐カバレッジを必須判定する。 | — | [test_verify_enforces_package_unit_coverage](../../../tests/architecture/core/test_ci_scope.py#L142) |
+| HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。 | — | [test_http_contract_failure_blocks_the_aggregate_job](../../../tests/architecture/core/test_ci_scope.py#L127) |
+| CIは単体テストの計測後にパッケージ別の行・分岐カバレッジを必須判定する。 | — | [test_verify_enforces_package_unit_coverage](../../../tests/architecture/core/test_ci_scope.py#L156) |
+| 本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。 | — | [test_release_policy_workflows](../../../tests/architecture/core/test_ci_scope.py#L171) |
 | 全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。 | — | [test_runtime_dependencies_respect_layer_boundaries](../../../tests/architecture/core/test_dependencies.py#L7) |
 | 要件・設計書・生成文書・各層の説明書は、日本語を含む表題で目的を示す。 | — | [test_markdown_documents_have_japanese_titles](../../../tests/architecture/core/test_documents.py#L27) |
 | 全要件の固定ID・要件文・必須の節・共通語彙を索引生成と同じ規則で検査する。 | — | [test_requirements_follow_the_project_vocabulary](../../../tests/architecture/core/test_documents.py#L40) |
@@ -173,7 +184,7 @@
 | 既存の履歴の使い回しを拒否し、同じPRで追記した日付と理由だけを受け付ける。 | — | [test_changed_item_requires_new_reason](../../../tests/architecture/core/test_requirement_maintenance.py#L56) |
 | 実装だけの差分ではテンプレート内のコメントを除き、要件が変わらない理由を求める。 | — | [test_runtime_change_declares_impact](../../../tests/architecture/core/test_requirement_maintenance.py#L75) |
 | PRの本文変更でも要件差分を検査し、同一コミットで受入テストの証跡を生成する。 | — | [test_pull_request_checks_requirements_and_evidence](../../../tests/architecture/core/test_requirement_maintenance.py#L89) |
-| DB移行や配備設定だけの差分でも要件が変わらない理由を求める。 | スキーマ移行の変更にも影響申告が必要である<br>公開経路を決める配備設定の変更にも影響申告が必要である<br>移行元を決める設定の変更にも影響申告が必要である | [test_data_and_deployment_change_declares_impact](../../../tests/architecture/core/test_requirement_maintenance.py#L134) |
+| DB移行や配備設定だけの差分でも要件が変わらない理由を求める。 | スキーマ移行の変更にも影響申告が必要である<br>公開経路を決める配備設定の変更にも影響申告が必要である<br>移行元を決める設定の変更にも影響申告が必要である | [test_data_and_deployment_change_declares_impact](../../../tests/architecture/core/test_requirement_maintenance.py#L136) |
 | 各層の違反をインポートの別名・相対参照・完全修飾名でも行番号付きで報告する。 | — | [test_boundary_checker_rejects_cross_layer_imports](../../../tests/architecture/core/test_rule_checks.py#L17) |
 | APIのジョブ受付、エージェントのガイド共有、モデル内の参照を許可する。 | — | [test_boundary_checker_accepts_supported_collaboration](../../../tests/architecture/core/test_rule_checks.py#L53) |
 | 所属する層を定義していない新規パッケージを検査対象から漏らさない。 | — | [test_new_package_requires_layer_rules](../../../tests/architecture/core/test_rule_checks.py#L66) |
@@ -433,7 +444,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（247項目）
+### フロントエンド（259項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -475,6 +486,16 @@
 | 登録済みの利用者は確認コードを間違えても同じ画面で再入力できる。 | — | [test_returning_user_retries_mfa](../../../packages/frontend/tests/test_portal_login.py#L67) |
 | 再設定コードを受け取った利用者は新しいパスワードを設定してログイン画面に戻れる。 | — | [test_reset_returns_to_signin](../../../packages/frontend/tests/test_portal_login.py#L89) |
 | パスワードは認証サービスへのPOST本文だけで送信し、エラーは日本語で表示する。 | — | [test_credentials_sent_to_identity_service](../../../packages/frontend/tests/test_portal_login.py#L110) |
+| 複数の検証エラーを元の欄と制約値に対応させ、認証情報は保持する。 | — | [test_validation_response_preserves_fields](../../../packages/frontend/tests/test_portal_usability.py#L13) |
+| 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L43) |
+| 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L72) |
+| 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L105) |
+| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L137) |
+| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L169) |
+| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L214) |
+| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L249) |
+| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L273) |
+| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L295) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L54) |
 | 役割と業務を入力すると目的の画面に進む手順が候補に含まれる。 | 読み取り権限についての言い換えから提供APIの手順を探せる。<br>認証方式を指定すると利用者向けの発行手順を探せる。<br>ユーザー追加の操作から管理者向けの招待手順を探せる。 | [test_search_by_work_and_role](../../../packages/frontend/tests/test_required_guide.py#L61) |
@@ -628,6 +649,8 @@
 | 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L684) |
 | 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L718) |
 | 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L776) |
+| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L798) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L860) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -756,7 +779,7 @@
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
 
-### 開発ツール（147項目）
+### 開発ツール（149項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -839,13 +862,15 @@
 | 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L11) |
 | PRの行カバレッジを対象ブランチの最低値と許容低下幅の両方で判定する。 | 下限と低下幅がともに境界なら合格する<br>低下がなくても最低行カバレッジ未満なら失敗する<br>下限を満たしていても低下幅を超えたら失敗する<br>低下幅の判定を無効にしたルールでは下限だけを使う<br>改善した計測は低下幅の判定に合格する | [test_branch_gate](../../../packages/tools/tests/test_required_ci_coverage.py#L77) |
 | 複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。 | — | [test_combined_branch_rules_and_exact_measurement](../../../packages/tools/tests/test_required_ci_coverage.py#L94) |
-| 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L102) |
-| GitHubのブランチルールをJSONで読み、取得したルールから下限を取り出す。 | — | [test_github_rules_are_requested_as_json](../../../packages/tools/tests/test_required_ci_coverage.py#L116) |
-| マージ済みPRの計測はツリーの一致と有効な成果物を確認できた場合だけ使用する。 | 同一ツリーの検証済みPRの計測を取得する<br>マージ時に内容が変わったPRの計測を再利用しない<br>有効期限切れの計測を再利用しない | [test_baseline_download_verifies_source_and_artifact](../../../packages/tools/tests/test_required_ci_coverage.py#L152) |
+| 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L105) |
+| GitHubのブランチルールをJSONで読み、取得したルールから下限を取り出す。 | — | [test_github_rules_are_requested_as_json](../../../packages/tools/tests/test_required_ci_coverage.py#L119) |
+| マージ済みPRの計測はツリーの一致と有効な成果物を確認できた場合だけ使用する。 | 同一ツリーの検証済みPRの計測を取得する<br>マージ時に内容が変わったPRの計測を再利用しない<br>有効期限切れの計測を再利用しない | [test_baseline_download_verifies_source_and_artifact](../../../packages/tools/tests/test_required_ci_coverage.py#L155) |
+| mainの指定SHAに成功した計測があればPRを検索せずにその成果物を使う。 | — | [test_main_baseline_precedes_merged_pr](../../../packages/tools/tests/test_required_ci_coverage.py#L200) |
 | 要件コマンドが日本語の要件、定義元、共通用語を二つの索引に反映する。 | — | [test_documents_command_generates_linked_indexes](../../../packages/tools/tests/test_required_ci_documents.py#L55) |
 | 共通語彙の定義が欠けている要件を索引作成時に不合格とする。 | — | [test_documents_command_rejects_malformed_requirements](../../../packages/tools/tests/test_required_ci_documents.py#L66) |
 | 差分の実行予定とJUnit結果を照合し、要件ページと機械判定用XMLの両方を生成する。 | 成功した対象ケースを合格にする<br>失敗を要件ページとJUnitに記録する<br>テストエラーを不合格として記録する<br>対象テストのスキップで未完了とする<br>実行計画にない層は対象外とする | [test_requirement_evidence_command](../../../packages/tools/tests/test_required_ci_documents.py#L126) |
 | 同じ単体テストが元の実装で成功し変異で失敗した場合だけ検出に数える。 | 値の変化で対象のテストが失敗すれば検出する<br>変更後も成功するテストを検出に含めない<br>元の実装で失敗するテストを検出に含めない<br>スキップを変異の検出に含めない | [test_local_mutation_compares_target_before_and_after](../../../packages/tools/tests/test_required_ci_mutation.py#L39) |
+| 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L56) |
 | PR用の実行計画と比較元で補完する計測を分けてGitHubの出力に記録する。 | PRテンプレートのみでは単体テストを起動しない<br>画面の単体テストの追加ではフロントのスイートだけを選択する | [test_plan_records_changed_suites_and_baseline_gaps](../../../packages/tools/tests/test_required_ci_plan.py#L84) |
 | パッケージ別ジョブと集約ジョブのJUnitを残し、合算したXMLに両方の実行行を反映する。 | — | [test_selected_suites_retain_separate_measurements_and_combined_result](../../../packages/tools/tests/test_required_ci_plan.py#L103) |
 | テストが失敗したスイート名を示して不合格にし、そのJUnitを保存する。 | — | [test_suite_failure_reports_which_run_failed](../../../packages/tools/tests/test_required_ci_plan.py#L128) |

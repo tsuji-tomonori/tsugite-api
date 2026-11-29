@@ -1,10 +1,12 @@
 """データベースのCDKリソースを構成する。"""
 
 import hashlib
+from typing import cast
 
 from aws_cdk import CustomResource, RemovalPolicy
 from aws_cdk import aws_dsql as dsql
 from aws_cdk import aws_iam as iam
+from aws_cdk import aws_lambda as fn
 from aws_cdk import custom_resources as cr
 from constructs import Construct
 
@@ -39,7 +41,7 @@ class CatalogDatabase(Construct):
                     actions=["s3:PutObject"], resources=[specifications.arn_for_objects(key)]
                 )
             )
-        provider = cr.Provider(self, "SchemaProvider", on_event_handler=migration)
+        provider = cr.Provider(self, "SchemaProvider", on_event_handler=cast(fn.IFunction, migration))
         digest = hashlib.sha256()
         for path in sorted((ROOT / "packages/database/migrations").rglob("*.py")):
             digest.update(path.read_bytes())

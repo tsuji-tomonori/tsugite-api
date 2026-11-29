@@ -17,7 +17,7 @@ app = create_product_app(db, "掲載枠", "掲載SKUと販売チャネルごと�
 
 @app.get("/listings", summary="掲載枠を一覧で取得")
 def list_listings() -> list[Listing]:
-    return db.all("SELECT * FROM records ORDER BY listing_id")
+    return db.all(Listing, "SELECT * FROM records ORDER BY listing_id")
 
 
 @app.get(
@@ -26,24 +26,29 @@ def list_listings() -> list[Listing]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(listing_id: str) -> Listing:
-    return db.one("SELECT * FROM records WHERE listing_id = ?", listing_id)
+    return db.one(Listing, "SELECT * FROM records WHERE listing_id = ?", listing_id)
 
 
 @app.get("/listing-channels", summary="掲載枠を販売チャネル別に集計")
 def by_channel() -> list[ListingCount]:
-    return db.all("SELECT channel, COUNT(*) AS count FROM records GROUP BY channel ORDER BY channel")
+    return db.all(
+        ListingCount, "SELECT channel, COUNT(*) AS count FROM records GROUP BY channel ORDER BY channel"
+    )
 
 
 @app.get("/expiring-listings", summary="公開日数が指定値以下の掲載枠を取得")
 def below_limit(maximum: int = Query(2, description="公開日数の上限")) -> list[Listing]:
     return db.all(
-        "SELECT * FROM records WHERE visible_days <= ? ORDER BY visible_days, listing_id", maximum
+        Listing,
+        "SELECT * FROM records WHERE visible_days <= ? ORDER BY visible_days, listing_id",
+        maximum,
     )
 
 
 @app.get("/listing-periods", summary="公開日数の最小値と最大値を取得")
 def visible_days_summary() -> ListingRange:
     return db.one(
+        ListingRange,
         "SELECT MIN(visible_days) AS minimum_visible_days, "
-        "MAX(visible_days) AS maximum_visible_days FROM records"
+        "MAX(visible_days) AS maximum_visible_days FROM records",
     )

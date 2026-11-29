@@ -124,8 +124,8 @@ def build():
     from app.integrations.spec_archive import canonical
     from sample_api.main import PRODUCTS
 
-    sample = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
-    (dest / "catalog-sample.json").write_bytes(canonical(PRODUCTS[sample["product"]].openapi()))
+    sample_config = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
+    (dest / "catalog-sample.json").write_bytes(canonical(PRODUCTS[sample_config["product"]].openapi()))
     shutil.copytree(
         ROOT / "packages/backend/src/app", dest / "app", ignore=shutil.ignore_patterns("__pycache__")
     )

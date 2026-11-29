@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from js import window
@@ -14,7 +14,7 @@ def local_time(value: str) -> str:
     if browser:
         return str(browser.localTime(value))
     try:
-        return datetime.fromisoformat(value).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        return datetime.fromisoformat(value).astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     except ValueError:
         return value
 
@@ -23,8 +23,8 @@ LOG_QUESTIONS = ("結果とエラーを教えて", "処理に何ミリ秒かか�
 
 
 def timestamp(value: str) -> str:
-    """時刻をミリ秒単位のUTC表記にする。"""
-    stamp = datetime.fromisoformat(value).astimezone(timezone.utc)
+    """端末時刻にミリ秒精度のUTC時刻を添える。"""
+    stamp = datetime.fromisoformat(value).astimezone(UTC)
     return (
         local_time(value)
         + "（"

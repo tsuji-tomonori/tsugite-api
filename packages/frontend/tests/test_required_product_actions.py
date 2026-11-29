@@ -793,3 +793,94 @@ def test_review_requires_reason_and_confirmation(
     confirm.assert_called_once()
     assert "棚卸" in confirm.call_args.args[0]
     review.assert_not_awaited()
+
+
+def test_save_confirms_only_affected_environments(
+    portal_module: Module, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。"""
+    action = portal_module("actions.listing_editor")
+    action.window.location.hash = "#/edit/stock"
+    targets = {
+        "test": {"environment": "sandbox", "owner": "supply"},
+        "live": {"environment": "production", "owner": "supply"},
+    }
+    spec = {"info": {"title": "在庫"}, "paths": {}}
+    inputs.update(
+        {
+            "spec": json.dumps(spec),
+            "base-path": "/v1",
+            "sandbox": "test",
+            "production": "live",
+            "responsible": "owner",
+        }
+    )
+    for env in ("sandbox", "production"):
+        inputs[f"offer-{env}-route"] = "legacy"
+    row = {
+        "id": "stock",
+        "revision": 2,
+        "slug": "inventory",
+        "spec": spec,
+        "base_path": "/v1",
+        "bindings": {"sandbox": "test", "production": "live"},
+        "offers": {"sandbox": {}, "production": {}},
+    }
+    action.ctx.update(detail=row, me={"targets": targets})
+    current = AsyncMock(
+        return_value={
+            "access_counts": {
+                "sandbox": {"approved": 3, "pending": 1},
+                "production": {"approved": 2, "pending": 6},
+            }
+        }
+    )
+    save = AsyncMock(return_value={"id": "stock", "published": True})
+    monkeypatch.setattr(action.products_api, "asset", current)
+    monkeypatch.setattr(action.products_api, "update_asset", save)
+    monkeypatch.setattr(action, "go", AsyncMock())
+    asyncio.run(action.register())
+    current.assert_not_awaited()
+    save.assert_awaited_once()
+    save.reset_mock()
+    inputs["offer-production-terms"] = "新規約"
+    action.window.confirm.return_value = False
+    asyncio.run(action.register())
+    assert "利用権2件と利用申請6件" in action.window.confirm.call_args.args[0]
+    save.assert_not_awaited()
+    inputs["base-path"] = "/v2"
+    row["publication_stage"] = "admin"
+    action.window.confirm.return_value = True
+    asyncio.run(action.register())
+    message = action.window.confirm.call_args.args[0]
+    assert "全環境で利用権5件と利用申請7件" in message and "公開申請も終了" in message
+    assert save.await_args is not None and save.await_args.args[2]["base_path"] == "/v2"
+
+
+def test_registration_errors_identify_correct_control(
+    portal_module: Module, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。"""
+    action = portal_module("actions.listing_editor")
+    action.ctx["me"] = {"targets": {"test": {"environment": "sandbox", "owner": "supply"}}}
+    for patch, field in (
+        ({"api-slug": "invalid name"}, "api-slug"),
+        ({"api-slug": "valid"}, "sandbox"),
+        ({"sandbox": "test", "spec": '{"info":false}'}, "spec"),
+    ):
+        inputs.update(patch)
+        with pytest.raises(action.client.FieldError) as error:
+            asyncio.run(action.register())
+        assert set(error.value.fields) == {field}
+    original = action.document.getElementById
+    file = SimpleNamespace(size=500001, text=AsyncMock(return_value="invalid"))
+    monkeypatch.setattr(
+        action.document,
+        "getElementById",
+        lambda key: SimpleNamespace(files=Nodes([file])) if key == "spec-file" else original(key),
+    )
+    for size in (500001, 8):
+        file.size = size
+        with pytest.raises(action.client.FieldError) as error:
+            asyncio.run(action.register())
+        assert set(error.value.fields) == {"spec-file"}

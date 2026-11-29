@@ -3,3 +3,11 @@ name = "tsugite-tools"
 version = "0.1.0"
 requires-python = ">=3.15,<3.16"
 dependencies = ["tsugite-backend", "tsugite-infra", "tsugite-frontend", "playwright", "sqlglot", "tinycss2"]
+
+[tool.mypy]
+files = ["packages/infra/src", "packages/tools/ci", "packages/tools/demo", "packages/tools/design", "packages/tools/operations", "packages/tools/packaging", "packages/tools/testing", "packages/sample_api/src"]
+mypy_path = "packages/sample_api/src"
+explicit_package_bases = true
+follow_imports = "silent"
+follow_untyped_imports = true
+check_untyped_defs = true

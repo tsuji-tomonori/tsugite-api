@@ -1,6 +1,7 @@
 """チャット用のLambdaと権限を構成する。"""
 
 import json
+from typing import cast
 
 from aws_cdk import Aws, Duration, RemovalPolicy, Size
 from aws_cdk import aws_dynamodb as ddb
@@ -35,7 +36,11 @@ class PortalChat(Construct):
         )
         bucket = f"cdk-hnb659fds-assets-{Aws.ACCOUNT_ID}-{Aws.REGION}"
         artifacts = json.loads((ROOT / "packages/model/src/manifest.json").read_text(encoding="utf-8"))
-        role = iam.Role(self, "WorkerRole", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"))
+        role = iam.Role(
+            self,
+            "WorkerRole",
+            assumed_by=cast(iam.IPrincipal, iam.ServicePrincipal("lambda.amazonaws.com")),
+        )
         role.add_to_policy(
             iam.PolicyStatement(actions=["dsql:DbConnect"], resources=[cluster.attr_resource_arn])
         )
@@ -47,7 +52,7 @@ class PortalChat(Construct):
             handler="app.core.chat_jobs.handler",
             code=backend_code,
             layers=[dependencies],
-            role=role,
+            role=cast(iam.IRole, role),
             log_group=group,
             environment={
                 "CHAT_TABLE": jobs.table_name,
@@ -77,7 +82,9 @@ class PortalChat(Construct):
         for model, timeout in (("decision", 35), ("tool", 65), ("generate", 65)):
             name = model.title()
             inference_role = iam.Role(
-                self, name + "Role", assumed_by=iam.ServicePrincipal("lambda.amazonaws.com")
+                self,
+                name + "Role",
+                assumed_by=cast(iam.IPrincipal, iam.ServicePrincipal("lambda.amazonaws.com")),
             )
             group = self.log_group(name)
             self.allow_logs(group, inference_role)
@@ -99,7 +106,7 @@ class PortalChat(Construct):
                     "TOKENIZERS_PARALLELISM": "false",
                 },
                 log_group=group,
-                role=inference_role,
+                role=cast(iam.IRole, inference_role),
                 memory_size=3008,  # 配備先アカウントの関数あたりの上限（MB）
                 ephemeral_storage_size=Size.mebibytes(512),
                 timeout=Duration.seconds(timeout),

@@ -163,7 +163,7 @@ def inventory():
         tagged = tags is not None and bool(meta) and meta.items() <= tags.items()
         count += tagged
         kind = "AWSタグ" if tagged else ("テンプレートの管理情報" if tags is None and meta else "要確認")
-        group = meta.get("Component", "未設定")
+        group = meta.get("Component") or "未設定"
         rows.append(
             f"<tr><td>{escape(name)}<small>{escape(r['Type'])}</small></td><td>{escape(COMPONENTS.get(group, group))}</td><td>{kind}</td></tr>"
         )
@@ -300,10 +300,11 @@ def review_table(results, entries):
 
 
 def build():
-    counts = Counter()
+    counts: Counter[str] = Counter()
     results = {}
     findings = []
-    tables, galleries, missing, dates = [], [], [], []
+    tables, missing, dates = [], [], []
+    galleries: list[str] = []
     for source, title in (("junit.xml", "アプリ・CDK・デモ画面"), ("aws-emulator.xml", "AWS Emulator")):
         xml = OUT / source
         if not xml.is_file():

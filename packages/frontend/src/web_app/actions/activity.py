@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from apis import activity as activity_api
@@ -13,7 +13,7 @@ from runtime.portal_ui import ctx
 def time_params() -> dict[str, Any]:
     """絞り込み条件からUTCの集計期間を作る。"""
     f = ctx["filters"]
-    end = datetime.now(timezone.utc)
+    end = datetime.now(UTC)
     start = end - timedelta(hours=int(f["hours"]))
     return {
         k: v
