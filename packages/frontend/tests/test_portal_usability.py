@@ -185,10 +185,10 @@ def test_refresh_keeps_only_same_user_draft(
     monkeypatch.setattr(ui.client, "store", store)
     button = Mock()
 
-    async def invalid():
+    async def invalid() -> None:
         raise ui.client.FieldError({"name": "入力してください"})
 
-    async def expired():
+    async def expired() -> None:
         raise ui.client.ResponseError("セッションの有効期限が切れました")
 
     store.getItem.return_value = "valid"
@@ -222,11 +222,11 @@ def test_queue_keeps_download_on_same_screen(
     monkeypatch.setattr(ui, "document", Mock())
     monkeypatch.setattr(ui, "render", Mock())
 
-    async def sequential(destination: str):
+    async def sequential(destination: str) -> int:
         location.hash = "#/logs"
         started, finish = asyncio.Event(), asyncio.Event()
 
-        async def refresh():
+        async def refresh() -> None:
             started.set()
             await finish.wait()
             location.hash = destination
