@@ -209,7 +209,11 @@ def generate(
             if (kind, path) in catalog:
                 continue
             source = infra_schema.definition(schemas.get(kind, {}), path)
-            catalog[kind, path] = source
+            if not source and kind == "Custom::CDKBucketDeployment":
+                field = path.removeprefix("Properties.").split(".", 1)[0].split("[", 1)[0]
+                catalog[kind, path] = infra_schema.CDK_BUCKET_DEPLOYMENT.get(field, "")
+            else:
+                catalog[kind, path] = source
             if source and path.startswith("Properties."):
                 sentences.add(infra_schema.summary(source))
     out.mkdir(parents=True, exist_ok=True)

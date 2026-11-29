@@ -117,7 +117,8 @@ def test_schema_translation_delta(tmp_path):
     template = tmp_path / "template.json"
     resource["DependsOn"] = "Other"
     other = {
-        "Type": "Custom::Helper",
+        "Type": "Custom::CDKBucketDeployment",
+        "Properties": {"Prune": False},
         "Metadata": {
             "Tsugite": {
                 "Name": "ヘルパー",
@@ -144,11 +145,17 @@ def test_schema_translation_delta(tmp_path):
     render()
     assert not (out / "parameters.md").exists()
     sheet = (out / "component-Runtime.md").read_text(encoding="utf-8")
+    assert (
+        "| `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `false` |"
+        in sheet
+    )
     first = sheet.split("## `実行設定`")[1].split("### タグ")[0]
     assert "| `Rules[0].Mode` | 訳 The mode. | `ON` |" in first
     assert "| `Rules[1].Size` | 訳 The size. | `5` |" in first
     assert "| `DependsOn` | 先に作成するリソース | `ヘルパー` |" in first
-    assert "型・許容値" not in sheet and "parameters.md" not in sheet and "CDK" not in sheet
+    assert (
+        "型・許容値" not in sheet and "parameters.md" not in sheet and "AWS::CDK::Metadata" not in sheet
+    )
     timestamps = {f: f.stat().st_mtime_ns for f in out.iterdir()}
     render()
     assert calls == [["The mode.", "The size."]]

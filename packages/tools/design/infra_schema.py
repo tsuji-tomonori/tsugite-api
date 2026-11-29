@@ -23,6 +23,18 @@ CDK_URL = "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-sp
 CDK_SHA = "6b2b93cc4e188f742276b91857b0dec6c3aa84618d2e071b8cfe6e8d52002d7e"
 MODEL_URL = "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel"
 MODEL_SHA = "16300cc4eaa85320520cabcf433b63d01be40ef6966251de72043a083408f716"
+# CDKのBucketDeploymentがプロバイダーに渡す設定。
+CDK_BUCKET_DEPLOYMENT = {
+    "DestinationBucketName": "画面ファイルを展開する配備先S3バケットの名前。",
+    "DistributionId": "配備後にキャッシュを無効化するCloudFrontディストリビューションのID。",
+    "DistributionPaths": "配備後にCloudFrontのキャッシュを無効化するパス。",
+    "OutputObjectKeys": "配布元のオブジェクトキーをカスタムリソースの応答に含めるかどうか。",
+    "Prune": "配布物に含まれないファイルを同期時に配備先から削除するかどうか。",
+    "ServiceToken": "CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。",
+    "SourceBucketNames": "配布用アーカイブを格納するS3バケットの名前。",
+    "SourceObjectKeys": "配布用アーカイブを指定するS3オブジェクトキー。",
+    "WaitForDistributionInvalidation": "CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。",
+}
 ATTRIBUTES = {
     "DependsOn": "先に作成するリソース",
     "Condition": "作成条件",

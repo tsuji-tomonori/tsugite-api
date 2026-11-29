@@ -306,15 +306,15 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Delete` |
-| `DestinationBucketName` | AWS公開仕様に説明なし | `${Ref:TsugiteApi-Portal-Web}` |
-| `DistributionId` | AWS公開仕様に説明なし | `${Ref:TsugiteApi-Portal}` |
-| `DistributionPaths[0]` | AWS公開仕様に説明なし | `/*` |
-| `OutputObjectKeys` | AWS公開仕様に説明なし | `true` |
-| `Prune` | AWS公開仕様に説明なし | `true` |
-| `ServiceToken` | AWS公開仕様に説明なし | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
-| `SourceBucketNames[0].Fn::Sub` | AWS公開仕様に説明なし | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `SourceObjectKeys[0]` | AWS公開仕様に説明なし | `617549f097d6420e43764840ed17d2b2e07e84acd70f0c47b039e7273dab6c36.zip` |
-| `WaitForDistributionInvalidation` | AWS公開仕様に説明なし | `true` |
+| `DestinationBucketName` | 画面ファイルを展開する配備先S3バケットの名前。 | `${Ref:TsugiteApi-Portal-Web}` |
+| `DistributionId` | 配備後にキャッシュを無効化するCloudFrontディストリビューションのID。 | `${Ref:TsugiteApi-Portal}` |
+| `DistributionPaths[0]` | 配備後にCloudFrontのキャッシュを無効化するパス。 | `/*` |
+| `OutputObjectKeys` | 配布元のオブジェクトキーをカスタムリソースの応答に含めるかどうか。 | `true` |
+| `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `true` |
+| `ServiceToken` | CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
+| `SourceBucketNames[0].Fn::Sub` | 配布用アーカイブを格納するS3バケットの名前。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `617549f097d6420e43764840ed17d2b2e07e84acd70f0c47b039e7273dab6c36.zip` |
+| `WaitForDistributionInvalidation` | CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。 | `true` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
 
 ### タグ
