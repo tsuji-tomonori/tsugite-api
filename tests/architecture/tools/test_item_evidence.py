@@ -92,10 +92,10 @@ def test_replay_result_on_requirement_page(tmp_path):
     cases, errors_reading = read_results([junit])
     assert not errors and not errors_reading
     assert render({title: requirements[title]}, {}, [], tmp_path, tmp_path, [], replay=cases)
-    from packages.tools.testing.requirement_evidence import evidence_name
+    from packages.tools.design.requirements import requirement_id
 
     source = next((root / "docs/requirements/items").rglob(title + ".md"))
-    name = evidence_name(source.read_text(encoding="utf-8"), title)
+    name = requirement_id(source.read_text(encoding="utf-8")) or title
     assert item_errors(tmp_path, [name]) == []
     page = (tmp_path / "items" / f"{name}.md").read_text(encoding="utf-8")
     assert "判定　部分実行" in page and f"`{node}`" in page
@@ -104,10 +104,10 @@ def test_replay_result_on_requirement_page(tmp_path):
 
 if __name__ == "__main__":
     output = Path("evidence")
-    from packages.tools.testing.requirement_evidence import evidence_name
+    from packages.tools.design.requirements import requirement_id
 
     titles = [
-        evidence_name(p.read_text(encoding="utf-8"), p.stem)
+        requirement_id(p.read_text(encoding="utf-8")) or p.stem
         for p in Path("docs/requirements/items").rglob("*.md")
     ]
     problems = item_errors(output, titles)

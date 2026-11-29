@@ -30,16 +30,20 @@ class Requirement:
         return self.body.splitlines()[0].removeprefix("# ").replace("**", "")
 
 
+def requirement_id(body: str) -> str:
+    marker = re.fullmatch(r"<!-- (REQ-\d{3,}) -->", body.partition("\n")[2].partition("\n")[0])
+    return marker[1] if marker else ""
+
+
 def read_requirement(path: Path) -> Requirement:
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"{path}: 通常のMarkdownファイルを置いてください")
     body = path.read_text(encoding="utf-8")
     heading, _, rest = body.partition("\n")
     title = heading.removeprefix("# ")
-    marker = re.match(r"<!-- (REQ-\d{3,}) -->\n", rest)
-    identifier = marker[1] if marker else ""
-    if marker:
-        rest = rest[marker.end() :]
+    identifier = requirement_id(body)
+    if identifier:
+        rest = rest.partition("\n")[2]
     if not heading.startswith("# ") or (not identifier and TERM.sub(r"\1", title) != path.stem):
         raise ValueError(f"{path}: 要件文をそのままファイル名にしてください")
     sentence = re.fullmatch(r"(.+?)は、(?:([^、]+?とき)、)?([^、]+?)できる", title)

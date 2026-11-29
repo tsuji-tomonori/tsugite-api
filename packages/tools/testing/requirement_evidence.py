@@ -4,7 +4,6 @@ import argparse
 import ast
 import json
 import os
-import re
 import shutil
 import sys
 import tomllib
@@ -14,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
+
+from packages.tools.design.requirements import requirement_id
 
 ITEMS = Path("docs/requirements/items")
 AWS = "tests/e2e/aws"
@@ -49,11 +50,6 @@ def replay_functions(root: Path):
                         raise ValueError(f"{domain}: 再生先の重複")
                     domains[domain] = f"{path.relative_to(root).as_posix()}::{fn.name}"
     return domains
-
-
-def evidence_name(body: str, fallback: str) -> str:
-    marker = re.search(r"^<!-- (REQ-\d{3,}) -->$", body, re.MULTILINE)
-    return marker[1] if marker else fallback
 
 
 def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
@@ -242,7 +238,7 @@ def render(
         page_stem = title
         if title in source_items:
             body = source.read_text(encoding="utf-8")
-            page_stem = evidence_name(body, title)
+            page_stem = requirement_id(body) or title
             heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
