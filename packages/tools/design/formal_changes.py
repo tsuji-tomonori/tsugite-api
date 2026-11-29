@@ -45,7 +45,8 @@ def clauses(body: str) -> set[Clause]:
             elif method.startswith("> 実装検証 test_"):
                 category, _, detail = reason.partition("：")
                 exception |= bool(detail.strip()) and (
-                    category == "表示のみ" or (developer and category == "開発工程")
+                    category == "表示のみ"
+                    or (developer and category == "開発工程")
                     or (body.startswith("# 品質目標　") and category in {"配備テンプレート", "信頼境界"})
                 )
         result.add(Clause(" ".join(condition.text.split()), frozenset(refs), exception, condition.key))
@@ -53,7 +54,9 @@ def clauses(body: str) -> set[Clause]:
 
 
 def changed_items(base: str) -> Iterator[tuple[str, str, str]]:
-    fields = iter(git("diff", "-M25%", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1])
+    fields = iter(
+        git("diff", "-M25%", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1]
+    )
     for status in fields:
         old = new = next(fields)
         if status.startswith("R"):
@@ -139,17 +142,22 @@ def model_changes(base: str) -> Callable[[str], bool]:
 
 def history(body: str) -> set[str]:
     return {
-        line for line in body.partition("### 変更履歴\n")[2].splitlines()
+        line
+        for line in body.partition("### 変更履歴\n")[2].splitlines()
         if re.fullmatch(r"- \d{4}-\d{2}-\d{2} \S.*", line)
     }
 
 
 def editorial(clause: Clause, before: set[Clause], records: set[str]) -> bool:
-    return bool(clause.key) and any(
-        old.key == clause.key and old.refs == clause.refs and old.implementation_only == clause.implementation_only
-        for old in before
-    ) and any(
-        re.fullmatch(rf"- \S+ {clause.key} 規則変更なし：\S.*", line) for line in records
+    return (
+        bool(clause.key)
+        and any(
+            old.key == clause.key
+            and old.refs == clause.refs
+            and old.implementation_only == clause.implementation_only
+            for old in before
+        )
+        and any(re.fullmatch(rf"- \S+ {clause.key} 規則変更なし：\S.*", line) for line in records)
     )
 
 
@@ -163,10 +171,14 @@ def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[st
     for path in sorted(Path(ITEMS).rglob("*.md")):
         body = path.read_text(encoding="utf-8")
         before, after = before_after.get(path.as_posix(), (body, body))
-        references = {ref.partition(".")[0] for clause in clauses(after) | clauses(before) for ref in clause.refs}
+        references = {
+            ref.partition(".")[0] for clause in clauses(after) | clauses(before) for ref in clause.refs
+        }
         affected = domains & references
         if affected and not history(after) - history(before):
-            errors.append(f"{path}: {', '.join(sorted(affected))} のモデル変更を変更履歴に追記してください")
+            errors.append(
+                f"{path}: {', '.join(sorted(affected))} のモデル変更を変更履歴に追記してください"
+            )
     return errors
 
 
@@ -182,8 +194,17 @@ def check(base_ref: str) -> None:
         old, new = clauses(before), clauses(after)
         # 移行前の原本に識別子を付けただけの条件は、従来の本文と参照で照合する。
         old = {
-            next((c for c in new if not prev.key and c.text == prev.text and c.refs == prev.refs
-                  and c.implementation_only == prev.implementation_only), prev)
+            next(
+                (
+                    c
+                    for c in new
+                    if not prev.key
+                    and c.text == prev.text
+                    and c.refs == prev.refs
+                    and c.implementation_only == prev.implementation_only
+                ),
+                prev,
+            )
             for prev in old
         }
         added = {c for c in new - old if not editorial(c, old, history(after) - history(before))}
@@ -192,8 +213,17 @@ def check(base_ref: str) -> None:
         removed = {
             clause
             for clause in old - new
-            if clause.refs and clause.key not in exempt
-            and not any(c.refs and (clause.key == c.key if clause.key and c.key else (clause.text == c.text or clause.refs & c.refs)) for c in added)
+            if clause.refs
+            and clause.key not in exempt
+            and not any(
+                c.refs
+                and (
+                    clause.key == c.key
+                    if clause.key and c.key
+                    else (clause.text == c.text or clause.refs & c.refs)
+                )
+                for c in added
+            )
         }
         for clause in added:
             if not clause.refs and not clause.implementation_only:

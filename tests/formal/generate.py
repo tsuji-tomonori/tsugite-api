@@ -13,7 +13,11 @@ CASES = ROOT / "cases.json"
 def decode(value):
     if isinstance(value, dict):
         if set(value) == {"#set"}:
-            return {"#set": sorted((decode(v) for v in value["#set"]), key=lambda v: json.dumps(v, sort_keys=True))}
+            return {
+                "#set": sorted(
+                    (decode(v) for v in value["#set"]), key=lambda v: json.dumps(v, sort_keys=True)
+                )
+            }
         if set(value) == {"#bigint"}:
             return int(value["#bigint"])
         return {key: decode(item) for key, item in value.items() if key != "#meta"}

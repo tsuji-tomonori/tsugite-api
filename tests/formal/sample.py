@@ -17,9 +17,20 @@ def sample(quint: str, seed: int, count: int) -> dict:
             directory = Path(tmp) / domain
             directory.mkdir()
             subprocess.run(
-                [quint, "run", ROOT / f"{domain}.qnt", "--backend=typescript", f"--seed={seed}",
-                 f"--max-samples={count}", f"--n-traces={count}", "--max-steps=10",
-                 "--invariant=safe", "--out-itf", directory / "trace.itf.json"], check=True,
+                [
+                    quint,
+                    "run",
+                    ROOT / f"{domain}.qnt",
+                    "--backend=typescript",
+                    f"--seed={seed}",
+                    f"--max-samples={count}",
+                    f"--n-traces={count}",
+                    "--max-steps=10",
+                    "--invariant=safe",
+                    "--out-itf",
+                    directory / "trace.itf.json",
+                ],
+                check=True,
             )
             traces = sorted(directory.glob("*.json"))
             if len(traces) != count:
@@ -39,4 +50,6 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, default=8)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(sample(args.quint, args.seed, args.count), indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(sample(args.quint, args.seed, args.count), indent=2) + "\n", encoding="utf-8"
+    )

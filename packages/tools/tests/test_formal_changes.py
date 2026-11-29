@@ -243,7 +243,7 @@ def test_model_change_requires_referencing_history(pr):
 def test_condition_contains_multiple_paragraphs_and_list():
     """条件IDの下に説明と箇条書きを併記しても、続く複数の検証先を同じ条件に対応させる。"""
     body = item("<!-- AC-04 -->\n第一段落。\n\n- 第一条件\n- 第二条件\n\n" + POLICY)
-    condition, = gate.clauses(body)
+    (condition,) = gate.clauses(body)
     assert condition.key == "AC-04" and "第一段落。" in condition.text
     assert condition.refs == {"review.approveTest"}
 

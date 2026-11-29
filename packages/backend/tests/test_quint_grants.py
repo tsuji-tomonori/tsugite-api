@@ -164,7 +164,10 @@ def test_product_history(states, portal):
             product = db.get_one(Asset, asset)
             assert bool(product.publication_request) == step["pendingReview"]
             right = db.get(Access, grant_id)
-            assert (product.published, bool(product.removed_at)) == (step["catalogListed"], step["removed"])
+            assert (product.published, bool(product.removed_at)) == (
+                step["catalogListed"],
+                step["removed"],
+            )
             assert (right.status if right else "absent") == step["accessStatus"]
 
 

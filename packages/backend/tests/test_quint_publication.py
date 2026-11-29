@@ -172,7 +172,11 @@ def test_named_and_project_usage_approvals(states, portal):
             for row in portal.get("/api/requests", headers=applicant).json()
             if row["id"] == grant["id"]
         )
-        expected_stage = {"NamedPerson": "person/admin", "ProjectLeader": "project_leader", "Finished": ""}
+        expected_stage = {
+            "NamedPerson": "person/admin",
+            "ProjectLeader": "project_leader",
+            "Finished": "",
+        }
         assert (grant["stage"] or "") == expected_stage[state["stage"]["tag"]]
         assert (grant["status"] == "approved") == state["approved"]
     assert grant["status"] == "approved"

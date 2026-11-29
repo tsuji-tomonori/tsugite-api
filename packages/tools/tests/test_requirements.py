@@ -121,7 +121,10 @@ def test_stable_requirement_and_development_indexes(tmp_path):
     body = first.read_text(encoding="utf-8").replace("\n", "\n<!-- REQ-501 -->\n", 1)
     first.write_text(body, encoding="utf-8")
     goal = items / "REQ-502.md"
-    goal.write_text(body.replace("REQ-501", "REQ-502").replace("**開発者**は、**検索**できる", "品質目標　応答時間"), encoding="utf-8")
+    goal.write_text(
+        body.replace("REQ-501", "REQ-502").replace("**開発者**は、**検索**できる", "品質目標　応答時間"),
+        encoding="utf-8",
+    )
     out = tmp_path / "out"
     generate(items, out)
     assert "REQ-501" not in (out / "index.md").read_text(encoding="utf-8")

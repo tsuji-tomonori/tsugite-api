@@ -77,9 +77,16 @@ def test_threshold_history(states, portal, monkeypatch):
         op = step["operation"]
         if op in ("init", "configure"):
             portal.put(
-                "/api/alerts", headers=owner,
-                json={"asset_id": key, "project": "finance", "environment": "sandbox",
-                      "threshold": 2, "minutes": 1, "stop": step["stop"]},
+                "/api/alerts",
+                headers=owner,
+                json={
+                    "asset_id": key,
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "threshold": 2,
+                    "minutes": 1,
+                    "stop": step["stop"],
+                },
             ).raise_for_status()
         elif op == "invoke":
             expected = 200 if step["outcome"] == "allowed" else 429
@@ -297,6 +304,7 @@ def test_directory_email_history(states):
                 assert profile.full_name == "利用 太郎"
                 assert profile.email == (contact if step["updated"] else "old@example.test")
 
+
 @pytest.mark.parametrize("states", histories("retirement"))
 def test_retired_token_history(states, portal, monkeypatch):
     """退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。"""
@@ -313,7 +321,9 @@ def test_retired_token_history(states, portal, monkeypatch):
     for step in states[1:]:
         before = upstream.call_count
         if step["operation"] == "retire":
-            portal.delete("/api/members/consumer", headers=admin, params={"username": "consumer"}).raise_for_status()
+            portal.delete(
+                "/api/members/consumer", headers=admin, params={"username": "consumer"}
+            ).raise_for_status()
         else:
             response = portal.get(path, headers=token)
             assert response.status_code == (403 if step["retired"] else 200)

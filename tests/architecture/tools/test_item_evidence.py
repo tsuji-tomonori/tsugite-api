@@ -106,7 +106,10 @@ if __name__ == "__main__":
     output = Path("evidence")
     from packages.tools.testing.requirement_evidence import evidence_name
 
-    titles = [evidence_name(p.read_text(encoding="utf-8"), p.stem) for p in Path("docs/requirements/items").rglob("*.md")]
+    titles = [
+        evidence_name(p.read_text(encoding="utf-8"), p.stem)
+        for p in Path("docs/requirements/items").rglob("*.md")
+    ]
     problems = item_errors(output, titles)
     for problem in problems:
         print(problem)

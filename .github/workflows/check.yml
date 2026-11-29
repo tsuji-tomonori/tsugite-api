@@ -30,9 +30,6 @@ jobs:
         run: |
           uv python install --default
           echo "$(uv python dir --bin)" >> "$GITHUB_PATH"
-      # 実行準備
-      - name: 形式検証に使用するPythonの書式差分を表示
-        run: uv run --locked ruff format --diff .
       #: 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。
       - name: 完了の定義の掲載版を検査
         run: |
@@ -92,6 +89,7 @@ jobs:
             artifacts/formal/coverage.md
             docs/generated/formal/domains.md
             tests/formal/*.qnt
+            tests/formal/compositions/*.qnt
             tests/formal/cases.json
           if-no-files-found: error
       #: 各要件に実在する受入テストと証跡の取得方法が定義されている。

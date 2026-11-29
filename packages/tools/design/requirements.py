@@ -39,7 +39,7 @@ def read_requirement(path: Path) -> Requirement:
     marker = re.match(r"<!-- (REQ-\d{3,}) -->\n", rest)
     identifier = marker[1] if marker else ""
     if marker:
-        rest = rest[marker.end():]
+        rest = rest[marker.end() :]
     if not heading.startswith("# ") or (not identifier and TERM.sub(r"\1", title) != path.stem):
         raise ValueError(f"{path}: 要件文をそのままファイル名にしてください")
     sentence = re.fullmatch(r"(.+?)は、(?:([^、]+?とき)、)?([^、]+?)できる", title)
@@ -61,7 +61,11 @@ def read_requirement(path: Path) -> Requirement:
 
 
 def link(item: Requirement) -> str:
-    subpath = Path("dev-rules") / item.path.name if item.path.parent.name == "dev-rules" else Path(item.path.name)
+    subpath = (
+        Path("dev-rules") / item.path.name
+        if item.path.parent.name == "dev-rules"
+        else Path(item.path.name)
+    )
     return f"[{item.title}](items/{quote(subpath.as_posix())})"
 
 
@@ -126,7 +130,12 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         copy = copies / item.path.relative_to(source)
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_text(item.body, encoding="utf-8", newline="\n")
-    for name, lines in (("index.md", index), ("dev-rules.md", dev), ("decisions.md", decisions), ("glossary.md", glossary)):
+    for name, lines in (
+        ("index.md", index),
+        ("dev-rules.md", dev),
+        ("decisions.md", decisions),
+        ("glossary.md", glossary),
+    ):
         (output / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return items
 
@@ -136,6 +145,30 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
         return
     if not base:
         raise ValueError("featブランチの新規要件を検査するには --base が必要です")
+    if any(item.identifier for item in items):
+        ancestor = subprocess.check_output(["git", "merge-base", base, "HEAD"], text=True).strip()
+        previous = subprocess.run(
+            ["git", "grep", "-h", "-E", "^<!-- (REQ|AC)-[0-9]+ -->$", ancestor, "--", ITEMS.as_posix()],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        if previous.returncode not in (0, 1):
+            previous.check_returncode()
+        conditions: dict[str, set[str]] = {}
+        key = ""
+        for marker in previous.stdout.splitlines():
+            if marker.startswith("<!-- REQ-"):
+                key = marker[5:-4]
+                conditions[key] = set()
+            elif key:
+                conditions[key].add(marker)
+        for item in items:
+            markers = set(re.findall(r"^<!-- AC-\d+ -->$", item.body, re.MULTILINE))
+            if item.identifier and (
+                item.identifier not in conditions or markers - conditions[item.identifier]
+            ):
+                return
+        raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
     paths = (
         subprocess.check_output(
             [
@@ -155,14 +188,6 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
     )
     if set(paths).intersection(item.path.as_posix() for item in items):
         return
-    for item in items:
-        if not item.identifier:
-            continue
-        patch = subprocess.check_output(
-            ["git", "diff", "--unified=0", f"{base}...HEAD", "--", item.path.as_posix()], encoding="utf-8"
-        )
-        if re.search(r"^\+<!-- AC-\d+ -->$", patch, re.MULTILINE):
-            return
     raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
 
 
@@ -232,7 +257,9 @@ def main() -> None:
         for name in ("index.md", "glossary.md", "dev-rules.md", "decisions.md"):
             artifact = Path("artifacts/requirements") / name
             published = ITEMS.parent / name
-            if args.branch and (not published.exists() or published.read_bytes() != artifact.read_bytes()):
+            if args.branch and (
+                not published.exists() or published.read_bytes() != artifact.read_bytes()
+            ):
                 raise ValueError(f"{published}: 要件一覧を再生成してください")
             if not args.branch:
                 published.write_bytes(artifact.read_bytes())
