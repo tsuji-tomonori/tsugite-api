@@ -42,7 +42,8 @@ def test_rule_changes_and_test_edits_reach_document(tmp_path, monkeypatch):
     published = completion.DOCUMENT.read_text()
     assert "各PRの `definition-of-done` 成果物に適用値を掲載" in published
     assert "下限指定なし" not in published
-    assert "全体の最低行カバレッジ | 下限指定なし" in completion.render([], "sample", "../../")
+    with pytest.raises(ValueError, match="code_coverage"):
+        completion.render([], "sample", "../../")
     assert "フロントエンド" in result and "アーキテクチャ" in result
     for suite, label in completion.ci_scope.parallel_packages().items():
         section = result.split(f"### {label}（", 1)[1].split("\n### ", 1)[0]

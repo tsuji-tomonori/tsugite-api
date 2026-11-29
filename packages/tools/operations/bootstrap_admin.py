@@ -17,7 +17,7 @@ def aws(*args):
     )
     if result.returncode:
         raise SystemExit(f"AWS CLI の {args[1]} が失敗しました（終了コード {result.returncode}）。")
-    return json.loads(result.stdout) if result.stdout.strip() else None
+    return json.loads(result.stdout.strip() or "null")
 
 
 def pool_id():

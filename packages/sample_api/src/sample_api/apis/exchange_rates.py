@@ -16,7 +16,7 @@ app = create_product_app(db, "為替レート", "円換算に使う基準通貨�
 
 @app.get("/rates", summary="為替レートを一覧で取得")
 def list_rates() -> list[ExchangeRate]:
-    return db.all("SELECT * FROM records ORDER BY currency")
+    return db.all(ExchangeRate, "SELECT * FROM records ORDER BY currency")
 
 
 @app.get(
@@ -25,19 +25,22 @@ def list_rates() -> list[ExchangeRate]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(currency: str) -> ExchangeRate:
-    return db.one("SELECT * FROM records WHERE currency = ?", currency)
+    return db.one(ExchangeRate, "SELECT * FROM records WHERE currency = ?", currency)
 
 
 @app.get("/currency-regions", summary="地域ごとの為替レート件数を集計")
 def by_region() -> list[ExchangeRateCount]:
-    return db.all("SELECT region, COUNT(*) AS count FROM records GROUP BY region ORDER BY region")
+    return db.all(
+        ExchangeRateCount,
+        "SELECT region, COUNT(*) AS count FROM records GROUP BY region ORDER BY region",
+    )
 
 
 @app.get("/rates-below", summary="円換算レートが上限以下の為替レートを取得")
 def below_limit(maximum: int = Query(1, description="円換算レートの上限")) -> list[ExchangeRate]:
-    return db.all("SELECT * FROM records WHERE rate <= ? ORDER BY rate, currency", maximum)
+    return db.all(ExchangeRate, "SELECT * FROM records WHERE rate <= ? ORDER BY rate, currency", maximum)
 
 
 @app.get("/rate-range", summary="円換算レートの範囲を取得")
 def rate_summary() -> ExchangeRateRange:
-    return db.one("SELECT MIN(rate) AS minimum, MAX(rate) AS maximum FROM records")
+    return db.one(ExchangeRateRange, "SELECT MIN(rate) AS minimum, MAX(rate) AS maximum FROM records")
