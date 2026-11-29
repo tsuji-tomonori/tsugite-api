@@ -30,12 +30,12 @@ async def remove_member(subject: str, username: str) -> None:
     )
 
 
-async def membership(data: dict[str, Any]) -> None:
+async def save_affiliation(data: dict[str, Any]) -> None:
     """所属を保存する。"""
     await client.api("/workspace/memberships", "PUT", data)
 
 
-async def remove_membership(query: str) -> None:
+async def remove_affiliation(query: str) -> None:
     """所属を解除する。"""
     await client.api("/workspace/memberships?" + query, "DELETE")
 

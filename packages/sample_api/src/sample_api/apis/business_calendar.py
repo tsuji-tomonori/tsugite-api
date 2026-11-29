@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.business_calendar import BusinessDay, BusinessDayCount, BusinessDayTotal
 from sample_api.schemas.common import MissingRecord
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (business_date TEXT PRIMARY KEY, office TEXT NOT NULL, hours INTEGER NOT NULL)",
     [("2026-11-24", "岐阜", 8), ("2026-11-25", "名古屋", 7)],
 )
-app = create_product_app(db, "営業日カレンダー", "次の営業日を照会して、出荷予定日を計算します。")
+app = create_asset_app(db, "営業日カレンダー", "次の営業日を照会して、出荷予定日を計算します。")
 
 
 @app.get("/calendar", summary="営業日を一覧で取得")

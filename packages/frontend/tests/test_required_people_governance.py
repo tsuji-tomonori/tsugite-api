@@ -263,7 +263,7 @@ def test_read_and_change_notice_page(portal_module: Module, monkeypatch: pytest.
     get = AsyncMock(return_value={"unread": 0, "items": []})
     monkeypatch.setattr(service, "read", read)
     monkeypatch.setattr(service, "notices", get)
-    monkeypatch.setattr(actions, "load", lambda: page.load_notifications("notifications"))
+    monkeypatch.setattr(actions, "load", lambda: page.load_notices("notifications"))
     asyncio.run(actions.read_notice("notice-1"))
     read.assert_awaited_once_with("notice-1")
     asyncio.run(actions.more_notices(20))

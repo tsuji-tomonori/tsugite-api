@@ -7,7 +7,7 @@ from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import Health, InternalServerError
 
 
-class ProductAPI(FastAPI):
+class AssetAPI(FastAPI):
     def openapi(self):
         document = super().openapi()
         for item in document["paths"].values():
@@ -32,8 +32,8 @@ class ProductAPI(FastAPI):
         return document
 
 
-def create_product_app(db: SampleDatabase, title: str, description: str) -> FastAPI:
-    app = ProductAPI(
+def create_asset_app(db: SampleDatabase, title: str, description: str) -> FastAPI:
+    app = AssetAPI(
         title=title,
         description=description,
         version="1.0.0",

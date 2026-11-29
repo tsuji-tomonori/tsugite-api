@@ -1,6 +1,6 @@
 """発注受付のHTTPエンドポイントと見本データを定義する。"""
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.purchase_orders import (
@@ -14,7 +14,7 @@ db = SampleDatabase(
     "CREATE TABLE records (order_id TEXT PRIMARY KEY, supplier TEXT NOT NULL, units INTEGER NOT NULL)",
     [("PO-17", "東海商事", 3), ("PO-23", "美濃物流", 18)],
 )
-app = create_product_app(db, "発注受付", "購買依頼を送信し、受け付けた注文の番号を取得します。")
+app = create_asset_app(db, "発注受付", "購買依頼を送信し、受け付けた注文の番号を取得します。")
 
 
 @app.get("/orders", summary="発注を一覧で取得")

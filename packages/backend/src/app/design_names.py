@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.source_docs import read_source
 
-from app.schemas.product_contract import describe_product_fields
+from app.schemas.product_contract import describe_asset_fields
 
 
 @cache
@@ -108,7 +108,7 @@ def localize(schema, routes=(), *, strict=False):
 
     models, _ = declarations()
     schemas = schema.get("components", {}).get("schemas", {})
-    describe_product_fields(schemas)
+    describe_asset_fields(schemas)
     for model, record in schemas.items():
         if model not in models:
             required(None, model)

@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.presale_quotas import Presale, PresaleCount, PresaleRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "release_date TEXT NOT NULL, remaining_slots INTEGER NOT NULL)",
     [("P01", "春の先行販売", "2027-03-01", 4), ("P02", "周年予約", "2027-02-01", 80)],
 )
-app = create_product_app(
+app = create_asset_app(
     db, "予約販売枠", "予約受付を販売キャンペーン別に集計し、残りの受付枠を確認します。"
 )
 

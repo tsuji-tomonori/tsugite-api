@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.bundle_recipes import Bundle, BundleCount, BundleRange
 from sample_api.schemas.common import MissingRecord
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "component_sku TEXT NOT NULL, piece_count INTEGER NOT NULL)",
     [("B01", "防災", "水ボトル", 3), ("B02", "行楽", "保冷剤", 8)],
 )
-app = create_product_app(db, "セット構成", "販売セットに含める構成品と同梱点数を確認します。")
+app = create_asset_app(db, "セット構成", "販売セットに含める構成品と同梱点数を確認します。")
 
 
 @app.get("/bundles", summary="セット構成を一覧で取得")

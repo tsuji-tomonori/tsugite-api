@@ -95,7 +95,7 @@ class PublishedShape:
     annotation: Any
 
 
-def describe_product_fields(schemas: dict[str, Any]) -> None:
+def describe_asset_fields(schemas: dict[str, Any]) -> None:
     """商品項目の公開形式をOpenAPIのスキーマに反映する。"""
     pending = [BaseModel]
     seen = set()

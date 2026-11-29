@@ -14,7 +14,7 @@ from packages.tools.testing.requirement_evidence import (
     BROWSER,
     ITEMS,
     Check,
-    catalogue,
+    catalog,
     read_results,
     render,
     replay_functions,
@@ -103,16 +103,16 @@ def test_scope_and_missing_definition(tmp_path: Path) -> None:
     items = tmp_path / ITEMS
     items.mkdir(parents=True)
     (items / "要求.md").write_text("# 要求\n", encoding="utf-8")
-    _, errors = catalogue(tmp_path, {"packages/tools/tests"})
+    _, errors = catalog(tmp_path, {"packages/tools/tests"})
     assert errors
     source = tmp_path / CASE.partition("::")[0]
     source.parent.mkdir(parents=True)
     source.write_text("def test_old(): pass\n", encoding="utf-8")
     (items / "要求.md").write_text(f"- 受入テスト `{CASE}`\n", encoding="utf-8")
-    requirements, errors = catalogue(tmp_path, {"packages/tools/tests"})
+    requirements, errors = catalog(tmp_path, {"packages/tools/tests"})
     assert errors and not render(requirements, {}, set(), tmp_path, tmp_path, errors)
     source.write_text("def test_policy(): pass\n", encoding="utf-8")
-    requirements, errors = catalogue(tmp_path, {"packages/tools/tests"})
+    requirements, errors = catalog(tmp_path, {"packages/tools/tests"})
     assert not errors and render(requirements, {}, set(), tmp_path, tmp_path, errors)
     assert "対象外　要求" in (tmp_path / "report.md").read_text(encoding="utf-8")
 
@@ -167,7 +167,7 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
         f"> Quint demo.oneTest — 操作後の状態を観測する。\n- 受入テスト `{node}`\n"
     )
     suite = source.parent.as_posix()
-    requirements, errors = catalogue(tmp_path, [suite])
+    requirements, errors = catalog(tmp_path, [suite])
     assert not errors
     report = ElementTree.Element("testsuite")
     for ref in ("demo.oneTest", "demo.otherTest"):
@@ -219,7 +219,7 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
 
     item = directory / "動作.md"
     item.write_text(item.read_text().rstrip() + "　必須条件 `demo.oneTest` `demo.otherTest`\n")
-    requirements, errors = catalogue(tmp_path, [suite])
+    requirements, errors = catalog(tmp_path, [suite])
     assert not errors
     assert [check.node for check in requirements["動作"]] == [expected, f"{node}[demo.otherTest]"]
     assert not build({}, [])
@@ -238,9 +238,9 @@ def test_replay_catalogue_rejects_missing_and_duplicate_drivers(tmp_path):
     assert replay_functions(tmp_path) == {"review": node}
     items = tmp_path / ITEMS
     items.mkdir(parents=True)
-    assert catalogue(tmp_path, [suite]) == ({}, ["要件ファイルがありません"])
+    assert catalog(tmp_path, [suite]) == ({}, ["要件ファイルがありません"])
     (items / "審査.md").write_text(f"> Quint absent.runTest — 結果を照合する。\n- 受入テスト `{node}`\n")
-    _, errors = catalogue(tmp_path, [suite])
+    _, errors = catalog(tmp_path, [suite])
     assert any("再生先がありません　absent.runTest" in error for error in errors)
     source.write_text(source.read_text() + f"{declaration}\ndef test_duplicate(states): pass\n")
     with pytest.raises(ValueError, match="review: 再生先の重複"):
@@ -260,7 +260,7 @@ def test_invalid_and_unreadable_test_definitions_are_reported(tmp_path):
         f"- 受入テスト `{suite}/test_policy.py::test_policy`\n"
         f"- 受入テスト `{suite}/test_policy.py::test_again`\n"
     )
-    _, errors = catalogue(tmp_path, [suite])
+    _, errors = catalog(tmp_path, [suite])
     assert sum("テスト定義を読み込めません" in error for error in errors) == 1
     assert sum("テスト関数がありません" in error for error in errors) == 2
     assert any("受入テストの指定が不正" in error for error in errors)
@@ -323,7 +323,7 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     suite = {"packages/tools/tests"}
     marker = f"- 受入テスト `{CASE}`　必須条件 "
     item.write_text(marker + "`allow` `deny`\n")
-    catalogue_items, errors = catalogue(tmp_path, suite)
+    catalogue_items, errors = catalog(tmp_path, suite)
     assert not errors
 
     def result(identifier, outcome=""):
@@ -343,7 +343,7 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
             assert CASE + "[deny]" in (tmp_path / "items/条件.md").read_text()
     for invalid in ("", "`deny` `deny`", "deny"):
         item.write_text(marker + invalid + "\n")
-        assert catalogue(tmp_path, suite)[1]
+        assert catalog(tmp_path, suite)[1]
 
 
 def test_http_capture_pairs_each_response_with_its_request():
