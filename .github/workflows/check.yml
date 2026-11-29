@@ -34,6 +34,9 @@ jobs:
         run: |
           uv python install --default
           echo "$(uv python dir --bin)" >> "$GITHUB_PATH"
+      #: 文書の生成元・リンク・起動手順・配備環境の設定一覧が掲載版と一致する。
+      - name: 文書と生成元の対応を検査
+        run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_document_sources
       #: 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。
       - name: 完了の定義の掲載版を検査
         run: |
@@ -62,11 +65,6 @@ jobs:
       # 実行準備
       - name: 固定版のQuintを用意
         run: npm ci --prefix tests/formal --ignore-scripts --no-audit
-      #: JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。
-      - name: JavaScriptの命名規則を検査
-        run: |
-          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
-          node tests/architecture/frontend/javascript_names.cjs
       #: 全E2Eから要件を逆引きし、変更された受入テストの参照元に変更理由がある。
       - name: 受入テストから要件原本の更新漏れを検査
         env:
@@ -453,7 +451,9 @@ jobs:
       #: マージ後に公開するインフラ設計書を証跡と一緒に保存できる。
       - name: 生成した設計書を証跡に含める
         if: steps.scope.outputs.synth == 'true'
-        run: cp -r docs/generated/infra evidence/infra
+        run: |
+          mkdir -p evidence
+          cp -r docs/generated/infra evidence/infra
       #: OpenAPI・テーブル定義・API設計書を生成できる。
       - run: task contracts docs:api
         if: steps.scope.outputs.design == 'true'
@@ -573,3 +573,9 @@ jobs:
           else
             test "$PACKAGE_RESULT" = success
           fi
+
+      #: JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。
+      - name: JavaScriptの命名規則を検査
+        run: |
+          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
+          node tests/architecture/frontend/javascript_names.cjs

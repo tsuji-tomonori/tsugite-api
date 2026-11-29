@@ -136,7 +136,13 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         if unknown:
             raise ValueError(f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}")
 
-    index = ["# 要件一覧", "", "[用語一覧](glossary.md)", "", f"全{len(items)}件。"]
+    index = [
+        "# 要件一覧",
+        "",
+        "[用語一覧](glossary.md) · [設計判断](decisions.md)",
+        "",
+        f"全{len(items)}件。",
+    ]
     decisions = ["# 設計判断", "", "[構成図とコンポーネント](../generated/infra/README.md)"]
     for item in items:
         for decision in re.findall(r"^<!-- ADR (.+?) -->$", item.body, re.MULTILINE):
