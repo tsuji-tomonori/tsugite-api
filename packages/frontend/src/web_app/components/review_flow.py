@@ -75,15 +75,17 @@ def diagram(nodes: list[Node], names: dict[str, str], selected: int = -1) -> str
             if condition
             else ""
         )
-        name = names.get(node["reviewer"], node["reviewer"])
+        name = names.get(node["reviewer"]) or str(node["reviewer"])
         stroke = "#007482" if selected == i else "#79909c"
         parts.append(
             f'<rect x="{x - 101}" y="{y - 24}" width="202" height="48" rx="7" fill="#f1f8f9" stroke="{stroke}" stroke-width="{3 if i == selected else 1}"/>'
         )
+        parts.append("<g><title>" + escape(name + "：" + detail) + "</title>")
         for dy, label in [(-3, f"{i + 1}. {name}"), (16, detail)]:
             parts.append(
                 f'<text x="{x}" y="{y + dy}" text-anchor="middle" font-size="13" fill="#173645">{escape(label[:15])}{"…" if len(label) > 15 else ""}</text>'
             )
+        parts.append("</g>")
     return "data:image/svg+xml," + quote("".join(parts) + "</svg>")
 
 

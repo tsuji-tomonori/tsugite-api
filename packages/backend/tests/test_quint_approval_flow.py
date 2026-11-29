@@ -107,3 +107,38 @@ def test_invalid_review_graph(portal):
     url = "/api/apis/" + row["id"]
     assert portal.put(url + "/publication?published=true", headers=owner).status_code == 422
     assert not portal.get(url, headers=owner).json()["published"]
+
+
+def test_skipped_stage_keeps_its_predecessor(portal):
+    """条件対象外の中間段階を介しても先行承認を待ち、同一担当の二段階を別々の判断として扱う。"""
+    admin, owner = headers(portal, "admin"), headers(portal, "provider")
+    flow = [
+        {"reviewer": "admin"},
+        {
+            "reviewer": "admin",
+            "after": [0],
+            "when": {"field": "project", "value": "supply", "matches": False},
+        },
+        {"reviewer": "admin", "after": [1]},
+        {"reviewer": "admin"},
+    ]
+    portal.put("/api/publication-policy", headers=admin, json={"flow": flow}).raise_for_status()
+    asset = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
+    url = "/api/apis/" + asset["id"]
+    pending = portal.put(url + "/publication?published=true", headers=owner).raise_for_status().json()
+    reason = {"approved": True, "revision": pending["revision"], "reason": "審査済"}
+    decide = url + "/publication-decisions"
+    assert portal.post(decide, headers=admin, json=reason).status_code == 422
+    assert portal.post(decide, headers=admin, json={**reason, "node": 2}).status_code == 403
+    portal.post(decide, headers=admin, json={**reason, "node": 3}).raise_for_status()
+    assert portal.post(decide, headers=admin, json={**reason, "node": 0}).status_code == 409
+    detail = portal.get(url, headers=admin).raise_for_status().json()
+    assert detail["reviewable"] == [0]
+    closed = (
+        portal.post(
+            decide, headers=admin, json={**reason, "approved": False, "revision": detail["revision"]}
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert not closed["published"] and closed["publication_stage"] is None
