@@ -65,7 +65,7 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
     )
     with page.expect_response(origin + "/api/catalog-page?*"):
         page.get_by_role("navigation", name="ポータル").get_by_role(
-            "button", name="APIカタログ", exact=True
+            "link", name="APIカタログ", exact=True
         ).click()
     page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("キーワードで検索").fill(sample["name"])
