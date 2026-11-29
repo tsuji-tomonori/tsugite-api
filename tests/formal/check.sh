@@ -6,6 +6,9 @@ cd "$root"
 quint="$root/tests/formal/node_modules/.bin/quint"
 out="$root/artifacts/formal"
 mkdir -p "$out"
+for model in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do
+    "$quint" typecheck "$model"
+done
 python3 tests/formal/document.py --quint "$quint" --check
 python3 tests/formal/generate.py --quint "$quint"
 for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do

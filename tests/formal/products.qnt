@@ -10,6 +10,8 @@ module products {
     pendingReview' = op == "submitPublication", productOperation' = op, catalogListed' = visible, removed' = gone, accessStatus' = right
   }
   action init = all { pendingReview' = false, catalogListed' = false, productOperation' = "init", removed' = false, accessStatus' = "absent" }
+  action listedProduct = all { pendingReview' = false, catalogListed' = true,
+    productOperation' = "publish", removed' = false, accessStatus' = "absent" }
   action submitPublication = all { not(removed), not(catalogListed), not(pendingReview), result("submitPublication", false, false, accessStatus) }
   action publish = all { pendingReview, result("publish", true, false, accessStatus) }
   action apply = all { catalogListed, accessStatus == "absent", result("apply", true, false, "pending") }

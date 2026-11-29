@@ -3,7 +3,7 @@
 module listing {
   import products as p from "../products"
   import grants as g from "../grants"
-  action init = all { p::result("publish", true, false, "absent"), g::init }
+  action init = all { p::listedProduct, g::init }
   action apply = all { p::apply, g::apply }
   action approve = all { p::approve, g::approve }
   action unpublish = all { p::unpublish, g::unpublish }

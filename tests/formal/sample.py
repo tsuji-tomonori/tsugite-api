@@ -11,7 +11,16 @@ from generate import ROOT, decode
 
 def sample(quint: str, seed: int, count: int) -> dict:
     cases = {}
-    domains = ("audience", "credentials", "entitlement", "email", "notifications", "quota", "retirement")
+    domains = (
+        "audience",
+        "credentials",
+        "entitlement",
+        "email",
+        "exchange",
+        "notifications",
+        "quota",
+        "retirement",
+    )
     with TemporaryDirectory() as tmp:
         for domain in domains:
             directory = Path(tmp) / domain

@@ -58,18 +58,6 @@ jobs:
       # 実行準備
       - name: 固定版のQuintを用意
         run: npm ci --prefix tests/formal --ignore-scripts --no-audit
-      # 実行準備
-      - name: 形式仕様から再生履歴と一覧を生成して掲載版と比較
-        run: |
-          quint=tests/formal/node_modules/.bin/quint
-          errors=0
-          for model in tests/formal/*.qnt tests/formal/compositions/*.qnt; do
-            "$quint" typecheck "$model" || errors=1
-          done
-          test "$errors" = 0
-          python3 tests/formal/document.py --quint "$quint"
-          python3 tests/formal/generate.py --quint "$quint" --write
-          git diff --exit-code -- tests/formal/cases.json docs/generated/formal/domains.md
       #: 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。
       - name: 要件の方針とQuintモデルのPR差分を照合
         env:

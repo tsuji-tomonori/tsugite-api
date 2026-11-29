@@ -148,7 +148,7 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
     if any(item.identifier for item in items):
         ancestor = subprocess.check_output(["git", "merge-base", base, "HEAD"], text=True).strip()
         previous = subprocess.run(
-            ["git", "grep", "-h", "-E", "^<!-- (REQ|AC)-[0-9]+ -->$", ancestor, "--", ITEMS.as_posix()],
+            ["git", "grep", "-h", "-E", "^<!-- (REQ|AC)-[0-9]+ -->", ancestor, "--", ITEMS.as_posix()],
             capture_output=True,
             encoding="utf-8",
         )

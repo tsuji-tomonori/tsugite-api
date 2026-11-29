@@ -166,7 +166,9 @@ def editorial(clause: Clause, before: set[Clause], records: set[str]) -> bool:
 def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[str]:
     changed = git("diff", "--name-only", "-z", base, "HEAD", "--", "tests/formal/*.qnt").split("\0")
     domains = {Path(path).stem for path in changed if path and Path(path).parent == FORMAL}
-    nested = {Path(path).relative_to(FORMAL).as_posix() for path in changed if path and Path(path).parent != FORMAL}
+    nested = {
+        Path(path).relative_to(FORMAL).as_posix() for path in changed if path and Path(path).parent != FORMAL
+    }
     linked = set()
     if not domains and not nested:
         return []

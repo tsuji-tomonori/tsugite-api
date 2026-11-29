@@ -30,7 +30,11 @@ def test_formal_requirement_coverage():
     ]
     term_sources = {}
     dictionary = json.loads((ROOT / "docs/requirements/terms.json").read_text(encoding="utf-8"))
-    nested = {p.relative_to(FORMAL).as_posix() for p in FORMAL.rglob("*.qnt") if p.parent != FORMAL and "node_modules" not in p.parts}
+    nested = {
+        p.relative_to(FORMAL).as_posix()
+        for p in FORMAL.rglob("*.qnt")
+        if p.parent != FORMAL and "node_modules" not in p.parts
+    }
     referenced = set()
     for path in sorted((ROOT / "docs/requirements/items").rglob("*.md")):
         requirement = read_requirement(path)

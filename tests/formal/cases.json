@@ -336,6 +336,24 @@
       "userAllows": true
     },
     {
+      "age": 59,
+      "apiMinutes": 1,
+      "currentGeneration": true,
+      "keyAllows": true,
+      "outcome": "allowed",
+      "projectMinutes": 2,
+      "userAllows": true
+    },
+    {
+      "age": 60,
+      "apiMinutes": 1,
+      "currentGeneration": true,
+      "keyAllows": true,
+      "outcome": "unauthenticated",
+      "projectMinutes": 2,
+      "userAllows": true
+    },
+    {
       "age": 119,
       "apiMinutes": 60,
       "currentGeneration": true,
@@ -350,24 +368,6 @@
       "currentGeneration": true,
       "keyAllows": true,
       "outcome": "unauthenticated",
-      "projectMinutes": 2,
-      "userAllows": true
-    },
-    {
-      "age": 60,
-      "apiMinutes": 1,
-      "currentGeneration": true,
-      "keyAllows": true,
-      "outcome": "unauthenticated",
-      "projectMinutes": 2,
-      "userAllows": true
-    },
-    {
-      "age": 59,
-      "apiMinutes": 1,
-      "currentGeneration": true,
-      "keyAllows": true,
-      "outcome": "allowed",
       "projectMinutes": 2,
       "userAllows": true
     },
@@ -691,66 +691,242 @@
   "exchange.exchangeTest": [
     {
       "identity": true,
-      "mode": "app",
-      "outcome": "allowed",
-      "retiredModes": {
-        "#set": []
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
       },
-      "secretValid": true
-    },
-    {
-      "identity": false,
-      "mode": "app",
-      "outcome": "unauthenticated",
-      "retiredModes": {
+      "operation": "init",
+      "original": true,
+      "outcome": "idle",
+      "rotated": {
         "#set": []
-      },
-      "secretValid": true
+      }
     },
     {
       "identity": true,
-      "mode": "app",
-      "outcome": "unauthenticated",
-      "retiredModes": {
-        "#set": [
-          "app"
-        ]
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
       },
-      "secretValid": false
+      "operation": "exchange",
+      "original": true,
+      "outcome": "allowed",
+      "rotated": {
+        "#set": []
+      }
     },
     {
       "identity": false,
-      "mode": "system",
-      "outcome": "allowed",
-      "retiredModes": {
-        "#set": [
-          "app"
-        ]
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
       },
-      "secretValid": true
+      "operation": "exchange",
+      "original": true,
+      "outcome": "unauthenticated",
+      "rotated": {
+        "#set": []
+      }
+    },
+    {
+      "identity": false,
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "rotate",
+      "original": false,
+      "outcome": "idle",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
     },
     {
       "identity": true,
-      "mode": "system",
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": true,
+      "outcome": "unauthenticated",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "identity": true,
+      "mode": {
+        "tag": "App",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": false,
+      "outcome": "allowed",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "identity": false,
+      "mode": {
+        "tag": "System",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": true,
+      "outcome": "allowed",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "identity": true,
+      "mode": {
+        "tag": "System",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": true,
       "outcome": "invalidIdentity",
-      "retiredModes": {
+      "rotated": {
         "#set": [
-          "app"
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          }
         ]
-      },
-      "secretValid": true
+      }
     },
     {
       "identity": false,
-      "mode": "system",
-      "outcome": "unauthenticated",
-      "retiredModes": {
-        "#set": [
-          "app",
-          "system"
-        ]
+      "mode": {
+        "tag": "System",
+        "value": {
+          "#tup": []
+        }
       },
-      "secretValid": false
+      "operation": "rotate",
+      "original": false,
+      "outcome": "idle",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          },
+          {
+            "tag": "System",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "identity": false,
+      "mode": {
+        "tag": "System",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": true,
+      "outcome": "unauthenticated",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          },
+          {
+            "tag": "System",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "identity": false,
+      "mode": {
+        "tag": "System",
+        "value": {
+          "#tup": []
+        }
+      },
+      "operation": "exchange",
+      "original": false,
+      "outcome": "allowed",
+      "rotated": {
+        "#set": [
+          {
+            "tag": "App",
+            "value": {
+              "#tup": []
+            }
+          },
+          {
+            "tag": "System",
+            "value": {
+              "#tup": []
+            }
+          }
+        ]
+      }
     }
   ],
   "grants.closedTest": [

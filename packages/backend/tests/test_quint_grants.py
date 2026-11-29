@@ -236,16 +236,20 @@ def test_exchange_contract(states, portal):
             .raise_for_status()
             .json()
         )
-        updated = (
-            portal.post(f"/api/credentials/{item['id']}/rotate", headers=user).raise_for_status().json()
-        )
-        keys[mode] = item["client_id"], item["client_secret"], updated["client_secret"]
-    for step in states:
-        client, old, current = keys[step["mode"]]
+        keys[mode] = item
+    initial = {kind: key["client_secret"] for kind, key in keys.items()}
+    for step in states[1:]:
+        mode = {"App": "app", "System": "system"}[step["mode"]["tag"]]
+        key = keys[mode]
+        if step["operation"] == "rotate":
+            rotated = portal.post(f"/api/credentials/{key['id']}/rotate", headers=user).raise_for_status()
+            key["client_secret"] = rotated.json()["client_secret"]
+            continue
+        secret = initial[mode] if step["original"] else key["client_secret"]
         resp = portal.post(
             "/api/auth/token",
             headers=user if step["identity"] else {},
-            json={"client_id": client, "client_secret": current if step["secretValid"] else old},
+            json={"client_id": key["client_id"], "client_secret": secret},
         )
         assert resp.status_code == step["response"], resp.text
         assert ("access_token" in resp.json()) == (step["response"] == 200)

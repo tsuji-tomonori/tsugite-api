@@ -1,6 +1,7 @@
 """Quintの実行履歴を再生成し、pytestが読む入力と期待状態の差分を検出する。"""
 
 import argparse
+import difflib
 import json
 import subprocess
 from pathlib import Path
@@ -68,4 +69,14 @@ if __name__ == "__main__":
     if args.write:
         CASES.write_text(generated, encoding="utf-8")
     elif generated != CASES.read_text(encoding="utf-8"):
+        print(
+            "".join(
+                difflib.unified_diff(
+                    CASES.read_text(encoding="utf-8").splitlines(True),
+                    generated.splitlines(True),
+                    fromfile="a/tests/formal/cases.json",
+                    tofile="b/tests/formal/cases.json",
+                )
+            )
+        )
         raise SystemExit("Quintケースに差分があります。generate.py --write で更新してください")
