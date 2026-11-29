@@ -4,9 +4,11 @@
 
 対象テンプレート `TsugiteApi.template.json`。全7コンポーネント、99リソース。
 
-[マージ済みCIの最新版](https://github.com/tsuji-tomonori/tsugite-api/tree/evidence/infra) · [設定リファレンス](parameters.md)
+[マージ済みCIの最新版](https://github.com/tsuji-tomonori/tsugite-api/tree/evidence/infra)
 
 リソース名にはNameタグを使います。タグ非対応のリソースはCDKが記録した同じ命名規則の名前、旧テンプレートは論理IDを表示します。
+
+設定の定義は `ap-northeast-1` のCloudFormationスキーマとAWS CDKのリソース仕様をもとに表示します。参照式は配備時に解決されます。
 
 ![継手APIのアーキテクチャ全体図](architecture.svg)
 

@@ -2,7 +2,7 @@
 
 # Bindings のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -22,199 +22,360 @@
 | [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-PortalSettings` |
-| [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-ProductionSample` |
-| [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
-| [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-Sample` |
-| [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-Sample-ServiceRole` |
-| [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-StagingSample` |
-| [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `TsugiteAPI` | `Bindings` | `AWS-CDK` | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-portalsettings3d69e125"></a>
 
-### `TsugiteApi-Bindings-PortalSettings`
+## `TsugiteApi-Bindings-PortalSettings`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::SSM::Parameter`
+
+用途　認証先、プロジェクト、環境別の接続先を実行時に読み出す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Name` | `/TsugiteApi/portal` | [`Name`](parameters.md#p-aws-ssm-parameter-name) |
-| `Type` | `String` | [`Type`](parameters.md#p-aws-ssm-parameter-type) |
-| `Value.domain` | `https://${Ref:TsugiteApi-Identities-Login}.auth.${Ref:AWS::Region}.amazoncognito.com` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.issuer` | `${GetAtt:TsugiteApi-Identities.ProviderURL}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.machine_projects[0].client` | `${Ref:TsugiteApi-Identities-Machine-supply}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.machine_projects[0].project` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.machine_projects[1].client` | `${Ref:TsugiteApi-Identities-Machine-finance}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.machine_projects[1].project` | `finance` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.pool_id` | `${Ref:TsugiteApi-Identities}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.portal_client` | `${Ref:TsugiteApi-Identities-WebClient}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.projects[0]` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.projects[1]` | `finance` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-production.address` | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-production.environment` | `production` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-production.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-production.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-sandbox.address` | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-sandbox.environment` | `sandbox` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-sandbox.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-sandbox.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-staging.address` | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-staging.environment` | `staging` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-staging.kind` | `lambda` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
-| `Value.targets.stock-staging.owner` | `supply` | [`Value`](parameters.md#p-aws-ssm-parameter-value) |
+| `Name` | パラメータの名前。 | `/TsugiteApi/portal` |
+| `Type` | パラメータの型。 | `String` |
+| `Value.domain` | パラメータ値。 | `https://${Ref:TsugiteApi-Identities-Login}.auth.${Ref:AWS::Region}.amazoncognito.com` |
+| `Value.issuer` | パラメータ値。 | `${GetAtt:TsugiteApi-Identities.ProviderURL}` |
+| `Value.machine_projects[0].client` | パラメータ値。 | `${Ref:TsugiteApi-Identities-Machine-supply}` |
+| `Value.machine_projects[0].project` | パラメータ値。 | `supply` |
+| `Value.machine_projects[1].client` | パラメータ値。 | `${Ref:TsugiteApi-Identities-Machine-finance}` |
+| `Value.machine_projects[1].project` | パラメータ値。 | `finance` |
+| `Value.pool_id` | パラメータ値。 | `${Ref:TsugiteApi-Identities}` |
+| `Value.portal_client` | パラメータ値。 | `${Ref:TsugiteApi-Identities-WebClient}` |
+| `Value.projects[0]` | パラメータ値。 | `supply` |
+| `Value.projects[1]` | パラメータ値。 | `finance` |
+| `Value.targets.stock-production.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `Value.targets.stock-production.environment` | パラメータ値。 | `production` |
+| `Value.targets.stock-production.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-production.owner` | パラメータ値。 | `supply` |
+| `Value.targets.stock-sandbox.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `Value.targets.stock-sandbox.environment` | パラメータ値。 | `sandbox` |
+| `Value.targets.stock-sandbox.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-sandbox.owner` | パラメータ値。 | `supply` |
+| `Value.targets.stock-staging.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `Value.targets.stock-staging.environment` | パラメータ値。 | `staging` |
+| `Value.targets.stock-staging.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-staging.owner` | パラメータ値。 | `supply` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-PortalSettings` |
 
 <a id="r-bindingsproductionsample181511eb"></a>
 
-### `TsugiteApi-Bindings-ProductionSample`
+## `TsugiteApi-Bindings-ProductionSample`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　本番環境でサンプル商品のAPIを実行する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-ProductionSample-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `10` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-ProductionSample` |
 
 <a id="r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33"></a>
 
-### `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
+## `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　本番環境でサンプル商品のAPIを実行するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cc70dd7bcef9e229bd981ac4c38584f33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cc70dd7bcef9e229bd981ac4c38584f33Commit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-ProductionSample}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-bindingsproductionsampleservicerole4ac78c87"></a>
 
-### `TsugiteApi-Bindings-ProductionSample-ServiceRole`
+## `TsugiteApi-Bindings-ProductionSample-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　本番環境でサンプル商品のAPIを実行するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
 
 <a id="r-bindingsproductionsamplesampleproductionb0a48ac0"></a>
 
-### `TsugiteApi-Bindings-ProductionSample-sample-production`
+## `TsugiteApi-Bindings-ProductionSample-sample-production`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　本番環境でサンプル商品のAPIを実行するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `BindingsProductionSampleFollowDeployment84890A05` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionProductionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-ProductionSample}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsProductionSampleFollowDeployment84890A05` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionProductionSample}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-sample9dacd4de"></a>
 
-### `TsugiteApi-Bindings-Sample`
+## `TsugiteApi-Bindings-Sample`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　試用環境でサンプル商品のAPIを実行する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Bindings-Sample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Bindings-Sample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-Sample-ServiceRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-Sample-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `10` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-Sample` |
 
 <a id="r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a"></a>
 
-### `TsugiteApi-Bindings-Sample-CurrentVersion`
+## `TsugiteApi-Bindings-Sample-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　試用環境でサンプル商品のAPIを実行するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsSampleCurrentVersionE902B04609c64292bdafbae34be2a5979af6ef3aCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsSampleCurrentVersionE902B04609c64292bdafbae34be2a5979af6ef3aCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-Sample}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-sampleservicerole93281bdb"></a>
 
-### `TsugiteApi-Bindings-Sample-ServiceRole`
+## `TsugiteApi-Bindings-Sample-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　試用環境でサンプル商品のAPIを実行するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-Sample-ServiceRole` |
 
 <a id="r-bindingssamplesamplesandbox79763d16"></a>
 
-### `TsugiteApi-Bindings-Sample-sample-sandbox`
+## `TsugiteApi-Bindings-Sample-sample-sandbox`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　試用環境でサンプル商品のAPIを実行するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `BindingsSampleFollowDeploymentDE6CB9A1` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-Sample}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsSampleFollowDeploymentDE6CB9A1` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionSample}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-bindingsstagingsample55f4fe1f"></a>
 
-### `TsugiteApi-Bindings-StagingSample`
+## `TsugiteApi-Bindings-StagingSample`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　準本番環境でサンプル商品のAPIを実行する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Bindings-StagingSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Bindings-StagingSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-StagingSample-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `10` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-StagingSample` |
 
 <a id="r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c"></a>
 
-### `TsugiteApi-Bindings-StagingSample-CurrentVersion`
+## `TsugiteApi-Bindings-StagingSample-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　準本番環境でサンプル商品のAPIを実行するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsStagingSampleCurrentVersion943F835Fb8378c88d3f38f388ddfd93b5765938cCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsStagingSampleCurrentVersion943F835Fb8378c88d3f38f388ddfd93b5765938cCommit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-StagingSample}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-bindingsstagingsampleservicerolebb2519f8"></a>
 
-### `TsugiteApi-Bindings-StagingSample-ServiceRole`
+## `TsugiteApi-Bindings-StagingSample-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　準本番環境でサンプル商品のAPIを実行するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
 
 <a id="r-bindingsstagingsamplesamplestaging780dc128"></a>
 
-### `TsugiteApi-Bindings-StagingSample-sample-staging`
+## `TsugiteApi-Bindings-StagingSample-sample-staging`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　準本番環境でサンプル商品のAPIを実行するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `BindingsStagingSampleFollowDeployment26C28614` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionStagingSample}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-StagingSample}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsStagingSampleFollowDeployment26C28614` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionStagingSample}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |

@@ -441,7 +441,7 @@ jobs:
           if git cat-file -e origin/evidence:infra/translations.json 2>/dev/null; then
             git show origin/evidence:infra/translations.json > "$RUNNER_TEMP/infra-translations.json"
           fi
-      #: 合成済みテンプレートのNameタグとAWS仕様から、設定説明・許容値・タグ表を差分生成できる。
+      #: 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。
       - name: インフラ設計書を生成
         if: steps.scope.outputs.synth == 'true'
         env:

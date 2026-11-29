@@ -802,6 +802,14 @@ MUTATIONS = (
         "packages/tools/tests/test_requirement_evidence.py::test_skipped_requirement_fails",
     ),
     Mutation(
+        "infra",
+        "リソースの用途を空白にする",
+        "packages/infra/src/components/ownership.py",
+        "resource_description(relative_name, resource.cfn_resource_type)",
+        '" "',
+        "packages/infra/tests/test_cdk_regression.py::test_every_resource_has_description",
+    ),
+    Mutation(
         "infra-docs",
         "既存訳があっても全件を再翻訳する",
         "packages/tools/design/infra_schema.py",
@@ -1281,7 +1289,7 @@ MUTATIONS = (
         "infra",
         "リソース名を自動生成ID付きの名前に戻す",
         "packages/infra/src/components/ownership.py",
-        '"Name": resource_name(resource)',
+        '"Name": name',
         '"Name": stack.get_logical_id(resource)',
         "packages/infra/tests/test_stack.py::test_every_resource_has_ownership",
     ),
