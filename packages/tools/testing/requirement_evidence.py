@@ -4,6 +4,7 @@ import argparse
 import ast
 import json
 import os
+import re
 import shutil
 import sys
 import tomllib
@@ -28,6 +29,7 @@ class Check:
     suite: str
     shot: str
     required_ids: tuple[str, ...] = ()
+    extra_shots: tuple[str, ...] = ()
 
 
 def replay_functions(root: Path):
@@ -86,10 +88,11 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
             node = parts[0].strip("`")
             source, _, name = node.partition("::")
             suite = next((s for s in suites if source.startswith(s + "/")), "")
-            shot = parts[1].strip("`") if len(parts) == 2 else ""
+            shots = tuple(part.strip("`") for part in parts[1:])
+            shot = shots[0] if shots else ""
             file = root / source
             if (
-                len(parts) > 2
+                len(set(shots)) != len(shots)
                 or not suite
                 or ".." in Path(source).parts
                 or not file.name.startswith("test_")
@@ -97,7 +100,7 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
                 or not file.is_file()
                 or not name.startswith("test_")
                 or (suite == BROWSER and not shot)
-                or (shot and (Path(shot).name != shot or not shot.endswith(".png")))
+                or any(Path(name).name != name or not name.endswith(".png") for name in shots)
             ):
                 errors.append(f"{item.stem}　受入テストの指定が不正です　{line}")
                 continue
@@ -117,9 +120,9 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
                 errors.append(f"{item.stem}　テスト関数がありません　{node}")
             if node in replay_ids:
                 for ref in sorted(replay_ids[node].union(required_ids)):
-                    checks.append(Check(f"{node}[{ref}]", suite, shot))
+                    checks.append(Check(f"{node}[{ref}]", suite, shot, extra_shots=shots[1:]))
             else:
-                checks.append(Check(node, suite, shot, required_ids))
+                checks.append(Check(node, suite, shot, required_ids, shots[1:]))
         if not checks:
             errors.append(f"{item.stem}　受入テストがありません")
         requirements[item.stem] = checks
@@ -191,12 +194,32 @@ def code_block(language: str, content: str) -> list[str]:
     return [fence + language, content, fence, ""]
 
 
-def command_evidence(case: ElementTree.Element) -> tuple[list[str], list[str]]:
-    return property_values(case, "command"), [
+def observed_evidence(case: ElementTree.Element):
+    observations = [
         value
         for key in ("measurement", "finding", "observation")
         for value in property_values(case, key)
     ]
+    calls = []
+    for raw in property_values(case, "http_exchange"):
+        try:
+            pair = json.loads(raw)
+        except ValueError:
+            return [], observations, False
+        if not (
+            isinstance(pair, list)
+            and len(pair) == 2
+            and all(isinstance(v, str) for v in pair)
+            and pair[0].startswith("curl ")
+            and re.fullmatch(r"HTTP [1-5][0-9]{2}", pair[1])
+        ):
+            return [], observations, False
+        calls.append(tuple(pair))
+    counts = property_values(case, "http_count")
+    if counts or calls:
+        return calls, observations, bool(calls) and counts == [str(len(calls))]
+    legacy_http = any(" → HTTP " in value for value in observations)
+    return [], observations, bool(observations) and not legacy_http
 
 
 def outcome_priority(case: ElementTree.Element, shot: str) -> int:
@@ -204,8 +227,7 @@ def outcome_priority(case: ElementTree.Element, shot: str) -> int:
         if case.find(tag) is not None:
             return priority
     if not shot:
-        commands, observations = command_evidence(case)
-        return int(not observations or len(commands) != 1)
+        return int(not observed_evidence(case)[2])
     return 0
 
 
@@ -234,16 +256,22 @@ def render(
     source_items = {path.stem: path for path in ITEMS.rglob("*.md")}
     for title, checks in requirements.items():
         source = source_items.get(title, ITEMS / (title + ".md"))
+        criteria = []
         heading = title
         page_stem = title
         if title in source_items:
             body = source.read_text(encoding="utf-8")
+            policy = body.partition("## 決めた方針\n")[2].partition("\n### 受入テスト")[0]
+            criteria = [
+                f"- {key}　{condition.strip()}"
+                for key, condition in re.findall(r"<!-- (AC-\d+) -->\s*\n([^\n<>]+)", policy)
+            ]
             page_stem = requirement_id(body) or title
             heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
-        for check in checks:
+        for check in sorted(checks, key=lambda entry: not entry.shot):
             scheduled = check.suite in selected and not (
                 portal_only and check.suite == AWS and not check.node.endswith("::test_cognito_browser")
             )
@@ -287,7 +315,11 @@ def render(
                     statuses.append("未実行")
                     rows.append(f"- 必須条件が未実行　`{required_node}`")
             for case in results:
-                evidence.append(case)
+                case_record = ElementTree.fromstring(ElementTree.tostring(case, encoding="utf-8"))
+                evidence.append(case_record)
+                if check.shot:
+                    for name in (check.shot, *check.extra_shots):
+                        ElementTree.SubElement(case_record, "required-image", name=name)
                 status = "成功"
                 detail = ""
                 for tag, label in (("error", "エラー"), ("failure", "失敗"), ("skipped", "スキップ")):
@@ -297,36 +329,39 @@ def render(
                         detail = problem.get("message", "").replace("\n", " ")[:350]
                         break
                 images = []
+                missing_shots = {check.shot, *check.extra_shots} if check.shot else set()
                 for prop in case.findall("./properties/property[@name='screenshot']"):
                     value = prop.get("value", "")
                     name = Path(value.partition("|")[0].replace("\\", "/")).name
-                    if name == check.shot or (status != "成功" and name.startswith("failure-")):
+                    if name in missing_shots or (status != "成功" and name.startswith("failure-")):
                         try:
                             images.append(collect_image(value, artifacts, output))
+                            missing_shots.discard(name)
                         except (OSError, ValueError) as exc:
                             status, detail = "証跡不足", str(exc)
-                if status == "成功" and check.shot and not images:
-                    status, detail = "証跡不足", check.shot
+                if status == "成功" and missing_shots:
+                    status, detail = "証跡不足", "、".join(sorted(missing_shots))
                 desc = case.find("./properties/property[@name='case_description']")
                 description = desc.get("value", "") if desc is not None else ""
                 identifier = check.node.partition("::")[0] + "::" + case.get("name", "")
-                commands, observations = command_evidence(case)
-                if not check.shot and status == "成功" and (len(commands) != 1 or not observations):
-                    status, detail = "証跡不足", "実行コマンドまたは観測結果がありません"
+                calls, observations, proven = observed_evidence(case)
+                if not check.shot and status == "成功" and not proven:
+                    status, detail = "証跡不足", "呼び出しと応答の組、または観測結果がありません"
                 rows.extend([f"### {description or identifier}", "", f"`{identifier}`", ""])
                 rows.extend([f"結果　{status}（{case.get('time', '0')} 秒）", ""])
                 if images:
                     rows.extend([*images, ""])
-                if not check.shot and commands:
-                    rows.extend(["実行したコマンド", "", *code_block("sh", commands[0])])
-                    result = [f"{identifier}　{status}"]
-                    if status == "成功":
-                        result.extend(observations)
-                    elif detail:
-                        result.append(detail)
-                    rows.extend(["実行結果", "", *code_block("text", "\n".join(result))])
-                elif observations:
-                    rows.extend(code_block("text", "\n".join(observations)))
+                if calls:
+                    rows.extend([
+                        "実際のリクエストをcurlで表記しています。BASE_URLは検証先のオリジンです。"
+                        "認証情報や個別の入力は環境変数で示し、異なる値には別の番号を付けています。",
+                        "",
+                    ])
+                    for command, result in calls:
+                        rows.extend(code_block("sh", command))
+                        rows.extend(code_block("text", result))
+                if observations:
+                    rows.extend(["検査した条件・測定値", "", *code_block("text", "\n".join(observations))])
                 if detail:
                     rows.extend([detail, ""])
                 statuses.append(status)
@@ -366,6 +401,7 @@ def render(
                         if commit
                         else []
                     ),
+                    *(["## 受入条件", "", *criteria, ""] if criteria else []),
                     "## 実行したテストと証跡",
                     "",
                     *rows,

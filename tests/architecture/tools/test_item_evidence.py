@@ -1,5 +1,6 @@
 """証跡を公開する前に、要件別Markdownの各ケースから実行結果を直接確認できることを検査する。"""
 
+import json
 import re
 import subprocess
 import sys
@@ -27,24 +28,40 @@ def item_errors(output: Path, titles) -> list[str]:
             files = {
                 p.get("value", "").partition("|")[0] for p in props if p.get("name") == "screenshot"
             }
-            image_ok = any(
+            required = {entry.attrib["name"] for entry in case.findall("required-image")}
+            visible = {Path(unquote(url)).name for url in images}
+            image_ok = bool(images) and required <= visible and all(
                 unquote(url)[3:] in files and (page.parent / unquote(url)).is_file() for url in images
             )
-            command = next((p.get("value") for p in props if p.get("name") == "command"), None)
-            values = [
-                p.get("value")
-                for p in props
-                if p.get("name") in {"observation", "measurement", "finding"}
+            blocks = [
+                (m[2], m[3])
+                for m in re.finditer(r"^(`{3,})(sh|text)\n([\s\S]*?)\n\1$", section, re.MULTILINE)
             ]
-            blocks = {}
-            for match in re.finditer(r"^(`{3,})(sh|text)\n([\s\S]*?)\n\1$", section, re.MULTILINE):
-                blocks[match[2]] = match[3]
-            command_ok = (
-                command
-                and command == blocks.get("sh")
-                and any(value and value in blocks.get("text", "").splitlines() for value in values)
-            )
-            has_proof = image_ok if node.startswith("tests/e2e/browser/") or images else command_ok
+            exchanges = [json.loads(p.attrib["value"]) for p in props if p.get("name") == "http_exchange"]
+            values = [
+                p.attrib["value"].strip()
+                for p in props
+                if p.get("name") in {"observation", "measurement", "finding"} and p.get("value", "").strip()
+            ]
+            expected = [
+                block for command, result in exchanges for block in (("sh", command), ("text", result))
+            ]
+            if values:
+                recorded = blocks[-1][1].splitlines() if blocks and blocks[-1][0] == "text" else []
+                observed = all(line in recorded for value in values for line in value.splitlines())
+            else:
+                observed = True
+            if images or node.startswith("tests/e2e/browser/"):
+                has_proof = image_ok
+            else:
+                has_proof = (
+                    bool(exchanges or values)
+                    and observed
+                    and len(blocks) == len(expected) + bool(values)
+                    and blocks[: len(expected)] == expected
+                    and all(cmd.startswith("curl ") for cmd, _ in exchanges)
+                    and "証跡不足" not in section
+                )
             if not node or f"`{node}`" not in section or not has_proof:
                 errors.append(
                     f"{title}　{node} の操作後画像または実行コマンド・観測結果が本文にありません"
@@ -65,14 +82,23 @@ def test_item_requires_observed_evidence(tmp_path):
     assert not render(*args)
     ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
     assert not render(*args)
-    ElementTree.SubElement(props, "property", name="observation", value="DELETE /api/items/1 → HTTP 204")
+    legacy = ElementTree.SubElement(props, "property", name="observation", value="DELETE /api/items/1 → HTTP 204")
+    assert not render(*args)
+    props.remove(legacy)
+    command = "curl -X DELETE https://example.test/api/items/1"
+    ElementTree.SubElement(props, "property", name="http_count", value="2")
+    for status in ("HTTP 204", "HTTP 404"):
+        ElementTree.SubElement(props, "property", name="http_exchange", value=json.dumps([command, status]))
     assert render(*args)
     assert item_errors(tmp_path, ["削除"]) == []
     page = tmp_path / "items/削除.md"
     original = page.read_text(encoding="utf-8")
-    for evidence in ("python -m pytest -q", "DELETE /api/items/1 → HTTP 204"):
+    assert "pytest -q" not in original
+    for evidence in (command, "HTTP 204", "HTTP 404"):
         page.write_text(original.replace(evidence, ""), encoding="utf-8")
         assert item_errors(tmp_path, ["削除"])
+    props.remove(props.findall("property[@name='http_exchange']")[0])
+    assert not render(*args)
 
 
 def test_replay_result_on_requirement_page(tmp_path):
@@ -99,7 +125,8 @@ def test_replay_result_on_requirement_page(tmp_path):
     assert item_errors(tmp_path, [name]) == []
     page = (tmp_path / "items" / f"{name}.md").read_text(encoding="utf-8")
     assert "判定　部分実行" in page and f"`{node}`" in page
-    assert "→ HTTP 403" in page and "→ HTTP 200" in page
+    assert "curl " in page and "/api/invoke/" in page
+    assert "HTTP 403" in page and "HTTP 200" in page
 
 
 if __name__ == "__main__":
