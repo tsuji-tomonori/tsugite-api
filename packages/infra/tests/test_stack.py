@@ -120,6 +120,8 @@ NO_RESOURCE_TAGS = {
     "AWS::Lambda::EventInvokeConfig",
     "AWS::Lambda::LayerVersion",
     "AWS::Lambda::Permission",
+    "AWS::Lambda::Alias",
+    "AWS::Lambda::Version",
     "AWS::S3::BucketPolicy",
     "Custom::CDKBucketDeployment",
 }

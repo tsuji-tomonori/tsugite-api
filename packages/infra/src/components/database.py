@@ -11,6 +11,7 @@ from aws_cdk import custom_resources as cr
 from constructs import Construct
 
 from .functions import ROOT, catalog_function
+from .releases import live_alias
 
 
 class CatalogDatabase(Construct):
@@ -41,7 +42,11 @@ class CatalogDatabase(Construct):
                     actions=["s3:PutObject"], resources=[specifications.arn_for_objects(key)]
                 )
             )
-        provider = cr.Provider(self, "SchemaProvider", on_event_handler=cast(fn.IFunction, migration))
+        provider = cr.Provider(
+            self,
+            "SchemaProvider",
+            on_event_handler=cast(fn.IFunction, live_alias(migration, "migration")),
+        )
         digest = hashlib.sha256()
         for path in sorted((ROOT / "packages/database/migrations").rglob("*.py")):
             digest.update(path.read_bytes())

@@ -11,6 +11,7 @@ from aws_cdk import aws_ssm as ssm
 from constructs import Construct
 
 from .functions import EVENT_PYTHON, ROOT
+from .releases import live_alias
 
 
 def sample_target(environment):
@@ -46,7 +47,9 @@ class UpstreamBindings(Construct):
                     environment={"SAMPLE_GATEWAY_PREFIX": "/" + environment},
                     timeout=Duration.seconds(10),
                 )
-                integration = integrations.HttpLambdaIntegration(name + "Integration", sample)
+                integration = integrations.HttpLambdaIntegration(
+                    name + "Integration", live_alias(sample, "sample-" + environment)
+                )
                 for route in ("/" + environment, "/" + environment + "/{proxy+}"):
                     gateway.add_routes(
                         path=route,

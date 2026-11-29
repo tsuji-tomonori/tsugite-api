@@ -12,6 +12,8 @@
   "AwsSolutions-IAM4 TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/Resource": 1,
   "AwsSolutions-IAM4 TsugiteApi/Database/Migration/ServiceRole/Resource": 1,
   "AwsSolutions-IAM4 TsugiteApi/Database/SchemaProvider/framework-onEvent/ServiceRole/Resource": 1,
+  "AwsSolutions-IAM5 TsugiteApi/Chat/GenerateRole/DefaultPolicy/Resource": 1,
+  "AwsSolutions-IAM5 TsugiteApi/Chat/ToolRole/DefaultPolicy/Resource": 1,
   "AwsSolutions-IAM5 TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/DefaultPolicy/Resource": 8,
   "AwsSolutions-IAM5 TsugiteApi/Database/SchemaProvider/framework-onEvent/ServiceRole/DefaultPolicy/Resource": 1,
   "AwsSolutions-IAM5 TsugiteApi/Runtime/RuntimeRole/DefaultPolicy/Resource": 2,
