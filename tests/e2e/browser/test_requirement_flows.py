@@ -74,6 +74,7 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     page.once("dialog", lambda dialog: dialog.dismiss())
     withdraw.press("Enter")
     expect(reason).to_have_value("利用計画変更")
+    expect(page.get_by_role("row").filter(has=reason)).to_contain_text("承認待ち")
     page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="申請を取り下げる").click()
     expect(

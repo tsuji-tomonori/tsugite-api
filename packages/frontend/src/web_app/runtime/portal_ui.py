@@ -95,10 +95,14 @@ def action(fn: Callable[..., Awaitable[None]], *args: Any) -> Callable[[Any], No
 
 async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = None) -> None:
     """操作中の表示・エラー・再描画を管理する。"""
-    if ctx["busy"]:
-        if trigger is not None:
-            window.portalUX.feedback(trigger, "処理中です。完了後に操作してください。")
-        return
+    while ctx["busy"]:
+        if ctx.get("active_action") == (fn, args):
+            return
+        await ctx["action_done"].wait()
+        if trigger is not None and not trigger.isConnected:
+            trigger = None
+    done = asyncio.Event()
+    ctx.update(active_action=(fn, args), action_done=done)
     ctx.update(busy=True, message="", error=False)
     root = document.getElementById("app")
     if trigger is not None:
@@ -131,6 +135,9 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
             ctx["me"] = None
     finally:
         ctx["busy"] = False
+        ctx.pop("active_action", None)
+        ctx.pop("action_done", None)
+        done.set()
         if trigger is not None:
             trigger.removeAttribute("aria-busy")
             trigger.disabled = False

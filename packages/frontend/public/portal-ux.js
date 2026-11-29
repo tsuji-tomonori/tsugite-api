@@ -56,13 +56,17 @@
       input.removeAttribute("aria-describedby");
     }
   });
+  const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
+    .filter(el => !["hidden", "password"].includes(el.type));
+
   function capture() {
     const focused = document.activeElement;
     const editor = document.querySelector("[data-editor]");
-    return {hash: location.hash, id: focused.id, text: focused.textContent,
-      tag: focused.tagName, editor: editor ? Array.from(editor.querySelectorAll("input, select, textarea"))
-        .filter(el => el.id && !["file","password","hidden"].includes(el.type))
-        .map(el => [el.id, el.value, el.checked]) : []};
+    const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"]'),
+      group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
+    return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
+      tag: focused.tagName, groups, values: editor ? controls(editor).map(el =>
+        ({id:el.id, value:el.value, checked:el.checked, files:el.files})) : []};
   }
   function restore(snapshot, draft) {
     for (const table of document.querySelectorAll(".result-table table")) {
@@ -74,10 +78,17 @@
     }
     if (!snapshot || location.hash !== snapshot.hash) return;
     if (draft) {
-      for (const [id, value, checked] of snapshot.editor) {
-        const el = byId(id);
-        if (el) { el.value = value; el.checked = checked; el.dispatchEvent(new Event("change", {bubbles:true})); }
-      }
+      const editor = document.querySelector("[data-editor]");
+      if (!editor) return;
+      for (const [id, children] of snapshot.groups) byId(id)?.replaceChildren(...children);
+      controls(editor).forEach((el, index) => {
+        const saved = snapshot.values[index];
+        if (!saved || el.id !== saved.id) return;
+        if (el.type === "file") el.files = saved.files;
+        else el.value = saved.value;
+        el.checked = saved.checked;
+        el.dispatchEvent(new Event("change", {bubbles:true}));
+      });
     }
     if (document.activeElement !== document.body) return;
     const replacement = byId(snapshot.id) || Array.from(document.querySelectorAll("button, a"))

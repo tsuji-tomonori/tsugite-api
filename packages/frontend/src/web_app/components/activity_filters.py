@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from typing import Any
 
 from content.access_log_display import local_time
@@ -135,7 +136,17 @@ def filter_form(
             choice(
                 "status",
                 "HTTPステータス",
-                [("", "すべて"), *[(str(code), str(code)) for code in range(100, 600)]],
+                [
+                    ("", "すべて"),
+                    *sorted(
+                        {(str(code.value), f"{code.value} {code.phrase}") for code in HTTPStatus}
+                        | {
+                            (str(row["status"]), str(row["status"]))
+                            for row in ctx.get("log_rows", [])
+                            if row["status"] not in HTTPStatus._value2member_map_
+                        }
+                    ),
+                ],
             )
             if chart:
                 choice("minutes", "集計間隔", [(str(n), str(n) + "分") for n in (1, 5, 15, 60, 1440)])

@@ -31,13 +31,15 @@ def test_block_repeated_monitoring_action_until_first_completes(
         await asyncio.wait_for(started.wait(), 2)
         try:
             assert ui.ctx["busy"] and not screen.inert
-            await ui.run(next_request)
+            await ui.run(reload)
+            queued = asyncio.create_task(ui.run(next_request))
+            await asyncio.sleep(0)
             next_request.assert_not_awaited()
         finally:
             finish.set()
             await running
         assert not ui.ctx["busy"] and not screen.inert
-        await ui.run(next_request)
+        await queued
         next_request.assert_awaited_once()
 
     asyncio.run(exercise())
