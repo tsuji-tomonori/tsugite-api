@@ -180,6 +180,7 @@ def test_every_resource_has_ownership(tmp_path, custom):
             and sample["id"] == "a4f3861065a34e548e7b6998e9651858"
         )
     if custom:
+        assert sum(r["Type"] == "AWS::ApiGatewayV2::Api" for r in resources.values()) == 1
         assert "CatalogSample" not in migration
         assert "usewarehouseteam" in resources and "Sample9DACD4DE" not in resources
 

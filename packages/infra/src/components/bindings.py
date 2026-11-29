@@ -1,8 +1,12 @@
 """上流APIの接続設定を構成する。"""
 
-from aws_cdk import Duration, Stack
+from aws_cdk import CfnOutput, Duration, Stack
+from aws_cdk import aws_apigatewayv2 as http
+from aws_cdk import aws_apigatewayv2_authorizers as authorizers
+from aws_cdk import aws_apigatewayv2_integrations as integrations
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as fn
+from aws_cdk import aws_logs as logs
 from aws_cdk import aws_ssm as ssm
 from constructs import Construct
 
@@ -18,6 +22,15 @@ class UpstreamBindings(Construct):
         super().__init__(scope, key)
         targets = dict(cfg.get("targets", {}))
         if include_sample:
+            gateway = http.HttpApi(self, "SampleGateway", api_name="TsugiteSampleApi")
+            access_log = logs.LogGroup(
+                self, "SampleAccessLog", retention=logs.RetentionDays.THREE_MONTHS
+            )
+            gateway.default_stage.node.default_child.access_log_settings = http.CfnStage.AccessLogSettingsProperty(
+                destination_arn=access_log.log_group_arn,
+                format='{"requestId":"$context.requestId","route":"$context.routeKey","status":"$context.status"}',
+            )
+            CfnOutput(Stack.of(self), "PublicSampleUrl", value=gateway.api_endpoint)
             for environment, name in (
                 ("sandbox", "Sample"),
                 ("staging", "StagingSample"),
@@ -30,14 +43,30 @@ class UpstreamBindings(Construct):
                     handler="sample_api.main.handler",
                     code=fn.Code.from_asset(str(ROOT / "build/sample-api")),
                     memory_size=256,
+                    environment={"SAMPLE_GATEWAY_PREFIX": "/" + environment},
                     timeout=Duration.seconds(10),
                 )
+                integration = integrations.HttpLambdaIntegration(name + "Integration", sample)
+                for route in ("/" + environment, "/" + environment + "/{proxy+}"):
+                    gateway.add_routes(
+                        path=route,
+                        methods=[http.HttpMethod.ANY],
+                        integration=integration,
+                        authorizer=authorizers.HttpIamAuthorizer(),
+                    )
                 targets[sample_target(environment)] = {
                     "owner": "supply",
                     "environment": environment,
-                    "kind": "lambda",
-                    "address": sample.function_arn,
+                    "kind": "https",
+                    "address": gateway.api_endpoint + "/" + environment,
+                    "sign_gateway": True,
                 }
+            role.add_to_policy(
+                iam.PolicyStatement(
+                    actions=["execute-api:Invoke"],
+                    resources=[gateway.arn_for_execute_api(stage="$default")],
+                )
+            )
         for target in targets.values():
             if target["owner"] not in projects or target["environment"] not in (
                 "sandbox",

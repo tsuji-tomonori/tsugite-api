@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from functools import lru_cache
 from typing import Literal
 
@@ -25,6 +26,7 @@ class Target(BaseModel):
     kind: Literal["lambda", "https", "demo"]
     address: str
     secret_arn: str = ""
+    sign_gateway: bool = False
 
     @model_validator(mode="after")
     def valid_binding(self):
@@ -41,6 +43,18 @@ class Target(BaseModel):
                 or url.fragment
             ):
                 raise ValueError("HTTPS接続先を確認してください")
+        if self.sign_gateway:
+            region = os.environ.get("AWS_REGION", "")
+            host = urlsplit(self.address).netloc
+            if (
+                self.kind != "https"
+                or self.secret_arn
+                or not region
+                or not re.fullmatch(
+                    rf"[a-z0-9]+\.execute-api\.{re.escape(region)}\.amazonaws\.com", host
+                )
+            ):
+                raise ValueError("IAM署名には同一リージョンのAPI GatewayのURLが必要です")
         if self.kind == "demo" and not local_demo():
             raise ValueError("デモ接続はローカル専用です")
         return self

@@ -849,6 +849,14 @@ MUTATIONS = (
     ),
     Mutation(
         "infra",
+        "サンプル商品の転送先を提供元GatewayからLambda ARNへ戻す",
+        "packages/infra/src/components/bindings.py",
+        '"address": gateway.api_endpoint + "/" + environment,',
+        '"address": sample.function_arn,',
+        "packages/infra/tests/test_cdk_regression.py::test_sample_gateway_bindings",
+    ),
+    Mutation(
+        "infra",
         "サンプルAPIを以前のPythonランタイムに戻す",
         "packages/infra/src/components/bindings.py",
         "runtime=EVENT_PYTHON,",

@@ -47,3 +47,26 @@ def test_stock_response(path: str, status: int, body: dict[str, object]) -> None
     assert result["statusCode"] == status
     assert result["headers"]["content-type"] == "application/json"
     assert json.loads(result["body"]) == body
+
+
+@pytest.mark.usefixtures("lambda_event_loop")
+def test_sample_gateway_environment_path(monkeypatch):
+    """Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。"""
+    from runpy import run_path
+
+    from sample_api import main
+
+    monkeypatch.setenv("SAMPLE_GATEWAY_PREFIX", "/sandbox")
+    entrypoint = run_path(main.__file__)["handler"]
+    path = "/sandbox/warehouse-stock/items/TS-01"
+    result = entrypoint(
+        {
+            "version": "2.0",
+            "rawPath": path,
+            "headers": {},
+            "requestContext": {"http": {"method": "GET", "path": path, "sourceIp": "127.0.0.1"}},
+        },
+        None,
+    )
+    assert result["statusCode"] == 200
+    assert json.loads(result["body"]) == {"sku": "TS-01", "stock": 12}

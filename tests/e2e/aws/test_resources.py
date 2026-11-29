@@ -34,6 +34,9 @@ def test_deployed_resources(aws, resources):
     stage = gateway.get_stage(ApiId=api_id, StageName="$default")
     assert group in stage["AccessLogSettings"]["DestinationArn"]
     assert "requestId" in json.loads(stage["AccessLogSettings"]["Format"])
+    assert gateway.get_api(ApiId=api_id)["Tags"]["Component"] == "Gateway"
+    sample_id = resources["BindingsSampleGateway7920B20B"]
+    assert sample_id != api_id
     functions = aws.client("lambda")
     name = resources["Sample9DACD4DE"]
     functions.get_waiter("function_active_v2").wait(
@@ -47,19 +50,19 @@ def test_deployed_resources(aws, resources):
         StatementId="AllowStockRoute",
         Action="lambda:InvokeFunction",
         Principal="apigateway.amazonaws.com",
-        SourceArn=f"arn:aws:execute-api:us-east-1:000000000000:{api_id}/*/GET/items",
+        SourceArn=f"arn:aws:execute-api:us-east-1:000000000000:{sample_id}/*/GET/items",
     )
     integration = gateway.create_integration(
-        ApiId=api_id,
+        ApiId=sample_id,
         IntegrationType="AWS_PROXY",
         IntegrationUri=transport_arn,
         PayloadFormatVersion="2.0",
     )
     gateway.create_route(
-        ApiId=api_id, RouteKey="GET /items", Target="integrations/" + integration["IntegrationId"]
+        ApiId=sample_id, RouteKey="GET /items", Target="integrations/" + integration["IntegrationId"]
     )
-    api = gateway.get_api(ApiId=api_id)
-    assert api["Tags"]["Component"] == "Gateway"
+    api = gateway.get_api(ApiId=sample_id)
+    assert api["Tags"]["Component"] == "Bindings"
     assert functions.list_tags(Resource=arn)["Tags"]["Component"] == "Bindings"
     endpoint = api["ApiEndpoint"]
     assert endpoint.startswith(os.environ["AWS_ENDPOINT_URL"] + "/")

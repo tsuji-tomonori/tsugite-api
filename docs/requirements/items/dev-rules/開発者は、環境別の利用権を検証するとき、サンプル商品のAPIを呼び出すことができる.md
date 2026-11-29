@@ -17,7 +17,16 @@
 > Quint grants.scopeTest — 商品・環境・プロジェクトが異なる呼び出しは転送しない。
 > 実装検証 test_generated_product_contracts test_each_product_operation_through_lambda test_approved_calls_reach_upstream — 12商品の実際のOpenAPI、環境別の接続先とLambdaの応答を照合する。
 
+<!-- AC-02 -->
+サンプルを含む配備では、ポータルが利用権を確認し、独立した提供元のHTTP APIをIAM署名付きで呼ぶ。環境別の登録済み接続先名と商品のベースパスを維持する。
+
+> 実装検証 test_sample_gateway_bindings test_sample_gateway_signed_forwarding test_sample_gateway_environment_path — 開発工程：配備テンプレートと転送テストで2個のAPI ID、3環境の転送先、IAM署名と在庫の応答を照合する。
+
 ### 受入テスト
+
+- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_sample_gateway_bindings`
+- 受入テスト `packages/backend/tests/test_integrations.py::test_sample_gateway_signed_forwarding`
+- 受入テスト `packages/sample_api/tests/test_stock_lambda.py::test_sample_gateway_environment_path`
 
 - 公開操作 `warehouse-stock/list_items_items_get` → `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
 - 受入テスト `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
@@ -35,3 +44,4 @@
 - 2026-11-29 在庫一覧の実装が宣言した応答モデルを返すようにし、既存のLambda応答との互換性を照合した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。
+- 2026-11-29 AC-02 サンプルを実際の提供元HTTP APIとして試せるよう、ポータルとの分離と署名付き転送を検査する。
