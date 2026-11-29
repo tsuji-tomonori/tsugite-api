@@ -103,7 +103,7 @@ def test_non_json_failure_retains_http_status(
         status=503, ok=False, headers={}, json=AsyncMock(side_effect=ValueError("応答形式不明"))
     )
     monkeypatch.setattr(client, "pyfetch", AsyncMock(return_value=response))
-    with pytest.raises(client.ResponseError, match="503"):
+    with pytest.raises(client.ResponseError, match="時間をおいて"):
         asyncio.run(client.api("/metrics"))
 
 
@@ -172,6 +172,6 @@ def test_late_unauthorized_response_preserves_new_login(
         status=401, ok=False, headers={"x-request-id": "request"}, json=AsyncMock(return_value={})
     )
     monkeypatch.setattr(client, "pyfetch", AsyncMock(return_value=response))
-    with pytest.raises(client.ResponseError, match="401"):
+    with pytest.raises(client.ResponseError, match="セッションの有効期限"):
         asyncio.run(client.api("/me"))
     store.removeItem.assert_not_called()

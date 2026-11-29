@@ -215,6 +215,8 @@ class CatalogPage(BaseModel):
 
 #: カタログ掲載APIの詳細
 class Detail(Listing):
+    #: 提供者に表示する環境・状態別の利用権と申請の件数
+    access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     #: 提供者に示す申請時点の承認順、または次回申請の予定順
     publication_steps: list[str] = Field(default_factory=list[str])
     #: 未掲載の商品で直近の公開申請が終了した理由

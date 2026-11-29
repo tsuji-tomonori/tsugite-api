@@ -68,7 +68,7 @@ def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
                         if data["admin"]:
                             with t.td(), t.div(classes="membership-actions"):
                                 link("所属を編集", url(root, "member", key, subject), button=True)
-                                btn("所属を解除", remove, row)
+                                btn("所属を解除", remove, row, danger=True)
 
 
 def affiliation_editor(

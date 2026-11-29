@@ -65,7 +65,7 @@ def test_new_screen_is_packaged_loaded_and_rendered(
     assert "読み込み済み sample" in dom.toxml()
     assert any(
         button.getAttribute("aria-current") == "page" and button.firstChild.data == "追加画面"
-        for button in dom.getElementsByTagName("button")
+        for button in dom.getElementsByTagName("a")
     )
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from actions.catalog import search, turn_page
+from actions.catalog import clear_search, jump_page, search, turn_page
 from content.portal_labels import LABEL
 from puepy import t
 from runtime.portal_ui import action, ctx, route
@@ -53,6 +53,8 @@ def cards() -> None:
         with t.div(classes="empty"):
             t.h3("該当するAPIはありません。")
             t.p("キーワード・提供環境・タグを変更して検索してください。")
+            if filtered:
+                btn("条件をクリア", clear_search)
         return
     headings = ["API名", "用途", "提供元", "提供環境"]
     if inventory:
@@ -62,6 +64,8 @@ def cards() -> None:
             with t.tr():
                 with t.th(scope="row"):
                     t.a(row["name"], href="#/api/" + row["id"], classes="asset-title")
+                    for status in sorted(ctx.get("catalog_status", {}).get(row["id"], [])):
+                        t.small(LABEL[status], classes="request-status")
                     if row.get("tags"):
                         t.small("タグ　" + "、".join(row["tags"]), classes="muted")
                 t.td(row["summary"], classes="description")
@@ -75,5 +79,12 @@ def cards() -> None:
                 btn("前へ", turn_page, page - 1)
             t.span(f"{start}–{min(count, page * size)} 件を表示")
             t.span(f"{page} / {pages} ページ")
+            with t.form(on_submit=action(jump_page)):
+                with t.label():
+                    t.span("ページ番号")
+                    t.input(
+                        id="catalog-page", type="number", min=1, max=pages, value=page, required=True
+                    )
+                t.button("移動", type="submit", classes="btn")
             if page < pages:
                 btn("次へ", turn_page, page + 1)

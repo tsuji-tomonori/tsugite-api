@@ -7,6 +7,7 @@ from typing import Any
 
 from actions.management_targets import target_options
 from actions.notifications import more_notices, read_notice, send_notice
+from content.access_log_display import local_time
 from puepy import t
 from runtime.portal_ui import ctx
 
@@ -43,16 +44,14 @@ def notices_view() -> None:
     if not rows:
         t.p("届いている通知はありません。", classes="empty")
     else:
-        with result_table(
-            "通知一覧", ("件名・本文", "状態", "通知日時（UTC）", "送信者", "宛先", "操作")
-        ):
+        with result_table("通知一覧", ("件名・本文", "状態", "通知日時", "送信者", "宛先", "操作")):
             for n in rows:
                 with t.tr():
                     with t.td():
                         t.strong(n["title"])
                         t.div(n["body"])
                     t.td("未読" if n["unread"] else "既読")
-                    t.td(n["at"][:16].replace("T", " "))
+                    t.td(local_time(n["at"]), title=n["at"])
                     t.td(n["sender"])
                     t.td(n["project"])
                     with t.td():

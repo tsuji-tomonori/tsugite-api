@@ -68,7 +68,12 @@ def view() -> None:
             "継手APIの呼び出しURLには、自分が利用できるAPIキーを選べます。外部URLの認証はヘッダー欄に入力してください。"
         )
         field("HTTPメソッド", "manual-method", options=[(m, m) for m in METHODS])
-        field("リクエストURL（必須）", "manual-url", placeholder="https://api.example.jp/items?limit=10")
+        field(
+            "リクエストURL",
+            "manual-url",
+            required=True,
+            placeholder="https://api.example.jp/items?limit=10",
+        )
         keys = ctx.get("manual_keys", {})
         choices = [("", "キーを使用しない")]
         for key in keys.values():

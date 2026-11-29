@@ -40,7 +40,12 @@ def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
     with t.section(classes="box"):
         t.h3("利用設定")
         with t.div(classes="btn-grouping"):
-            btn("利用を再開" if unit["stopped"] else "利用を停止", toggle, unit)
+            btn(
+                "利用を再開" if unit["stopped"] else "利用を停止",
+                toggle,
+                unit,
+                danger=not unit["stopped"],
+            )
             credential_views.limit_view(state, field, btn, load, kind="units", identifier=unit["id"])
 
 

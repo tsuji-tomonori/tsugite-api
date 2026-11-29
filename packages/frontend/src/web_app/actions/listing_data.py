@@ -6,8 +6,10 @@ import asyncio
 from typing import Any
 
 from apis import access as access_api
+from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
+from js import window
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
@@ -23,9 +25,15 @@ async def publication(asset: dict[str, Any]) -> None:
 
 async def review_publication(asset: dict[str, Any], approved: bool) -> None:
     """現在の公開承認段階に判断を記録する。"""
+    reason = value("publication-reason")
+    if not reason:
+        raise client.FieldError({"publication-reason": "公開判断の理由を入力してください。"})
+    if not approved and not window.confirm("公開申請を却下しますか？"):
+        ctx["keep_form"] = True
+        return
     await products_api.decide_publication(
         asset["id"],
-        {"revision": asset["revision"], "approved": approved, "reason": value("publication-reason")},
+        {"revision": asset["revision"], "approved": approved, "reason": reason},
     )
     await go("inbox")
     ctx["message"] = "公開申請の判断を記録しました"
