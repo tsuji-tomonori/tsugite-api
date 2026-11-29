@@ -1,6 +1,6 @@
 # 要件一覧
 
-[用語一覧](glossary.md)
+[用語一覧](glossary.md) · [設計判断](decisions.md)
 
 全92件。
 
