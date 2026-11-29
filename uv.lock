@@ -1883,7 +1883,9 @@ source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "mypy" },
+    { name = "openapi-spec-validator" },
     { name = "pip-audit" },
     { name = "pyright" },
     { name = "pytest" },
@@ -1891,6 +1893,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-given" },
     { name = "pytestarch" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "schemathesis" },
 ]
@@ -1902,7 +1905,9 @@ quality-docs = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx" },
     { name = "mypy" },
+    { name = "openapi-spec-validator" },
     { name = "pip-audit" },
     { name = "pyright" },
     { name = "pytest", specifier = ">=9" },
@@ -1910,6 +1915,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-given" },
     { name = "pytestarch" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "schemathesis", specifier = ">=4,<5" },
 ]
