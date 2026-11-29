@@ -262,8 +262,12 @@ def render(
         page_stem = title
         if title in source_items:
             body = source.read_text(encoding="utf-8")
-            criteria = [f"- {condition.key}　{condition.text}" for condition in policies(body)]
-            page_stem = requirement_id(body) or title
+            if source_id := requirement_id(body):
+                page_stem = source_id
+                criteria = [f"- {condition.key}　{condition.text}" for condition in policies(body)]
+            else:
+                policy = body.partition("## 決めた方針\n")[2].partition("### 受入テスト")[0].strip()
+                criteria = policy.splitlines()
             heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
