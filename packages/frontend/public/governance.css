@@ -35,3 +35,8 @@ details[open] > summary + .field { margin-top: var(--action-gap); }
 @media (forced-colors: active) {
   .time-bar::after { background: ButtonText; forced-color-adjust: none; }
 }
+
+.flow-editor {border-inline-start: 3px solid #56848b; padding: 1rem; margin-block: 1rem;}
+.flow-canvas {overflow: auto; padding: .75rem; border: 1px solid #91a5ac; border-radius: .5rem; background: #fff;}
+.flow-canvas img {display: block; max-width: none; margin: auto;}
+.flow-editor .flow-canvas img {cursor: pointer;}

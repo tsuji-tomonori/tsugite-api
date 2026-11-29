@@ -6,7 +6,7 @@ PUT `/api/apis/{key}/publication`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `publish` · [publish:51](../../../packages/backend/src/app/apis/catalog/publish.py#L51)
+共通 · `publish` · [publish:52](../../../packages/backend/src/app/apis/catalog/publish.py#L52)
 
 ## 入力
 
@@ -106,25 +106,25 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:68](../../../packages/backend/src/app/apis/catalog/publish.py#L68) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [publish:81](../../../packages/backend/src/app/apis/catalog/publish.py#L81) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:82](../../../packages/backend/src/app/apis/catalog/publish.py#L82) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:81](../../../packages/backend/src/app/apis/catalog/publish.py#L81) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [publish:95](../../../packages/backend/src/app/apis/catalog/publish.py#L95) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [publish:96](../../../packages/backend/src/app/apis/catalog/publish.py#L96) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:17](../../../packages/backend/src/app/core/publication.py#L17) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:24](../../../packages/backend/src/app/core/publication.py#L24) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [resolve_person:27](../../../packages/backend/src/app/core/publication.py#L27) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:54](../../../packages/backend/src/app/core/publication.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:25](../../../packages/backend/src/app/core/publication.py#L25) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [resolve_person:28](../../../packages/backend/src/app/core/publication.py#L28) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:55](../../../packages/backend/src/app/core/publication.py#L55) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:39](../../../packages/backend/src/app/core/publication.py#L39) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:40](../../../packages/backend/src/app/core/publication.py#L40) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
@@ -147,7 +147,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.publication.publication_policy`
 - `app.core.publication.resolve_person`
+- `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`
+- `app.core.review_flow.start_flow`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

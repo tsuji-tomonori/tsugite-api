@@ -10,12 +10,15 @@ from js import document
 from puepy import t
 from runtime.portal_ui import ctx
 
+from components.review_flow import STATUS, flow_editor, flow_preview, read_flow
+
 ENV = {"sandbox": "基本版（検証）", "staging": "準本番", "production": "本番"}
 ROUTES = {
     "provider": "提供者が承認",
     "department_provider": "所属部署が承認 → 提供者が承認",
     "department": "所属部署が承認",
     "auto": "申請条件を満たせば自動承認",
+    "flow": "図で承認フローを組む",
     "custom": "承認者と順番を指定",
     "legacy": "商品共通の承認ルールを使用",
 }
@@ -47,6 +50,10 @@ def step_label(step: str) -> str:
 
 def publication_status(asset: dict[str, Any]) -> str:
     """提供一覧と商品詳細に表示する公開状態を返す。"""
+    if nodes := asset.get("publication_nodes"):
+        return "公開承認待ち　" + "・".join(
+            step_label(n["reviewer"]) for n in nodes if n["state"] == "ready"
+        )
     if stage := asset.get("publication_stage"):
         position, total = asset.get("publication_position"), asset.get("publication_total")
         progress = f"（{position}/{total}段階）" if position and total else ""
@@ -57,6 +64,12 @@ def publication_status(asset: dict[str, Any]) -> str:
 def publication_progress(asset: dict[str, Any]) -> None:
     """提供者に現在の申請の承認順、または次回申請の予定を示す。"""
     if asset["published"]:
+        return
+    if nodes := asset.get("publication_nodes"):
+        t.h2("公開申請の進捗")
+        with t.ol():
+            for n in nodes:
+                t.li(step_label(n["reviewer"]) + "（" + STATUS[n["state"]] + "）")
         return
     steps = asset.get("publication_steps", [])
     position = asset.get("publication_position")
@@ -95,6 +108,11 @@ def approval_options() -> list[tuple[str, str]]:
         ("project_leader", "提供プロジェクトのリーダー"),
         ("provider", "提供プロジェクトのメンバー"),
         ("department", "申請者の所属部署の上長"),
+        *[
+            ("member/" + u["id"], u["name"] + "のメンバー（誰か1人）")
+            for u in directory.get("units", [])
+            if u["kind"] == "project"
+        ],
         *[
             ("unit/" + u["id"], u["name"] + "のリーダー")
             for u in directory.get("units", [])
@@ -147,6 +165,11 @@ def selected_step(element: Any) -> str:
     return key
 
 
+def serial_flow(steps: list[str]) -> list[dict[str, Any]]:
+    """既存の承認順を一段ずつ接続したフローに変換する。"""
+    return [{"reviewer": step, "after": [i - 1] if i else []} for i, step in enumerate(steps)]
+
+
 def offer_editor(
     env: str,
     rule: dict[str, Any],
@@ -160,12 +183,24 @@ def offer_editor(
         t.summary(ENV[env] + "の利用・承認条件")
         field("利用の説明", prefix + "-instructions", textarea=True, text=rule.get("instructions", ""))
         field("同意を必須にする利用規約", prefix + "-terms", textarea=True, text=rule.get("terms", ""))
+
+        def switch_flow(event: Any) -> None:
+            document.getElementById(prefix + "-visual").hidden = str(event.target.value) != "flow"
+
         field(
             "承認フロー",
             prefix + "-route",
             options=list(ROUTES.items()),
+            on_change=switch_flow,
             text=rule.get("route", "legacy" if existing or env != "production" else "provider"),
         )
+
+        with t.div(id=prefix + "-visual", hidden=rule.get("route") != "flow"):
+            flow_editor(
+                prefix,
+                rule.get("flow") or serial_flow(rule.get("steps") or ["provider"]),
+                approval_options(),
+            )
 
         def manage(event: Any) -> None:
             target = event.target
@@ -224,6 +259,7 @@ def read_offer(env: str, value: Callable[[str], str]) -> dict[str, Any]:
         "steps": [selected_step(steps.item(i)) for i in range(steps.length)]
         if value(prefix + "-route") == "custom"
         else [],
+        **({"flow": read_flow(prefix)} if value(prefix + "-route") == "flow" else {}),
         "instructions": value(prefix + "-instructions"),
         "terms": value(prefix + "-terms"),
         "route": value(prefix + "-route"),
@@ -236,6 +272,8 @@ def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], fi
     rule = asset.get("offers", {}).get(env, {})
     with t.div(id="requirements-" + env, hidden=not first):
         t.p("承認フロー　" + ROUTES[rule.get("route", "legacy")])
+        if rule.get("flow"):
+            flow_preview(rule["flow"], dict(approval_options()))
         if rule.get("steps"):
             t.p(" → ".join(step_label(s) for s in rule["steps"]))
         if rule.get("instructions"):

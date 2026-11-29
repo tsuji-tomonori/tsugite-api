@@ -52,6 +52,7 @@ POST `/api/apis/{key}/requests`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 | 利用申請・利用権の識別子 | id | 必須 | 文字列 |
 | カタログ掲載APIの識別子 | asset_id | 必須 | 文字列 |
 | 利用プロジェクトの識別子 | project | 必須 | 文字列 |
@@ -62,9 +63,20 @@ POST `/api/apis/{key}/requests`
 | カタログ掲載APIの名称 | asset_name | 任意 | 文字列、既定値 `""` |
 | 審査・取消の理由 | decision_reason | 任意 | 文字列 または 空値 |
 | 申請時に保存した利用条件・回答・審査履歴 | application | 任意 | [申請時点の利用条件と審査記録（ApplicationEvidence）](../db/schemas.md#applicationevidence) |
+| 申請一覧で表示する各段階の状態 | application.states | 任意 | 配列 / 文字列 |
+| 提出時のフロー定義 | application.flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](../db/schemas.md#reviewnode) |
+| 審査できる担当 | application.flow[].reviewer | 必須 | 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"` |
+| すべて完了している必要がある先行段階の添字 | application.flow[].after | 任意 | 配列 / 整数、最大要素数 `32` |
+| この段階を実行する条件 | application.flow[].when | 任意 | [申請を受け付けた時点で評価する分岐条件（ReviewCondition）](../db/schemas.md#reviewcondition) または 空値、既定値 `null` |
+| 判定に用いる申請属性 | application.flow[].when(ReviewCondition).field | 必須 | 文字列、指定値 判定に用いる申請属性（`environment`）、判定に用いる申請属性（`project`）、判定に用いる申請属性（`department`） |
+| 属性と比較する値 | application.flow[].when(ReviewCondition).value | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 値を含む場合に段階を実行するか | application.flow[].when(ReviewCondition).matches | 任意 | 真偽値、既定値 `true` |
+| 条件に該当しない段階の添字 | application.skipped | 任意 | 配列 / 整数 |
+| 承認を完了した段階の添字 | application.completed | 任意 | 配列 / 整数 |
 | 申請の承認経路 | application.route | 任意 | 文字列 |
 | 承認担当の順序 | application.steps | 任意 | 配列 / 文字列 |
 | 段階ごとの審査結果 | application.decisions | 任意 | 配列 / [承認段階ごとの審査記録（ReviewStep）](../db/schemas.md#reviewstep) |
+| フロー内の段階番号 | application.decisions[].node | 任意 | 整数 |
 | この段階の審査日時 | application.decisions[].at | 必須 | 文字列 |
 | この段階の承認担当 | application.decisions[].stage | 必須 | 文字列 |
 | 審査を行った利用者 | application.decisions[].actor | 必須 | 文字列 |
@@ -179,6 +191,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.offers.configured`
 - `app.core.offers.submission`
+- `app.core.review_flow.node_states`
+- `app.core.review_flow.pending_nodes`
+- `app.core.review_flow.start_flow`
 - `app.core.workspace.allowed_audience`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

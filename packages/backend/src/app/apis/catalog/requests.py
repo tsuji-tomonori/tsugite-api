@@ -1,6 +1,8 @@
 """利用申請を一覧表示する。"""
 
 from app.core.offers import can_review
+from app.core.publication import reviewable
+from app.core.review_flow import node_states
 from app.dependencies import DB, User
 from app.schemas.catalog import Right
 from fastapi import APIRouter
@@ -41,18 +43,19 @@ def requests(
             | (Access.subject.is_(None) & Access.project.in_(actor.projects))
         )
     elif not actor.leads:
-        stages = ["person/" + actor.subject]
-        if actor.admin:
-            stages.append("admin")
-        stmt = stmt.where(
-            Asset.owner.in_(actor.owners) | ((Access.status == "pending") & Access.stage.in_(stages))
-        )
+        stmt = stmt.where(Asset.owner.in_(actor.owners) | (Access.status == "pending"))
     stmt = stmt.options(defer(Asset.spec))
     if asset_id:
         stmt = stmt.where(Access.asset_id == asset_id)
     return [
         Right.model_validate(row).model_copy(
             update={
+                "application": {**row.application, "states": node_states(row.application)}
+                if row.application.get("flow")
+                else row.application,
+                "reviewable": reviewable(row.application, actor, asset.owner)
+                if incoming and row.status == "pending" and row.application.get("flow")
+                else [],
                 "asset_name": asset.name,
                 "decision_reason": (row.decision_note or (reason if not row.applicant else None))
                 if row.status != "pending"

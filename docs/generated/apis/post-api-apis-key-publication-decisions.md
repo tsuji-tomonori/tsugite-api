@@ -6,7 +6,7 @@ POST `/api/apis/{key}/publication-decisions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decide_publication_api_apis__key__publication_decisions_post` · [decide_publication:130](../../../packages/backend/src/app/apis/catalog/publish.py#L130)
+共通 · `decide_publication_api_apis__key__publication_decisions_post` · [decide_publication:157](../../../packages/backend/src/app/apis/catalog/publish.py#L157)
 
 ## 入力
 
@@ -28,6 +28,7 @@ POST `/api/apis/{key}/publication-decisions`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 判断するフロー内の段階番号（0始まり） | node | 任意 | 整数、最小値 `0.0` または 空値 |
 | 承認する場合は真 | approved | 必須 | 真偽値 |
 | 判断対象の商品版 | revision | 必須 | 整数、最小値 `1.0` |
 | 判断の理由 | reason | 必須 | 文字列、最小文字数 `1`、最大文字数 `1000` |
@@ -119,7 +120,7 @@ POST `/api/apis/{key}/publication-decisions`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 502, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 422, 502, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -131,9 +132,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:145](../../../packages/backend/src/app/apis/catalog/publish.py#L145) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:156](../../../packages/backend/src/app/apis/catalog/publish.py#L156) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:167](../../../packages/backend/src/app/apis/catalog/publish.py#L167) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:178](../../../packages/backend/src/app/apis/catalog/publish.py#L178) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:189](../../../packages/backend/src/app/apis/catalog/publish.py#L189) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:200](../../../packages/backend/src/app/apis/catalog/publish.py#L200) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -173,10 +174,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.openapi.path_items`
 - `app.core.publication.assigned`
+- `app.core.publication.reviewable`
 - `app.core.publication.reviewer`
 - `app.core.releases.entries`
 - `app.core.releases.fingerprint`
 - `app.core.releases.record_release`
+- `app.core.review_flow.node_states`
+- `app.core.review_flow.pending_nodes`
+- `app.core.review_flow.select_node`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

@@ -5,6 +5,8 @@ from typing import Any, NotRequired, TypedDict, is_typeddict
 
 from pydantic import BaseModel, TypeAdapter
 
+from app.schemas.review_flow import ReviewNode
+
 
 #: 商品に表示する申請項目
 class PublishedQuestion(TypedDict):
@@ -18,6 +20,8 @@ class PublishedQuestion(TypedDict):
 
 #: 公開中の環境別利用条件
 class PublishedOffer(TypedDict, total=False):
+    #: 条件分岐と先行段階を含む承認フロー
+    flow: list[ReviewNode]
     #: 申請者に表示する案内
     instructions: str
     #: 利用規約の本文
@@ -54,6 +58,8 @@ class ReleaseEntry(TypedDict):
 
 #: 承認段階ごとの審査記録
 class ReviewStep(TypedDict):
+    #: フロー内の段階番号
+    node: NotRequired[int]
     #: この段階の審査日時
     at: str
     #: この段階の承認担当
@@ -68,6 +74,14 @@ class ReviewStep(TypedDict):
 
 #: 申請時点の利用条件と審査記録
 class ApplicationEvidence(TypedDict, total=False):
+    #: 申請一覧で表示する各段階の状態
+    states: list[str]
+    #: 提出時のフロー定義
+    flow: list[ReviewNode]
+    #: 条件に該当しない段階の添字
+    skipped: list[int]
+    #: 承認を完了した段階の添字
+    completed: list[int]
     #: 申請の承認経路
     route: str
     #: 承認担当の順序

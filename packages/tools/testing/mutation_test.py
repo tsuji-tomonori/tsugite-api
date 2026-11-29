@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "approval-flow",
+        "先行段階が一つでも承認されれば合流先を開く",
+        "packages/backend/src/app/core/review_flow.py",
+        'ready = passed.issuperset(node["after"])',
+        'ready = not node["after"] or bool(passed.intersection(node["after"]))',
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review[approvalflow.joinTest]",
+    ),
+    Mutation(
         "evidence-publisher",
         "証跡のpushに標準トークンを渡す",
         ".github/workflows/evidence.yml",

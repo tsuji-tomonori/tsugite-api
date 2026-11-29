@@ -13,6 +13,7 @@ from runtime.portal_ui import ctx, route
 
 from components import product_views
 from components.controls import btn, field
+from components.review_flow import flow_preview
 
 SAMPLE = {
     "openapi": "3.0.3",
@@ -83,10 +84,14 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         if policy.get("guidelines"):
             t.h3("提供ガイドライン")
             t.p(policy["guidelines"], classes="terms-text")
-        t.p(
-            "公開承認の順番　"
-            + " → ".join(product_views.step_label(s) for s in policy.get("steps", ["admin"]))
-        )
+        if policy.get("flow"):
+            t.h3("公開承認の経路")
+            flow_preview(policy["flow"], dict(product_views.approval_options()))
+        else:
+            t.p(
+                "公開承認の順番　"
+                + " → ".join(product_views.step_label(s) for s in policy.get("steps", ["admin"]))
+            )
         with t.label(classes="field"):
             t.span("公開責任者（空欄の場合は提供プロジェクト）")
             t.input(

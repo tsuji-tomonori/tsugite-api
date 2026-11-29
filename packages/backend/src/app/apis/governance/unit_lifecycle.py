@@ -48,24 +48,42 @@ def require_destination(target, dependency):
         conflict(dependency + "があります。移管先を選択してください")
 
 
+def move_review_route(config, source, target):
+    replacements = {"unit/" + source: "unit/" + target, "member/" + source: "member/" + target}
+    changed = False
+    for key in ("steps", "remaining"):
+        if any(step in replacements for step in config.get(key, [])):
+            require_destination(target, "承認経路")
+            config[key] = [replacements.get(step, step) for step in config[key]]
+            changed = True
+    for node in config.get("flow") or []:
+        if node["reviewer"] in replacements:
+            require_destination(target, "承認経路")
+            node["reviewer"] = replacements[node["reviewer"]]
+            changed = True
+        condition = node.get("when")
+        if (
+            condition
+            and condition["field"] in {"project", "department"}
+            and condition["value"] == source
+        ):
+            require_destination(target, "承認の分岐条件")
+            condition["value"] = target
+            changed = True
+    return changed
+
+
 def asset_references(db, source, target):
     rules = db.get(DirectoryTree, "publication")
     if rules:
         config = json.loads(rules.units)
-        if "unit/" + source in config["steps"]:
-            require_destination(target, "公開承認の設定")
-            config["steps"] = [
-                ("unit/" + target if s == "unit/" + source else s) for s in config["steps"]
-            ]
+        if move_review_route(config, source, target):
             rules.units = json.dumps(config, ensure_ascii=False)
     for asset in db.scalars(select(Asset).where(Asset.removed_at.is_(None))):
         if asset.publication_request:
             pending = json.loads(asset.publication_request)
-            if "unit/" + source in pending["remaining"] or source in pending["departments"]:
+            if move_review_route(pending, source, target) or source in pending["departments"]:
                 require_destination(target, "公開審査中の商品")
-                pending["remaining"] = [
-                    ("unit/" + target if s == "unit/" + source else s) for s in pending["remaining"]
-                ]
                 pending["departments"] = replace_ids(pending["departments"], source, target)
                 asset.publication_request = json.dumps(pending, ensure_ascii=False)
         if asset.owner == source:
@@ -79,26 +97,19 @@ def asset_references(db, source, target):
                 asset.policy = json.dumps(policy, ensure_ascii=False)
         offers = json.loads(asset.offers or "{}")
         for offer in offers.values():
-            if "unit/" + source in offer.get("steps", []):
-                require_destination(target, "承認経路")
-                offer["steps"] = [
-                    "unit/" + target if step == "unit/" + source else step for step in offer["steps"]
-                ]
+            if move_review_route(offer, source, target):
                 asset.offers = json.dumps(offers, ensure_ascii=False)
 
 
 def pending_steps(db, source, target):
     for grant in db.scalars(select(Access).where(Access.status == "pending")):
         form = grant.application
-        if source in form.get("departments", []) or "unit/" + source in form.get("steps", []):
+        if move_review_route(form, source, target) or source in form.get("departments", []):
             require_destination(target, "承認待ちの申請")
             form["departments"] = replace_ids(form.get("departments", []), source, target)
-            form["steps"] = [
-                "unit/" + target if step == "unit/" + source else step for step in form.get("steps", [])
-            ]
             grant.submission = json.dumps(form, ensure_ascii=False)
-            if grant.stage == "unit/" + source:
-                grant.stage = "unit/" + target
+            if grant.stage in {"unit/" + source, "member/" + source}:
+                grant.stage = grant.stage.split("/")[0] + "/" + target
 
 
 def migrate_references(db, source, target):

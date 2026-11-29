@@ -5,6 +5,7 @@ import json
 import boto3
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
+from app.core.review_flow import pending_nodes
 from app.core.workspace import units
 from app.schemas.catalog import PublicationPolicy
 from botocore.exceptions import BotoCoreError, ClientError
@@ -66,6 +67,8 @@ def validate_steps(db, steps):
             "project",
         }:
             raise HTTPException(422, "承認先の部署またはプロジェクトを確認してください")
+        if step.startswith("member/") and tree.get(step[7:], {}).get("kind") != "project":
+            raise HTTPException(422, "承認先のプロジェクトを確認してください")
         if step.startswith("person/"):
             step = "person/" + resolve_person(db, step[7:])
             if len(step) > 80:
@@ -83,15 +86,33 @@ def assigned(step, actor, owner, departments):
         return owner in actor.owners
     if step == "department":
         return bool(actor.leads.intersection(departments))
+    if step.startswith("member/"):
+        return step[7:] in actor.projects
     if step.startswith("unit/"):
         return step[5:] in actor.leads
     return step == "person/" + actor.subject
+
+
+def validate_flow(db, flow):
+    if flow:
+        for node, step in zip(flow, validate_steps(db, [node.reviewer for node in flow]), strict=True):
+            node.reviewer = step
+
+
+def reviewable(state, actor, owner):
+    return [
+        i
+        for i in pending_nodes(state)
+        if assigned(state["flow"][i]["reviewer"], actor, owner, state["departments"])
+    ]
 
 
 def reviewer(asset, actor):
     if not asset.publication_request:
         return False
     pending = json.loads(asset.publication_request)
+    if pending.get("flow"):
+        return actor.subject != pending["applicant"] and bool(reviewable(pending, actor, asset.owner))
     return actor.subject != pending["applicant"] and assigned(
         pending["remaining"][0], actor, asset.owner, pending["departments"]
     )

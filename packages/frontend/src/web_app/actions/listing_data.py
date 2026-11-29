@@ -33,7 +33,12 @@ async def review_publication(asset: dict[str, Any], approved: bool) -> None:
         return
     await products_api.decide_publication(
         asset["id"],
-        {"revision": asset["revision"], "approved": approved, "reason": reason},
+        {
+            **({"node": int(value("publication-node"))} if asset.get("reviewable") else {}),
+            "revision": asset["revision"],
+            "approved": approved,
+            "reason": reason,
+        },
     )
     await go("inbox")
     ctx["message"] = "公開申請の判断を記録しました"
