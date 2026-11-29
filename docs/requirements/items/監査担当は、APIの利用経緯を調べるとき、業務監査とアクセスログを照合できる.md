@@ -26,7 +26,7 @@
 
 - 受入テスト `tests/e2e/aws/test_portal.py::test_upstream_unavailable`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `trace-audit.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `trace-access-detail.png` / `trace-audit.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`
@@ -41,3 +41,5 @@
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 権限の異なる閲覧者が続けて監査ログを照会する場合を検査する。
 - 2026-11-29 接続先の停止を導入した 0f66df75 の応答と監査・アクセス記録の照合を受入先に加えた。
+- 2026-11-29 AC-02 同一リクエストIDのアクセスログ詳細と業務操作履歴の両方を証跡に残す。
+- 2026-11-29 AC-01 接続先停止時は実測した502応答、業務監査2行、対応するアクセス記録を本文に並べる。
