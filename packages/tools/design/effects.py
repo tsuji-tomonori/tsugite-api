@@ -168,7 +168,7 @@ class SourceIndex:
             types[param].add(table)
             if is_new:
                 transient.add(param)
-        services = defaultdict(set)
+        services: defaultdict[str, set[str]] = defaultdict(set)
 
         def model(expr):
             symbol = self.resolve(func, expr)
@@ -334,12 +334,12 @@ class SourceIndex:
                     full.split(".")[-1], "R"
                 )
                 found = set()
-                for expr in part.args if full == "sqlalchemy.select" else [arg]:
-                    if expr is not None:
+                for argument in part.args if full == "sqlalchemy.select" else [arg]:
+                    if argument is not None:
                         for inner in (
-                            ast.walk(expr)
+                            ast.walk(argument)
                             if full == "sqlalchemy.select" or name(part.func) == "db.add_all"
-                            else [expr]
+                            else [argument]
                         ):
                             found |= entities(inner)
                 if not found and op != "R":

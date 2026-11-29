@@ -193,3 +193,21 @@ def test_baseline_download_verifies_source_and_artifact(
         assert "123" in args and "line-coverage" in args and str(tmp_path) in args
     else:
         command.assert_not_called()
+
+
+def test_main_baseline_precedes_merged_pr(tmp_path, monkeypatch):
+    """mainの指定SHAに成功した計測があればPRを検索せずにその成果物を使う。"""
+    runs = {
+        "workflow_runs": [
+            {"path": ".github/workflows/main-quality.yml", "event": "pull_request", "id": 1},
+            {"path": ".github/workflows/main-quality.yml", "event": "push", "id": 2},
+        ]
+    }
+    api = Mock(return_value=runs)
+    download = Mock(return_value=True)
+    monkeypatch.setattr(check_coverage, "github_json", api)
+    monkeypatch.setattr(check_coverage, "download_artifact", download)
+    assert check_coverage.download_merged_coverage("org/project", "main", "abc", tmp_path)
+    assert api.call_count == 1 and "head_sha=abc" in api.call_args.args
+    assert "branch=main" in api.call_args.args and "status=success" in api.call_args.args
+    download.assert_called_once_with("org/project", 2, tmp_path)

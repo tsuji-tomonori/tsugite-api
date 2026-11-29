@@ -7,14 +7,19 @@ import os
 import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 import yaml
 
-from packages.database.src.tsugite_db.source_docs import SourceDocs
 from packages.tools.ci import ci_scope
 from packages.tools.ci.check_coverage import branch_rules, coverage_limits
 from packages.tools.testing.emulator_e2e import AWS_SUITE
+
+if TYPE_CHECKING:
+    from tsugite_db.source_docs import SourceDocs
+else:
+    from packages.database.src.tsugite_db.source_docs import SourceDocs
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = Path(".github/workflows/check.yml")
@@ -136,6 +141,9 @@ def render(rules, branch, source_prefix):
     frontend_mypy = tomllib.loads(
         (ROOT / "packages/frontend/pyproject.toml").read_text(encoding="utf-8")
     )["tool"]["mypy"]
+    tools_mypy = tomllib.loads((ROOT / "packages/tools/pyproject.toml").read_text(encoding="utf-8"))[
+        "tool"
+    ]["mypy"]
     suites = config["pytest"]["ini_options"]["testpaths"]
     labels = suite_labels()
     if rules is None:
@@ -213,6 +221,7 @@ def render(rules, branch, source_prefix):
                 ("Ruff", code(config["ruff"]["lint"]["select"])),
                 ("Pyright", code(config["pyright"]["include"])),
                 ("Pyright（strict）", code(config["pyright"].get("strict", []))),
+                ("インフラ・開発ツール・商品APIのmypy", code(tools_mypy["files"])),
                 (f"mypy（strict={config['mypy']['strict']}）", code(config["mypy"]["files"])),
                 (
                     f"フロントエンドのmypy（strict={frontend_mypy['strict']}）",

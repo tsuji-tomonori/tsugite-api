@@ -17,7 +17,7 @@ app = create_product_app(db, "倉庫在庫", "SKUごとの在庫数を確認し�
 
 @app.get("/items", summary="商品を一覧で取得")
 def list_items() -> StockList:
-    return {"items": db.all("SELECT sku, stock FROM records ORDER BY sku")}
+    return StockList(items=db.all("SELECT sku, stock FROM records ORDER BY sku"))
 
 
 @app.get(

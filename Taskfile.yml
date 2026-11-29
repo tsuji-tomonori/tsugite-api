@@ -48,6 +48,7 @@ tasks:
       - '{{.RUN}} pyright --project {{.DECISION}}'
       - '{{.RUN}} mypy'
       - '{{.RUN}} mypy --config-file packages/frontend/pyproject.toml'
+      - '{{.RUN}} mypy --config-file packages/tools/pyproject.toml'
   docs:
     desc: API・インフラの設計書と開発完了の定義を更新
     cmds:

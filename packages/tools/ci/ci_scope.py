@@ -9,6 +9,7 @@ import sys
 import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 from xml.etree import ElementTree
 
 from packages.tools.ci.check_coverage import (
@@ -156,10 +157,10 @@ def lock_projects(previous, current):
     }:
         return {"uv.lock"}
     versions = []
-    owners = {}
+    owners: dict[str, set[str]] = {}
     for lock in (previous, current):
-        entries = {}
-        graph = {}
+        entries: dict[str, list[dict[str, Any]]] = {}
+        graph: dict[str, set[str]] = {}
         members = {}
         for package in lock["package"]:
             name = package["name"]
@@ -396,7 +397,7 @@ def write_coverage_report(destination):
     coverage = Coverage(source=[str(Path.cwd())])
     coverage.load()
     coverage.xml_report(outfile=str(destination))
-    totals = {}
+    totals: dict[str, list[int]] = {}
     for entry in ElementTree.parse(destination).iter("class"):
         path = Path(entry.attrib["filename"])
         area = path.parts[1] if path.parts[0] == "packages" else path.parts[0]
@@ -413,7 +414,9 @@ def run_suites():
     plan_data = json.loads((ARTIFACTS / "ci-plan.json").read_text())
     suites = plan_data["suites"]
     parallel = {f"packages/{package}/tests" for package in plan_data["packages"]}
-    if os.environ.get("BROWSER_JOB_RESULT") == "success":
+    if BROWSER in suites and "BROWSER_JOB_RESULT" in os.environ:
+        if os.environ["BROWSER_JOB_RESULT"] != "success":
+            raise ValueError("選択されたブラウザーE2Eが完了していません")
         parallel.add(BROWSER)
     try:
         run_parts([suite for suite in suites if suite not in parallel])

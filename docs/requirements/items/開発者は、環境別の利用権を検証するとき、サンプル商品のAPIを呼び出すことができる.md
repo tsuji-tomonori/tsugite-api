@@ -17,6 +17,9 @@
 
 ### 受入テスト
 
+- 公開操作 `warehouse-stock/list_items_items_get` → `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
+- 受入テスト `packages/sample_api/tests/test_stock_lambda.py::test_stock_response`
+
 - 受入テスト `packages/sample_api/tests/test_products.py::test_generated_product_contracts`
 - 受入テスト `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
@@ -31,3 +34,4 @@
 - 2026-11-25 #27 の在庫サンプルを #58 の12商品・3環境の構成へ更新した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
+- 2026-11-29 在庫一覧の実装が宣言した応答モデルを返すようにし、既存のLambda応答との互換性を照合した。

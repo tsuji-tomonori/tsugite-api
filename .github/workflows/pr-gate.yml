@@ -24,9 +24,12 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_BRANCH: ${{ github.head_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: uv run --no-project --python 3.15 python packages/tools/design/requirements.py --branch "$HEAD_BRANCH" --base "$BASE_SHA"
+        run: |
+          uv run --no-project --python 3.15 python packages/tools/design/requirements.py --branch "$HEAD_BRANCH" --base "$BASE_SHA"
+          printf '%s\n' "$PR_NUMBER" > artifacts/requirements/source-pr
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: requirements

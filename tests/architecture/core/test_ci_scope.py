@@ -119,6 +119,7 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         "http-contract",
         "emulator",
         "browser",
+        "static-types",
         "mutation",
     } == set(jobs["test"]["needs"])
 
@@ -140,6 +141,8 @@ def test_http_contract_failure_blocks_the_aggregate_job():
             "AWS_SELECTED": "false",
             "EMULATOR_RESULT": "skipped",
             "MUTATION_RESULT": "success",
+            "TYPES_RESULT": "skipped",
+            "TYPES_SELECTED": "false",
             "TABLE_RESULT": "success",
             "PACKAGES": "[]",
             "PACKAGE_RESULT": "skipped",
@@ -192,6 +195,7 @@ def test_release_policy_workflows():
         "$PR_HEAD^{tree}",
         "verified_run.sh check.yml",
         "verified_run.sh pr-gate.yml",
+        "verified_run.sh main-quality.yml push",
     ):
         assert merge.index(required) < merge.index('echo "merged=true"')
     assert "deployed-e2e" in deploy["jobs"]["notify"]["needs"]

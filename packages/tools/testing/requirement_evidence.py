@@ -391,9 +391,9 @@ def render(
     index = "\n".join(lines).rstrip() + "\n"
     (output / "report.md").write_text(index, encoding="utf-8", newline="\n")
     print(lines[2])
-    for name, checks in ((case.get("name"), case) for case in suite):
-        if checks.find("failure") is not None or checks.find("error") is not None:
-            print(f"要確認　{name}")
+    for case in suite:
+        if case.find("failure") is not None or case.find("error") is not None:
+            print(f"要確認　{case.get('name')}")
     return not failed
 
 

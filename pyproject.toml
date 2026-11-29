@@ -70,7 +70,7 @@ extend-exclude = ["build", "cdk.out", "dist", "artifacts"]
 select = ["E4", "E7", "E9", "F", "I", "B006", "B009", "B010", "B012", "B014", "B015", "B016", "B018", "B020", "B026", "B032", "B904", "S307", "S501", "S502", "S602", "S701", "UP", "F631", "PT011", "PT012"]
 
 [tool.pyright]
-include = ["packages/infra/src", "packages/tools/ci", "packages/sample_api/src", "packages/api-auth/src","packages/agent","packages/model","packages/backend/src/app","packages/database/src/tsugite_db"]
+include = ["packages/infra/src", "packages/tools/ci", "packages/tools/demo", "packages/tools/design", "packages/tools/operations", "packages/tools/packaging", "packages/tools/testing", "packages/sample_api/src", "packages/api-auth/src","packages/agent","packages/model","packages/backend/src/app","packages/database/src/tsugite_db"]
 extraPaths = ["packages/sample_api/src", "packages/infra/src", "packages/api-auth/src","packages/agent/src","packages/model/src","packages/backend/src","packages/backend/src/app/core","packages/database/src"]
 pythonVersion = "3.15"
 exclude = ["packages/model/src/decision.py", "**/.venv", "**/__pycache__"]
@@ -79,16 +79,7 @@ strict = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/s
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-explicit_package_bases = true
-files = ["packages/infra/src", "packages/tools/ci", "packages/sample_api/src", "packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog.py", "packages/backend/src/app/schemas/base.py"]
-
-[[tool.mypy.overrides]]
-module = ["packages.infra.src.*", "packages.tools.ci.*", "packages.sample_api.src.*", "sample_api.*"]
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-disallow_untyped_calls = false
-warn_return_any = false
-check_untyped_defs = true
+files = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog.py", "packages/backend/src/app/schemas/base.py"]
 
 [[tool.uv.index]]
 name = "pypi"

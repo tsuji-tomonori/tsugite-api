@@ -143,7 +143,7 @@ def render(resources, settings):
         VIOLET,
         "Amazon Cognito",
         "ログイン",
-        mfa.get(props.get(pool, {}).get("MfaConfiguration"), "利用者を認証"),
+        mfa.get(props.get(pool, {}).get("MfaConfiguration", ""), "利用者を認証"),
     )
     link(pool, "M400 254 H324")
     node(edge, 400, 347, 320, BLUE, "Amazon CloudFront", "ポータルの入口", "リクエストのパスで振り分け")

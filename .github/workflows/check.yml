@@ -13,6 +13,7 @@ jobs:
     outputs:
       packages: ${{ steps.scope.outputs.packages }}
       suites: ${{ steps.scope.outputs.suites }}
+      types: ${{ steps.scope.outputs.types }}
       aws: ${{ steps.scope.outputs.aws }}
       aws_portal_only: ${{ steps.scope.outputs.aws_portal_only }}
     permissions:
@@ -247,6 +248,25 @@ jobs:
             artifacts/coverage-parts/
           if-no-files-found: error
 
+  static-types:
+    needs: plan
+    if: needs.plan.outputs.types == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      # 実行準備
+      - run: uv tool install go-task-bin==3.54.0
+      #: 各配布単位と開発ツールのPyright・mypy型検査が成功する。
+      - run: task types
+
   browser:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')
@@ -307,7 +327,7 @@ jobs:
 
   test:
     name: Verify implementation
-    needs: [plan, package, table-contracts, http-contract, browser, emulator, mutation]
+    needs: [plan, package, table-contracts, http-contract, browser, emulator, mutation, static-types]
     if: ${{ !cancelled() }}
     permissions:
       contents: read
@@ -384,9 +404,6 @@ jobs:
           git diff --name-only -z --diff-filter=ACMRT "$BASE_SHA...HEAD" -- '*.py' '*.pyi' > "$RUNNER_TEMP/lint-paths"
           xargs -0 -r -a "$RUNNER_TEMP/lint-paths" uv run --locked ruff format --check --force-exclude --
           xargs -0 -r -a "$RUNNER_TEMP/lint-paths" uv run --locked ruff check --force-exclude --
-      #: 設定対象のPyrightとmypyの型検査がともに通る。
-      - run: task types
-        if: steps.scope.outputs.types == 'true'
       #: Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。
       - run: task test:hooks
         if: steps.scope.outputs.hooks == 'true'
@@ -505,6 +522,8 @@ jobs:
           EMULATOR_RESULT: ${{ needs.emulator.result }}
           AWS_SELECTED: ${{ needs.plan.outputs.aws }}
           MUTATION_RESULT: ${{ needs.mutation.result }}
+          TYPES_RESULT: ${{ needs.static-types.result }}
+          TYPES_SELECTED: ${{ needs.plan.outputs.types }}
           PLAN_RESULT: ${{ needs.plan.result }}
           TABLE_RESULT: ${{ needs.table-contracts.result }}
           HTTP_CONTRACT_RESULT: ${{ needs.http-contract.result }}
@@ -513,6 +532,7 @@ jobs:
         run: |
           test "$PLAN_RESULT" = success
           test "$MUTATION_RESULT" = success
+          if [[ "$TYPES_SELECTED" == true ]]; then test "$TYPES_RESULT" = success; else test "$TYPES_RESULT" = skipped; fi
           if [[ "$BROWSER_SELECTED" == true ]]; then test "$BROWSER_RESULT" = success; else test "$BROWSER_RESULT" = skipped; fi
           if [[ "$AWS_SELECTED" == true ]]; then test "$EMULATOR_RESULT" = success; else test "$EMULATOR_RESULT" = skipped; fi
           test "$TABLE_RESULT" = success

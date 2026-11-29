@@ -44,7 +44,11 @@ def application_operations(scope, app):
     for route in iter_route_contexts(app.routes):
         if not isinstance(route.original_route, APIRoute) or not route.include_in_schema:
             continue
+        if route.endpoint is None or route.methods is None:
+            raise ValueError("公開操作にエンドポイントとメソッドが必要です")
         handler = ast.parse(dedent(inspect.getsource(inspect.unwrap(route.endpoint)))).body[0]
+        if not isinstance(handler, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            raise ValueError("公開操作の関数定義を取得できません")
         handler.decorator_list = []
         for method in route.methods:
             path = document["paths"][route.path_format]
@@ -72,11 +76,13 @@ def snapshot():
     from app.main import create_app
     from sample_api.main import PRODUCTS
 
-    operations = {}
+    operations: dict[str, dict[str, str] | str] = {}
+    portal: dict[str, dict[str, str]] = {}
     for mode in ("0", "1"):
         with patch.dict(os.environ, {"TSUGITE_DEMO": mode, "AWS_LAMBDA_FUNCTION_NAME": ""}):
             for name, digest in application_operations("portal", create_app()).items():
-                operations.setdefault(name, {})[mode] = digest
+                portal.setdefault(name, {})[mode] = digest
+    operations.update(portal)
     for slug, app in PRODUCTS.items():
         operations.update(application_operations(slug, app))
     return operations
@@ -153,7 +159,8 @@ def compare(base_ref):
                 snapshots.append(json.loads(subprocess.check_output(command, cwd=root, env=env)))
         finally:
             subprocess.run(["git", "worktree", "remove", "--force", baseline], check=True)
-    check_links(*snapshots, {p: p.read_text(encoding="utf-8") for p in ITEMS.glob("*.md")}, updated)
+    before, after = snapshots
+    check_links(before, after, {p: p.read_text(encoding="utf-8") for p in ITEMS.glob("*.md")}, updated)
 
 
 if __name__ == "__main__":

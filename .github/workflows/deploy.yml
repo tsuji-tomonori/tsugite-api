@@ -11,7 +11,7 @@ jobs:
     name: Confirm merged pull request
     if: github.repository == 'tsuji-tomonori/tsugite-api' && !github.event.deleted && !github.event.forced
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 60
     permissions:
       pull-requests: read
       actions: read
@@ -49,6 +49,7 @@ jobs:
               test "$(git rev-parse "$GITHUB_SHA^{tree}")" = "$(git rev-parse "$PR_HEAD^{tree}")"
               bash packages/tools/ci/verified_run.sh check.yml
               bash packages/tools/ci/verified_run.sh pr-gate.yml
+              bash packages/tools/ci/verified_run.sh main-quality.yml push
               echo "merged=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi

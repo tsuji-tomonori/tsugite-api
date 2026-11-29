@@ -300,10 +300,11 @@ def review_table(results, entries):
 
 
 def build():
-    counts = Counter()
+    counts: Counter[str] = Counter()
     results = {}
     findings = []
-    tables, galleries, missing, dates = [], [], [], []
+    tables, missing, dates = [], [], []
+    galleries: list[str] = []
     for source, title in (("junit.xml", "アプリ・CDK・デモ画面"), ("aws-emulator.xml", "AWS Emulator")):
         xml = OUT / source
         if not xml.is_file():
