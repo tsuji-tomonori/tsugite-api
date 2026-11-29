@@ -48,6 +48,7 @@ GET `/api/apis/{key}`
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
 | 直近の公開申請を却下した理由 | publication_reason | 任意 | 文字列、既定値 `""` |
@@ -122,6 +123,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:34](../../../packages/backend/src/app/apis/catalog/detail.py#L34) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:95](../../../packages/backend/src/app/apis/catalog/detail.py#L95) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:63](../../../packages/backend/src/app/apis/catalog/detail.py#L63) |

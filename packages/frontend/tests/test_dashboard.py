@@ -40,7 +40,7 @@ def test_dashboard_recovers_from_metrics_failure(
     metrics_available = False
 
     async def api(path: str) -> dict[str, Any] | list[dict[str, Any]]:
-        assert root.inert and root.getAttribute("aria-busy") == "true"
+        assert not getattr(root, "inert", False) and root.getAttribute("aria-busy") == "true"
         if path == "/metrics?minutes=60":
             if not metrics_available:
                 raise ValueError("集計に失敗しました (500)")
@@ -68,14 +68,14 @@ def test_dashboard_recovers_from_metrics_failure(
     with patch.object(Application, "mount"):
         asyncio.run(portal["run"](portal["load"]))
         assert ctx["error"] and "(500)" in ctx["message"]
-        assert not root.inert and not root.hasAttribute("aria-busy")
+        assert not getattr(root, "inert", False) and not root.hasAttribute("aria-busy")
         failed = markup()
         assert "メトリクスを取得できませんでした" in failed and "利用状況を再読み込み" in failed
         assert "管理対象のAPI" in failed and "GET /stock" in failed
         metrics_available = True
         asyncio.run(portal["run"](portal["load"]))
         assert not ctx["error"]
-        assert not root.inert and not root.hasAttribute("aria-busy")
+        assert not getattr(root, "inert", False) and not root.hasAttribute("aria-busy")
         recovered = markup()
         assert "time-chart" in recovered and "利用状況を再読み込み" not in recovered
         assert 'class="chart-scroll"' in recovered and "--buckets:1" in recovered

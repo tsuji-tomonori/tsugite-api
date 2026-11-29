@@ -164,10 +164,13 @@ def test_search_from_mobile_navigation_opens_catalog_with_query(
     window = Mock()
     window.matchMedia.return_value.matches = True
     monkeypatch.setattr(nav, "window", window)
+    monkeypatch.setattr(nav, "route", lambda: "home")
     monkeypatch.setattr(nav, "load", AsyncMock())
     monkeypatch.setitem(nav.ctx, "nav_open", True)
     asyncio.run(nav.go("catalog", query="在庫確認"))
-    assert window.history.pushState.call_args.args[-1] == "#/catalog"
+    assert (
+        window.history.pushState.call_args.args[-1] == "#/catalog?q=%E5%9C%A8%E5%BA%AB%E7%A2%BA%E8%AA%8D"
+    )
     assert nav.ctx["query"] == "在庫確認"
     assert nav.ctx["nav_open"] is False
     nav.load.assert_awaited_once()

@@ -68,7 +68,7 @@ def test_metrics_show_the_selected_measure_for_each_utc_bucket(
     assert "2026-02-11 23:55" in visible_text(table)
     assert "ログ" in visible_text(table)
     bars = [button.getAttribute("aria-label") for button in dom.getElementsByTagName("button")]
-    assert any("23:55 UTC" in text and expected in text for text in bars)
+    assert any("23:55:00 UTC" in text and expected in text for text in bars)
 
 
 def test_empty_period_identifies_the_absence_of_calls(

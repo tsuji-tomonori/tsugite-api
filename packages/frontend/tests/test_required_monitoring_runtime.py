@@ -14,6 +14,7 @@ def test_block_repeated_monitoring_action_until_first_completes(
     ui = portal_module("runtime.portal_ui")
     document = Mock()
     screen = document.getElementById.return_value
+    screen.inert = False
     monkeypatch.setattr(ui, "document", document)
     monkeypatch.setattr(ui, "render", Mock())
     next_request = AsyncMock()
@@ -29,14 +30,16 @@ def test_block_repeated_monitoring_action_until_first_completes(
         running = asyncio.create_task(ui.run(reload))
         await asyncio.wait_for(started.wait(), 2)
         try:
-            assert ui.ctx["busy"] and screen.inert
-            await ui.run(next_request)
+            assert ui.ctx["busy"] and not screen.inert
+            await ui.run(reload)
+            queued = asyncio.create_task(ui.run(next_request))
+            await asyncio.sleep(0)
             next_request.assert_not_awaited()
         finally:
             finish.set()
             await running
         assert not ui.ctx["busy"] and not screen.inert
-        await ui.run(next_request)
+        await queued
         next_request.assert_awaited_once()
 
     asyncio.run(exercise())
@@ -50,6 +53,7 @@ def test_failed_monitoring_query_records_action_and_releases_screen(
     document = Mock()
     monkeypatch.setattr(ui, "document", document)
     monkeypatch.setattr(ui, "render", Mock())
+    document.getElementById.return_value.inert = False
     session = Mock()
     session.getItem.return_value = None
     monkeypatch.setattr(ui.client, "store", session)

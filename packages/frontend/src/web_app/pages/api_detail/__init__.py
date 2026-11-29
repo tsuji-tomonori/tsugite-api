@@ -14,6 +14,7 @@ SCREENS = (
         "APIの詳細",
         detail_page,
         load_listing,
+        parent="catalog",
         own_heading=True,
         examples={
             "edit": lambda: publication_actions(example.ASSET),

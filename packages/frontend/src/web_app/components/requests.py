@@ -22,6 +22,14 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
     if not rows:
         t.p("申請はありません。", classes="muted")
         return
+    if incoming:
+        rows = sorted(rows, key=lambda row: row["status"] != "pending")
+        t.p(
+            "　".join(
+                f"{LABEL[status]} {sum(row['status'] == status for row in rows)}件"
+                for status in dict.fromkeys(row["status"] for row in rows)
+            )
+        )
     with result_table(
         "届いた申請" if incoming else "自分の申請",
         ("API", "プロジェクト・環境・状態", "申請内容", "操作")
@@ -77,10 +85,26 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                         else {"pending": [("申請を取り下げる", "withdraw")]}
                     ).get(row["status"], [])
                     if acts:
-                        field("判断・取下げの理由", "reason-" + row["id"])
+                        label = {
+                            "approve": "承認・却下理由",
+                            "withdraw": "取下げ理由",
+                            "revoke": "取消理由",
+                        }[acts[0][1]]
+                        field(
+                            f"{row.get('asset_name') or row['asset_id']}の{label}",
+                            "reason-" + row["id"],
+                            required=True,
+                        )
                         with t.div(classes="btn-grouping"):
                             for title, op in acts:
-                                btn(title, decide, row, op, primary=op == "approve")
+                                btn(
+                                    title,
+                                    decide,
+                                    row,
+                                    op,
+                                    primary=op == "approve",
+                                    danger=op != "approve",
+                                )
                     if not incoming and row["status"] == "approved":
                         btn("APIを開く", go, "api/" + row["asset_id"])
                         btn("APIクライアントで開く", go, "console/" + row["asset_id"])
@@ -120,8 +144,10 @@ def inbox() -> None:
             t.button("承認段階を追加", type="button", classes="btn", data_add="step")
             btn("提供ガイドラインと承認順を保存", save_guidelines)
     t.h2("公開申請")
-    for asset in ctx.get("publication_requests", []):
-        t.a(asset["name"], href="#/api/" + asset["id"])
+    with t.ul():
+        for asset in ctx.get("publication_requests", []):
+            with t.li():
+                t.a(asset["name"], href="#/api/" + asset["id"])
     if not ctx.get("publication_requests"):
         t.p("現在、判断を待っている公開申請はありません。")
     t.h2("利用申請")

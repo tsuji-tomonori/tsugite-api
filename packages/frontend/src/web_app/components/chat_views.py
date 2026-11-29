@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from time import monotonic
 from typing import Any
 from urllib.parse import quote
 
@@ -78,11 +79,25 @@ def home(
         if len(question) < 2 or state["busy"]:
             return
         state["busy"] = True
+        state["task"] = asyncio.current_task()
         state["question_text"] = ""
         turn: dict[str, Any] = {"question": question}
         turns.append(turn)
         del turns[:-12]
         refresh(render, path)
+
+        start = monotonic()
+        loop = asyncio.get_running_loop()
+        timer: asyncio.TimerHandle
+
+        def count_seconds() -> None:
+            nonlocal timer
+            counter = document.getElementById("chat-elapsed")
+            if counter and ctx.get(state_key) is state:
+                counter.textContent = f"{int(monotonic() - start)}秒経過"
+            timer = loop.call_later(1, count_seconds)
+
+        timer = loop.call_later(1, count_seconds)
         try:
             if log:
                 answer = answer_log_question(log, question)
@@ -95,10 +110,15 @@ def home(
                 job_id = uuid()
                 await messages_api.chat({"job_id": job_id, "question": question})
                 reply = await wait_for_result(job_id)
+        except asyncio.CancelledError:
+            reply = {"kind": "cancelled", "answer": "回答の待機を中止しました。"}
         except Exception as exc:
             client.report(exc, "ask", route="/api/chat")
             reply = {"kind": "error", "answer": str(exc)}
+        finally:
+            timer.cancel()
         if ctx.get(state_key) is state:
+            state.pop("task", None)
             turn["reply"] = reply
             state["busy"] = False
             if reply["kind"] == "contact":
@@ -216,10 +236,25 @@ def home(
                         t.small("継手API")
                         if reply := turn.get("reply"):
                             show_result(reply)
+                            if reply["kind"] in ("cancelled", "error"):
+                                t.button(
+                                    "再試行",
+                                    type="button",
+                                    classes="btn",
+                                    on_click=suggestion(turn["question"]),
+                                    disabled=state["busy"],
+                                )
                             if reply["kind"] in ("empty", "outside"):
                                 offer_inquiry(turn)
                         else:
                             t.p("回答を準備しています…", role="status", classes="chat-pending")
+                            t.span("0秒経過", id="chat-elapsed")
+                            t.button(
+                                "待機を中止",
+                                type="button",
+                                classes="btn",
+                                on_click=lambda event: state["task"].cancel(),
+                            )
         with t.form(classes="chat-composer", on_submit=submit):
             with t.label(classes="field"):
                 t.span("質問")
@@ -229,7 +264,6 @@ def home(
                     required=True,
                     minlength=2,
                     maxlength=400,
-                    disabled=state["busy"],
                     classes="form-control",
                     placeholder="この呼び出しについて質問を入力" if log else "利用目的や操作名を入力",
                     value=state.get("question_text", ""),

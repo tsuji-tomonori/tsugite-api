@@ -64,7 +64,8 @@ def value(name: str) -> str:
 
 def route() -> str:
     """現在の画面パスを返す。"""
-    return str(window.location.hash).lstrip("#/") or "home"
+    path = str(window.location.hash).lstrip("#/") or "home"
+    return path.partition("?")[0] if path.partition("?")[0] in ("catalog", "inventory") else path
 
 
 def render() -> None:
@@ -76,9 +77,17 @@ def action(fn: Callable[..., Awaitable[None]], *args: Any) -> Callable[[Any], No
     """クリックを非同期処理に結び付ける。"""
 
     def clicked(event: Any) -> None:
+        if getattr(event.currentTarget, "tagName", "") == "A" and any(
+            getattr(event, key, False) for key in ("ctrlKey", "metaKey", "shiftKey", "altKey")
+        ):
+            return
         event.preventDefault()
         trigger = event.currentTarget
-        button = trigger if getattr(trigger, "tagName", None) == "BUTTON" else None
+        button = (
+            trigger
+            if getattr(trigger, "tagName", None) == "BUTTON"
+            else getattr(event, "submitter", None)
+        )
         asyncio.ensure_future(run(fn, *args, trigger=button))
 
     return clicked
@@ -86,28 +95,73 @@ def action(fn: Callable[..., Awaitable[None]], *args: Any) -> Callable[[Any], No
 
 async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = None) -> None:
     """操作中の表示・エラー・再描画を管理する。"""
-    if ctx["busy"]:
-        return
+    while ctx["busy"]:
+        if ctx.get("active_action") == (fn, args):
+            return
+        original_hash = str(window.location.hash) if trigger is not None else ""
+        await ctx["action_done"].wait()
+        if trigger is not None and not trigger.isConnected:
+            if original_hash == str(window.location.hash):
+                trigger = None
+                continue
+            if browser := getattr(window, "portalUX", None):
+                heading = document.querySelector(".content h1, .login h1")
+                if heading:
+                    browser.feedback(
+                        heading, "画面が更新されました。内容を確認してもう一度操作してください。"
+                    )
+            return
+    done = asyncio.Event()
+    ctx.update(active_action=(fn, args), action_done=done)
     ctx.update(busy=True, message="", error=False)
     root = document.getElementById("app")
     if trigger is not None:
         trigger.setAttribute("aria-busy", "true")
-    root.inert = True
+    browser = getattr(window, "portalUX", None)
+    snapshot = browser.capture() if browser else None
+    if trigger is not None:
+        trigger.disabled = True
     root.setAttribute("aria-busy", "true")
     try:
         await fn(*args)
     except Exception as exc:
         client.report(exc, fn.__name__)
         ctx.update(message=str(exc), error=True)
+        if (
+            browser
+            and snapshot is not None
+            and snapshot.hash == str(window.location.hash)
+            and trigger is not None
+            and client.store.getItem("access")
+        ):
+            ctx["keep_form"] = True
+            browser.feedback(trigger, str(exc))
+            if isinstance(exc, client.FieldError):
+                import json
+
+                browser.fields(trigger, json.dumps(exc.fields, ensure_ascii=False))
         if not client.store.getItem("access"):
+            if ctx.get("editor_dirty") and snapshot and ctx.get("me"):
+                ctx["editor_draft"] = (ctx["me"]["subject"], snapshot)
             ctx["me"] = None
     finally:
         ctx["busy"] = False
+        ctx.pop("active_action", None)
+        ctx.pop("action_done", None)
+        done.set()
         if trigger is not None:
             trigger.removeAttribute("aria-busy")
-        root.inert = False
+            trigger.disabled = False
         root.removeAttribute("aria-busy")
-        render()
+        if not ctx.pop("keep_form", False):
+            render()
+            if browser:
+                draft = ctx.get("editor_draft")
+                if draft and ctx.get("me"):
+                    ctx.pop("editor_draft")
+                    if draft[0] == ctx["me"]["subject"]:
+                        browser.restore(draft[1], True)
+                browser.restore(snapshot, False)
 
 
 def role_title() -> str:

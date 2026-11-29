@@ -24,7 +24,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             page = browser.new_page(viewport={"width": 390 if role == "利用者" else 1200, "height": 850})
             page.goto(url)
             page.get_by_role("button", name=persona, exact=True).click()
-            page.get_by_role("link", name="使い方ガイド", exact=True).click()
+            page.locator(".guide-shortcut").click()
             page.locator("summary").filter(has_text="検索条件").click()
             user_input = page.get_by_role("searchbox", name="何をしたいですか？")
             user_input.fill(query)
