@@ -71,6 +71,24 @@ def line_coverage(path):
 
 
 def download_merged_coverage(repository, branch, sha, folder):
+    runs = github_json(
+        f"repos/{repository}/actions/runs",
+        "-f",
+        f"branch={branch}",
+        "-f",
+        f"head_sha={sha}",
+        "-f",
+        "status=success",
+        "-f",
+        "per_page=100",
+    )["workflow_runs"]
+    for run in runs:
+        if (
+            run["path"] == ".github/workflows/main-quality.yml"
+            and run["event"] in {"push", "schedule", "workflow_dispatch"}
+            and download_artifact(repository, run["id"], folder)
+        ):
+            return True
     pulls = github_json(f"repos/{repository}/commits/{sha}/pulls")
     base_tree = github_json(f"repos/{repository}/git/commits/{sha}")["tree"]["sha"]
     for pull in pulls:
@@ -97,33 +115,33 @@ def download_merged_coverage(repository, branch, sha, folder):
         )
         for run in result["workflow_runs"]:
             run_id = run["id"]
-            artifacts = github_json(
-                f"repos/{repository}/actions/runs/{run_id}/artifacts",
-                "-f",
-                f"name={BASELINE_ARTIFACT}",
-            )["artifacts"]
-            if not any(not artifact["expired"] for artifact in artifacts):
-                continue
-
-            pull_number = pull["number"]
-            print(f"Using coverage from merged pull request #{pull_number}, run {run_id}")
-            subprocess.run(
-                [
-                    "gh",
-                    "run",
-                    "download",
-                    str(run_id),
-                    "--name",
-                    BASELINE_ARTIFACT,
-                    "--dir",
-                    str(folder),
-                    "--repo",
-                    repository,
-                ],
-                check=True,
-            )
-            return True
+            if download_artifact(repository, run_id, folder):
+                return True
     return False
+
+
+def download_artifact(repository, run_id, folder):
+    artifacts = github_json(
+        f"repos/{repository}/actions/runs/{run_id}/artifacts", "-f", f"name={BASELINE_ARTIFACT}"
+    )["artifacts"]
+    if not any(item["name"] == BASELINE_ARTIFACT and not item["expired"] for item in artifacts):
+        return False
+    subprocess.run(
+        [
+            "gh",
+            "run",
+            "download",
+            str(run_id),
+            "--name",
+            BASELINE_ARTIFACT,
+            "--dir",
+            str(folder),
+            "--repo",
+            repository,
+        ],
+        check=True,
+    )
+    return True
 
 
 def compatible_baseline(folder, sha):
@@ -274,6 +292,8 @@ def branch_rules(repository, branch):
 
 def coverage_limits(rules):
     thresholds = [rule["parameters"] for rule in rules if rule["type"] == "code_coverage"]
+    if not thresholds:
+        raise ValueError("ブランチに code_coverage ルールがありません")
     minimum = max((rule.get("minimum_coverage", 0) for rule in thresholds), default=0)
     max_drop = min(
         (drop for rule in thresholds if (drop := rule.get("max_coverage_drop", 0)) > 0),

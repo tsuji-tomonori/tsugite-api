@@ -37,6 +37,8 @@ def workflow_checks(source, link):
     document = mapping(yaml.compose(source, Loader=yaml.BaseLoader))
     lines = source.splitlines()
     for job in mapping(document["jobs"]).values():
+        if "steps" not in mapping(job):
+            continue
         for step in mapping(job)["steps"].value:
             fields = mapping(step)
             index = step.start_mark.line
@@ -154,8 +156,16 @@ def render(rules, branch, source_prefix):
     lines = [
         "# 開発完了の定義",
         "",
-        f"`{branch}` 向けのPRは、差分に応じて選ばれた検査に合格することが完了条件です。"
-        "各テストのリンクから、条件と期待結果を実装で確認できます。",
+        "## マージ前",
+        "",
+        f"`{branch}` 向けの必須チェック `test` は、最新のPR本文による要件検査と同じ先端コミットのVerify成功を確認します。",
+        "差分で選んだ変異の検出結果は `mutation-層名` に保存します。対象検査の失敗・中断・未実行は未完了です。",
+        "",
+        "## マージ後",
+        "",
+        f"同じ統合コミットの {link('デプロイと本番E2E', Path('.github/workflows/deploy.yml'))} が実際に成功し、"
+        f"{link('証跡の保存', Path('.github/workflows/evidence.yml'))} で対応する Source-merge を確認した時点で完了です。",
+        "本番E2Eが失敗した場合は起票されたIssueから実行記録を確認します。復旧は対象マージのrevert PRを同じ検証・配備経路で反映します。",
         "",
         "## 全体の行カバレッジ",
         "",

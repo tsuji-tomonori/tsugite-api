@@ -1,0 +1,97 @@
+name: Main quality
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.plan.outputs.suites }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: plan
+        run: python3 -c 'import json; from packages.tools.ci.ci_scope import configured_suites; print("suites=" + json.dumps(configured_suites()))' >> "$GITHUB_OUTPUT"
+  measure:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - if: matrix.suite == 'tests/e2e/browser'
+        run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      - if: contains(fromJSON('["tests/e2e/browser","packages/backend/tests","packages/tools/tests"]'), matrix.suite)
+        run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
+      - env:
+          SUITE: ${{ matrix.suite }}
+        run: uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts "$SUITE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: main-coverage-${{ strategy.job-index }}
+          path: artifacts/coverage-parts/
+          if-no-files-found: error
+  baseline:
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: main-coverage-*
+          path: artifacts/coverage-parts
+          merge-multiple: true
+      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_scope --combine-main
+      - run: uv run --locked --all-packages python -m packages.tools.ci.unit_coverage
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: line-coverage
+          path: |
+            artifacts/coverage.xml
+            artifacts/coverage-parts/
+          if-no-files-found: error
+  nightly:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - run: uv tool install go-task-bin==3.54.0
+      - run: task setup lint types test:hooks synth audit
+      - run: task browser:install emulator:install test:aws
+      - run: uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed
+  mutation:
+    if: github.event_name != 'push'
+    uses: ./.github/workflows/mutation.yml
+  notify:
+    needs: [plan, measure, baseline, nightly, mutation]
+    if: failure() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "定期検証の失敗 ($GITHUB_RUN_ID)" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

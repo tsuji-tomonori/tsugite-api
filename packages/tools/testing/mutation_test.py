@@ -1,6 +1,7 @@
 """代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。"""
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -682,8 +683,8 @@ MUTATIONS = (
         "ci-scope",
         "データベース変更時にAPIのテストを外す",
         "packages/tools/ci/ci_scope.py",
-        'return {DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
-        'return {DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}',
+        'return {API_AUTH, DATABASE, AGENT, BROWSER, TOOLS, "types", "design", "aws"}',
         "tests/architecture/core/test_ci_scope.py::test_workspace_dependency_changes_verify_consumers",
     ),
     Mutation(
@@ -1214,15 +1215,12 @@ MUTATIONS = (
 
 
 def copy_sources(workspace):
-    ignore = shutil.ignore_patterns(
-        "dist", "cdk.out", "node_modules", ".venv", "__pycache__", "*.egg-info"
-    )
-    for folder in ("packages", "deploy/config", "docs/examples", "tests"):
-        shutil.copytree(ROOT / folder, workspace / folder, ignore=ignore)
-    shutil.copyfile(ROOT / "pyproject.toml", workspace / "pyproject.toml")
-    workflow = workspace / ".github/workflows/check.yml"
-    workflow.parent.mkdir(parents=True)
-    shutil.copyfile(ROOT / ".github/workflows/check.yml", workflow)
+    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
+    for name in filter(None, paths):
+        path = Path(os.fsdecode(name))
+        target = workspace / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, target)
 
 
 def run_test(workspace, target):
@@ -1255,7 +1253,20 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
+    parser.add_argument("--list-layers", metavar="BASE")
     args = parser.parse_args()
+    if args.list_layers is not None:
+        layers = {entry.layer for entry in MUTATIONS}
+        if args.list_layers:
+            files = subprocess.check_output(
+                ["git", "diff", "--name-only", "-z", f"{args.list_layers}...HEAD"]
+            )
+            changed = {os.fsdecode(path) for path in files.split(b"\0")}
+            layers = {
+                m.layer for m in MUTATIONS if m.source in changed or m.test.partition("::")[0] in changed
+            }
+        print("layers=" + json.dumps(sorted(layers)))
+        return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []
     with TemporaryDirectory(prefix="tsugite-mutation-") as directory:

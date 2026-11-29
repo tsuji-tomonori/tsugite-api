@@ -95,7 +95,8 @@ def test_combined_branch_rules_and_exact_measurement(tmp_path):
     """複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。"""
     rules = [code_rule(83, 0), {"type": "required_status_checks"}, code_rule(84, 5), code_rule(79, 1)]
     assert check_coverage.coverage_limits(rules) == (84, 1)
-    assert check_coverage.coverage_limits([]) == (0, 0)
+    with pytest.raises(ValueError, match="code_coverage"):
+        check_coverage.coverage_limits([])
     assert check_coverage.line_coverage(measured(tmp_path, 169, 200)) == Decimal("84.5")
 
 
@@ -163,6 +164,7 @@ def test_baseline_download_verifies_source_and_artifact(
         "base": {"ref": "main", "repo": {"full_name": repository}},
     }
     responses = {
+        "actions/runs": {"workflow_runs": []},
         f"commits/{merge}/pulls": [pr],
         f"git/commits/{merge}": {
             "tree": {"sha": "merged-tree"},

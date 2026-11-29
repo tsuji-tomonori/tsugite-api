@@ -205,6 +205,12 @@ def select(paths, suites, cached):
     }
     if {"packages/backend/pyproject.toml", "packages/database/pyproject.toml"}.intersection(paths):
         flags.add("audit")
+    if any(
+        p.startswith(("packages/infra/", "packages/tools/", "packages/sample_api/"))
+        and p.endswith(".py")
+        for p in paths
+    ):
+        flags.add("types")
     full = "full" in flags
     if full:
         flags.update({"types", "design", "aws", "audit", "hooks"})
@@ -407,6 +413,8 @@ def run_suites():
     plan_data = json.loads((ARTIFACTS / "ci-plan.json").read_text())
     suites = plan_data["suites"]
     parallel = {f"packages/{package}/tests" for package in plan_data["packages"]}
+    if os.environ.get("BROWSER_JOB_RESULT") == "success":
+        parallel.add(BROWSER)
     try:
         run_parts([suite for suite in suites if suite not in parallel])
     finally:
@@ -416,6 +424,10 @@ def run_suites():
             if junit.is_file():
                 reports.extend(ElementTree.parse(junit).iter("testsuite"))
         ElementTree.ElementTree(reports).write(ARTIFACTS / "junit.xml", encoding="utf-8")
+    combine_coverage()
+
+
+def combine_coverage():
     parts = [PARTS / part_name(suite) for suite in configured_suites()]
     measured = [str(part) for part in parts if part.stat().st_size]
     subprocess.run([sys.executable, "-m", "coverage", "combine", "--keep", *measured], check=True)
@@ -428,10 +440,14 @@ if __name__ == "__main__":
     command.add_argument("--base")
     command.add_argument("--inspect-base")
     command.add_argument("--measure-base")
+    command.add_argument("--combine-main", action="store_true")
     command.add_argument("--run-suites", action="store_true")
     args = parser.parse_args()
     if args.base:
         plan(args.base)
+    elif args.combine_main:
+        combine_coverage()
+        (ARTIFACTS / POLICY_FILE).write_text(coverage_policy() + "\n")
     elif args.inspect_base:
         inspect_base(args.inspect_base)
     elif args.measure_base:
