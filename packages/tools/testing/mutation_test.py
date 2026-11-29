@@ -1238,6 +1238,14 @@ MUTATIONS = (
     ),
     Mutation(
         "infra",
+        "リソース名を自動生成ID付きの名前に戻す",
+        "packages/infra/src/components/ownership.py",
+        '"Name": resource_name(resource)',
+        '"Name": stack.get_logical_id(resource)',
+        "packages/infra/tests/test_stack.py::test_every_resource_has_ownership",
+    ),
+    Mutation(
+        "infra",
         "リソースの管理者タグの値を誤る",
         "packages/infra/src/components/ownership.py",
         '"ManagedBy": "AWS-CDK"',
