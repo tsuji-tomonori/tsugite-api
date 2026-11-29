@@ -25,6 +25,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "古い401応答で別のログインも破棄する",
+        "packages/frontend/src/web_app/apis/client.py",
+        'if result.status == 401 and token and store.getItem("access") == token:',
+        "if result.status == 401:",
+        "packages/frontend/tests/test_required_guide_client.py::test_late_unauthorized_response_preserves_new_login",
+    ),
+    Mutation(
         "formal-history",
         "参照モデルの変更に要件の履歴を求めない",
         "packages/tools/design/formal_changes.py",
