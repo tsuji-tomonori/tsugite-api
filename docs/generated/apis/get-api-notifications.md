@@ -6,7 +6,7 @@ GET `/api/notifications`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inbox_api_notifications_get` · [inbox:37](../../../packages/backend/src/app/apis/governance/notifications.py#L37)
+共通 · `inbox_api_notifications_get` · [inbox:38](../../../packages/backend/src/app/apis/governance/notifications.py#L38)
 
 ## 入力
 
@@ -89,8 +89,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [inbox:44](../../../packages/backend/src/app/apis/governance/notifications.py#L44) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:32](../../../packages/backend/src/app/apis/governance/notifications.py#L32) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [inbox:45](../../../packages/backend/src/app/apis/governance/notifications.py#L45) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:33](../../../packages/backend/src/app/apis/governance/notifications.py#L33) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

@@ -2387,6 +2387,214 @@
       "outcome": "conflict"
     }
   ],
+  "task_reviews.personalReviewsTest": [
+    {
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "auto"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "auto"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "notify"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reader": "bob",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "auto"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "notify"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "reader": "bob",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "auto"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "notify"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "approve"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "auto"
+            ]
+          },
+          {
+            "#tup": [
+              "bob",
+              "notify"
+            ]
+          }
+        ]
+      },
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "usagereview.orderedTest": [
     {
       "approved": false,

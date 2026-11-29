@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-78操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+79操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -77,6 +77,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | APIの利用申請を一覧する | [GET `/api/requests`](get-api-requests.md) | 共通 | requests | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) | 共通 | decide | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 個人の利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) | 共通 | decidePersonal | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 自分が手動で審査した段階を新しい順に取得する | [GET `/api/task-reviews`](get-api-task-reviews.md) | 共通 | taskReviews | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 組織の構成と利用者の所属を確認する | [GET `/api/workspace`](get-api-workspace.md) | 共通 | workspace_api_workspace_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用者の所属を解除する | [DELETE `/api/workspace/memberships`](delete-api-workspace-memberships.md) | 共通 | unassign_api_workspace_memberships_delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用者の所属・役職・管理権限を設定する | [PUT `/api/workspace/memberships`](put-api-workspace-memberships.md) | 共通 | assign_api_workspace_memberships_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |

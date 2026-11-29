@@ -5255,6 +5255,65 @@
 
 </details>
 
+<a id="taskreview"></a>
+
+## 自分が判断を終えた承認依頼（TaskReview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 判断時刻 | at | 必須 | 文字列、形式 `"date-time"` |
+| 対象商品の名称 | name | 必須 | 文字列 |
+| 審査の種類と結果 | action | 必須 | 文字列 |
+| 判断理由 | detail | 必須 | 文字列 |
+| 対象プロジェクト | project | 必須 | 文字列 |
+| 対象環境 | environment | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "action": {
+      "title": "審査の種類と結果",
+      "type": "string"
+    },
+    "at": {
+      "format": "date-time",
+      "title": "判断時刻",
+      "type": "string"
+    },
+    "detail": {
+      "title": "判断理由",
+      "type": "string"
+    },
+    "environment": {
+      "title": "対象環境",
+      "type": "string"
+    },
+    "name": {
+      "title": "対象商品の名称",
+      "type": "string"
+    },
+    "project": {
+      "title": "対象プロジェクト",
+      "type": "string"
+    }
+  },
+  "required": [
+    "at",
+    "name",
+    "action",
+    "detail",
+    "project",
+    "environment"
+  ],
+  "title": "自分が判断を終えた承認依頼",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="token"></a>
 
 ## 短期アクセストークンと期限（Token）

@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "task-board",
+        "完了した利用申請を要対応列に戻す",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'if row["status"] == "pending"',
+        "if True",
+        "packages/frontend/tests/test_task_board.py::test_task_board_scopes_and_pages",
+    ),
+    Mutation(
+        "task-board",
+        "自動承認を本人の手動審査に含める",
+        "packages/backend/src/app/apis/governance/notifications.py",
+        '~((Event.action == "approve") & automatic)',
+        "True",
+        "packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history",
+    ),
+    Mutation(
         "evidence-publisher",
         "証跡のpushに標準トークンを渡す",
         ".github/workflows/evidence.yml",
