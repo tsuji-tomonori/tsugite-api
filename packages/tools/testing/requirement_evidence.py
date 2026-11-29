@@ -55,7 +55,7 @@ def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check
     errors = []
     functions: dict[Path, set[str]] = {}
     drivers = replay_functions(root)
-    for item in sorted((root / ITEMS).glob("*.md")):
+    for item in sorted((root / ITEMS).rglob("*.md")):
         checks = []
         lines = item.read_text(encoding="utf-8").splitlines()
         replay_ids = defaultdict(set)
@@ -229,7 +229,12 @@ def render(
     suite = ElementTree.Element("testsuite", name="要件別の受入テスト")
     verdicts: Counter[str] = Counter()
     failed = bool(errors)
+    source_items = {path.stem: path for path in ITEMS.rglob("*.md")}
     for title, checks in requirements.items():
+        source = source_items.get(title, ITEMS / (title + ".md"))
+        label = title
+        if source in source_items.values():
+            label = source.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
@@ -342,7 +347,7 @@ def render(
         page.write_text(
             "\n".join(
                 [
-                    f"# {title}",
+                    f"# {label}",
                     "",
                     f"判定　{verdict}",
                     "",
@@ -350,7 +355,7 @@ def render(
                         [
                             f"対象コミット　`{commit}`",
                             "",
-                            f"[検証した要件と変更履歴](https://github.com/{repository}/blob/{commit}/{ITEMS.as_posix()}/{quote(page.name)})",
+                            f"[検証した要件と変更履歴](https://github.com/{repository}/blob/{commit}/{quote(source.as_posix())})",
                             "",
                         ]
                         if commit
@@ -367,7 +372,7 @@ def render(
             encoding="utf-8",
             newline="\n",
         )
-        lines.append(f"- [{verdict}　{title}](items/{quote(page.name)})")
+        lines.append(f"- [{verdict}　{label}](items/{quote(page.name)})")
     if errors:
         record = ElementTree.SubElement(suite, "testcase", classname="ci", name="実行と定義の検査")
         ElementTree.SubElement(record, "error", message="要件検証を完了できません").text = "\n".join(

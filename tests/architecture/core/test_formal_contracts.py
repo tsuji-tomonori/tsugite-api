@@ -27,7 +27,7 @@ def test_formal_requirement_coverage():
         "用語は要件の表題と定義元から取得する。各行の方針と検証範囲を併せて確認する。",
     ]
     term_sources = {}
-    for path in sorted((ROOT / "docs/requirements/items").glob("*.md")):
+    for path in sorted((ROOT / "docs/requirements/items").rglob("*.md")):
         requirement = read_requirement(path)
         body = requirement.body
         terms = requirement.terms | {term for term, _ in DEFINITION.findall(body)}

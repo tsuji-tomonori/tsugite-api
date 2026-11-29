@@ -61,11 +61,12 @@ def read_requirement(path: Path) -> Requirement:
 
 
 def link(item: Requirement) -> str:
-    return f"[{item.title}](items/{quote(item.path.name)})"
+    subpath = Path("dev-rules") / item.path.name if item.path.parent.name == "dev-rules" else Path(item.path.name)
+    return f"[{item.title}](items/{quote(subpath.as_posix())})"
 
 
 def generate(source: Path, output: Path) -> list[Requirement]:
-    items = [read_requirement(path) for path in sorted(source.iterdir())]
+    items = [read_requirement(path) for path in sorted(source.rglob("*.md"))]
     if not items or any(item.path.suffix != ".md" for item in items):
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
@@ -91,6 +92,14 @@ def generate(source: Path, output: Path) -> list[Requirement]:
             raise ValueError(f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}")
 
     index = ["# 要件一覧", "", "[用語一覧](glossary.md)", "", f"全{len(items)}件。"]
+    decisions = ["# 設計判断", "", "[構成図とコンポーネント](../generated/infra/README.md)"]
+    for item in items:
+        for decision in re.findall(r"^<!-- ADR (.+?) -->$", item.body, re.MULTILINE):
+            reason = item.body.partition("## なぜ必要か\n")[2].partition("\n## ")[0].strip()
+            excluded = item.body.partition("## 却下した方針\n")[2].partition("### 変更履歴")[0].strip()
+            decisions.extend(["", f"## {decision}", "", reason, "", link(item)])
+            if excluded:
+                decisions.extend(["", f"比較した案　{excluded}"])
     dev = ["# 開発規約", "", "[製品要件](index.md)"]
     index.extend(["", "[開発規約](dev-rules.md)"])
     for actor, group in sorted(groups.items()):
@@ -108,12 +117,14 @@ def generate(source: Path, output: Path) -> list[Requirement]:
 
     copies = output / "items"
     copies.mkdir(parents=True, exist_ok=True)
-    for old in copies.glob("*.md"):
-        if not (source / old.name).exists():
+    for old in copies.rglob("*.md"):
+        if not (source / old.relative_to(copies)).exists():
             old.unlink()
     for item in items:
-        (copies / item.path.name).write_text(item.body, encoding="utf-8", newline="\n")
-    for name, lines in (("index.md", index), ("dev-rules.md", dev), ("glossary.md", glossary)):
+        copy = copies / item.path.relative_to(source)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_text(item.body, encoding="utf-8", newline="\n")
+    for name, lines in (("index.md", index), ("dev-rules.md", dev), ("decisions.md", decisions), ("glossary.md", glossary)):
         (output / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return items
 
@@ -140,8 +151,17 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
         .decode("utf-8")
         .split("\0")
     )
-    if not set(paths).intersection(item.path.as_posix() for item in items):
-        raise ValueError("featブランチには新規の要件ファイルが1件以上必要です")
+    if set(paths).intersection(item.path.as_posix() for item in items):
+        return
+    for item in items:
+        if not item.identifier:
+            continue
+        patch = subprocess.check_output(
+            ["git", "diff", "--unified=0", f"{base}...HEAD", "--", item.path.as_posix()], encoding="utf-8"
+        )
+        if re.search(r"^\+<!-- AC-\d+ -->$", patch, re.MULTILINE):
+            return
+    raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
 
 
 def check_maintenance(branch: str, base: str, items: list[Requirement], title: str, body: str) -> None:
@@ -207,7 +227,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         items = generate(ITEMS, Path("artifacts/requirements"))
-        for name in ("index.md", "glossary.md", "dev-rules.md"):
+        for name in ("index.md", "glossary.md", "dev-rules.md", "decisions.md"):
             artifact = Path("artifacts/requirements") / name
             published = ITEMS.parent / name
             if args.branch and (not published.exists() or published.read_bytes() != artifact.read_bytes()):

@@ -54,10 +54,10 @@ def project(tmp_path, monkeypatch):
 
 def test_documents_command_generates_linked_indexes(project, monkeypatch):
     """要件コマンドが日本語の要件、定義元、共通用語を二つの索引に反映する。"""
-    monkeypatch.setattr(sys, "argv", ["requirements", "--branch", "fix/index"])
+    monkeypatch.setattr(sys, "argv", ["requirements"])
     requirements.main()
     out = project / "artifacts/requirements"
-    assert TITLE in (out / "index.md").read_text()
+    assert TITLE in (out / "dev-rules.md").read_text()
     glossary = (out / "glossary.md").read_text()
     assert all(word in glossary for word in ("開発者", "実装の取り決め", "検証の成否と所要時間"))
     assert (out / "items" / f"{TITLE}.md").read_text() == DOCUMENT
@@ -67,7 +67,7 @@ def test_documents_command_rejects_malformed_requirements(project, monkeypatch):
     """共通語彙の定義が欠けている要件を索引作成時に不合格とする。"""
     doc = project / "docs/requirements/items" / f"{TITLE}.md"
     doc.write_text(DOCUMENT.replace("**結果**（検証の成否と所要時間）", "実行結果"))
-    monkeypatch.setattr(sys, "argv", ["requirements", "--branch", "fix/index"])
+    monkeypatch.setattr(sys, "argv", ["requirements"])
     with pytest.raises(SystemExit) as error:
         requirements.main()
     assert error.value.code == 1

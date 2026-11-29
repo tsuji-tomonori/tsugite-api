@@ -46,14 +46,14 @@ def clauses(body: str) -> set[Clause]:
                 category, _, detail = reason.partition("：")
                 exception |= bool(detail.strip()) and (
                     category == "表示のみ" or (developer and category == "開発工程")
-                    or (body.startswith("# 品質目標　") and category == "配備テンプレート")
+                    or (body.startswith("# 品質目標　") and category in {"配備テンプレート", "信頼境界"})
                 )
         result.add(Clause(" ".join(condition.text.split()), frozenset(refs), exception, condition.key))
     return result
 
 
 def changed_items(base: str) -> Iterator[tuple[str, str, str]]:
-    fields = iter(git("diff", "-M", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1])
+    fields = iter(git("diff", "-M25%", "--name-status", "-z", base, "HEAD", "--", ITEMS).split("\0")[:-1])
     for status in fields:
         old = new = next(fields)
         if status.startswith("R"):
@@ -160,7 +160,7 @@ def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[st
         return []
     before_after = {name: (before, after) for name, before, after in items}
     errors = []
-    for path in sorted(Path(ITEMS).glob("*.md")):
+    for path in sorted(Path(ITEMS).rglob("*.md")):
         body = path.read_text(encoding="utf-8")
         before, after = before_after.get(path.as_posix(), (body, body))
         references = {ref.partition(".")[0] for clause in clauses(after) | clauses(before) for ref in clause.refs}
@@ -190,7 +190,7 @@ def check(base_ref: str) -> None:
             clause
             for clause in old - new
             if clause.refs and clause.key not in exempt
-            and not any(c.refs and (clause.text == c.text or clause.refs & c.refs) for c in added)
+            and not any(c.refs and (clause.key == c.key if clause.key and c.key else (clause.text == c.text or clause.refs & c.refs)) for c in added)
         }
         for clause in added:
             if not clause.refs and not clause.implementation_only:

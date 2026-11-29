@@ -6,9 +6,9 @@ module audience {
   pure val eligible = Set("public", "owner", "project", "ancestor", "directAttribute")
   action init = all { sources' = Set(), visible' = false }
   action change(kind: str, enable: bool): bool = {
-    val next = if (enable) sources.union(Set(kind)) else sources.exclude(Set(kind))
-    all { sources' = next, visible' = if (enable) (visible or eligible.contains(kind))
-                                       else next.exists(x => eligible.contains(x)) }
+    val conditions = if (enable) sources.union(Set(kind)) else sources.exclude(Set(kind))
+    all { sources' = conditions, visible' = if (enable) (visible or eligible.contains(kind))
+                                       else conditions.exists(x => eligible.contains(x)) }
   }
   action step = {
     nondet kind = eligible.union(Set("unrelated", "attributeParent")).oneOf()

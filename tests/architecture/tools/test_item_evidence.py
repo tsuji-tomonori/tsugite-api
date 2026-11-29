@@ -100,7 +100,7 @@ def test_replay_result_on_requirement_page(tmp_path):
 
 if __name__ == "__main__":
     output = Path("evidence")
-    titles = [p.stem for p in Path("docs/requirements/items").glob("*.md")]
+    titles = [p.stem for p in Path("docs/requirements/items").rglob("*.md")]
     problems = item_errors(output, titles)
     for problem in problems:
         print(problem)
