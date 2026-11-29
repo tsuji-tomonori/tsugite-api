@@ -21,7 +21,14 @@ Lambdaが使う依存宣言またはロック済みの依存が変わった場�
 
 > 実装検証 test_lambda_dependency_changes_select_the_audit test_audits_all_packaged_lambda_dependencies — 開発工程：依存変更時の差分選択と、実配布物ごとの監査対象と成否を確認する。
 
+<!-- AC-03 -->
+配布用ワーカーと実行時依存レイヤーだけを読み込んで、同梱ガイドからマニュアルの回答を生成できる。
+
+> 実装検証 test_agent_imports_from_worker_deployment_package — 開発工程：独立したPythonプロセスでワーカーの読み込み元、回答種別、ガイドの識別子を確認する。
+
 ### 受入テスト
+
+- 受入テスト `tests/e2e/aws/test_model_packages.py::test_agent_imports_from_worker_deployment_package`
 
 - 受入テスト `packages/tools/tests/test_ci_scope.py::test_lambda_dependency_changes_select_the_audit`
 - 受入テスト `packages/tools/tests/test_required_delivery_operations.py::test_audits_all_packaged_lambda_dependencies`
@@ -38,3 +45,4 @@ Lambdaが使う依存宣言またはロック済みの依存が変わった場�
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 Lambdaに配布する依存の更新を漏れなく監査するため、検査の対象と合格条件を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
+- 2026-11-29 配布物だけでエージェントを起動できることを検証した 7cf805d3 の実行条件を反映した。

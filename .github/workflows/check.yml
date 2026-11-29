@@ -62,6 +62,11 @@ jobs:
       # 実行準備
       - name: 固定版のQuintを用意
         run: npm ci --prefix tests/formal --ignore-scripts --no-audit
+      #: 全E2Eから要件を逆引きし、変更された受入テストの参照元に変更理由がある。
+      - name: 受入テストから要件原本の更新漏れを検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 -m packages.tools.design.acceptance_history --base "$BASE_SHA"
       #: 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。
       - name: 要件の方針とQuintモデルのPR差分を照合
         env:
