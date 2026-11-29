@@ -3,7 +3,6 @@
 import argparse
 import ast
 import json
-import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -16,7 +15,6 @@ from packages.tools.design.requirements import ITEMS, requirement_id
 
 E2E = "tests/e2e/"
 DEPLOYED = E2E + "deployed/"
-LINK = re.compile(r"^- (受入テスト|配備後テスト) `([^`]+::[^`]+)`(?:$|[ 　])", re.MULTILINE)
 
 
 def git(*args):
@@ -85,12 +83,19 @@ def read_revision(ref):
             key = requirement_id(body) or path
             reasons[key] = history(body)
             section = body.partition("### 受入テスト\n")[2].split("\n##", 1)[0]
-            for path in re.findall(r"^- 実装原本 `([^`]+)`$", section, re.MULTILINE):
-                sources[path].add(key)
-            for kind, node in LINK.findall(section):
-                if (kind == "配備後テスト") != node.startswith(DEPLOYED):
-                    raise ValueError(f"{key}: 実行環境に合うテスト区分を指定してください　{node}")
-                owners[node].add(key)
+            for line in section.splitlines():
+                label, separator, fields = line.partition(" `")
+                if label not in {"- 実装原本", "- 配備後テスト", "- 受入テスト"}:
+                    continue
+                target, closing, _ = fields.partition("`")
+                if not (separator and closing and target):
+                    raise ValueError(f"{key}: 参照先を指定してください　{line}")
+                if label == "- 実装原本":
+                    sources[target].add(key)
+                elif (label == "- 配備後テスト") != target.startswith(DEPLOYED):
+                    raise ValueError(f"{key}: 実行環境に合うテスト区分を指定してください　{target}")
+                else:
+                    owners[target].add(key)
     paths = {node.partition("::")[0] for node in owners}
     paths.update(
         path

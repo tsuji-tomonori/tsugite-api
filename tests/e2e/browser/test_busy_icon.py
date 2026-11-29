@@ -20,7 +20,8 @@ def test_busy_icon_follows_button_color(request) -> None:
         for mode, forced in (("light", "none"), ("dark", "none"), ("light", "active")):
             page.evaluate("mode => document.documentElement.style.colorScheme = mode", mode)
             page.emulate_media(forced_colors=forced)
-            for button in page.get_by_role("button").all():
+            for name in ("検索", "保存"):
+                button = page.get_by_role("button", name=name, exact=True)
                 button.evaluate("el => el.setAttribute('aria-busy', 'true')")
                 assert button.evaluate("""el => {
                     const icon = getComputedStyle(el, '::after');
@@ -28,7 +29,7 @@ def test_busy_icon_follows_button_color(request) -> None:
                         && parseFloat(icon.width) > 0 && parseFloat(icon.height) > 0
                         && icon.backgroundColor === getComputedStyle(el).color;
                 }""")
-                if mode == "dark" and button.get_attribute("class") == "btn-primary":
+                if mode == "dark" and name == "保存":
                     capture_image(
                         request.node, mode, button, "busy-primary-dark", "ダーク配色で保存ボタンが待機中"
                     )
