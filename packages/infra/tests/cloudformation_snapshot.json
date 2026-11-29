@@ -103,34 +103,34 @@
             },
             "\"},\"sample-sandbox\":{\"commit\":\"",
             {
-              "Ref": "BindingsSampleCurrentVersionE902B0464500eb54905e0e9d494a5444317a6fdfCommit"
+              "Ref": "BindingsSampleCurrentVersionE902B0468da488d5749245f27f45572faecb925cCommit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsSampleCurrentVersionE902B0464500eb54905e0e9d494a5444317a6fdf",
+                "BindingsSampleCurrentVersionE902B0468da488d5749245f27f45572faecb925c",
                 "Version"
               ]
             },
             "\"},\"sample-staging\":{\"commit\":\"",
             {
-              "Ref": "BindingsStagingSampleCurrentVersion943F835Ffea0b55b3af9a6ead1dfb168baee1251Commit"
+              "Ref": "BindingsStagingSampleCurrentVersion943F835F165078bb6e7ee72ced7f625e0e50a17aCommit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsStagingSampleCurrentVersion943F835Ffea0b55b3af9a6ead1dfb168baee1251",
+                "BindingsStagingSampleCurrentVersion943F835F165078bb6e7ee72ced7f625e0e50a17a",
                 "Version"
               ]
             },
             "\"},\"sample-production\":{\"commit\":\"",
             {
-              "Ref": "BindingsProductionSampleCurrentVersionA910A07C0fccb8545ff8c804a2a6f6610478b91cCommit"
+              "Ref": "BindingsProductionSampleCurrentVersionA910A07C2437206b99c320a61f385446e7f2fe56Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsProductionSampleCurrentVersionA910A07C0fccb8545ff8c804a2a6f6610478b91c",
+                "BindingsProductionSampleCurrentVersionA910A07C2437206b99c320a61f385446e7f2fe56",
                 "Version"
               ]
             },
@@ -153,6 +153,14 @@
             },
             "/"
           ]
+        ]
+      }
+    },
+    "PublicSampleUrl": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BindingsSampleGateway7920B20B",
+          "ApiEndpoint"
         ]
       }
     },
@@ -183,13 +191,31 @@
     "ApiLogs3D05D88B": "AWS::Logs::LogGroup",
     "Auditors": "AWS::Cognito::UserPoolGroup",
     "BindingsProductionSample181511EB": "AWS::Lambda::Function",
-    "BindingsProductionSampleCurrentVersionA910A07C0fccb8545ff8c804a2a6f6610478b91c": "AWS::Lambda::Version",
+    "BindingsProductionSampleCurrentVersionA910A07C2437206b99c320a61f385446e7f2fe56": "AWS::Lambda::Version",
     "BindingsProductionSampleServiceRole4AC78C87": "AWS::IAM::Role",
     "BindingsProductionSamplesampleproductionB0A48AC0": "AWS::Lambda::Alias",
-    "BindingsSampleCurrentVersionE902B0464500eb54905e0e9d494a5444317a6fdf": "AWS::Lambda::Version",
+    "BindingsSampleAccessLog6896C7E7": "AWS::Logs::LogGroup",
+    "BindingsSampleCurrentVersionE902B0468da488d5749245f27f45572faecb925c": "AWS::Lambda::Version",
+    "BindingsSampleGateway7920B20B": "AWS::ApiGatewayV2::Api",
+    "BindingsSampleGatewayANYproduction52055912": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYproductionProductionSampleIntegration5D341C95": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYproductionProductionSampleIntegrationPermissionED2AE755": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYproductionproxyCAE564F6": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYproductionproxyProductionSampleIntegrationPermission8E07FCA1": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYsandboxC3B5D447": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYsandboxSampleIntegration79D7D1A1": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYsandboxSampleIntegrationPermission59A82B2A": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYsandboxproxy78674193": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYsandboxproxySampleIntegrationPermissionD277AEC6": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYstagingAC64C352": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYstagingStagingSampleIntegration737711EB": "AWS::ApiGatewayV2::Integration",
+    "BindingsSampleGatewayANYstagingStagingSampleIntegrationPermissionEC4DBB0B": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayANYstagingproxyB71D095F": "AWS::ApiGatewayV2::Route",
+    "BindingsSampleGatewayANYstagingproxyStagingSampleIntegrationPermission99B2D201": "AWS::Lambda::Permission",
+    "BindingsSampleGatewayDefaultStage6BE2CF12": "AWS::ApiGatewayV2::Stage",
     "BindingsSamplesamplesandbox79763D16": "AWS::Lambda::Alias",
     "BindingsStagingSample55F4FE1F": "AWS::Lambda::Function",
-    "BindingsStagingSampleCurrentVersion943F835Ffea0b55b3af9a6ead1dfb168baee1251": "AWS::Lambda::Version",
+    "BindingsStagingSampleCurrentVersion943F835F165078bb6e7ee72ced7f625e0e50a17a": "AWS::Lambda::Version",
     "BindingsStagingSampleServiceRoleBB2519F8": "AWS::IAM::Role",
     "BindingsStagingSamplesamplestaging780DC128": "AWS::Lambda::Alias",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92": "AWS::Lambda::Function",

@@ -208,6 +208,62 @@ def test_gateway_http_integrations_use_fastapi(catalog_stack):
         }
 
 
+def test_sample_gateway_bindings(catalog_stack):
+    """ポータルと提供元のAPI IDが異なり、3環境の登録先・IAMルート・Lambdaが対応する。"""
+    template = Template.from_stack(catalog_stack).to_json()
+    resources = template["Resources"]
+    outputs = template["Outputs"]
+    sample_id = outputs["PublicSampleUrl"]["Value"]["Fn::GetAtt"][0]
+    portal_id = outputs["GatewayEndpoint"]["Value"]["Fn::GetAtt"][0]
+    gateways = {k for k, v in resources.items() if v["Type"] == "AWS::ApiGatewayV2::Api"}
+    assert gateways == {sample_id, portal_id} and sample_id != portal_id
+    routes = {
+        r["Properties"]["RouteKey"]: r["Properties"]
+        for r in resources.values()
+        if r["Type"] == "AWS::ApiGatewayV2::Route" and r["Properties"]["ApiId"] == {"Ref": sample_id}
+    }
+    config = next(
+        r["Properties"]["Value"] for r in resources.values() if r["Type"] == "AWS::SSM::Parameter"
+    )
+
+    def resolve(part):
+        if isinstance(part, str):
+            return part
+        return (
+            "https://sample.example" if part == {"Fn::GetAtt": [sample_id, "ApiEndpoint"]} else "other"
+        )
+
+    targets = json.loads("".join(resolve(part) for part in config["Fn::Join"][1]))["targets"]
+    policies = [
+        statement["Resource"]
+        for resource in resources.values()
+        if resource["Type"] == "AWS::IAM::Policy"
+        for statement in resource["Properties"]["PolicyDocument"]["Statement"]
+        if statement.get("Action") == "execute-api:Invoke"
+    ]
+    assert len(policies) == 1
+    assert policies[0]["Fn::Join"][1][-2:] == [{"Ref": sample_id}, "/$default/*/*"]
+    assert len(routes) == 6
+    for env in ("sandbox", "staging", "production"):
+        assert targets["stock-" + env] == {
+            "kind": "https",
+            "address": "https://sample.example/" + env,
+            "owner": "supply",
+            "environment": env,
+            "sign_gateway": True,
+        }
+        for suffix in ("", "/{proxy+}"):
+            route = routes["ANY /" + env + suffix]
+            assert route["AuthorizationType"] == "AWS_IAM"
+            integration = resources[route["Target"]["Fn::Join"][1][1]["Ref"]]["Properties"]
+            alias = resources[integration["IntegrationUri"]["Ref"]]
+            assert alias["Type"] == "AWS::Lambda::Alias"
+            assert alias["Properties"]["Name"] == "live"
+            function = resources[alias["Properties"]["FunctionName"]["Ref"]]["Properties"]
+            assert function["Handler"] == "sample_api.main.handler"
+            assert function["Environment"]["Variables"]["SAMPLE_GATEWAY_PREFIX"] == "/" + env
+
+
 def test_published_versions_follow_only_their_function_inputs(tmp_path, monkeypatch, request):
     """コミットだけの変更、単独の関数変更、共有Layer変更で発行対象と切り戻し先を照合する。"""
 

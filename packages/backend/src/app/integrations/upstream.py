@@ -5,10 +5,13 @@ import json
 import os
 import ssl
 from functools import lru_cache
+from urllib.parse import quote, urlencode
 
 import boto3
 import httpx
 from app.core.config import Target
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
 from botocore.config import Config
 from fastapi import HTTPException, Response
 
@@ -40,6 +43,23 @@ def https_client(timeout: float) -> httpx.Client:
     )
 
 
+def sign_gateway_request(request: httpx.Request) -> httpx.Request:
+    """送信時のURLと本文を使い、サンプルAPIへのリクエストに署名する。"""
+    session = boto3.Session()
+    credentials = session.get_credentials()
+    if credentials is None:
+        raise RuntimeError("API Gatewayの署名に必要な実行ロールを取得できません")
+    if request.url.query:
+        query = urlencode(request.url.params.multi_items(), quote_via=quote)
+        request.url = request.url.copy_with(query=query.encode("ascii"))
+    signed = AWSRequest(method=request.method, url=str(request.url), data=request.content)
+    SigV4Auth(credentials.get_frozen_credentials(), "execute-api", os.environ["AWS_REGION"]).add_auth(
+        signed
+    )
+    request.headers.update(dict(signed.headers.items()))
+    return request
+
+
 def probe(target: Target) -> None:
     """Check connectivity before advertising a target. Never invoke its business operation."""
     try:
@@ -48,7 +68,11 @@ def probe(target: Target) -> None:
             aws("lambda").invoke(FunctionName=target.address, InvocationType="DryRun")
         elif target.kind == "https":
             with https_client(4) as client:
-                reply = client.head(target.address, headers=auth_headers(target))
+                headers = auth_headers(target)
+                if target.sign_gateway:
+                    reply = client.head(target.address, headers=headers, auth=sign_gateway_request)
+                else:
+                    reply = client.head(target.address, headers=headers)
                 if reply.status_code not in (404, 405):
                     reply.raise_for_status()
     except Exception as exc:
@@ -83,7 +107,14 @@ def dispatch(target: Target, method: str, path: str, query: str, body: bytes, he
         headers = {**headers, **auth_headers(target)}
         url = target.address.rstrip("/") + path
         with https_client(12) as client:
-            with client.stream(method, url, params=query, headers=headers, content=body) as r:
+            with client.stream(
+                method,
+                url,
+                params=query,
+                headers=headers,
+                content=body,
+                auth=sign_gateway_request if target.sign_gateway else None,
+            ) as r:
                 data = bytearray()
                 for chunk in r.iter_bytes():
                     data.extend(chunk)

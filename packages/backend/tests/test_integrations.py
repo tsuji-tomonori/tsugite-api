@@ -86,3 +86,59 @@ def test_failed_probe_keeps_draft(portal, monkeypatch):
     monkeypatch.setattr(module, "probe", unavailable)
     assert publish_asset(portal, f"/api/apis/{key}", owner).status_code == 502
     assert not portal.get("/api/apis/" + key, headers=owner).json()["published"]
+
+
+def test_sample_gateway_signed_forwarding(monkeypatch):
+    """公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。"""
+    for name, value in {
+        "AWS_REGION": "ap-northeast-1",
+        "AWS_ACCESS_KEY_ID": "testing",
+        "AWS_SECRET_ACCESS_KEY": "testing",
+        "AWS_SESSION_TOKEN": "session",
+    }.items():
+        monkeypatch.setenv(name, value)
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        return httpx.Response(200, json={"received": True})
+
+    client = httpx.Client
+    monkeypatch.setattr(
+        upstream, "https_client", lambda _: client(transport=httpx.MockTransport(handle))
+    )
+    target = Target(
+        owner="supply",
+        environment="sandbox",
+        kind="https",
+        sign_gateway=True,
+        address="https://abc1234567.execute-api.ap-northeast-1.amazonaws.com/sandbox",
+    )
+    upstream.probe(target)
+    reply = upstream.dispatch(target, "POST", "/items", "x=a+b&x=2", b"data", {})
+    assert reply.status_code == 200
+    assert [(r.method, r.url.path) for r in requests] == [
+        ("HEAD", "/sandbox"),
+        ("POST", "/sandbox/items"),
+    ]
+    for request in requests:
+        assert request.headers["authorization"].startswith("AWS4-HMAC-SHA256 Credential=testing/")
+        assert "/ap-northeast-1/execute-api/aws4_request" in request.headers["authorization"]
+        assert request.headers["x-amz-security-token"] == "session"
+    assert requests[1].url.query == b"x=a%20b&x=2" and requests[1].content == b"data"
+
+
+def test_signing_rejects_untrusted_gateway(monkeypatch):
+    """署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。"""
+    import pytest
+    from pydantic import ValidationError
+
+    monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
+    with pytest.raises(ValidationError, match="同一リージョン"):
+        Target(
+            owner="supply",
+            environment="sandbox",
+            kind="https",
+            sign_gateway=True,
+            address="https://outside.example/sandbox",
+        )

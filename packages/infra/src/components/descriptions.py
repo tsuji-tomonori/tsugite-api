@@ -2,6 +2,9 @@
 
 PURPOSES = {
     "Bindings-PortalSettings": "認証先、プロジェクト、環境別の接続先を実行時に読み出す",
+    "Bindings-SampleGateway": "ポータルからIAM署名されたサンプル商品のHTTPリクエストを受け付ける",
+    "Bindings-SampleGateway-DefaultStage": "サンプル提供元のルートを公開し、アクセスログを記録する",
+    "Bindings-SampleAccessLog": "サンプル提供元で受けたリクエストの経路と結果を追跡する",
     "Bindings-Sample": "試用環境でサンプル商品のAPIを実行する",
     "Bindings-StagingSample": "準本番環境でサンプル商品のAPIを実行する",
     "Bindings-ProductionSample": "本番環境でサンプル商品のAPIを実行する",
@@ -66,6 +69,13 @@ def resource_description(name: str, kind: str) -> str:
     ):
         if name.startswith(prefix):
             return f"プロジェクト「{name.removeprefix(prefix)}」{action}。"
+    if name.startswith("Bindings-SampleGateway-"):
+        if kind == "AWS::ApiGatewayV2::Route":
+            return "IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。"
+        if kind == "AWS::ApiGatewayV2::Integration":
+            return "サンプル提供元のGatewayと対象環境のLambdaの間で要求と応答を受け渡す。"
+        if kind == "AWS::Lambda::Permission":
+            return "サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。"
     if name.startswith("Gateway-"):
         if kind == "AWS::ApiGatewayV2::Route":
             if "--invoke--" in name:
