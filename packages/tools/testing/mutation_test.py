@@ -26,6 +26,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "evidence-publisher",
+        "証跡のpushに標準トークンを渡す",
+        ".github/workflows/evidence.yml",
+        "token: ${{ steps.publisher.outputs.token }}",
+        "token: ${{ github.token }}",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
+    ),
+    Mutation(
         "frontend",
         "古い401応答で別のログインも破棄する",
         "packages/frontend/src/web_app/apis/client.py",
