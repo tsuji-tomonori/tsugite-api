@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from packages.tools.design import infra_schema
 from packages.tools.design.infrastructure import generate
 
 
@@ -16,6 +17,7 @@ def test_component_parameter_sheet(tmp_path):
             "Type": "AWS::SSM::Parameter",
             "Metadata": {"Tsugite": {"Component": "Bindings"}},
             "Properties": {
+                "Tags": [{"Key": "Name", "Value": "設定パラメーター"}],
                 "Value": {
                     "Fn::Join": ["", ['{"targets":[{"arn":"', {"Fn::GetAtt": ["Fn", "Arn"]}, '"}]}']]
                 },
@@ -26,30 +28,39 @@ def test_component_parameter_sheet(tmp_path):
         },
         "Helper": {
             "Type": "Custom::Helper",
-            "Metadata": {"Tsugite": {"Component": "Portal"}},
+            "Metadata": {
+                "Tsugite": {"Component": "Portal", "Name": "配備ヘルパー"},
+                "aws:cdk:path": "内部パス",
+            },
         },
     }
     template.write_text(json.dumps({"Resources": resources}))
-    generate(template, out)
+    generate(template, out, schemas={})
     index = (out / "README.md").read_text(encoding="utf-8")
     sheet = (out / "component-Bindings.md").read_text(encoding="utf-8")
     assert "2コンポーネント、2リソース" in index
-    assert "[OriginalId](#originalid)" in sheet and "Custom::Helper" not in sheet
-    assert "| `Properties.Value.targets[0].arn` | `${GetAtt:Fn.Arn}` |" in sheet
-    assert "| `Properties.Unknown.Fn::If[1]` | `${Ref:Target}` |" in sheet
-    assert "| `Properties.Text.enabled` | `false` |" in sheet
-    assert "| `Properties.Text.empty` | `（空の配列）` |" in sheet
-    assert "| `Properties.Text.prefix` | <code>a&#124;b</code> |" in sheet
+    assert "[`設定パラメーター`](#r-originalid)" in sheet and "Custom::Helper" not in sheet
+    assert "| `Value.targets[0].arn` | `${GetAtt:Fn.Arn}` |" in sheet
+    assert "| `Unknown.Fn::If[1]` | `${Ref:Target}` |" in sheet
+    assert "| `Text.enabled` | `false` |" in sheet
+    assert "| `Text.empty` | `（空の配列）` |" in sheet
+    assert "| `Text.prefix` | <code>a&#124;b</code> |" in sheet
     assert "| `DeletionPolicy` | `Retain` |" in sheet
-    assert "### Helper" in (out / "component-Portal.md").read_text(encoding="utf-8")
+    portal = (out / "component-Portal.md").read_text(encoding="utf-8")
+    assert "配備ヘルパー" in portal and "内部パス" not in portal
+    assert "Tags[" not in sheet and "Metadata" not in sheet
+    tag_table = sheet.split("## タグ")[1].split("## 設定値")[0]
+    assert (
+        "| リソース名 | `Name` |" in tag_table and "](#r-originalid) | `設定パラメーター` |" in tag_table
+    )
 
     expected = {p.name: p.read_bytes() for p in out.iterdir()}
-    generate(template, out)
+    generate(template, out, schemas={})
     assert expected == {p.name: p.read_bytes() for p in out.iterdir()}
     del resources["Helper"]
     template.write_text(json.dumps({"Resources": resources}))
     (out / "component-notes.md").write_text("# 作業メモ", encoding="utf-8")
-    generate(template, out)
+    generate(template, out, schemas={})
     assert not (out / "component-Portal.md").exists()
     assert (out / "component-notes.md").exists()
 
@@ -59,4 +70,85 @@ def test_missing_component_identifies_resource(tmp_path):
     template = tmp_path / "stack.template.json"
     template.write_text('{"Resources":{"Orphan":{"Type":"Custom::Helper"}}}')
     with pytest.raises(ValueError, match="Orphan"):
-        generate(template, tmp_path / "docs")
+        generate(template, tmp_path / "docs", schemas={})
+
+
+def test_schema_translation_delta(tmp_path):
+    """ネストした定義と制約を掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。"""
+    schema = {
+        "properties": {"Rules": {"type": "array", "items": {"$ref": "#/definitions/Rule"}}},
+        "definitions": {
+            "Rule": {
+                "type": "object",
+                "properties": {
+                    "Mode": {"description": "The mode.", "enum": ["ON", "OFF"], "type": "string"},
+                    "Size": {"description": "The size.", "minimum": 0, "maximum": 8, "type": "integer"},
+                },
+            }
+        },
+    }
+    schemas = {"AWS::Example::Thing": schema}
+    resource = {
+        "Type": "AWS::Example::Thing",
+        "Metadata": {"Tsugite": {"Component": "Runtime"}},
+        "Properties": {"Tags": {"Name": "実行設定"}, "Rules": [{"Mode": "ON", "Size": 4}, {"Size": 5}]},
+    }
+    template = tmp_path / "template.json"
+    resource["DependsOn"] = "Other"
+    other = {
+        "Type": "Custom::Helper",
+        "Metadata": {"Tsugite": {"Name": "ヘルパー", "Component": "Runtime"}},
+    }
+    template.write_text(
+        json.dumps(
+            {"Resources": {"One": resource, "Other": other, "CDK": {"Type": "AWS::CDK::Metadata"}}}
+        )
+    )
+    out = tmp_path / "docs"
+    calls = []
+
+    def translate(sentences):
+        calls.append(sentences)
+        return ["訳 " + s for s in sentences]
+
+    def render():
+        generate(template, out, schemas=schemas, translate=translate)
+
+    render()
+    reference = (out / "parameters.md").read_text()
+    assert "Rules[].Mode" in reference and "候補 ON / OFF" in reference
+    assert "訳 The size." in reference and "最小 0、最大 8" in reference
+    sheet = (out / "component-Runtime.md").read_text()
+    assert "`DependsOn` | `ヘルパー`" in sheet and "CDK" not in sheet
+    assert "Rules[1].Size" in sheet
+    timestamps = {f: f.stat().st_mtime_ns for f in out.iterdir()}
+    render()
+    assert calls == [["The mode.", "The size."]]
+    assert timestamps == {f: f.stat().st_mtime_ns for f in out.iterdir()}
+    schema["definitions"]["Rule"]["properties"]["Size"]["description"] = "New size."
+    render()
+    assert calls[-1] == ["New size."]
+    assert "The size." not in (out / "translations.json").read_text()
+    assert (out / "component-Runtime.md").stat().st_mtime_ns == timestamps[out / "component-Runtime.md"]
+
+
+def test_region_schemas_and_verified_download(tmp_path, monkeypatch):
+    """東京用の索引でスキーマを解決し、取得済みの配布物を検証して再利用する。"""
+    import hashlib
+    from zipfile import ZipFile
+
+    wheel = tmp_path / "source.whl"
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("cfnlint/data/schemas/providers/ap-northeast-1.json", '{"AWS::A::B":"abc"}')
+        archive.writestr("cfnlint/data/schemas/resources/abc.json", '{"typeName":"AWS::A::B"}')
+    monkeypatch.setattr(infra_schema, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(infra_schema, "SCHEMA_SHA", hashlib.sha256(wheel.read_bytes()).hexdigest())
+    monkeypatch.setattr(infra_schema, "SCHEMA_URL", wheel.as_uri())
+    assert infra_schema.load_schemas("ap-northeast-1", ["AWS::A::B", "Custom::Thing"]) == {
+        "AWS::A::B": {"typeName": "AWS::A::B"}
+    }
+    wheel.unlink()
+    assert infra_schema.load_schemas("ap-northeast-1", ["AWS::A::B"])
+    (infra_schema.CACHE / infra_schema.SCHEMA_SHA).write_bytes(b"wrong")
+    with pytest.raises(ValueError, match="SHA-256"):
+        infra_schema.load_schemas("ap-northeast-1", [])

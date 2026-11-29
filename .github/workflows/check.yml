@@ -427,8 +427,17 @@ jobs:
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
         if: steps.scope.outputs.frontend_build == 'true'
       #: 合成済みテンプレートからリソース一覧とパラメーターシートを生成できる。
-      - run: task docs:infra:render
+      - name: NameタグとAWSの設定定義からインフラ設計書を差分更新
         if: steps.scope.outputs.synth == 'true'
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+        run: |
+          if git cat-file -e origin/evidence:infra/translations.json 2>/dev/null; then
+            git show origin/evidence:infra/translations.json > "$RUNNER_TEMP/infra-translations.json"
+            export INFRA_PREVIOUS_TRANSLATIONS="$RUNNER_TEMP/infra-translations.json"
+          fi
+          task docs:infra:render
+          cp -r docs/generated/infra evidence/infra
       #: OpenAPI・テーブル定義・API設計書を生成できる。
       - run: task contracts docs:api
         if: steps.scope.outputs.design == 'true'
@@ -496,6 +505,7 @@ jobs:
           path: |
             evidence/report.md
             evidence/source-pr
+            evidence/infra/
             evidence/requirements.xml
             evidence/screenshots/
             evidence/items/

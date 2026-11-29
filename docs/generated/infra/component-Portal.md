@@ -2,256 +2,215 @@
 
 # Portal のインフラ設計
 
-[コンポーネント一覧](README.md)
+[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
 
 ## リソース一覧
 
-| 論理ID | リソースタイプ | CDKの構成パス |
+| リソース名 | リソースタイプ |
+| --- | --- |
+| [`TsugiteApi-CDKBucketDeployment512MiB`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | `AWS::Lambda::Function` |
+| [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1) | `AWS::IAM::Role` |
+| [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroledefaultpolicy96c3e726) | `AWS::IAM::Policy` |
+| [`TsugiteApi-Portal`](#r-portaldf61c365) | `AWS::CloudFront::Distribution` |
+| [`TsugiteApi-Portal-Origin1-S3OriginAccessControl`](#r-portalorigin1s3originaccesscontrol8908121c) | `AWS::CloudFront::OriginAccessControl` |
+| [`TsugiteApi-Portal-Web`](#r-web3c8945db) | `AWS::S3::Bucket` |
+| [`TsugiteApi-Portal-Web-Policy`](#r-webpolicy83abeb90) | `AWS::S3::BucketPolicy` |
+| [`TsugiteApi-Portal-WebFiles-AwsCliLayer`](#r-webfilesawsclilayer2c3327e8) | `AWS::Lambda::LayerVersion` |
+| [`TsugiteApi-Portal-WebFiles-CustomResource-512MiB`](#r-webfilescustomresource512mib4d7d8575) | `Custom::CDKBucketDeployment` |
+
+## タグ
+
+| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` | `aws-cdk:cr-owned:a5e82ba3` |
+| --- | --- | --- | --- | --- | --- |
+| [`TsugiteApi-CDKBucketDeployment512MiB`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-CDKBucketDeployment512MiB` | — |
+| [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` | — |
+| [`TsugiteApi-Portal`](#r-portaldf61c365) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-Portal` | — |
+| [`TsugiteApi-Portal-Web`](#r-web3c8945db) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-Portal-Web` | `true` |
+
+## 設定値
+
+参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
+
+<a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92"></a>
+
+### `TsugiteApi-CDKBucketDeployment512MiB`
+
+| 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
-| [CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92](#customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | AWS::Lambda::Function | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/Resource` |
-| [CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1](#customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1) | AWS::IAM::Role | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/Resource` |
-| [CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726](#customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroledefaultpolicy96c3e726) | AWS::IAM::Policy | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/DefaultPolicy/Resource` |
-| [PortalDF61C365](#portaldf61c365) | AWS::CloudFront::Distribution | `TsugiteApi/Portal/Default/Resource` |
-| [PortalOrigin1S3OriginAccessControl8908121C](#portalorigin1s3originaccesscontrol8908121c) | AWS::CloudFront::OriginAccessControl | `TsugiteApi/Portal/Default/Origin1/S3OriginAccessControl/Resource` |
-| [Web3C8945DB](#web3c8945db) | AWS::S3::Bucket | `TsugiteApi/Portal/Web/Resource` |
-| [WebFilesAwsCliLayer2C3327E8](#webfilesawsclilayer2c3327e8) | AWS::Lambda::LayerVersion | `TsugiteApi/Portal/WebFiles/AwsCliLayer/Resource` |
-| [WebFilesCustomResource512MiB4D7D8575](#webfilescustomresource512mib4d7d8575) | Custom::CDKBucketDeployment | `TsugiteApi/Portal/WebFiles/CustomResource-512MiB/Default` |
-| [WebPolicy83ABEB90](#webpolicy83abeb90) | AWS::S3::BucketPolicy | `TsugiteApi/Portal/Web/Policy/Resource` |
+| `DependsOn[0]` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
+| `DependsOn[1]` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
+| `Architectures[0]` | `arm64` | [`Architectures[]`](parameters.md#p-aws-lambda-function-architectures-item) |
+| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
+| `Code.S3Key` | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Environment.Variables.AWS_CA_BUNDLE` | `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
+| `Handler` | `index.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
+| `Layers[0]` | `${Ref:TsugiteApi-Portal-WebFiles-AwsCliLayer}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
+| `MemorySize` | `512` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
+| `Role` | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
+| `Runtime` | `python3.13` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
+| `Timeout` | `900` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-## パラメーターシート
+<a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1"></a>
 
-項目名はCloudFormationの階層、配列の添字は0始まりです。`${Ref:…}` と `${GetAtt:…}` は配備時に解決される参照を示します。
+### `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`
 
-### CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
+| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DependsOn[0]` | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726` |
-| `DependsOn[1]` | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:asset:is-bundled` | `false` |
-| `Metadata.aws:asset:path` | `asset.a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43` |
-| `Metadata.aws:asset:property` | `Code` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/Resource` |
-| `Properties.Architectures[0]` | `arm64` |
-| `Properties.Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.Code.S3Key` | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` |
-| `Properties.Environment.Variables.AWS_CA_BUNDLE` | `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` |
-| `Properties.Handler` | `index.handler` |
-| `Properties.Layers[0]` | `${Ref:WebFilesAwsCliLayer2C3327E8}` |
-| `Properties.MemorySize` | `512` |
-| `Properties.Role` | `${GetAtt:CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1.Arn}` |
-| `Properties.Runtime` | `python3.13` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Portal` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
-| `Properties.Timeout` | `900` |
+<a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroledefaultpolicy96c3e726"></a>
 
-### CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1
+### `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/Resource` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` |
-| `Properties.AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` |
-| `Properties.AssumeRolePolicyDocument.Version` | `2012-10-17` |
-| `Properties.ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Portal` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `PolicyDocument.Statement[0].Action[0]` | `s3:GetObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Action[1]` | `s3:GetBucket*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Action[2]` | `s3:List*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[0]` | `（空文字列）` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][0]` | `arn:` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][1]` | `${Ref:AWS::Partition}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][2]` | `:s3:::` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[0]` | `（空文字列）` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][0]` | `arn:` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][1]` | `${Ref:AWS::Partition}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][2]` | `:s3:::` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][4]` | `/*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[0]` | `s3:GetObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[1]` | `s3:GetBucket*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[2]` | `s3:List*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[3]` | `s3:DeleteObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[4]` | `s3:PutObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[5]` | `s3:PutObjectLegalHold` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[6]` | `s3:PutObjectRetention` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[7]` | `s3:PutObjectTagging` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[8]` | `s3:PutObjectVersionTagging` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Action[9]` | `s3:Abort*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Resource[0]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[1].Resource[1]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[2].Action[0]` | `cloudfront:GetInvalidation` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[2].Action[1]` | `cloudfront:CreateInvalidation` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[2].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Statement[2].Resource` | `*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
+| `PolicyName` | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
+| `Roles[0]` | `${Ref:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
 
-### CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726
+<a id="r-portaldf61c365"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB/ServiceRole/DefaultPolicy/Resource` |
-| `Properties.PolicyDocument.Statement[0].Action[0]` | `s3:GetObject*` |
-| `Properties.PolicyDocument.Statement[0].Action[1]` | `s3:GetBucket*` |
-| `Properties.PolicyDocument.Statement[0].Action[2]` | `s3:List*` |
-| `Properties.PolicyDocument.Statement[0].Effect` | `Allow` |
-| `Properties.PolicyDocument.Statement[0].Resource[0].Fn::Join[0]` | `（空文字列）` |
-| `Properties.PolicyDocument.Statement[0].Resource[0].Fn::Join[1][0]` | `arn:` |
-| `Properties.PolicyDocument.Statement[0].Resource[0].Fn::Join[1][1]` | `${Ref:AWS::Partition}` |
-| `Properties.PolicyDocument.Statement[0].Resource[0].Fn::Join[1][2]` | `:s3:::` |
-| `Properties.PolicyDocument.Statement[0].Resource[0].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[0]` | `（空文字列）` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[1][0]` | `arn:` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[1][1]` | `${Ref:AWS::Partition}` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[1][2]` | `:s3:::` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.PolicyDocument.Statement[0].Resource[1].Fn::Join[1][4]` | `/*` |
-| `Properties.PolicyDocument.Statement[1].Action[0]` | `s3:GetObject*` |
-| `Properties.PolicyDocument.Statement[1].Action[1]` | `s3:GetBucket*` |
-| `Properties.PolicyDocument.Statement[1].Action[2]` | `s3:List*` |
-| `Properties.PolicyDocument.Statement[1].Action[3]` | `s3:DeleteObject*` |
-| `Properties.PolicyDocument.Statement[1].Action[4]` | `s3:PutObject` |
-| `Properties.PolicyDocument.Statement[1].Action[5]` | `s3:PutObjectLegalHold` |
-| `Properties.PolicyDocument.Statement[1].Action[6]` | `s3:PutObjectRetention` |
-| `Properties.PolicyDocument.Statement[1].Action[7]` | `s3:PutObjectTagging` |
-| `Properties.PolicyDocument.Statement[1].Action[8]` | `s3:PutObjectVersionTagging` |
-| `Properties.PolicyDocument.Statement[1].Action[9]` | `s3:Abort*` |
-| `Properties.PolicyDocument.Statement[1].Effect` | `Allow` |
-| `Properties.PolicyDocument.Statement[1].Resource[0]` | `${GetAtt:Web3C8945DB.Arn}` |
-| `Properties.PolicyDocument.Statement[1].Resource[1]` | `${GetAtt:Web3C8945DB.Arn}/*` |
-| `Properties.PolicyDocument.Statement[2].Action[0]` | `cloudfront:GetInvalidation` |
-| `Properties.PolicyDocument.Statement[2].Action[1]` | `cloudfront:CreateInvalidation` |
-| `Properties.PolicyDocument.Statement[2].Effect` | `Allow` |
-| `Properties.PolicyDocument.Statement[2].Resource` | `*` |
-| `Properties.PolicyDocument.Version` | `2012-10-17` |
-| `Properties.PolicyName` | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726` |
-| `Properties.Roles[0]` | `${Ref:CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1}` |
+### `TsugiteApi-Portal`
 
-### PortalDF61C365
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[0]` | `GET` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[1]` | `HEAD` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[2]` | `OPTIONS` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[3]` | `PUT` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[4]` | `PATCH` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[5]` | `POST` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[6]` | `DELETE` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
+| `DistributionConfig.CacheBehaviors[0].CachePolicyId` | `4135ea2d-6df8-44a3-9df3-4b5a84be39ad` | [`DistributionConfig.CacheBehaviors[].CachePolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-cachepolicyid) |
+| `DistributionConfig.CacheBehaviors[0].Compress` | `true` | [`DistributionConfig.CacheBehaviors[].Compress`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-compress) |
+| `DistributionConfig.CacheBehaviors[0].OriginRequestPolicyId` | `b689b0a8-53d0-40ab-baf2-68738e2966ac` | [`DistributionConfig.CacheBehaviors[].OriginRequestPolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-originrequestpolicyid) |
+| `DistributionConfig.CacheBehaviors[0].PathPattern` | `api/*` | [`DistributionConfig.CacheBehaviors[].PathPattern`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-pathpattern) |
+| `DistributionConfig.CacheBehaviors[0].TargetOriginId` | `TsugiteApiPortalOrigin215EBE261` | [`DistributionConfig.CacheBehaviors[].TargetOriginId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-targetoriginid) |
+| `DistributionConfig.CacheBehaviors[0].ViewerProtocolPolicy` | `https-only` | [`DistributionConfig.CacheBehaviors[].ViewerProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-viewerprotocolpolicy) |
+| `DistributionConfig.DefaultCacheBehavior.CachePolicyId` | `658327ea-f89d-4fab-a63d-7e88639e58f6` | [`DistributionConfig.DefaultCacheBehavior.CachePolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-cachepolicyid) |
+| `DistributionConfig.DefaultCacheBehavior.Compress` | `true` | [`DistributionConfig.DefaultCacheBehavior.Compress`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-compress) |
+| `DistributionConfig.DefaultCacheBehavior.TargetOriginId` | `TsugiteApiPortalOrigin14B1345A3` | [`DistributionConfig.DefaultCacheBehavior.TargetOriginId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-targetoriginid) |
+| `DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy` | `redirect-to-https` | [`DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-viewerprotocolpolicy) |
+| `DistributionConfig.DefaultRootObject` | `index.html` | [`DistributionConfig.DefaultRootObject`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultrootobject) |
+| `DistributionConfig.Enabled` | `true` | [`DistributionConfig.Enabled`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-enabled) |
+| `DistributionConfig.HttpVersion` | `http2` | [`DistributionConfig.HttpVersion`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-httpversion) |
+| `DistributionConfig.IPV6Enabled` | `true` | [`DistributionConfig.IPV6Enabled`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-ipv6enabled) |
+| `DistributionConfig.Origins[0].DomainName` | `${GetAtt:TsugiteApi-Portal-Web.RegionalDomainName}` | [`DistributionConfig.Origins[].DomainName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-domainname) |
+| `DistributionConfig.Origins[0].Id` | `TsugiteApiPortalOrigin14B1345A3` | [`DistributionConfig.Origins[].Id`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-id) |
+| `DistributionConfig.Origins[0].OriginAccessControlId` | `${GetAtt:TsugiteApi-Portal-Origin1-S3OriginAccessControl.Id}` | [`DistributionConfig.Origins[].OriginAccessControlId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-originaccesscontrolid) |
+| `DistributionConfig.Origins[0].S3OriginConfig.OriginAccessIdentity` | `（空文字列）` | [`DistributionConfig.Origins[].S3OriginConfig.OriginAccessIdentity`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-s3originconfig-originaccessidentity) |
+| `DistributionConfig.Origins[1].CustomOriginConfig.OriginProtocolPolicy` | `https-only` | [`DistributionConfig.Origins[].CustomOriginConfig.OriginProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-customoriginconfig-originprotocolpolicy) |
+| `DistributionConfig.Origins[1].CustomOriginConfig.OriginSSLProtocols[0]` | `TLSv1.2` | [`DistributionConfig.Origins[].CustomOriginConfig.OriginSSLProtocols[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-customoriginconfig-originsslprotocols-item) |
+| `DistributionConfig.Origins[1].DomainName` | `${Ref:TsugiteApi-Gateway}.execute-api.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` | [`DistributionConfig.Origins[].DomainName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-domainname) |
+| `DistributionConfig.Origins[1].Id` | `TsugiteApiPortalOrigin215EBE261` | [`DistributionConfig.Origins[].Id`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-id) |
+| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderName` | `X-Tsugite-Origin` | [`DistributionConfig.Origins[].OriginCustomHeaders[].HeaderName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-origincustomheaders-item-headername) |
+| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderValue` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` | [`DistributionConfig.Origins[].OriginCustomHeaders[].HeaderValue`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-origincustomheaders-item-headervalue) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/Default/Resource` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[0]` | `GET` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[1]` | `HEAD` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[2]` | `OPTIONS` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[3]` | `PUT` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[4]` | `PATCH` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[5]` | `POST` |
-| `Properties.DistributionConfig.CacheBehaviors[0].AllowedMethods[6]` | `DELETE` |
-| `Properties.DistributionConfig.CacheBehaviors[0].CachePolicyId` | `4135ea2d-6df8-44a3-9df3-4b5a84be39ad` |
-| `Properties.DistributionConfig.CacheBehaviors[0].Compress` | `true` |
-| `Properties.DistributionConfig.CacheBehaviors[0].OriginRequestPolicyId` | `b689b0a8-53d0-40ab-baf2-68738e2966ac` |
-| `Properties.DistributionConfig.CacheBehaviors[0].PathPattern` | `api/*` |
-| `Properties.DistributionConfig.CacheBehaviors[0].TargetOriginId` | `TsugiteApiPortalOrigin215EBE261` |
-| `Properties.DistributionConfig.CacheBehaviors[0].ViewerProtocolPolicy` | `https-only` |
-| `Properties.DistributionConfig.DefaultCacheBehavior.CachePolicyId` | `658327ea-f89d-4fab-a63d-7e88639e58f6` |
-| `Properties.DistributionConfig.DefaultCacheBehavior.Compress` | `true` |
-| `Properties.DistributionConfig.DefaultCacheBehavior.TargetOriginId` | `TsugiteApiPortalOrigin14B1345A3` |
-| `Properties.DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy` | `redirect-to-https` |
-| `Properties.DistributionConfig.DefaultRootObject` | `index.html` |
-| `Properties.DistributionConfig.Enabled` | `true` |
-| `Properties.DistributionConfig.HttpVersion` | `http2` |
-| `Properties.DistributionConfig.IPV6Enabled` | `true` |
-| `Properties.DistributionConfig.Origins[0].DomainName` | `${GetAtt:Web3C8945DB.RegionalDomainName}` |
-| `Properties.DistributionConfig.Origins[0].Id` | `TsugiteApiPortalOrigin14B1345A3` |
-| `Properties.DistributionConfig.Origins[0].OriginAccessControlId` | `${GetAtt:PortalOrigin1S3OriginAccessControl8908121C.Id}` |
-| `Properties.DistributionConfig.Origins[0].S3OriginConfig.OriginAccessIdentity` | `（空文字列）` |
-| `Properties.DistributionConfig.Origins[1].CustomOriginConfig.OriginProtocolPolicy` | `https-only` |
-| `Properties.DistributionConfig.Origins[1].CustomOriginConfig.OriginSSLProtocols[0]` | `TLSv1.2` |
-| `Properties.DistributionConfig.Origins[1].DomainName` | `${Ref:Gateway43CB3636}.execute-api.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` |
-| `Properties.DistributionConfig.Origins[1].Id` | `TsugiteApiPortalOrigin215EBE261` |
-| `Properties.DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderName` | `X-Tsugite-Origin` |
-| `Properties.DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderValue` | `{{resolve:secretsmanager:${Ref:OriginKey10CF34FB}:SecretString:::}}` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `Component` |
-| `Properties.Tags[1].Value` | `Portal` |
-| `Properties.Tags[2].Key` | `ManagedBy` |
-| `Properties.Tags[2].Value` | `AWS-CDK` |
+<a id="r-portalorigin1s3originaccesscontrol8908121c"></a>
 
-### PortalOrigin1S3OriginAccessControl8908121C
+### `TsugiteApi-Portal-Origin1-S3OriginAccessControl`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/Default/Origin1/S3OriginAccessControl/Resource` |
-| `Properties.OriginAccessControlConfig.Name` | `TsugiteApiPortalOrigin1S3OriginAccessControl7F4758B7` |
-| `Properties.OriginAccessControlConfig.OriginAccessControlOriginType` | `s3` |
-| `Properties.OriginAccessControlConfig.SigningBehavior` | `always` |
-| `Properties.OriginAccessControlConfig.SigningProtocol` | `sigv4` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `OriginAccessControlConfig.Name` | `TsugiteApiPortalOrigin1S3OriginAccessControl7F4758B7` | [`OriginAccessControlConfig.Name`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-name) |
+| `OriginAccessControlConfig.OriginAccessControlOriginType` | `s3` | [`OriginAccessControlConfig.OriginAccessControlOriginType`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-originaccesscontrolorigintype) |
+| `OriginAccessControlConfig.SigningBehavior` | `always` | [`OriginAccessControlConfig.SigningBehavior`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-signingbehavior) |
+| `OriginAccessControlConfig.SigningProtocol` | `sigv4` | [`OriginAccessControlConfig.SigningProtocol`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-signingprotocol) |
 
-### Web3C8945DB
+<a id="r-web3c8945db"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DeletionPolicy` | `Retain` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/Web/Resource` |
-| `Properties.BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | `AES256` |
-| `Properties.PublicAccessBlockConfiguration.BlockPublicAcls` | `true` |
-| `Properties.PublicAccessBlockConfiguration.BlockPublicPolicy` | `true` |
-| `Properties.PublicAccessBlockConfiguration.IgnorePublicAcls` | `true` |
-| `Properties.PublicAccessBlockConfiguration.RestrictPublicBuckets` | `true` |
-| `Properties.Tags[0].Key` | `Application` |
-| `Properties.Tags[0].Value` | `TsugiteAPI` |
-| `Properties.Tags[1].Key` | `aws-cdk:cr-owned:a5e82ba3` |
-| `Properties.Tags[1].Value` | `true` |
-| `Properties.Tags[2].Key` | `Component` |
-| `Properties.Tags[2].Value` | `Portal` |
-| `Properties.Tags[3].Key` | `ManagedBy` |
-| `Properties.Tags[3].Value` | `AWS-CDK` |
-| `UpdateReplacePolicy` | `Retain` |
+### `TsugiteApi-Portal-Web`
 
-### WebFilesAwsCliLayer2C3327E8
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-s3-bucket-deletionpolicy) |
+| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | `AES256` | [`BucketEncryption.ServerSideEncryptionConfiguration[].ServerSideEncryptionByDefault.SSEAlgorithm`](parameters.md#p-aws-s3-bucket-bucketencryption-serversideencryptionconfiguration-item-serversideencryptionbydefault-ssealgorithm) |
+| `PublicAccessBlockConfiguration.BlockPublicAcls` | `true` | [`PublicAccessBlockConfiguration.BlockPublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicacls) |
+| `PublicAccessBlockConfiguration.BlockPublicPolicy` | `true` | [`PublicAccessBlockConfiguration.BlockPublicPolicy`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicpolicy) |
+| `PublicAccessBlockConfiguration.IgnorePublicAcls` | `true` | [`PublicAccessBlockConfiguration.IgnorePublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-ignorepublicacls) |
+| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | `true` | [`PublicAccessBlockConfiguration.RestrictPublicBuckets`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-restrictpublicbuckets) |
+| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-s3-bucket-updatereplacepolicy) |
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:asset:is-bundled` | `false` |
-| `Metadata.aws:asset:path` | `asset.fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip` |
-| `Metadata.aws:asset:property` | `Content` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/WebFiles/AwsCliLayer/Resource` |
-| `Properties.Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.Content.S3Key` | `fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip` |
-| `Properties.Description` | `/opt/awscli/aws` |
+<a id="r-webpolicy83abeb90"></a>
 
-### WebFilesCustomResource512MiB4D7D8575
+### `TsugiteApi-Portal-Web-Policy`
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `DeletionPolicy` | `Delete` |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/WebFiles/CustomResource-512MiB/Default` |
-| `Properties.DestinationBucketName` | `${Ref:Web3C8945DB}` |
-| `Properties.DistributionId` | `${Ref:PortalDF61C365}` |
-| `Properties.DistributionPaths[0]` | `/*` |
-| `Properties.OutputObjectKeys` | `true` |
-| `Properties.Prune` | `true` |
-| `Properties.ServiceToken` | `${GetAtt:CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92.Arn}` |
-| `Properties.SourceBucketNames[0].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Properties.SourceObjectKeys[0]` | `64b6467ebec032c6bc564479058ed6cbd6b1bece3b6b135731cf21dfa358c7ea.zip` |
-| `Properties.WaitForDistributionInvalidation` | `true` |
-| `UpdateReplacePolicy` | `Delete` |
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Bucket` | `${Ref:TsugiteApi-Portal-Web}` | [`Bucket`](parameters.md#p-aws-s3-bucketpolicy-bucket) |
+| `PolicyDocument.Statement[0].Action` | `s3:*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | `false` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[0].Effect` | `Deny` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[0].Principal.AWS` | `*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[0]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[0].Resource[1]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[1].Action` | `s3:GetObject` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[1].Condition.StringEquals.AWS:SourceArn` | `arn:${Ref:AWS::Partition}:cloudfront::${Ref:AWS::AccountId}:distribution/${Ref:TsugiteApi-Portal}` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[1].Principal.Service` | `cloudfront.amazonaws.com` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Statement[1].Resource` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
 
-### WebPolicy83ABEB90
+<a id="r-webfilesawsclilayer2c3327e8"></a>
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| `Metadata.Tsugite.Application` | `TsugiteAPI` |
-| `Metadata.Tsugite.Component` | `Portal` |
-| `Metadata.Tsugite.ManagedBy` | `AWS-CDK` |
-| `Metadata.aws:cdk:path` | `TsugiteApi/Portal/Web/Policy/Resource` |
-| `Properties.Bucket` | `${Ref:Web3C8945DB}` |
-| `Properties.PolicyDocument.Statement[0].Action` | `s3:*` |
-| `Properties.PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | `false` |
-| `Properties.PolicyDocument.Statement[0].Effect` | `Deny` |
-| `Properties.PolicyDocument.Statement[0].Principal.AWS` | `*` |
-| `Properties.PolicyDocument.Statement[0].Resource[0]` | `${GetAtt:Web3C8945DB.Arn}` |
-| `Properties.PolicyDocument.Statement[0].Resource[1]` | `${GetAtt:Web3C8945DB.Arn}/*` |
-| `Properties.PolicyDocument.Statement[1].Action` | `s3:GetObject` |
-| `Properties.PolicyDocument.Statement[1].Condition.StringEquals.AWS:SourceArn` | `arn:${Ref:AWS::Partition}:cloudfront::${Ref:AWS::AccountId}:distribution/${Ref:PortalDF61C365}` |
-| `Properties.PolicyDocument.Statement[1].Effect` | `Allow` |
-| `Properties.PolicyDocument.Statement[1].Principal.Service` | `cloudfront.amazonaws.com` |
-| `Properties.PolicyDocument.Statement[1].Resource` | `${GetAtt:Web3C8945DB.Arn}/*` |
-| `Properties.PolicyDocument.Version` | `2012-10-17` |
+### `TsugiteApi-Portal-WebFiles-AwsCliLayer`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
+| `Content.S3Key` | `fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
+| `Description` | `/opt/awscli/aws` | [`Description`](parameters.md#p-aws-lambda-layerversion-description) |
+
+<a id="r-webfilescustomresource512mib4d7d8575"></a>
+
+### `TsugiteApi-Portal-WebFiles-CustomResource-512MiB`
+
+| 設定項目 | 設定値 | 定義・許容値 |
+| --- | --- | --- |
+| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-custom-cdkbucketdeployment-deletionpolicy) |
+| `DestinationBucketName` | `${Ref:TsugiteApi-Portal-Web}` | [`DestinationBucketName`](parameters.md#p-custom-cdkbucketdeployment-destinationbucketname) |
+| `DistributionId` | `${Ref:TsugiteApi-Portal}` | [`DistributionId`](parameters.md#p-custom-cdkbucketdeployment-distributionid) |
+| `DistributionPaths[0]` | `/*` | [`DistributionPaths`](parameters.md#p-custom-cdkbucketdeployment-distributionpaths) |
+| `OutputObjectKeys` | `true` | [`OutputObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-outputobjectkeys) |
+| `Prune` | `true` | [`Prune`](parameters.md#p-custom-cdkbucketdeployment-prune) |
+| `ServiceToken` | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` | [`ServiceToken`](parameters.md#p-custom-cdkbucketdeployment-servicetoken) |
+| `SourceBucketNames[0].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`SourceBucketNames`](parameters.md#p-custom-cdkbucketdeployment-sourcebucketnames) |
+| `SourceObjectKeys[0]` | `38bbf994083f6a160503534be223387f11c1b90eeb0744926cfdb67e3eeb3ea1.zip` | [`SourceObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-sourceobjectkeys) |
+| `WaitForDistributionInvalidation` | `true` | [`WaitForDistributionInvalidation`](parameters.md#p-custom-cdkbucketdeployment-waitfordistributioninvalidation) |
+| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-custom-cdkbucketdeployment-updatereplacepolicy) |
