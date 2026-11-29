@@ -45,6 +45,22 @@ MUTATIONS = (
     ),
     Mutation(
         "evidence-publisher",
+        "生成した証跡の認証情報を伏せずに保存する",
+        "packages/tools/testing/requirement_evidence.py",
+        "    mask_tree(output)",
+        "    pass",
+        "packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials",
+    ),
+    Mutation(
+        "evidence-publisher",
+        "既存成果物をマスクせずevidenceに保存する",
+        "packages/tools/ci/publish_evidence.sh",
+        '  python3 -m packages.tools.testing.evidence_mask "$snapshot"',
+        "  true",
+        "packages/tools/tests/test_publish_evidence.py::test_publish_each_merged_pull_once",
+    ),
+    Mutation(
+        "evidence-publisher",
         "証跡のpushに標準トークンを渡す",
         ".github/workflows/evidence.yml",
         "token: ${{ steps.publisher.outputs.token }}",

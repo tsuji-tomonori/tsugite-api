@@ -249,8 +249,13 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
         run: uv run --locked --package "tsugite-$PACKAGE" --group dev python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      #: 生のテスト証跡にも認証値を残さない。
+      - name: テスト成果物の認証情報をマスク
+        id: mask_test_artifacts
         if: ${{ !cancelled() }}
+        run: python3 -m packages.tools.testing.evidence_mask artifacts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-package-${{ matrix.package }}
           path: |
@@ -294,8 +299,13 @@ jobs:
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。
       - run: uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser
+      #: 生のテスト証跡にも認証値を残さない。
+      - name: テスト成果物の認証情報をマスク
+        id: mask_test_artifacts
+        if: ${{ !cancelled() }}
+        run: python3 -m packages.tools.testing.evidence_mask artifacts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-browser
           path: artifacts/
@@ -324,8 +334,13 @@ jobs:
       #: 画面だけの変更ではCognitoとの連携を確認する。
       - run: task test:aws -- -k test_cognito_browser
         if: needs.plan.outputs.aws_portal_only == 'true'
+      #: 生のテスト証跡にも認証値を残さない。
+      - name: テスト成果物の認証情報をマスク
+        id: mask_test_artifacts
+        if: ${{ !cancelled() }}
+        run: python3 -m packages.tools.testing.evidence_mask artifacts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-emulator
           path: artifacts/
@@ -514,8 +529,13 @@ jobs:
           python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json --replay artifacts/formal/replay.xml
           printf '%s\n' "$EVIDENCE_PR" > evidence/source-pr
           python3 -m tests.architecture.tools.test_item_evidence
+      #: 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。
+      - name: アップロード前に証跡の認証情報をマスク
+        id: mask_evidence
+        if: ${{ !cancelled() && hashFiles('evidence/report.md') != '' }}
+        run: python3 -m packages.tools.testing.evidence_mask evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.mask_evidence.outcome == 'success' }}
         with:
           name: requirement-evidence
           path: |
@@ -526,15 +546,20 @@ jobs:
             evidence/screenshots/
             evidence/items/
           if-no-files-found: error
+      #: 集約JUnit・観測ログをマスクしてから、HTML/PDFを生成する。
+      - name: 集約したテスト成果物の認証情報をマスク
+        id: mask_test_artifacts
+        if: ${{ !cancelled() }}
+        run: python3 -m packages.tools.testing.evidence_mask artifacts
       # 実行準備
       - run: task browser:install
-        if: ${{ !cancelled() && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
       #: JUnit結果とスクリーンショットからレポートを生成できる。
       - name: Build screenshot report
-        if: ${{ !cancelled() && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
         run: task report
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: contracts-and-test-results
           path: |

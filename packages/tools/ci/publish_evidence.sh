@@ -105,6 +105,9 @@ for path in Path(sys.argv[1]).glob("*.xml"):
         xml.write(path, encoding="utf-8", xml_declaration=True)
 PYTHON
 
+  # 過去のVerify成果物も、作業ツリーに入れる前に現在の公開規則でマスクする。
+  python3 -m packages.tools.testing.evidence_mask "$snapshot"
+
   # 対象外となった要件の旧画像などが今回の証跡に混ざらないよう、毎回入れ替える。
   if [[ -d "$snapshot/infra" ]]; then
     test -s "$snapshot/infra/README.md"

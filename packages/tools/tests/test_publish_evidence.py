@@ -93,6 +93,8 @@ case "$1 $2" in
         if [[ "$head" == "${BAD_HEAD:-}" ]]; then head=wrong; fi
         echo "対象コミット　\`$head\`" > "$dir/report.md"
         echo '<testsuite/>' > "$dir/requirements.xml"
+        printf 'subject=key-%032x\nrequest_id=trace-018\nHTTP 200\n' 1 > "$dir/items/REQ-018.md"
+        printf '<testsuite><system-out>subject=key-%032x</system-out></testsuite>\n' 1 > "$dir/items/REQ-018.xml"
         ;;
     *) exit 2 ;;
 esac
@@ -118,6 +120,7 @@ esac
             "GITHUB_REPOSITORY": repository,
             "GITHUB_SERVER_URL": "https://github.com",
             "GITHUB_SHA": tip,
+            "PYTHONPATH": str(SCRIPT.parents[3]),
         }
         return subprocess.run(["bash", SCRIPT], cwd=repo, env=env, capture_output=True, text=True)
 
@@ -134,6 +137,10 @@ esac
     assert saved("Source-merge") == list(checked)
     assert saved("Source-head") == list(checked.values())
     assert saved("Source-pr") == ["1", "2", "3"]
+    for commit_sha in git("rev-list", "origin/evidence").splitlines():
+        item = git("show", f"{commit_sha}:evidence/items/REQ-018.md")
+        assert item.splitlines() == ["subject=[REDACTED]", "request_id=trace-018", "HTTP 200"]
+        assert "subject=[REDACTED]" in git("show", f"{commit_sha}:evidence/items/REQ-018.xml")
     tip = git("rev-parse", "origin/evidence")
     assert publish(latest).returncode == 0
     assert publish(normal, event=1).returncode == 0
@@ -177,3 +184,21 @@ def test_evidence_publish_credentials(request) -> None:
         f"GH_TOKEN={archive['env']['GH_TOKEN']}, 標準権限={publish['permissions']}"
     )
     request.node.user_properties.append(("measurement", observed))
+
+
+def test_artifacts_upload_after_masking() -> None:
+    """生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。"""
+    workflow = yaml.safe_load((SCRIPT.parents[3] / ".github/workflows/check.yml").read_text())
+    for job, name, guard, directory in (
+        ("package", "verify-package-${{ matrix.package }}", "mask_test_artifacts", "artifacts"),
+        ("browser", "verify-browser", "mask_test_artifacts", "artifacts"),
+        ("emulator", "verify-emulator", "mask_test_artifacts", "artifacts"),
+        ("test", "contracts-and-test-results", "mask_test_artifacts", "artifacts"),
+        ("test", "requirement-evidence", "mask_evidence", "evidence"),
+    ):
+        steps = workflow["jobs"][job]["steps"]
+        mask = next(step for step in steps if step.get("id") == guard)
+        upload = next(step for step in steps if step.get("with", {}).get("name") == name)
+        assert mask["run"] == f"python3 -m packages.tools.testing.evidence_mask {directory}"
+        assert steps.index(mask) < steps.index(upload)
+        assert f"steps.{guard}.outcome == 'success'" in upload["if"]

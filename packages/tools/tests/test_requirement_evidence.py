@@ -33,6 +33,69 @@ def test_unexecuted_requirement_fails(tmp_path: Path) -> None:
     )
 
 
+def test_evidence_masks_credentials(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """要件別MarkdownとJUnitの認証値を伏せ、curl・応答コード・照合IDは維持する。"""
+    mistaken_key = "key" + "-" + "0a" * 16
+    api_secret = "tsu" + "_" + "0a" * 16 + "." + "z" * 48
+    external_secret = "example secret"
+    case = ElementTree.Element("testcase", name="test_policy")
+    props = ElementTree.SubElement(case, "properties")
+    trace = json.dumps(
+        {
+            "subject": mistaken_key,
+            "secret": external_secret,
+            "Authorization": api_secret,
+            "request_id": "trace-018",
+            "status": 200,
+        }
+    )
+    command = 'curl -X GET -H "Authorization: Bearer ' + api_secret + '" "${BASE_URL}/items"'
+    for name, value in (
+        ("nodeid", CASE),
+        ("trace_sample", trace),
+        ("password", external_secret),
+        ("http_count", "1"),
+        ("http_exchange", json.dumps([command, "HTTP 200"])),
+    ):
+        ElementTree.SubElement(props, "property", name=name, value=value)
+    output = tmp_path / "evidence"
+    assert render({"証跡": [CHECK]}, {CASE: [case]}, {CHECK.suite}, tmp_path, output, [])
+    page = (output / "items/証跡.md").read_text(encoding="utf-8")
+    xml = ElementTree.parse(output / "items/証跡.xml")
+    saved = {p.attrib["name"]: p.attrib["value"] for p in xml.findall(".//property")}
+    assert json.loads(saved["trace_sample"]) == {
+        "subject": "[REDACTED]",
+        "secret": "[REDACTED]",
+        "Authorization": "[REDACTED]",
+        "request_id": "trace-018",
+        "status": 200,
+    }
+    assert saved["password"] == "[REDACTED]"
+    masked_curl, status = json.loads(saved["http_exchange"])
+    assert masked_curl in page and "Bearer [REDACTED]" in masked_curl
+    assert "${BASE_URL}/items" in masked_curl and status == "HTTP 200"
+    assert "HTTP 200" in page and "trace-018" in page
+    assert all(value not in page for value in (mistaken_key, api_secret, external_secret))
+    from packages.tools.testing.evidence_mask import mask_tree
+
+    html = output / "report.html"
+    html.write_text(
+        '<code>{"secret": &quot;'
+        + external_secret
+        + "&quot;, &quot;password&quot;: &quot;"
+        + external_secret
+        + "&quot;}</code>",
+        encoding="utf-8",
+    )
+    # JSONがHTMLエスケープされた成果物でも値が残らない。
+    html.write_text(html.read_text(encoding="utf-8").replace('"', "&quot;"), encoding="utf-8")
+    mask_tree(output)
+    assert external_secret not in html.read_text(encoding="utf-8")
+    request.node.user_properties.append(
+        ("finding", "認証値を伏せたMarkdownとJUnitを照合し、curl・HTTP 200・照合IDの保持を確認")
+    )
+
+
 def test_skipped_requirement_fails(tmp_path: Path) -> None:
     """同じ要件の一部の条件だけをスキップしても要件を合格にしない。"""
     passed = ElementTree.fromstring('<testcase name="test_policy[ok]"/>')
