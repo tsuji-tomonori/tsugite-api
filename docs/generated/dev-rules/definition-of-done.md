@@ -767,7 +767,7 @@
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
 
-### 開発ツール（157項目）
+### 開発ツール（158項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -854,7 +854,8 @@
 | 二つ目の操作の要件欠落を検出し、廃止操作にも変更原本内の受入先を求める。 | — | [test_each_changed_operation_requires_its_acceptance](../../../packages/tools/tests/test_operation_requirements.py#L15) |
 | 参照モデルの制約と公開関数の処理を識別し、公開対象外のルートを除外する。 | — | [test_contract_includes_referenced_schema_and_handler](../../../packages/tools/tests/test_operation_requirements.py#L32) |
 | 両コミットを別の作業ツリーで読み取り、未対応の追加操作で失敗しても比較元を片付ける。 | — | [test_compare_uses_the_merge_base_and_cleans_worktree](../../../packages/tools/tests/test_operation_requirements.py#L58) |
-| 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L11) |
+| 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L13) |
+| mainの公開ジョブだけが専用環境を使い、Gitの認証と成果物の読み取りを分離する。 | — | [test_evidence_publish_credentials](../../../packages/tools/tests/test_publish_evidence.py#L150) |
 | PRの行カバレッジを対象ブランチの最低値と許容低下幅の両方で判定する。 | 下限と低下幅がともに境界なら合格する<br>低下がなくても最低行カバレッジ未満なら失敗する<br>下限を満たしていても低下幅を超えたら失敗する<br>低下幅の判定を無効にしたルールでは下限だけを使う<br>改善した計測は低下幅の判定に合格する | [test_branch_gate](../../../packages/tools/tests/test_required_ci_coverage.py#L77) |
 | 複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。 | — | [test_combined_branch_rules_and_exact_measurement](../../../packages/tools/tests/test_required_ci_coverage.py#L94) |
 | 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L105) |

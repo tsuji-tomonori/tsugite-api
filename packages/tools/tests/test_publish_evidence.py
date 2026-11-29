@@ -146,17 +146,21 @@ esac
     assert publish(latest).returncode != 0
     assert git("rev-parse", "origin/evidence") == tip
 
+
 def test_evidence_publish_credentials(request) -> None:
     """mainの公開ジョブだけが専用環境を使い、Gitの認証と成果物の読み取りを分離する。"""
     path = SCRIPT.parents[3] / ".github/workflows/evidence.yml"
     workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
     publish = workflow["jobs"]["publish"]
     assert publish["environment"] == "evidence-publish"
-    assert "github.ref == 'refs/heads/main' &&" in publish["if"]
-    assert "github.event_name == 'workflow_dispatch' || github.event.pull_request.merged" in publish["if"]
+    condition = publish["if"]
+    assert "github.ref == 'refs/heads/main' &&" in condition
+    assert "github.event_name == 'workflow_dispatch' || github.event.pull_request.merged" in condition
     assert publish["permissions"] == {"pull-requests": "read", "actions": "read", "contents": "read"}
     steps = publish["steps"]
-    issue = next(step for step in steps if step.get("uses", "").startswith("actions/create-github-app-token@"))
+    issue = next(
+        step for step in steps if step.get("uses", "").startswith("actions/create-github-app-token@")
+    )
     assert issue["with"] == {
         "client-id": "${{ vars.EVIDENCE_APP_CLIENT_ID }}",
         "private-key": "${{ secrets.EVIDENCE_APP_PRIVATE_KEY }}",
@@ -164,10 +168,12 @@ def test_evidence_publish_credentials(request) -> None:
     }
     checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
     assert checkout["with"]["token"] == "${{ steps." + issue["id"] + ".outputs.token }}"
-    archive = next(step for step in steps if step.get("run") == "bash packages/tools/ci/publish_evidence.sh")
+    script = "bash packages/tools/ci/publish_evidence.sh"
+    archive = next(step for step in steps if step.get("run") == script)
     assert steps.index(issue) < steps.index(checkout) < steps.index(archive)
     assert archive["env"]["GH_TOKEN"] == "${{ github.token }}"
-    request.node.user_properties.append(
-        ("measurement", f"Environment={publish['environment']}, Git={checkout['with']['token']}, "
-         f"GH_TOKEN={archive['env']['GH_TOKEN']}, 標準権限={publish['permissions']}")
+    observed = (
+        f"Environment={publish['environment']}, Git={checkout['with']['token']}, "
+        f"GH_TOKEN={archive['env']['GH_TOKEN']}, 標準権限={publish['permissions']}"
     )
+    request.node.user_properties.append(("measurement", observed))
