@@ -373,8 +373,8 @@ MUTATIONS = (
         "quint-diff",
         "他の形式モデルの差分を業務ルールの更新として認める",
         "packages/tools/design/formal_changes.py",
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return False',
-        'if f"{FORMAL}/{domain}.qnt" not in changed:\n            return True',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return False',
+        'if (FORMAL / f"{domain}.qnt").as_posix() not in changed:\n            return True',
         "packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain",
     ),
     Mutation(
