@@ -1,6 +1,7 @@
 """リソースの所有者と既存の論理IDを維持する。"""
 
 import json
+import re
 from pathlib import Path
 
 from aws_cdk import CfnResource, DefaultStackSynthesizer, TagManager
@@ -14,6 +15,14 @@ def preserve_logical_ids(stack):
             relative = resource.node.path.removeprefix(stack.node.path + "/")
             if relative in ids:
                 resource.override_logical_id(ids[relative])
+
+
+def resource_name(resource: CfnResource) -> str:
+    """CDKの構成パスからラッパー名と補助リソースの自動生成IDを除く。"""
+    path = resource.node.path
+    path = re.sub(r"/Custom::CDKBucketDeployment[0-9A-F]{32}", "/CDKBucketDeployment", path)
+    path = re.sub(r"[0-9A-F]{8}-Permission$", "-Permission", path)
+    return "-".join(part for part in path.split("/") if part not in {"Default", "Resource"})
 
 
 class CatalogSynthesizer(DefaultStackSynthesizer):
@@ -34,7 +43,12 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
                 component = "Portal"
             elif component == "CDKMetadata":
                 component = "Stack"
-            tags = {"Application": "TsugiteAPI", "ManagedBy": "AWS-CDK", "Component": component}
+            tags = {
+                "Application": "TsugiteAPI",
+                "ManagedBy": "AWS-CDK",
+                "Component": component,
+                "Name": resource_name(resource),
+            }
             manager = TagManager.of(resource)
             if manager is not None:
                 for key, value in tags.items():
