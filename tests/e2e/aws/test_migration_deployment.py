@@ -15,7 +15,7 @@ from alembic.script import ScriptDirectory
 from boto3.s3.transfer import TransferConfig
 
 ROOT = Path(__file__).resolve().parents[3]
-LAMBDA_ASSET = ROOT / "build/lambda"
+LAMBDA_ASSET = ROOT / "build/migration"
 RUNTIME_LAYER = ROOT / "build/runtime-layer.zip"
 WAITER = {"Delay": 1, "MaxAttempts": 60}
 

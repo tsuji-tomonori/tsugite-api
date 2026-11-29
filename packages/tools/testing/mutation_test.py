@@ -26,6 +26,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "lambda-release",
+        "関数の旧版を削除して切り戻せなくする",
+        "packages/infra/src/components/releases.py",
+        "version.apply_removal_policy(RemovalPolicy.RETAIN)",
+        "version.apply_removal_policy(RemovalPolicy.DESTROY)",
+        "packages/infra/tests/test_cdk_regression.py::test_published_versions_follow_only_their_function_inputs",
+    ),
+    Mutation(
         "formal-history",
         "参照モデルの変更に要件の履歴を求めない",
         "packages/tools/design/formal_changes.py",

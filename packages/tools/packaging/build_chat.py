@@ -79,11 +79,20 @@ def build():
         check=True,
     )
     subprocess.run(
-        ["cmake", "--build", str(out), "--target", "llama-server", "--parallel", "2"], check=True
+        ["cmake", "--build", str(out), "--target", "llama-server", "--parallel", "2"],
+        env={**os.environ, "SOURCE_DATE_EPOCH": "0"},
+        check=True,
     )
     shutil.copy2(out / "bin/llama-server", llm)
     shutil.copy2(source / "LICENSE", llm / "llama.cpp-LICENSE")
     subprocess.run([str(llm / "llama-server"), "--version"], check=True)
+    manifest = json.loads((llm / "manifest.json").read_text())
+    for role in ("tool", "generate"):
+        target = BUILD / ("chat-" + role)
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(llm, target)
+        (target / "manifest.json").write_text(json.dumps({role: manifest[role]}), encoding="utf-8")
     build_decision_weights()
     check_package_size(decision, ["decision-model-layer.zip", "decision-weights-layer.zip"])
     check_package_size(llm, ["model-sdk-layer.zip"])

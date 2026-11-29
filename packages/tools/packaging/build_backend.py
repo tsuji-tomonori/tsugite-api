@@ -10,6 +10,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from packages.tools.packaging.function_bundle import bundle
+
 ROOT = Path(__file__).resolve().parents[3]
 LAMBDA_LAYERS = (
     ("runtime", "3.15", ["--package", "tsugite-api-auth", "--no-dev"]),
@@ -108,15 +110,15 @@ def build():
     with TemporaryDirectory(dir=sample.parent) as stage:
         with ZipFile(ROOT / "build/sample-api-layer.zip") as dependencies:
             dependencies.extractall(stage)
-        bundle = Path(stage) / "python"
+        sample_bundle = Path(stage) / "python"
         shutil.copytree(
             ROOT / "packages/sample_api/src/sample_api",
-            bundle / "sample_api",
+            sample_bundle / "sample_api",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         if sample.exists():
             shutil.rmtree(sample)
-        bundle.rename(sample)
+        sample_bundle.rename(sample)
     dest = ROOT / "build/lambda"
     if dest.exists():
         shutil.rmtree(dest)
@@ -156,6 +158,16 @@ def build():
     shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
     for shared in ("app", "tsugite_db"):
         shutil.copytree(dest / shared, auth / shared)
+    bundle(dest, dest.parent / "backend", "app/main.py")
+    bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")
+    migration_files = [p.relative_to(dest) for p in (dest / "migrations").rglob("*.py")]
+    bundle(
+        dest,
+        dest.parent / "migration",
+        "app/migrate.py",
+        [Path("alembic.ini"), Path("catalog-sample.json"), *migration_files],
+    )
+    bundle(auth, dest.parent / "authorizer", "api_auth/authorizer.py")
     for path in dest.rglob("__pycache__"):
         shutil.rmtree(path)
 
