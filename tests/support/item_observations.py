@@ -60,14 +60,21 @@ def curl_exchange(request, response, variables):
     args = ["curl -sS -o /dev/null -w 'HTTP %{http_code}\\n'", "-X", shlex.quote(request.method)]
     for index, (name, value) in enumerate(request.url.params.multi_items()):
         prefix = ("?" if index == 0 else "&") + quote_plus(name) + "="
-        if name in {"limit", "offset", "published", "revision", "environment", "project"}:
+        identifier = name == "request_id" and re.fullmatch(r"[a-fA-F0-9-]{32,36}", value)
+        if identifier or name in {"limit", "offset", "published", "revision", "environment", "project"}:
             url += shlex.quote(prefix + quote_plus(value))
         else:
             url += shlex.quote(prefix) + variable("ENCODED_QUERY_VALUE", value)
     for name, value in request.headers.multi_items():
-        if name in {"host", "connection", "content-length", "accept-encoding", "user-agent", "accept"}:
+        if name == "accept" and value == "*/*":
             continue
-        if name == "content-type" and value in {"application/json", "application/x-www-form-urlencoded"}:
+        if name in {"host", "connection", "content-length", "accept-encoding", "user-agent"}:
+            continue
+        if name in {"accept", "content-type"} and value in {
+            "application/json",
+            "application/x-www-form-urlencoded",
+            "application/problem+json",
+        }:
             header = shlex.quote(f"{name}: {value}")
         elif name == "authorization" and value.startswith("Bearer "):
             header = "'Authorization: Bearer '" + variable("ACCESS_TOKEN", value)

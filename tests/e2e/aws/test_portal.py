@@ -465,7 +465,22 @@ def test_upstream_unavailable(aws, resources, tmp_path, request):
         request.node.user_properties.append(
             (
                 "finding",
-                f"接続先停止後 GET /items → 502。開始・通信失敗・HTTPアクセスログをID {trace} で照合。",
+                json.dumps(
+                    {
+                        "HTTP応答": {"status": response.status_code, "x-request-id": trace},
+                        "業務監査": [
+                            {key: event[key] for key in ("request_id", "action", "detail")}
+                            for event in reversed(events)
+                        ],
+                        "アクセスログ": [
+                            {key: row[key] for key in ("request_id", "status", "operation")}
+                            for row in logs
+                            if row["request_id"] == trace
+                        ],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
             )
         )
 
