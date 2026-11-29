@@ -11,8 +11,7 @@ jobs:
   select:
     runs-on: ubuntu-latest
     outputs:
-      layers: ${{ steps.layers.outputs.layers }}
-      browser_layers: ${{ steps.layers.outputs.browser_layers }}
+      groups: ${{ steps.layers.outputs.groups }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,15 +23,15 @@ jobs:
           BASE: ${{ inputs.base }}
         run: python3 packages/tools/testing/mutation_test.py --list-layers "$BASE" >> "$GITHUB_OUTPUT"
   mutate:
+    name: 変異検証 (${{ join(matrix.layers, ', ') }})
     needs: select
-    if: needs.select.outputs.layers != '[]'
+    if: needs.select.outputs.groups != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 8
       matrix:
-        layer: ${{ fromJSON(needs.select.outputs.layers) }}
+        include: ${{ fromJSON(needs.select.outputs.groups) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -43,17 +42,22 @@ jobs:
         with:
           node-version: "22"
       - run: uv tool install go-task-bin==3.54.0
-      - if: contains(fromJSON(needs.select.outputs.browser_layers), matrix.layer)
+      - if: matrix.browser
         run: task browser:install
       - name: 変異前後の対象テストを比較
         env:
-          LAYER: ${{ matrix.layer }}
+          LAYERS: ${{ toJSON(matrix.layers) }}
         run: |
           set -o pipefail
-          task test:mutation -- --layer "$LAYER" 2>&1 | tee mutation.log
+          mkdir -p mutation-results
+          result=0
+          while IFS= read -r layer; do
+            task test:mutation -- --layer "$layer" 2>&1 | tee "mutation-results/$layer.log" || result=1
+          done < <(jq -r '.[]' <<< "$LAYERS")
+          exit "$result"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: mutation-${{ matrix.layer }}
-          path: mutation.log
+          name: mutation-${{ strategy.job-index }}
+          path: mutation-results/*.log
           if-no-files-found: error
