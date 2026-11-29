@@ -31,7 +31,12 @@ class CatalogGateway(Construct):
         )
         api.add_routes(path=prefix + "/{proxy+}", methods=[gw.HttpMethod.ANY], integration=backend)
         access_log = logs.LogGroup(self, "HttpAccessLog", retention=logs.RetentionDays.THREE_MONTHS)
-        stage = api.default_stage.node.default_child
+        default_stage = api.default_stage
+        if default_stage is None:
+            raise ValueError("アクセスログの設定には既定ステージが必要です")
+        stage = default_stage.node.default_child
+        if not isinstance(stage, gw.CfnStage):
+            raise TypeError("既定ステージのCloudFormationリソースを取得できません")
         stage.access_log_settings = gw.CfnStage.AccessLogSettingsProperty(
             destination_arn=access_log.log_group_arn,
             format=json.dumps(

@@ -1,0 +1,59 @@
+name: Mutation
+on:
+  workflow_call:
+    inputs:
+      base:
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      layers: ${{ steps.layers.outputs.layers }}
+      browser_layers: ${{ steps.layers.outputs.browser_layers }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: layers
+        env:
+          BASE: ${{ inputs.base }}
+        run: python3 packages/tools/testing/mutation_test.py --list-layers "$BASE" >> "$GITHUB_OUTPUT"
+  mutate:
+    needs: select
+    if: needs.select.outputs.layers != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        layer: ${{ fromJSON(needs.select.outputs.layers) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - run: uv tool install go-task-bin==3.54.0
+      - if: contains(fromJSON(needs.select.outputs.browser_layers), matrix.layer)
+        run: task browser:install
+      - name: 変異前後の対象テストを比較
+        env:
+          LAYER: ${{ matrix.layer }}
+        run: |
+          set -o pipefail
+          task test:mutation -- --layer "$LAYER" 2>&1 | tee mutation.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mutation-${{ matrix.layer }}
+          path: mutation.log
+          if-no-files-found: error

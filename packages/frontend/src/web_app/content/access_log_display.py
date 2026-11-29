@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 LOG_QUESTIONS = ("結果とエラーを教えて", "処理に何ミリ秒かかった？", "誰がどのAPIを呼び出した？")
@@ -10,7 +10,7 @@ LOG_QUESTIONS = ("結果とエラーを教えて", "処理に何ミリ秒かか�
 
 def timestamp(value: str) -> str:
     """時刻をミリ秒単位のUTC表記にする。"""
-    stamp = datetime.fromisoformat(value).astimezone(timezone.utc)
+    stamp = datetime.fromisoformat(value).astimezone(UTC)
     return stamp.strftime("%Y-%m-%d %H:%M:%S.") + f"{stamp.microsecond // 1000:03} UTC"
 
 

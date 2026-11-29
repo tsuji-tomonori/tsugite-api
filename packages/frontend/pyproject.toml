@@ -15,5 +15,5 @@ strict = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = "tinycss2"
+module = ["tinycss2", "tinycss2.ast"]
 ignore_missing_imports = true

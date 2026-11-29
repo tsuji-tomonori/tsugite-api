@@ -19,7 +19,7 @@ app = create_product_app(
 
 @app.get("/dispatches", summary="緊急交換手配を一覧で取得")
 def list_dispatches() -> list[Dispatch]:
-    return db.all("SELECT * FROM records ORDER BY dispatch_id")
+    return db.all(Dispatch, "SELECT * FROM records ORDER BY dispatch_id")
 
 
 @app.get(
@@ -28,24 +28,29 @@ def list_dispatches() -> list[Dispatch]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(dispatch_id: str) -> Dispatch:
-    return db.one("SELECT * FROM records WHERE dispatch_id = ?", dispatch_id)
+    return db.one(Dispatch, "SELECT * FROM records WHERE dispatch_id = ?", dispatch_id)
 
 
 @app.get("/dispatch-depots", summary="緊急交換手配を派遣拠点別に集計")
 def by_depot() -> list[DispatchCount]:
-    return db.all("SELECT depot, COUNT(*) AS count FROM records GROUP BY depot ORDER BY depot")
+    return db.all(
+        DispatchCount, "SELECT depot, COUNT(*) AS count FROM records GROUP BY depot ORDER BY depot"
+    )
 
 
 @app.get("/nearby-dispatches", summary="到着予定分数が指定値以下の緊急交換手配を取得")
 def below_limit(maximum: int = Query(20, description="到着予定分数の上限")) -> list[Dispatch]:
     return db.all(
-        "SELECT * FROM records WHERE eta_minutes <= ? ORDER BY eta_minutes, dispatch_id", maximum
+        Dispatch,
+        "SELECT * FROM records WHERE eta_minutes <= ? ORDER BY eta_minutes, dispatch_id",
+        maximum,
     )
 
 
 @app.get("/dispatch-times", summary="到着予定分数の最小値と最大値を取得")
 def eta_minutes_summary() -> DispatchRange:
     return db.one(
+        DispatchRange,
         "SELECT MIN(eta_minutes) AS minimum_eta_minutes, "
-        "MAX(eta_minutes) AS maximum_eta_minutes FROM records"
+        "MAX(eta_minutes) AS maximum_eta_minutes FROM records",
     )
