@@ -45,17 +45,18 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
                 component = "Portal"
             elif component == "CDKMetadata":
                 component = "Stack"
+            name = resource_name(resource)
             tags = {
                 "Application": "TsugiteAPI",
                 "ManagedBy": "AWS-CDK",
                 "Component": component,
-                "Name": resource_name(resource),
+                "Name": name,
             }
             manager = TagManager.of(resource)
             if manager is not None:
                 for key, value in tags.items():
                     manager.set_tag(key, value)
-            relative_name = tags["Name"].removeprefix(stack.node.path.replace("/", "-") + "-")
+            relative_name = name.removeprefix(stack.node.path.replace("/", "-") + "-")
             resource.add_metadata(
                 "Tsugite",
                 tags | {"Description": resource_description(relative_name, resource.cfn_resource_type)},
