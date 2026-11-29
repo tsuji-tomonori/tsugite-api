@@ -176,6 +176,9 @@ def check(base_ref: str) -> None:
     errors = []
     items = list(changed_items(base))
     for path, before, after in items:
+        old_id = re.search(r"^<!-- (REQ-\d+) -->$", before, re.MULTILINE)
+        if old_id and after and old_id[0] not in after.splitlines():
+            errors.append(f"{path}: 既存の要件ID {old_id[1]} を維持してください")
         old, new = clauses(before), clauses(after)
         # 移行前の原本に識別子を付けただけの条件は、従来の本文と参照で照合する。
         old = {

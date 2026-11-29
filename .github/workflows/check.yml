@@ -63,7 +63,7 @@ jobs:
         run: |
           quint=tests/formal/node_modules/.bin/quint
           errors=0
-          for model in tests/formal/*.qnt; do
+          for model in tests/formal/*.qnt tests/formal/compositions/*.qnt; do
             "$quint" typecheck "$model" || errors=1
           done
           test "$errors" = 0

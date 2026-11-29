@@ -752,7 +752,7 @@
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
 
-### 開発ツール（141項目）
+### 開発ツール（144項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -813,6 +813,9 @@
 | 参照ケースの追加・既存操作の更新を認め、共通宣言や他の履歴だけの変更を拒否する。 | — | [test_referenced_run_requires_a_changed_history](../../../packages/tools/tests/test_formal_changes.py#L113) |
 | 同じモデルの別方針を更新しても、削除した方針のケースに差分が必要になる。 | — | [test_removed_clause_requires_its_own_case_in_the_same_domain](../../../packages/tools/tests/test_formal_changes.py#L178) |
 | 新しいモデルの宣言を差分として認め、不正な形式参照はCLIで理由を返して拒否する。 | — | [test_new_model_and_invalid_reference_at_cli](../../../packages/tools/tests/test_formal_changes.py#L191) |
+| 文言修正の理由は指定した既存条件だけに有効で、次のPRには引き継がれない。 | — | [test_editorial_reason_is_scoped_to_existing_condition](../../../packages/tools/tests/test_formal_changes.py#L210) |
+| 要件を変えずに参照モデルを変えると失敗し、別の要件への履歴追記では解除されない。 | — | [test_model_change_requires_referencing_history](../../../packages/tools/tests/test_formal_changes.py#L230) |
+| 条件IDの下に説明と箇条書きを併記しても、続く複数の検証先を同じ条件に対応させる。 | — | [test_condition_contains_multiple_paragraphs_and_list](../../../packages/tools/tests/test_formal_changes.py#L243) |
 | 結果ファイルや画面が欠けたら不合格とし、そろった場合は画像・実行日時・リソースを表示する。 | — | [test_html_report_tracks_missing_results_and_renders_artifacts](../../../packages/tools/tests/test_html_report.py#L9) |
 | 別の操作で同じ500を観測しても、未検証の操作とステータスを報告する。 | — | [test_missing_status_is_scoped_to_the_operation](../../../packages/tools/tests/test_http_contracts.py#L15) |
 | デモを含むバックエンド仕様を生成し、公開商品ごとにその仕様・テスト・URL接頭辞を対応させる。 | — | [test_contract_runner_measures_every_published_api](../../../packages/tools/tests/test_http_contracts.py#L30) |

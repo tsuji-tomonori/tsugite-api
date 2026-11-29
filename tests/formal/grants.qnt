@@ -14,12 +14,15 @@ module grants {
     sameProduct' = true, sameEnvironment' = true, sameProject' = true, cancelled' = false,
     status' = "absent", listed' = true, operation' = "init", outcome' = "idle", forwarded' = false
   }
-  action move(op: str, after: str, published: bool, code: str, send: bool): bool = all {
-    sameProduct' = op != "otherProduct", sameEnvironment' = op != "otherEnvironment",
-    sameProject' = op != "otherProject", cancelled' = if (op == "revoke" and code == "allowed") true
+  action observe(op: str, after: str, published: bool, code: str, send: bool,
+                 product: bool, environment: bool, project: bool): bool = all {
+    sameProduct' = product, sameEnvironment' = environment,
+    sameProject' = project, cancelled' = if (op == "revoke" and code == "allowed") true
       else if (op == "approve" and code == "allowed") false else cancelled,
     status' = after, listed' = published, operation' = op, outcome' = code, forwarded' = send
   }
+  action move(op: str, after: str, published: bool, code: str, send: bool): bool =
+    observe(op, after, published, code, send, true, true, true)
   val live = Set("pending", "approved").contains(status)
   action apply = if (listed and not(live)) move("apply", "pending", listed, "created", false)
                  else move("apply", status, listed, "conflict", false)
@@ -35,7 +38,7 @@ module grants {
     val op = if (not(product)) "otherProduct" else if (not(environment)) "otherEnvironment"
       else if (not(project)) "otherProject" else "invoke"
     val send = status == "approved" and product and environment and project
-    move(op, status, listed, if (send) "allowed" else "forbidden", send)
+    observe(op, status, listed, if (send) "allowed" else "forbidden", send, product, environment, project)
   }
   action step = any { apply, approve, reject, withdraw, revoke, unpublish,
                       invokeFor(true,true,true), invokeFor(true,false,true), invokeFor(true,true,false),

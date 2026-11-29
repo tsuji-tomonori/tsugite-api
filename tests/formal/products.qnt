@@ -14,11 +14,12 @@ module products {
   action publish = all { pendingReview, result("publish", true, false, status) }
   action apply = all { listed, status == "absent", result("apply", true, false, "pending") }
   action approve = all { status == "pending", result("approve", listed, false, "approved") }
+  action unpublish = all { listed, result("unpublish", false, false, status) }
   action rename = all { not(removed), result("rename", listed, false, status) }
   val closed = if (status == "approved") "revoked" else if (status == "pending") "rejected" else status
   action structural = all { not(removed), result("structure", false, false, closed) }
   action remove = all { not(removed), result("delete", false, true, closed) }
-  action step = any { submitPublication, publish, apply, approve, rename, structural, remove, all { removed, result("deleted", false, true, closed) } }
+  action step = any { submitPublication, publish, apply, approve, unpublish, rename, structural, remove, all { removed, result("deleted", false, true, closed) } }
   /// 構造変更の直後は掲載されない。削除済みの商品は掲載されず、承認待ちの申請も承認済みの利用権も残らない。
   val safe = (removed implies (not(listed) and not(Set("pending","approved").contains(status)))) and
     (operation != "structure" or not(listed)) and (pendingReview implies not(listed) and not(removed))

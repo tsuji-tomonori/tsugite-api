@@ -232,9 +232,9 @@ def render(
     source_items = {path.stem: path for path in ITEMS.rglob("*.md")}
     for title, checks in requirements.items():
         source = source_items.get(title, ITEMS / (title + ".md"))
-        label = title
-        if source in source_items.values():
-            label = source.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ").replace("**", "")
+        heading = title
+        if title in source_items:
+            heading = source.read_text(encoding="utf-8").splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
@@ -347,7 +347,7 @@ def render(
         page.write_text(
             "\n".join(
                 [
-                    f"# {label}",
+                    f"# {heading}",
                     "",
                     f"判定　{verdict}",
                     "",
@@ -372,7 +372,7 @@ def render(
             encoding="utf-8",
             newline="\n",
         )
-        lines.append(f"- [{verdict}　{label}](items/{quote(page.name)})")
+        lines.append(f"- [{verdict}　{heading}](items/{quote(page.name)})")
     if errors:
         record = ElementTree.SubElement(suite, "testcase", classname="ci", name="実行と定義の検査")
         ElementTree.SubElement(record, "error", message="要件検証を完了できません").text = "\n".join(

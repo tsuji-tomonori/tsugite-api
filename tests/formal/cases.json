@@ -4,8 +4,8 @@
       "caller": "",
       "first": true,
       "grant": false,
+      "outcome": "idle",
       "project": "supply",
-      "response": 0,
       "second": false,
       "target": ""
     },
@@ -13,8 +13,8 @@
       "caller": "first",
       "first": true,
       "grant": false,
+      "outcome": "conflict",
       "project": "supply",
-      "response": 409,
       "second": false,
       "target": "first"
     },
@@ -22,8 +22,8 @@
       "caller": "second",
       "first": true,
       "grant": true,
+      "outcome": "forbidden",
       "project": "supply",
-      "response": 403,
       "second": false,
       "target": "second"
     },
@@ -31,8 +31,8 @@
       "caller": "first",
       "first": true,
       "grant": true,
+      "outcome": "allowed",
       "project": "supply",
-      "response": 200,
       "second": true,
       "target": "second"
     },
@@ -40,8 +40,8 @@
       "caller": "first",
       "first": true,
       "grant": true,
+      "outcome": "allowed",
       "project": "supply",
-      "response": 200,
       "second": true,
       "target": "second"
     },
@@ -49,8 +49,8 @@
       "caller": "second",
       "first": false,
       "grant": false,
+      "outcome": "allowed",
       "project": "supply",
-      "response": 200,
       "second": true,
       "target": "first"
     },
@@ -58,8 +58,8 @@
       "caller": "first",
       "first": false,
       "grant": false,
+      "outcome": "forbidden",
       "project": "supply",
-      "response": 403,
       "second": true,
       "target": "second"
     },
@@ -67,85 +67,158 @@
       "caller": "second",
       "first": false,
       "grant": false,
+      "outcome": "conflict",
       "project": "supply",
-      "response": 409,
       "second": true,
       "target": "second"
     }
   ],
   "audience.visibilityTest": [
     {
-      "source": "none",
+      "sources": {
+        "#set": []
+      },
       "visible": false
     },
     {
-      "source": "public",
+      "sources": {
+        "#set": [
+          "public"
+        ]
+      },
       "visible": true
     },
     {
-      "source": "owner",
-      "visible": true
-    },
-    {
-      "source": "project",
-      "visible": true
-    },
-    {
-      "source": "ancestor",
-      "visible": true
-    },
-    {
-      "source": "unrelated",
+      "sources": {
+        "#set": []
+      },
       "visible": false
     },
     {
-      "source": "directAttribute",
+      "sources": {
+        "#set": [
+          "owner"
+        ]
+      },
       "visible": true
     },
     {
-      "source": "attributeParent",
+      "sources": {
+        "#set": []
+      },
       "visible": false
+    },
+    {
+      "sources": {
+        "#set": [
+          "project"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "sources": {
+        "#set": [
+          "attributeParent",
+          "project"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "sources": {
+        "#set": [
+          "attributeParent"
+        ]
+      },
+      "visible": false
+    },
+    {
+      "sources": {
+        "#set": [
+          "ancestor",
+          "attributeParent"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "sources": {
+        "#set": [
+          "ancestor",
+          "attributeParent",
+          "unrelated"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "sources": {
+        "#set": [
+          "ancestor",
+          "attributeParent",
+          "directAttribute",
+          "unrelated"
+        ]
+      },
+      "visible": true
+    },
+    {
+      "sources": {
+        "#set": [
+          "attributeParent",
+          "directAttribute",
+          "unrelated"
+        ]
+      },
+      "visible": true
     }
   ],
   "audit.auditLogTest": [
     {
+      "outcome": "allowed",
       "own": true,
-      "response": 200,
+      "priorReader": "member",
       "role": "member",
       "view": "personal",
       "within": false
     },
     {
+      "outcome": "allowed",
       "own": false,
-      "response": 200,
+      "priorReader": "member",
       "role": "lead",
       "view": "audit",
       "within": true
     },
     {
+      "outcome": "absent",
       "own": false,
-      "response": 404,
+      "priorReader": "lead",
       "role": "lead",
       "view": "audit",
       "within": false
     },
     {
+      "outcome": "forbidden",
       "own": false,
-      "response": 403,
+      "priorReader": "lead",
       "role": "member",
       "view": "audit",
       "within": true
     },
     {
+      "outcome": "allowed",
       "own": false,
-      "response": 200,
+      "priorReader": "member",
       "role": "admin",
       "view": "audit",
       "within": false
     },
     {
+      "outcome": "allowed",
       "own": false,
-      "response": 200,
+      "priorReader": "admin",
       "role": "auditor",
       "view": "audit",
       "within": false
@@ -153,29 +226,33 @@
   ],
   "audit.personalLogTest": [
     {
+      "outcome": "allowed",
       "own": true,
-      "response": 200,
+      "priorReader": "member",
       "role": "member",
       "view": "personal",
       "within": false
     },
     {
+      "outcome": "absent",
       "own": false,
-      "response": 404,
+      "priorReader": "member",
       "role": "member",
       "view": "personal",
       "within": true
     },
     {
+      "outcome": "absent",
       "own": false,
-      "response": 404,
+      "priorReader": "member",
       "role": "admin",
       "view": "personal",
       "within": true
     },
     {
+      "outcome": "absent",
       "own": false,
-      "response": 404,
+      "priorReader": "admin",
       "role": "lead",
       "view": "personal",
       "within": true
@@ -185,30 +262,42 @@
     {
       "consent": true,
       "matches": false,
-      "response": 201,
+      "outcome": "created",
+      "previousApproved": false,
       "route": "legacy",
       "status": "pending"
     },
     {
       "consent": true,
       "matches": true,
-      "response": 201,
+      "outcome": "created",
+      "previousApproved": false,
       "route": "legacy",
       "status": "approved"
     },
     {
       "consent": false,
       "matches": true,
-      "response": 422,
+      "outcome": "invalid",
+      "previousApproved": true,
       "route": "auto",
       "status": "absent"
     },
     {
       "consent": true,
       "matches": false,
-      "response": 201,
+      "outcome": "created",
+      "previousApproved": false,
       "route": "auto",
       "status": "approved"
+    },
+    {
+      "consent": true,
+      "matches": false,
+      "outcome": "created",
+      "previousApproved": true,
+      "route": "legacy",
+      "status": "pending"
     }
   ],
   "credentials.lifetimeTest": [
@@ -217,8 +306,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "allowed",
       "projectMinutes": 60,
-      "response": 200,
       "userAllows": true
     },
     {
@@ -226,8 +315,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "allowed",
       "projectMinutes": 2,
-      "response": 200,
       "userAllows": true
     },
     {
@@ -235,8 +324,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "unauthenticated",
       "projectMinutes": 2,
-      "response": 401,
       "userAllows": true
     },
     {
@@ -244,8 +333,8 @@
       "apiMinutes": 1,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "unauthenticated",
       "projectMinutes": 2,
-      "response": 401,
       "userAllows": true
     },
     {
@@ -253,8 +342,8 @@
       "apiMinutes": 1,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "allowed",
       "projectMinutes": 2,
-      "response": 200,
       "userAllows": true
     },
     {
@@ -262,8 +351,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "unauthenticated",
       "projectMinutes": 60,
-      "response": 401,
       "userAllows": true
     }
   ],
@@ -273,8 +362,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "allowed",
       "projectMinutes": 60,
-      "response": 200,
       "userAllows": true
     },
     {
@@ -282,8 +371,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "forbidden",
       "projectMinutes": 60,
-      "response": 403,
       "userAllows": false
     },
     {
@@ -291,8 +380,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": false,
+      "outcome": "forbidden",
       "projectMinutes": 60,
-      "response": 403,
       "userAllows": true
     },
     {
@@ -300,8 +389,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": false,
+      "outcome": "forbidden",
       "projectMinutes": 60,
-      "response": 403,
       "userAllows": false
     }
   ],
@@ -311,8 +400,8 @@
       "apiMinutes": 60,
       "currentGeneration": true,
       "keyAllows": true,
+      "outcome": "allowed",
       "projectMinutes": 60,
-      "response": 200,
       "userAllows": true
     },
     {
@@ -320,81 +409,97 @@
       "apiMinutes": 60,
       "currentGeneration": false,
       "keyAllows": true,
+      "outcome": "unauthenticated",
       "projectMinutes": 60,
-      "response": 401,
+      "userAllows": true
+    },
+    {
+      "age": 0,
+      "apiMinutes": 60,
+      "currentGeneration": false,
+      "keyAllows": true,
+      "outcome": "unauthenticated",
+      "projectMinutes": 60,
       "userAllows": true
     }
   ],
   "directory.transferTest": [
     {
       "operation": "init",
-      "parent": "source",
-      "response": 0
+      "outcome": "idle",
+      "parent": "source"
     },
     {
       "operation": "delete",
-      "parent": "source",
-      "response": 409
+      "outcome": "conflict",
+      "parent": "source"
     },
     {
       "operation": "child",
-      "parent": "source",
-      "response": 422
+      "outcome": "invalid",
+      "parent": "source"
     },
     {
       "operation": "self",
-      "parent": "source",
-      "response": 422
+      "outcome": "invalid",
+      "parent": "source"
     },
     {
       "operation": "otherKind",
-      "parent": "source",
-      "response": 422
+      "outcome": "invalid",
+      "parent": "source"
     },
     {
       "operation": "transfer",
-      "parent": "successor",
-      "response": 200
+      "outcome": "allowed",
+      "parent": "successor"
     },
     {
       "operation": "transfer",
-      "parent": "successor",
-      "response": 200
+      "outcome": "allowed",
+      "parent": "successor"
     }
   ],
   "email.contactTest": [
     {
       "operation": "init",
+      "previouslyUpdated": false,
       "updated": false,
       "verified": false
     },
     {
       "operation": "preview",
+      "previouslyUpdated": false,
       "updated": false,
       "verified": false
     },
     {
       "operation": "mismatch",
+      "previouslyUpdated": false,
       "updated": false,
       "verified": true
     },
     {
       "operation": "disabled",
+      "previouslyUpdated": false,
       "updated": false,
       "verified": true
     },
     {
       "operation": "retired",
+      "previouslyUpdated": false,
       "updated": false,
       "verified": false
     },
     {
       "operation": "apply",
+      "previouslyUpdated": false,
       "updated": true,
       "verified": true
     },
     {
       "operation": "apply",
+      "previouslyUpdated": true,
       "updated": true,
       "verified": false
     }
@@ -402,43 +507,57 @@
   "entitlement.principalTest": [
     {
       "caller": "holder",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": false,
       "scope": "absent"
     },
     {
       "caller": "holder",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": true,
       "scope": "personal"
     },
     {
       "caller": "colleague",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": false,
       "scope": "personal"
     },
     {
       "caller": "shared",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": false,
       "scope": "personal"
     },
     {
       "caller": "machine",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": false,
       "scope": "personal"
     },
     {
       "caller": "colleague",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": true,
       "scope": "project"
     },
     {
       "caller": "machine",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": true,
       "scope": "project"
     }
@@ -446,43 +565,100 @@
   "entitlement.stopTest": [
     {
       "caller": "holder",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": false,
       "scope": "absent"
     },
     {
       "caller": "holder",
-      "gate": "open",
+      "gates": {
+        "#set": []
+      },
       "permitted": true,
       "scope": "project"
     },
     {
       "caller": "holder",
-      "gate": "suspended",
+      "gates": {
+        "#set": [
+          "suspended"
+        ]
+      },
       "permitted": false,
       "scope": "project"
     },
     {
       "caller": "holder",
-      "gate": "stopped",
+      "gates": {
+        "#set": [
+          "stopped",
+          "suspended"
+        ]
+      },
       "permitted": false,
       "scope": "project"
     },
     {
       "caller": "holder",
-      "gate": "outside",
+      "gates": {
+        "#set": [
+          "stopped"
+        ]
+      },
       "permitted": false,
       "scope": "project"
     },
     {
       "caller": "holder",
-      "gate": "revokedKey",
+      "gates": {
+        "#set": [
+          "outside",
+          "stopped"
+        ]
+      },
       "permitted": false,
       "scope": "project"
     },
     {
       "caller": "holder",
-      "gate": "open",
+      "gates": {
+        "#set": [
+          "outside",
+          "revokedKey",
+          "stopped"
+        ]
+      },
+      "permitted": false,
+      "scope": "project"
+    },
+    {
+      "caller": "holder",
+      "gates": {
+        "#set": [
+          "revokedKey",
+          "stopped"
+        ]
+      },
+      "permitted": false,
+      "scope": "project"
+    },
+    {
+      "caller": "holder",
+      "gates": {
+        "#set": [
+          "revokedKey"
+        ]
+      },
+      "permitted": false,
+      "scope": "project"
+    },
+    {
+      "caller": "holder",
+      "gates": {
+        "#set": []
+      },
       "permitted": true,
       "scope": "project"
     }
@@ -491,269 +667,424 @@
     {
       "identity": true,
       "mode": "app",
-      "response": 200,
+      "outcome": "allowed",
+      "retiredModes": {
+        "#set": []
+      },
       "secretValid": true
     },
     {
       "identity": false,
       "mode": "app",
-      "response": 401,
+      "outcome": "unauthenticated",
+      "retiredModes": {
+        "#set": []
+      },
       "secretValid": true
     },
     {
       "identity": true,
       "mode": "app",
-      "response": 401,
+      "outcome": "unauthenticated",
+      "retiredModes": {
+        "#set": [
+          "app"
+        ]
+      },
       "secretValid": false
     },
     {
       "identity": false,
       "mode": "system",
-      "response": 200,
+      "outcome": "allowed",
+      "retiredModes": {
+        "#set": [
+          "app"
+        ]
+      },
       "secretValid": true
     },
     {
       "identity": true,
       "mode": "system",
-      "response": 400,
+      "outcome": "invalidIdentity",
+      "retiredModes": {
+        "#set": [
+          "app"
+        ]
+      },
       "secretValid": true
     },
     {
       "identity": false,
       "mode": "system",
-      "response": 401,
+      "outcome": "unauthenticated",
+      "retiredModes": {
+        "#set": [
+          "app",
+          "system"
+        ]
+      },
       "secretValid": false
     }
   ],
   "grants.closedTest": [
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "absent"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "withdraw",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "withdrawn"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": false,
       "operation": "unpublish",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "withdrawn"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": false,
       "operation": "apply",
-      "response": 409,
+      "outcome": "conflict",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "withdrawn"
     }
   ],
   "grants.lifecycleTest": [
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "absent"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "invoke",
-      "response": 403,
+      "outcome": "forbidden",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "approve",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": true,
       "listed": true,
       "operation": "invoke",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": false,
       "operation": "unpublish",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": true,
       "listed": false,
       "operation": "invoke",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": true,
       "forwarded": false,
       "listed": false,
       "operation": "revoke",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "revoked"
     },
     {
+      "cancelled": true,
       "forwarded": false,
       "listed": false,
       "operation": "invoke",
-      "response": 403,
+      "outcome": "forbidden",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "revoked"
     }
   ],
   "grants.reapplyTest": [
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "absent"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 409,
+      "outcome": "conflict",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "reject",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "rejected"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "withdraw",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "withdrawn"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "approve",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "approve",
-      "response": 409,
+      "outcome": "conflict",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": true,
       "forwarded": false,
       "listed": true,
       "operation": "revoke",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "revoked"
     },
     {
+      "cancelled": true,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     }
   ],
   "grants.scopeTest": [
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "absent"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "apply",
-      "response": 201,
+      "outcome": "created",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "pending"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "approve",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": true,
       "listed": true,
       "operation": "invoke",
-      "response": 200,
+      "outcome": "allowed",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "otherEnvironment",
-      "response": 403,
+      "outcome": "forbidden",
+      "sameEnvironment": false,
+      "sameProduct": true,
+      "sameProject": true,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "otherProject",
-      "response": 403,
+      "outcome": "forbidden",
+      "sameEnvironment": true,
+      "sameProduct": true,
+      "sameProject": false,
       "status": "approved"
     },
     {
+      "cancelled": false,
       "forwarded": false,
       "listed": true,
       "operation": "otherProduct",
-      "response": 403,
+      "outcome": "forbidden",
+      "sameEnvironment": true,
+      "sameProduct": false,
+      "sameProject": true,
       "status": "approved"
     }
   ],
@@ -761,31 +1092,31 @@
     {
       "answered": false,
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
       "submitted": false
     },
     {
       "answered": false,
       "operation": "submit",
-      "response": 201,
+      "outcome": "created",
       "submitted": true
     },
     {
       "answered": false,
       "operation": "submit",
-      "response": 201,
+      "outcome": "created",
       "submitted": true
     },
     {
       "answered": false,
       "operation": "otherReply",
-      "response": 403,
+      "outcome": "forbidden",
       "submitted": true
     },
     {
       "answered": true,
       "operation": "adminReply",
-      "response": 200,
+      "outcome": "allowed",
       "submitted": true
     }
   ],
@@ -896,36 +1227,42 @@
     {
       "listed": false,
       "operation": "init",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": false,
       "operation": "submitPublication",
+      "pendingReview": true,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "publish",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "apply",
+      "pendingReview": false,
       "removed": false,
       "status": "pending"
     },
     {
       "listed": true,
       "operation": "approve",
+      "pendingReview": false,
       "removed": false,
       "status": "approved"
     },
     {
       "listed": false,
       "operation": "delete",
+      "pendingReview": false,
       "removed": true,
       "status": "revoked"
     }
@@ -934,42 +1271,63 @@
     {
       "listed": false,
       "operation": "init",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": false,
       "operation": "submitPublication",
+      "pendingReview": true,
+      "removed": false,
+      "status": "absent"
+    },
+    {
+      "listed": false,
+      "operation": "rename",
+      "pendingReview": false,
+      "removed": false,
+      "status": "absent"
+    },
+    {
+      "listed": false,
+      "operation": "submitPublication",
+      "pendingReview": true,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "publish",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "apply",
+      "pendingReview": false,
       "removed": false,
       "status": "pending"
     },
     {
       "listed": true,
       "operation": "approve",
+      "pendingReview": false,
       "removed": false,
       "status": "approved"
     },
     {
       "listed": true,
       "operation": "rename",
+      "pendingReview": false,
       "removed": false,
       "status": "approved"
     },
     {
       "listed": false,
       "operation": "structure",
+      "pendingReview": false,
       "removed": false,
       "status": "revoked"
     }
@@ -978,30 +1336,35 @@
     {
       "listed": false,
       "operation": "init",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": false,
       "operation": "submitPublication",
+      "pendingReview": true,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "publish",
+      "pendingReview": false,
       "removed": false,
       "status": "absent"
     },
     {
       "listed": true,
       "operation": "apply",
+      "pendingReview": false,
       "removed": false,
       "status": "pending"
     },
     {
       "listed": false,
       "operation": "structure",
+      "pendingReview": false,
       "removed": false,
       "status": "rejected"
     }
@@ -1011,31 +1374,31 @@
       "hasFullName": false,
       "named": false,
       "operation": "init",
-      "response": 0
+      "outcome": "idle"
     },
     {
       "hasFullName": true,
       "named": true,
       "operation": "selfSet",
-      "response": 200
+      "outcome": "allowed"
     },
     {
       "hasFullName": true,
       "named": true,
       "operation": "other",
-      "response": 403
+      "outcome": "forbidden"
     },
     {
       "hasFullName": true,
       "named": true,
       "operation": "stale",
-      "response": 409
+      "outcome": "conflict"
     },
     {
       "hasFullName": true,
       "named": false,
       "operation": "adminClear",
-      "response": 200
+      "outcome": "allowed"
     }
   ],
   "profiles.requiredFullNameTest": [
@@ -1043,25 +1406,25 @@
       "hasFullName": false,
       "named": false,
       "operation": "init",
-      "response": 0
+      "outcome": "idle"
     },
     {
       "hasFullName": false,
       "named": false,
       "operation": "adminClear",
-      "response": 422
+      "outcome": "invalid"
     },
     {
       "hasFullName": true,
       "named": true,
       "operation": "selfSet",
-      "response": 200
+      "outcome": "allowed"
     },
     {
       "hasFullName": true,
       "named": true,
       "operation": "clearFull",
-      "response": 422
+      "outcome": "invalid"
     }
   ],
   "publication.orderedTest": [
@@ -1069,56 +1432,56 @@
       "caller": "",
       "connected": true,
       "listed": false,
+      "outcome": "idle",
       "releases": 0,
-      "response": 0,
       "stage": 0
     },
     {
       "caller": "admin",
       "connected": true,
       "listed": false,
+      "outcome": "forbidden",
       "releases": 0,
-      "response": 403,
       "stage": 0
     },
     {
       "caller": "applicant",
       "connected": true,
       "listed": false,
+      "outcome": "forbidden",
       "releases": 0,
-      "response": 403,
       "stage": 0
     },
     {
       "caller": "lead",
       "connected": true,
       "listed": false,
+      "outcome": "allowed",
       "releases": 0,
-      "response": 200,
       "stage": 1
     },
     {
       "caller": "lead",
       "connected": true,
       "listed": false,
+      "outcome": "forbidden",
       "releases": 0,
-      "response": 403,
       "stage": 1
     },
     {
       "caller": "admin",
       "connected": true,
       "listed": true,
+      "outcome": "allowed",
       "releases": 1,
-      "response": 200,
       "stage": 2
     },
     {
       "caller": "admin",
       "connected": true,
       "listed": true,
+      "outcome": "conflict",
       "releases": 1,
-      "response": 409,
       "stage": 2
     }
   ],
@@ -1127,191 +1490,499 @@
       "caller": "",
       "connected": true,
       "listed": false,
+      "outcome": "idle",
       "releases": 0,
-      "response": 0,
       "stage": 0
     },
     {
       "caller": "lead",
       "connected": true,
       "listed": false,
+      "outcome": "allowed",
       "releases": 0,
-      "response": 200,
       "stage": 1
     },
     {
       "caller": "admin",
       "connected": false,
       "listed": false,
+      "outcome": "unreachable",
       "releases": 0,
-      "response": 502,
       "stage": 1
     },
     {
       "caller": "admin",
       "connected": true,
       "listed": true,
+      "outcome": "allowed",
       "releases": 1,
-      "response": 200,
       "stage": 2
     },
     {
       "caller": "admin",
       "connected": true,
       "listed": true,
+      "outcome": "conflict",
       "releases": 1,
-      "response": 409,
       "stage": 2
     }
   ],
   "publicationchanges.restartTest": [
     {
       "operation": "init",
-      "pending": false,
-      "response": 0
+      "outcome": "idle",
+      "pending": false
     },
     {
       "operation": "submit",
-      "pending": true,
-      "response": 200
+      "outcome": "allowed",
+      "pending": true
     },
     {
       "operation": "reject",
-      "pending": false,
-      "response": 200
+      "outcome": "allowed",
+      "pending": false
     },
     {
       "operation": "submit",
-      "pending": true,
-      "response": 200
+      "outcome": "allowed",
+      "pending": true
     },
     {
       "operation": "stale",
-      "pending": true,
-      "response": 409
+      "outcome": "conflict",
+      "pending": true
     },
     {
       "operation": "edit",
-      "pending": false,
-      "response": 200
+      "outcome": "allowed",
+      "pending": false
     },
     {
       "operation": "stale",
-      "pending": false,
-      "response": 409
+      "outcome": "conflict",
+      "pending": false
     },
     {
       "operation": "submit",
-      "pending": true,
-      "response": 200
+      "outcome": "allowed",
+      "pending": true
     },
     {
       "operation": "withdraw",
-      "pending": false,
-      "response": 200
+      "outcome": "allowed",
+      "pending": false
     },
     {
       "operation": "stale",
-      "pending": false,
-      "response": 409
+      "outcome": "conflict",
+      "pending": false
+    }
+  ],
+  "quota.notifyTest": [
+    {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 0,
+      "notified": 0,
+      "operation": "init",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": ""
+    },
+    {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 0,
+      "notified": 0,
+      "operation": "configure",
+      "outcome": "idle",
+      "stop": false,
+      "waiting": {
+        "#set": []
+      },
+      "worker": ""
+    },
+    {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 0,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": false,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 1,
+      "notified": 0,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "stop": false,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 1,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": false,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 1,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": false,
+      "waiting": {
+        "#set": [
+          "a",
+          "b"
+        ]
+      },
+      "worker": "b"
+    },
+    {
+      "admitted": 2,
+      "alerted": true,
+      "beforeWindow": 0,
+      "calls": 2,
+      "notified": 1,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "stop": false,
+      "waiting": {
+        "#set": [
+          "b"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 3,
+      "alerted": true,
+      "beforeWindow": 0,
+      "calls": 3,
+      "notified": 1,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "stop": false,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "b"
+    },
+    {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 1,
+      "calls": 0,
+      "notified": 1,
+      "operation": "configure",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": ""
+    },
+    {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 1,
+      "calls": 0,
+      "notified": 1,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 1,
+      "calls": 1,
+      "notified": 1,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "a"
     }
   ],
   "quota.thresholdTest": [
     {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 0,
       "calls": 0,
       "notified": 0,
       "operation": "init",
-      "response": 0
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": ""
     },
     {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 0,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
       "calls": 1,
       "notified": 0,
       "operation": "invoke",
-      "response": 200
+      "outcome": "allowed",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "a"
     },
     {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 1,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 0,
+      "calls": 1,
+      "notified": 0,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a",
+          "b"
+        ]
+      },
+      "worker": "b"
+    },
+    {
+      "admitted": 2,
+      "alerted": true,
+      "beforeWindow": 0,
       "calls": 2,
       "notified": 1,
       "operation": "invoke",
-      "response": 200
+      "outcome": "allowed",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "b"
     },
     {
+      "admitted": 2,
+      "alerted": true,
+      "beforeWindow": 0,
       "calls": 2,
       "notified": 1,
       "operation": "invoke",
-      "response": 429
+      "outcome": "limited",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "a"
     },
     {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 1,
       "calls": 0,
       "notified": 1,
       "operation": "nextWindow",
-      "response": 0
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": ""
     },
     {
+      "admitted": 0,
+      "alerted": false,
+      "beforeWindow": 1,
+      "calls": 0,
+      "notified": 1,
+      "operation": "start",
+      "outcome": "idle",
+      "stop": true,
+      "waiting": {
+        "#set": [
+          "a"
+        ]
+      },
+      "worker": "a"
+    },
+    {
+      "admitted": 1,
+      "alerted": false,
+      "beforeWindow": 1,
       "calls": 1,
       "notified": 1,
       "operation": "invoke",
-      "response": 200
+      "outcome": "allowed",
+      "stop": true,
+      "waiting": {
+        "#set": []
+      },
+      "worker": "a"
+    }
+  ],
+  "retirement.oldTokenTest": [
+    {
+      "afterDeletion": false,
+      "forwarded": false,
+      "operation": "init",
+      "retired": false
     },
     {
-      "calls": 2,
-      "notified": 2,
+      "afterDeletion": false,
+      "forwarded": true,
       "operation": "invoke",
-      "response": 200
+      "retired": false
+    },
+    {
+      "afterDeletion": true,
+      "forwarded": false,
+      "operation": "retire",
+      "retired": true
+    },
+    {
+      "afterDeletion": true,
+      "forwarded": false,
+      "operation": "invoke",
+      "retired": true
+    },
+    {
+      "afterDeletion": true,
+      "forwarded": false,
+      "operation": "invoke",
+      "retired": true
     }
   ],
   "review.orderedTest": [
     {
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
       "stage": "",
       "status": "absent"
     },
     {
       "operation": "submit",
-      "response": 201,
+      "outcome": "created",
       "stage": "department",
       "status": "pending"
     },
     {
       "operation": "provider",
-      "response": 403,
+      "outcome": "forbidden",
       "stage": "department",
       "status": "pending"
     },
     {
       "operation": "applicant",
-      "response": 403,
+      "outcome": "forbidden",
       "stage": "department",
       "status": "pending"
     },
     {
       "operation": "invoke",
-      "response": 403,
+      "outcome": "forbidden",
       "stage": "department",
       "status": "pending"
     },
     {
       "operation": "department",
-      "response": 200,
+      "outcome": "allowed",
       "stage": "provider",
       "status": "pending"
     },
     {
       "operation": "invoke",
-      "response": 403,
+      "outcome": "forbidden",
       "stage": "provider",
       "status": "pending"
     },
     {
       "operation": "provider",
-      "response": 200,
+      "outcome": "allowed",
       "stage": "",
       "status": "approved"
     },
     {
       "operation": "invoke",
-      "response": 200,
+      "outcome": "allowed",
       "stage": "",
       "status": "approved"
     }
@@ -1319,31 +1990,31 @@
   "review.termsTest": [
     {
       "operation": "init",
-      "response": 0,
+      "outcome": "idle",
       "stage": "",
       "status": "absent"
     },
     {
       "operation": "staleTerms",
-      "response": 409,
+      "outcome": "conflict",
       "stage": "",
       "status": "absent"
     },
     {
       "operation": "noConsent",
-      "response": 422,
+      "outcome": "invalid",
       "stage": "",
       "status": "absent"
     },
     {
       "operation": "wrongAnswer",
-      "response": 422,
+      "outcome": "invalid",
       "stage": "",
       "status": "absent"
     },
     {
       "operation": "submit",
-      "response": 201,
+      "outcome": "created",
       "stage": "department",
       "status": "pending"
     }
@@ -1352,81 +2023,127 @@
     {
       "lifecycle": "available",
       "operation": "init",
-      "response": 0
+      "outcome": "idle"
     },
     {
       "lifecycle": "available",
       "operation": "invalid",
-      "response": 422
+      "outcome": "invalid"
     },
     {
       "lifecycle": "listed",
       "operation": "create",
-      "response": 201
+      "outcome": "created"
     },
     {
       "lifecycle": "listed",
       "operation": "create",
-      "response": 409
+      "outcome": "conflict"
     },
     {
       "lifecycle": "listed",
       "operation": "rename",
-      "response": 409
+      "outcome": "conflict"
     },
     {
       "lifecycle": "reserved",
       "operation": "delete",
-      "response": 200
+      "outcome": "allowed"
     },
     {
       "lifecycle": "reserved",
       "operation": "create",
-      "response": 409
+      "outcome": "conflict"
     }
   ],
   "usagereview.orderedTest": [
     {
       "approved": false,
       "caller": "",
-      "response": 0,
-      "stage": "person/admin"
+      "outcome": "idle",
+      "stage": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": false,
       "caller": "provider",
-      "response": 403,
-      "stage": "person/admin"
+      "outcome": "forbidden",
+      "stage": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": false,
       "caller": "project_leader",
-      "response": 403,
-      "stage": "person/admin"
+      "outcome": "forbidden",
+      "stage": {
+        "tag": "NamedPerson",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": false,
       "caller": "person/admin",
-      "response": 200,
-      "stage": "project_leader"
+      "outcome": "allowed",
+      "stage": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": false,
       "caller": "person/admin",
-      "response": 403,
-      "stage": "project_leader"
+      "outcome": "forbidden",
+      "stage": {
+        "tag": "ProjectLeader",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": true,
       "caller": "project_leader",
-      "response": 200,
-      "stage": ""
+      "outcome": "allowed",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      }
     },
     {
       "approved": true,
       "caller": "provider",
-      "response": 409,
-      "stage": ""
+      "outcome": "conflict",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      }
+    },
+    {
+      "approved": true,
+      "caller": "person/admin",
+      "outcome": "forbidden",
+      "stage": {
+        "tag": "Finished",
+        "value": {
+          "#tup": []
+        }
+      }
     }
   ]
 }
