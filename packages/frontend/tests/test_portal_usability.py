@@ -44,7 +44,7 @@ def test_session_and_general_errors(portal_module: Module, monkeypatch: pytest.M
     """再認証、権限不足、業務上の拒否、応答形式の異常を区別する。"""
     api = portal_module("apis.client")
     store = Mock()
-    store.getItem.return_value = None
+    store.getItem.return_value = "current"
     monkeypatch.setattr(api, "store", store)
     monkeypatch.setattr(api, "screen_headers", lambda: {})
     monkeypatch.setattr(api, "report", Mock())

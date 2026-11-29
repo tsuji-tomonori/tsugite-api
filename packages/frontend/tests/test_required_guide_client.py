@@ -158,3 +158,20 @@ def test_user_pool_directly_receives_the_authenticator_code(
     assert wire.await_args.args == (endpoint,)
     assert wire.await_args.kwargs["method"] == "POST"
     assert json.loads(wire.await_args.kwargs["body"]) == {"UserCode": "123456"}
+
+
+def test_late_unauthorized_response_preserves_new_login(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """古い通信が401になっても、その間に切り替わったログインを破棄しない。"""
+    client = portal_module("apis.client")
+    store = Mock()
+    store.getItem.side_effect = ["previous", "current"]
+    monkeypatch.setattr(client, "store", store)
+    response = Mock(
+        status=401, ok=False, headers={"x-request-id": "request"}, json=AsyncMock(return_value={})
+    )
+    monkeypatch.setattr(client, "pyfetch", AsyncMock(return_value=response))
+    with pytest.raises(client.ResponseError, match="セッションの有効期限"):
+        asyncio.run(client.api("/me"))
+    store.removeItem.assert_not_called()

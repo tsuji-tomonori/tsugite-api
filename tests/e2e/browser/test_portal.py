@@ -514,14 +514,15 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
 
 
 def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """スマートフォンでログインし、確認コードを入力して元のカタログへ戻れる。"""
+    """スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。"""
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        context = browser.new_context(viewport={"width": 390, "height": 844})
+        page = context.new_page()
         token = page.request.post(demo_url + "/api/demo/consumer").json()["access_token"]
-        page.route(
+        context.route(
             "**/api/config",
             lambda route: route.fulfill(
                 json={
@@ -541,7 +542,7 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
             else:
                 route.fulfill(json={"AuthenticationResult": {"AccessToken": token}})
 
-        page.route("**/identity", identity)
+        context.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("member")
         page.get_by_label("パスワード", exact=True).fill("example-password")
@@ -550,11 +551,28 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         page.get_by_role("button", name="確認してログイン").click()
         expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible()
         capture_image(request.node, "login", page, "signed-in", "認証後に戻ったカタログ")
+        page.evaluate("sessionStorage.setItem('pkce', 'tab-only')")
+        second = context.new_page()
+        second.goto(demo_url + "/#/catalog", wait_until="commit")
+        expect(second.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible(
+            timeout=30000
+        )
+        assert second.evaluate("sessionStorage.getItem('pkce')") is None
+        assert token not in second.evaluate("JSON.stringify(localStorage)")
+        capture_image(
+            request.node, "login", second, "signed-in-new-tab", "再ログインせずに別タブで開いたカタログ"
+        )
         assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
-        page.get_by_role("button", name="ナビゲーション", exact=True).click()
-        expect(page.get_by_label("すべての公開APIを検索")).to_be_visible()
-        page.get_by_role("button", name="ログアウト").click()
+        second.get_by_role("button", name="ナビゲーション", exact=True).click()
+        expect(second.get_by_label("すべての公開APIを検索")).to_be_visible()
+        second.get_by_role("button", name="ログアウト").click()
+        expect(second.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
         expect(page.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
+        capture_image(
+            request.node, "login", page, "signed-out-peer", "別タブのログアウトが反映された元のタブ"
+        )
+        page.reload()
+        expect(page.get_by_label("ユーザー名", exact=True)).to_be_visible()
         assert page.url.startswith(demo_url + "/")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         browser.close()

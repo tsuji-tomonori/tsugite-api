@@ -11,7 +11,7 @@ from js import window
 from log_record import SCREENS, log_record
 from pyodide.http import pyfetch
 
-store = window.sessionStorage
+store = window.portalSession
 prefix = "/api"
 
 
@@ -135,7 +135,7 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
             raise ResponseError("APIの応答を読み取れませんでした") from exc
         value = {}
     if not result.ok:
-        if result.status == 401:
+        if result.status == 401 and token and store.getItem("access") == token:
             store.removeItem("access")
         if not result.headers.get("x-request-id"):
             # アプリに到達する前の拒否を記録する。
