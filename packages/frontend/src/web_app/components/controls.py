@@ -10,9 +10,14 @@ from puepy.core import Tag
 from runtime.portal_ui import action
 
 
-def btn(label: str, fn: Callable[..., Awaitable[None]] | None, *args: Any, primary: bool = False) -> Tag:
+def btn(
+    label: str,
+    fn: Callable[..., Awaitable[None]] | None,
+    *args: Any,
+    primary: bool = False,
+    danger: bool = False,
+) -> Tag:
     """クリックで非同期処理を実行するボタンを作る。"""
-    danger = any(word in label for word in ("取り消す", "失効", "削除", "却下", "取り下げ", "剥奪"))
     return t.button(
         label,
         type="button",

@@ -304,6 +304,39 @@ def curl_command(url: str, options: dict[str, Any]) -> str:
     )
 
 
+def body_example(spec: dict[str, Any], media: dict[str, Any]) -> Any:
+    """明示した入力例を優先し、例がない場合は型に合う本文を組み立てる。"""
+    if "example" in media:
+        return media["example"]
+    for entry in media.get("examples", {}).values():
+        resolved = resolve(spec, entry)
+        if isinstance(resolved, dict) and "value" in resolved:
+            return resolved["value"]
+
+    def sample(node: Any, depth: int) -> Any:
+        schema = resolve(spec, node)
+        if depth > 6 or not isinstance(schema, dict):
+            return None
+        for key in ("example", "const", "default"):
+            if key in schema:
+                return schema[key]
+        for key in ("examples", "enum"):
+            if schema.get(key):
+                return schema[key][0]
+        kind = schema.get("type")
+        if isinstance(kind, list):
+            kind = next((item for item in kind if item != "null"), "null")
+        if kind == "array":
+            return [sample(schema.get("items"), depth + 1)]
+        if kind == "object" or "properties" in schema:
+            return {k: sample(v, depth + 1) for k, v in schema.get("properties", {}).items()}
+        if kind in ("integer", "number"):
+            return schema.get("minimum", 0)
+        return {"boolean": False, "null": None}.get(kind, "") if isinstance(kind, str) else {}
+
+    return sample(media.get("schema", {}), 0)
+
+
 def try_operation(
     spec: dict[str, Any],
     asset: dict[str, Any],
@@ -339,23 +372,12 @@ def try_operation(
 
         def use_body_example(event: Any) -> None:
             media = content[value(prefix + "-media")]
-            schema = resolve(spec, media.get("schema", {}))
-            examples = media.get("examples", {})
-            sample = media.get("example")
-            if sample is None and examples:
-                sample = resolve(spec, next(iter(examples.values()))).get("value")
-            if sample is None and isinstance(schema, dict):
-                sample = schema.get("example", schema.get("default"))
-                if sample is None and schema.get("properties"):
-                    sample = {
-                        k: v.get("example", v.get("default"))
-                        for k, v in schema["properties"].items()
-                        if isinstance(v, dict)
-                    }
-            if sample is None:
-                sample = [] if isinstance(schema, dict) and schema.get("type") == "array" else {}
-            document.getElementById(prefix + "-body").value = json.dumps(
-                sample, ensure_ascii=False, indent=2
+            media_type = value(prefix + "-media")
+            sample = body_example(spec, media)
+            document.getElementById(prefix + "-body").value = (
+                json.dumps(sample, ensure_ascii=False, indent=2)
+                if media_type == "application/json" or media_type.endswith("+json")
+                else stringify(sample)
             )
 
         t.button("本文の入力例を使用", type="button", classes="btn", on_click=use_body_example)

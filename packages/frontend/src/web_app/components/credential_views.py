@@ -510,6 +510,6 @@ def credentials_view(
                                 and (not row.get("users") or owner in row["users"])
                             )
                             if row["mode"] in ("app", "system") and (leader or creator_can_rotate):
-                                btn("シークレットを更新", rotate, row)
+                                btn("シークレットを更新", rotate, row, danger=True)
                             if manager:
-                                btn("認証情報を失効", revoke, row)
+                                btn("認証情報を失効", revoke, row, danger=True)

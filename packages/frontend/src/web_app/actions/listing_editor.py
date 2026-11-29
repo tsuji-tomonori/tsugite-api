@@ -44,6 +44,8 @@ async def register(publish_now: bool = False) -> None:
     try:
         spec = json.loads(spec_text)
         info = spec["info"]
+        if not isinstance(info, dict):
+            raise TypeError("OpenAPIのinfoにオブジェクトを指定してください")
     except (ValueError, TypeError, KeyError) as exc:
         raise client.FieldError(
             {

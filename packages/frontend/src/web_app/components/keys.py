@@ -174,4 +174,4 @@ def keys_view() -> None:
                     )
                     if not row["revoked"] and can_revoke:
                         with t.div(classes="btn-grouping"):
-                            btn("キーを失効", revoke_key, row)
+                            btn("キーを失効", revoke_key, row, danger=True)

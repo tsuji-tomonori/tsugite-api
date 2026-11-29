@@ -37,9 +37,10 @@
       note.className = "field-error";
       const title = input.labels?.[0]?.querySelector("span")?.textContent || key;
       note.textContent = text.startsWith(path + "：") ? title + text.slice(path.length) : text;
-      input.after(note);
+      (input.closest("label") || input).after(note);
       input.setAttribute("aria-invalid", "true");
-      input.setAttribute("aria-describedby", id);
+      const described = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      input.setAttribute("aria-describedby", [...new Set([...described, id])].join(" "));
       first ||= input;
     }
     if (first) {
@@ -53,7 +54,9 @@
     if (input.getAttribute("aria-invalid") === "true") {
       byId(input.id + "-error")?.remove();
       input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
+      const other = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== input.id + "-error");
+      if (other.length) input.setAttribute("aria-describedby", other.join(" "));
+      else input.removeAttribute("aria-describedby");
     }
   });
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))

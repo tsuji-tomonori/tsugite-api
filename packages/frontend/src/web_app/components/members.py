@@ -47,10 +47,11 @@ def members_view() -> None:
                             "管理者権限を剥奪" if row.get("admin") else "管理者権限を付与",
                             change_admin_role,
                             row,
+                            danger=bool(row.get("admin")),
                         )
                         btn("プロフィールを編集", go, "member-profile/" + quote(row["subject"], safe=""))
                     if row["subject"] != ctx["me"]["subject"]:
-                        btn("削除", member_remove, row)
+                        btn("削除", member_remove, row, danger=True)
     if data["next"]:
         btn("次のユーザー", member_page, data["next"])
     if ctx.get("member_cursor"):

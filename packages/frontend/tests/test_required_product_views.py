@@ -960,3 +960,22 @@ def test_applicant_sees_request_progress(portal_module: Module, right: dict[str,
     ]:
         doc = render(render_request, False, [{**right, "application": evidence}])[1]
         assert expected in visible(doc)
+
+
+def test_request_body_example_uses_declared_values_and_nested_types(portal_module: Module) -> None:
+    """明示した例の値を保ち、例がないJSON本文では参照先の型と列挙値を使う。"""
+    docs = portal_module("components.api_docs")
+    schema = {
+        "type": "object",
+        "properties": {
+            "items": {"type": "array", "items": {"enum": ["在庫"]}},
+            "count": {"type": "integer", "minimum": 2},
+        },
+    }
+    spec = {"components": {"schemas": {"Order": schema}}}
+    assert docs.body_example(spec, {"schema": {"$ref": "#/components/schemas/Order"}}) == {
+        "items": ["在庫"],
+        "count": 2,
+    }
+    assert docs.body_example(spec, {"example": False}) is False
+    assert docs.body_example(spec, {"examples": {"plain": {"value": "棚卸"}}}) == "棚卸"

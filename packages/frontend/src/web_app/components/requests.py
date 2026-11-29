@@ -97,7 +97,14 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                         )
                         with t.div(classes="btn-grouping"):
                             for title, op in acts:
-                                btn(title, decide, row, op, primary=op == "approve")
+                                btn(
+                                    title,
+                                    decide,
+                                    row,
+                                    op,
+                                    primary=op == "approve",
+                                    danger=op != "approve",
+                                )
                     if not incoming and row["status"] == "approved":
                         btn("APIを開く", go, "api/" + row["asset_id"])
                         btn("APIクライアントで開く", go, "console/" + row["asset_id"])
