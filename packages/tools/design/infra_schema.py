@@ -226,7 +226,9 @@ def translations(sentences, target, translate=translate_new):
         result.update(zip(missing, translate(missing), strict=True))
     for source, japanese in result.items():
         if "authorizer" in source.lower():
-            result[source] = japanese.replace("作者", "オーソライザー").replace("オーサライザ", "オーソライザー")
+            result[source] = japanese.replace("作者", "オーソライザー").replace(
+                "オーサライザ", "オーソライザー"
+            )
     print(
         f"設定説明 {len(sentences)} 件、既存訳 {len(result) - len(missing)} 件、新規翻訳 {len(missing)} 件"
     )
