@@ -88,6 +88,7 @@ def home(
 
         start = monotonic()
         loop = asyncio.get_running_loop()
+        timer: asyncio.TimerHandle
 
         def count_seconds() -> None:
             nonlocal timer

@@ -119,6 +119,7 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
         ctx.update(message=str(exc), error=True)
         if (
             browser
+            and snapshot is not None
             and snapshot.hash == str(window.location.hash)
             and trigger is not None
             and client.store.getItem("access")
