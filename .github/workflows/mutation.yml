@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       layers: ${{ steps.layers.outputs.layers }}
+      browser_layers: ${{ steps.layers.outputs.browser_layers }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -42,6 +43,8 @@ jobs:
         with:
           node-version: "22"
       - run: uv tool install go-task-bin==3.54.0
+      - if: contains(fromJSON(needs.select.outputs.browser_layers), matrix.layer)
+        run: task browser:install
       - name: 変異前後の対象テストを比較
         env:
           LAYER: ${{ matrix.layer }}

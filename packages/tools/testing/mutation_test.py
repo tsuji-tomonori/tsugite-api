@@ -1282,7 +1282,9 @@ def main():
             )
             changed = {os.fsdecode(path) for path in files.split(b"\0")}
             layers = changed_layers(changed)
+        browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
         print("layers=" + json.dumps(sorted(layers)))
+        print("browser_layers=" + json.dumps(sorted(layers & browser_layers)))
         return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []

@@ -299,6 +299,8 @@ def coverage_limits(rules):
         (drop for rule in thresholds if (drop := rule.get("max_coverage_drop", 0)) > 0),
         default=0,
     )
+    if not minimum and not max_drop:
+        raise ValueError("code_coverage に有効な下限または低下幅が必要です")
     return minimum, max_drop
 
 

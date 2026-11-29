@@ -97,6 +97,8 @@ def test_combined_branch_rules_and_exact_measurement(tmp_path):
     assert check_coverage.coverage_limits(rules) == (84, 1)
     with pytest.raises(ValueError, match="code_coverage"):
         check_coverage.coverage_limits([])
+    with pytest.raises(ValueError, match="code_coverage"):
+        check_coverage.coverage_limits([code_rule(0, 0)])
     assert check_coverage.line_coverage(measured(tmp_path, 169, 200)) == Decimal("84.5")
 
 
