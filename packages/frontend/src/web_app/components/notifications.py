@@ -37,6 +37,7 @@ def notice_form(
 def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
     me = ctx["me"]
+    t.a("タスクボードを開く", href="#/tasks", classes="btn btn-outline-secondary")
     rows = ctx["notices"]["items"]
     if me["admin"] or me["owners"] and ctx.get("targets"):
         with t.div(classes="list-tools"):

@@ -15,6 +15,7 @@ GET `/api/inquiries`
 | 場所 | 項目の和名 | 物理名 | 指定 | 型・制約 | シリアライズ形式 / 展開（style / explode） | 補足 |
 | --- | --- | --- | --- | --- | --- | --- |
 | クエリ | すべての利用者の問い合わせを表示するか | incoming | 任意 | 真偽値、既定値 `false` | form / true | — |
+| クエリ | 回答済みまたは未回答の問い合わせだけを取得するか | answered | 任意 | 真偽値 または 空値 | form / true | — |
 | クエリ | 先頭から読み飛ばす件数 | offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
 
 ### リクエストボディ
@@ -86,7 +87,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [get_inquiries:59](../../../packages/backend/src/app/apis/inquiries.py#L59) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [get_inquiries:61](../../../packages/backend/src/app/apis/inquiries.py#L61) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

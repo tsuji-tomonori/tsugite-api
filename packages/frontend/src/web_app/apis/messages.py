@@ -77,3 +77,8 @@ async def wait_for_result(job_id: str) -> dict[str, Any]:
         if answer["kind"] != "pending":
             return answer
     return {"kind": "error", "answer": "回答に時間がかかっています。時間をおいて再度お試しください。"}
+
+
+async def task_reviews(offset: int) -> list[dict[str, Any]]:
+    """自分が判断した承認依頼を一ページ取得する。"""
+    return await client.request_rows("/task-reviews?offset=" + str(offset))

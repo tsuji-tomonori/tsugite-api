@@ -1,8 +1,8 @@
 """notifications のAPIで扱う入出力モデルを定義する。"""
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
-from app.schemas.base import Input
+from app.schemas.base import DatabaseTime, Input
 
 
 #: 送信する通知
@@ -15,3 +15,19 @@ class Message(Input):
     project: str = Field(min_length=1, max_length=64)
     #: カタログ掲載APIの識別子
     asset_id: str = ""
+
+
+#: 自分が判断を終えた承認依頼
+class TaskReview(BaseModel):
+    #: 判断時刻
+    at: DatabaseTime
+    #: 対象商品の名称
+    name: str
+    #: 審査の種類と結果
+    action: str
+    #: 判断理由
+    detail: str
+    #: 対象プロジェクト
+    project: str
+    #: 対象環境
+    environment: str

@@ -85,6 +85,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | R | R | — | — | — | — | R | R | — | — | R | — | — | — | — | — | — | R | — |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
+| 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | R | — | — | — | — | R | R | — | — | R | — | — | — | — | — | — | R | — |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
@@ -172,6 +173,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
+| 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | R | — | — | — | R |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | — | — | — | R |
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | R | — | — | — | R |

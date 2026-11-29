@@ -1,0 +1,81 @@
+"""担当者ごとのタスク列とドラッグ操作の境界を検証する。"""
+
+import asyncio
+from collections.abc import Callable
+from types import ModuleType
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+from test_components import render
+
+
+def test_task_board_scopes_and_pages(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。"""
+    actions = portal_module("actions.task_board")
+    view = portal_module("components.task_board")
+    ctx = view.ctx
+    ctx["me"] = {"admin": False}
+    grant = dict(
+        id="grant",
+        asset_name="在庫情報",
+        environment="sandbox",
+        project="販売",
+        status="pending",
+        reason="照会",
+    )
+    inquiry = dict(inquiry_id="question", question="開始日", answer=None)
+    answered = dict(inquiry_id="answered", question="終了日", answer="月末です")
+    request_list = AsyncMock(return_value=[grant, {**grant, "status": "approved"}])
+    inquiries = AsyncMock(side_effect=[[inquiry], [answered], [inquiry] * 21, [answered]])
+    monkeypatch.setattr(actions.access, "request_list", request_list)
+    monkeypatch.setattr(actions.products, "publication_requests", AsyncMock(return_value=[]))
+    monkeypatch.setattr(actions.messages, "inquiries", inquiries)
+    monkeypatch.setattr(actions.messages, "task_reviews", AsyncMock(return_value=[]))
+    asyncio.run(actions.load_board("tasks"))
+    request_list.assert_awaited_once_with(True)
+    assert inquiries.await_args_list[0].args == (
+        {"incoming": "false", "answered": "false", "offset": 0},
+    )
+    dom = render(view.task_board)[1]
+    lanes = {el.getAttribute("aria-label"): el for el in dom.getElementsByTagName("section")}
+    assert len(lanes["要対応"].getElementsByTagName("article")) == 1
+    assert "利用承認依頼" in lanes["要対応"].toxml()
+    assert "開始日" in lanes["回答待ち"].toxml() and not lanes["回答待ち"].getElementsByTagName("button")
+    assert "月末です" in lanes["完了"].toxml()
+    ctx["me"]["admin"] = True
+    asyncio.run(actions.board_page("open", 20))
+    assert inquiries.await_args_list[2].args == (
+        {"incoming": "true", "answered": "false", "offset": 20},
+    )
+    dom = render(view.task_board)[1]
+    assert "回答待ち" not in [
+        el.getAttribute("aria-label") for el in dom.getElementsByTagName("section")
+    ]
+    assert all(label in dom.toxml() for label in ("回答を送信", "前へ", "次へ"))
+
+
+def test_drop_submits_only_current_card(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。"""
+    view = portal_module("components.task_board")
+    document, event = Mock(), Mock()
+    monkeypatch.setattr(view, "document", document)
+    event.currentTarget.id = "access-right"
+    event.dataTransfer.getData.return_value = "access-right"
+    button = document.getElementById.return_value.querySelector.return_value
+    view.drag_over(event)
+    event.preventDefault.assert_not_called()
+    view.drop_task(event)
+    button.click.assert_not_called()
+    view.drag_start(event)
+    view.drag_over(event)
+    view.drag_end(event)
+    view.drop_task(event)
+    button.click.assert_not_called()
+    view.drag_start(event)
+    view.drop_task(event)
+    view.drop_task(event)
+    button.click.assert_called_once_with()
