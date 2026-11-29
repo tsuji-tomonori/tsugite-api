@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime, timedelta
+from http import HTTPStatus
 from typing import Any
 
+from content.access_log_display import local_time
 from js import document
 from puepy import t
 from routing.portal_navigation import go, load
@@ -131,7 +133,21 @@ def filter_form(
                 "対象環境",
                 [("", "すべて"), ("sandbox", "検証"), ("staging", "準本番"), ("production", "本番")],
             )
-            field("HTTPステータス", "f-status", text=f["status"], placeholder="すべて")
+            choice(
+                "status",
+                "HTTPステータス",
+                [
+                    ("", "すべて"),
+                    *sorted(
+                        {(str(code.value), f"{code.value} {code.phrase}") for code in HTTPStatus}
+                        | {
+                            (str(row["status"]), str(row["status"]))
+                            for row in ctx.get("log_rows", [])
+                            if row["status"] not in HTTPStatus._value2member_map_
+                        }
+                    ),
+                ],
+            )
             if chart:
                 choice("minutes", "集計間隔", [(str(n), str(n) + "分") for n in (1, 5, 15, 60, 1440)])
                 choice("measure", "表示指標", list(MEASURES.items()))
@@ -161,7 +177,7 @@ def graph(pts: list[dict[str, Any]], key: str, minutes: int) -> None:
         with t.div(classes="chart-series", style=f"--buckets:{len(pts)}"):
             with t.div(classes="time-chart"):
                 for p in pts:
-                    label = p["at"][:16] + " UTC · " + str(p[key])
+                    label = local_time(p["at"]) + " · " + str(p[key])
                     t.button(
                         "",
                         type="button",
@@ -173,4 +189,4 @@ def graph(pts: list[dict[str, Any]], key: str, minutes: int) -> None:
                     )
             with t.div(classes="chart-axis"):
                 for p in (pts[0], pts[len(pts) // 2], pts[-1]):
-                    t.span(p["at"][5:16].replace("T", " "))
+                    t.span(local_time(p["at"]), title=p["at"])

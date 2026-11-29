@@ -1301,6 +1301,14 @@ MUTATIONS = (
         "if False:",
         "packages/tools/tests/test_bootstrap_admin.py::test_replaced_user_cannot_be_promoted",
     ),
+    Mutation(
+        "portal-usability",
+        "理由の入力後に利用権取消の確認を省く",
+        "packages/frontend/src/web_app/actions/requests.py",
+        "if verb and not window.confirm(",
+        "if False and not window.confirm(",
+        "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
+    ),
 )
 
 

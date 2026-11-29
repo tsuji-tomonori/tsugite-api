@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from content.access_log_display import local_time
 from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, role_title
@@ -32,7 +33,7 @@ def dashboard_view() -> None:
     with t.div(classes="home-panels"):
         with t.section(classes="box"):
             t.h2("呼び出し件数の推移")
-            t.p("直近24時間・1時間ごと（UTC）", classes="muted")
+            t.p("直近24時間・1時間ごと", classes="muted")
             data = ctx.get("home_metrics")
             if data is None:
                 t.p("メトリクスを取得できませんでした。")
@@ -46,7 +47,7 @@ def dashboard_view() -> None:
                 with t.div(classes="recent-call"):
                     t.strong(str(row["status"]))
                     t.span(row["method"] + " " + (row["operation"] or "操作未確定"))
-                    t.small(row["at"][11:19] + " UTC")
+                    t.small(local_time(row["at"]), title=row["at"])
             if logs is None:
                 t.p("最近の呼び出しを取得できませんでした。")
             elif not logs:

@@ -189,6 +189,6 @@ def retirement_form(
             t.p("移管すると、所属者・配下の組織・API商品・利用権・認証情報を移管先に引き継ぎます。")
             t.p("移管先の所属者にも共有の利用権が適用されます。監査履歴には当時の識別子が残ります。")
         field("移管先", "unit-destination", options=[("", "選択してください"), *candidates])
-        btn(label + "を移管", transfer)
+        btn(label + "を移管", transfer, danger=True)
         t.p("所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。")
-        btn(label + "を削除", remove)
+        btn(label + "を削除", remove, danger=True)

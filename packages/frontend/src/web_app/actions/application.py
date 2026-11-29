@@ -14,13 +14,16 @@ from runtime.portal_ui import ctx, value
 async def apply(asset: dict[str, Any]) -> None:
     """フォームの回答を添えて利用を申請する。"""
     if not value("reason"):
-        raise client.InputError("利用目的を入力してください")
+        raise client.FieldError({"reason": "利用目的を入力してください"})
+    project = value("project")
+    personal = value("grant-kind") == "personal"
+    if project == ctx["me"]["personal_project"] and not personal:
+        raise client.FieldError({"grant-kind": "個人ワークスペースでは「自分だけ」を選んでください。"})
     await access_api.apply(
         asset["id"],
         {
-            "project": value("project"),
-            "personal": value("grant-kind") == "personal"
-            or value("project") == ctx["me"]["personal_project"],
+            "project": project,
+            "personal": personal,
             "environment": value("environment"),
             "reason": value("reason"),
             **product_views.answers(asset, value("environment"), value),

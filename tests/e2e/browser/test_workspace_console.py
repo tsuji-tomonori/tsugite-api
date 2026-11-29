@@ -15,7 +15,7 @@ from tests.support.screenshots import capture_image
 
 
 def menu(page: Page, label: str | re.Pattern[str]) -> None:
-    page.get_by_role("navigation", name="ポータル").get_by_role("button", name=label).click()
+    page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label).click()
 
 
 def open_form(page: Page, summary: str) -> None:

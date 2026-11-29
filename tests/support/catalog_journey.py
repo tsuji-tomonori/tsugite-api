@@ -33,7 +33,21 @@ def navigate(page: Page, label: str) -> None:
     expect(toggle).to_be_visible()
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
-    page.get_by_role("navigation", name="ポータル").get_by_role("button", name=label, exact=True).click()
+    target = page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True)
+    with page.expect_response(lambda response: response.url.endswith("/me")):
+        target.click()
+    expect(page.locator("#portal-nav .nav-item[aria-current=page]")).to_have_text(label)
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+
+
+def submit_application(page: Page) -> None:
+    """利用申請の登録と一覧の読み込みが完了してから結果を調べる。"""
+    with page.expect_response(
+        lambda response: response.request.method == "POST" and response.url.endswith("/requests")
+    ) as submitted:
+        page.get_by_role("button", name="申請する").click()
+    assert submitted.value.ok, submitted.value.status
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true", timeout=30000)
 
 
 def approve_in_browser(browser, owner, url, title, tokens=None):
@@ -88,7 +102,7 @@ def catalog_journey(
             navigate(provider, "提供するAPI")
             provider.get_by_role("button", name="APIを登録", exact=True).click()
             provider.get_by_label("API名", exact=True).fill("棚卸API")
-            provider.get_by_label("API識別名", exact=True).fill("stock-lookup")
+            provider.get_by_label("API識別名（必須）", exact=True).fill("stock-lookup")
             provider.get_by_label("用途・説明").fill("倉庫の在庫を照会する")
             provider.get_by_label("検証の接続先").select_option("sample-sandbox")
             provider.get_by_label("本番の接続先", exact=True).select_option("sample-production")
@@ -114,7 +128,7 @@ def catalog_journey(
             consumer.get_by_role("link", name="棚卸API").click()
             consumer.get_by_role("link", name="利用申請へ進む").click()
             consumer.get_by_label("利用目的").fill("月末の棚卸し")
-            consumer.get_by_role("button", name="申請する").click()
+            submit_application(consumer)
             expect(
                 consumer.get_by_role("row")
                 .filter(has_text="finance · 検証")
@@ -122,7 +136,8 @@ def catalog_journey(
             ).to_be_visible()
             capture(consumer, "03-pending", "利用チームの申請が検証環境で承認待ちになった状態")
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("対象の倉庫を記載してください")
+            provider.get_by_label("承認・却下理由").fill("対象の倉庫を記載してください")
+            provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="却下", exact=True).click()
             expect(provider.get_by_text("finance · 検証 · 却下")).to_be_visible()
             capture(provider, "04-rejected", "提供者が最初の申請を却下した結果")
@@ -137,14 +152,14 @@ def catalog_journey(
             consumer.get_by_label("利用プロジェクト").select_option("finance")
             consumer.locator("#environment").select_option("sandbox")
             consumer.get_by_label("利用目的").fill("岐阜倉庫の月末棚卸し")
-            consumer.get_by_role("button", name="申請する").click()
+            submit_application(consumer)
             expect(
                 consumer.get_by_role("row")
                 .filter(has_text="finance · 検証")
                 .get_by_text("承認待ち", exact=True)
             ).to_be_visible()
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("用途を確認")
+            provider.get_by_label("承認・却下理由").fill("用途を確認")
             provider.get_by_role("button", name="承認", exact=True).click()
             expect(provider.get_by_role("button", name="権限を取り消す")).to_be_visible()
             capture(provider, "05-approved", "利用目的を追記した再申請に権限が付与された状態")
@@ -199,7 +214,7 @@ def catalog_journey(
             consumer.locator("#environment").select_option("production")
             consumer.get_by_label("利用目的").fill("本番の在庫照会")
             consumer.get_by_role("button", name="申請する").click()
-            expect(consumer.get_by_role("alert")).to_contain_text("409")
+            expect(consumer.get_by_role("alert")).to_have_text("対象のAPIまたは環境は申請できません")
             capture(
                 consumer.get_by_role("alert"), "07-unlisted", "掲載取り下げ後の新規申請に対する拒否理由"
             )
@@ -212,7 +227,8 @@ def catalog_journey(
             expect(consumer.get_by_text("HTTP 200", exact=False)).to_be_visible()
         with when("提供者が権限を取り消す"):
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("棚卸し完了")
+            provider.get_by_label("取消理由").fill("棚卸し完了")
+            provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="権限を取り消す").click()
             expect(provider.get_by_text("finance · 検証 · 取消済み")).to_be_visible()
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):

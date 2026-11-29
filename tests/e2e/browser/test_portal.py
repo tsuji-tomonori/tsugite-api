@@ -189,8 +189,20 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 expect(view.get_by_label("キーワードで検索")).to_be_hidden()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
+            first = mobile.locator(".result-table tbody tr").first
+            for title in ("用途", "提供環境", "提供元"):
+                cell = first.locator(f'[data-label="{title}"]')
+                expect(cell).to_be_visible()
+                bounds = cell.bounding_box()
+                assert bounds and 0 <= bounds["x"] < bounds["x"] + bounds["width"] <= 390
             capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
             desktop.get_by_role("button", name="次へ").click()
+            expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
+            assert "page=2" in desktop.url
+            desktop.get_by_label("ページ番号").fill("40")
+            desktop.get_by_role("button", name="移動", exact=True).click()
+            expect(desktop.get_by_text("40 / 40 ページ")).to_be_visible()
+            desktop.go_back()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
             desktop.get_by_role("button", name="前へ").click()
             expect(desktop.get_by_text("1–12 件を表示")).to_be_visible()
@@ -207,6 +219,10 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(6)
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())
+            shared = mobile.url
+            assert "environment=production" in shared and "q=" in shared
+            mobile.reload()
+            expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
             mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")
@@ -314,7 +330,15 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             mode.select_option("light")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
             page.get_by_label("すべての公開APIを検索").fill("配送")
-            page.get_by_label("すべての公開APIを検索").press("Enter")
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            with page.expect_event("dialog"):
+                page.get_by_label("すべての公開APIを検索").press("Enter")
+            expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+            expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
+            page.once("dialog", lambda dialog: dialog.accept())
+            with page.expect_event("dialog"):
+                page.get_by_label("すべての公開APIを検索").press("Enter")
+            expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
             expect(page.locator(".result-table tbody tr")).to_have_count(1)
             expect(link).to_contain_text("配送")
             mode.select_option("auto")
@@ -433,7 +457,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
             user.get_by_role("button", name=re.compile(r"UTC · 1$")).click()
-            denied = user.get_by_role("row").filter(has=user.get_by_role("cell", name="429", exact=True))
+            denied = user.get_by_role("row").filter(
+                has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
+            )
             expect(denied).to_contain_text("GET /items")
             capture(user, "access", "グラフから開いた同じ時間帯のアクセスログ")
             with user.expect_download() as saved:
@@ -471,7 +497,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             provider.get_by_role("button", name="APIを削除").click()
             expect(provider.get_by_text("APIを削除しました")).to_be_visible()
-            navigate(provider, "提供するAPI")
+            expect(provider.locator("#portal-nav [aria-current=page]")).to_have_text("提供するAPI")
             provider.locator("summary").filter(has_text="検索条件").click()
             provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
             provider.get_by_role("button", name="検索", exact=True).click()

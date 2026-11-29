@@ -13,7 +13,7 @@ from app.dependencies import DB, User
 from app.schemas.catalog import Detail
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from tsugite_db.models import Access, Event, Member, MemberProfile
 
 router = APIRouter()
@@ -89,7 +89,17 @@ def detail(
                 reason = last.detail.partition(" ")[2]
             elif last and last.action == "publication.withdraw":
                 outcome = "withdrawn"
+    counts: dict[str, dict[str, int]] = {}
+    if a.owner in actor.owners:
+        groups = (
+            select(Access.environment, Access.status, func.count())
+            .where(Access.asset_id == a.id, Access.status.in_(("pending", "approved")))
+            .group_by(Access.environment, Access.status)
+        )
+        for env, status, count in db.execute(groups):
+            counts.setdefault(env, {})[status] = count
     return Detail(
+        access_counts=counts,
         responsible_label=(profile.full_name if profile else None)
         or (contact.username if contact else a.responsible)
         or a.owner,
