@@ -24,6 +24,7 @@ from .components.runtime import ApiRuntime
 class CatalogStack(Stack):
     def __init__(self, scope: Construct, key: str, **kwargs):
         super().__init__(scope, key, synthesizer=CatalogSynthesizer(), **kwargs)
+        self.tags.set_tag("Name", self.node.path.replace("/", "-"))
         self.tags.set_tag("Component", "Stack")
         self.tags.set_tag("Application", "TsugiteAPI")
         self.tags.set_tag("ManagedBy", "AWS-CDK")
