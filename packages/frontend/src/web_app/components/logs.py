@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from actions.logs import PAGE_SIZE, can_audit, detail_path, download_logs, log_page
-from content.access_log_display import detail_fields, timestamp
+from content.access_log_display import detail_fields, local_time, result_label
 from puepy import t
 from routing.audit_navigation import trace_lookup
 from routing.portal_navigation import go, load
@@ -26,7 +26,8 @@ def logs_view(scope: str = "personal") -> None:
         return
     with t.div(classes="list-tools log-tools"):
         filters_view(False, scope=scope)
-        download_button("アクセスログをダウンロード", action(download_logs))
+        if ctx["log_rows"]:
+            download_button("アクセスログをダウンロード", action(download_logs))
     rows = ctx["log_rows"]
     if not rows:
         t.p("条件に一致するアクセスログはありません。", classes="empty")
@@ -34,6 +35,7 @@ def logs_view(scope: str = "personal") -> None:
     workspace = ctx.get("workspace", {})
     names = {u["id"]: u["name"] for u in workspace.get("units", [])}
     users = {u["subject"]: u["username"] for u in workspace.get("users", [])}
+    assets = {item["asset_id"]: item["name"] for item in ctx.get("dims", [])}
     label = "監査履歴一覧" if scope == "audit" else "アクセスログ一覧"
     with t.div(
         classes="resource-table result-table log-table", tabindex="0", role="region", aria_label=label
@@ -42,11 +44,12 @@ def logs_view(scope: str = "personal") -> None:
             with t.thead():
                 with t.tr():
                     for title in (
-                        "リクエストID",
-                        *(("呼び出し主体", "利用プロジェクト") if scope == "audit" else ()),
-                        "記録時刻（UTC）",
-                        "操作",
+                        "対象API",
                         "HTTPステータス",
+                        *(("呼び出し主体", "利用プロジェクト") if scope == "audit" else ()),
+                        "記録時刻",
+                        "操作",
+                        "リクエストID",
                         "処理時間",
                     ):
                         t.th(title, scope="col")
@@ -54,14 +57,19 @@ def logs_view(scope: str = "personal") -> None:
                 for row in rows[:PAGE_SIZE]:
                     path = detail_path(row["request_id"], ctx["filters"]["unit"], audit=scope == "audit")
                     with t.tr(on_click=action(go, path)):
-                        with t.td():
-                            t.a(row["request_id"], href="#/" + path, classes="mono")
+                        t.td(assets.get(row.get("asset_id", ""), row.get("asset_id")) or "未記録")
+                        status = row["status"]
+                        t.td(
+                            f"{status} {result_label(status)}",
+                            classes="http-failure" if status >= 400 else "http-success",
+                        )
                         if scope == "audit":
                             t.td(users.get(row["actor"], row["actor"]))
                             t.td(names.get(row["project"], row["project"]) or "未記録")
-                        t.td(timestamp(row["at"]).removesuffix(" UTC"))
+                        t.td(local_time(row["at"]), title=row["at"])
                         t.td(row["method"] + " " + (row["operation"] or "未記録"))
-                        t.td(str(row["status"]))
+                        with t.td():
+                            t.a(row["request_id"], href="#/" + path, classes="mono")
                         t.td(f"{row['duration_ms']} ms")
     offset = ctx.get("log_offset", 0)
     with t.nav(classes="pager", aria_label="アクセスログのページ"):

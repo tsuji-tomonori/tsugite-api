@@ -41,8 +41,8 @@
 .result-table thead th { white-space: nowrap; }
 .result-table .btn { white-space: nowrap; }
 @media (max-width: 780px) {
-  /* 狭い画面の横断検索と所属名はナビゲーションを開いたときに表示する。 */
-  #app:has(.workspace[data-nav="closed"]) .mast :is(.global-search, .project) { display: none; }
+  .mast .mode-label { display: inline; }
+  #app:has(.workspace[data-nav="closed"]) .mast .project { display: none; }
   .mast .btn { min-height: 44px; padding-block: 6px; }
   .console-tools { padding-block: 0; }
   .mast .project {
@@ -53,6 +53,20 @@
   .mast .global-search { width: auto; flex: 1 0 55%; }
   .mast:has(.global-search) .identity { flex-grow: 1; }
   .content:has(> .list-tools) > .page-heading .btn { padding-inline: 12px; }
+}
+.btn-danger, .http-failure, .field-error { color: var(--cs-color-text-status-error); }
+.btn-danger { border: 2px solid currentColor; font-weight: 700; }
+.http-success { color: var(--cs-color-text-status-success); }
+[aria-invalid="true"] { outline: 2px solid var(--cs-color-text-status-error); }
+[id$="-copied"] { margin-inline-start: .8rem; }
+.nav-item { text-decoration: none; }
+@media (max-width: 780px) {
+  .result-table table:has(th:nth-child(4)) { min-width: 0; width: 100%; }
+  .result-table table, .result-table tbody, .result-table tbody tr { display: block; }
+  .result-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .result-table tbody tr { margin: .5rem; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; }
+  .result-table tbody tr > :is(th,td) { display: block; min-width: 0; width: auto; padding: .35rem; white-space: normal; }
+  .result-table [data-label]::before { content: attr(data-label); display: block; font-weight: 700; color: var(--secondary); }
 }
 .list-tools > .form-select { width: auto; max-width: 100%; }
 .list-tools > .btn { padding-inline: 12px; }

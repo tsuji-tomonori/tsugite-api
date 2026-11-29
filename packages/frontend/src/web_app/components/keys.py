@@ -96,7 +96,10 @@ def keys_view() -> None:
         ctx.pop("issued_key", None)
 
     async def copy_secret() -> None:
-        await window.navigator.clipboard.writeText(ctx["issued_key"]["secret"])
+        try:
+            await window.navigator.clipboard.writeText(ctx["issued_key"]["secret"])
+        except Exception as exc:
+            raise client.InputError("キー全文を選択して手動でコピーしてください。") from exc
         ctx["message"] = "キーをコピーしました"
 
     async def revoke_key(row: dict[str, Any]) -> None:

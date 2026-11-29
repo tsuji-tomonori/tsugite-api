@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Any
+from urllib.parse import parse_qs, urlencode
 
 from apis import messages as messages_api
 from apis import session as session_api
@@ -12,13 +14,55 @@ from runtime.portal_ui import ctx, route
 from routing.screen_registry import resolve
 
 
+def can_leave() -> bool:
+    """未保存の入力や一度だけ表示する値を閉じる前に確認する。"""
+    if ctx.get("editor_dirty") or ctx.get("issued_key"):
+        if not window.confirm(
+            "未保存の入力または一度だけ表示される認証情報があります。この画面を離れますか？"
+        ):
+            ctx["keep_form"] = True
+            return False
+    ctx.pop("editor_dirty", None)
+    return True
+
+
+def before_unload(event: Any) -> None:
+    """タブを閉じるときも入力を保護する。"""
+    if ctx.get("editor_dirty") or ctx.get("issued_key"):
+        event.preventDefault()
+        event.returnValue = ""
+
+
+async def history_changed() -> None:
+    """戻る・進む・リンク移動で入力を破棄するか確かめる。"""
+    if ctx.get("loaded_hash") != str(window.location.hash) and not can_leave():
+        window.history.pushState(None, "", ctx["loaded_hash"])
+        return
+    await load()
+
+
+def catalog_url(page: str) -> str:
+    """一覧の検索条件を共有できるURLにする。"""
+    values = {
+        "q": ctx["query"],
+        "environment": ctx["env"],
+        "tag": ctx["tag"],
+        "page": str(ctx["page"]) if ctx["page"] != 1 else "",
+    }
+    query = urlencode({key: val for key, val in values.items() if val})
+    return page + ("?" + query if query else "")
+
+
 async def go(page: str, *, query: str | None = None) -> None:
     """画面履歴を更新して遷移する。"""
+    if page != route() and not can_leave():
+        return
     if query is not None or (page in ("catalog", "inventory") and page != route()):
         ctx.update(page=1, query=query or "", env="", tag="")
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
-    window.history.pushState(None, "", "#/" + page)
+    target = catalog_url(page) if page in ("catalog", "inventory") else page
+    window.history.pushState(None, "", "#/" + target)
     await load()
     window.scrollTo(0, 0)
 
@@ -27,7 +71,19 @@ async def load() -> None:
     """現在のURLに対応する画面データを取得する。"""
     if not ctx["me"]:
         return
+    ctx["loaded_hash"] = str(window.location.hash)
     page = route()
+    if page in ("catalog", "inventory"):
+        params = parse_qs(ctx["loaded_hash"].partition("?")[2])
+        number = params.get("page", ["1"])[0]
+        ctx.update(
+            query=params.get("q", [""])[0],
+            env=params.get("environment", [""])[0],
+            tag=params.get("tag", [""])[0],
+            page=int(number)
+            if number.isascii() and number.isdigit() and 0 < len(number) <= 8 and int(number) > 0
+            else 1,
+        )
     screen = resolve(page)
     if screen:
         for key in screen.clear_on_load:

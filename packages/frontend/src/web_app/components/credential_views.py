@@ -342,7 +342,10 @@ def credentials_view(
         ctx.pop("issued_key", None)
 
     async def copy(value: str) -> None:
-        await window.navigator.clipboard.writeText(value)
+        try:
+            await window.navigator.clipboard.writeText(value)
+        except Exception as exc:
+            raise client.InputError("表示されている値を選択して手動でコピーしてください。") from exc
         ctx["message"] = "コピーしました"
 
     if secret.get("mode") and secret.get("subject") == owner:
@@ -360,9 +363,13 @@ def credentials_view(
                     t.code(secret[k], classes="code", id="credential-value-" + k)
                     btn(label + "をコピー", copy, secret[k])
             if secret.get("token") and isinstance(secret.get("expires_in"), int):
-                t.p(f"取得時点の残り有効時間　{secret['expires_in']}秒")
+                t.p(
+                    f"取得時点の残り有効時間　{secret['expires_in'] // 60}分{secret['expires_in'] % 60}秒"
+                )
                 if isinstance(secret.get("refresh_after"), int):
-                    t.p(f"次回更新まで　{secret['refresh_after']}秒")
+                    t.p(
+                        f"次回更新まで　{secret['refresh_after'] // 60}分{secret['refresh_after'] % 60}秒"
+                    )
             t.p("この表示を閉じる前に、必要な値を保管してください。")
             btn("秘密の表示を閉じる", clear)
     named = dict(projects)

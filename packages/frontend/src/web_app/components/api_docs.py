@@ -265,13 +265,26 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str) ->
         sample = schema.get("example", schema.get("default"))
     with t.label(classes="field"):
         required = param["in"] == "path" or param.get("required", False)
-        t.span(param["name"] + "（" + param["in"] + "）" + (" 必須" if required else " 任意"))
+        t.span(param["name"] + "（" + param["in"] + "）" + ("（必須）" if required else "（任意）"))
+        if isinstance(schema, dict) and "enum" in schema:
+            with t.select(id=element_id, required=required, classes="form-select"):
+                t.option("選択してください", value="")
+                for val in schema["enum"]:
+                    t.option(stringify(val), value=stringify(val))
+            return
         t.input(
             id=element_id,
             classes="form-control",
             required=required,
             placeholder=stringify(sample) if sample is not None else type_name(spec, schema),
         )
+
+    if sample is not None:
+
+        def use_example(event: Any) -> None:
+            document.getElementById(element_id).value = stringify(sample)
+
+        t.button("入力例を使用", type="button", classes="btn", on_click=use_example)
 
 
 def curl_command(url: str, options: dict[str, Any]) -> str:
@@ -286,7 +299,9 @@ def curl_command(url: str, options: dict[str, Any]) -> str:
         args.extend(["--header", header])
     if "body" in options:
         args.extend(["--data-raw", shlex.quote(options["body"])])
-    return " ".join(args)
+    return " ".join(
+        (("\\\n  " + arg) if arg.startswith("--") and arg != "--globoff" else arg) for arg in args
+    )
 
 
 def try_operation(
@@ -321,6 +336,29 @@ def try_operation(
         with t.label(classes="field"):
             t.span("送信するリクエスト本文" + ("（必須）" if body.get("required") else "（任意）"))
             t.textarea(id=prefix + "-body", classes="form-control", required=bool(body.get("required")))
+
+        def use_body_example(event: Any) -> None:
+            media = content[value(prefix + "-media")]
+            schema = resolve(spec, media.get("schema", {}))
+            examples = media.get("examples", {})
+            sample = media.get("example")
+            if sample is None and examples:
+                sample = resolve(spec, next(iter(examples.values()))).get("value")
+            if sample is None and isinstance(schema, dict):
+                sample = schema.get("example", schema.get("default"))
+                if sample is None and schema.get("properties"):
+                    sample = {
+                        k: v.get("example", v.get("default"))
+                        for k, v in schema["properties"].items()
+                        if isinstance(v, dict)
+                    }
+            if sample is None:
+                sample = [] if isinstance(schema, dict) and schema.get("type") == "array" else {}
+            document.getElementById(prefix + "-body").value = json.dumps(
+                sample, ensure_ascii=False, indent=2
+            )
+
+        t.button("本文の入力例を使用", type="button", classes="btn", on_click=use_body_example)
 
     async def send(button: Any, out: Any) -> None:
         try:
@@ -368,16 +406,24 @@ def try_operation(
                 audit.dataset.trace = trace
                 audit.hidden = False
             response = await result.string()
+            if len(response) <= 12000:
+                try:
+                    response = json.dumps(json.loads(response), ensure_ascii=False, indent=2)
+                except ValueError:
+                    pass
             if len(response) > 12000:
                 response = response[:12000] + "\n（先頭12,000文字まで表示）"
-            out.textContent = f"HTTP {result.status}\nリクエストID　{trace}\n{response}"
+            success = 200 <= result.status < 300
+            out.className = "code " + ("http-success" if success else "http-failure")
+            out.textContent = f"{'成功' if success else '失敗'}　HTTP {result.status}\nリクエストID　{trace}\n{response}"
         except Exception as exc:
             client.report(
                 exc,
                 method.upper() + " " + path,
                 route="/api/invoke/{key}/{environment}/{project}/{tail:path}",
             )
-            out.textContent = str(exc)
+            out.className = "code http-failure"
+            out.textContent = "実行できませんでした。 " + str(exc)
         finally:
             button.disabled = False
             button.removeAttribute("aria-busy")
@@ -402,7 +448,10 @@ def try_operation(
             await window.navigator.clipboard.writeText(
                 document.getElementById(prefix + "-curl").textContent
             )
-            document.getElementById(prefix + "-copied").textContent = "コピーしました"
+            notice = document.getElementById(prefix + "-copied")
+            notice.textContent = "コピーしました"
+            await asyncio.sleep(2)
+            notice.textContent = ""
         except Exception:
             document.getElementById(
                 prefix + "-copied"

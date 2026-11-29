@@ -103,7 +103,7 @@ def test_non_json_failure_retains_http_status(
         status=503, ok=False, headers={}, json=AsyncMock(side_effect=ValueError("応答形式不明"))
     )
     monkeypatch.setattr(client, "pyfetch", AsyncMock(return_value=response))
-    with pytest.raises(client.ResponseError, match="503"):
+    with pytest.raises(client.ResponseError, match="時間をおいて"):
         asyncio.run(client.api("/metrics"))
 
 

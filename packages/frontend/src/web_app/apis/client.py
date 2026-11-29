@@ -25,6 +25,14 @@ class InputError(ValueError):
     """ポータルの入力または認証の条件を満たさない。"""
 
 
+class FieldError(InputError):
+    """修正が必要な入力欄と理由を保持する。"""
+
+    def __init__(self, fields: dict[str, str]) -> None:
+        self.fields = fields
+        super().__init__(" ".join(fields.values()))
+
+
 class ResponseStatusError(Exception):
     """アプリに到達する前にHTTPエラー応答を受け取った。"""
 
@@ -45,7 +53,7 @@ def screen() -> str | None:
     """ログに残せる画面識別子を返す。"""
     if not viewer():
         return "login"
-    page = str(window.location.hash).lstrip("#/").partition("/")[0] or "home"
+    page = str(window.location.hash).lstrip("#/").partition("?")[0].partition("/")[0] or "home"
     return page if page in SCREENS else None
 
 
@@ -106,7 +114,7 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
     if data is not None:
         headers["Content-Type"] = "application/json"
         opts["body"] = json.dumps(data)
-    # The first segment comes from the portal call site; all dynamic IDs follow it.
+    # 可変の識別子を除いたパスを記録する。
     endpoint = "/api/" + path.split("?", 1)[0].strip("/").split("/", 1)[0]
     try:
         result = await pyfetch(prefix + path, **opts)
@@ -130,12 +138,46 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
         if result.status == 401:
             store.removeItem("access")
         if not result.headers.get("x-request-id"):
-            # An edge service may reject the request before the application sees it.
+            # アプリに到達する前の拒否を記録する。
             report(ResponseStatusError(), "fetch", route=endpoint, method=method, status=result.status)
         detail = value.get("detail") if isinstance(value, dict) else None
         if isinstance(detail, list):
-            detail = "入力内容を確認してください"
-        raise ResponseError(f"{detail or '処理できませんでした'} ({result.status})")
+            fields = {}
+            for issue in detail:
+                if not isinstance(issue, dict):
+                    continue
+                loc = [str(k) for k in issue.get("loc", []) if k not in ("body", "query", "path")]
+                key = ".".join(loc)
+                kind = issue.get("type", "")
+                limits = issue.get("ctx", {})
+                if kind == "string_pattern_mismatch" and key == "slug":
+                    message = (
+                        "先頭を半角英小文字にし、英小文字・数字・単語間のハイフンで入力してください。"
+                    )
+                elif kind == "string_too_short":
+                    message = f"{limits.get('min_length', 1)}文字以上で入力してください。"
+                elif kind == "string_too_long":
+                    message = f"{limits.get('max_length')}文字以内で入力してください。"
+                elif kind == "missing":
+                    message = "入力してください。"
+                else:
+                    message = issue.get("msg") or "入力内容を確認してください。"
+                fields[key] = f"{key}：{message}" if key else str(message)
+            if fields:
+                raise FieldError(fields)
+        fallback = {
+            401: "セッションの有効期限が切れました。再度ログインしてください。",
+            403: "この操作を行う権限がありません。",
+        }
+        raise ResponseError(
+            str(
+                detail
+                if isinstance(detail, str)
+                else fallback.get(
+                    result.status, "処理できませんでした。時間をおいて再度お試しください。"
+                )
+            )
+        )
     return value
 
 

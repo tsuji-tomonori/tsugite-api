@@ -14,7 +14,7 @@ from runtime.portal_ui import ctx, value
 async def apply(asset: dict[str, Any]) -> None:
     """フォームの回答を添えて利用を申請する。"""
     if not value("reason"):
-        raise client.InputError("利用目的を入力してください")
+        raise client.FieldError({"reason": "利用目的を入力してください"})
     await access_api.apply(
         asset["id"],
         {

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from actions.application import apply
+from js import document
 from puepy import t
 from runtime.portal_ui import ctx
 
@@ -18,7 +19,7 @@ def application_page() -> None:
     if not a:
         t.p("APIを読み込み中…")
         return
-    t.p(a["name"])
+    t.h2(a["name"])
     t.a("APIの詳細に戻る", href="#/api/" + a["id"])
     if not a["published"]:
         t.p("このAPIは現在、新規の利用申請を受け付けていません。")
@@ -28,16 +29,27 @@ def application_page() -> None:
 
 def application_panel(a: dict[str, Any], me: dict[str, Any]) -> None:
     """対象と利用条件を入力する欄を組み立てる。"""
+
+    def project_changed(event: Any) -> None:
+        control = document.getElementById("grant-kind")
+        personal = event.target.value == me["personal_project"]
+        control.disabled = personal
+        if personal:
+            control.value = "personal"
+
     with t.section(classes="box"):
         field(
             "利用プロジェクト",
             "project",
+            on_change=project_changed,
             required=True,
             options=[(p, p) for p in me["projects"]] + [(me["personal_project"], "個人ワークスペース")],
         )
         field(
             "申請対象",
             "grant-kind",
+            disabled=not me["projects"],
+            text="project" if me["projects"] else "personal",
             required=True,
             options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
         )

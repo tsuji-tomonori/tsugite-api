@@ -33,7 +33,7 @@ def navigate(page: Page, label: str) -> None:
     expect(toggle).to_be_visible()
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
-    page.get_by_role("navigation", name="ポータル").get_by_role("button", name=label, exact=True).click()
+    page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True).click()
 
 
 def approve_in_browser(browser, owner, url, title, tokens=None):
@@ -122,7 +122,8 @@ def catalog_journey(
             ).to_be_visible()
             capture(consumer, "03-pending", "利用チームの申請が検証環境で承認待ちになった状態")
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("対象の倉庫を記載してください")
+            provider.get_by_label("承認・却下理由").fill("対象の倉庫を記載してください")
+            provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="却下", exact=True).click()
             expect(provider.get_by_text("finance · 検証 · 却下")).to_be_visible()
             capture(provider, "04-rejected", "提供者が最初の申請を却下した結果")
@@ -144,7 +145,7 @@ def catalog_journey(
                 .get_by_text("承認待ち", exact=True)
             ).to_be_visible()
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("用途を確認")
+            provider.get_by_label("承認・却下理由").fill("用途を確認")
             provider.get_by_role("button", name="承認", exact=True).click()
             expect(provider.get_by_role("button", name="権限を取り消す")).to_be_visible()
             capture(provider, "05-approved", "利用目的を追記した再申請に権限が付与された状態")
@@ -212,7 +213,8 @@ def catalog_journey(
             expect(consumer.get_by_text("HTTP 200", exact=False)).to_be_visible()
         with when("提供者が権限を取り消す"):
             navigate(provider, "届いた申請")
-            provider.get_by_label("判断・取下げの理由").fill("棚卸し完了")
+            provider.get_by_label("取消理由").fill("棚卸し完了")
+            provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="権限を取り消す").click()
             expect(provider.get_by_text("finance · 検証 · 取消済み")).to_be_visible()
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):

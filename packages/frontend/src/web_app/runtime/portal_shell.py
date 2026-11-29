@@ -135,6 +135,14 @@ class Portal(Page):
             with t.div(classes="crumb", aria_label="現在地"):
                 t.a("継手API", href="#/home")
                 t.span("›", aria_hidden="true")
+                if (
+                    screen
+                    and screen.parent
+                    and (parent := resolve(screen.parent))
+                    and parent.path != screen.path
+                ):
+                    t.a(parent.page_title(), href="#/" + parent.path)
+                    t.span("›", aria_hidden="true")
                 t.strong(title)
             if active != "guide":
                 t.a(
@@ -154,9 +162,9 @@ class Portal(Page):
                                 entry.menu_paths
                                 and (page == entry.path or page.startswith(entry.path + "/"))
                             )
-                            t.button(
+                            t.a(
                                 entry.page_title(),
-                                type="button",
+                                href="#/" + entry.path,
                                 classes="nav-item active" if selected else "nav-item",
                                 aria_current="page" if selected else "false",
                                 on_click=action(go, entry.path),

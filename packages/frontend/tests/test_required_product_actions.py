@@ -68,6 +68,11 @@ def test_search_resets_page_and_submits_filters(
         "page_size": 12,
         "page": 1,
     }
+    monkeypatch.setattr(action.window, "history", Mock(), raising=False)
+    monkeypatch.setattr(action.window, "scrollTo", Mock(), raising=False)
+    monkeypatch.setattr(
+        client, "request_rows", AsyncMock(return_value=[{"asset_id": "warehouse", "status": "approved"}])
+    )
     backend = AsyncMock(return_value=response)
     monkeypatch.setattr(client, "request_object", backend)
     monkeypatch.setattr(action, "load", AsyncMock(side_effect=lambda: None))
@@ -83,6 +88,7 @@ def test_search_resets_page_and_submits_filters(
         "environment": ["production"],
         "tag": ["物流"],
     }
+    assert state["catalog_status"] == {"warehouse": {"approved"}}
     assert state["rows"] == response["items"]
     assert state["page"] == 1 and state["total"] == 1
     asyncio.run(action.turn_page(2))

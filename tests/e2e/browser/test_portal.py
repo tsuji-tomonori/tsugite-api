@@ -189,6 +189,12 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 expect(view.get_by_label("キーワードで検索")).to_be_hidden()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
+            first = mobile.locator(".result-table tbody tr").first
+            for title in ("用途", "提供環境", "提供元"):
+                cell = first.locator(f'[data-label="{title}"]')
+                expect(cell).to_be_visible()
+                bounds = cell.bounding_box()
+                assert bounds and 0 <= bounds["x"] < bounds["x"] + bounds["width"] <= 390
             capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
             desktop.get_by_role("button", name="次へ").click()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
