@@ -10,14 +10,27 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     outputs:
       suites: ${{ steps.plan.outputs.suites }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - id: plan
-        run: python3 -c 'import json; from packages.tools.ci.ci_scope import configured_suites; print("suites=" + json.dumps(configured_suites()))' >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m packages.tools.ci.ci_scope --main-suites
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.plan.outputs.reused == 'true'
+        with:
+          name: main-coverage-reused
+          path: artifacts/coverage-parts/
+          if-no-files-found: error
   measure:
     needs: plan
+    if: needs.plan.outputs.suites != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +59,11 @@ jobs:
           path: artifacts/coverage-parts/
           if-no-files-found: error
   baseline:
-    needs: measure
+    needs: [plan, measure]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      ((needs.plan.outputs.suites == '[]' && needs.measure.result == 'skipped') ||
+       (needs.plan.outputs.suites != '[]' && needs.measure.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
