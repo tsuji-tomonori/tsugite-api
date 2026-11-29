@@ -62,6 +62,8 @@ async def go(page: str, *, query: str | None = None) -> None:
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
     target = catalog_url(page) if page in ("catalog", "inventory") else page
+    if target != route() and (browser := getattr(window, "portalUX", None)):
+        browser.loading()
     window.history.pushState(None, "", "#/" + target)
     await load()
     window.scrollTo(0, 0)

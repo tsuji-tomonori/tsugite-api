@@ -54,9 +54,12 @@
   .mast:has(.global-search) .identity { flex-grow: 1; }
   .content:has(> .list-tools) > .page-heading .btn { padding-inline: 12px; }
 }
-.btn-danger, .http-failure, .field-error { color: var(--cs-color-text-status-error); }
+.btn-danger, .http-failure, .field-error { color: light-dark(#842222, #ffc0b6); }
 .btn-danger { border: 2px solid currentColor; font-weight: 700; }
-.http-success { color: var(--cs-color-text-status-success); }
+.http-success { color: light-dark(#19562b, #a7e7b4); }
+.code:is(.http-success, .http-failure) { color: var(--ink); border-inline-start: 4px solid; }
+.code.http-success { border-inline-start-color: light-dark(#19562b, #a7e7b4); }
+.code.http-failure { border-inline-start-color: light-dark(#842222, #ffc0b6); }
 [aria-invalid="true"] { outline: 2px solid var(--cs-color-text-status-error); }
 [id$="-copied"] { margin-inline-start: .8rem; }
 .nav-item { text-decoration: none; }
@@ -67,7 +70,8 @@
   .result-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .result-table tbody tr { margin: .5rem; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; }
   .result-table tbody tr > :is(th,td) { display: block; min-width: 0; width: auto; padding: .35rem; white-space: normal; }
-  .result-table [data-label]::before { content: attr(data-label); display: block; font-weight: 700; color: var(--secondary); }
+  .result-table tbody tr[hidden] { display: none; }
+  .result-table [data-label]::before { content: attr(data-label) / ""; display: block; font-weight: 700; color: var(--secondary); }
 }
 .list-tools > .form-select { width: auto; max-width: 100%; }
 .list-tools > .btn { padding-inline: 12px; }

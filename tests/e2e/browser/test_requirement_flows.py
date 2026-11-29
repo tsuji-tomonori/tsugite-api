@@ -69,7 +69,7 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     withdraw.press("Enter")
     expect(reason).to_be_focused()
     expect(reason).to_have_attribute("aria-invalid", "true")
-    expect(page.locator("#" + str(reason.get_attribute("aria-describedby")))).to_have_text(
+    expect(page.locator(f'[id="{reason.get_attribute("aria-describedby")}"]')).to_have_text(
         "理由を入力してください。"
     )
     reason.fill("利用計画変更")

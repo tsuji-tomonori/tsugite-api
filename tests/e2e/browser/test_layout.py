@@ -177,7 +177,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page.reload()
                 nav = page.get_by_role("navigation", name="ポータル")
                 expect(nav).to_be_visible(timeout=30000)
-                labels = nav.get_by_role("button").all_text_contents()
+                labels = nav.get_by_role("link").all_text_contents()
                 assert labels
                 for label in labels:
                     navigate(page, label)

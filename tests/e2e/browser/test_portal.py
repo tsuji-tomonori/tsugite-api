@@ -330,6 +330,10 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             mode.select_option("light")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
             page.get_by_label("すべての公開APIを検索").fill("配送")
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            page.get_by_label("すべての公開APIを検索").press("Enter")
+            expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
+            page.once("dialog", lambda dialog: dialog.accept())
             page.get_by_label("すべての公開APIを検索").press("Enter")
             expect(page.locator(".result-table tbody tr")).to_have_count(1)
             expect(link).to_contain_text("配送")
@@ -449,7 +453,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
             user.get_by_role("button", name=re.compile(r"UTC · 1$")).click()
-            denied = user.get_by_role("row").filter(has=user.get_by_role("cell", name="429", exact=True))
+            denied = user.get_by_role("row").filter(
+                has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
+            )
             expect(denied).to_contain_text("GET /items")
             capture(user, "access", "グラフから開いた同じ時間帯のアクセスログ")
             with user.expect_download() as saved:

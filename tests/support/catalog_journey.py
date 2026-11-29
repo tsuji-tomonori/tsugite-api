@@ -33,7 +33,10 @@ def navigate(page: Page, label: str) -> None:
     expect(toggle).to_be_visible()
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
-    page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True).click()
+    target = page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True)
+    target.click()
+    expect(page.locator("#portal-nav .nav-item[aria-current=page]")).to_have_text(label)
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 
 def approve_in_browser(browser, owner, url, title, tokens=None):

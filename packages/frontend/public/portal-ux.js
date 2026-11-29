@@ -98,7 +98,15 @@
       .find(el => el.tagName === snapshot.tag && el.textContent === snapshot.text);
     replacement?.focus({preventScroll:true});
   }
-  window.portalUX = {capture, restore, feedback, fields,
+  function loading() {
+    const content = document.querySelector(".content");
+    if (!content) return;
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "読み込み中…";
+    content.replaceChildren(status);
+  }
+  window.portalUX = {capture, restore, feedback, fields, loading,
     localTime(value) {
       const date = new Date(value);
       return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
