@@ -2,7 +2,7 @@
 
 # Database のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -20,208 +20,343 @@
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole`](#r-schemaproviderframeworkoneventservicerole112b01e5) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy`](#r-schemaproviderframeworkoneventserviceroledefaultpolicyb5a9a421) | `AWS::IAM::Policy` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Database`](#r-database) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database` |
-| [`TsugiteApi-Database-Migration`](#r-migrationc13a4580) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database-Migration` |
-| [`TsugiteApi-Database-Migration-ServiceRole`](#r-migrationserviceroled1a96261) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database-Migration-ServiceRole` |
-| [`TsugiteApi-Database-MigrationLogs`](#r-migrationlogs670d4322) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database-MigrationLogs` |
-| [`TsugiteApi-Database-SchemaProvider-framework-onEvent`](#r-schemaproviderframeworkonevent33cc9cf6) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database-SchemaProvider-framework-onEvent` |
-| [`TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole`](#r-schemaproviderframeworkoneventservicerole112b01e5) | `TsugiteAPI` | `Database` | `AWS-CDK` | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-database"></a>
 
-### `TsugiteApi-Database`
+## `TsugiteApi-Database`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::DSQL::Cluster`
+
+用途　カタログの商品、申請、利用権を永続化する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-dsql-cluster-deletionpolicy) |
-| `DeletionProtectionEnabled` | `true` | [`DeletionProtectionEnabled`](parameters.md#p-aws-dsql-cluster-deletionprotectionenabled) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-dsql-cluster-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `DeletionProtectionEnabled` | このクラスターで削除保護が有効になっているかどうか。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database` |
 
 <a id="r-migrationc13a4580"></a>
 
-### `TsugiteApi-Database-Migration`
+## `TsugiteApi-Database-Migration`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Database-Migration-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `a838dc01a3dc5f95cfb73a33b1cd528974afcbcde3799b6973d1600fac04c964.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.DSQL_HOST` | `${GetAtt:TsugiteApi-Database.Endpoint}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.DSQL_USER` | `admin` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Environment.Variables.SPEC_BUCKET` | `${Ref:TsugiteApi-Runtime-Specifications}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `app.migrate.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Runtime-Dependencies}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `LoggingConfig.LogGroup` | `${Ref:TsugiteApi-Database-MigrationLogs}` | [`LoggingConfig.LogGroup`](parameters.md#p-aws-lambda-function-loggingconfig-loggroup) |
-| `MemorySize` | `768` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-Database-Migration-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `60` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `a838dc01a3dc5f95cfb73a33b1cd528974afcbcde3799b6973d1600fac04c964.zip` |
+| `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
+| `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `admin` |
+| `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `app.migrate.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Database-MigrationLogs}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Database-Migration-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `60` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database-Migration` |
 
 <a id="r-databasemigrationcurrentversiondda7f324d136f0248d87fb0140861d5ebab98c33"></a>
 
-### `TsugiteApi-Database-Migration-CurrentVersion`
+## `TsugiteApi-Database-Migration-CurrentVersion`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Version`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新するための関数コードと設定を固定し、切り戻し先を保持する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:DatabaseMigrationCurrentVersionDDA7F324d136f0248d87fb0140861d5ebab98c33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
-| `FunctionName` | `${Ref:TsugiteApi-Database-Migration}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F324d136f0248d87fb0140861d5ebab98c33Commit}` |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-migrationserviceroled1a96261"></a>
 
-### `TsugiteApi-Database-Migration-ServiceRole`
+## `TsugiteApi-Database-Migration-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database-Migration-ServiceRole` |
 
 <a id="r-migrationserviceroledefaultpolicyadf9dcd5"></a>
 
-### `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`
+## `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action[0]` | `logs:CreateLogStream` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[1]` | `logs:PutLogEvents` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${GetAtt:TsugiteApi-Database-MigrationLogs.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `dsql:DbConnectAdmin` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `${GetAtt:TsugiteApi-Database.ResourceArn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action` | `s3:PutObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Resource` | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/a4f3861065a34e548e7b6998e9651858/05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6.json` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `MigrationServiceRoleDefaultPolicyADF9DCD5` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Database-Migration-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Database-MigrationLogs.Arn}` |
+| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `dsql:DbConnectAdmin` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Database.ResourceArn}` |
+| `PolicyDocument.Statement[2].Action` | ポリシー文書。 | `s3:PutObject` |
+| `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/a4f3861065a34e548e7b6998e9651858/05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6.json` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `MigrationServiceRoleDefaultPolicyADF9DCD5` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Database-Migration-ServiceRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-databasemigrationmigration0da171fd"></a>
 
-### `TsugiteApi-Database-Migration-migration`
+## `TsugiteApi-Database-Migration-migration`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Alias`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新するときの呼び出し先を選択した公開版に固定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `FunctionName` | `${Ref:TsugiteApi-Database-Migration}` | [`FunctionName`](parameters.md#p-aws-lambda-alias-functionname) |
-| `FunctionVersion.Fn::If[0]` | `DatabaseMigrationFollowDeploymentD585B672` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[1]` | `${GetAtt:TsugiteApi-Database-Migration-CurrentVersion.Version}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `FunctionVersion.Fn::If[2]` | `${Ref:LiveVersionMigration}` | [`FunctionVersion`](parameters.md#p-aws-lambda-alias-functionversion) |
-| `Name` | `live` | [`Name`](parameters.md#p-aws-lambda-alias-name) |
+| `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
+| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `DatabaseMigrationFollowDeploymentD585B672` |
+| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Database-Migration-CurrentVersion.Version}` |
+| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionMigration}` |
+| `Name` | エイリアスの名前。 | `live` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-migrationlogs670d4322"></a>
 
-### `TsugiteApi-Database-MigrationLogs`
+## `TsugiteApi-Database-MigrationLogs`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　配備するアプリに合わせてデータベースのスキーマを更新するときの実行ログを保存し、失敗の原因を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `30` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database-MigrationLogs` |
 
 <a id="r-schema"></a>
 
-### `TsugiteApi-Database-Schema`
+## `TsugiteApi-Database-Schema`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::CloudFormation::CustomResource`
+
+用途　スタック更新時にスキーマの変更を検出して移行を開始する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-aws-cloudformation-customresource-deletionpolicy) |
-| `DependsOn[0]` | `TsugiteApi-Chat-Decision-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Chat-Decision-decision` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[2]` | `TsugiteApi-Chat-Decision` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[3]` | `TsugiteApi-Chat-DecisionDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[4]` | `TsugiteApi-Chat-DecisionLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[5]` | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[6]` | `TsugiteApi-Chat-DecisionRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[7]` | `TsugiteApi-Chat-DecisionWeights` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[8]` | `TsugiteApi-Chat-Generate-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[9]` | `TsugiteApi-Chat-Generate-generate` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[10]` | `TsugiteApi-Chat-Generate` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[11]` | `TsugiteApi-Chat-GenerateLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[12]` | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[13]` | `TsugiteApi-Chat-GenerateRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[14]` | `TsugiteApi-Chat-Jobs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[15]` | `TsugiteApi-Chat-SdkDependencies` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[16]` | `TsugiteApi-Chat-Tool-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[17]` | `TsugiteApi-Chat-Tool` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[18]` | `TsugiteApi-Chat-Tool-tool` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[19]` | `TsugiteApi-Chat-ToolLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[20]` | `TsugiteApi-Chat-ToolRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[21]` | `TsugiteApi-Chat-ToolRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[22]` | `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[23]` | `TsugiteApi-Chat-Worker-chat-worker` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[24]` | `TsugiteApi-Chat-Worker-CurrentVersion` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[25]` | `TsugiteApi-Chat-Worker` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[26]` | `TsugiteApi-Chat-WorkerLogs` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[27]` | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `DependsOn[28]` | `TsugiteApi-Chat-WorkerRole` | [`DependsOn`](parameters.md#p-aws-cloudformation-customresource-dependson) |
-| `CatalogSample.digest` | `05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `CatalogSample.id` | `a4f3861065a34e548e7b6998e9651858` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `CatalogSample.name` | `配送追跡（配備サンプル）` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `CatalogSample.product` | `parcel-tracking` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `CatalogSample.slug` | `tsugite-sample-parcel` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `CatalogSample.target` | `stock-sandbox` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `ChatRoleArn` | `${GetAtt:TsugiteApi-Chat-WorkerRole.Arn}` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `Revision` | `8f28a7b0837a1f7ae471530836cba9be8fb1360155a7b7b7eb6c29c9fbe80f01` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `RuntimeRoleArn` | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` | [`.*`](parameters.md#p-aws-cloudformation-customresource--key) |
-| `ServiceToken` | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent.Arn}` | [`ServiceToken`](parameters.md#p-aws-cloudformation-customresource-servicetoken) |
-| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-aws-cloudformation-customresource-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Delete` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-Decision-CurrentVersion` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-Decision-decision` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Chat-Decision` |
+| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionDependencies` |
+| `DependsOn[4]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionLogs` |
+| `DependsOn[5]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` |
+| `DependsOn[6]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole` |
+| `DependsOn[7]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionWeights` |
+| `DependsOn[8]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-CurrentVersion` |
+| `DependsOn[9]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-generate` |
+| `DependsOn[10]` | 先に作成するリソース | `TsugiteApi-Chat-Generate` |
+| `DependsOn[11]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateLogs` |
+| `DependsOn[12]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` |
+| `DependsOn[13]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole` |
+| `DependsOn[14]` | 先に作成するリソース | `TsugiteApi-Chat-Jobs` |
+| `DependsOn[15]` | 先に作成するリソース | `TsugiteApi-Chat-SdkDependencies` |
+| `DependsOn[16]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-CurrentVersion` |
+| `DependsOn[17]` | 先に作成するリソース | `TsugiteApi-Chat-Tool` |
+| `DependsOn[18]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-tool` |
+| `DependsOn[19]` | 先に作成するリソース | `TsugiteApi-Chat-ToolLogs` |
+| `DependsOn[20]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole-DefaultPolicy` |
+| `DependsOn[21]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole` |
+| `DependsOn[22]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig` |
+| `DependsOn[23]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker` |
+| `DependsOn[24]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-CurrentVersion` |
+| `DependsOn[25]` | 先に作成するリソース | `TsugiteApi-Chat-Worker` |
+| `DependsOn[26]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerLogs` |
+| `DependsOn[27]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
+| `DependsOn[28]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
+| `CatalogSample.digest` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6` |
+| `CatalogSample.id` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `a4f3861065a34e548e7b6998e9651858` |
+| `CatalogSample.name` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `配送追跡（配備サンプル）` |
+| `CatalogSample.product` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `parcel-tracking` |
+| `CatalogSample.slug` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `tsugite-sample-parcel` |
+| `CatalogSample.target` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `stock-sandbox` |
+| `ChatRoleArn` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `${GetAtt:TsugiteApi-Chat-WorkerRole.Arn}` |
+| `Revision` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `8f28a7b0837a1f7ae471530836cba9be8fb1360155a7b7b7eb6c29c9fbe80f01` |
+| `RuntimeRoleArn` | AWSのリソースタイプ定義::CloudFormation::CustomResource | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
+| `ServiceToken` | Amazon トピック ARN や Lambda 関数 ARN などのサービストークン。 | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent.Arn}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-schemaproviderframeworkonevent33cc9cf6"></a>
 
-### `TsugiteApi-Database-SchemaProvider-framework-onEvent`
+## `TsugiteApi-Database-SchemaProvider-framework-onEvent`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　CloudFormationの要求を移行関数に渡し、結果を返す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `5c9fd00ba20b9f0f8161f2bd2ccae0f9c29df2b76d34155b8bf281abc354adc8.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Description` | `AWS CDK resource provider framework - onEvent (TsugiteApi/Database/SchemaProvider)` | [`Description`](parameters.md#p-aws-lambda-function-description) |
-| `Environment.Variables.USER_ON_EVENT_FUNCTION_ARN` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `framework.onEvent` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `LoggingConfig.ApplicationLogLevel` | `FATAL` | [`LoggingConfig.ApplicationLogLevel`](parameters.md#p-aws-lambda-function-loggingconfig-applicationloglevel) |
-| `LoggingConfig.LogFormat` | `JSON` | [`LoggingConfig.LogFormat`](parameters.md#p-aws-lambda-function-loggingconfig-logformat) |
-| `Role` | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `nodejs24.x` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `900` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `5c9fd00ba20b9f0f8161f2bd2ccae0f9c29df2b76d34155b8bf281abc354adc8.zip` |
+| `Description` | 関数の説明。 | `AWS CDK resource provider framework - onEvent (TsugiteApi/Database/SchemaProvider)` |
+| `Environment.Variables.USER_ON_EVENT_FUNCTION_ARN` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Database-Migration-migration}` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `framework.onEvent` |
+| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `FATAL` |
+| `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `nodejs24.x` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `900` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database-SchemaProvider-framework-onEvent` |
 
 <a id="r-schemaproviderframeworkoneventservicerole112b01e5"></a>
 
-### `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole`
+## `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　CloudFormationの要求を移行関数に渡し、結果を返すための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Database` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
 
 <a id="r-schemaproviderframeworkoneventserviceroledefaultpolicyb5a9a421"></a>
 
-### `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy`
+## `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　CloudFormationの要求を移行関数に渡し、結果を返すために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action` | `lambda:InvokeFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `lambda:GetFunction` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `${Ref:TsugiteApi-Database-Migration-migration}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `SchemaProviderframeworkonEventServiceRoleDefaultPolicyB5A9A421` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Database-Migration-migration}` |
+| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `lambda:GetFunction` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Database-Migration-migration}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `SchemaProviderframeworkonEventServiceRoleDefaultPolicyB5A9A421` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |

@@ -23,39 +23,23 @@ CDK_URL = "https://registry.npmjs.org/@aws-cdk/aws-service-spec/-/aws-service-sp
 CDK_SHA = "6b2b93cc4e188f742276b91857b0dec6c3aa84618d2e071b8cfe6e8d52002d7e"
 MODEL_URL = "https://argos-net.com/v1/translate-en_ja-1_1.argosmodel"
 MODEL_SHA = "16300cc4eaa85320520cabcf433b63d01be40ef6966251de72043a083408f716"
-LABELS = {
-    "string": "文字列",
-    "integer": "整数",
-    "number": "数値",
-    "boolean": "真偽値",
-    "array": "配列",
-    "object": "オブジェクト",
-    "null": "null",
-}
-LIMITS = {
-    "minimum": "最小",
-    "maximum": "最大",
-    "exclusiveMinimum": "下限（含まない）",
-    "exclusiveMaximum": "上限（含まない）",
-    "multipleOf": "倍数",
-    "minLength": "最小文字数",
-    "maxLength": "最大文字数",
-    "minItems": "最小要素数",
-    "maxItems": "最大要素数",
-    "pattern": "パターン",
-    "format": "形式",
+# CDKのBucketDeploymentがプロバイダーに渡す設定。
+CDK_BUCKET_DEPLOYMENT = {
+    "DestinationBucketName": "画面ファイルを展開する配備先S3バケットの名前。",
+    "DistributionId": "配備後にキャッシュを無効化するCloudFrontディストリビューションのID。",
+    "DistributionPaths": "配備後にCloudFrontのキャッシュを無効化するパス。",
+    "OutputObjectKeys": "配布元のオブジェクトキーをカスタムリソースの応答に含めるかどうか。",
+    "Prune": "配布物に含まれないファイルを同期時に配備先から削除するかどうか。",
+    "ServiceToken": "CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。",
+    "SourceBucketNames": "配布用アーカイブを格納するS3バケットの名前。",
+    "SourceObjectKeys": "配布用アーカイブを指定するS3オブジェクトキー。",
+    "WaitForDistributionInvalidation": "CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。",
 }
 ATTRIBUTES = {
-    "DependsOn": ("先に作成するリソース", "同じテンプレートのリソース参照"),
-    "Condition": ("作成条件", "Conditions に定義した条件名"),
-    "DeletionPolicy": (
-        "スタック削除時の扱い",
-        "Delete / Retain / RetainExceptOnCreate / Snapshot（対応リソースのみ）",
-    ),
-    "UpdateReplacePolicy": (
-        "置き換え後の旧リソースの扱い",
-        "Delete / Retain / Snapshot（対応リソースのみ）",
-    ),
+    "DependsOn": "先に作成するリソース",
+    "Condition": "作成条件",
+    "DeletionPolicy": "スタック削除時の扱い",
+    "UpdateReplacePolicy": "置き換え後の旧リソースの扱い",
 }
 
 
@@ -123,23 +107,6 @@ def resolve(schema, node):
     return node
 
 
-def domain(node):
-    types = node.get("type", [])
-    pieces = [LABELS.get(t, t) for t in ([types] if isinstance(types, str) else types)]
-    choices = node.get("enum")
-    if not choices:
-        description = node.get("description", "")
-        explicit = re.search(r"\bvalid values are (.+?)(?:\.(?:\s|$)|$)", description, re.I)
-        if explicit and re.fullmatch(r"(?:`+[^`]+`+|\s|,|or|and)+", explicit[1]):
-            choices = re.findall(r"`+([^`]+)`+", explicit[1])
-        elif "One of the following:" in description:
-            choices = re.findall(r"^\s*`+([^`]+)`+\s*:", description, re.M)
-    if choices:
-        pieces.append("候補 " + " / ".join(str(x) for x in choices))
-    pieces.extend(f"{label} {node[key]}" for key, label in LIMITS.items() if key in node)
-    return "、".join(pieces) or "スキーマに明記なし"
-
-
 def summary(description):
     plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", description).replace("`", "")
     plain = " ".join(plain.split())
@@ -154,41 +121,30 @@ def matches(pattern, key):
 
 
 def definition(schema, path):
-    """配列や組み込み関数、自由形式のJSONでは、制約を適用する項目名も返す。"""
+    """配列や自由形式のJSONには、公開仕様で説明のある最も近い親項目の定義を使う。"""
     tokens = re.findall(r"[^.\[\]]+|\[\d+\]", path)
     first = tokens.pop(0)
     if first != "Properties":
-        description, allowed = ATTRIBUTES.get(
-            first, ("CloudFormationのリソース属性", "属性の仕様を参照")
-        )
-        return first, description, allowed
+        return ATTRIBUTES.get(first, "CloudFormationのリソース属性")
     node = schema
-    parts: list[str] = []
+    description = ""
     for key in tokens:
         if key.startswith("Fn::") or key == "Ref":
             break
         if key.startswith("["):
             child = node.get("items")
-            name = "[]"
         elif key in node.get("properties", {}):
             child = node["properties"][key]
-            name = ("." if parts else "") + key
         else:
             child = next(
                 (v for p, v in node.get("patternProperties", {}).items() if matches(p, key)),
                 node.get("additionalProperties"),
             )
-            name = ".*"
         if not isinstance(child, dict) or not child:
             break
-        child = resolve(schema, child)
-        if name in {"[]", ".*"} and not child.get("description"):
-            child = child | {"description": node.get("description", "")}
-        parts.append(name)
-        node = child
-    if not parts:
-        return tokens[0] if tokens else "Properties", "", "該当するプロパティ定義なし"
-    return "".join(parts), node.get("description", ""), domain(node)
+        node = resolve(schema, child)
+        description = node.get("description") or description
+    return description
 
 
 def translate_new(sentences):

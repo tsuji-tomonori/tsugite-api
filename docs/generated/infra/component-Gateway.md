@@ -2,7 +2,7 @@
 
 # Gateway のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -19,131 +19,248 @@
 | [`TsugiteApi-Gateway-ProjectAccess`](#r-gatewayprojectaccesseed0d117) | `AWS::ApiGatewayV2::Authorizer` |
 | [`TsugiteApi-Gateway-TsugiteApiGatewayProjectAccess-Permission`](#r-gatewaytsugiteapigatewayprojectaccess032035capermission78664b72) | `AWS::Lambda::Permission` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Gateway`](#r-gateway43cb3636) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway` |
-| [`TsugiteApi-Gateway-DefaultStage`](#r-gatewaydefaultstage5d47cca1) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway-DefaultStage` |
-| [`TsugiteApi-Gateway-HttpAccessLog`](#r-httpaccesslog2f8a15f0) | `TsugiteAPI` | `Gateway` | `AWS-CDK` | `TsugiteApi-Gateway-HttpAccessLog` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-gateway43cb3636"></a>
 
-### `TsugiteApi-Gateway`
+## `TsugiteApi-Gateway`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Api`
+
+用途　ポータルからの画面操作と商品APIの呼び出しを受け付ける。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Name` | `Gateway` | [`Name`](parameters.md#p-aws-apigatewayv2-api-name) |
-| `ProtocolType` | `HTTP` | [`ProtocolType`](parameters.md#p-aws-apigatewayv2-api-protocoltype) |
+| `Name` | API の名前。 | `Gateway` |
+| `ProtocolType` | API プロトコル。 | `HTTP` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Gateway` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Gateway` |
 
 <a id="r-gatewayanyapiinvokeproxybd262200"></a>
 
-### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}`
+## `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　商品APIの呼び出しを利用権の検査を経てバックエンドに渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-route-apiid) |
-| `AuthorizationType` | `CUSTOM` | [`AuthorizationType`](parameters.md#p-aws-apigatewayv2-route-authorizationtype) |
-| `AuthorizerId` | `${Ref:TsugiteApi-Gateway-ProjectAccess}` | [`AuthorizerId`](parameters.md#p-aws-apigatewayv2-route-authorizerid) |
-| `RouteKey` | `ANY /api/invoke/{proxy+}` | [`RouteKey`](parameters.md#p-aws-apigatewayv2-route-routekey) |
-| `Target` | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` | [`Target`](parameters.md#p-aws-apigatewayv2-route-target) |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Gateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `CUSTOM` |
+| `AuthorizerId` | Authorizer リソースの識別子は、このルートに関連付けられています。 | `${Ref:TsugiteApi-Gateway-ProjectAccess}` |
+| `RouteKey` | ルートのルートキー。 | `ANY /api/invoke/{proxy+}` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewayanyapiinvokeproxyfastapid630882a"></a>
 
-### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI`
+## `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Integration`
+
+用途　HTTPリクエストと応答をAPI GatewayとFastAPIの間で受け渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-integration-apiid) |
-| `IntegrationType` | `AWS_PROXY` | [`IntegrationType`](parameters.md#p-aws-apigatewayv2-integration-integrationtype) |
-| `IntegrationUri` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`IntegrationUri`](parameters.md#p-aws-apigatewayv2-integration-integrationuri) |
-| `PayloadFormatVersion` | `2.0` | [`PayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-integration-payloadformatversion) |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Gateway}` |
+| `IntegrationType` | インテグレーションタイプの統合。 | `AWS_PROXY` |
+| `IntegrationUri` | Lambda の統合では、Lambda 関数の URI を指定します。 | `${Ref:TsugiteApi-Runtime-Api-backend}` |
+| `PayloadFormatVersion` | 統合に送信されたペイロードの形式を指定します。 | `2.0` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewayanyapiinvokeproxyfastapipermission90fa3531"></a>
 
-### `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI-Permission`
+## `TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI-Permission`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　このHTTPルートからバックエンド関数の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
-| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
-| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/invoke/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Runtime-Api-backend}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/invoke/{proxy+}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewayanyapiproxyddde8d72"></a>
 
-### `TsugiteApi-Gateway-ANY--api--{proxy+}`
+## `TsugiteApi-Gateway-ANY--api--{proxy+}`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　ポータル画面からのAPI操作をバックエンドに渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-route-apiid) |
-| `AuthorizationType` | `NONE` | [`AuthorizationType`](parameters.md#p-aws-apigatewayv2-route-authorizationtype) |
-| `RouteKey` | `ANY /api/{proxy+}` | [`RouteKey`](parameters.md#p-aws-apigatewayv2-route-routekey) |
-| `Target` | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` | [`Target`](parameters.md#p-aws-apigatewayv2-route-target) |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Gateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `NONE` |
+| `RouteKey` | ルートのルートキー。 | `ANY /api/{proxy+}` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Gateway-ANY--api--invoke--{proxy+}-FastAPI}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewayanyapiproxyfastapipermission50f5be38"></a>
 
-### `TsugiteApi-Gateway-ANY--api--{proxy+}-FastAPI-Permission`
+## `TsugiteApi-Gateway-ANY--api--{proxy+}-FastAPI-Permission`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　このHTTPルートからバックエンド関数の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Api-backend}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
-| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
-| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/{proxy+}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Runtime-Api-backend}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/*/*/api/{proxy+}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewaydefaultstage5d47cca1"></a>
 
-### `TsugiteApi-Gateway-DefaultStage`
+## `TsugiteApi-Gateway-DefaultStage`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Stage`
+
+用途　ポータルのHTTPルートを公開し、アクセスログを記録する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AccessLogSettings.DestinationArn` | `${GetAtt:TsugiteApi-Gateway-HttpAccessLog.Arn}` | [`AccessLogSettings.DestinationArn`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-destinationarn) |
-| `AccessLogSettings.Format.project` | `$context.authorizer.project` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
-| `AccessLogSettings.Format.requestId` | `$context.requestId` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
-| `AccessLogSettings.Format.route` | `$context.routeKey` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
-| `AccessLogSettings.Format.status` | `$context.status` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
-| `AccessLogSettings.Format.subject` | `$context.authorizer.subject` | [`AccessLogSettings.Format`](parameters.md#p-aws-apigatewayv2-stage-accesslogsettings-format) |
-| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-stage-apiid) |
-| `AutoDeploy` | `true` | [`AutoDeploy`](parameters.md#p-aws-apigatewayv2-stage-autodeploy) |
-| `StageName` | `$default` | [`StageName`](parameters.md#p-aws-apigatewayv2-stage-stagename) |
+| `AccessLogSettings.DestinationArn` | CloudWatchロググループのARNがアクセスログを受信します。 | `${GetAtt:TsugiteApi-Gateway-HttpAccessLog.Arn}` |
+| `AccessLogSettings.Format.project` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.authorizer.project` |
+| `AccessLogSettings.Format.requestId` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.requestId` |
+| `AccessLogSettings.Format.route` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.routeKey` |
+| `AccessLogSettings.Format.status` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.status` |
+| `AccessLogSettings.Format.subject` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.authorizer.subject` |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Gateway}` |
+| `AutoDeploy` | API の更新が自動的に新しい展開をトリガーするかどうかを指定します。 | `true` |
+| `StageName` | ステージ名。 | `$default` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Gateway` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Gateway-DefaultStage` |
 
 <a id="r-httpaccesslog2f8a15f0"></a>
 
-### `TsugiteApi-Gateway-HttpAccessLog`
+## `TsugiteApi-Gateway-HttpAccessLog`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　HTTPリクエストの経路、ステータス、呼び出し主体を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-logs-loggroup-deletionpolicy) |
-| `RetentionInDays` | `90` | [`RetentionInDays`](parameters.md#p-aws-logs-loggroup-retentionindays) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-logs-loggroup-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `90` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Gateway` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Gateway-HttpAccessLog` |
 
 <a id="r-gatewayprojectaccesseed0d117"></a>
 
-### `TsugiteApi-Gateway-ProjectAccess`
+## `TsugiteApi-Gateway-ProjectAccess`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::ApiGatewayV2::Authorizer`
+
+用途　商品APIの呼び出し前にプロジェクトの利用権を確認する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `ApiId` | `${Ref:TsugiteApi-Gateway}` | [`ApiId`](parameters.md#p-aws-apigatewayv2-authorizer-apiid) |
-| `AuthorizerPayloadFormatVersion` | `2.0` | [`AuthorizerPayloadFormatVersion`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerpayloadformatversion) |
-| `AuthorizerResultTtlInSeconds` | `0` | [`AuthorizerResultTtlInSeconds`](parameters.md#p-aws-apigatewayv2-authorizer-authorizerresultttlinseconds) |
-| `AuthorizerType` | `REQUEST` | [`AuthorizerType`](parameters.md#p-aws-apigatewayv2-authorizer-authorizertype) |
-| `AuthorizerUri` | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${Ref:TsugiteApi-Runtime-Access-api-auth}/invocations` | [`AuthorizerUri`](parameters.md#p-aws-apigatewayv2-authorizer-authorizeruri) |
-| `EnableSimpleResponses` | `true` | [`EnableSimpleResponses`](parameters.md#p-aws-apigatewayv2-authorizer-enablesimpleresponses) |
-| `IdentitySource[0]` | `$request.header.Authorization` | [`IdentitySource[]`](parameters.md#p-aws-apigatewayv2-authorizer-identitysource-item) |
-| `Name` | `ProjectAccess` | [`Name`](parameters.md#p-aws-apigatewayv2-authorizer-name) |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Gateway}` |
+| `AuthorizerPayloadFormatVersion` | HTTP API Lambda のオーソライザーに送信されたペイロードの形式を指定します。 | `2.0` |
+| `AuthorizerResultTtlInSeconds` | キャッシュされたオーソライザーの結果、秒単位でライブ(TTL)する時間。 | `0` |
+| `AuthorizerType` | オーソライザーの型。 | `REQUEST` |
+| `AuthorizerUri` | オーソライザーの均一リソース識別子(URI)。 | `arn:${Ref:AWS::Partition}:apigateway:${Ref:AWS::Region}:lambda:path/2015-03-31/functions/${Ref:TsugiteApi-Runtime-Access-api-auth}/invocations` |
+| `EnableSimpleResponses` | Lambda のオーソライザーが単純な形式で応答を返すかどうかを指定します。 | `true` |
+| `IdentitySource[0]` | 許可が要求される身元。 | `$request.header.Authorization` |
+| `Name` | オーソライザーの名前。 | `ProjectAccess` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-gatewaytsugiteapigatewayprojectaccess032035capermission78664b72"></a>
 
-### `TsugiteApi-Gateway-TsugiteApiGatewayProjectAccess-Permission`
+## `TsugiteApi-Gateway-TsugiteApiGatewayProjectAccess-Permission`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　API Gatewayが商品APIの認可関数を呼び出せるようにする。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Action` | `lambda:InvokeFunction` | [`Action`](parameters.md#p-aws-lambda-permission-action) |
-| `FunctionName` | `${Ref:TsugiteApi-Runtime-Access-api-auth}` | [`FunctionName`](parameters.md#p-aws-lambda-permission-functionname) |
-| `Principal` | `apigateway.amazonaws.com` | [`Principal`](parameters.md#p-aws-lambda-permission-principal) |
-| `SourceArn` | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/authorizers/${Ref:TsugiteApi-Gateway-ProjectAccess}` | [`SourceArn`](parameters.md#p-aws-lambda-permission-sourcearn) |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Runtime-Access-api-auth}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Gateway}/authorizers/${Ref:TsugiteApi-Gateway-ProjectAccess}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |

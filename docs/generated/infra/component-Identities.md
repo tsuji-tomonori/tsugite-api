@@ -2,7 +2,7 @@
 
 # Identities のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -21,162 +21,299 @@
 | [`TsugiteApi-Identities-use-finance`](#r-usefinance) | `AWS::Cognito::UserPoolGroup` |
 | [`TsugiteApi-Identities-use-supply`](#r-usesupply) | `AWS::Cognito::UserPoolGroup` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` |
-| --- | --- | --- | --- | --- |
-| [`TsugiteApi-Identities`](#r-identities1d2fc062) | `TsugiteAPI` | `Identities` | `AWS-CDK` | `TsugiteApi-Identities` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-identities1d2fc062"></a>
 
-### `TsugiteApi-Identities`
+## `TsugiteApi-Identities`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPool`
+
+用途　ポータル利用者の認証情報と多要素認証を管理する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-cognito-userpool-deletionpolicy) |
-| `AccountRecoverySetting.RecoveryMechanisms[0].Name` | `verified_phone_number` | [`AccountRecoverySetting.RecoveryMechanisms[].Name`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-name) |
-| `AccountRecoverySetting.RecoveryMechanisms[0].Priority` | `1` | [`AccountRecoverySetting.RecoveryMechanisms[].Priority`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-priority) |
-| `AccountRecoverySetting.RecoveryMechanisms[1].Name` | `verified_email` | [`AccountRecoverySetting.RecoveryMechanisms[].Name`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-name) |
-| `AccountRecoverySetting.RecoveryMechanisms[1].Priority` | `2` | [`AccountRecoverySetting.RecoveryMechanisms[].Priority`](parameters.md#p-aws-cognito-userpool-accountrecoverysetting-recoverymechanisms-item-priority) |
-| `AdminCreateUserConfig.AllowAdminCreateUserOnly` | `true` | [`AdminCreateUserConfig.AllowAdminCreateUserOnly`](parameters.md#p-aws-cognito-userpool-admincreateuserconfig-allowadmincreateuseronly) |
-| `EmailVerificationMessage` | `The verification code to your new account is {####}` | [`EmailVerificationMessage`](parameters.md#p-aws-cognito-userpool-emailverificationmessage) |
-| `EmailVerificationSubject` | `Verify your new account` | [`EmailVerificationSubject`](parameters.md#p-aws-cognito-userpool-emailverificationsubject) |
-| `EnabledMfas[0]` | `SOFTWARE_TOKEN_MFA` | [`EnabledMfas[]`](parameters.md#p-aws-cognito-userpool-enabledmfas-item) |
-| `MfaConfiguration` | `ON` | [`MfaConfiguration`](parameters.md#p-aws-cognito-userpool-mfaconfiguration) |
-| `Policies.PasswordPolicy.MinimumLength` | `14` | [`Policies.PasswordPolicy.MinimumLength`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-minimumlength) |
-| `Policies.PasswordPolicy.RequireLowercase` | `true` | [`Policies.PasswordPolicy.RequireLowercase`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requirelowercase) |
-| `Policies.PasswordPolicy.RequireNumbers` | `true` | [`Policies.PasswordPolicy.RequireNumbers`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requirenumbers) |
-| `Policies.PasswordPolicy.RequireSymbols` | `true` | [`Policies.PasswordPolicy.RequireSymbols`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requiresymbols) |
-| `Policies.PasswordPolicy.RequireUppercase` | `true` | [`Policies.PasswordPolicy.RequireUppercase`](parameters.md#p-aws-cognito-userpool-policies-passwordpolicy-requireuppercase) |
-| `SmsVerificationMessage` | `The verification code to your new account is {####}` | [`SmsVerificationMessage`](parameters.md#p-aws-cognito-userpool-smsverificationmessage) |
-| `VerificationMessageTemplate.DefaultEmailOption` | `CONFIRM_WITH_CODE` | [`VerificationMessageTemplate.DefaultEmailOption`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-defaultemailoption) |
-| `VerificationMessageTemplate.EmailMessage` | `The verification code to your new account is {####}` | [`VerificationMessageTemplate.EmailMessage`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-emailmessage) |
-| `VerificationMessageTemplate.EmailSubject` | `Verify your new account` | [`VerificationMessageTemplate.EmailSubject`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-emailsubject) |
-| `VerificationMessageTemplate.SmsMessage` | `The verification code to your new account is {####}` | [`VerificationMessageTemplate.SmsMessage`](parameters.md#p-aws-cognito-userpool-verificationmessagetemplate-smsmessage) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-cognito-userpool-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `AccountRecoverySetting.RecoveryMechanisms[0].Name` | このオブジェクトが回復オプションを設定する回復方法。 | `verified_phone_number` |
+| `AccountRecoverySetting.RecoveryMechanisms[0].Priority` | 指定された属性をアカウントの回復に使用するための優先順位。 | `1` |
+| `AccountRecoverySetting.RecoveryMechanisms[1].Name` | このオブジェクトが回復オプションを設定する回復方法。 | `verified_email` |
+| `AccountRecoverySetting.RecoveryMechanisms[1].Priority` | 指定された属性をアカウントの回復に使用するための優先順位。 | `2` |
+| `AdminCreateUserConfig.AllowAdminCreateUserOnly` | セルフサービスのサインアップを可能にする設定。 | `true` |
+| `EmailVerificationMessage` | このパラメータは使用しません。 | `The verification code to your new account is {####}` |
+| `EmailVerificationSubject` | このパラメータは使用しません。 | `Verify your new account` |
+| `EnabledMfas[0]` | 指定されたユーザープールでMFAオプションを有効にしました。 | `SOFTWARE_TOKEN_MFA` |
+| `MfaConfiguration` | マルチファクタ認証(MFA)の状態をオン、オフ、またはオプションとして表示します。 | `ON` |
+| `Policies.PasswordPolicy.MinimumLength` | 設定したポリシーのパスワードの最小限の長さ。 | `14` |
+| `Policies.PasswordPolicy.RequireLowercase` | ユーザーがパスワードに少なくとも1つの小文字を含まなければならないパスワードポリシーの要件。 | `true` |
+| `Policies.PasswordPolicy.RequireNumbers` | ユーザーがパスワードを1つ以上含めなければならないパスワードポリシーの要件。 | `true` |
+| `Policies.PasswordPolicy.RequireSymbols` | ユーザーがパスワードに少なくとも1つのシンボルを含める必要があるパスワードポリシーの要件。 | `true` |
+| `Policies.PasswordPolicy.RequireUppercase` | ユーザーがパスワードに少なくとも1つの大文字を含まなければならないパスワードポリシーの要件。 | `true` |
+| `SmsVerificationMessage` | このパラメータは使用しません。 | `The verification code to your new account is {####}` |
+| `VerificationMessageTemplate.DefaultEmailOption` | クリック可能なリンクまたは認証コードを含む確認メールの構成。 | `CONFIRM_WITH_CODE` |
+| `VerificationMessageTemplate.EmailMessage` | Amazon Cognitoがユーザーに送信するメールメッセージのテンプレート。 | `The verification code to your new account is {####}` |
+| `VerificationMessageTemplate.EmailSubject` | メールメッセージテンプレートの件名行です。 | `Verify your new account` |
+| `VerificationMessageTemplate.SmsMessage` | Amazon Cognitoがユーザーに送信するSMSメッセージのテンプレート。 | `The verification code to your new account is {####}` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Identities` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Identities` |
 
 <a id="r-auditors"></a>
 
-### `TsugiteApi-Identities-Auditors`
+## `TsugiteApi-Identities-Auditors`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　監査を担当する利用者を識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `audit` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `audit` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-identitieshubscopeac0542b3"></a>
 
-### `TsugiteApi-Identities-HubScope`
+## `TsugiteApi-Identities-HubScope`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolResourceServer`
+
+用途　商品APIの呼び出しに使用するOAuthスコープを定義する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Identifier` | `hub` | [`Identifier`](parameters.md#p-aws-cognito-userpoolresourceserver-identifier) |
-| `Name` | `hub` | [`Name`](parameters.md#p-aws-cognito-userpoolresourceserver-name) |
-| `Scopes[0].ScopeDescription` | `Call approved APIs` | [`Scopes[].ScopeDescription`](parameters.md#p-aws-cognito-userpoolresourceserver-scopes-item-scopedescription) |
-| `Scopes[0].ScopeName` | `invoke` | [`Scopes[].ScopeName`](parameters.md#p-aws-cognito-userpoolresourceserver-scopes-item-scopename) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolresourceserver-userpoolid) |
+| `Identifier` | リソースサーバー用のユニークなリソースサーバー識別子。 | `hub` |
+| `Name` | リソースサーバーのフレンドリーな名前。 | `hub` |
+| `Scopes[0].ScopeDescription` | カスタムスコープのフレンドリーな説明。 | `Call approved APIs` |
+| `Scopes[0].ScopeName` | スコープの名前。 | `invoke` |
+| `UserPoolId` | リソースサーバーを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-identitieslogin52266816"></a>
 
-### `TsugiteApi-Identities-Login`
+## `TsugiteApi-Identities-Login`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolDomain`
+
+用途　ログインとトークン発行に使うCognitoのエンドポイントを提供する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Domain` | `tsugite-${Ref:AWS::AccountId}-${Ref:AWS::Region}-c6b70e` | [`Domain`](parameters.md#p-aws-cognito-userpooldomain-domain) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpooldomain-userpoolid) |
+| `Domain` | 更新したいドメインの名前。 | `tsugite-${Ref:AWS::AccountId}-${Ref:AWS::Region}-c6b70e` |
+| `UserPoolId` | 更新しているドメインに関連付けられているユーザーのプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-identitiesmachinefinance215ed571"></a>
 
-### `TsugiteApi-Identities-Machine-finance`
+## `TsugiteApi-Identities-Machine-finance`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolClient`
+
+用途　プロジェクト「finance」のアプリがクライアント認証で商品APIを呼び出せるようにする。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AllowedOAuthFlows[0]` | `client_credentials` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
-| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
-| `AllowedOAuthScopes[0]` | `${Ref:TsugiteApi-Identities-HubScope}/invoke` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
-| `ClientName` | `tsugite-finance` | [`ClientName`](parameters.md#p-aws-cognito-userpoolclient-clientname) |
-| `GenerateSecret` | `true` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
-| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
+| `AllowedOAuthFlows[0]` | 管理されたログイン認証で、アプリクライアントがクライアントのために生成したい OAuth 付与タイプです。 | `client_credentials` |
+| `AllowedOAuthFlowsUserPoolClient` | アプリクライアントで OAuth 2.0 認可サーバー機能を使用するには、真に設定します。 | `true` |
+| `AllowedOAuthScopes[0]` | OAuth、OpenID Connect(OIDC)、アプリクライアントがアクセスを許可するカスタムスコープ。 | `${Ref:TsugiteApi-Identities-HubScope}/invoke` |
+| `ClientName` | あなたが作成したいアプリクライアントのためのフレンドリーな名前。 | `tsugite-finance` |
+| `GenerateSecret` | true の場合、アプリクライアントのクライアントシークレットを生成します。 | `true` |
+| `SupportedIdentityProviders[0]` | このクライアントでサポートされているIDプロバイダ(IdPs)のプロバイダ名のリスト。 | `COGNITO` |
+| `UserPoolId` | アプリクライアントを作成したいユーザーのプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-identitiesmachinesupply12cfcb77"></a>
 
-### `TsugiteApi-Identities-Machine-supply`
+## `TsugiteApi-Identities-Machine-supply`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolClient`
+
+用途　プロジェクト「supply」のアプリがクライアント認証で商品APIを呼び出せるようにする。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AllowedOAuthFlows[0]` | `client_credentials` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
-| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
-| `AllowedOAuthScopes[0]` | `${Ref:TsugiteApi-Identities-HubScope}/invoke` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
-| `ClientName` | `tsugite-supply` | [`ClientName`](parameters.md#p-aws-cognito-userpoolclient-clientname) |
-| `GenerateSecret` | `true` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
-| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
+| `AllowedOAuthFlows[0]` | 管理されたログイン認証で、アプリクライアントがクライアントのために生成したい OAuth 付与タイプです。 | `client_credentials` |
+| `AllowedOAuthFlowsUserPoolClient` | アプリクライアントで OAuth 2.0 認可サーバー機能を使用するには、真に設定します。 | `true` |
+| `AllowedOAuthScopes[0]` | OAuth、OpenID Connect(OIDC)、アプリクライアントがアクセスを許可するカスタムスコープ。 | `${Ref:TsugiteApi-Identities-HubScope}/invoke` |
+| `ClientName` | あなたが作成したいアプリクライアントのためのフレンドリーな名前。 | `tsugite-supply` |
+| `GenerateSecret` | true の場合、アプリクライアントのクライアントシークレットを生成します。 | `true` |
+| `SupportedIdentityProviders[0]` | このクライアントでサポートされているIDプロバイダ(IdPs)のプロバイダ名のリスト。 | `COGNITO` |
+| `UserPoolId` | アプリクライアントを作成したいユーザーのプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-portaladmins"></a>
 
-### `TsugiteApi-Identities-PortalAdmins`
+## `TsugiteApi-Identities-PortalAdmins`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　ポータル管理者を識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `admin` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `admin` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-identitieswebclienta2442e52"></a>
 
-### `TsugiteApi-Identities-WebClient`
+## `TsugiteApi-Identities-WebClient`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolClient`
+
+用途　ポータルで利用者のログインと認可コードの交換を行う。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AllowedOAuthFlows[0]` | `code` | [`AllowedOAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflows-item) |
-| `AllowedOAuthFlowsUserPoolClient` | `true` | [`AllowedOAuthFlowsUserPoolClient`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthflowsuserpoolclient) |
-| `AllowedOAuthScopes[0]` | `openid` | [`AllowedOAuthScopes[]`](parameters.md#p-aws-cognito-userpoolclient-allowedoauthscopes-item) |
-| `CallbackURLs[0]` | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` | [`CallbackURLs[]`](parameters.md#p-aws-cognito-userpoolclient-callbackurls-item) |
-| `ExplicitAuthFlows[0]` | `ALLOW_USER_PASSWORD_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
-| `ExplicitAuthFlows[1]` | `ALLOW_USER_SRP_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
-| `ExplicitAuthFlows[2]` | `ALLOW_REFRESH_TOKEN_AUTH` | [`ExplicitAuthFlows[]`](parameters.md#p-aws-cognito-userpoolclient-explicitauthflows-item) |
-| `GenerateSecret` | `false` | [`GenerateSecret`](parameters.md#p-aws-cognito-userpoolclient-generatesecret) |
-| `LogoutURLs[0]` | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` | [`LogoutURLs[]`](parameters.md#p-aws-cognito-userpoolclient-logouturls-item) |
-| `PreventUserExistenceErrors` | `ENABLED` | [`PreventUserExistenceErrors`](parameters.md#p-aws-cognito-userpoolclient-preventuserexistenceerrors) |
-| `SupportedIdentityProviders[0]` | `COGNITO` | [`SupportedIdentityProviders[]`](parameters.md#p-aws-cognito-userpoolclient-supportedidentityproviders-item) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolclient-userpoolid) |
+| `AllowedOAuthFlows[0]` | 管理されたログイン認証で、アプリクライアントがクライアントのために生成したい OAuth 付与タイプです。 | `code` |
+| `AllowedOAuthFlowsUserPoolClient` | アプリクライアントで OAuth 2.0 認可サーバー機能を使用するには、真に設定します。 | `true` |
+| `AllowedOAuthScopes[0]` | OAuth、OpenID Connect(OIDC)、アプリクライアントがアクセスを許可するカスタムスコープ。 | `openid` |
+| `CallbackURLs[0]` | 許可されたリダイレクト、コールバック、管理されたログイン認証用のURLのリスト。 | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` |
+| `ExplicitAuthFlows[0]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_USER_PASSWORD_AUTH` |
+| `ExplicitAuthFlows[1]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_USER_SRP_AUTH` |
+| `ExplicitAuthFlows[2]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_REFRESH_TOKEN_AUTH` |
+| `GenerateSecret` | true の場合、アプリクライアントのクライアントシークレットを生成します。 | `false` |
+| `LogoutURLs[0]` | 管理されたログイン認証用のログアウトURLの一覧です。 | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` |
+| `PreventUserExistenceErrors` | Amazon Cognito API が認証、アカウントの確認、およびユーザプールに存在しないときにパスワードの回復中に返送するエラーと応答。 | `ENABLED` |
+| `SupportedIdentityProviders[0]` | このクライアントでサポートされているIDプロバイダ(IdPs)のプロバイダ名のリスト。 | `COGNITO` |
+| `UserPoolId` | アプリクライアントを作成したいユーザーのプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-ownfinance"></a>
 
-### `TsugiteApi-Identities-own-finance`
+## `TsugiteApi-Identities-own-finance`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　プロジェクト「finance」の商品を管理する利用者を識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `own-finance` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `own-finance` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-ownsupply"></a>
 
-### `TsugiteApi-Identities-own-supply`
+## `TsugiteApi-Identities-own-supply`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　プロジェクト「supply」の商品を管理する利用者を識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `own-supply` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `own-supply` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-usefinance"></a>
 
-### `TsugiteApi-Identities-use-finance`
+## `TsugiteApi-Identities-use-finance`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　プロジェクト「finance」の商品を利用するメンバーを識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `use-finance` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `use-finance` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-usesupply"></a>
 
-### `TsugiteApi-Identities-use-supply`
+## `TsugiteApi-Identities-use-supply`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Cognito::UserPoolGroup`
+
+用途　プロジェクト「supply」の商品を利用するメンバーを識別する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `GroupName` | `use-supply` | [`GroupName`](parameters.md#p-aws-cognito-userpoolgroup-groupname) |
-| `UserPoolId` | `${Ref:TsugiteApi-Identities}` | [`UserPoolId`](parameters.md#p-aws-cognito-userpoolgroup-userpoolid) |
+| `GroupName` | グループの名前。 | `use-supply` |
+| `UserPoolId` | ユーザグループを作成したいユーザプールのID。 | `${Ref:TsugiteApi-Identities}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |

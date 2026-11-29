@@ -175,7 +175,13 @@ def test_every_resource_has_ownership(tmp_path, custom):
         else:
             if isinstance(tags, list):
                 tags = {tag["Key"]: tag["Value"] for tag in tags}
-            assert tags is not None and ownership.items() <= tags.items(), logical_id
+            assert (
+                tags is not None
+                and {
+                    key: ownership[key] for key in ("Application", "ManagedBy", "Component", "Name")
+                }.items()
+                <= tags.items()
+            ), logical_id
     migration = next(
         v["Properties"]
         for v in resources.values()
