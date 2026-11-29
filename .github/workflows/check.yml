@@ -498,6 +498,9 @@ jobs:
             evidence/screenshots/
             evidence/items/
           if-no-files-found: error
+      # 実行準備
+      - run: task browser:install
+        if: steps.scope.outputs.report == 'true'
       #: JUnit結果とスクリーンショットからレポートを生成できる。
       - name: Build screenshot report
         if: ${{ !cancelled() && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
