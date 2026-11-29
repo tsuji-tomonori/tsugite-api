@@ -19,7 +19,7 @@ def portal_module(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], M
     monkeypatch.syspath_prepend(str(source))
     monkeypatch.syspath_prepend(str(source.parents[2] / "backend/src/app/core"))
     js = ModuleType("js")
-    js.__dict__.update(document=None, window=SimpleNamespace(sessionStorage={}))
+    js.__dict__.update(document=None, window=SimpleNamespace(portalSession={}))
     monkeypatch.setitem(sys.modules, "js", js)
     pyodide = ModuleType("pyodide")
     pyodide.__dict__["http"] = ModuleType("pyodide.http")
