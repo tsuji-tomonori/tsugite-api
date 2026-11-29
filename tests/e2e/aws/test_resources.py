@@ -20,6 +20,7 @@ def test_deployed_resources(aws, resources):
         "Application": "TsugiteAPI",
         "ManagedBy": "AWS-CDK",
         "Component": "Portal",
+        "Name": "TsugiteApi-Portal-Web",
     }.items()
     index = Path("packages/frontend/dist/index.html").read_bytes()
     s3.put_object(Bucket=bucket, Key="index.html", Body=index)
@@ -34,7 +35,8 @@ def test_deployed_resources(aws, resources):
     stage = gateway.get_stage(ApiId=api_id, StageName="$default")
     assert group in stage["AccessLogSettings"]["DestinationArn"]
     assert "requestId" in json.loads(stage["AccessLogSettings"]["Format"])
-    assert gateway.get_api(ApiId=api_id)["Tags"]["Component"] == "Gateway"
+    portal_tags = gateway.get_api(ApiId=api_id)["Tags"]
+    assert portal_tags["Component"] == "Gateway" and portal_tags["Name"] == "TsugiteApi-Gateway"
     sample_id = resources["BindingsSampleGateway7920B20B"]
     assert sample_id != api_id
     functions = aws.client("lambda")
@@ -63,7 +65,9 @@ def test_deployed_resources(aws, resources):
     )
     api = gateway.get_api(ApiId=sample_id)
     assert api["Tags"]["Component"] == "Bindings"
-    assert functions.list_tags(Resource=arn)["Tags"]["Component"] == "Bindings"
+    assert api["Tags"]["Name"] == "TsugiteApi-Bindings-SampleGateway"
+    tags = functions.list_tags(Resource=arn)["Tags"]
+    assert tags["Component"] == "Bindings" and tags["Name"] == "TsugiteApi-Bindings-Sample"
     endpoint = api["ApiEndpoint"]
     assert endpoint.startswith(os.environ["AWS_ENDPOINT_URL"] + "/")
     with urlopen(

@@ -20,7 +20,7 @@
 <!-- AC-02 -->
 サンプルを含む配備では、ポータルが利用権を確認し、独立した提供元のHTTP APIをIAM署名付きで呼ぶ。環境別の登録済み接続先名と商品のベースパスを維持する。
 
-> 実装検証 test_sample_gateway_bindings test_sample_gateway_signed_forwarding test_sample_gateway_environment_path test_sample_gateway_requires_signature — 開発工程：配備テンプレートと転送テストで2個のAPI ID、3環境の転送先、IAM署名と在庫の応答を照合する。
+> 実装検証 test_sample_gateway_bindings test_sample_gateway_signed_forwarding test_sample_gateway_environment_path — 開発工程：配備テンプレートと転送テストで2個のAPI ID、3環境の転送先、IAM署名と在庫の応答を照合する。
 
 ### 受入テスト
 
