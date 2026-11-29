@@ -162,7 +162,9 @@ def test_existing_requirement_can_add_an_acceptance_condition(tmp_path, monkeypa
     commit()
     with pytest.raises(ValueError, match="新しい受入条件"):
         check_feature("feat/search", base, generate(ITEMS, out))
-    second = first.replace("## 却下した方針", "<!-- AC-02 -->\n検索結果を並べ替える。\n\n## 却下した方針")
+    second = first.replace(
+        "## 却下した方針", "<!-- AC-02 -->\n検索結果を並べ替える。\n\n## 却下した方針"
+    )
     path.write_text(second, encoding="utf-8")
     commit()
     check_feature("feat/search", base, generate(ITEMS, out))

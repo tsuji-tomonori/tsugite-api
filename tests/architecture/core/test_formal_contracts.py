@@ -46,7 +46,14 @@ def test_formal_requirement_coverage():
             referenced.update(matches)
         for term in terms:
             term_sources.setdefault(term, []).append(requirement.identifier)
-        report.extend(["", f"## {requirement.identifier}　{requirement.title}", "", "用語　" + "、".join(sorted(terms))])
+        report.extend(
+            [
+                "",
+                f"## {requirement.identifier}　{requirement.title}",
+                "",
+                "用語　" + "、".join(sorted(terms)),
+            ]
+        )
         _, tests = body.split("## 決めた方針\n", 1)[1].split("### 受入テスト", 1)
         nodes = {
             line.split(chr(96))[1] for line in tests.splitlines() if line.startswith("- 受入テスト ")

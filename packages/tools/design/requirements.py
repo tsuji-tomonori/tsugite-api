@@ -136,7 +136,7 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         ("decisions.md", decisions),
         ("glossary.md", glossary),
     ):
-        (output / name).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        (output / name).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
     return items
 
 

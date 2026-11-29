@@ -242,7 +242,9 @@ def test_exchange_contract(states, portal):
         mode = {"App": "app", "System": "system"}[step["mode"]["tag"]]
         key = keys[mode]
         if step["operation"] == "rotate":
-            rotated = portal.post(f"/api/credentials/{key['id']}/rotate", headers=user).raise_for_status()
+            rotated = portal.post(
+                f"/api/credentials/{key['id']}/rotate", headers=user
+            ).raise_for_status()
             key["client_secret"] = rotated.json()["client_secret"]
             continue
         secret = initial[mode] if step["original"] else key["client_secret"]

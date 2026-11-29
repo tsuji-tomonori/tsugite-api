@@ -167,7 +167,9 @@ def check_model_history(base: str, items: list[tuple[str, str, str]]) -> list[st
     changed = git("diff", "--name-only", "-z", base, "HEAD", "--", "tests/formal/*.qnt").split("\0")
     domains = {Path(path).stem for path in changed if path and Path(path).parent == FORMAL}
     nested = {
-        Path(path).relative_to(FORMAL).as_posix() for path in changed if path and Path(path).parent != FORMAL
+        Path(path).relative_to(FORMAL).as_posix()
+        for path in changed
+        if path and Path(path).parent != FORMAL
     }
     linked = set()
     if not domains and not nested:
@@ -205,9 +207,7 @@ def check(base_ref: str) -> None:
         if old_id and after and old_id[0] not in after.splitlines():
             errors.append(f"{path}: 既存の要件ID {old_id[1]} を維持してください")
         if not old_id and terms:
-            before = DEFINITION.sub(
-                lambda m: f"**{m[1]}**" if terms.get(m[1]) == m[2] else m[0], before
-            )
+            before = DEFINITION.sub(lambda m: f"**{m[1]}**" if terms.get(m[1]) == m[2] else m[0], before)
         old, new = clauses(before), clauses(after)
         # 移行前の原本に識別子を付けただけの条件は、従来の本文と参照で照合する。
         old = {
