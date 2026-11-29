@@ -31,7 +31,7 @@ Env = Literal[
 ]
 
 
-CatalogTag = Annotated[
+AssetTag = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=40, pattern=r"^[^,、，\r\n]+$"),
 ]
@@ -137,7 +137,7 @@ class ListingInput(Input):
     #: APIの用途・概要
     summary: str = Field(min_length=1, max_length=1000)
     #: 商品を分類するタグ
-    tags: list[CatalogTag] = Field(default_factory=list[CatalogTag], max_length=20)
+    tags: list[AssetTag] = Field(default_factory=list[AssetTag], max_length=20)
 
     #: 環境別の接続先
     targets: dict[Env, str] = Field(min_length=1, max_length=3)

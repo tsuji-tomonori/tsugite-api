@@ -185,7 +185,7 @@ def delegated(db, actor, asset, grant):
     )
 
 
-def related_memberships(tree, rows, leads, relations):
+def related_affiliations(tree, rows, leads, relations):
     """担当するグループのメンバーが兼務している値を、設定された項目に限って返す。"""
     if not relations:
         return set()

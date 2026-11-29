@@ -62,6 +62,11 @@ jobs:
       # 実行準備
       - name: 固定版のQuintを用意
         run: npm ci --prefix tests/formal --ignore-scripts --no-audit
+      #: JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。
+      - name: JavaScriptの命名規則を検査
+        run: |
+          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
+          node tests/architecture/frontend/javascript_names.cjs
       #: 全E2Eから要件を逆引きし、変更された受入テストの参照元に変更理由がある。
       - name: 受入テストから要件原本の更新漏れを検査
         env:

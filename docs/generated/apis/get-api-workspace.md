@@ -141,7 +141,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
 - `app.core.workspace.project_ids`
-- `app.core.workspace.related_memberships`
+- `app.core.workspace.related_affiliations`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
 - `tsugite_db.session.engine`

@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "naming",
+        "標準名と別名の重複を許可する",
+        "packages/tools/design/requirements.py",
+        "if spelling in owners:",
+        "if False:",
+        "packages/tools/tests/test_requirements.py::test_vocabulary_rejects_ambiguous_or_missing_names",
+    ),
+    Mutation(
+        "naming",
+        "非同期関数を命名検査から外す",
+        "tests/architecture/core/test_identifiers.py",
+        "(ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)",
+        "(ast.FunctionDef, ast.ClassDef)",
+        "tests/architecture/core/test_identifiers.py::test_identifier_rules_detect_nested_and_async_declarations",
+    ),
+    Mutation(
         "mutation-scope",
         "変異定義だけの変更を全層に広げる",
         "packages/tools/testing/mutation_test.py",
@@ -1308,7 +1324,7 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
     )
 
 
-def catalogue_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
+def catalog_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
     """実行器の構文と、層ごとの静的な変異定義を分ける。"""
     tree = ast.parse(source)
     layers: dict[str, set[str]] = {}
@@ -1333,11 +1349,11 @@ def catalogue_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
     raise ValueError("変異定義がありません")
 
 
-def catalogue_changes(previous: str, current: str) -> set[str] | None:
+def catalog_changes(previous: str, current: str) -> set[str] | None:
     """実行器が同じなら、追加・削除・更新された定義が属する層を返す。"""
     try:
-        old_runner, old = catalogue_snapshot(previous)
-        new_runner, new = catalogue_snapshot(current)
+        old_runner, old = catalog_snapshot(previous)
+        new_runner, new = catalog_snapshot(current)
     except (SyntaxError, ValueError) as error:
         print(f"変異定義を比較できないため全層を検証します: {error}", file=sys.stderr)
         return None
@@ -1346,7 +1362,7 @@ def catalogue_changes(previous: str, current: str) -> set[str] | None:
     return {layer for layer in new if old.get(layer) != new[layer]}
 
 
-def changed_layers(paths: set[str], catalogue: set[str] | None = None) -> set[str]:
+def changed_layers(paths: set[str], catalog: set[str] | None = None) -> set[str]:
     """変更した配布単位・開発ツールの分野に登録した変異を選ぶ。"""
 
     def area(path: str) -> tuple[str, ...]:
@@ -1364,10 +1380,10 @@ def changed_layers(paths: set[str], catalogue: set[str] | None = None) -> set[st
         ".python-version",
         "conftest.py",
     }
-    if paths & shared or (runner in paths and catalogue is None):
+    if paths & shared or (runner in paths and catalog is None):
         return {entry.layer for entry in MUTATIONS}
     changed = {area(path) for path in paths - {runner}}
-    return (catalogue or set()) | {
+    return (catalog or set()) | {
         entry.layer
         for entry in MUTATIONS
         if area(entry.source) in changed or entry.test.partition("::")[0] in paths
@@ -1400,14 +1416,14 @@ def main():
             )
             changed = {os.fsdecode(path) for path in files.split(b"\0") if path}
             runner = Path(__file__).relative_to(ROOT).as_posix()
-            catalogue = None
+            catalog = None
             if runner in changed:
                 old = subprocess.run(["git", "show", f"{base}:{runner}"], capture_output=True)
                 if old.returncode == 0:
-                    catalogue = catalogue_changes(
+                    catalog = catalog_changes(
                         old.stdout.decode(), Path(__file__).read_text(encoding="utf-8")
                     )
-            layers = changed_layers(changed, catalogue)
+            layers = changed_layers(changed, catalog)
         browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
         groups = [
             {"layers": group, "browser": bool(browser_layers.intersection(group))}

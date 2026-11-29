@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 import pytest
 
-from packages.tools.design.requirements import ITEMS, check_feature, generate
+from packages.tools.design.requirements import ITEMS, check_feature, generate, read_vocabulary
 
 FIRST = "**利用者**は、**商品**を探すとき、**検索**できる"
 SECOND = "**利用者**は、**商品**を選ぶとき、**検索**できる"
@@ -50,6 +50,29 @@ def test_undefined_term_in_condition_or_result_fails(tmp_path):
     with pytest.raises(ValueError, match="未定義の共通語彙") as error:
         generate(tmp_path, tmp_path / "out")
     assert "製品" in str(error.value) and "照会" in str(error.value)
+
+
+def test_vocabulary_rejects_ambiguous_or_missing_names(tmp_path):
+    """標準名・別名の衝突と必須項目の欠落、同一キーの重複を検出する。"""
+    import json
+
+    path = tmp_path / "terms.json"
+    valid = {"meaning": "掲載単位", "english": "asset", "aliases": ["product"]}
+    for entry in [
+        {"meaning": "別の概念", "english": "asset"},
+        {"meaning": "別の概念", "english": "product"},
+        {"meaning": "別の概念", "english": "item", "aliases": ["asset"]},
+        {"meaning": "英語名がない"},
+        {"english": "item"},
+        {"meaning": "形式が異なる", "english": "bad-Name"},
+        {"meaning": "別名が配列でない", "english": "item", "aliases": "alias"},
+    ]:
+        path.write_text(json.dumps({"商品": valid, "別概念": entry}), encoding="utf-8")
+        with pytest.raises(ValueError, match="別概念|重複"):
+            read_vocabulary(path)
+    path.write_text('{"商品": {}, "商品": {}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="重複"):
+        read_vocabulary(path)
 
 
 def test_duplicate_definition_fails(tmp_path):
@@ -115,7 +138,10 @@ def test_stable_requirement_and_development_indexes(tmp_path):
     items = tmp_path / "items"
     rules = items / "dev-rules"
     rules.mkdir(parents=True)
-    terms = {"開発者": "開発する人", "検索": "探す操作"}
+    terms = {
+        "開発者": {"meaning": "開発する人", "english": "developer"},
+        "検索": {"meaning": "探す操作", "english": "search", "aliases": ["lookup"]},
+    }
     (tmp_path / "terms.json").write_text(json.dumps(terms), encoding="utf-8")
     first = write_item(rules, "**開発者**は、**検索**できる", "検索を支援する。")
     body = first.read_text(encoding="utf-8").replace("\n", "\n<!-- REQ-501 -->\n", 1)
@@ -127,6 +153,14 @@ def test_stable_requirement_and_development_indexes(tmp_path):
     )
     out = tmp_path / "out"
     generate(items, out)
+    glossary = (out / "glossary.md").read_text(encoding="utf-8")
+    assert "英語名　`search`" in glossary and "旧表記・別名　`lookup`" in glossary
+    first.write_text(
+        body.replace("検索を支援する。", "**検索** `lookup` を支援する。"), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="英語名 lookup"):
+        generate(items, out)
+    first.write_text(body, encoding="utf-8")
     assert "REQ-501" not in (out / "index.md").read_text(encoding="utf-8")
     assert "REQ-502" in (out / "index.md").read_text(encoding="utf-8")
     assert "items/dev-rules/" in (out / "dev-rules.md").read_text(encoding="utf-8")

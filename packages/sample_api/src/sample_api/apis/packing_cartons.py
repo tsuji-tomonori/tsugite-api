@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.packing_cartons import Carton, CartonCount, CartonRange
@@ -12,7 +12,7 @@ db = SampleDatabase(
     "size_grade TEXT NOT NULL, load_kg INTEGER NOT NULL)",
     [("C01", "段ボール", "S", 3), ("C02", "強化段ボール", "L", 20)],
 )
-app = create_product_app(db, "梱包箱規格", "梱包箱の材質と寸法区分ごとの最大積載重量を照会します。")
+app = create_asset_app(db, "梱包箱規格", "梱包箱の材質と寸法区分ごとの最大積載重量を照会します。")
 
 
 @app.get("/cartons", summary="梱包箱規格を一覧で取得")

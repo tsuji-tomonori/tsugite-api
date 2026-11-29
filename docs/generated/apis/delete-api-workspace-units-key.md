@@ -134,8 +134,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.directory.audit`
 - `app.apis.governance.directory.roster`
 - `app.apis.governance.directory.save_tree`
-- `app.apis.governance.members.administrator`
 - `app.apis.governance.members.projects`
+- `app.apis.governance.members.require_admin`
 - `app.apis.governance.unit_lifecycle.asset_references`
 - `app.apis.governance.unit_lifecycle.conflict`
 - `app.apis.governance.unit_lifecycle.delete_unit`

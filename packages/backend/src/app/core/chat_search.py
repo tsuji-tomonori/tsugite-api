@@ -46,7 +46,7 @@ def manual_sources(actor):
     return {guide.id: guide for guide in GUIDES if roles.intersection(audiences(guide))}
 
 
-def candidates(question, proposed, kind, products, actor):
+def candidates(question, proposed, kind, load_assets, actor):
     query = rewritten(question, proposed)
     use_manual = kind == "manual"
     subject = search_subject(question)
@@ -66,7 +66,7 @@ def candidates(question, proposed, kind, products, actor):
         ]
         evidence = {key: normalize(content) for key, content in documents if key in raw}
     else:
-        assets = products()
+        assets = load_assets()
         raw = [asset.id for asset in rank_assets(assets, subject)]
         edited = (
             [asset.id for asset in rank_assets(assets, edited_subject)]
@@ -97,9 +97,9 @@ ANSWERS = {
 }
 
 
-def ask(question, products, actor, models):
+def ask(question, load_assets, actor, models):
     def search(kind, proposed):
-        return candidates(question, proposed, kind, products, actor)
+        return candidates(question, proposed, kind, load_assets, actor)
 
     result = decide(question, search, models)
     return {**result, "answer": ANSWERS[result["kind"]]}

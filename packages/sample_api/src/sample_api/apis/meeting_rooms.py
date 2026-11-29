@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.meeting_rooms import MeetingRoom, MeetingRoomCount, MeetingRoomTotal
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (room_id TEXT PRIMARY KEY, building TEXT NOT NULL, capacity INTEGER NOT NULL)",
     [("R101", "北館", 8), ("R202", "南館", 24)],
 )
-app = create_product_app(db, "会議室台帳", "会議室を建物や定員で検索します。")
+app = create_asset_app(db, "会議室台帳", "会議室を建物や定員で検索します。")
 
 
 @app.get("/rooms", summary="会議室を一覧で取得")

@@ -52,7 +52,7 @@ def replay_functions(root: Path):
     return domains
 
 
-def catalogue(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
+def catalog(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
     requirements = {}
     errors = []
     functions: dict[Path, set[str]] = {}
@@ -419,7 +419,7 @@ def main() -> int:
     root = Path.cwd()
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     suites = [*config["tool"]["pytest"]["ini_options"]["testpaths"], AWS]
-    requirements, errors = catalogue(root, suites)
+    requirements, errors = catalog(root, suites)
     if args.check:
         print("\n".join(errors) if errors else f"{len(requirements)}件の要件に受入テストがあります")
         return int(bool(errors))
