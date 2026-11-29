@@ -68,7 +68,8 @@
     const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"]'),
       group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
     return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
-      tag: focused.tagName, groups, values: editor ? controls(editor).map(el =>
+      tag: focused.tagName, groups, flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>
+        ({id:el.id, flow:el.dataset.flow, selected:el.dataset.selected || "0"})) : [], values: editor ? controls(editor).map(el =>
         ({id:el.id, value:el.value, checked:el.checked, files:el.files})) : []};
   }
   function restore(snapshot, draft) {
@@ -86,12 +87,19 @@
       for (const [id, children] of snapshot.groups) byId(id)?.replaceChildren(...children);
       controls(editor).forEach((el, index) => {
         const saved = snapshot.values[index];
-        if (!saved || el.id !== saved.id) return;
+        if (!saved || el.id !== saved.id || el.closest(".flow-editor")) return;
         if (el.type === "file") el.files = saved.files;
         else el.value = saved.value;
         el.checked = saved.checked;
         el.dispatchEvent(new Event("change", {bubbles:true}));
       });
+      for (const saved of snapshot.flows || []) {
+        const target = byId(saved.id);
+        if (!target) continue;
+        target.dataset.flow = saved.flow;
+        target.dataset.selected = saved.selected;
+        target.dispatchEvent(new Event("change", {bubbles:true}));
+      }
     }
     if (document.activeElement !== document.body) return;
     const replacement = byId(snapshot.id) || Array.from(document.querySelectorAll("button, a"))

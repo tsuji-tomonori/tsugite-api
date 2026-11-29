@@ -12,6 +12,7 @@ from urllib.parse import quote
 from apis import client
 from js import document
 from puepy import t
+from runtime.portal_ui import ctx
 
 Node = dict[str, Any]
 Point = tuple[float, float]
@@ -138,6 +139,7 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
     def refresh() -> None:
         node = nodes[selected]
         root = control("flow")
+        root.setAttribute("data-selected", str(selected))
         root.setAttribute("data-flow", json.dumps(nodes, ensure_ascii=False))
         control("diagram").src = diagram(nodes, names, selected)
         replace_options(
@@ -165,7 +167,10 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
         target = event.target
         key = str(target.id).removeprefix(prefix + "-")
         node = nodes[selected]
-        if key == "focus":
+        if key == "flow":
+            nodes[:] = json.loads(str(target.getAttribute("data-flow")))
+            selected = int(target.getAttribute("data-selected"))
+        elif key == "focus":
             selected = int(target.value)
         elif key == "who":
             node["reviewer"] = str(target.value)
@@ -208,6 +213,8 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
                     break
         else:
             return
+        if key in ("next", "parallel", "remove") and control("flow").closest("[data-editor]"):
+            ctx["editor_dirty"] = True
         refresh()
 
     node = nodes[0]

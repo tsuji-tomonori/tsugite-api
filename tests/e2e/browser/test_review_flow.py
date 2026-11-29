@@ -27,13 +27,19 @@ def test_design_review_flow(tmp_path, request):
         page.get_by_label("比較値", exact=False).fill("production")
         page.get_by_role("button", name="選択段階の次に追加").click()
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
-        capture_image(request.node, "approval", page, "approval-graph", "本番用の並列承認と全件合流")
         page.get_by_role("button", name="提供ガイドラインと承認順を保存").click()
         expect(page.get_by_text("提供ガイドラインと公開承認の順番を保存しました")).to_be_visible()
         page.reload()
         page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).click()
         page.get_by_label("編集する段階").select_option("2")
         expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
+        capture_image(
+            request.node,
+            "approval",
+            page.locator("#publication-flow"),
+            "approval-graph",
+            "保存した本番用の並列承認と全件合流",
+        )
         owner = browser.new_page()
         response = owner.request.post(url + "/api/demo/provider").json()
         item = owner.request.post(
