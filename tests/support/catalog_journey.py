@@ -34,7 +34,8 @@ def navigate(page: Page, label: str) -> None:
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
     target = page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True)
-    target.click()
+    with page.expect_response(lambda response: response.url.endswith("/me")):
+        target.click()
     expect(page.locator("#portal-nav .nav-item[aria-current=page]")).to_have_text(label)
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 

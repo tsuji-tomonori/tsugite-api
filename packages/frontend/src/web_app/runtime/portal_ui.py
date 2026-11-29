@@ -98,8 +98,12 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
     while ctx["busy"]:
         if ctx.get("active_action") == (fn, args):
             return
+        original_hash = str(window.location.hash) if trigger is not None else ""
         await ctx["action_done"].wait()
         if trigger is not None and not trigger.isConnected:
+            if original_hash == str(window.location.hash):
+                trigger = None
+                continue
             if browser := getattr(window, "portalUX", None):
                 heading = document.querySelector(".content h1, .login h1")
                 if heading:
