@@ -29,3 +29,7 @@
 ### 変更履歴
 
 - YYYY-MM-DD 今回この要件を追加または変更する理由を1文で記す。
+
+<!-- 原本は items/、開発規約は items/dev-rules/ に置き、要件と受入条件のIDを維持する。
+配備後のE2Eは「配備後テスト」、独立して追跡するコードや台帳は「実装原本」に記す。
+変更後に python packages/tools/design/requirements.py で索引を再生成する。 -->

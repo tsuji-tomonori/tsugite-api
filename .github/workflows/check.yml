@@ -34,6 +34,9 @@ jobs:
         run: |
           uv python install --default
           echo "$(uv python dir --bin)" >> "$GITHUB_PATH"
+      #: 文書の生成元・リンク・起動手順・配備環境の設定一覧が掲載版と一致する。
+      - name: 文書と生成元の対応を検査
+        run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_document_sources
       #: 完了の定義の掲載版がワークフロー、検査設定、テスト定義と一致する。
       - name: 完了の定義の掲載版を検査
         run: |
