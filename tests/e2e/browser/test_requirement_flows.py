@@ -381,7 +381,10 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     assert [(r["request_id"], r["actor"], r["status"]) for r in access] == [(trace, "consumer", 200)]
     capture(page, "access-export", "監査担当が保存したアクセス記録")
     row.click()
-    expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text("consumer")
+    detail = page.get_by_role("table", name="呼び出しの詳細")
+    for value in (trace, "consumer", "HTTP 200"):
+        expect(detail).to_contain_text(value)
+    capture(detail, "trace-access-detail", f"アクセスログ詳細　{trace}・consumer・HTTP 200")
     page.get_by_role("button", name="業務操作履歴で照合").click()
     page.locator("summary").filter(has_text="検索条件").click()
     expect(page.get_by_label("リクエストID", exact=True)).to_have_value(trace)
@@ -392,7 +395,10 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     ]
     assert {r["request_id"] for r in audit} == {trace}
     assert {r["action"] for r in audit} == {"invoke.start", "invoke.end"}
-    capture(page, "trace-audit", "同じ実行の開始と終了を照合した監査担当の画面")
+    history = page.get_by_role("table", name="業務操作履歴一覧")
+    for action in ("invoke.start", "invoke.end"):
+        expect(history.get_by_role("row").filter(has_text=action)).to_contain_text(trace)
+    capture(history, "trace-audit", f"業務操作履歴　{trace} の呼び出し開始と終了")
 
 
 def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None:
