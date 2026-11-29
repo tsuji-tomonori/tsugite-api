@@ -184,7 +184,8 @@ def test_release_policy_workflows():
     assert "edited" in gate["on"]["pull_request"]["types"]
     assert gate["jobs"]["test"]["steps"][-1]["run"].endswith("verified_run.sh check.yml")
     assert main["on"]["push"]["branches"] == ["main"] and main["on"]["schedule"]
-    assert main["jobs"]["baseline"]["needs"] == "measure"
+    assert set(main["jobs"]["baseline"]["needs"]) == {"plan", "measure"}
+    assert "needs.measure.result == 'success'" in main["jobs"]["baseline"]["if"]
     assert main["jobs"]["mutation"]["uses"] == "./.github/workflows/mutation.yml"
     assert "failure()" in main["jobs"]["notify"]["if"]
     merge = next(

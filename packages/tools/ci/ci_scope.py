@@ -51,7 +51,22 @@ def affected(path, suites):
         if path.startswith(suite + "/"):
             return {suite, "types"} if suite in {AGENT, MODEL, FRONTEND} else {suite}
     if path.startswith("docs/requirements/items/"):
-        return FULL
+        item = Path(path)
+        if item.suffix != ".md" or not item.is_file():
+            return FULL
+        from packages.tools.testing.requirement_evidence import AWS, PREFIX
+
+        targets = set()
+        for line in item.read_text(encoding="utf-8").splitlines():
+            if line.startswith(PREFIX):
+                source = line.removeprefix(PREFIX).lstrip("`").partition("::")[0]
+                suite = next((suite for suite in [*suites, AWS] if source.startswith(suite + "/")), "")
+                if not suite:
+                    return FULL
+                targets.add("aws" if suite == AWS else suite)
+        return targets or FULL
+    if path == "packages/tools/testing/mutation_test.py":
+        return {TOOLS}
     if (
         path.startswith(("packages/sample_api/", "docs/generated/sample-api/"))
         or path == "packages/tools/design/sample_openapi.py"
@@ -276,6 +291,33 @@ def configured_suites():
         return tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
 
 
+def main_suites():
+    """同じツリーの成功した計測を引き継ぎ、欠けたスイートだけをmainで再計測する。"""
+    suites = configured_suites()
+    reused = []
+    if os.environ["GITHUB_EVENT_NAME"] == "push":
+        with TemporaryDirectory() as directory:
+            cache = Path(directory)
+            found = download_merged_coverage(
+                os.environ["GITHUB_REPOSITORY"],
+                os.environ["GITHUB_REF_NAME"],
+                os.environ["GITHUB_SHA"],
+                cache,
+            )
+            if found and compatible_coverage(cache):
+                PARTS.mkdir(parents=True, exist_ok=True)
+                for suite in suites:
+                    part = cache / "coverage-parts" / part_name(suite)
+                    index = part.with_suffix(".json")
+                    if part.is_file() and index.is_file():
+                        for file in (part, index):
+                            shutil.copyfile(file, PARTS / file.name)
+                        reused.append(suite)
+    remaining = [suite for suite in suites if suite not in reused]
+    print(f"比較元から引き継ぐスイート: {reused}\n再計測するスイート: {remaining}")
+    write_outputs({"suites": remaining, "reused": bool(reused)})
+
+
 def scope_inputs(base):
     merge_base = subprocess.check_output(["git", "merge-base", base, "HEAD"], text=True).strip()
     paths = changed_paths(merge_base)
@@ -446,10 +488,13 @@ if __name__ == "__main__":
     command.add_argument("--inspect-base")
     command.add_argument("--measure-base")
     command.add_argument("--combine-main", action="store_true")
+    command.add_argument("--main-suites", action="store_true")
     command.add_argument("--run-suites", action="store_true")
     args = parser.parse_args()
     if args.base:
         plan(args.base)
+    elif args.main_suites:
+        main_suites()
     elif args.combine_main:
         combine_coverage()
         (ARTIFACTS / POLICY_FILE).write_text(coverage_policy() + "\n")

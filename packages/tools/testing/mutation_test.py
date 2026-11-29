@@ -1,11 +1,13 @@
 """代表的な回帰を注入し、ローカルの単体テストが検出するか確かめる。"""
 
 import argparse
+import ast
 import json
 import os
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,6 +27,14 @@ class Mutation:
 
 
 MUTATIONS = (
+    Mutation(
+        "mutation-scope",
+        "変異定義だけの変更を全層に広げる",
+        "packages/tools/testing/mutation_test.py",
+        "\n    if old_runner != new_runner:\n",
+        "\n    if True:\n",
+        "packages/tools/tests/test_required_ci_mutation.py::test_catalogue_diff_selects_only_affected_layers",
+    ),
     Mutation(
         "frontend",
         "古い401応答で別のログインも破棄する",
@@ -1306,7 +1316,45 @@ def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
     )
 
 
-def changed_layers(paths: set[str]) -> set[str]:
+def catalogue_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
+    """実行器の構文と、層ごとの静的な変異定義を分ける。"""
+    tree = ast.parse(source)
+    layers: dict[str, set[str]] = {}
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or ast.unparse(node.targets[0]) != "MUTATIONS":
+            continue
+        if not isinstance(node.value, ast.Tuple):
+            break
+        for entry in node.value.elts:
+            if (
+                not isinstance(entry, ast.Call)
+                or ast.unparse(entry.func) != "Mutation"
+                or entry.keywords
+            ):
+                raise ValueError("静的な変異定義ではありません")
+            values = [ast.literal_eval(arg) for arg in entry.args]
+            if len(values) != 6 or not all(isinstance(value, str) for value in values):
+                raise ValueError("変異定義の引数が不正です")
+            layers.setdefault(values[0], set()).add(ast.dump(entry))
+        node.value.elts.clear()
+        return ast.dump(tree), layers
+    raise ValueError("変異定義がありません")
+
+
+def catalogue_changes(previous: str, current: str) -> set[str] | None:
+    """実行器が同じなら、追加・削除・更新された定義が属する層を返す。"""
+    try:
+        old_runner, old = catalogue_snapshot(previous)
+        new_runner, new = catalogue_snapshot(current)
+    except (SyntaxError, ValueError) as error:
+        print(f"変異定義を比較できないため全層を検証します: {error}", file=sys.stderr)
+        return None
+    if old_runner != new_runner:
+        return None
+    return {layer for layer in new if old.get(layer) != new[layer]}
+
+
+def changed_layers(paths: set[str], catalogue: set[str] | None = None) -> set[str]:
     """変更した配布単位・開発ツールの分野に登録した変異を選ぶ。"""
 
     def area(path: str) -> tuple[str, ...]:
@@ -1315,14 +1363,33 @@ def changed_layers(paths: set[str]) -> set[str]:
             return parts[:3]
         return parts[:2] if parts[:1] == ("packages",) else parts
 
-    if paths & {"packages/tools/testing/mutation_test.py", ".github/workflows/mutation.yml"}:
+    runner = "packages/tools/testing/mutation_test.py"
+    shared = {
+        ".github/workflows/mutation.yml",
+        "Taskfile.yml",
+        "pyproject.toml",
+        "uv.lock",
+        ".python-version",
+        "conftest.py",
+    }
+    if paths & shared or (runner in paths and catalogue is None):
         return {entry.layer for entry in MUTATIONS}
-    changed = {area(path) for path in paths}
-    return {
+    changed = {area(path) for path in paths - {runner}}
+    return (catalogue or set()) | {
         entry.layer
         for entry in MUTATIONS
         if area(entry.source) in changed or entry.test.partition("::")[0] in paths
     }
+
+
+def parallel_groups(layers: set[str]) -> list[list[str]]:
+    """ケース数の多い層から、割り当て済みのケース数が最少の組へ配る。"""
+    counts = Counter(entry.layer for entry in MUTATIONS)
+    groups: list[list[str]] = [[] for _ in range(min(8, len(layers)))]
+    for layer in sorted(layers, key=lambda name: (-counts[name], name)):
+        group = min(groups, key=lambda names: sum(counts[name] for name in names))
+        group.append(layer)
+    return groups
 
 
 def main():
@@ -1333,14 +1400,28 @@ def main():
     if args.list_layers is not None:
         layers = {entry.layer for entry in MUTATIONS}
         if args.list_layers:
+            base = subprocess.check_output(
+                ["git", "merge-base", args.list_layers, "HEAD"], text=True
+            ).strip()
             files = subprocess.check_output(
-                ["git", "diff", "--name-only", "-z", f"{args.list_layers}...HEAD"]
+                ["git", "diff", "--no-renames", "--name-only", "-z", base, "HEAD"]
             )
-            changed = {os.fsdecode(path) for path in files.split(b"\0")}
-            layers = changed_layers(changed)
+            changed = {os.fsdecode(path) for path in files.split(b"\0") if path}
+            runner = Path(__file__).relative_to(ROOT).as_posix()
+            catalogue = None
+            if runner in changed:
+                old = subprocess.run(["git", "show", f"{base}:{runner}"], capture_output=True)
+                if old.returncode == 0:
+                    catalogue = catalogue_changes(
+                        old.stdout.decode(), Path(__file__).read_text(encoding="utf-8")
+                    )
+            layers = changed_layers(changed, catalogue)
         browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
-        print("layers=" + json.dumps(sorted(layers)))
-        print("browser_layers=" + json.dumps(sorted(layers & browser_layers)))
+        groups = [
+            {"layers": group, "browser": bool(browser_layers.intersection(group))}
+            for group in parallel_groups(layers)
+        ]
+        print("groups=" + json.dumps(groups))
         return 0
     selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []
