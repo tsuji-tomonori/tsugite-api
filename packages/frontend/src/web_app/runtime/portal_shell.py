@@ -140,6 +140,7 @@ class Portal(Page):
                     and screen.parent
                     and (parent := resolve(screen.parent))
                     and parent.path != screen.path
+                    and parent.visible(user)
                 ):
                     t.a(parent.page_title(), href="#/" + parent.path)
                     t.span("›", aria_hidden="true")

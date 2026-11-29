@@ -203,7 +203,7 @@ def catalog_journey(
             consumer.locator("#environment").select_option("production")
             consumer.get_by_label("利用目的").fill("本番の在庫照会")
             consumer.get_by_role("button", name="申請する").click()
-            expect(consumer.get_by_role("alert")).to_contain_text("409")
+            expect(consumer.get_by_role("alert")).to_have_text("対象のAPIまたは環境は申請できません")
             capture(
                 consumer.get_by_role("alert"), "07-unlisted", "掲載取り下げ後の新規申請に対する拒否理由"
             )

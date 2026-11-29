@@ -31,7 +31,7 @@ def test_metadata_assignment_console(tmp_path, request):
         admin.get_by_role("button", name="保存", exact=True).click()
         expect(fields.get_by_role("link", name="雇用区分")).to_be_visible()
         admin.get_by_role("navigation", name="ポータル").get_by_role(
-            "button", name="雇用区分", exact=True
+            "link", name="雇用区分", exact=True
         ).click()
         admin.get_by_role("link", name="値を追加").click()
         admin.get_by_label("名称", exact=True).fill("業務委託")

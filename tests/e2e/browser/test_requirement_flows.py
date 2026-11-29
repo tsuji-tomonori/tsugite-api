@@ -74,11 +74,15 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     )
     reason.fill("利用計画変更")
     page.once("dialog", lambda dialog: dialog.dismiss())
-    withdraw.press("Enter")
+    with page.expect_event("dialog"):
+        withdraw.press("Enter")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(reason).to_have_value("利用計画変更")
     expect(page.get_by_role("row").filter(has=reason)).to_contain_text("承認待ち")
     page.once("dialog", lambda dialog: dialog.accept())
-    page.get_by_role("button", name="申請を取り下げる").click()
+    with page.expect_event("dialog"):
+        page.get_by_role("button", name="申請を取り下げる").click()
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(
         page.get_by_role("row").filter(has_text="finance · 検証").get_by_text("取下げ済み", exact=True)
     ).to_be_visible()

@@ -100,7 +100,13 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
             return
         await ctx["action_done"].wait()
         if trigger is not None and not trigger.isConnected:
-            trigger = None
+            if browser := getattr(window, "portalUX", None):
+                heading = document.querySelector(".content h1, .login h1")
+                if heading:
+                    browser.feedback(
+                        heading, "画面が更新されました。内容を確認してもう一度操作してください。"
+                    )
+            return
     done = asyncio.Event()
     ctx.update(active_action=(fn, args), action_done=done)
     ctx.update(busy=True, message="", error=False)
