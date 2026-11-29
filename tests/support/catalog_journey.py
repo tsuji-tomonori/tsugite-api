@@ -40,6 +40,16 @@ def navigate(page: Page, label: str) -> None:
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 
+def submit_application(page: Page) -> None:
+    """利用申請の登録と一覧の読み込みが完了してから結果を調べる。"""
+    with page.expect_response(
+        lambda response: response.request.method == "POST" and response.url.endswith("/requests")
+    ) as submitted:
+        page.get_by_role("button", name="申請する").click()
+    assert submitted.value.ok, submitted.value.status
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true", timeout=30000)
+
+
 def approve_in_browser(browser, owner, url, title, tokens=None):
     expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
     admin = browser.new_page()
@@ -118,7 +128,7 @@ def catalog_journey(
             consumer.get_by_role("link", name="棚卸API").click()
             consumer.get_by_role("link", name="利用申請へ進む").click()
             consumer.get_by_label("利用目的").fill("月末の棚卸し")
-            consumer.get_by_role("button", name="申請する").click()
+            submit_application(consumer)
             expect(
                 consumer.get_by_role("row")
                 .filter(has_text="finance · 検証")
@@ -142,7 +152,7 @@ def catalog_journey(
             consumer.get_by_label("利用プロジェクト").select_option("finance")
             consumer.locator("#environment").select_option("sandbox")
             consumer.get_by_label("利用目的").fill("岐阜倉庫の月末棚卸し")
-            consumer.get_by_role("button", name="申請する").click()
+            submit_application(consumer)
             expect(
                 consumer.get_by_role("row")
                 .filter(has_text="finance · 検証")
