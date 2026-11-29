@@ -4,7 +4,7 @@ import re
 import subprocess
 from urllib.parse import unquote, urlsplit
 
-from packages.tools.design.entrypoints import entrypoints
+from packages.tools.design.entrypoints import entrypoints, read_yaml
 from packages.tools.design.requirements import ITEMS, read_requirement
 
 from .project import ROOT
@@ -50,8 +50,16 @@ def test_documents_have_sources():
 
 
 def test_authoring_links_and_template():
-    """執筆用のリンク先が存在し、要件のひな形を本番と同じ規則で読み込める。"""
+    """執筆用のリンク・実行コマンドの参照先が存在し、要件のひな形を読み込める。"""
+    tasks = read_yaml(ROOT / "Taskfile.yml")["tasks"]
     for path in AUTHORING | {"README.md", "deploy/README.md"}:
+        source = (ROOT / path).read_text(encoding="utf-8")
+        for task in re.findall(r"(?<![\w-])task ([a-z][a-z0-9:-]*)", source):
+            assert task in tasks, f"{path}: task {task}"
+        for module in re.findall(r"python(?:3)? -m ([a-zA-Z_][\w.]*)", source):
+            assert (ROOT / module.replace(".", "/")).with_suffix(".py").is_file(), f"{path}: {module}"
+        for script in re.findall(r"python(?:3)? ([\w./-]+\.py)\b", source):
+            assert (ROOT / script).is_file(), f"{path}: {script}"
         for target in local_links(ROOT / path):
             assert target.exists(), f"{path}: {target}"
     template = read_requirement(ROOT / ITEMS.parent / "template.md")

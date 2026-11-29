@@ -1,6 +1,5 @@
 """開発用タスクと配備ワークフローから、起動手順と配備設定の一覧を生成する。"""
 
-import json
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -13,6 +12,19 @@ SIGNATURE = "<!-- task docs:entrypoints で生成 -->"
 
 def read_yaml(path):
     return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+
+
+def configuration_keys(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from configuration_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from configuration_keys(item)
+    elif isinstance(value, str):
+        pattern = r"""\b(vars|secrets)(?:\.([\w-]+)|\[\s*['"]([\w-]+)['"]\s*\])"""
+        for kind, attr, index in re.findall(pattern, value):
+            yield kind, attr or index
 
 
 def entrypoints(root):
@@ -63,7 +75,7 @@ task demo
                 name = env["name"] if isinstance(env, dict) else env
                 settings = environments[name]
                 settings["links"].add(f"[{workflow['name']}](../.github/workflows/{path.name})")
-                for kind, key in re.findall(r"\b(vars|secrets)\.([A-Za-z_]\w*)", json.dumps(job)):
+                for kind, key in configuration_keys(job):
                     settings[kind].add(key)
     for name, settings in sorted(environments.items()):
         values = [

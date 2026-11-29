@@ -15,7 +15,7 @@ def test_entrypoints_follow_workflow_changes(tmp_path):
     )
     (workflows / "ship.yaml").write_text(
         "name: Ship\njobs:\n  ship:\n    environment: {name: staging}\n"
-        "    env: {REGION: '${{ vars.NEW_REGION }}', TOKEN: '${{ secrets.NEW_TOKEN }}'}\n"
+        "    env: {REGION: '${{ vars.NEW_REGION }}', TOKEN: \"${{ secrets['NEW_TOKEN'] }}\"}\n"
     )
     pages = entrypoints(tmp_path)
     assert "uv tool install go-task-bin==9.0\ntask setup\ntask demo" in pages["README.md"]
