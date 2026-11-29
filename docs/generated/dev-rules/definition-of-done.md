@@ -72,7 +72,7 @@
 | [task synth](../../../.github/workflows/check.yml#L421) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
 | [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L424) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
 | [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L435) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
-| [インフラ設計書を生成](../../../.github/workflows/check.yml#L445) | 合成済みテンプレートのNameタグとAWS仕様から、設定説明・許容値・タグ表を差分生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [インフラ設計書を生成](../../../.github/workflows/check.yml#L445) | 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
 | [生成した設計書を証跡に含める](../../../.github/workflows/check.yml#L452) | マージ後に公開するインフラ設計書を証跡と一緒に保存できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
 | [task contracts docs:api](../../../.github/workflows/check.yml#L458) | OpenAPI・テーブル定義・API設計書を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
 | [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L461) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
@@ -157,7 +157,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（69項目）
+### アーキテクチャ（70項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -217,6 +217,7 @@
 | フロントのソース先頭行と公開関数の説明が日本語で記述されていることを確認する。 | — | [test_frontend_source_describes_files_and_public_functions](../../../tests/architecture/frontend/test_frontend_screens.py#L104) |
 | スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。 | — | [test_markup_and_styles_require_a_japanese_comment](../../../tests/architecture/frontend/test_frontend_screens.py#L115) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L9) |
+| CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L24) |
 | エージェントが使う推論モデルの役割、取得元、ハッシュを検査する。 | — | [test_model_distributes_pinned_weights](../../../tests/architecture/model/test_distribution.py#L7) |
 | 推論関数の配布物から業務パッケージを読み込まずにハンドラーを起動準備できる。 | 判定関数は業務パッケージなしで読み込める<br>生成関数は業務パッケージと判定用依存なしで読み込める | [test_packaged_worker_imports_independently](../../../tests/architecture/model/test_workers.py#L27) |
 | 商品ごとにルート、入出力モデル、公開用OpenAPIが一対一で対応する。 | — | [test_each_product_has_a_published_contract](../../../tests/architecture/sample_api/test_products.py#L6) |
@@ -700,25 +701,26 @@
 | 管理者にだけ移管・削除を表示し、移管先には同種の別組織だけを提示する。 | — | [test_unit_retirement_actions_are_admin_only](../../../packages/frontend/tests/test_workspace_screens.py#L158) |
 | プロジェクト単位の集計であることを案内し、所属メンバーをユーザー名と氏名を含む表で表示する。 | — | [test_project_monitor_shows_members_as_a_table](../../../packages/frontend/tests/test_workspace_screens.py#L174) |
 
-### インフラ（15項目）
+### インフラ（16項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| 標準構成のリソース型と論理ID、スタック出力をスナップショットと照合する。 | — | [test_cloudformation_structure_matches_snapshot](../../../packages/infra/tests/test_cdk_regression.py#L29) |
-| AWS Solutionsの全ルールを実行し、記録済み以外の指摘がないことを確認する。 | — | [test_cdk_nag_detects_no_new_findings](../../../packages/infra/tests/test_cdk_regression.py#L51) |
-| ロジック変更で関数だけが更新され、依存変更で共有Layerだけが更新される。 | — | [test_backend_layer_changes_only_with_dependencies](../../../packages/infra/tests/test_cdk_regression.py#L67) |
-| 関数コード、判定用の依存、重みを個別に更新し、他の配布物が変化しないことを確認する。 | — | [test_model_layer_changes_are_isolated](../../../packages/infra/tests/test_cdk_regression.py#L107) |
-| 3環境のサンプルAPIがすべてPython 3.15で動作する構成になっている。 | — | [test_sample_functions_use_python_315](../../../packages/infra/tests/test_cdk_regression.py#L161) |
-| 判定・ツール選択・生成の各関数の配備が完了してからDB移行を開始する。 | — | [test_schema_waits_for_chat_models](../../../packages/infra/tests/test_cdk_regression.py#L168) |
-| API Gatewayの全HTTP統合先がFastAPIを配備したLambdaであることを確認する。 | — | [test_gateway_http_integrations_use_fastapi](../../../packages/infra/tests/test_cdk_regression.py#L182) |
-| コミットだけの変更、単独の関数変更、共有Layer変更で発行対象と切り戻し先を照合する。 | — | [test_published_versions_follow_only_their_function_inputs](../../../packages/infra/tests/test_cdk_regression.py#L200) |
+| 各リソース型の全件に空白以外の用途が合成されることをCDKで検査する。 | — | [test_every_resource_has_description](../../../packages/infra/tests/test_cdk_regression.py#L29) |
+| 標準構成のリソース型と論理ID、スタック出力をスナップショットと照合する。 | — | [test_cloudformation_structure_matches_snapshot](../../../packages/infra/tests/test_cdk_regression.py#L40) |
+| AWS Solutionsの全ルールを実行し、記録済み以外の指摘がないことを確認する。 | — | [test_cdk_nag_detects_no_new_findings](../../../packages/infra/tests/test_cdk_regression.py#L62) |
+| ロジック変更で関数だけが更新され、依存変更で共有Layerだけが更新される。 | — | [test_backend_layer_changes_only_with_dependencies](../../../packages/infra/tests/test_cdk_regression.py#L78) |
+| 関数コード、判定用の依存、重みを個別に更新し、他の配布物が変化しないことを確認する。 | — | [test_model_layer_changes_are_isolated](../../../packages/infra/tests/test_cdk_regression.py#L118) |
+| 3環境のサンプルAPIがすべてPython 3.15で動作する構成になっている。 | — | [test_sample_functions_use_python_315](../../../packages/infra/tests/test_cdk_regression.py#L172) |
+| 判定・ツール選択・生成の各関数の配備が完了してからDB移行を開始する。 | — | [test_schema_waits_for_chat_models](../../../packages/infra/tests/test_cdk_regression.py#L179) |
+| API Gatewayの全HTTP統合先がFastAPIを配備したLambdaであることを確認する。 | — | [test_gateway_http_integrations_use_fastapi](../../../packages/infra/tests/test_cdk_regression.py#L193) |
+| コミットだけの変更、単独の関数変更、共有Layer変更で発行対象と切り戻し先を照合する。 | — | [test_published_versions_follow_only_their_function_inputs](../../../packages/infra/tests/test_cdk_regression.py#L211) |
 | 常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。 | — | [test_cost_drivers_are_bounded](../../../packages/infra/tests/test_cost.py#L11) |
 | チャット処理と3モデルを分離し、予約枠を要求せず所定のメモリと作業領域で実行する。 | — | [test_chat_uses_separate_on_demand_python_functions](../../../packages/infra/tests/test_cost.py#L35) |
 | 非公開S3、呼び出しの認可、キャッシュと配信の設定が設計どおりである | — | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
 | すべてのリソースに管理情報を付け、タグ対応リソースには同じ値を付ける | サンプル付きの標準構成を検証<br>独自プロジェクト構成を検証 | [test_every_resource_has_ownership](../../../packages/infra/tests/test_stack.py#L141) |
-| 既存リソースの論理IDと分割後の所属が対応する | — | [test_existing_resources_keep_their_logical_ids](../../../packages/infra/tests/test_stack.py#L198) |
-| 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L208) |
-| 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L232) |
+| 既存リソースの論理IDと分割後の所属が対応する | — | [test_existing_resources_keep_their_logical_ids](../../../packages/infra/tests/test_stack.py#L204) |
+| 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L214) |
+| 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L238) |
 
 ### データベース（8項目）
 
@@ -772,7 +774,7 @@
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
 
-### 開発ツール（165項目）
+### 開発ツール（166項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -855,10 +857,11 @@
 | パスの説明や共通パラメーターだけの仕様は、検査済みの操作がないため拒否する。 | — | [test_contract_requires_public_operations](../../../packages/tools/tests/test_http_contracts.py#L106) |
 | 計測処理がレポートを書かなかった場合は、同じ仕様の過去の合格結果を採用しない。 | — | [test_measurement_fails_if_the_current_report_is_absent](../../../packages/tools/tests/test_http_contracts.py#L113) |
 | 各リソースを所属別に掲載し、配列・参照・埋め込みJSONを項目ごとの行に展開する。 | — | [test_component_parameter_sheet](../../../packages/tools/tests/test_infrastructure_docs.py#L11) |
-| 所属が欠けたリソースは論理IDを示して生成を止める。 | — | [test_missing_component_identifies_resource](../../../packages/tools/tests/test_infrastructure_docs.py#L68) |
-| ネストした定義と制約を掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。 | — | [test_schema_translation_delta](../../../packages/tools/tests/test_infrastructure_docs.py#L76) |
-| 東京用の索引でスキーマを解決し、取得済みの配布物を検証して再利用する。 | — | [test_region_schemas_and_verified_download](../../../packages/tools/tests/test_infrastructure_docs.py#L135) |
-| AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。 | — | [test_documentation_fills_missing_nested_descriptions](../../../packages/tools/tests/test_infrastructure_docs.py#L157) |
+| 所属が欠けたリソースは論理IDを示して生成を止める。 | — | [test_missing_component_identifies_resource](../../../packages/tools/tests/test_infrastructure_docs.py#L77) |
+| 空白だけの用途は、該当するリソース名を示して設計書の生成を止める。 | — | [test_missing_resource_description](../../../packages/tools/tests/test_infrastructure_docs.py#L85) |
+| ネストした定義と設定値を同じ行に掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。 | — | [test_schema_translation_delta](../../../packages/tools/tests/test_infrastructure_docs.py#L97) |
+| 東京用の索引でスキーマを解決し、取得済みの配布物を検証して再利用する。 | — | [test_region_schemas_and_verified_download](../../../packages/tools/tests/test_infrastructure_docs.py#L163) |
+| AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。 | — | [test_documentation_fills_missing_nested_descriptions](../../../packages/tools/tests/test_infrastructure_docs.py#L185) |
 | 同じ依存を別の場所で同期してもLayerが一致し、依存を更新したときだけ内容が変わる。 | — | [test_layer_rebuild_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L32) |
 | 各Layerが対応する依存群をロックから取り出し、正しいPythonの版で同期する。 | — | [test_each_lambda_layer_exports_its_locked_dependencies](../../../packages/tools/tests/test_lambda_layer.py#L57) |
 | 関数と2層の展開後サイズを合算し、上限の1バイト手前まで配備を許可する。 | — | [test_model_package_limit_includes_all_uncompressed_layers](../../../packages/tools/tests/test_lambda_layer.py#L86) |
