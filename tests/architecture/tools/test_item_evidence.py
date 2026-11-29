@@ -77,7 +77,7 @@ def test_item_requires_observed_evidence(tmp_path):
 
 def test_replay_result_on_requirement_page(tmp_path):
     """差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。"""
-    from packages.tools.testing.requirement_evidence import AWS, catalogue, read_results, render
+    from packages.tools.testing.requirement_evidence import AWS, catalog, read_results, render
 
     root = Path(__file__).resolve().parents[3]
     suite = "packages/backend/tests"
@@ -87,7 +87,7 @@ def test_replay_result_on_requirement_page(tmp_path):
         [sys.executable, "-m", "pytest", "-q", node, f"--junitxml={junit}"], cwd=root, check=True
     )
     config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    requirements, errors = catalogue(root, [*config["tool"]["pytest"]["ini_options"]["testpaths"], AWS])
+    requirements, errors = catalog(root, [*config["tool"]["pytest"]["ini_options"]["testpaths"], AWS])
     title = "開発者は、環境別の利用権を検証するとき、サンプル商品のAPIを呼び出すことができる"
     cases, errors_reading = read_results([junit])
     assert not errors and not errors_reading
