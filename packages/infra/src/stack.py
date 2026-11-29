@@ -27,6 +27,7 @@ class CatalogStack(Stack):
         super().__init__(scope, key, synthesizer=CatalogSynthesizer(), **kwargs)
         self.node.set_context("@aws-cdk/aws-lambda:recognizeVersionProps", True)
         self.node.set_context("@aws-cdk/aws-lambda:recognizeLayerVersion", True)
+        self.tags.set_tag("Name", self.node.path.replace("/", "-"))
         self.tags.set_tag("Component", "Stack")
         self.tags.set_tag("Application", "TsugiteAPI")
         self.tags.set_tag("ManagedBy", "AWS-CDK")
