@@ -573,3 +573,9 @@ jobs:
           else
             test "$PACKAGE_RESULT" = success
           fi
+
+      #: JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。
+      - name: JavaScriptの命名規則を検査
+        run: |
+          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
+          node tests/architecture/frontend/javascript_names.cjs

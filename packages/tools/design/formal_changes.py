@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from packages.tools.design.policies import policies
-from packages.tools.design.requirements import DEFINITION
+from packages.tools.design.requirements import DEFINITION, read_vocabulary
 
 ITEMS = "docs/requirements/items"
 FORMAL = Path("tests/formal")
@@ -201,7 +201,11 @@ def check(base_ref: str) -> None:
     errors = []
     items = list(changed_items(base))
     glossary = Path(ITEMS).parent / "terms.json"
-    terms = json.loads(glossary.read_text(encoding="utf-8")) if glossary.is_file() else {}
+    terms = (
+        {key: term["meaning"] for key, term in read_vocabulary(glossary).items()}
+        if glossary.is_file()
+        else {}
+    )
     for path, before, after in items:
         old_id = re.search(r"^<!-- (REQ-\d+) -->$", before, re.MULTILINE)
         if old_id and after and old_id[0] not in after.splitlines():

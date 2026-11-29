@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.parcel_tracking import Parcel, ParcelCount, ParcelTotal
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (parcel TEXT PRIMARY KEY, status TEXT NOT NULL, weight_grams INTEGER NOT NULL)",
     [("JP17", "配送中", 750), ("JP21", "配達済み", 320)],
 )
-app = create_product_app(db, "配送追跡", "送り状番号に対応する荷物の配送状況を照会します。")
+app = create_asset_app(db, "配送追跡", "送り状番号に対応する荷物の配送状況を照会します。")
 
 
 @app.get("/parcels", summary="荷物を一覧で取得")

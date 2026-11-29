@@ -73,13 +73,47 @@ def link(item: Requirement) -> str:
     return f"[{item.title}](items/{quote(subpath.as_posix())})"
 
 
+def read_vocabulary(path: Path) -> dict:
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"{path}: {key} が重複しています")
+            result[key] = value
+        return result
+
+    vocabulary = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    if not isinstance(vocabulary, dict) or not vocabulary:
+        raise ValueError(f"{path}: 共通語彙が必要です")
+    owners: dict[str, str] = {}
+    for term, entry in vocabulary.items():
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("meaning"), str)
+            or not entry["meaning"].strip()
+        ):
+            raise ValueError(f"{path}: {term} の定義が必要です")
+        aliases = entry.get("aliases", [])
+        if not isinstance(aliases, list):
+            raise ValueError(f"{path}: {term} の別名は配列で指定してください")
+        for spelling in [entry.get("english"), *aliases]:
+            if not isinstance(spelling, str) or not re.fullmatch(
+                r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", spelling
+            ):
+                raise ValueError(f"{path}: {term} の英語名が不正です")
+            if spelling in owners:
+                raise ValueError(f"{path}: {spelling} が {owners[spelling]} と {term} で重複しています")
+            owners[spelling] = term
+    return vocabulary
+
+
 def generate(source: Path, output: Path) -> list[Requirement]:
     items = [read_requirement(path) for path in sorted(source.rglob("*.md"))]
     if not items or any(item.path.suffix != ".md" for item in items):
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
     registry = source.parent / "terms.json"
-    vocabulary = json.loads(registry.read_text(encoding="utf-8")) if registry.is_file() else {}
+    vocabulary = read_vocabulary(registry) if registry.is_file() else {}
     identifiers = set()
     definitions: dict[str, tuple[str, Requirement]] = {}
     groups: dict[str, list[Requirement]] = defaultdict(list)
@@ -88,6 +122,9 @@ def generate(source: Path, output: Path) -> list[Requirement]:
             raise ValueError(f"{item.path}: 一意の要件IDが必要です")
         identifiers.add(item.identifier)
         groups[item.actor].append(item)
+        for term, english in re.findall(r"\*\*([^*\n]+)\*\*\s+`([a-z][a-z0-9_]*)`", item.body):
+            if vocabulary.get(term, {}).get("english") != english:
+                raise ValueError(f"{item.path}: {term} の英語名 {english} が terms.json と一致しません")
         for term, meaning in DEFINITION.findall(item.body.partition("\n")[2]):
             if registry.is_file():
                 raise ValueError(f"{item.path}: {term} の定義は terms.json に記載してください")
@@ -126,8 +163,10 @@ def generate(source: Path, output: Path) -> list[Requirement]:
                 target.extend([f"### {item.identifier}", ""])
             target.extend([link(item), ""])
     glossary = ["# 用語一覧", "", "[要件一覧](index.md)"]
-    for term, meaning in sorted(vocabulary.items()):
-        glossary.extend(["", f"## {term}", "", meaning])
+    for term, entry in sorted(vocabulary.items()):
+        glossary.extend(["", f"## {term}", "", f"英語名　`{entry['english']}`", "", entry["meaning"]])
+        if aliases := entry.get("aliases"):
+            glossary.extend(["", "旧表記・別名　" + "、".join(f"`{alias}`" for alias in aliases)])
     for term, (meaning, item) in sorted(definitions.items()):
         glossary.extend(["", f"## {term}", "", meaning, "", f"定義元　{link(item)}"])
 

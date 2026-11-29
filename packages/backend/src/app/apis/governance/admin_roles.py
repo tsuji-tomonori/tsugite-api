@@ -1,6 +1,6 @@
 """個人の管理者権限を付与・剥奪する。"""
 
-from app.apis.governance.members import administrator, member_event, portal_admins
+from app.apis.governance.members import member_event, portal_admins, require_admin
 from app.apis.governance.profiles import check_managed_identity, existing_account
 from app.core.admin_roles import save_admins
 from app.dependencies import DB, User
@@ -21,7 +21,7 @@ def update_admin_role(
     actor: User,
     db: DB,
 ) -> AdminRole:
-    administrator(actor)
+    require_admin(actor)
     check_managed_identity(subject, existing_account(db, subject))
     admins = portal_admins(db)
     if actor.subject not in admins:

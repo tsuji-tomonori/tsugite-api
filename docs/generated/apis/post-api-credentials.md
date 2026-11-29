@@ -187,7 +187,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
-- `app.core.catalog.catalog_tags`
+- `app.core.catalog.asset_tags`
 - `app.core.catalog.listing`
 - `app.core.config.local_demo`
 - `app.core.config.settings`

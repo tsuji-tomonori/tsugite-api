@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.library_loans import Loan, LoanCount, LoanRange
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (loan_id TEXT PRIMARY KEY, branch TEXT NOT NULL, days_remaining INTEGER NOT NULL)",
     [("L01", "中央図書館", 2), ("L02", "西分館", 14)],
 )
-app = create_product_app(db, "図書貸出", "貸出を図書館や返却までの日数で検索します。")
+app = create_asset_app(db, "図書貸出", "貸出を図書館や返却までの日数で検索します。")
 
 
 @app.get("/loans", summary="貸出を一覧で取得")

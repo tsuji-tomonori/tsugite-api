@@ -63,10 +63,10 @@ def test_strong_outside_decision_prevents_tools_and_generation():
             + [[1, 0] if label == "outside" else [0, 1] for label in TOPICS for _ in TOPICS[label]]
         }
 
-    def products():
+    def load_assets():
         raise AssertionError("対象外の質問でDBを検索した")
 
-    assert ask("旅行でおすすめの公園は？", products, ACTOR, model)["kind"] == "outside"
+    assert ask("旅行でおすすめの公園は？", load_assets, ACTOR, model)["kind"] == "outside"
 
 
 def test_agent_blocks_prompt_instructions_and_keeps_query_grounded():

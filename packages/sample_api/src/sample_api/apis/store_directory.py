@@ -2,7 +2,7 @@
 
 from fastapi import Query
 
-from sample_api.core.application import create_product_app
+from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
 from sample_api.schemas.store_directory import Store, StoreCount, StoreTotal
@@ -11,7 +11,7 @@ db = SampleDatabase(
     "CREATE TABLE records (store_code TEXT PRIMARY KEY, city TEXT NOT NULL, seats INTEGER NOT NULL)",
     [("GF01", "岐阜", 32), ("NG02", "名古屋", 56)],
 )
-app = create_product_app(db, "店舗ディレクトリ", "店舗コード、所在地、営業エリアを一覧で取得します。")
+app = create_asset_app(db, "店舗ディレクトリ", "店舗コード、所在地、営業エリアを一覧で取得します。")
 
 
 @app.get("/stores", summary="店舗を一覧で取得")

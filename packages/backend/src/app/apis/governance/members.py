@@ -33,7 +33,7 @@ def projects(db=None):
     return sorted(configured_projects())
 
 
-def administrator(actor):
+def require_admin(actor):
     if not actor.admin:
         raise HTTPException(403, "管理者の権限が必要です")
 
@@ -93,7 +93,7 @@ def list_members(
     #: 取得件数の上限
     limit: int = Query(40, ge=1, le=60),
 ):
-    administrator(actor)
+    require_admin(actor)
     retired = retired_units(db)
     if local_demo():
         accounts = {m.subject: m for m in db.scalars(select(Member))}
@@ -171,7 +171,7 @@ def undo_invitation(username):
     responses={**domain_errors(403, 409, 503), 201: {"model": outputs.Person}},
 )
 def invite(data: Invitation, request: Request, actor: User, db: DB):
-    administrator(actor)
+    require_admin(actor)
     if data.project not in projects(db):
         raise HTTPException(422, "有効なプロジェクトを選んでください")
     username = data.email.lower()
@@ -241,7 +241,7 @@ def remove_member(
     actor: User,
     db: DB,
 ):
-    administrator(actor)
+    require_admin(actor)
     if subject == actor.subject:
         raise HTTPException(409, "自分自身は削除できません")
     row = db.get(Member, subject)
