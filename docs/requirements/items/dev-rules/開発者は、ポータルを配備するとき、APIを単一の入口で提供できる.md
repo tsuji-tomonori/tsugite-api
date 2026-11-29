@@ -18,6 +18,10 @@ CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Auror
 
 ### 受入テスト
 
+- 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_origin_boundary`
+- 配備後テスト `tests/e2e/deployed/test_portal.py::test_public_cloudfront_api`
+- 配備後テスト `tests/e2e/deployed/test_portal.py::test_authenticated_origin_boundary`
+
 - 受入テスト `packages/infra/tests/test_stack.py::test_access_boundaries`
 - 受入テスト `packages/infra/tests/test_cost.py::test_cost_drivers_are_bounded`
 - 受入テスト `packages/backend/tests/test_auth.py::test_portal_origin_with_valid_access_token`
@@ -37,3 +41,4 @@ CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Auror
 
 - 2026-11-28 単一入口の保証を、配備先で正規の利用者トークンを使った本人照会でも検証する。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
+- 2026-11-29 配備した入口で実行する匿名・認証済みのテストを区別し、専用利用者での直接アクセス拒否まで追跡する。

@@ -77,7 +77,13 @@ def test_deployed_resources(aws, resources):
 def test_create_dsql_cluster(aws):
     """DSQLクラスターが削除保護付きで稼働状態になる"""
     db = aws.client("dsql")
-    cluster = db.create_cluster(deletionProtectionEnabled=True)
+    template = json.loads(Path("packages/infra/cdk.out/TsugiteApi.template.json").read_text())
+    (cluster_config,) = [
+        resource["Properties"]
+        for resource in template["Resources"].values()
+        if resource["Type"] == "AWS::DSQL::Cluster"
+    ]
+    cluster = db.create_cluster(deletionProtectionEnabled=cluster_config["DeletionProtectionEnabled"])
     for _ in range(40):
         state = db.get_cluster(identifier=cluster["identifier"])
         if state["status"] == "ACTIVE":

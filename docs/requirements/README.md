@@ -10,4 +10,6 @@
 
 `python packages/tools/design/requirements.py` で索引を再生成する。Verifyは掲載版との差分、参照ケースと生成履歴、受入テストを確認する。モデル変更時は参照元に検査範囲の変更理由を記録する。[形式検査の実行方法](../../tests/formal/README.md)
 
+ブラウザー・AWS Emulatorの全E2Eを「受入テスト」に、配備後の全E2Eを同じ節の「配備後テスト」に記録する。テストと独立して追跡するコードや台帳は「実装原本」にパスを記す。実装原本や共有する受入テストの実行内容を変えたら、各参照元の変更履歴に理由を書く。過去の差分も `python -m packages.tools.design.acceptance_history --base 比較元 --head 比較先` で検査できる。
+
 マージ後は当該コミットのDeployと証跡保存を確認する。[証跡と保存履歴](../../evidence/README.md)

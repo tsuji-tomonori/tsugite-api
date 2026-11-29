@@ -26,6 +26,30 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "古い401応答で別のログインも破棄する",
+        "packages/frontend/src/web_app/apis/client.py",
+        'if result.status == 401 and token and store.getItem("access") == token:',
+        "if result.status == 401:",
+        "packages/frontend/tests/test_required_guide_client.py::test_late_unauthorized_response_preserves_new_login",
+    ),
+    Mutation(
+        "acceptance-history",
+        "同じテストを参照する最初の要件だけを検査する",
+        "packages/tools/design/acceptance_history.py",
+        "after.owners.get(node, set())):",
+        "after.owners.get(node, set()))[:1]:",
+        "packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement",
+    ),
+    Mutation(
+        "acceptance-history",
+        "要件から参照されていないE2Eを受け入れる",
+        "packages/tools/design/acceptance_history.py",
+        "if node.startswith(E2E) and node not in after.owners:",
+        "if False:",
+        "packages/tools/tests/test_acceptance_history.py::test_orphan_journey_cannot_pass_with_unrelated_requirement",
+    ),
+    Mutation(
         "formal-history",
         "参照モデルの変更に要件の履歴を求めない",
         "packages/tools/design/formal_changes.py",
