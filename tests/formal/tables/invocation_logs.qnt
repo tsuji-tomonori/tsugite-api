@@ -14,6 +14,7 @@ module invocation_logs {
     "duration_ms|INTEGER|required",
     "diagnostics|TEXT|nullable"
   ]
+  pure val secondaryIndexes = [["at"], ["actor", "at", "request_id"]]
   pure val primaryKey = ["request_id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")

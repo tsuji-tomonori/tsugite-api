@@ -3,6 +3,7 @@ module invocation_units {
     "request_id|VARCHAR(64)|required",
     "unit_id|VARCHAR(64)|required"
   ]
+  pure val secondaryIndexes = [["unit_id", "request_id"]]
   pure val primaryKey = ["request_id", "unit_id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")

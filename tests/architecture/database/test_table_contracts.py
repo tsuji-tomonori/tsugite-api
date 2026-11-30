@@ -22,12 +22,17 @@ def test_table_verification_blocks_merge():
     )["jobs"]
     job = jobs["table-contracts"]
     assert "if" not in job and "continue-on-error" not in job
-    commands = [step["run"] for step in job["steps"] if "run" in step and "if" not in step]
+    commands = [
+        step["run"]
+        for step in job["steps"]
+        if "run" in step and "if" not in step and "continue-on-error" not in step
+    ]
     for required in (
         "tests.formal.tables.changes",
         "bash tests/formal/tables/check.sh",
         "test_table_migrations.py",
         "tests.support.table_crud",
+        "tests.support.index_plans",
     ):
         assert any(required in command for command in commands), required
     runner = Path(ROOT, "tests/formal/tables/check.sh").read_text(encoding="utf-8")
@@ -42,3 +47,31 @@ def test_table_verification_blocks_merge():
         and 'test "$TABLE_RESULT" = success' in step.get("run", "")
         for step in jobs["test"]["steps"]
     )
+
+
+def test_query_plan_regressions():
+    """監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。"""
+    import sqlite3
+
+    from tests.support.index_plans import plan_errors
+
+    query = "SELECT id FROM audit_events WHERE request_id = ?"
+    name = "ix_audit_events_request_id"
+    with sqlite3.connect(":memory:", cached_statements=0) as db:
+        db.execute("CREATE TABLE audit_events (id TEXT PRIMARY KEY, request_id TEXT)")
+        db.execute(f"CREATE INDEX {name} ON audit_events(request_id)")
+
+        def errors():
+            steps = db.execute("EXPLAIN QUERY PLAN " + query, ("one",)).fetchall()
+            return list(
+                plan_errors(
+                    {query: [row[3] for row in steps]},
+                    {"audit_events": {"SCAN audit_events": "全件取得"}},
+                )
+            )
+
+        assert not any(name in error or "未審査" in error for error in errors())
+        db.execute(f"DROP INDEX {name}")
+        detected = errors()
+        assert any("未審査の走査: SCAN audit_events" in error for error in detected)
+        assert f"受入操作で使われない索引: {name}" in detected

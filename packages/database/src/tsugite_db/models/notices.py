@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, new_id, now
@@ -16,6 +16,10 @@ class Notice(Base):
     """
 
     __tablename__ = "notices"
+    __table_args__ = (
+        Index("ix_notices_project", "project"),
+        Index("ix_notices_sender", "sender"),
+    )
     #: 通知の識別子
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     #: 通知の送信日時

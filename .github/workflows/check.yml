@@ -172,6 +172,9 @@ jobs:
         env:
           TABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/table_contracts
         run: uv run --locked --all-packages pytest -q tests/formal/tables/test_changes.py packages/database/tests/test_table_migrations.py --junitxml=artifacts/formal/tables/migrations.xml
+      #: API操作の実行計画から未審査の走査・使われない索引・キーの重複を検出する。
+      - name: 受入操作の索引利用を検査
+        run: uv run --locked --package tsugite-backend --group dev python -m tests.support.index_plans
       #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
       - name: アプリのCRUDとテーブル要件を照合
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json

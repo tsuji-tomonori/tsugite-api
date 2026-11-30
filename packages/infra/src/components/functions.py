@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[4]
 EVENT_PYTHON = fn.Runtime.PYTHON_3_15
 
 
-def catalog_function(scope, name, handler, env, code, dependencies, execution_role=None):
+def catalog_function(
+    scope, name, handler, env, code, dependencies, execution_role=None, *, timeout_seconds=60
+):
     group = logs.LogGroup(scope, name + "Logs", retention=logs.RetentionDays.ONE_MONTH)
     f = fn.Function(
         scope,
@@ -21,7 +23,7 @@ def catalog_function(scope, name, handler, env, code, dependencies, execution_ro
         layers=[dependencies],
         environment=env,
         role=execution_role,
-        timeout=Duration.seconds(60),
+        timeout=Duration.seconds(timeout_seconds),
         memory_size=768,
         log_group=group,
     )
