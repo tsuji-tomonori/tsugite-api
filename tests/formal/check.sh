@@ -6,12 +6,12 @@ cd "$root"
 quint="$root/tests/formal/node_modules/.bin/quint"
 out="$root/artifacts/formal"
 mkdir -p "$out"
-for model in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do
+for model in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt "$root"/tests/formal/recovery/*.qnt; do
     "$quint" typecheck "$model"
 done
 python3 tests/formal/document.py --quint "$quint" --check
 python3 tests/formal/generate.py --quint "$quint"
-for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt; do
+for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt "$root"/tests/formal/recovery/*.qnt; do
     model=$(basename "$spec" .qnt)
     mkdir -p "$out/$model"
     (cd "$out/$model" && "$quint" verify "$spec" --backend=tlc --invariant=safe) > "$out/$model.log" 2>&1 || {

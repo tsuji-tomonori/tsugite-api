@@ -1,6 +1,7 @@
 """新しい商品を登録する。"""
 
 import json
+from uuid import NAMESPACE_URL, uuid5
 
 from app.core.catalog import allowed_spec, event, listing, record
 from app.core.diagnostics import asset_object
@@ -16,7 +17,7 @@ from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from openapi_spec_validator import validate
 from sqlalchemy import select
-from tsugite_db.models import Access, Asset, AssetRoute, new_id, now
+from tsugite_db.models import Access, Asset, AssetRoute, now
 
 router = APIRouter()
 
@@ -72,7 +73,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
         raise HTTPException(403, "提供プロジェクトの権限が必要です")
     spec = validated_spec(data, db)
     row = Asset(
-        id=new_id(),
+        id=uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex,
         name=data.name,
         summary=data.summary,
         tags=json.dumps(data.tags, ensure_ascii=False),

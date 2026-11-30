@@ -28,12 +28,28 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "frontend",
-        "履歴を別の利用者にも表示する",
-        "packages/frontend/src/web_app/runtime/request_history.py",
-        'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
-        'return "tsugite:" + kind',
-        "packages/frontend/tests/test_request_history.py::test_personal_history",
+        "recovery",
+        "期限を越えた計算結果を成功として確定する",
+        "packages/backend/src/app/core/chat_jobs.py",
+        'store(key, FAILED if job["deadline"] <= time() else result)',
+        "store(key, result)",
+        "tests/recovery/test_writes.py::test_deadline[unobserved]",
+    ),
+    Mutation(
+        "recovery",
+        "登録の再送で別の商品IDに仕様を書き込む",
+        "packages/backend/src/app/apis/catalog/register.py",
+        'uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex',
+        '__import__("uuid").uuid4().hex',
+        "tests/recovery/test_writes.py::test_registration_retry",
+    ),
+    Mutation(
+        "recovery",
+        "同じ版への二つの利用承認を競合として検出しない",
+        "packages/database/src/tsugite_db/models/access_rights.py",
+        '{"version_id_col": revision}',
+        "{}",
+        "tests/recovery/test_writes.py::test_review_race[usage]",
     ),
     Mutation(
         "database-indexes",
@@ -330,6 +346,14 @@ MUTATIONS = (
         "if key in grounded][:3]",
         "if key in grounded or key in raw_semantic][:3]",
         "packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources",
+    ),
+    Mutation(
+        "frontend",
+        "履歴を別の利用者にも表示する",
+        "packages/frontend/src/web_app/runtime/request_history.py",
+        'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
+        'return "tsugite:" + kind',
+        "packages/frontend/tests/test_request_history.py::test_personal_history",
     ),
     Mutation(
         "frontend",

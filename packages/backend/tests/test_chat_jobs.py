@@ -72,12 +72,17 @@ def test_worker_model_result_and_unavailable_model(monkeypatch):
 def test_expired_job_returns_error_without_invoking_models(monkeypatch):
     """期限ちょうどのジョブは失敗として返し、遅れて届いたワーカーが上書きしない。"""
     table = Mock()
-    table.get_item.return_value = {"Item": {"deadline": 100, "expires": 200}}
+    expired = {"deadline": 100, "expires": 200}
+    table.get_item.side_effect = [
+        {"Item": expired},
+        {"Item": {**expired, "result": json.dumps(jobs.FAILED)}},
+        {"Item": expired},
+    ]
     monkeypatch.setattr(jobs, "table", lambda: table)
     monkeypatch.setattr(jobs, "time", lambda: 100)
     assert jobs.status("subject", "request") == jobs.FAILED
     jobs.handler({"key": jobs.key_for("subject", "request")}, None)
-    table.update_item.assert_not_called()
+    table.update_item.assert_called_once()
 
 
 def test_concurrent_submission_and_result_updates(monkeypatch):
