@@ -14,7 +14,7 @@ AGENTS.md README.md Taskfile.yml pyproject.toml uv.lock
 .agents/skills/*/SKILL.md .githooks/commit-msg .githooks/pre-commit .githooks/pre-push
 .githooks/scan-secrets .githooks/secrets.config .github/actions/*/action.yml
 .github/workflows/*.yml .github/pull_request_template.md
-deploy/README.md deploy/aws/*.yml deploy/config/*.toml docs/examples/*.json
+deploy/README.md deploy/rollback.json deploy/aws/*.yml deploy/config/*.toml docs/examples/*.json
 docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-rules.md
 docs/requirements/decisions.md docs/requirements/template.md docs/requirements/terms.json
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
@@ -35,7 +35,7 @@ packages/tools/vendor/git-secrets/LICENSE.txt packages/tools/vendor/git-secrets/
 tests/__init__.py tests/architecture/__init__.py tests/architecture/frontend/javascript_names.cjs
 tests/e2e/__init__.py tests/e2e/pyproject.toml tests/formal/**/*.qnt tests/formal/**/*.py
 tests/formal/check.sh tests/formal/tables/check.sh tests/formal/cases.json
-tests/recovery/*.py tests/recovery/check.sh tests/recovery/cases.json
+tests/recovery/*.py tests/recovery/check.sh tests/recovery/rollback.sh tests/recovery/cases.json
 tests/support/*.py tests/support/reviewed_index_scans.json
 """.split()
 PATTERNS += [

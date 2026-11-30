@@ -279,17 +279,17 @@ def test_published_versions_follow_only_their_function_inputs(tmp_path, monkeypa
                 continue
             props = alias["Properties"]
             assert props["Name"] == "live"
-            condition, current, pin = props["FunctionVersion"]["Fn::If"]
-            assert template["Conditions"][condition] == {"Fn::Equals": [pin, "0"]}
-            assert template["Parameters"][pin["Ref"]]["Default"] == "0"
-            version_id, attribute = current["Fn::GetAtt"]
+            assert not any(name.startswith("LiveVersion") for name in template["Parameters"])
+            version_id, attribute = props["FunctionVersion"]["Fn::GetAtt"]
             version = resources[version_id]
             assert attribute == "Version"
             assert version["Properties"]["FunctionName"] == props["FunctionName"]
             assert version["DeletionPolicy"] == version["UpdateReplacePolicy"] == "Retain"
             stamp = version["Properties"]["Description"]["Ref"]
             assert stamp == version_id + "Commit" and template["Parameters"][stamp]["Default"] == commit
-            records[pin["Ref"].removeprefix("LiveVersion")] = version_id
+            records[
+                resources[props["FunctionName"]["Ref"]]["Metadata"]["Tsugite"]["Name"].split("-")[-1]
+            ] = version_id
         return records
 
     baseline = synth("a" * 40, "initial")
@@ -319,4 +319,27 @@ def test_published_versions_follow_only_their_function_inputs(tmp_path, monkeypa
     }
     request.node.user_properties.append(
         ("measurement", "全10関数。コミットのみで0件、バックエンド単独で1件、共有Layerで4件を更新")
+    )
+
+
+def test_rollback_alias_selects_one_published_version(tmp_path):
+    """指定した公開版だけを固定し、移行用・未知の関数・複数指定・不正な番号を拒否する。"""
+    path = stack.ROOT / "deploy/rollback.json"
+    for index, invalid in enumerate(
+        ({"migration": 1}, {"unknown": 1}, {"backend": True}, {"tool": 0}, {"tool": 1, "decision": 1})
+    ):
+        path.write_text(json.dumps(invalid))
+        with pytest.raises(ValueError, match="切り戻し"):
+            CatalogStack(App(outdir=str(tmp_path / f"invalid-{index}")), "TsugiteApi")
+    path.write_text('{"backend": 2}')
+    template = Template.from_stack(CatalogStack(App(outdir=str(tmp_path / "pin")), "TsugiteApi"))
+    aliases = template.find_resources("AWS::Lambda::Alias")
+    pinned = [
+        r["Properties"] for r in aliases.values() if isinstance(r["Properties"]["FunctionVersion"], str)
+    ]
+    assert len(aliases) == 10 and len(pinned) == 1
+    assert pinned[0]["FunctionVersion"] == "2"
+    assert (
+        template.to_json()["Resources"][pinned[0]["FunctionName"]["Ref"]]["Properties"]["Handler"]
+        == "app.main.handler"
     )

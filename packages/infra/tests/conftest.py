@@ -5,7 +5,7 @@ from shutil import copyfile
 import pytest
 
 from packages.infra.src import stack
-from packages.infra.src.components import bindings, chat, delivery
+from packages.infra.src.components import bindings, chat, delivery, releases
 
 
 @pytest.fixture(autouse=True)
@@ -40,6 +40,8 @@ def cdk_test_assets(tmp_path, monkeypatch):
         chat.ROOT / "packages/model/src/manifest.json",
         root / "packages/model/src/manifest.json",
     )
+    (root / "deploy/rollback.json").write_text("{}")
+    monkeypatch.setattr(releases, "ROOT", root)
     monkeypatch.setattr(bindings, "ROOT", root)
     monkeypatch.setattr(stack, "ROOT", root)
     monkeypatch.setattr(delivery, "ROOT", root)
