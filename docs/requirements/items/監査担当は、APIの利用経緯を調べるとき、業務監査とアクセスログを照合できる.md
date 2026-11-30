@@ -24,6 +24,10 @@
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
+- 公開操作 `portal/download_api_access_logs_download_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
+- 公開操作 `portal/audit` → `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports`
+
 - 受入テスト `tests/e2e/aws/test_portal.py::test_upstream_unavailable`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `trace-access-detail.png` / `trace-audit.png`
@@ -43,3 +47,4 @@
 - 2026-11-29 接続先の停止を導入した 0f66df75 の応答と監査・アクセス記録の照合を受入先に加えた。
 - 2026-11-29 AC-02 同一リクエストIDのアクセスログ詳細と業務操作履歴の両方を証跡に残す。
 - 2026-11-29 AC-01 接続先停止時は実測した502応答、業務監査2行、対応するアクセス記録を本文に並べる。
+- 2026-12-01 AC-02 規則変更なし：深いページでも監査履歴を同じ順序・閲覧範囲で取得できることを、照合・出力の受入テストで確認する。
