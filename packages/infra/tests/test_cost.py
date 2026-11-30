@@ -25,7 +25,12 @@ def test_cost_drivers_are_bounded(tmp_path):
     for handler in ("app.main.handler", "api_auth.authorizer.handler", "app.migrate.handler"):
         template.has_resource_properties(
             "AWS::Lambda::Function",
-            {"Handler": handler, "MemorySize": 768, "Timeout": 60, "LoggingConfig": Match.any_value()},
+            {
+                "Handler": handler,
+                "MemorySize": 768,
+                "Timeout": 900 if handler == "app.migrate.handler" else 60,
+                "LoggingConfig": Match.any_value(),
+            },
         )
     groups = template.find_resources("AWS::Logs::LogGroup")
     retention = Counter(group.get("Properties", {}).get("RetentionInDays") for group in groups.values())

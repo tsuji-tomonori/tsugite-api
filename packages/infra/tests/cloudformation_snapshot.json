@@ -26,12 +26,12 @@
           [
             "{\"migration\":{\"commit\":\"",
             {
-              "Ref": "DatabaseMigrationCurrentVersionDDA7F3243850c93a2233537b708e3f1516f9b98eCommit"
+              "Ref": "DatabaseMigrationCurrentVersionDDA7F324b4a23e99304f3336a9eea3ac5b392584Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "DatabaseMigrationCurrentVersionDDA7F3243850c93a2233537b708e3f1516f9b98e",
+                "DatabaseMigrationCurrentVersionDDA7F324b4a23e99304f3336a9eea3ac5b392584",
                 "Version"
               ]
             },
@@ -222,7 +222,7 @@
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1": "AWS::IAM::Role",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726": "AWS::IAM::Policy",
     "Database": "AWS::DSQL::Cluster",
-    "DatabaseMigrationCurrentVersionDDA7F3243850c93a2233537b708e3f1516f9b98e": "AWS::Lambda::Version",
+    "DatabaseMigrationCurrentVersionDDA7F324b4a23e99304f3336a9eea3ac5b392584": "AWS::Lambda::Version",
     "DatabaseMigrationmigration0DA171FD": "AWS::Lambda::Alias",
     "Gateway43CB3636": "AWS::ApiGatewayV2::Api",
     "GatewayANYapiinvokeproxyBD262200": "AWS::ApiGatewayV2::Route",

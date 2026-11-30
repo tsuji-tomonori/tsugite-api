@@ -28,6 +28,7 @@ class CatalogDatabase(Construct):
             {"DSQL_HOST": self.cluster.attr_endpoint, "DSQL_USER": "admin"},
             code,
             dependencies,
+            timeout_seconds=900,
         )
         migration.add_to_role_policy(
             iam.PolicyStatement(
