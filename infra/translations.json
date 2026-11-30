@@ -31,7 +31,6 @@
     "From this field, you can enable or disable the selected distribution.": "このフィールドから、選択したディストリビューションを有効または無効にすることができます。",
     "If you're using origin access control (OAC) instead of origin access identity, specify an empty OriginAccessIdentity element.": "オリジンアクセス ID ではなく、オリジンアクセス制御 (OAC) を使用している場合は、空の OriginAccessIdentity 要素を指定します。",
     "Indicates whether TTL is to be enabled (true) or disabled (false) on the table.": "テーブルの TTL が有効 (true) か無効 (false) であるかどうかを示します。",
-    "Resource Type definition for AWS::CloudFormation::CustomResource": "AWSのリソースタイプ定義::CloudFormation::CustomResource",
     "Server-side encryption algorithm to use for the default encryption.": "デフォルトの暗号化に使用するサーバー側の暗号化アルゴリズム。",
     "Set enabled MFA options on a specified user pool.": "指定されたユーザープールでMFAオプションを有効にしました。",
     "Set this property to filter the application logs for your function that Lambda sends to CloudWatch.": "このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。",

@@ -2,7 +2,7 @@
 
 # Portal のインフラ設計
 
-[コンポーネント一覧](README.md) · [設定リファレンス](parameters.md)
+[コンポーネント一覧](README.md)
 
 ## リソース一覧
 
@@ -18,199 +18,307 @@
 | [`TsugiteApi-Portal-WebFiles-AwsCliLayer`](#r-webfilesawsclilayer2c3327e8) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Portal-WebFiles-CustomResource-512MiB`](#r-webfilescustomresource512mib4d7d8575) | `Custom::CDKBucketDeployment` |
 
-## タグ
-
-| リソース名 | `Application` | `Component` | `ManagedBy` | `Name` | `aws-cdk:cr-owned:a5e82ba3` |
-| --- | --- | --- | --- | --- | --- |
-| [`TsugiteApi-CDKBucketDeployment512MiB`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-CDKBucketDeployment512MiB` | — |
-| [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` | — |
-| [`TsugiteApi-Portal`](#r-portaldf61c365) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-Portal` | — |
-| [`TsugiteApi-Portal-Web`](#r-web3c8945db) | `TsugiteAPI` | `Portal` | `AWS-CDK` | `TsugiteApi-Portal-Web` | `true` |
-
-## 設定値
-
-参照式は配備時に解決されます。配列やJSONの内訳からは、適用される上位項目の定義も参照できます。
-
 <a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92"></a>
 
-### `TsugiteApi-CDKBucketDeployment512MiB`
+## `TsugiteApi-CDKBucketDeployment512MiB`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　ポータルの配布物をS3に同期する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `DependsOn[1]` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
-| `Architectures[0]` | `arm64` | [`Architectures[]`](parameters.md#p-aws-lambda-function-architectures-item) |
-| `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
-| `Environment.Variables.AWS_CA_BUNDLE` | `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
-| `Handler` | `index.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
-| `Layers[0]` | `${Ref:TsugiteApi-Portal-WebFiles-AwsCliLayer}` | [`Layers[]`](parameters.md#p-aws-lambda-function-layers-item) |
-| `MemorySize` | `512` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
-| `Role` | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
-| `Runtime` | `python3.13` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
-| `Timeout` | `900` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` |
+| `Architectures[0]` | 機能が支える指示セットのアーキテクチャ。 | `arm64` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` |
+| `Environment.Variables.AWS_CA_BUNDLE` | 環境変数キー値のペア。 | `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `index.handler` |
+| `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Portal-WebFiles-AwsCliLayer}` |
+| `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `512` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.13` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `900` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Portal` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-CDKBucketDeployment512MiB` |
 
 <a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1"></a>
 
-### `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`
+## `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Role`
+
+用途　ポータルの配布物をS3に同期するための実行権限をサービスに付与する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | `sts:AssumeRole` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | `Allow` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | `lambda.amazonaws.com` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `AssumeRolePolicyDocument.Version` | `2012-10-17` | [`AssumeRolePolicyDocument`](parameters.md#p-aws-iam-role-assumerolepolicydocument) |
-| `ManagedPolicyArns[0]` | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` | [`ManagedPolicyArns[]`](parameters.md#p-aws-iam-role-managedpolicyarns-item) |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns[0]` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `arn:${Ref:AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Portal` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` |
 
 <a id="r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroledefaultpolicy96c3e726"></a>
 
-### `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy`
+## `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　ポータルの配布物をS3に同期するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action[0]` | `s3:GetObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[1]` | `s3:GetBucket*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Action[2]` | `s3:List*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0].Fn::Join[0]` | `（空文字列）` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][0]` | `arn:` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][1]` | `${Ref:AWS::Partition}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][2]` | `:s3:::` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[0]` | `（空文字列）` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][0]` | `arn:` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][1]` | `${Ref:AWS::Partition}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][2]` | `:s3:::` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][3].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][4]` | `/*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[0]` | `s3:GetObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[1]` | `s3:GetBucket*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[2]` | `s3:List*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[3]` | `s3:DeleteObject*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[4]` | `s3:PutObject` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[5]` | `s3:PutObjectLegalHold` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[6]` | `s3:PutObjectRetention` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[7]` | `s3:PutObjectTagging` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[8]` | `s3:PutObjectVersionTagging` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Action[9]` | `s3:Abort*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource[0]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[1].Resource[1]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action[0]` | `cloudfront:GetInvalidation` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Action[1]` | `cloudfront:CreateInvalidation` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Statement[2].Resource` | `*` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-iam-policy-policydocument) |
-| `PolicyName` | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726` | [`PolicyName`](parameters.md#p-aws-iam-policy-policyname) |
-| `Roles[0]` | `${Ref:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole}` | [`Roles[]`](parameters.md#p-aws-iam-policy-roles-item) |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `s3:GetObject*` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `s3:GetBucket*` |
+| `PolicyDocument.Statement[0].Action[2]` | ポリシー文書。 | `s3:List*` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[0]` | ポリシー文書。 | `（空文字列）` |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][0]` | ポリシー文書。 | `arn:` |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][1]` | ポリシー文書。 | `${Ref:AWS::Partition}` |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][2]` | ポリシー文書。 | `:s3:::` |
+| `PolicyDocument.Statement[0].Resource[0].Fn::Join[1][3].Fn::Sub` | ポリシー文書。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[0]` | ポリシー文書。 | `（空文字列）` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][0]` | ポリシー文書。 | `arn:` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][1]` | ポリシー文書。 | `${Ref:AWS::Partition}` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][2]` | ポリシー文書。 | `:s3:::` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][3].Fn::Sub` | ポリシー文書。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `PolicyDocument.Statement[0].Resource[1].Fn::Join[1][4]` | ポリシー文書。 | `/*` |
+| `PolicyDocument.Statement[1].Action[0]` | ポリシー文書。 | `s3:GetObject*` |
+| `PolicyDocument.Statement[1].Action[1]` | ポリシー文書。 | `s3:GetBucket*` |
+| `PolicyDocument.Statement[1].Action[2]` | ポリシー文書。 | `s3:List*` |
+| `PolicyDocument.Statement[1].Action[3]` | ポリシー文書。 | `s3:DeleteObject*` |
+| `PolicyDocument.Statement[1].Action[4]` | ポリシー文書。 | `s3:PutObject` |
+| `PolicyDocument.Statement[1].Action[5]` | ポリシー文書。 | `s3:PutObjectLegalHold` |
+| `PolicyDocument.Statement[1].Action[6]` | ポリシー文書。 | `s3:PutObjectRetention` |
+| `PolicyDocument.Statement[1].Action[7]` | ポリシー文書。 | `s3:PutObjectTagging` |
+| `PolicyDocument.Statement[1].Action[8]` | ポリシー文書。 | `s3:PutObjectVersionTagging` |
+| `PolicyDocument.Statement[1].Action[9]` | ポリシー文書。 | `s3:Abort*` |
+| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Resource[0]` | ポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}` |
+| `PolicyDocument.Statement[1].Resource[1]` | ポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` |
+| `PolicyDocument.Statement[2].Action[0]` | ポリシー文書。 | `cloudfront:GetInvalidation` |
+| `PolicyDocument.Statement[2].Action[1]` | ポリシー文書。 | `cloudfront:CreateInvalidation` |
+| `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `*` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-portaldf61c365"></a>
 
-### `TsugiteApi-Portal`
+## `TsugiteApi-Portal`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::CloudFront::Distribution`
+
+用途　ポータルの画面とAPIを同じHTTPS入口から配信する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[0]` | `GET` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[1]` | `HEAD` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[2]` | `OPTIONS` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[3]` | `PUT` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[4]` | `PATCH` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[5]` | `POST` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].AllowedMethods[6]` | `DELETE` | [`DistributionConfig.CacheBehaviors[].AllowedMethods[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-allowedmethods-item) |
-| `DistributionConfig.CacheBehaviors[0].CachePolicyId` | `4135ea2d-6df8-44a3-9df3-4b5a84be39ad` | [`DistributionConfig.CacheBehaviors[].CachePolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-cachepolicyid) |
-| `DistributionConfig.CacheBehaviors[0].Compress` | `true` | [`DistributionConfig.CacheBehaviors[].Compress`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-compress) |
-| `DistributionConfig.CacheBehaviors[0].OriginRequestPolicyId` | `b689b0a8-53d0-40ab-baf2-68738e2966ac` | [`DistributionConfig.CacheBehaviors[].OriginRequestPolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-originrequestpolicyid) |
-| `DistributionConfig.CacheBehaviors[0].PathPattern` | `api/*` | [`DistributionConfig.CacheBehaviors[].PathPattern`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-pathpattern) |
-| `DistributionConfig.CacheBehaviors[0].TargetOriginId` | `TsugiteApiPortalOrigin215EBE261` | [`DistributionConfig.CacheBehaviors[].TargetOriginId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-targetoriginid) |
-| `DistributionConfig.CacheBehaviors[0].ViewerProtocolPolicy` | `https-only` | [`DistributionConfig.CacheBehaviors[].ViewerProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-cachebehaviors-item-viewerprotocolpolicy) |
-| `DistributionConfig.DefaultCacheBehavior.CachePolicyId` | `658327ea-f89d-4fab-a63d-7e88639e58f6` | [`DistributionConfig.DefaultCacheBehavior.CachePolicyId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-cachepolicyid) |
-| `DistributionConfig.DefaultCacheBehavior.Compress` | `true` | [`DistributionConfig.DefaultCacheBehavior.Compress`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-compress) |
-| `DistributionConfig.DefaultCacheBehavior.TargetOriginId` | `TsugiteApiPortalOrigin14B1345A3` | [`DistributionConfig.DefaultCacheBehavior.TargetOriginId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-targetoriginid) |
-| `DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy` | `redirect-to-https` | [`DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultcachebehavior-viewerprotocolpolicy) |
-| `DistributionConfig.DefaultRootObject` | `index.html` | [`DistributionConfig.DefaultRootObject`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-defaultrootobject) |
-| `DistributionConfig.Enabled` | `true` | [`DistributionConfig.Enabled`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-enabled) |
-| `DistributionConfig.HttpVersion` | `http2` | [`DistributionConfig.HttpVersion`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-httpversion) |
-| `DistributionConfig.IPV6Enabled` | `true` | [`DistributionConfig.IPV6Enabled`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-ipv6enabled) |
-| `DistributionConfig.Origins[0].DomainName` | `${GetAtt:TsugiteApi-Portal-Web.RegionalDomainName}` | [`DistributionConfig.Origins[].DomainName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-domainname) |
-| `DistributionConfig.Origins[0].Id` | `TsugiteApiPortalOrigin14B1345A3` | [`DistributionConfig.Origins[].Id`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-id) |
-| `DistributionConfig.Origins[0].OriginAccessControlId` | `${GetAtt:TsugiteApi-Portal-Origin1-S3OriginAccessControl.Id}` | [`DistributionConfig.Origins[].OriginAccessControlId`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-originaccesscontrolid) |
-| `DistributionConfig.Origins[0].S3OriginConfig.OriginAccessIdentity` | `（空文字列）` | [`DistributionConfig.Origins[].S3OriginConfig.OriginAccessIdentity`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-s3originconfig-originaccessidentity) |
-| `DistributionConfig.Origins[1].CustomOriginConfig.OriginProtocolPolicy` | `https-only` | [`DistributionConfig.Origins[].CustomOriginConfig.OriginProtocolPolicy`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-customoriginconfig-originprotocolpolicy) |
-| `DistributionConfig.Origins[1].CustomOriginConfig.OriginSSLProtocols[0]` | `TLSv1.2` | [`DistributionConfig.Origins[].CustomOriginConfig.OriginSSLProtocols[]`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-customoriginconfig-originsslprotocols-item) |
-| `DistributionConfig.Origins[1].DomainName` | `${Ref:TsugiteApi-Gateway}.execute-api.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` | [`DistributionConfig.Origins[].DomainName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-domainname) |
-| `DistributionConfig.Origins[1].Id` | `TsugiteApiPortalOrigin215EBE261` | [`DistributionConfig.Origins[].Id`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-id) |
-| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderName` | `X-Tsugite-Origin` | [`DistributionConfig.Origins[].OriginCustomHeaders[].HeaderName`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-origincustomheaders-item-headername) |
-| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderValue` | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` | [`DistributionConfig.Origins[].OriginCustomHeaders[].HeaderValue`](parameters.md#p-aws-cloudfront-distribution-distributionconfig-origins-item-origincustomheaders-item-headervalue) |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[0]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `GET` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[1]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `HEAD` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[2]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `OPTIONS` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[3]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `PUT` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[4]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `PATCH` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[5]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `POST` |
+| `DistributionConfig.CacheBehaviors[0].AllowedMethods[6]` | HTTP メソッドの CloudFront プロセスを制御し、Amazon S3 バケットまたはカスタム オリジンに転送する複雑なタイプです。 | `DELETE` |
+| `DistributionConfig.CacheBehaviors[0].CachePolicyId` | このキャッシュ動作に添付されているキャッシュポリシーの一意の識別子。 | `4135ea2d-6df8-44a3-9df3-4b5a84be39ad` |
+| `DistributionConfig.CacheBehaviors[0].Compress` | CloudFront がこのキャッシュの動作のために特定のファイルを自動的に圧縮するかどうか。 | `true` |
+| `DistributionConfig.CacheBehaviors[0].OriginRequestPolicyId` | このキャッシュ挙動に添付されているリクエスト元のポリシーの一意の識別子。 | `b689b0a8-53d0-40ab-baf2-68738e2966ac` |
+| `DistributionConfig.CacheBehaviors[0].PathPattern` | 動作を適用するリクエストを指定するパターン(例:image/*.jpg)。 | `api/*` |
+| `DistributionConfig.CacheBehaviors[0].TargetOriginId` | CloudFront がこのキャッシュの動作に一致するときにリクエストをルーティングするために望む原点の ID の値。 | `TsugiteApiPortalOrigin215EBE261` |
+| `DistributionConfig.CacheBehaviors[0].ViewerProtocolPolicy` | リクエストがPathPatternのパスパターンに一致するときに、TargetOriginIdで指定された元のファイルにアクセスするために、ビューアが使用できるプロトコル。 | `https-only` |
+| `DistributionConfig.DefaultCacheBehavior.CachePolicyId` | デフォルトのキャッシュ動作に添付されているキャッシュポリシーのユニークな識別子。 | `658327ea-f89d-4fab-a63d-7e88639e58f6` |
+| `DistributionConfig.DefaultCacheBehavior.Compress` | CloudFront がこのキャッシュの動作のために特定のファイルを自動的に圧縮するかどうか。 | `true` |
+| `DistributionConfig.DefaultCacheBehavior.TargetOriginId` | CloudFront がデフォルトのキャッシュ挙動を使用するときにリクエストをルーティングする原点の ID の値。 | `TsugiteApiPortalOrigin14B1345A3` |
+| `DistributionConfig.DefaultCacheBehavior.ViewerProtocolPolicy` | リクエストがPathPatternのパスパターンに一致するときに、TargetOriginIdで指定された元のファイルにアクセスするために、ビューアが使用できるプロトコル。 | `redirect-to-https` |
+| `DistributionConfig.DefaultRootObject` | ビューアーが配布用のroot URLをリクエストすると、デフォルトのrootオブジェクトは、CloudFrontが原点からリクエストするオブジェクトです。 | `index.html` |
+| `DistributionConfig.Enabled` | このフィールドから、選択したディストリビューションを有効または無効にすることができます。 | `true` |
+| `DistributionConfig.HttpVersion` | (オプション) CF と通信するために使用するビューアが使用する HTTP バージョンを指定します。 | `http2` |
+| `DistributionConfig.IPV6Enabled` | 複数のテナント分布でこのフィールドを使用するには、代わりにコネクショングループを使用します。 | `true` |
+| `DistributionConfig.Origins[0].DomainName` | 原点のドメイン名。 | `${GetAtt:TsugiteApi-Portal-Web.RegionalDomainName}` |
+| `DistributionConfig.Origins[0].Id` | 原点のユニークな識別子。 | `TsugiteApiPortalOrigin14B1345A3` |
+| `DistributionConfig.Origins[0].OriginAccessControlId` | この原点に対する原点アクセス制御のユニークな識別子。 | `${GetAtt:TsugiteApi-Portal-Origin1-S3OriginAccessControl.Id}` |
+| `DistributionConfig.Origins[0].S3OriginConfig.OriginAccessIdentity` | オリジンアクセス ID ではなく、オリジンアクセス制御 (OAC) を使用している場合は、空の OriginAccessIdentity 要素を指定します。 | `（空文字列）` |
+| `DistributionConfig.Origins[1].CustomOriginConfig.OriginProtocolPolicy` | CloudFront が使用するプロトコル (HTTP または HTTPS) を指定します。 | `https-only` |
+| `DistributionConfig.Origins[1].CustomOriginConfig.OriginSSLProtocols[0]` | HTTPS 上で接続する際に、CloudFront が使用する最小の SSL/TLS プロトコルを指定します。 | `TLSv1.2` |
+| `DistributionConfig.Origins[1].DomainName` | 原点のドメイン名。 | `${Ref:TsugiteApi-Gateway}.execute-api.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` |
+| `DistributionConfig.Origins[1].Id` | 原点のユニークな識別子。 | `TsugiteApiPortalOrigin215EBE261` |
+| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderName` | CloudFront が原点に送信するヘッダーの名前です。 | `X-Tsugite-Origin` |
+| `DistributionConfig.Origins[1].OriginCustomHeaders[0].HeaderValue` | HeaderName フィールドで指定したヘッダーの値です。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Portal` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Portal` |
 
 <a id="r-portalorigin1s3originaccesscontrol8908121c"></a>
 
-### `TsugiteApi-Portal-Origin1-S3OriginAccessControl`
+## `TsugiteApi-Portal-Origin1-S3OriginAccessControl`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::CloudFront::OriginAccessControl`
+
+用途　CloudFrontから非公開の画面配信用バケットへの読み取りを認証する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `OriginAccessControlConfig.Name` | `TsugiteApiPortalOrigin1S3OriginAccessControl7F4758B7` | [`OriginAccessControlConfig.Name`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-name) |
-| `OriginAccessControlConfig.OriginAccessControlOriginType` | `s3` | [`OriginAccessControlConfig.OriginAccessControlOriginType`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-originaccesscontrolorigintype) |
-| `OriginAccessControlConfig.SigningBehavior` | `always` | [`OriginAccessControlConfig.SigningBehavior`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-signingbehavior) |
-| `OriginAccessControlConfig.SigningProtocol` | `sigv4` | [`OriginAccessControlConfig.SigningProtocol`](parameters.md#p-aws-cloudfront-originaccesscontrol-originaccesscontrolconfig-signingprotocol) |
+| `OriginAccessControlConfig.Name` | 原点アクセス制御を識別する名前。 | `TsugiteApiPortalOrigin1S3OriginAccessControl7F4758B7` |
+| `OriginAccessControlConfig.OriginAccessControlOriginType` | この原点アクセス制御の原点のタイプはのためのです。 | `s3` |
+| `OriginAccessControlConfig.SigningBehavior` | CloudFront サイン(認証情報を追加)を要求するを指定します。 | `always` |
+| `OriginAccessControlConfig.SigningProtocol` | 原点アクセス制御の署名プロトコルは、CloudFront サイン(認証)のリクエストを決定します。 | `sigv4` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-web3c8945db"></a>
 
-### `TsugiteApi-Portal-Web`
+## `TsugiteApi-Portal-Web`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::S3::Bucket`
+
+用途　ポータルのHTML、スタイル、スクリプトを非公開で保管する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-s3-bucket-deletionpolicy) |
-| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | `AES256` | [`BucketEncryption.ServerSideEncryptionConfiguration[].ServerSideEncryptionByDefault.SSEAlgorithm`](parameters.md#p-aws-s3-bucket-bucketencryption-serversideencryptionconfiguration-item-serversideencryptionbydefault-ssealgorithm) |
-| `PublicAccessBlockConfiguration.BlockPublicAcls` | `true` | [`PublicAccessBlockConfiguration.BlockPublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicacls) |
-| `PublicAccessBlockConfiguration.BlockPublicPolicy` | `true` | [`PublicAccessBlockConfiguration.BlockPublicPolicy`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-blockpublicpolicy) |
-| `PublicAccessBlockConfiguration.IgnorePublicAcls` | `true` | [`PublicAccessBlockConfiguration.IgnorePublicAcls`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-ignorepublicacls) |
-| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | `true` | [`PublicAccessBlockConfiguration.RestrictPublicBuckets`](parameters.md#p-aws-s3-bucket-publicaccessblockconfiguration-restrictpublicbuckets) |
-| `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-s3-bucket-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | デフォルトの暗号化に使用するサーバー側の暗号化アルゴリズム。 | `AES256` |
+| `PublicAccessBlockConfiguration.BlockPublicAcls` | Amazon S3 がこの Bucket のパブリックアクセス制御リスト (ACLs) をブロックし、この Bucket 内のオブジェクトをブロックするかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.BlockPublicPolicy` | Amazon S3 がこの Bucket のパブリック Bucket ポリシーをブロックすべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.IgnorePublicAcls` | Amazon S3 が、この Bucket の Bucket と object のパブリック ACL を無視すべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | Amazon S3 がこの Bucket の公開 Bucket ポリシーを制限するかどうかを指定します。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Portal` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Portal-Web` |
+| `aws-cdk:cr-owned:a5e82ba3` | `true` |
 
 <a id="r-webpolicy83abeb90"></a>
 
-### `TsugiteApi-Portal-Web-Policy`
+## `TsugiteApi-Portal-Web-Policy`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::S3::BucketPolicy`
+
+用途　ポータルのHTML、スタイル、スクリプトを非公開で保管するためのバケットへのアクセス条件を強制する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Bucket` | `${Ref:TsugiteApi-Portal-Web}` | [`Bucket`](parameters.md#p-aws-s3-bucketpolicy-bucket) |
-| `PolicyDocument.Statement[0].Action` | `s3:*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | `false` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Effect` | `Deny` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Principal.AWS` | `*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[0]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[0].Resource[1]` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[1].Action` | `s3:GetObject` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[1].Condition.StringEquals.AWS:SourceArn` | `arn:${Ref:AWS::Partition}:cloudfront::${Ref:AWS::AccountId}:distribution/${Ref:TsugiteApi-Portal}` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[1].Effect` | `Allow` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[1].Principal.Service` | `cloudfront.amazonaws.com` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Statement[1].Resource` | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
-| `PolicyDocument.Version` | `2012-10-17` | [`PolicyDocument`](parameters.md#p-aws-s3-bucketpolicy-policydocument) |
+| `Bucket` | 本ポリシーが適用されるAmazon S3 Bucket の名前。 | `${Ref:TsugiteApi-Portal-Web}` |
+| `PolicyDocument.Statement[0].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:*` |
+| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | 指定した Bucket に追加する権限を含むポリシー文書。 | `false` |
+| `PolicyDocument.Statement[0].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Deny` |
+| `PolicyDocument.Statement[0].Principal.AWS` | 指定した Bucket に追加する権限を含むポリシー文書。 | `*` |
+| `PolicyDocument.Statement[0].Resource[0]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}` |
+| `PolicyDocument.Statement[0].Resource[1]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` |
+| `PolicyDocument.Statement[1].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[1].Condition.StringEquals.AWS:SourceArn` | 指定した Bucket に追加する権限を含むポリシー文書。 | `arn:${Ref:AWS::Partition}:cloudfront::${Ref:AWS::AccountId}:distribution/${Ref:TsugiteApi-Portal}` |
+| `PolicyDocument.Statement[1].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Principal.Service` | 指定した Bucket に追加する権限を含むポリシー文書。 | `cloudfront.amazonaws.com` |
+| `PolicyDocument.Statement[1].Resource` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}/*` |
+| `PolicyDocument.Version` | 指定した Bucket に追加する権限を含むポリシー文書。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-webfilesawsclilayer2c3327e8"></a>
 
-### `TsugiteApi-Portal-WebFiles-AwsCliLayer`
+## `TsugiteApi-Portal-WebFiles-AwsCliLayer`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　画面ファイルの配備処理でS3への同期コマンドを実行する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Content.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Content.S3Bucket`](parameters.md#p-aws-lambda-layerversion-content-s3bucket) |
-| `Content.S3Key` | `fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip` | [`Content.S3Key`](parameters.md#p-aws-lambda-layerversion-content-s3key) |
-| `Description` | `/opt/awscli/aws` | [`Description`](parameters.md#p-aws-lambda-layerversion-description) |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `fa8e14e761e0a29058a42409f160eea065c3dd13909951db47e4a0f1c44f01aa.zip` |
+| `Description` | バージョンの説明。 | `/opt/awscli/aws` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-webfilescustomresource512mib4d7d8575"></a>
 
-### `TsugiteApi-Portal-WebFiles-CustomResource-512MiB`
+## `TsugiteApi-Portal-WebFiles-CustomResource-512MiB`
 
-| 設定項目 | 設定値 | 定義・許容値 |
+リソースタイプ　`Custom::CDKBucketDeployment`
+
+用途　画面ファイルをS3に反映し、CloudFrontのキャッシュを更新する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DeletionPolicy` | `Delete` | [`DeletionPolicy`](parameters.md#p-custom-cdkbucketdeployment-deletionpolicy) |
-| `DestinationBucketName` | `${Ref:TsugiteApi-Portal-Web}` | [`DestinationBucketName`](parameters.md#p-custom-cdkbucketdeployment-destinationbucketname) |
-| `DistributionId` | `${Ref:TsugiteApi-Portal}` | [`DistributionId`](parameters.md#p-custom-cdkbucketdeployment-distributionid) |
-| `DistributionPaths[0]` | `/*` | [`DistributionPaths`](parameters.md#p-custom-cdkbucketdeployment-distributionpaths) |
-| `OutputObjectKeys` | `true` | [`OutputObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-outputobjectkeys) |
-| `Prune` | `true` | [`Prune`](parameters.md#p-custom-cdkbucketdeployment-prune) |
-| `ServiceToken` | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` | [`ServiceToken`](parameters.md#p-custom-cdkbucketdeployment-servicetoken) |
-| `SourceBucketNames[0].Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`SourceBucketNames`](parameters.md#p-custom-cdkbucketdeployment-sourcebucketnames) |
-| `SourceObjectKeys[0]` | `dd3f0a1eb0282907f5060aa878fb7cbce4f93c3665d268e299d24cf7b0603112.zip` | [`SourceObjectKeys`](parameters.md#p-custom-cdkbucketdeployment-sourceobjectkeys) |
-| `WaitForDistributionInvalidation` | `true` | [`WaitForDistributionInvalidation`](parameters.md#p-custom-cdkbucketdeployment-waitfordistributioninvalidation) |
-| `UpdateReplacePolicy` | `Delete` | [`UpdateReplacePolicy`](parameters.md#p-custom-cdkbucketdeployment-updatereplacepolicy) |
+| `DeletionPolicy` | スタック削除時の扱い | `Delete` |
+| `DestinationBucketName` | 画面ファイルを展開する配備先S3バケットの名前。 | `${Ref:TsugiteApi-Portal-Web}` |
+| `DistributionId` | 配備後にキャッシュを無効化するCloudFrontディストリビューションのID。 | `${Ref:TsugiteApi-Portal}` |
+| `DistributionPaths[0]` | 配備後にCloudFrontのキャッシュを無効化するパス。 | `/*` |
+| `OutputObjectKeys` | 配布元のオブジェクトキーをカスタムリソースの応答に含めるかどうか。 | `true` |
+| `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `true` |
+| `ServiceToken` | CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
+| `SourceBucketNames[0].Fn::Sub` | 配布用アーカイブを格納するS3バケットの名前。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `dd3f0a1eb0282907f5060aa878fb7cbce4f93c3665d268e299d24cf7b0603112.zip` |
+| `WaitForDistributionInvalidation` | CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
