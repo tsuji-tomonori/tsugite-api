@@ -10,15 +10,33 @@
 | --- | --- |
 | [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `AWS::SSM::Parameter` |
 | [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07c49e64622f553b9dd3b2b85d046b26114) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07cb9c86ed8bf045d9e30eaf0c1941b1d0a) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-ProductionSample-sample-production`](#r-bindingsproductionsamplesampleproductionb0a48ac0) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b0469d3dadbdb93ce854d108e37f1628555f) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b046a79beee3f5644d352458272db2e5c0f6) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-Sample-sample-sandbox`](#r-bindingssamplesamplesandbox79763d16) | `AWS::Lambda::Alias` |
+| [`TsugiteApi-Bindings-SampleAccessLog`](#r-bindingssampleaccesslog6896c7e7) | `AWS::Logs::LogGroup` |
+| [`TsugiteApi-Bindings-SampleGateway`](#r-bindingssamplegateway7920b20b) | `AWS::ApiGatewayV2::Api` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--production`](#r-bindingssamplegatewayanyproduction52055912) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--production--{proxy+}`](#r-bindingssamplegatewayanyproductionproxycae564f6) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--production--{proxy+}-ProductionSampleIntegration-Permission`](#r-bindingssamplegatewayanyproductionproxyproductionsampleintegrationpermission8e07fca1) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration`](#r-bindingssamplegatewayanyproductionproductionsampleintegration5d341c95) | `AWS::ApiGatewayV2::Integration` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration-Permission`](#r-bindingssamplegatewayanyproductionproductionsampleintegrationpermissioned2ae755) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--sandbox`](#r-bindingssamplegatewayanysandboxc3b5d447) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--sandbox--{proxy+}`](#r-bindingssamplegatewayanysandboxproxy78674193) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--sandbox--{proxy+}-SampleIntegration-Permission`](#r-bindingssamplegatewayanysandboxproxysampleintegrationpermissiond277aec6) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration`](#r-bindingssamplegatewayanysandboxsampleintegration79d7d1a1) | `AWS::ApiGatewayV2::Integration` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration-Permission`](#r-bindingssamplegatewayanysandboxsampleintegrationpermission59a82b2a) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--staging`](#r-bindingssamplegatewayanystagingac64c352) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--staging--{proxy+}`](#r-bindingssamplegatewayanystagingproxyb71d095f) | `AWS::ApiGatewayV2::Route` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--staging--{proxy+}-StagingSampleIntegration-Permission`](#r-bindingssamplegatewayanystagingproxystagingsampleintegrationpermission99b2d201) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration`](#r-bindingssamplegatewayanystagingstagingsampleintegration737711eb) | `AWS::ApiGatewayV2::Integration` |
+| [`TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration-Permission`](#r-bindingssamplegatewayanystagingstagingsampleintegrationpermissionec4dbb0b) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Bindings-SampleGateway-DefaultStage`](#r-bindingssamplegatewaydefaultstage6be2cf12) | `AWS::ApiGatewayV2::Stage` |
 | [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835fa0f075dad8c77abf73817dd4e2dc1a1f) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835f2d86e2d3ad46876bbfd016d7ffb02247) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
 
@@ -46,18 +64,21 @@
 | `Value.portal_client` | パラメータ値。 | `${Ref:TsugiteApi-Identities-WebClient}` |
 | `Value.projects[0]` | パラメータ値。 | `supply` |
 | `Value.projects[1]` | パラメータ値。 | `finance` |
-| `Value.targets.stock-production.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `Value.targets.stock-production.address` | パラメータ値。 | `${GetAtt:TsugiteApi-Bindings-SampleGateway.ApiEndpoint}/production` |
 | `Value.targets.stock-production.environment` | パラメータ値。 | `production` |
-| `Value.targets.stock-production.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-production.kind` | パラメータ値。 | `https` |
 | `Value.targets.stock-production.owner` | パラメータ値。 | `supply` |
-| `Value.targets.stock-sandbox.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `Value.targets.stock-production.sign_gateway` | パラメータ値。 | `true` |
+| `Value.targets.stock-sandbox.address` | パラメータ値。 | `${GetAtt:TsugiteApi-Bindings-SampleGateway.ApiEndpoint}/sandbox` |
 | `Value.targets.stock-sandbox.environment` | パラメータ値。 | `sandbox` |
-| `Value.targets.stock-sandbox.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-sandbox.kind` | パラメータ値。 | `https` |
 | `Value.targets.stock-sandbox.owner` | パラメータ値。 | `supply` |
-| `Value.targets.stock-staging.address` | パラメータ値。 | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `Value.targets.stock-sandbox.sign_gateway` | パラメータ値。 | `true` |
+| `Value.targets.stock-staging.address` | パラメータ値。 | `${GetAtt:TsugiteApi-Bindings-SampleGateway.ApiEndpoint}/staging` |
 | `Value.targets.stock-staging.environment` | パラメータ値。 | `staging` |
-| `Value.targets.stock-staging.kind` | パラメータ値。 | `lambda` |
+| `Value.targets.stock-staging.kind` | パラメータ値。 | `https` |
 | `Value.targets.stock-staging.owner` | パラメータ値。 | `supply` |
+| `Value.targets.stock-staging.sign_gateway` | パラメータ値。 | `true` |
 
 ### タグ
 
@@ -82,7 +103,8 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e9de50e1116fe508a0477882a3c10bf476748cd765fba72d3ed639f639c18171.zip` |
+| `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/production` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-ProductionSample-ServiceRole.Arn}` |
@@ -98,7 +120,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-ProductionSample` |
 
-<a id="r-bindingsproductionsamplecurrentversiona910a07c49e64622f553b9dd3b2b85d046b26114"></a>
+<a id="r-bindingsproductionsamplecurrentversiona910a07cb9c86ed8bf045d9e30eaf0c1941b1d0a"></a>
 
 ## `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
 
@@ -111,7 +133,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsProductionSampleCurrentVersionA910A07C49e64622f553b9dd3b2b85d046b26114Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cb9c86ed8bf045d9e30eaf0c1941b1d0aCommit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-ProductionSample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -186,7 +208,8 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-Sample-ServiceRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e9de50e1116fe508a0477882a3c10bf476748cd765fba72d3ed639f639c18171.zip` |
+| `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/sandbox` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-Sample-ServiceRole.Arn}` |
@@ -202,7 +225,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-Sample` |
 
-<a id="r-bindingssamplecurrentversione902b0469d3dadbdb93ce854d108e37f1628555f"></a>
+<a id="r-bindingssamplecurrentversione902b046a79beee3f5644d352458272db2e5c0f6"></a>
 
 ## `TsugiteApi-Bindings-Sample-CurrentVersion`
 
@@ -215,7 +238,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsSampleCurrentVersionE902B0469d3dadbdb93ce854d108e37f1628555fCommit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsSampleCurrentVersionE902B046a79beee3f5644d352458272db2e5c0f6Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-Sample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -276,6 +299,429 @@
 | --- | --- |
 | — | タグなし |
 
+<a id="r-bindingssampleaccesslog6896c7e7"></a>
+
+## `TsugiteApi-Bindings-SampleAccessLog`
+
+リソースタイプ　`AWS::Logs::LogGroup`
+
+用途　サンプル提供元で受けたリクエストの経路と結果を追跡する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `90` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-SampleAccessLog` |
+
+<a id="r-bindingssamplegateway7920b20b"></a>
+
+## `TsugiteApi-Bindings-SampleGateway`
+
+リソースタイプ　`AWS::ApiGatewayV2::Api`
+
+用途　ポータルからIAM署名されたサンプル商品のHTTPリクエストを受け付ける。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Name` | API の名前。 | `TsugiteSampleApi` |
+| `ProtocolType` | API プロトコル。 | `HTTP` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-SampleGateway` |
+
+<a id="r-bindingssamplegatewayanyproduction52055912"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--production`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /production` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanyproductionproxycae564f6"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--production--{proxy+}`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /production/{proxy+}` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanyproductionproxyproductionsampleintegrationpermission8e07fca1"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--production--{proxy+}-ProductionSampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/production/{proxy+}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanyproductionproductionsampleintegration5d341c95"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration`
+
+リソースタイプ　`AWS::ApiGatewayV2::Integration`
+
+用途　サンプル提供元のGatewayと対象環境のLambdaの間で要求と応答を受け渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `IntegrationType` | インテグレーションタイプの統合。 | `AWS_PROXY` |
+| `IntegrationUri` | Lambda の統合では、Lambda 関数の URI を指定します。 | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `PayloadFormatVersion` | 統合に送信されたペイロードの形式を指定します。 | `2.0` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanyproductionproductionsampleintegrationpermissioned2ae755"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--production-ProductionSampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/production` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanysandboxc3b5d447"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--sandbox`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /sandbox` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanysandboxproxy78674193"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--sandbox--{proxy+}`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /sandbox/{proxy+}` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanysandboxproxysampleintegrationpermissiond277aec6"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--sandbox--{proxy+}-SampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/sandbox/{proxy+}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanysandboxsampleintegration79d7d1a1"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration`
+
+リソースタイプ　`AWS::ApiGatewayV2::Integration`
+
+用途　サンプル提供元のGatewayと対象環境のLambdaの間で要求と応答を受け渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `IntegrationType` | インテグレーションタイプの統合。 | `AWS_PROXY` |
+| `IntegrationUri` | Lambda の統合では、Lambda 関数の URI を指定します。 | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `PayloadFormatVersion` | 統合に送信されたペイロードの形式を指定します。 | `2.0` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanysandboxsampleintegrationpermission59a82b2a"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--sandbox-SampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/sandbox` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanystagingac64c352"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--staging`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /staging` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanystagingproxyb71d095f"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--staging--{proxy+}`
+
+リソースタイプ　`AWS::ApiGatewayV2::Route`
+
+用途　IAM認証を通ったHTTPリクエストを対象環境のサンプルAPIへ転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AuthorizationType` | ルートの認可タイプ。 | `AWS_IAM` |
+| `RouteKey` | ルートのルートキー。 | `ANY /staging/{proxy+}` |
+| `Target` | ルートのターゲット。 | `integrations/${Ref:TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanystagingproxystagingsampleintegrationpermission99b2d201"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--staging--{proxy+}-StagingSampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/staging/{proxy+}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanystagingstagingsampleintegration737711eb"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration`
+
+リソースタイプ　`AWS::ApiGatewayV2::Integration`
+
+用途　サンプル提供元のGatewayと対象環境のLambdaの間で要求と応答を受け渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `IntegrationType` | インテグレーションタイプの統合。 | `AWS_PROXY` |
+| `IntegrationUri` | Lambda の統合では、Lambda 関数の URI を指定します。 | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `PayloadFormatVersion` | 統合に送信されたペイロードの形式を指定します。 | `2.0` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewayanystagingstagingsampleintegrationpermissionec4dbb0b"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration-Permission`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　サンプル提供元のこのルートから対象環境のLambda公開版の呼び出しを許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `apigateway.amazonaws.com` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/*/*/staging` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-bindingssamplegatewaydefaultstage6be2cf12"></a>
+
+## `TsugiteApi-Bindings-SampleGateway-DefaultStage`
+
+リソースタイプ　`AWS::ApiGatewayV2::Stage`
+
+用途　サンプル提供元のルートを公開し、アクセスログを記録する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `AccessLogSettings.DestinationArn` | CloudWatchロググループのARNがアクセスログを受信します。 | `${GetAtt:TsugiteApi-Bindings-SampleAccessLog.Arn}` |
+| `AccessLogSettings.Format.requestId` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.requestId` |
+| `AccessLogSettings.Format.route` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.routeKey` |
+| `AccessLogSettings.Format.status` | 選択した $context 変数で指定されたデータアクセスログの単一行形式。 | `$context.status` |
+| `ApiId` | API の識別子。 | `${Ref:TsugiteApi-Bindings-SampleGateway}` |
+| `AutoDeploy` | API の更新が自動的に新しい展開をトリガーするかどうかを指定します。 | `true` |
+| `StageName` | ステージ名。 | `$default` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Bindings` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Bindings-SampleGateway-DefaultStage` |
+
 <a id="r-bindingsstagingsample55f4fe1f"></a>
 
 ## `TsugiteApi-Bindings-StagingSample`
@@ -290,7 +736,8 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e9de50e1116fe508a0477882a3c10bf476748cd765fba72d3ed639f639c18171.zip` |
+| `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/staging` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `256` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Bindings-StagingSample-ServiceRole.Arn}` |
@@ -306,7 +753,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-StagingSample` |
 
-<a id="r-bindingsstagingsamplecurrentversion943f835fa0f075dad8c77abf73817dd4e2dc1a1f"></a>
+<a id="r-bindingsstagingsamplecurrentversion943f835f2d86e2d3ad46876bbfd016d7ffb02247"></a>
 
 ## `TsugiteApi-Bindings-StagingSample-CurrentVersion`
 
@@ -319,7 +766,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsStagingSampleCurrentVersion943F835Fa0f075dad8c77abf73817dd4e2dc1a1fCommit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsStagingSampleCurrentVersion943F835F2d86e2d3ad46876bbfd016d7ffb02247Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-StagingSample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 

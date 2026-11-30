@@ -9,11 +9,11 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a1fd11ea12dbfe4390dd935c36311d803) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2aa000ccf0fb8bf3af74b7ec172d232838) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-AccessLogs`](#r-accesslogs8b620eca) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bdabe534c6297c5649720e1e07641fe25) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b216b90acadbde3618ac83d51f7232122) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-ApiLogs`](#r-apilogs3d05d88b) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
@@ -40,7 +40,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `1adbc0ddf6d74250073e5c17adbf2a752cb37f094d8edd6851c1d1abbcc3b5fe.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `796bea1e846934b12076e626cf4063be4e5a4779c39ca92213e81791f899bb76.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
 | `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
@@ -63,7 +63,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Access` |
 
-<a id="r-runtimeaccesscurrentversionbe034e2a1fd11ea12dbfe4390dd935c36311d803"></a>
+<a id="r-runtimeaccesscurrentversionbe034e2aa000ccf0fb8bf3af74b7ec172d232838"></a>
 
 ## `TsugiteApi-Runtime-Access-CurrentVersion`
 
@@ -77,7 +77,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A1fd11ea12dbfe4390dd935c36311d803Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2Aa000ccf0fb8bf3af74b7ec172d232838Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -153,7 +153,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `2104cab024219fffa23116e0da1a6b8f753525d7eadd49853ecf75dd0aac6e56.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `824ead26b337927533c0d3ae60ed4299f7ba2c503c602d69370f4af1d25d17f8.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
@@ -179,7 +179,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapicurrentversion898cca4bdabe534c6297c5649720e1e07641fe25"></a>
+<a id="r-runtimeapicurrentversion898cca4b216b90acadbde3618ac83d51f7232122"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -193,7 +193,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bdabe534c6297c5649720e1e07641fe25Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B216b90acadbde3618ac83d51f7232122Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -364,23 +364,17 @@
 | `PolicyDocument.Statement[6].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
 | `PolicyDocument.Statement[6].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[6].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
-| `PolicyDocument.Statement[7].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[7].Action` | ポリシー文書。 | `execute-api:Invoke` |
 | `PolicyDocument.Statement[7].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-Sample-sample-sandbox}` |
-| `PolicyDocument.Statement[8].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/$default/*/*` |
+| `PolicyDocument.Statement[8].Action[0]` | ポリシー文書。 | `cognito-idp:AdminCreateUser` |
+| `PolicyDocument.Statement[8].Action[1]` | ポリシー文書。 | `cognito-idp:AdminDeleteUser` |
+| `PolicyDocument.Statement[8].Action[2]` | ポリシー文書。 | `cognito-idp:AdminGetUser` |
+| `PolicyDocument.Statement[8].Action[3]` | ポリシー文書。 | `cognito-idp:AdminAddUserToGroup` |
+| `PolicyDocument.Statement[8].Action[4]` | ポリシー文書。 | `cognito-idp:ListUsers` |
+| `PolicyDocument.Statement[8].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
 | `PolicyDocument.Statement[8].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[8].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-StagingSample-sample-staging}` |
-| `PolicyDocument.Statement[9].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
-| `PolicyDocument.Statement[9].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[9].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Bindings-ProductionSample-sample-production}` |
-| `PolicyDocument.Statement[10].Action[0]` | ポリシー文書。 | `cognito-idp:AdminCreateUser` |
-| `PolicyDocument.Statement[10].Action[1]` | ポリシー文書。 | `cognito-idp:AdminDeleteUser` |
-| `PolicyDocument.Statement[10].Action[2]` | ポリシー文書。 | `cognito-idp:AdminGetUser` |
-| `PolicyDocument.Statement[10].Action[3]` | ポリシー文書。 | `cognito-idp:AdminAddUserToGroup` |
-| `PolicyDocument.Statement[10].Action[4]` | ポリシー文書。 | `cognito-idp:ListUsers` |
-| `PolicyDocument.Statement[10].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
-| `PolicyDocument.Statement[10].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[10].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
+| `PolicyDocument.Statement[8].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `RuntimeRoleDefaultPolicy31263C89` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Runtime-RuntimeRole}` |

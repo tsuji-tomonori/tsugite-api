@@ -2,7 +2,7 @@
 
 # インフラ設計書
 
-対象テンプレート `TsugiteApi.template.json`。全7コンポーネント、99リソース。
+対象テンプレート `TsugiteApi.template.json`。全7コンポーネント、117リソース。
 
 [マージ済みCIの最新版](https://github.com/tsuji-tomonori/tsugite-api/tree/evidence/infra)
 
@@ -14,7 +14,7 @@
 
 | コンポーネント | リソース数 |
 | --- | ---: |
-| [`Bindings`](component-Bindings.md) | 13 |
+| [`Bindings`](component-Bindings.md) | 31 |
 | [`Chat`](component-Chat.md) | 29 |
 | [`Database`](component-Database.md) | 11 |
 | [`Gateway`](component-Gateway.md) | 10 |
