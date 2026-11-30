@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "rollback",
+        "移行関数を旧版に固定できてしまう",
+        "packages/infra/src/components/releases.py",
+        '(records.keys() - {"migration"})',
+        "records.keys()",
+        "packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version",
+    ),
+    Mutation(
         "recovery",
         "期限を越えた計算結果を成功として確定する",
         "packages/backend/src/app/core/chat_jobs.py",

@@ -1,35 +1,23 @@
 """関数ごとに配布物と実行設定に対応する版を保持し、呼び出し先を切り替える。"""
 
+import json
 import os
 from typing import cast
 
-from aws_cdk import CfnCondition, CfnOutput, CfnParameter, Fn, RemovalPolicy
+from aws_cdk import CfnOutput, CfnParameter, RemovalPolicy
 from aws_cdk import aws_lambda as fn
+
+from .functions import ROOT
 
 
 def live_alias(function, label, **options):
     version = function.current_version
     version.apply_removal_policy(RemovalPolicy.RETAIN)
-    alias = fn.Alias(function, label, alias_name="live", version=version, **options)
-    pin = CfnParameter(
-        function,
-        "LiveVersion",
-        type="String",
-        default="0",
-        allowed_pattern="0|[1-9][0-9]*",
-        description=f"{label}: 0 = follow deployments, 1+ = pin published version.",
-    )
-    pin.override_logical_id("LiveVersion" + function.node.id)
-    automatic = CfnCondition(
-        function, "FollowDeployment", expression=Fn.condition_equals(pin.value_as_string, "0")
-    )
-    cast(fn.CfnAlias, alias.node.default_child).add_property_override(
-        "FunctionVersion", Fn.condition_if(automatic.logical_id, version.version, pin.value_as_string)
-    )
-    return alias
+    return fn.Alias(function, label, alias_name="live", version=version, **options)
 
 
 def record_releases(stack):
+    pin = json.loads((ROOT / "deploy/rollback.json").read_text())
     records = {}
     for alias in stack.node.find_all():
         if not isinstance(alias, fn.Alias):
@@ -43,5 +31,14 @@ def record_releases(stack):
             stack, version_id + "Commit", type="String", default=os.environ.get("GITHUB_SHA", "local")
         )
         resource.add_property_override("Description", commit.value_as_string)
+        if label in pin:
+            cast(fn.CfnAlias, alias.node.default_child).function_version = str(pin[label])
         records[label] = {"commit": commit.value_as_string, "version": version.version}
+    if (
+        not isinstance(pin, dict)
+        or len(pin) > 1
+        or pin.keys() - (records.keys() - {"migration"})
+        or any(type(value) is not int or value < 1 for value in pin.values())
+    ):
+        raise ValueError("切り戻しには移行用以外の1関数と正の公開番号を指定してください")
     CfnOutput(stack, "LambdaReleases", value=stack.to_json_string(records))

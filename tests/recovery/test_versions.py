@@ -75,3 +75,7 @@ def test_old_server(tmp_path):
         assert result["published"] == (not trace[-1]["pending"])
         assert api.post(endpoint, headers=admin, json=decision).status_code == 409
         assert len(history(api, asset, admin)) == trace[-1]["history"]
+    with serve_portal(env, migrate=False) as new, httpx.Client(base_url=new, trust_env=False) as current:
+        admin = headers(current, "admin")
+        assert current.get(asset, headers=admin).raise_for_status().json()["published"]
+        assert len(history(current, asset, admin)) == trace[-1]["history"]
