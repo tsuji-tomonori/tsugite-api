@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from sqlalchemy import String, Text
+from sqlalchemy import Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -17,6 +17,10 @@ class Access(Base):
     """
 
     __tablename__ = "access_rights"
+    __table_args__ = (
+        Index("ix_access_rights_project_status", "project", "status"),
+        Index("ix_access_rights_asset_id_status", "asset_id", "status"),
+    )
 
     #: 利用権の識別子
     id: Mapped[str] = mapped_column(String(140), primary_key=True)

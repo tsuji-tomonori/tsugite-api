@@ -43,6 +43,8 @@ def main():
         sql = " ".join(statement.upper().split())
         if sql.startswith(("GRANT ", "REVOKE ")) and " ON SCHEMA PUBLIC " in sql:
             raise psycopg.errors.FeatureNotSupported("feature not supported on system entity")
+        if sql.startswith("CREATE INDEX ASYNC "):
+            return statement.replace("CREATE INDEX ASYNC ", "CREATE INDEX ", 1), parameters
         if statement.startswith("AWS IAM GRANT "):
             iam_grants.append(statement)
             return "SELECT 1", parameters

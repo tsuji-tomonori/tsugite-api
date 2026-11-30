@@ -1,0 +1,48 @@
+{
+  "access_rights JOIN assets ON assets.id = access_rights.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN (?) OR access_rights.subject = ? OR access_rights.subject IS NULL AND access_rights.project IN (?)) AND access_rights.status = ?": {
+    "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。"
+  },
+  "access_rights JOIN assets ON assets.id = access_rights.asset_id WHERE assets.removed_at IS NULL AND access_rights.status = ?": {
+    "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。"
+  },
+  "access_rights JOIN assets ON assets.id = access_rights.asset_id WHERE assets.removed_at IS NULL AND assets.owner IN (?) ORDER BY assets.name, access_rights.project, access_rights.environment": {
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "access_rights WHERE access_rights.status = ?": {
+    "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。"
+  },
+  "affiliations WHERE affiliations.unit_id = ?": {
+    "SCAN affiliations": "組織の移管時に所属を列挙する。通常の所属判定は主キーの先頭列を使う。"
+  },
+  "alert_rules JOIN assets ON assets.id = alert_rules.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN (?) OR alert_rules.project IN (?)) ORDER BY assets.name, alert_rules.project": {
+    "SCAN alert_rules": "組織の移管または監視設定の一覧に使う。呼び出しごとの判定は主キーを使う。"
+  },
+  "alert_rules WHERE alert_rules.project = ? AND alert_rules.enabled IS 1": {
+    "SCAN alert_rules": "組織の移管または監視設定の一覧に使う。呼び出しごとの判定は主キーを使う。"
+  },
+  "api_keys WHERE api_keys.project = ? AND api_keys.revoked IS 0": {
+    "SCAN api_keys": "組織の移管時に有効なキーを列挙する。通常の照合は主キーを使う。"
+  },
+  "assets LEFT OUTER JOIN asset_routes AS asset_routes_1 ON assets.id = asset_routes_1.asset_id WHERE assets.removed_at IS NULL": {
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "assets LEFT OUTER JOIN asset_routes AS asset_routes_1 ON assets.id = asset_routes_1.asset_id WHERE assets.removed_at IS NULL AND (assets.published IS 1 OR assets.id IN (SELECT access_rights.asset_id FROM access_rights WHERE access_rights.status = ? AND (access_rights.subject = ? OR access_rights.subject IS NULL AND access_rights.project IN (?)))) ORDER BY assets.name": {
+    "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。",
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "assets LEFT OUTER JOIN asset_routes AS asset_routes_1 ON assets.id = asset_routes_1.asset_id WHERE assets.removed_at IS NULL AND assets.published IS 1": {
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "assets WHERE assets.removed_at IS NULL": {
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "assets WHERE assets.removed_at IS NULL AND assets.owner IN (?)": {
+    "SCAN assets": "カタログの一覧・集計で公開状態や閲覧範囲を広く読み取る。"
+  },
+  "audit_events WHERE (audit_events.action NOT LIKE ? || '%') AND ((audit_events.action NOT LIKE ? || '%') AND (audit_events.owner IN (?) OR audit_events.project IN (?)) OR (audit_events.action LIKE ? || '%') AND audit_events.actor = ?) AND audit_events.action = ? ORDER BY audit_events.at DESC, audit_events.id DESC LIMIT ? OFFSET ?": {
+    "SCAN audit_events USING INDEX ix_audit_events_at_id": "閲覧範囲に複数のOR条件があり、時刻順の索引から指定件数を取得する。"
+  },
+  "portal_members": {
+    "SCAN portal_members": "管理者が利用者の全件を取得する。"
+  }
+}

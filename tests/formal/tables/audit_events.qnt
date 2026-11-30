@@ -12,6 +12,7 @@ module audit_events {
     "detail|TEXT|required",
     "request_id|VARCHAR(40)|required"
   ]
+  pure val secondaryIndexes = [["request_id"], ["asset_id", "at", "id"], ["at", "id"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")

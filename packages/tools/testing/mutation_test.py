@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "database-indexes",
+        "未審査の全件走査を検出対象から除く",
+        "tests/support/index_plans.py",
+        'yield f"未審査の走査: {detail} — {shape}"',
+        "pass",
+        "tests/architecture/database/test_table_contracts.py::test_query_plan_regressions",
+    ),
+    Mutation(
         "approval-flow",
         "先行段階が一つでも承認されれば合流先を開く",
         "packages/backend/src/app/core/review_flow.py",

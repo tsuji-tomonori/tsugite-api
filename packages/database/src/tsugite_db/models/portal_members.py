@@ -1,6 +1,6 @@
 """portal_members テーブルの列と型を定義する。"""
 
-from sqlalchemy import String
+from sqlalchemy import Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base
@@ -14,6 +14,7 @@ class Member(Base):
     """
 
     __tablename__ = "portal_members"
+    __table_args__ = (Index("ix_portal_members_username", "username"),)
     #: 利用者の識別子
     subject: Mapped[str] = mapped_column(String(180), primary_key=True)
     #: ログイン名
