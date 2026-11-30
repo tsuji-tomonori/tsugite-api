@@ -95,21 +95,40 @@ def test_formal_requirement_coverage():
 def test_verify_runs_models_and_replays():
     """Verifyが一覧と操作列を再生成し、モデル検査・実装再生と証跡の保存を毎回実行する。"""
     workflow = yaml.load((ROOT / ".github/workflows/check.yml").read_text(), Loader=yaml.BaseLoader)
-    plan = workflow["jobs"]["plan"]["steps"]
-    assert any(step.get("run") == "bash tests/formal/check.sh" and "if" not in step for step in plan)
-    artifact = next(
-        step["with"] for step in plan if step.get("with", {}).get("name") == "formal-verification"
-    )
-    assert {"docs/generated/formal/domains.md", "tests/formal/*.qnt"} <= set(
-        artifact["path"].splitlines()
-    )
-    bundle = next(step["with"] for step in plan if step.get("with", {}).get("name") == "verify-plan")
-    assert "artifacts/formal/replay.xml" in bundle["path"].splitlines()
+    jobs = workflow["jobs"]
+    formal = jobs["formal"]
+    assert "if" not in formal and "needs" not in formal and "needs" not in jobs["plan"]
     assert any(
-        "requirement_evidence --plan" in step.get("run", "")
-        and "--replay artifacts/formal/replay.xml" in step["run"]
-        for step in workflow["jobs"]["test"]["steps"]
+        step.get("run") == "bash tests/formal/check.sh" and "if" not in step for step in formal["steps"]
     )
+    artifact = next(
+        step["with"]
+        for step in formal["steps"]
+        if step.get("with", {}).get("name") == "formal-verification"
+    )
+    assert {
+        "artifacts/formal/replay.xml",
+        "docs/generated/formal/domains.md",
+        "tests/formal/*.qnt",
+    } <= set(artifact["path"].splitlines())
+    aggregate = jobs["test"]
+    assert "formal" in aggregate["needs"]
+    steps = aggregate["steps"]
+    gate = next(step for step in steps if "FORMAL_RESULT" in step.get("env", {}))
+    assert gate["env"]["FORMAL_RESULT"] == "${{ needs.formal.result }}"
+    assert 'test "$FORMAL_RESULT" = success' in gate["run"]
+    restore = next(
+        i for i, s in enumerate(steps) if s.get("with", {}).get("name") == "formal-verification"
+    )
+    copy = next(
+        i
+        for i, s in enumerate(steps)
+        if "formal-verification/artifacts/formal/replay.xml" in s.get("run", "")
+    )
+    evidence = next(
+        i for i, s in enumerate(steps) if "--replay artifacts/formal/replay.xml" in s.get("run", "")
+    )
+    assert restore < copy < evidence
     script = (FORMAL / "check.sh").read_text()
     for command in (
         'python3 tests/formal/document.py --quint "$quint" --check',
