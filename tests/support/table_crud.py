@@ -69,6 +69,7 @@ CONTRACTS = {
         "POST /api/inquiries": {"inquiries": "C"},
         "PUT /api/inquiries/{key}/reply": {"inquiries": "U"},
         "GET /api/inquiries": {"inquiries": "R"},
+        "GET /api/inquiry-board": {"inquiries": "R"},
     },
     "test_quint_governance.py::test_read_history": {
         "POST /api/notifications": {"notices": "C"},

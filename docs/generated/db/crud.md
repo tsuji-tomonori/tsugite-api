@@ -54,6 +54,7 @@
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | R | C/R | — | — | — | — | — | R | — |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | R | — | — | — | — | — | — | — | — | R | R/U | — | — | — | — | — | R | — |
+| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | R | R | — | C | C | — | C | — | R | — |
@@ -142,6 +143,7 @@
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | — | — | — | R |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | — | — | — | R |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | — | — | — | R |
+| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |

@@ -5,6 +5,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CASES = {
+    "inquiryrace.differentTest": (
+        "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
+        "tests/recovery/test_delivery.py::test_inquiry_delivery",
+    ),
+    "inquiryrace.sameTest": ("tests/recovery/test_inquiries.py::test_concurrent_replies[same]",),
+    "inquiryrace.snapshotTest": ("tests/recovery/test_inquiries.py::test_board_snapshot",),
     "reviewrace.retryTest": (
         "tests/recovery/test_writes.py::test_review_race[publication]",
         "tests/recovery/test_writes.py::test_review_race[usage]",

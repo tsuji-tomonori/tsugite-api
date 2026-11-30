@@ -53,7 +53,7 @@ def test_private_inquiry_history(states, portal):
             resp = portal.put(
                 f"/api/inquiries/{key}/reply",
                 headers=admin if op == "adminReply" else other,
-                json={"answer": "確認しました"},
+                json={"answer": step["requested"]},
             )
         if op != "init":
             assert resp.status_code == step["response"]
@@ -62,7 +62,10 @@ def test_private_inquiry_history(states, portal):
         assert len(rows) == int(step["submitted"])
         if rows:
             assert rows[0]["inquiry_id"] == key.hex
-            assert bool(rows[0]["answer"]) == step["answered"]
+            assert (rows[0]["answer"] or "") == step["answer"]
+        board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
+        assert board["unanswered"] == [row for row in rows if row["answer"] is None]
+        assert board["answered"] == [row for row in rows if row["answer"] is not None]
 
 
 @pytest.mark.parametrize("states", histories("quota"))

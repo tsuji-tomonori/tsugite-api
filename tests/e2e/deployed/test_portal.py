@@ -102,3 +102,28 @@ def test_authenticated_origin_boundary(signed_in_consumer) -> None:
         assert direct.status_code == 403
         if direct.json() != {"detail": "入口を確認してください"}:
             pytest.fail("403の理由が入口拒否と一致しません", pytrace=False)
+
+
+def test_consumer_inquiry_board(signed_in_consumer) -> None:
+    """配備済みのボードを開くと本人の二列を一度の応答で取得し、それぞれの受付番号が対応する列に並ぶ。"""
+    page, _ = signed_in_consumer
+    origin = portal_origin(os.environ["E2E_PORTAL_URL"])
+    with page.expect_response(origin + "/api/inquiry-board?*") as snapshot:
+        page.goto(origin + "/#/tasks")
+    response = snapshot.value
+    assert response.status == 200 and response.header_value("x-amz-cf-id")
+    board = response.json()
+    seen = set()
+    for field, name in (("unanswered", "回答待ち"), ("answered", "完了")):
+        rows = board[field]
+        assert len(rows) <= 21
+        for row in rows:
+            assert (row["answer"] is None) == (field == "unanswered")
+            assert row["inquiry_id"] not in seen
+            seen.add(row["inquiry_id"])
+        lane = page.get_by_role("region", name=name, exact=True)
+        expect(lane).to_be_visible()
+        cards = lane.locator('article[id^="inquiry-"]')
+        expect(cards).to_have_count(len(rows[:20]))
+        for index, row in enumerate(rows[:20]):
+            expect(cards.nth(index)).to_have_id("inquiry-" + row["inquiry_id"])
