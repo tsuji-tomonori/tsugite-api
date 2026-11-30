@@ -133,7 +133,7 @@ jobs:
 
   table-contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 70
     services:
       postgres:
         image: postgres:17
@@ -175,6 +175,23 @@ jobs:
       #: API操作の実行計画から未審査の走査・使われない索引・キーの重複を検出する。
       - name: 受入操作の索引利用を検査
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.index_plans
+      # 実行準備
+      - name: 大量データ検査の対象差分を確認
+        id: scale
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changes=$(git diff --name-only --no-renames "$BASE_SHA"...HEAD -- \
+            packages/database/migrations packages/database/src packages/database/alembic.ini \
+            tests/support/database_scale.py tests/support/database_schema.py \
+            packages/backend/src/app/apis/catalog/audit.py packages/backend/src/app/apis/governance/observability.py)
+          if [[ -n "$changes" ]]; then echo 'required=true' >> "$GITHUB_OUTPUT"; fi
+      #: 実際の検索を2,000万件のPostgreSQLで実行し、索引利用・件数・P95応答時間を検証する。
+      - name: 大量の監査履歴と呼び出し履歴で検索性能を検証
+        if: steps.scale.outputs.required == 'true'
+        env:
+          TABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/table_contracts
+        run: uv run --locked --package tsugite-backend --group dev python -m tests.support.database_scale
       #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
       - name: アプリのCRUDとテーブル要件を照合
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json

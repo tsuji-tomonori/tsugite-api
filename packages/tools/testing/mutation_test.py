@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "database-scale",
+        "制限時間を超過した検索を合格にする",
+        "tests/support/database_scale.py",
+        "if p95 > P95_LIMIT_MS:",
+        "if False:",
+        "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+    ),
+    Mutation(
         "recovery",
         "期限を越えた計算結果を成功として確定する",
         "packages/backend/src/app/core/chat_jobs.py",

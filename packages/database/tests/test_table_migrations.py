@@ -5,10 +5,8 @@ import json
 import os
 import re
 import time
-from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 import sqlalchemy as sa
@@ -18,26 +16,10 @@ from alembic.script import ScriptDirectory
 from tsugite_db.design_names import design_tables
 from tsugite_db.session import engine
 
+from tests.support.database_schema import isolated_url
+
 MODELS = Path("tests/formal/tables")
 VERSION = "alembic_version"
-
-
-@contextmanager
-def isolated_url(url):
-    if not url.startswith("postgresql"):
-        yield url
-        return
-    admin = sa.create_engine(url)
-    name = "table_test_" + uuid4().hex
-    try:
-        with admin.begin() as conn:
-            conn.execute(sa.schema.CreateSchema(name))
-        isolated = sa.make_url(url).update_query_dict({"options": f"-csearch_path={name}"})
-        yield isolated.render_as_string(hide_password=False)
-    finally:
-        with admin.begin() as conn:
-            conn.execute(sa.schema.DropSchema(name, cascade=True, if_exists=True))
-        admin.dispose()
 
 
 DIALECTS = [pytest.param("sqlite", marks=pytest.mark.case_detail("SQLiteで全移行を検証する"))]
