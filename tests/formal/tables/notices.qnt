@@ -8,6 +8,7 @@ module notices {
     "title|VARCHAR(160)|required",
     "body|TEXT|required"
   ]
+  pure val secondaryIndexes = [["project"], ["sender"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")

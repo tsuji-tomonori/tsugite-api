@@ -6,6 +6,7 @@ module portal_members {
     "role|VARCHAR(16)|required",
     "deleted|BOOLEAN|required"
   ]
+  pure val secondaryIndexes = [["username"]]
   pure val primaryKey = ["subject"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")

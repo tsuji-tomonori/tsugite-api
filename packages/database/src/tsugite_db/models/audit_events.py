@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, new_id, now
@@ -16,6 +16,11 @@ class Event(Base):
     """
 
     __tablename__ = "audit_events"
+    __table_args__ = (
+        Index("ix_audit_events_request_id", "request_id"),
+        Index("ix_audit_events_asset_id_at_id", "asset_id", "at", "id"),
+        Index("ix_audit_events_at_id", "at", "id"),
+    )
 
     #: 監査イベントの識別子
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)

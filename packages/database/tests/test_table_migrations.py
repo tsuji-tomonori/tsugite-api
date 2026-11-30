@@ -145,6 +145,15 @@ def test_migrated_tables_match_quint(database):
     actual = schema(db)
     head = ScriptDirectory.from_config(cfg).get_current_head()
     assert_schema_contract(actual, contracts(), int(head))
+    for name, definition in actual.items():
+        source = (MODELS / f"{name}.qnt").read_text()
+        expected = (
+            declaration(source, "secondaryIndexes") if "pure val secondaryIndexes" in source else []
+        )
+        secondary = [
+            idx["column_names"] for idx in definition["indexes"] if not idx.get("duplicates_constraint")
+        ]
+        assert sorted(secondary) == sorted(expected), name
     with isolated_url(url if db.dialect.name == "postgresql" else "sqlite://") as reference_url:
         reference = sa.create_engine(reference_url)
         metadata = sa.MetaData()

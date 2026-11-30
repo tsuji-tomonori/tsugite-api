@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, now
@@ -16,6 +16,10 @@ class AccessLog(Base):
     """
 
     __tablename__ = "invocation_logs"
+    __table_args__ = (
+        Index("ix_invocation_logs_at", "at"),
+        Index("ix_invocation_logs_actor_at_request_id", "actor", "at", "request_id"),
+    )
     #: 呼び出しのリクエスト識別子
     request_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     #: APIの呼び出し日時

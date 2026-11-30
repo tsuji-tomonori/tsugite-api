@@ -149,6 +149,7 @@ def declarations(root, table):
     roots = (
         "columns",
         "primaryKey",
+        "secondaryIndexes",
         "uniqueKeys",
         "crud",
         "createdAt",
