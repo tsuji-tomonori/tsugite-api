@@ -1,0 +1,220 @@
+{
+  "boarddelivery.lostTest": [
+    {
+      "cardDone": false,
+      "history": 0
+    },
+    {
+      "cardDone": false,
+      "history": 1
+    },
+    {
+      "cardDone": false,
+      "history": 1
+    },
+    {
+      "cardDone": true,
+      "history": 1
+    }
+  ],
+  "jobdeadline.lateTest": [
+    {
+      "expired": false,
+      "result": "pending",
+      "running": false,
+      "sawFailure": false
+    },
+    {
+      "expired": false,
+      "result": "pending",
+      "running": true,
+      "sawFailure": false
+    },
+    {
+      "expired": true,
+      "result": "pending",
+      "running": true,
+      "sawFailure": false
+    },
+    {
+      "expired": true,
+      "result": "error",
+      "running": true,
+      "sawFailure": true
+    },
+    {
+      "expired": true,
+      "result": "error",
+      "running": false,
+      "sawFailure": true
+    },
+    {
+      "expired": true,
+      "result": "error",
+      "running": false,
+      "sawFailure": true
+    }
+  ],
+  "jobdeadline.unobservedTest": [
+    {
+      "expired": false,
+      "result": "pending",
+      "running": false,
+      "sawFailure": false
+    },
+    {
+      "expired": false,
+      "result": "pending",
+      "running": true,
+      "sawFailure": false
+    },
+    {
+      "expired": true,
+      "result": "pending",
+      "running": true,
+      "sawFailure": false
+    },
+    {
+      "expired": true,
+      "result": "error",
+      "running": false,
+      "sawFailure": false
+    },
+    {
+      "expired": true,
+      "result": "error",
+      "running": false,
+      "sawFailure": true
+    }
+  ],
+  "releasepair.oldScreenTest": [
+    {
+      "history": 0,
+      "migrated": false,
+      "pending": true,
+      "server": 0
+    },
+    {
+      "history": 0,
+      "migrated": true,
+      "pending": true,
+      "server": 1
+    },
+    {
+      "history": 1,
+      "migrated": true,
+      "pending": false,
+      "server": 1
+    }
+  ],
+  "releasepair.oldServerTest": [
+    {
+      "history": 0,
+      "migrated": false,
+      "pending": true,
+      "server": 0
+    },
+    {
+      "history": 0,
+      "migrated": true,
+      "pending": true,
+      "server": 1
+    },
+    {
+      "history": 0,
+      "migrated": true,
+      "pending": true,
+      "server": 0
+    },
+    {
+      "history": 1,
+      "migrated": true,
+      "pending": false,
+      "server": 0
+    }
+  ],
+  "reviewrace.retryTest": [
+    {
+      "conflict": false,
+      "done": {
+        "#set": []
+      },
+      "history": 0,
+      "joined": false
+    },
+    {
+      "conflict": false,
+      "done": {
+        "#set": [
+          0
+        ]
+      },
+      "history": 1,
+      "joined": false
+    },
+    {
+      "conflict": true,
+      "done": {
+        "#set": [
+          0
+        ]
+      },
+      "history": 1,
+      "joined": false
+    },
+    {
+      "conflict": false,
+      "done": {
+        "#set": [
+          0,
+          1
+        ]
+      },
+      "history": 2,
+      "joined": false
+    },
+    {
+      "conflict": false,
+      "done": {
+        "#set": [
+          0,
+          1
+        ]
+      },
+      "history": 2,
+      "joined": true
+    }
+  ],
+  "specwrite.retryTest": [
+    {
+      "audits": 0,
+      "objects": 0,
+      "products": 0,
+      "writing": false
+    },
+    {
+      "audits": 0,
+      "objects": 1,
+      "products": 0,
+      "writing": true
+    },
+    {
+      "audits": 0,
+      "objects": 1,
+      "products": 0,
+      "writing": false
+    },
+    {
+      "audits": 0,
+      "objects": 1,
+      "products": 0,
+      "writing": true
+    },
+    {
+      "audits": 1,
+      "objects": 1,
+      "products": 1,
+      "writing": false
+    }
+  ]
+}

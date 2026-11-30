@@ -90,7 +90,11 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
-        models = [*sorted(FORMAL.glob("*.qnt")), *sorted((FORMAL / "compositions").glob("*.qnt"))]
+        models = [
+            *sorted(FORMAL.glob("*.qnt")),
+            *sorted((FORMAL / "compositions").glob("*.qnt")),
+            *sorted((FORMAL / "recovery").glob("*.qnt")),
+        ]
         generated = render(args.quint, models, DOCUMENT)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         raise SystemExit(str(error)) from error
