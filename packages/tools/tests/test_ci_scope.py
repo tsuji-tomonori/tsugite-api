@@ -381,3 +381,9 @@ def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monke
     assert commands[0][-len(suites) :] == [str(ci.PARTS / ci.part_name(suite)) for suite in suites]
     report = ci.ElementTree.parse(ci.ARTIFACTS / "junit.xml")
     assert [row.attrib["name"] for row in report.iter("testsuite")] == suites
+
+
+def test_git_hook_fixture_scope(tmp_path):
+    """フック用リポジトリの生成処理を変えるとフックとツールの回帰テストを選ぶ。"""
+    plan = ci.select(["packages/tools/testing/create_git_hook_fixture.sh"], SUITES, tmp_path)
+    assert plan["hooks"] and plan["suites"] == [ci.TOOLS] and not plan["full"]

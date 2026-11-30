@@ -1493,6 +1493,14 @@ MUTATIONS = (
         "if False and not window.confirm(",
         "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
     ),
+    Mutation(
+        "git-hooks",
+        "フック検証用リポジトリに元の浅い履歴を引き継ぐ",
+        "packages/tools/testing/create_git_hook_fixture.sh",
+        'mkdir -- "$work"',
+        'git clone --quiet --local "$source" "$work"\nexit 0',
+        "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
+    ),
 )
 
 
