@@ -10,7 +10,7 @@ SCREENS = (
         "APIカタログ",
         cards,
         load_catalog,
-        group="ワークスペース",
-        order=20,
+        group="APIを探す",
+        order=10,
     ),
 )

@@ -6,6 +6,12 @@ from routing.screen_registry import Screen
 
 SCREENS = (
     Screen(
-        "tasks", "タスクボード", task_board, load_board, parent="notifications", clear_on_load=("board",)
+        "tasks",
+        "タスクボード",
+        task_board,
+        load_board,
+        group="タスク",
+        order=0,
+        clear_on_load=("board",),
     ),
 )

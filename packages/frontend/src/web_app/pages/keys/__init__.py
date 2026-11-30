@@ -15,8 +15,8 @@ SCREENS = (
         "APIキー",
         keys_view,
         load_keys,
-        group="ワークスペース",
-        order=30,
+        group="APIを使う",
+        order=20,
         examples={
             "keys": lambda: key_form(example.PROJECTS, [example.ASSET], None, expanded=True),
             "credential": lambda: credential_views.render_form(

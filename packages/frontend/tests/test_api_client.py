@@ -154,7 +154,9 @@ def test_manual_request_uses_only_entered_headers(
         "body": "  payload  ",
         "headers": "X-Client: local",
     }
-    document = SimpleNamespace(getElementById=lambda key: SimpleNamespace(value=fields[key[7:]]))
+    document = SimpleNamespace(
+        getElementById=lambda key: SimpleNamespace(value=fields.get(key[7:], ""), checked=False)
+    )
     monkeypatch.setattr(manual, "document", document)
     fetch = AsyncMock(return_value=SimpleNamespace(status=409, string=AsyncMock(return_value="重複")))
     monkeypatch.setattr(manual, "fetch", fetch)

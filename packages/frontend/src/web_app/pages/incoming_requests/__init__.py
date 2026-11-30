@@ -12,8 +12,8 @@ SCREENS = (
         inbox,
         load_requests,
         examples={"review": lambda: rights_page(True, [example.REQUEST])},
-        group="商品提供・審査",
-        order=120,
+        group="APIを提供する",
+        order=20,
         description="利用目的と環境を確認し、チームに届いた申請を判断します。",
     ),
 )

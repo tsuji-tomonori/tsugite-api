@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "履歴を別の利用者にも表示する",
+        "packages/frontend/src/web_app/runtime/request_history.py",
+        'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
+        'return "tsugite:" + kind',
+        "packages/frontend/tests/test_request_history.py::test_personal_history",
+    ),
+    Mutation(
         "approval-flow",
         "先行段階が一つでも承認されれば合流先を開く",
         "packages/backend/src/app/core/review_flow.py",

@@ -12,8 +12,8 @@ SCREENS = (
         "アラート",
         alerts_view,
         load_alerts,
-        group="ガバナンス",
-        order=150,
+        group="組織・管理",
+        order=80,
         examples={"alerts": lambda: rule_form(example.TARGETS, expanded=True)},
     ),
 )

@@ -642,6 +642,7 @@ def test_manual_click_prevents_duplicate_during_send(
     result = SimpleNamespace(textContent="")
     fields = {key: SimpleNamespace(value=value) for key, value in inputs.items()}
     fields["manual-response"] = result
+    fields["manual-save-inputs"] = SimpleNamespace(checked=False)
     monkeypatch.setattr(manual, "document", SimpleNamespace(getElementById=fields.__getitem__))
     button = SimpleNamespace(
         textContent="送信する",

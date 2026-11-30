@@ -33,10 +33,22 @@ def navigate(page: Page, label: str) -> None:
     expect(toggle).to_be_visible()
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
-    target = page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label, exact=True)
+    rail = page.get_by_role("navigation", name="ポータル", exact=True)
+    links = page.get_by_role("navigation", name="目的別メニュー")
+    target = links.get_by_role("link", name=label, exact=True)
+    if not target.is_visible():
+        groups = {
+            "APIを探す": ("APIカタログ", "チャット", "使い方ガイド"),
+            "APIを使う": ("APIクライアント", "APIキー", "利用状況", "アクセスログ"),
+            "APIを提供する": ("提供するAPI", "届いた申請"),
+            "タスク": ("自分の対応待ち", "自分の申請", "通知", "問い合わせ"),
+        }
+        group = next((name for name, labels in groups.items() if label in labels), "組織・管理")
+        rail.get_by_role("link", name=group, exact=True).click()
+        expect(target).to_be_visible()
     with page.expect_response(lambda response: response.url.endswith("/me")):
         target.click()
-    expect(page.locator("#portal-nav .nav-item[aria-current=page]")).to_have_text(label)
+    expect(links.locator("[aria-current=page]")).to_have_text(label)
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 

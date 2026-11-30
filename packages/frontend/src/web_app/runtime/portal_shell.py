@@ -11,7 +11,7 @@ from js import document, window
 from pages.login import login_page
 from puepy import Page, t
 from routing.portal_navigation import go
-from routing.screen_registry import menu, resolve
+from routing.screen_registry import Screen, menu, resolve
 
 from runtime.portal_session import logout
 from runtime.portal_ui import action, ctx, role_title, route, value
@@ -68,6 +68,23 @@ def adapt_navigation(event: Any) -> None:
 async def global_search() -> None:
     """ヘッダーの検索語でカタログを開く。"""
     await go("catalog", query=value("global-query"))
+
+
+def section_links(entries: list[Screen], active: str, page: str) -> None:
+    """選択した目的で利用できる画面を表示する。"""
+    with t.nav(classes="section-links", aria_label="目的別メニュー"):
+        for entry in entries:
+            selected = (
+                entry.path == active
+                or entry.menu_paths
+                and (page == entry.path or page.startswith(entry.path + "/"))
+            )
+            t.a(
+                "自分の対応待ち" if entry.path == "tasks" else entry.page_title(),
+                href="#/" + entry.path,
+                aria_current="page" if selected else "false",
+                on_click=action(go, entry.path),
+            )
 
 
 class Portal(Page):
@@ -150,26 +167,36 @@ class Portal(Page):
         with t.div(id="workspace", classes="workspace", data_nav="open" if nav_open else "closed"):
             with t.nav(id="portal-nav", classes="rail", aria_label="ポータル"):
                 t.strong("継手API", classes="rail-title")
-                for label, entries in menu(user).items():
-                    with t.div(classes="nav-group"):
-                        t.small(label)
-                        for entry in entries:
-                            selected = active == entry.path or (
-                                entry.menu_paths
-                                and (page == entry.path or page.startswith(entry.path + "/"))
-                            )
-                            t.a(
-                                entry.page_title(),
-                                href="#/" + entry.path,
-                                classes="nav-item active" if selected else "nav-item",
-                                aria_current="page" if selected else "false",
-                                on_click=action(go, entry.path),
-                            )
-            with t.section(classes="content"):
-                result_banner()
-                if not screen:
-                    page_heading(title)
-                    return
-                if not screen.own_heading:
-                    page_heading(title, screen.description, screen.heading_action)
-                screen.view()
+                groups = menu(user)
+                current = next(
+                    (
+                        label
+                        for label, entries in groups.items()
+                        if any(
+                            entry.path == active
+                            or entry.menu_paths
+                            and (page == entry.path or page.startswith(entry.path + "/"))
+                            for entry in entries
+                        )
+                    ),
+                    "",
+                )
+                for label, entries in groups.items():
+                    t.a(
+                        label,
+                        href="#/" + entries[0].path,
+                        classes="nav-item active" if label == current else "nav-item",
+                        aria_current="location" if label == current else "false",
+                        on_click=action(go, entries[0].path),
+                    )
+            with t.div(classes="screen-workspace"):
+                if current:
+                    section_links(groups[current], active, page)
+                with t.section(classes="content"):
+                    result_banner()
+                    if not screen:
+                        page_heading(title)
+                        return
+                    if not screen.own_heading:
+                        page_heading(title, screen.description, screen.heading_action)
+                    screen.view()

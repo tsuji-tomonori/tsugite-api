@@ -78,24 +78,15 @@ def test_existing_routes_and_role_menus(portal_module: Callable[[str], ModuleTyp
         "プロジェクト",
     ]
     menus = registry.menu(user)
-    assert menus["ワークスペース"][0].page_title() == "チャット"
-    assert [s.path for s in menus["ワークスペース"]] == [
-        "home",
-        "catalog",
-        "console",
-        "keys",
-        "mine",
-        "notifications",
-        "dashboard",
-    ]
-    assert [s.path for s in menus["メタデータ"]] == ["departments", "projects", "metadata"]
-    assert [s.path for s in menus["ヘルプ"]] == ["guide", "inquiries"]
-    assert [s.path for s in menus["ガバナンス"]] == ["metrics", "logs", "alerts", "audit"]
-    assert "管理" not in menus and [s.path for s in menus["商品提供・審査"]] == ["inbox"]
-    assert [s.path for s in registry.menu({**user, "leads": ["a"]})["商品提供・審査"]] == ["inbox"]
+    assert list(menus) == ["APIを探す", "APIを使う", "APIを提供する", "タスク", "組織・管理"]
+    assert [s.path for s in menus["APIを探す"]] == ["catalog", "home", "guide"]
+    assert [s.path for s in menus["APIを使う"]] == ["console", "keys", "dashboard", "logs"]
+    assert [s.path for s in menus["タスク"]] == ["tasks", "mine", "inquiries", "notifications"]
+    assert [s.path for s in menus["APIを提供する"]] == ["inbox"]
+    assert "members" not in [s.path for s in menus["組織・管理"]]
     menus = registry.menu({**user, "admin": True, "owners": ["a"]})
-    assert [s.path for s in menus["管理"]] == ["members"]
-    assert [s.path for s in menus["商品提供・審査"]] == ["inventory", "inbox"]
+    assert "members" in [s.path for s in menus["組織・管理"]]
+    assert [s.path for s in menus["APIを提供する"]] == ["inventory", "inbox"]
     for path in ("api/stock", "edit/stock", "guide/keys"):
         assert registry.resolve(path).path == path.partition("/")[0] + "/"
     assert registry.resolve("register").parent == "inventory"

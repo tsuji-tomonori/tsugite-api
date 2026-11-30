@@ -542,7 +542,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             provider.get_by_role("button", name="APIを削除").click()
             expect(provider.get_by_text("APIを削除しました")).to_be_visible()
-            expect(provider.locator("#portal-nav [aria-current=page]")).to_have_text("提供するAPI")
+            expect(provider.locator(".section-links [aria-current=page]")).to_have_text("提供するAPI")
             provider.locator("summary").filter(has_text="検索条件").click()
             provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
             provider.get_by_role("button", name="検索", exact=True).click()

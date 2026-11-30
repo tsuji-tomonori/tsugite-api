@@ -12,8 +12,8 @@ SCREENS = (
         "アクセスログ",
         logs_view,
         load_logs,
-        group="ガバナンス",
-        order=140,
+        group="APIを使う",
+        order=40,
         clear_on_load=("log_rows", "dims", "workspace"),
         examples={
             "logs": lambda: filter_form(

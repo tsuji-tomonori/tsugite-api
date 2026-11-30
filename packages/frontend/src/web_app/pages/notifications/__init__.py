@@ -12,8 +12,8 @@ SCREENS = (
         "通知",
         notices_view,
         load_notices,
-        group="ワークスペース",
-        order=50,
+        group="タスク",
+        order=40,
         examples={"notice": lambda: notice_form(example.USER, example.TARGETS, expanded=True)},
     ),
 )

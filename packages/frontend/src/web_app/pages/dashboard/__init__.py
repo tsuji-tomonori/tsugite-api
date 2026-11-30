@@ -11,8 +11,8 @@ SCREENS = (
         "利用状況",
         dashboard_view,
         load_dashboard,
-        group="ワークスペース",
-        order=70,
+        group="APIを使う",
+        order=30,
         clear_on_load=("dashboard", "home_metrics", "recent_logs"),
     ),
 )

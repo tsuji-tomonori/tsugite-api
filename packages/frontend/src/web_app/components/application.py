@@ -24,10 +24,10 @@ def application_page() -> None:
     if not a["published"]:
         t.p("このAPIは現在、新規の利用申請を受け付けていません。")
         return
-    application_panel(a, ctx["me"])
+    application_panel(a, ctx["me"], ctx.get("application_env", ""))
 
 
-def application_panel(a: dict[str, Any], me: dict[str, Any]) -> None:
+def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = "") -> None:
     """対象と利用条件を入力する欄を組み立てる。"""
 
     projects = [p for p in me["projects"] if p != me["personal_project"]]
@@ -55,6 +55,6 @@ def application_panel(a: dict[str, Any], me: dict[str, Any]) -> None:
             required=True,
             options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
         )
-        product_views.application_form(a, field)
+        product_views.application_form(a, field, environment)
         field("利用目的", "reason", textarea=True, required=True)
         btn("申請する", apply, a, primary=True)

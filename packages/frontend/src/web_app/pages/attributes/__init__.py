@@ -10,8 +10,8 @@ SCREENS = (
         page_title,
         view,
         load_workspace,
-        group="メタデータ",
-        order=63,
+        group="組織・管理",
+        order=40,
         menu_paths=attribute_menu,
     ),
 )

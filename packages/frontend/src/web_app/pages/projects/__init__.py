@@ -10,8 +10,8 @@ SCREENS = (
         "プロジェクト",
         lambda: list_heading("projects"),
         load_workspace,
-        group="メタデータ",
-        order=61,
+        group="組織・管理",
+        order=20,
         own_heading=True,
     ),
 )
