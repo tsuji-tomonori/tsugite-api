@@ -40,8 +40,8 @@ class ResponseStatusError(Exception):
 class ResponseError(ValueError):
     """APIの応答に対応するイベントはサーバー側で記録する。"""
 
-    def __init__(self, message: str, *, status: int | None = None) -> None:
-        super().__init__(message)
+    def __init__(self, *args: object, status: int | None = None) -> None:
+        super().__init__(*args)
         self.status = status
 
 
