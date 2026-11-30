@@ -13,3 +13,4 @@ uv run --locked --all-packages python -m tests.recovery.verify
 uv run --locked --all-packages python -m pytest -q tests/recovery --junitxml=artifacts/formal/tables/recovery.xml
 uv run --locked --all-packages python -m tests.recovery.verify --report artifacts/formal/tables/recovery.xml
 uv run --locked --all-packages python -m pytest -q tests/architecture/core/test_recovery_contracts.py
+bash tests/recovery/rollback.sh
