@@ -10,7 +10,7 @@ from content.openapi_fields import parameters, resolve
 from puepy import t
 from runtime.portal_ui import action, ctx
 
-from components import api_docs, manual_request
+from components import api_docs, manual_request, request_history
 
 
 def select(
@@ -92,6 +92,9 @@ def approved_view() -> None:
         t.p("このAPIで実行できる操作はありません。")
         return
     name = ctx.get("console_operation") or next(iter(choices))
+    if name not in choices:
+        t.p("選択した操作は現在利用できません。商品を選び直してください。")
+        return
     select(
         "OpenAPIの操作",
         "console-operation",
@@ -101,7 +104,20 @@ def approved_view() -> None:
     )
     method, path, op, params = choices[name]
     options = bindings(asset, name)
-    if not options:
+    context = ctx.get("console_context", {})
+    env, project = context.get("env"), context.get("project")
+    if env:
+        options = [item for item in options if item[1:3] == (env, project)]
+        t.p(f"対象環境　{api_docs.ENVIRONMENTS.get(env, env)} · {project}")
+    trial = []
+    if not options and env:
+        rights = api_docs.approved_rights(asset, ctx["console_rights"], ctx["me"]["subject"])
+        trial = [
+            item
+            for item in api_docs.trial_bindings(rights, ctx["me"]["personal_project"])
+            if item[1:3] == (env, project)
+        ]
+    if not options and not trial:
         t.p("この操作を実行できる認証情報がありません。")
         t.a("認証情報を作成・管理する", href="#/keys")
         return
@@ -111,7 +127,7 @@ def approved_view() -> None:
     api_docs.try_operation(
         asset["spec"],
         asset,
-        options,
+        options or trial,
         method,
         path,
         params,
@@ -119,11 +135,14 @@ def approved_view() -> None:
         "console-call",
         binding_label="認証情報・プロジェクト・環境（必須）",
         submit_label="この操作を実行",
+        draft=ctx.get("console_draft", {}),
+        issue_key=api_docs.trial_key_issuer(asset) if trial else None,
     )
 
 
 def console_view() -> None:
     """承認済みAPIと手動実行の欄を組み立てる。"""
+    request_history.shortcuts()
     with t.section(classes="box"):
         approved_view()
     manual_request.view()

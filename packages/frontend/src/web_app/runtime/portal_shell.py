@@ -11,7 +11,7 @@ from js import document, window
 from pages.login import login_page
 from puepy import Page, t
 from routing.portal_navigation import go
-from routing.screen_registry import menu, resolve
+from routing.screen_registry import Screen, menu, resolve
 
 from runtime.portal_session import logout
 from runtime.portal_ui import action, ctx, role_title, route, value
@@ -70,6 +70,28 @@ async def global_search() -> None:
     await go("catalog", query=value("global-query"))
 
 
+def section_links(entries: list[Screen], active: str, page: str) -> None:
+    """選択した目的で利用できる画面を表示する。"""
+    with t.nav(classes="section-links", aria_label="目的別メニュー"):
+        for entry in entries:
+            selected = (
+                entry.path == active
+                or entry.menu_paths
+                and (page == entry.path or page.startswith(entry.path + "/"))
+            )
+            t.a(
+                "自分の対応待ち" if entry.path == "tasks" else entry.page_title(),
+                href="#/" + entry.path,
+                aria_current="page" if selected else "false",
+                on_click=action(go, entry.path),
+            )
+
+
+async def open_section(path: str) -> None:
+    """目的の先頭画面を開き、狭い画面でも次の操作を選べるようにする。"""
+    await go(path, show_section=True)
+
+
 class Portal(Page):
     def populate(self) -> None:
         """ログイン状態に合わせて共通レイアウトを描画する。"""
@@ -116,7 +138,23 @@ class Portal(Page):
                 else:
                     t.p("カタログを読み込み中…")
             return
-        with t.div(classes="console-tools"):
+        groups = menu(user)
+        current = next(
+            (
+                label
+                for label, entries in groups.items()
+                if any(
+                    entry.path == active
+                    or entry.menu_paths
+                    and (page == entry.path or page.startswith(entry.path + "/"))
+                    for entry in entries
+                )
+            ),
+            "",
+        )
+        with t.div(
+            classes="console-tools", data_section="open" if ctx.get("section_open") else "closed"
+        ):
             with t.button(
                 type="button",
                 id="nav-toggle",
@@ -140,6 +178,8 @@ class Portal(Page):
                     t.a(parent.page_title(), href="#/" + parent.path)
                     t.span("›", aria_hidden="true")
                 t.strong(title)
+            if current:
+                section_links(groups[current], active, page)
             if active != "guide":
                 t.a(
                     "使い方ガイド",
@@ -150,21 +190,14 @@ class Portal(Page):
         with t.div(id="workspace", classes="workspace", data_nav="open" if nav_open else "closed"):
             with t.nav(id="portal-nav", classes="rail", aria_label="ポータル"):
                 t.strong("継手API", classes="rail-title")
-                for label, entries in menu(user).items():
-                    with t.div(classes="nav-group"):
-                        t.small(label)
-                        for entry in entries:
-                            selected = active == entry.path or (
-                                entry.menu_paths
-                                and (page == entry.path or page.startswith(entry.path + "/"))
-                            )
-                            t.a(
-                                entry.page_title(),
-                                href="#/" + entry.path,
-                                classes="nav-item active" if selected else "nav-item",
-                                aria_current="page" if selected else "false",
-                                on_click=action(go, entry.path),
-                            )
+                for label, entries in groups.items():
+                    t.a(
+                        label,
+                        href="#/" + entries[0].path,
+                        classes="nav-item active" if label == current else "nav-item",
+                        aria_current="location" if label == current else "false",
+                        on_click=action(open_section, entries[0].path),
+                    )
             with t.section(classes="content"):
                 result_banner()
                 if not screen:

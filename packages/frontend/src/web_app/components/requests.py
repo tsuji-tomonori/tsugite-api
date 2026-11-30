@@ -18,6 +18,20 @@ from components.request_progress import request_progress, request_status
 from components.review_flow import flow_editor
 
 
+def personal_requests() -> None:
+    """本人の申請を先に示し、所属先の利用権も確認できるようにする。"""
+    subject = ctx["me"]["subject"]
+    own: list[dict[str, Any]] = []
+    shared: list[dict[str, Any]] = []
+    for row in ctx["rows"]:
+        (own if (row.get("applicant") or row.get("subject")) == subject else shared).append(row)
+    rights_page(False, own)
+    if shared:
+        with t.details(classes="box"):
+            t.summary(f"所属プロジェクトの申請・利用権（{len(shared)}件）")
+            rights_page(False, shared)
+
+
 def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
     """申請の向きに応じて状態と判断欄を描画する。"""
     if not rows:

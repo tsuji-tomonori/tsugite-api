@@ -542,7 +542,7 @@ def test_portal_feedback_and_missing_pages_preserve_navigation(
         monkeypatch.setitem(ui.ctx, key, value)
     _, dom = render(shell.Portal.populate, Mock())
     content = visible_text(dom)
-    assert "APIカタログ" in content and "使い方ガイド" in content
+    assert "APIを探す" in content and "使い方ガイド" in content
     if message:
         assert message in content
     else:

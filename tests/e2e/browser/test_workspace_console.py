@@ -9,13 +9,13 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import browser_evidence
+from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
 
 def menu(page: Page, label: str | re.Pattern[str]) -> None:
-    page.get_by_role("navigation", name="ポータル").get_by_role("link", name=label).click()
+    navigate(page, label if isinstance(label, str) else label.pattern)
 
 
 def open_form(page: Page, summary: str) -> None:

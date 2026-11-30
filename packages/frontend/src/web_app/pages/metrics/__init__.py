@@ -14,8 +14,8 @@ SCREENS = (
         "メトリクス",
         metrics_view,
         load_metrics,
-        group="ガバナンス",
-        order=130,
+        group="組織・管理",
+        order=70,
         examples={
             "metrics": lambda: filter_form(
                 True, INITIAL_STATE["filters"], [example.DIMENSION], {"units": [], "leads": []}

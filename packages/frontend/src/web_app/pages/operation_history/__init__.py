@@ -11,8 +11,8 @@ SCREENS = (
         "業務操作履歴",
         audit_view,
         load_audit,
-        group="ガバナンス",
-        order=160,
+        group="組織・管理",
+        order=90,
         examples={"audit": lambda: audit_search("", "approve")},
     ),
 )

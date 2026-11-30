@@ -136,7 +136,12 @@ def task_board() -> None:
     t.p("判断理由または回答を入力し、カードを完了列へ移動するか、カード内のボタンで確定します。")
     with t.div(classes="task-board"):
         with t.section(aria_label="要対応", classes="task-lane"):
+            pending = len(board["publications"]) + len(board["grants"])
+            offset = board["offsets"].get("open", 0)
+            pending += offset + len(board["unanswered"]) if admin else 0
+            suffix = "以上" if admin and len(board["unanswered"]) > 20 else ""
             t.h2("要対応")
+            t.p(f"自分の対応待ち {pending}件{suffix}")
             for row in board["publications"]:
                 review_card(row, True)
             for row in board["grants"]:

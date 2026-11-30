@@ -349,6 +349,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "履歴を別の利用者にも表示する",
+        "packages/frontend/src/web_app/runtime/request_history.py",
+        'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
+        'return "tsugite:" + kind',
+        "packages/frontend/tests/test_request_history.py::test_personal_history",
+    ),
+    Mutation(
+        "frontend",
         "初期画面のメニュー名を旧名称に戻す",
         "packages/frontend/src/web_app/pages/home/__init__.py",
         'Screen("home", "チャット",',

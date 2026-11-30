@@ -10,8 +10,8 @@ SCREENS = (
         "自分のプロフィール",
         view,
         load_profile,
-        group="個人設定",
-        order=105,
+        group="組織・管理",
+        order=60,
         clear_on_load=("member_profile", "profile_directory"),
     ),
 )

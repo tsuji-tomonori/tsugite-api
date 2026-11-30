@@ -302,9 +302,10 @@ def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], fi
             field(item["label"], f"answer-{env}-{i}", required=item["required"])
 
 
-def application_form(asset: dict[str, Any], field: Callable[..., None]) -> None:
+def application_form(asset: dict[str, Any], field: Callable[..., None], environment: str = "") -> None:
     """利用申請の入力欄を組み立てる。"""
     envs = asset["environments"]
+    selected = environment if environment in envs else next(iter(envs), "")
 
     def select_env(event: Any) -> None:
         selected = str(event.target.value)
@@ -315,9 +316,9 @@ def application_form(asset: dict[str, Any], field: Callable[..., None]) -> None:
         t.span("環境（必須）")
         with t.select(id="environment", classes="form-select", required=True, on_change=select_env):
             for env in envs:
-                t.option(ENV[env], value=env)
-    for i, env in enumerate(envs):
-        requirements(asset, env, field, i == 0)
+                t.option(ENV[env], value=env, selected=env == selected)
+    for env in envs:
+        requirements(asset, env, field, env == selected)
 
 
 def answers(asset: dict[str, Any], env: str, value: Callable[[str], str]) -> dict[str, Any]:

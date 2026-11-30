@@ -5,5 +5,5 @@ from components.console import console_view
 from routing.screen_registry import Screen
 
 SCREENS = (
-    Screen("console", "APIクライアント", console_view, load_console, group="ワークスペース", order=25),
+    Screen("console", "APIクライアント", console_view, load_console, group="APIを使う", order=10),
 )

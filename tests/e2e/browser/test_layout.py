@@ -182,11 +182,18 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page.reload()
                 nav = page.get_by_role("navigation", name="ポータル")
                 expect(nav).to_be_visible(timeout=30000)
-                labels = nav.get_by_role("link").all_text_contents()
-                assert labels
+                purposes = nav.get_by_role("link").all_text_contents()
+                assert len(purposes) == 5
+                section = page.get_by_role("navigation", name="目的別メニュー")
+                labels = []
+                for purpose in purposes:
+                    with page.expect_response(lambda response: response.url.endswith("/me")):
+                        nav.get_by_role("link", name=purpose, exact=True).click()
+                    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+                    labels.extend(section.get_by_role("link").all_text_contents())
                 for label in labels:
                     navigate(page, label)
-                    expect(nav.locator('[aria-current="page"]')).to_have_text(label)
+                    expect(section.locator('[aria-current="page"]')).to_have_text(label)
                     expect(page.locator(".notice.error")).to_have_count(0)
                     inspect_screen(page, request.node, role, label)
                     if role == "consumer" and label == "アクセスログ":

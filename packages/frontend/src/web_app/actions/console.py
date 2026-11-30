@@ -7,7 +7,8 @@ import asyncio
 from apis import access as access_api
 from apis import products as products_api
 from apis.manual import selectable_key
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, route_params, value
+from runtime.request_history import records
 
 
 async def load_console(page: str) -> None:
@@ -19,12 +20,26 @@ async def load_console(page: str) -> None:
     ctx["console_rights"] = [r for r in rights if r["status"] == "approved"]
     ctx["console_keys"] = [k for k in keys if k.get("mode") in ("app", "bearer")]
     ctx["manual_keys"] = {k["id"]: k for k in keys if selectable_key(k, ctx["me"])}
-    if key := page.partition("/")[2]:
+    query = route_params()
+    entry = (
+        next((row for row in records("calls") if row.get("id") == query.get("history")), {})
+        if query.get("history")
+        else {}
+    )
+    key = entry.get("asset") or page.partition("/")[2]
+    ctx.update(console_context={}, console_draft={})
+    if key:
         await open_asset(key)
+    ctx["console_context"] = entry or {
+        k: query[k] for k in ("operation", "env", "project") if k in query
+    }
+    ctx["console_draft"] = entry.get("draft", {})
+    ctx["console_operation"] = ctx["console_context"].get("operation", "")
 
 
 async def select_asset() -> None:
     """選択した商品に切り替える。"""
+    ctx.update(console_context={}, console_draft={})
     await open_asset(value("console-asset"))
 
 
@@ -37,4 +52,5 @@ async def open_asset(key: str) -> None:
 
 async def select_operation() -> None:
     """選択した操作を記録する。"""
+    ctx["console_draft"] = {}
     ctx["console_operation"] = value("console-operation")

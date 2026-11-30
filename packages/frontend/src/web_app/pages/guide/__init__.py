@@ -4,4 +4,4 @@ from components import guide_views
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
 
-SCREENS = (Screen("guide", "使い方ガイド", lambda: guide_views.index(ctx), group="ヘルプ", order=80),)
+SCREENS = (Screen("guide", "使い方ガイド", lambda: guide_views.index(ctx), group="APIを探す", order=30),)

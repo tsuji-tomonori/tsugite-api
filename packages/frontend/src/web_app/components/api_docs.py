@@ -17,7 +17,9 @@ from content.openapi_fields import parameters, resolve
 from js import document, window
 from puepy import t
 from routing.audit_navigation import trace_lookup
-from runtime.portal_ui import action
+from routing.portal_navigation import go
+from runtime.portal_ui import action, ctx
+from runtime.request_history import console_url, remember
 
 METHODS = ("get", "post", "put", "patch", "delete", "head", "options", "trace")
 INVOKABLE = frozenset(("get", "post", "put", "patch", "delete"))
@@ -248,16 +250,18 @@ def build_location(
     return path + ("?" + urlencode(query) if query else "")
 
 
-def option_list(label: str, element_id: str, choices: Sequence[tuple[str, str]]) -> None:
+def option_list(
+    label: str, element_id: str, choices: Sequence[tuple[str, str]], selected: str = ""
+) -> None:
     """ラベル付きの選択欄を表示する。"""
     with t.label(classes="field"):
         t.span(label)
         with t.select(id=element_id, classes="form-select", aria_label=label):
             for key, text in choices:
-                t.option(text, value=key)
+                t.option(text, value=key, selected=key == selected)
 
 
-def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str) -> None:
+def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, entered: str = "") -> None:
     """パラメーターの入力欄を表示する。"""
     schema = resolve(spec, param.get("schema", {}))
     sample = param.get("example")
@@ -270,10 +274,11 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str) ->
             with t.select(id=element_id, required=required, classes="form-select"):
                 t.option("選択してください", value="")
                 for val in schema["enum"]:
-                    t.option(stringify(val), value=stringify(val))
+                    t.option(stringify(val), value=stringify(val), selected=stringify(val) == entered)
             return
         t.input(
             id=element_id,
+            value=entered,
             classes="form-control",
             required=required,
             placeholder=stringify(sample) if sample is not None else type_name(spec, schema),
@@ -347,11 +352,13 @@ def try_operation(
     body: dict[str, Any],
     prefix: str,
     *,
+    draft: dict[str, Any] | None = None,
     binding_label: str = "利用する認証情報と環境（必須）",
     submit_label: str = "認証して実行",
     issue_key: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
 ) -> None:
     """認証・送信・応答の操作欄を表示する。"""
+    draft = draft or {}
     choices = [(str(i), b[3]) for i, b in enumerate(bindings)]
     if issue_key and len(choices) > 1:
         choices.insert(0, ("", "選んでください"))
@@ -360,15 +367,42 @@ def try_operation(
         prefix + "-key",
         choices,
     )
+    if prefix.startswith("docs-"):
+
+        async def open_client() -> None:
+            selected = value(prefix + "-key")
+            if not selected:
+                raise client.InputError("利用するプロジェクトと環境を選んでください")
+            _, env, project, _ = bindings[int(selected)]
+            await go(console_url(asset["id"], method.upper() + " " + path, env, project))
+
+        t.button(
+            "この操作をAPIクライアントで試す", type="button", classes="btn", on_click=action(open_client)
+        )
     for i, param in enumerate(params):
         if param["in"] in ("query", "path"):
-            input_param(spec, param, prefix + f"-param-{i}")
+            input_param(
+                spec,
+                param,
+                prefix + f"-param-{i}",
+                draft.get("params", {}).get(param["in"] + ":" + param["name"], ""),
+            )
     content = body.get("content", {})
     if content:
-        option_list("本文の形式（本文送信時は必須）", prefix + "-media", [(k, k) for k in content])
+        option_list(
+            "本文の形式（本文送信時は必須）",
+            prefix + "-media",
+            [(k, k) for k in content],
+            draft.get("media", ""),
+        )
         with t.label(classes="field"):
             t.span("送信するリクエスト本文" + ("（必須）" if body.get("required") else "（任意）"))
-            t.textarea(id=prefix + "-body", classes="form-control", required=bool(body.get("required")))
+            t.textarea(
+                draft.get("body", ""),
+                id=prefix + "-body",
+                classes="form-control",
+                required=bool(body.get("required")),
+            )
 
         def use_body_example(event: Any) -> None:
             media = content[value(prefix + "-media")]
@@ -382,7 +416,12 @@ def try_operation(
 
         t.button("本文の入力例を使用", type="button", classes="btn", on_click=use_body_example)
 
+    with t.label(classes="scope-choice"):
+        t.input(type="checkbox", id=prefix + "-save-inputs")
+        t.span("パラメータと本文もこの端末の履歴に保存")
+
     async def send(button: Any, out: Any) -> None:
+        subject = (ctx.get("me") or {}).get("subject")
         try:
             selected = value(prefix + "-key")
             if not selected:
@@ -422,7 +461,25 @@ def try_operation(
             document.getElementById(prefix + "-curl").textContent = curl_command(url, opts)
             document.getElementById(prefix + "-replay").hidden = False
             audit = document.getElementById(prefix + "-audit")
+            saved = {}
+            if document.getElementById(prefix + "-save-inputs").checked:
+                saved = {
+                    "params": {params[i]["in"] + ":" + params[i]["name"]: v for i, v in entered.items()},
+                    "body": opts.get("body", ""),
+                    "media": headers.get("Content-Type", ""),
+                }
             result = await fetch(url, **opts)
+            remember(
+                {
+                    "asset": asset["id"],
+                    "operation": method.upper() + " " + path,
+                    "env": env,
+                    "project": project,
+                    "status": result.status,
+                    "draft": saved,
+                },
+                subject,
+            )
             trace = result.headers.get("x-request-id", "")
             if trace:
                 audit.dataset.trace = trace
@@ -612,6 +669,20 @@ def view(
                             else:
                                 t.p("呼び出しには利用申請の承認が必要です。")
                                 t.a("申請の状況を確認する", href="#/mine")
+                            if (
+                                asset.get("published")
+                                and method in INVOKABLE
+                                and not asset.get("suspended")
+                            ):
+                                for env in asset["environments"]:
+                                    if not any(row["environment"] == env for row in rights):
+                                        t.a(
+                                            ENVIRONMENTS.get(env, env) + "の利用申請",
+                                            href="#/apply/"
+                                            + asset["id"]
+                                            + "?"
+                                            + urlencode({"env": env}),
+                                        )
                 index += 1
         if not index:
             t.p("この利用者と認証情報で許可されている操作はありません。")

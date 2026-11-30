@@ -526,6 +526,11 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     open_portal(api, page, "管理者")
     page.get_by_role("button", name=re.compile("通知を開く")).click()
     page.get_by_role("link", name="タスクボードを開く").click()
+    page.get_by_role("navigation", name="目的別メニュー").get_by_role("link", name="自分の申請").click()
+    page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
+        "link", name="タスク"
+    ).click()
+    expect(page.get_by_text("自分の対応待ち 2件", exact=True)).to_be_visible()
     pending = page.get_by_role("region", name="要対応", exact=True)
     done = page.get_by_role("region", name="完了", exact=True)
     approval = pending.get_by_role("article").filter(has_text="公開承認依頼")

@@ -24,6 +24,7 @@ class TrialBrowser:
         if identifier not in self.elements:
             self.elements[identifier] = SimpleNamespace(
                 value="",
+                checked=False,
                 disabled=False,
                 isConnected=True,
                 hidden=False,

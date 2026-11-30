@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
+from urllib.parse import urlsplit
 
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, fetch
@@ -11,12 +12,14 @@ from apis.manual import METHODS, apply_key, request_options
 from js import document, window
 from puepy import t
 from runtime.portal_ui import ctx
+from runtime.request_history import remember
 
 from components.controls import field
 
 
 async def send(button: Any, output: Any) -> None:
     """入力内容を送信して応答を表示する。"""
+    subject = (ctx.get("me") or {}).get("subject")
     try:
 
         def entered(name: str) -> str:
@@ -29,12 +32,25 @@ async def send(button: Any, output: Any) -> None:
             if not key:
                 raise client.InputError("利用するAPIキーを選び直してください")
             await apply_key(url, str(window.location.origin), options, key)
+        retain = bool(document.getElementById("manual-save-inputs").checked)
+        parts = urlsplit(url)
+        saved_url = url if retain else parts.scheme + "://" + parts.netloc + parts.path
+        saved_body = options.get("body", "") if retain else ""
         try:
             response = await fetch(url, **options)
         except Exception as exc:
             raise client.ResponseError(
                 "応答を取得できませんでした。接続先のURL、CORS設定、リダイレクトの有無を確認してください。"
             ) from exc
+        remember(
+            {
+                "url": saved_url,
+                "method": options["method"],
+                "status": response.status,
+                "draft": {"body": saved_body},
+            },
+            subject,
+        )
         body = await response.string()
         output.textContent = f"HTTP {response.status}\n{body[:12000]}"
         if len(body) > 12000:
@@ -67,11 +83,20 @@ def view() -> None:
         t.p(
             "継手APIの呼び出しURLには、自分が利用できるAPIキーを選べます。外部URLの認証はヘッダー欄に入力してください。"
         )
-        field("HTTPメソッド", "manual-method", options=[(m, m) for m in METHODS])
+        entry = ctx.get("console_context", {})
+        if "url" not in entry:
+            entry = {}
+        field(
+            "HTTPメソッド",
+            "manual-method",
+            text=entry.get("method", ""),
+            options=[(m, m) for m in METHODS],
+        )
         field(
             "リクエストURL",
             "manual-url",
             required=True,
+            text=entry.get("url", ""),
             placeholder="https://api.example.jp/items?limit=10",
         )
         keys = ctx.get("manual_keys", {})
@@ -86,6 +111,9 @@ def view() -> None:
         field(
             "ヘッダー（任意）", "manual-headers", textarea=True, placeholder="Accept: application/json"
         )
-        field("本文（任意）", "manual-body", textarea=True)
+        field("本文（任意）", "manual-body", textarea=True, text=entry.get("draft", {}).get("body", ""))
+        with t.label(classes="scope-choice"):
+            t.input(type="checkbox", id="manual-save-inputs")
+            t.span("クエリと本文もこの端末の履歴に保存（認証ヘッダーは毎回入力）")
         t.button("指定したURLに送信", type="button", classes="btn btn-primary", on_click=submit)
         t.pre("", id="manual-response", classes="code", aria_live="polite")

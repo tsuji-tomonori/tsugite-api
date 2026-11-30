@@ -81,4 +81,5 @@ def menu(user: dict[str, Any]) -> dict[str, list[Screen]]:
                 )
             else:
                 entries.append(screen)
-    return groups
+    order = ("APIを探す", "APIを使う", "APIを提供する", "タスク", "組織・管理")
+    return {label: groups[label] for label in dict.fromkeys((*order, *groups)) if label in groups}

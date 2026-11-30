@@ -347,14 +347,33 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         .raise_for_status()
                         .json()
                     )
-                    page.reload()
-                    page.get_by_label("API商品", exact=True).select_option(label="配送見積API")
+                    navigate(page, "APIカタログ")
+                    page.get_by_role("link", name="配送見積API").click()
+                    page.get_by_role("button", name="この操作をAPIクライアントで試す").first.click()
+                    expect(page.get_by_label("API商品", exact=True)).to_have_value(asset)
+                    expect(page.get_by_label("OpenAPIの操作")).to_have_value(
+                        "POST /parcels/{parcel}/estimate"
+                    )
+                    expect(page.get_by_text("対象環境　検証 · finance")).to_be_visible()
+                    capture(
+                        page, "operation-context", "配送見積の商品・操作・検証環境をAPI仕様から引き継ぐ"
+                    )
+                    page.locator("#console-call-save-inputs").check()
                     page.get_by_label("parcel（path）").fill("JP18")
                     page.get_by_label("送信するリクエスト本文").fill('{"packages":2}')
                     page.get_by_role("button", name="この操作を実行").click()
                     expect(page.locator("#console-call-response")).to_contain_text('"cost": 700')
                     assert calls[-1][:3] == ("/parcels/JP18/estimate", {}, {"packages": 2})
                     capture(page, "console-oauth", "ログイン中の利用者が承認済みの環境で配送見積を取得")
+
+                    page.get_by_role("link", name="実行履歴を開く").click()
+                    page.get_by_role("link", name="入力画面に戻す").first.click()
+                    page.reload()
+                    expect(page.get_by_label("parcel（path）")).to_have_value("JP18")
+                    expect(page.get_by_label("送信するリクエスト本文")).to_have_value('{"packages":2}')
+                    page.get_by_role("button", name="固定する", exact=True).click()
+                    expect(page.get_by_role("button", name="固定を外す")).to_be_visible()
+                    capture(page, "request-resume", "履歴から復元した入力と固定した配送見積API")
 
                     endpoint = (
                         portal + "/api/invoke/delivery-estimate/sandbox/finance/parcels/JP19/estimate"
