@@ -16,6 +16,7 @@ from xml.etree import ElementTree
 
 from packages.tools.design.policies import policies
 from packages.tools.design.requirements import requirement_id
+from packages.tools.testing.evidence_mask import mask_tree
 
 ITEMS = Path("docs/requirements/items")
 AWS = "tests/e2e/aws"
@@ -447,6 +448,7 @@ def render(
     )
     index = "\n".join(lines).rstrip() + "\n"
     (output / "report.md").write_text(index, encoding="utf-8", newline="\n")
+    mask_tree(output)
     print(lines[2])
     for case in suite:
         if case.find("failure") is not None or case.find("error") is not None:
