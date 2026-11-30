@@ -130,7 +130,7 @@
 | 共通ヘルスチェックを除く操作と詳細レスポンスの項目で、全サンプル商品を区別できる。 | — | [test_catalog_business_operations_are_distinct](../../../packages/sample_api/tests/test_products.py#L75) |
 | 不良数の上限をゼロにすると、無欠点の検品ロットだけを取得できる。 | — | [test_inspection_defect_threshold_includes_zero](../../../packages/sample_api/tests/test_products.py#L93) |
 | 在庫サンプルが操作に応じたステータスとJSON応答を返す。 | 登録されている商品の在庫一覧を返す<br>指定した商品の在庫を返す<br>未登録の商品は該当なしと返す | [test_stock_response](../../../packages/sample_api/tests/test_stock_lambda.py#L36) |
-| Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | — | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L53) |
+| Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | 検証環境の接頭辞を外して転送する<br>準本番環境の接頭辞を外して転送する<br>本番環境の接頭辞を外して転送する | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L61) |
 
 ### エージェント（7項目）
 

@@ -36,9 +36,9 @@ chat_pair() {
     for sender in "$peer" "$root"; do
         worker_dir="$peer"
         if [[ "$sender" == "$peer" ]]; then worker_dir="$root"; fi
-        CHAT_WORKER=test "$sender/.venv/bin/python" -I "$script" submit |
-            "$worker_dir/.venv/bin/python" -I "$script" worker |
-            "$sender/.venv/bin/python" -I "$script" status
+        PYTHONPATH="$sender" CHAT_WORKER=test "$sender/.venv/bin/python" "$script" submit |
+            PYTHONPATH="$worker_dir" "$worker_dir/.venv/bin/python" "$script" worker |
+            PYTHONPATH="$sender" "$sender/.venv/bin/python" "$script" status
     done
 }
 contracts "${RECOVERY_BASE_DIR:?}" base "${backend[@]}" "${auth[@]}" "${worker[@]}" "${models[@]}" "${samples[@]}"
