@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-# 使い捨てクローンとローカルの bare リモートで Git の入口から検査する。
+# 独立したテスト用リポジトリとローカルの bare リモートで Git の入口から検査する。
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$root/.venv}"
-git clone --quiet --local "$root" "$tmp/work"
+bash "$root/packages/tools/testing/create_git_hook_fixture.sh" "$root" "$tmp/work"
 cd "$tmp/work"
 git config --local core.hooksPath .githooks
-git config --local user.name 'Hook test'
-git config --local user.email 'hook-test@example.invalid'
-git switch -qc hook-check
 git init --quiet --bare "$tmp/remote.git"
 git remote add fixture "$tmp/remote.git"
 

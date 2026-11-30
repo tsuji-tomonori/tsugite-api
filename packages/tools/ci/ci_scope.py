@@ -152,6 +152,8 @@ def affected(path, suites):
         return {BROWSER, "aws"}
     if path.startswith("docs/examples/") or path == "packages/tools/demo/seed_marketplace.py":
         return {BACKEND, BROWSER, INFRA, "aws"}
+    if path == "packages/tools/testing/create_git_hook_fixture.sh":
+        return {"hooks", TOOLS}
     if path.startswith(".githooks/") or path in {
         ".gitmessage.txt",
         "packages/tools/testing/test_git_hooks.sh",

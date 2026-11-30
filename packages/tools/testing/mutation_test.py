@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "git-hooks",
+        "フック検証用リポジトリに元の浅い履歴を引き継ぐ",
+        "packages/tools/testing/create_git_hook_fixture.sh",
+        'mkdir -- "$work"',
+        'git clone --quiet --local "$source" "$work"\nexit 0',
+        "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
+    ),
+    Mutation(
         "recovery",
         "期限を越えた計算結果を成功として確定する",
         "packages/backend/src/app/core/chat_jobs.py",
