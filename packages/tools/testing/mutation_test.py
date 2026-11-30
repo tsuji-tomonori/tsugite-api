@@ -28,12 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "database-scale",
-        "制限時間を超過した検索を合格にする",
-        "tests/support/database_scale.py",
-        "if p95 > P95_LIMIT_MS:",
-        "if False:",
-        "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+        "rollback",
+        "移行関数を旧版に固定できてしまう",
+        "packages/infra/src/components/releases.py",
+        '(aliases.keys() - {"migration"})',
+        "records.keys()",
+        "packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version",
     ),
     Mutation(
         "recovery",
@@ -58,6 +58,14 @@ MUTATIONS = (
         '{"version_id_col": revision}',
         "{}",
         "tests/recovery/test_writes.py::test_review_race[usage]",
+    ),
+    Mutation(
+        "database-scale",
+        "制限時間を超過した検索を合格にする",
+        "tests/support/database_scale.py",
+        "if p95 > P95_LIMIT_MS:",
+        "if False:",
+        "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
     ),
     Mutation(
         "database-indexes",

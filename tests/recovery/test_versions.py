@@ -14,46 +14,52 @@ from tests.support.portal_server import ROOT, serve_portal
 
 def previous():
     root = Path(os.environ["RECOVERY_BASE_DIR"]).resolve()
-    assert root != ROOT and (root / "packages/frontend/dist/pyscript.json").is_file()
+    assert root != ROOT and (root / ".venv/bin/python").is_file()
     return {"root": root, "python": str(root / ".venv/bin/python")}
 
 
 def test_old_screen(tmp_path):
-    """前版で開いた承認カードから移行後のAPIに判断を送り、一件の完了と監査を確認する。"""
+    """新旧の画面とAPIを両方向に組み合わせ、承認と監査が一度だけ確定する。"""
     trace = states("releasepair.oldScreenTest")
-    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path}/portal.db"}
-    with (
-        serve_portal(env, **previous()) as old,
-        httpx.Client(base_url=old, trust_env=False) as api,
-        sync_playwright() as pw,
-    ):
-        asset, _ = pending(api)
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page()
-        card = open_board(page, old)
-        card.get_by_label("判断理由").fill("旧画面で判断")
-        with serve_portal(env) as new, httpx.Client(base_url=new, trust_env=False) as current:
-            # デモ用署名鍵はプロセスごとに異なるため、同じ管理者の新しいセッションを渡す。
-            admin = headers(current, "admin")
-            page.evaluate(
-                "(token) => window.portalSession.setItem('access', token)",
-                admin["Authorization"].removeprefix("Bearer "),
-            )
-            forwarded = []
+    for index, (screen, server) in enumerate(((previous(), {}), ({}, {**previous(), "migrate": False}))):
+        env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path}/{index}.db"}
+        with (
+            serve_portal(env, **screen) as origin,
+            httpx.Client(base_url=origin, trust_env=False) as api,
+            sync_playwright() as pw,
+        ):
+            asset, _ = pending(api)
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+            page = browser.new_page()
+            card = open_board(page, origin)
+            card.get_by_label("判断理由").fill("画面から承認")
+            with (
+                serve_portal(env, **server) as target,
+                httpx.Client(base_url=target, trust_env=False) as current,
+            ):
+                # デモ用署名鍵はプロセスごとに異なるため、同じ管理者の新しいセッションを渡す。
+                admin = headers(current, "admin")
+                page.evaluate(
+                    "(token) => window.portalSession.setItem('access', token)",
+                    admin["Authorization"].removeprefix("Bearer "),
+                )
+                forwarded = []
 
-            def forward(route):
-                path = route.request.url.removeprefix(old)
-                response = route.fetch(url=new + path)
-                if path.endswith("/publication-decisions"):
-                    forwarded.append(response.status)
-                route.fulfill(response=response)
+                def forward(route):
+                    path = route.request.url.removeprefix(origin)
+                    response = route.fetch(url=target + path)
+                    if path.endswith("/publication-decisions"):
+                        forwarded.append(response.status)
+                    route.fulfill(response=response)
 
-            page.route("**/api/**", forward)
-            card.get_by_role("button", name="この段階を承認").click()
-            expect(page.get_by_role("region", name="完了", exact=True)).to_contain_text("旧画面で判断")
-            assert forwarded == [200]
-            assert len(history(current, asset, admin)) == trace[-1]["history"]
-        browser.close()
+                page.route("**/api/**", forward)
+                card.get_by_role("button", name="この段階を承認").click()
+                expect(page.get_by_role("region", name="完了", exact=True)).to_contain_text(
+                    "画面から承認"
+                )
+                assert forwarded == [200]
+                assert len(history(current, asset, admin)) == trace[-1]["history"]
+            browser.close()
 
 
 def test_old_server(tmp_path):
@@ -75,3 +81,7 @@ def test_old_server(tmp_path):
         assert result["published"] == (not trace[-1]["pending"])
         assert api.post(endpoint, headers=admin, json=decision).status_code == 409
         assert len(history(api, asset, admin)) == trace[-1]["history"]
+    with serve_portal(env, migrate=False) as new, httpx.Client(base_url=new, trust_env=False) as current:
+        admin = headers(current, "admin")
+        assert current.get(asset, headers=admin).raise_for_status().json()["published"]
+        assert len(history(current, asset, admin)) == trace[-1]["history"]
