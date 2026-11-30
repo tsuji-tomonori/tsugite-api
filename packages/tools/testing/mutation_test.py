@@ -28,12 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "git-hooks",
-        "フック検証用リポジトリに元の浅い履歴を引き継ぐ",
-        "packages/tools/testing/create_git_hook_fixture.sh",
-        'mkdir -- "$work"',
-        'git clone --quiet --local "$source" "$work"\nexit 0',
-        "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
+        "rollback",
+        "移行関数を旧版に固定できてしまう",
+        "packages/infra/src/components/releases.py",
+        '(aliases.keys() - {"migration"})',
+        "records.keys()",
+        "packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version",
     ),
     Mutation(
         "recovery",
@@ -1428,6 +1428,14 @@ MUTATIONS = (
         "if verb and not window.confirm(",
         "if False and not window.confirm(",
         "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
+    ),
+    Mutation(
+        "git-hooks",
+        "フック検証用リポジトリに元の浅い履歴を引き継ぐ",
+        "packages/tools/testing/create_git_hook_fixture.sh",
+        'mkdir -- "$work"',
+        'git clone --quiet --local "$source" "$work"\nexit 0',
+        "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
     ),
 )
 
