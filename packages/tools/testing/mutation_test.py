@@ -1275,10 +1275,10 @@ MUTATIONS = (
     ),
     Mutation(
         "backend",
-        "集計の次ページを取得せずに打ち切る",
+        "時間帯の呼び出し件数を旧ページサイズの500件で打ち切る",
         "packages/backend/src/app/apis/governance/observability.py",
-        "if len(rows) < page_size:",
-        "if len(rows) <= page_size:",
+        'func.count().label("calls")',
+        'case((func.count() > 500, 500), else_=func.count()).label("calls")',
         "packages/backend/tests/test_governance.py::test_admin_metrics_across_pages",
     ),
     Mutation(
