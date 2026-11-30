@@ -17,15 +17,16 @@ async def fetch_board(offsets: dict[str, int]) -> None:
     grants, publications, inquiries, reviews = await asyncio.gather(
         access.request_list(True),
         products.publication_requests(),
-        messages.inquiry_board(incoming, offsets.get("open", 0), offsets.get("answered", 0)),
+        messages.inquiry_board(
+            incoming, offsets.get("open", 0), offsets.get("answered", 0), offsets.get("history", 0)
+        ),
         messages.task_reviews(offsets.get("review", 0)),
     )
     ctx["board"] = {
         "offsets": offsets,
         "grants": [row for row in grants if row["status"] == "pending"],
         "publications": publications,
-        "unanswered": inquiries["unanswered"],
-        "answered": inquiries["answered"],
+        **inquiries,
         "reviews": reviews,
     }
 

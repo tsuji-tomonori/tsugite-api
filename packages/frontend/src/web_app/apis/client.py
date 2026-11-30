@@ -40,6 +40,10 @@ class ResponseStatusError(Exception):
 class ResponseError(ValueError):
     """APIの応答に対応するイベントはサーバー側で記録する。"""
 
+    def __init__(self, message: str, *, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 # 起動時にセッションから利用者を取得する関数を設定する。
 def _anonymous() -> str | None:
@@ -176,7 +180,8 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
                 else fallback.get(
                     result.status, "処理できませんでした。時間をおいて再度お試しください。"
                 )
-            )
+            ),
+            status=result.status,
         )
     return value
 
