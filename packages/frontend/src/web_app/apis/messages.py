@@ -21,6 +21,16 @@ async def inquiries(params: dict[str, Any]) -> list[dict[str, Any]]:
     return await client.request_rows("/inquiries?" + urlencode(params))
 
 
+async def inquiry_board(incoming: bool, open_offset: int, answered_offset: int) -> dict[str, Any]:
+    """同じ時点の未回答と回答済みのページを取得する。"""
+    params = {
+        "incoming": str(incoming).lower(),
+        "open_offset": open_offset,
+        "answered_offset": answered_offset,
+    }
+    return await client.request_object("/inquiry-board?" + urlencode(params))
+
+
 async def reply(key: str, data: dict[str, Any]) -> None:
     """問い合わせの回答を送る。"""
     await client.api("/inquiries/" + key + "/reply", "PUT", data)

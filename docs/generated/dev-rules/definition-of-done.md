@@ -246,7 +246,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（220項目）
+### バックエンド（221項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -329,14 +329,14 @@
 | 条件対象外の中間段階を介しても先行承認を待ち、同一担当の二段階を別々の判断として扱う。 | — | [test_skipped_stage_keeps_its_predecessor](../../../packages/backend/tests/test_quint_approval_flow.py#L114) |
 | 削除や無効な移管の後は子部署を保持し、有効な移管を再送しても所属先は一つになる。 | — | [test_retirement_history](../../../packages/backend/tests/test_quint_governance.py#L13) |
 | 同じ受付番号で再送しても一件に保ち、他人の回答を拒み管理者の回答を本人に表示する。 | — | [test_private_inquiry_history](../../../packages/backend/tests/test_quint_governance.py#L42) |
-| 上限到達で一度通知し、次の呼び出しを拒否して新しい区間で再開する。 | — | [test_threshold_history](../../../packages/backend/tests/test_quint_governance.py#L69) |
-| 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。 | — | [test_log_history](../../../packages/backend/tests/test_quint_governance.py#L103) |
-| 受信者ごとの未読数と、同じ通知を再度開いたときの件数を照合する。 | — | [test_read_history](../../../packages/backend/tests/test_quint_governance.py#L153) |
-| 一般利用者の所属付与、管理権限の変更、解除を本人の一覧から照合する。 | — | [test_membership_history](../../../packages/backend/tests/test_quint_governance.py#L181) |
-| 本人と管理者が名前を更新し、第三者と旧版の書き込みが既存の値を変えない。 | — | [test_profile_history](../../../packages/backend/tests/test_quint_governance.py#L203) |
-| 重複・改名の拒否と、削除後も元の識別名が予約されていることを確かめる。 | — | [test_reserved_name_history](../../../packages/backend/tests/test_quint_governance.py#L237) |
-| 同期候補と本人確認結果を変え、既存氏名と保存した連絡先を各段階で読む。 | — | [test_directory_email_history](../../../packages/backend/tests/test_quint_governance.py#L265) |
-| 退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。 | — | [test_retired_token_history](../../../packages/backend/tests/test_quint_governance.py#L309) |
+| 上限到達で一度通知し、次の呼び出しを拒否して新しい区間で再開する。 | — | [test_threshold_history](../../../packages/backend/tests/test_quint_governance.py#L72) |
+| 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。 | — | [test_log_history](../../../packages/backend/tests/test_quint_governance.py#L106) |
+| 受信者ごとの未読数と、同じ通知を再度開いたときの件数を照合する。 | — | [test_read_history](../../../packages/backend/tests/test_quint_governance.py#L156) |
+| 一般利用者の所属付与、管理権限の変更、解除を本人の一覧から照合する。 | — | [test_membership_history](../../../packages/backend/tests/test_quint_governance.py#L184) |
+| 本人と管理者が名前を更新し、第三者と旧版の書き込みが既存の値を変えない。 | — | [test_profile_history](../../../packages/backend/tests/test_quint_governance.py#L206) |
+| 重複・改名の拒否と、削除後も元の識別名が予約されていることを確かめる。 | — | [test_reserved_name_history](../../../packages/backend/tests/test_quint_governance.py#L240) |
+| 同期候補と本人確認結果を変え、既存氏名と保存した連絡先を各段階で読む。 | — | [test_directory_email_history](../../../packages/backend/tests/test_quint_governance.py#L268) |
+| 退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。 | — | [test_retired_token_history](../../../packages/backend/tests/test_quint_governance.py#L312) |
 | 利用権の操作列を再生し、取消や別環境では接続先への転送が起きない。 | — | [test_grant_history](../../../packages/backend/tests/test_quint_grants.py#L22) |
 | 利用条件と部署・提供者の承認順を再生し、最終判断まで呼び出しを拒否する。 | — | [test_ordered_history](../../../packages/backend/tests/test_quint_grants.py#L66) |
 | 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L114) |
@@ -417,6 +417,7 @@
 | 受付の確認が回答後になった場合も、同じ本文の再送は既存の回答を保持する。 | — | [test_response_retry_after_an_inquiry_has_been_answered](../../../packages/backend/tests/test_required_messages.py#L155) |
 | 空白だけの問い合わせ・回答は本文として受理せず、利用者が本文を書き直すまでは履歴を変えない。 | — | [test_blank_question_and_reply_leave_history_unchanged](../../../packages/backend/tests/test_required_messages.py#L180) |
 | 提供者が申請元のプロジェクトに連絡すると、利用者は対象プロジェクトと提供者を確認して既読にできる。 | — | [test_provider_notifies_an_applicant_project](../../../packages/backend/tests/test_required_messages.py#L198) |
+| 同じ時刻の問い合わせも受付番号で順序を固定し、閲覧者ごとに各列のページを独立して取得する。 | — | [test_inquiry_board_pages](../../../packages/backend/tests/test_required_messages.py#L221) |
 | 兼務する任意属性の値を追加・訂正・解除しても既存のプロジェクトと部署の権限を保つ。 | — | [test_metadata_assignments_can_be_corrected_without_adding_projects](../../../packages/backend/tests/test_required_metadata.py#L30) |
 | 任意属性の名称を公開しても所属名簿を開示せず、値のリーダーは配下の名簿のみを確認できる。 | — | [test_public_value_names_do_not_expose_rosters_and_leader_scope_stays_in_tree](../../../packages/backend/tests/test_required_metadata.py#L76) |
 | 分類値の名称が公開されていても一般利用者は定義・値・所属権限を変更できない。 | 非管理者による項目の公開設定と表示名変更を拒否する<br>非管理者による新しい分類値の作成を拒否する<br>非管理者による自身への分類値のリーダー付与を拒否する | [test_non_admin_cannot_change_metadata_definition_or_grant_roles](../../../packages/backend/tests/test_required_metadata.py#L137) |
@@ -737,7 +738,7 @@
 | 既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。 | — | [test_existing_routes_and_role_menus](../../../packages/frontend/tests/test_screen_registry.py#L72) |
 | 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L98) |
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L12) |
-| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L59) |
+| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L60) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |

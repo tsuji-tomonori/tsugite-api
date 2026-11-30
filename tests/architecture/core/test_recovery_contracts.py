@@ -15,7 +15,7 @@ from .project import ROOT
 
 def test_recovery_contracts():
     """各障害の操作列に実装テストがあり、全件の成功と不変条件の反例を必須CIで照合する。"""
-    expected = {"reviewrace", "jobdeadline", "specwrite", "boarddelivery", "releasepair"}
+    expected = {"reviewrace", "jobdeadline", "specwrite", "boarddelivery", "releasepair", "inquiryrace"}
     assert set(INVALID) == expected == {key.split(".")[0] for key in CASES}
     assert {path.stem for path in (FORMAL / "recovery").glob("*.qnt")} == expected
     assert set(CASES) == json.loads((HERE / "cases.json").read_text()).keys()

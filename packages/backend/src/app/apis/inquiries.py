@@ -4,9 +4,9 @@ from uuid import UUID
 
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
-from app.schemas.inquiries import InquiryRecord, InquiryReply, InquirySubmission
+from app.schemas.inquiries import InquiryBoard, InquiryRecord, InquiryReply, InquirySubmission
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import select
+from sqlalchemy import func, select, union_all
 from sqlalchemy.exc import IntegrityError
 from tsugite_db.models import Inquiry, now
 
@@ -58,22 +58,50 @@ def get_inquiries(
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
 ):
+    return [result(row) for row in db.scalars(inquiry_page(actor, incoming, answered, offset))]
+
+
+def inquiry_page(actor, incoming, answered, offset):
     query = select(Inquiry)
-    if answered is not None:
-        query = query.where(Inquiry.answer.is_not(None) if answered else Inquiry.answer.is_(None))
     if incoming:
         if not actor.admin:
             raise HTTPException(403)
     else:
         query = query.where(Inquiry.subject == actor.subject)
-    return [
-        result(row)
-        for row in db.scalars(
-            query.order_by((Inquiry.answered_at if answered else Inquiry.at).desc(), Inquiry.id.desc())
-            .offset(offset)
-            .limit(21)
-        )
-    ]
+    if answered is not None:
+        query = query.where(Inquiry.answer.is_not(None) if answered else Inquiry.answer.is_(None))
+    order = Inquiry.answered_at if answered else Inquiry.at
+    return query.order_by(order.desc(), Inquiry.id.desc()).offset(offset).limit(21)
+
+
+#: タスクボードの未回答列と回答済み列を同時に取得する
+@router.get(
+    "/inquiry-board",
+    responses=domain_errors(403),
+    response_model=InquiryBoard,
+    operation_id="inquiryBoard",
+)
+def inquiry_board(
+    actor: User,
+    db: DB,
+    #: すべての利用者の問い合わせを表示するか
+    incoming: bool = False,
+    #: 未回答列で読み飛ばす件数
+    open_offset: int = Query(0, ge=0),
+    #: 回答済み列で読み飛ばす件数
+    answered_offset: int = Query(0, ge=0),
+):
+    pending = inquiry_page(actor, incoming, False, open_offset).subquery()
+    done = inquiry_page(actor, incoming, True, answered_offset).subquery()
+    pages = union_all(select(pending), select(done)).subquery()
+    ordered = select(pages).order_by(
+        func.coalesce(pages.c.answered_at, pages.c.at).desc(), pages.c.id.desc()
+    )
+    rows = db.scalars(select(Inquiry).from_statement(ordered)).all()
+    return InquiryBoard(
+        unanswered=[result(row) for row in rows if row.answer is None],
+        answered=[result(row) for row in rows if row.answer is not None],
+    )
 
 
 #: 問い合わせに回答する

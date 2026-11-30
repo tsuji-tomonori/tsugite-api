@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-79操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+80操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -46,6 +46,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 問い合わせ履歴を取得する | [GET `/api/inquiries`](get-api-inquiries.md) | 共通 | get_inquiries_api_inquiries_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 運営への問い合わせを送信する | [POST `/api/inquiries`](post-api-inquiries.md) | 共通 | submit_inquiry_api_inquiries_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 問い合わせに回答する | [PUT `/api/inquiries/{inquiry_id}/reply`](put-api-inquiries-inquiry_id-reply.md) | 共通 | reply_to_inquiry_api_inquiries__inquiry_id__reply_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| タスクボードの未回答列と回答済み列を同時に取得する | [GET `/api/inquiry-board`](get-api-inquiry-board.md) | 共通 | inquiryBoard | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにDELETEリクエストを転送する | [DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](delete-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにGETリクエストを転送する | [GET `/api/invoke/{key}/{environment}/{project}/{tail}`](get-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにPATCHリクエストを転送する | [PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](patch-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__patch | 認証ヘッダー（Authorization: Bearer <資格情報>） |

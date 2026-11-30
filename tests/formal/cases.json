@@ -1379,33 +1379,89 @@
   ],
   "inquiries.inquiryTest": [
     {
-      "answered": false,
+      "answer": "",
       "operation": "init",
       "outcome": "idle",
+      "requested": "",
       "submitted": false
     },
     {
-      "answered": false,
+      "answer": "",
       "operation": "submit",
       "outcome": "created",
+      "requested": "",
       "submitted": true
     },
     {
-      "answered": false,
+      "answer": "",
       "operation": "submit",
       "outcome": "created",
+      "requested": "",
       "submitted": true
     },
     {
-      "answered": false,
+      "answer": "",
       "operation": "otherReply",
       "outcome": "forbidden",
+      "requested": "第三者の回答",
       "submitted": true
     },
     {
-      "answered": true,
+      "answer": "確認しました",
       "operation": "adminReply",
       "outcome": "allowed",
+      "requested": "確認しました",
+      "submitted": true
+    }
+  ],
+  "inquiries.retryTest": [
+    {
+      "answer": "",
+      "operation": "init",
+      "outcome": "idle",
+      "requested": "",
+      "submitted": false
+    },
+    {
+      "answer": "",
+      "operation": "submit",
+      "outcome": "created",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "",
+      "operation": "submit",
+      "outcome": "created",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "",
+      "operation": "otherReply",
+      "outcome": "forbidden",
+      "requested": "第三者の回答",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "operation": "adminReply",
+      "outcome": "allowed",
+      "requested": "確認しました",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "operation": "adminReply",
+      "outcome": "allowed",
+      "requested": "確認しました",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "operation": "adminReply",
+      "outcome": "conflict",
+      "requested": "別の回答",
       "submitted": true
     }
   ],

@@ -29,6 +29,30 @@ class Mutation:
 MUTATIONS = (
     Mutation(
         "recovery",
+        "問い合わせ回答の版による排他制御を外す",
+        "packages/database/src/tsugite_db/models/inquiries.py",
+        '{"version_id_col": revision}',
+        "{}",
+        "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
+    ),
+    Mutation(
+        "recovery",
+        "確定した問い合わせにも回答を書き込む",
+        "packages/backend/src/app/apis/inquiries.py",
+        "if row.answer is not None:",
+        "if False:",
+        "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
+    ),
+    Mutation(
+        "recovery",
+        "ボードの二列を独立した時点で読み取る",
+        "packages/backend/src/app/apis/inquiries.py",
+        "db.scalars(select(Inquiry).from_statement(ordered)).all()",
+        "list(db.scalars(inquiry_page(actor, incoming, False, open_offset))) + list(db.scalars(inquiry_page(actor, incoming, True, answered_offset)))",
+        "tests/recovery/test_inquiries.py::test_board_snapshot",
+    ),
+    Mutation(
+        "recovery",
         "期限を越えた計算結果を成功として確定する",
         "packages/backend/src/app/core/chat_jobs.py",
         'store(key, FAILED if job["deadline"] <= time() else result)',

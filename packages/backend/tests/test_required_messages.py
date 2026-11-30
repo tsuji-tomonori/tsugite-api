@@ -216,3 +216,56 @@ def test_provider_notifies_an_applicant_project(portal):
     assert item["title"] == content["title"] and item["body"] == content["body"] and item["unread"]
     read = portal.put(f"/api/notifications/{notice_id}/read", headers=user)
     assert read.status_code == 200 and read.json()["read"]
+
+
+def test_inquiry_board_pages(portal):
+    """同じ時刻の問い合わせも受付番号で順序を固定し、閲覧者ごとに各列のページを独立して取得する。"""
+    from datetime import UTC, datetime
+    from uuid import UUID
+
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Inquiry
+    from tsugite_db.session import engine
+
+    user, admin = headers(portal, "consumer"), headers(portal, "admin")
+    stamp = datetime(2026, 1, 1, tzinfo=UTC)
+    with Session(engine()) as db:
+        for i in range(1, 47):
+            db.add(
+                Inquiry(
+                    id=UUID(int=i).hex,
+                    subject="provider" if i > 44 else "consumer",
+                    question="開始日はいつですか",
+                    at=stamp,
+                    answer="本日からです" if i % 2 else None,
+                    answered_at=stamp if i % 2 else None,
+                )
+            )
+        db.commit()
+    endpoint = "/api/inquiry-board"
+    assert portal.get(endpoint, headers=user, params={"incoming": True}).status_code == 403
+    assert portal.get(endpoint, headers=user, params={"open_offset": -1}).status_code == 422
+    assert portal.get(endpoint, headers=user, params={"answered_offset": -1}).status_code == 422
+    assert portal.get(endpoint).status_code == 401
+    for token, incoming, last in ((user, False, 44), (admin, True, 46)):
+        for open_offset, answered_offset in ((0, 0), (20, 0), (0, 20), (50, 50)):
+            board = (
+                portal.get(
+                    endpoint,
+                    headers=token,
+                    params={
+                        "incoming": incoming,
+                        "open_offset": open_offset,
+                        "answered_offset": answered_offset,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            for column, start, offset in (
+                ("unanswered", last, open_offset),
+                ("answered", last - 1, answered_offset),
+            ):
+                assert [int(r["inquiry_id"], 16) for r in board[column]] == list(range(start, 0, -2))[
+                    offset : offset + 21
+                ]

@@ -16,6 +16,8 @@ FORMAL = HERE.parent / "formal"
 QUINT = FORMAL / "node_modules/.bin/quint"
 # 正しくない状態を受け入れるまで不変条件が弱められた場合にも検査を失敗させる。
 INVALID = {
+    "inquiryrace": """seen' = seen, answer' = "", first' = "", commits' = 0, status' = 0,
+                      pending' = Set(1, 2), done' = Set(1)""",
     "reviewrace": "done' = Set(0), history' = 2, conflict' = false, joined' = false",
     "jobdeadline": "running' = false, expired' = true, result' = \"success\", sawFailure' = true",
     "specwrite": "objects' = 2, products' = 1, audits' = 1, writing' = false",

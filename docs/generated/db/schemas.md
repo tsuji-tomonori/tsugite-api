@@ -1912,6 +1912,46 @@
 
 </details>
 
+<a id="inquiryboard"></a>
+
+## 同じ時点で取得した問い合わせの二列（InquiryBoard）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 未回答の問い合わせ | unanswered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
+| 回答済みの問い合わせ | answered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "answered": {
+      "items": {
+        "$ref": "#/components/schemas/InquiryRecord"
+      },
+      "title": "回答済みの問い合わせ",
+      "type": "array"
+    },
+    "unanswered": {
+      "items": {
+        "$ref": "#/components/schemas/InquiryRecord"
+      },
+      "title": "未回答の問い合わせ",
+      "type": "array"
+    }
+  },
+  "required": [
+    "unanswered",
+    "answered"
+  ],
+  "title": "同じ時点で取得した問い合わせの二列",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="inquiryrecord"></a>
 
 ## 問い合わせの受付・回答履歴（InquiryRecord）

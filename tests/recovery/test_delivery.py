@@ -89,3 +89,81 @@ def test_lost_response(tmp_path):
         expect(card).to_have_count(0)
         assert len(history(api, asset, admin)) == trace[-1]["history"]
         browser.close()
+
+
+def test_inquiry_delivery(tmp_path):
+    """二人が別のブラウザーから回答し、応答消失と連続操作の後も同じ受付番号に初回の回答だけが残る。"""
+    from tests.recovery.test_inquiries import second_admin, submit_question
+
+    trace = states("inquiryrace.differentTest")
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path}/portal.db"}
+    with (
+        serve_portal(env) as url,
+        httpx.Client(base_url=url, trust_env=False) as api,
+        sync_playwright() as pw,
+    ):
+        admin, user = headers(api, "admin"), headers(api, "consumer")
+        email = second_admin(api, admin)
+        key = submit_question(api, user, 1)
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        first, peer = browser.new_page(), browser.new_page()
+        open_board(first, url)
+        peer.goto(url)
+        peer.get_by_text("追加したユーザーでログイン").click()
+        peer.get_by_label("登録メールアドレス").fill(email)
+        peer.get_by_role("button", name="このユーザーでログイン").click()
+        peer.get_by_role("button", name="通知を開く", exact=False).click()
+        peer.get_by_role("link", name="タスクボードを開く").click()
+        cards = [
+            page.get_by_role("region", name="要対応", exact=True).locator("#inquiry-" + key)
+            for page in (first, peer)
+        ]
+        answers = ["先行回答", "別の回答"]
+        for card, answer in zip(cards, answers, strict=True):
+            card.get_by_label("回答", exact=False).fill(answer)
+
+        held = []
+        responses = []
+
+        def hold(route):
+            held.append(route)
+
+        def compete(route):
+            response = held[0].fetch()
+            responses.append(response)
+            held[0].abort()
+            other = route.fetch()
+            responses.append(other)
+            route.fulfill(response=other)
+
+        pattern = "**/inquiries/" + key + "/reply"
+        first.route(pattern, hold)
+        peer.route(pattern, compete)
+        with first.expect_request(pattern):
+            cards[0].evaluate("""card => {
+                const dataTransfer = new DataTransfer();
+                const drag = (target, type) => target.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer}));
+                const done = document.querySelector('.task-done');
+                drag(card, 'dragstart'); drag(done, 'drop'); drag(done, 'drop');
+                card.querySelector('.task-submit').click();
+            }""")
+        with peer.expect_response(pattern):
+            cards[1].get_by_role("button", name="回答を送信").click()
+        assert len(held) == 1 and [r.status for r in responses] == [
+            trace[3]["status"],
+            trace[4]["status"],
+        ]
+        saved = responses[0].json()
+        expect(first.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        first.unroute(pattern, hold)
+        cards[0].get_by_label("回答", exact=False).fill(answers[0])
+        with first.expect_response(pattern) as retry:
+            cards[0].get_by_role("button", name="回答を送信").click()
+        assert retry.value.status == 200 and retry.value.json() == saved
+        for page, card in zip((first, peer), cards, strict=True):
+            page.reload()
+            done = page.get_by_role("region", name="完了", exact=True).locator("#inquiry-" + key)
+            expect(done).to_have_count(trace[-1]["commits"])
+            expect(done).to_contain_text(answers[0])
+            expect(card).to_have_count(0)
+        browser.close()
