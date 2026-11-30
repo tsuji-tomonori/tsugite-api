@@ -31,7 +31,7 @@
 | [`TsugiteApi-Chat-ToolRole`](#r-chattoolrole91ab8291) | `AWS::IAM::Role` |
 | [`TsugiteApi-Chat-ToolRole-DefaultPolicy`](#r-chattoolroledefaultpolicy0a394e2c) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Chat-Worker`](#r-chatworker936aca13) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b26135595c31f43376dbbbfc3a2bb9e38e) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b2522b1df19927db14e713a5682e130276) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Worker-chat-worker`](#r-chatworkerchatworkerdc92333d) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig`](#r-chatworkerchatworkereventinvokeconfig5524288a) | `AWS::Lambda::EventInvokeConfig` |
 | [`TsugiteApi-Chat-WorkerLogs`](#r-chatworkerlogsbc291e87) | `AWS::Logs::LogGroup` |
@@ -364,7 +364,7 @@
 | `DependsOn[0]` | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `DependsOn[1]` | `TsugiteApi-Chat-WorkerRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `3ffcef5b2977652be9d4ab7b6b2d0f741706d04ae3ed9dbf5f2e59253bf6484f.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Code.S3Key` | `90fb7bf44dcfe1747ae41cbdfca830958370f18c65404639de64735e137f7e03.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Environment.Variables.CHAT_DECISION` | `${Ref:TsugiteApi-Chat-Decision-decision}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
 | `Environment.Variables.CHAT_GENERATE` | `${Ref:TsugiteApi-Chat-Generate-generate}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
 | `Environment.Variables.CHAT_TABLE` | `${Ref:TsugiteApi-Chat-Jobs}` | [`Environment.Variables.*`](parameters.md#p-aws-lambda-function-environment-variables-key) |
@@ -379,14 +379,14 @@
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `145` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-<a id="r-chatworkercurrentversioncff833b26135595c31f43376dbbbfc3a2bb9e38e"></a>
+<a id="r-chatworkercurrentversioncff833b2522b1df19927db14e713a5682e130276"></a>
 
 ### `TsugiteApi-Chat-Worker-CurrentVersion`
 
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:ChatWorkerCurrentVersionCFF833B26135595c31f43376dbbbfc3a2bb9e38eCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `Description` | `${Ref:ChatWorkerCurrentVersionCFF833B2522b1df19927db14e713a5682e130276Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
 | `FunctionName` | `${Ref:TsugiteApi-Chat-Worker}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
 | `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 

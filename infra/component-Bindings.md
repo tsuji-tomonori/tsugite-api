@@ -10,15 +10,15 @@
 | --- | --- |
 | [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `AWS::SSM::Parameter` |
 | [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07c49e64622f553b9dd3b2b85d046b26114) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-ProductionSample-sample-production`](#r-bindingsproductionsamplesampleproductionb0a48ac0) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b0469d3dadbdb93ce854d108e37f1628555f) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-Sample-sample-sandbox`](#r-bindingssamplesamplesandbox79763d16) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835fa0f075dad8c77abf73817dd4e2dc1a1f) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
 
@@ -77,21 +77,21 @@
 | --- | --- | --- |
 | `DependsOn[0]` | `TsugiteApi-Bindings-ProductionSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Code.S3Key` | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
 | `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
 | `Role` | `${GetAtt:TsugiteApi-Bindings-ProductionSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-<a id="r-bindingsproductionsamplecurrentversiona910a07cc70dd7bcef9e229bd981ac4c38584f33"></a>
+<a id="r-bindingsproductionsamplecurrentversiona910a07c49e64622f553b9dd3b2b85d046b26114"></a>
 
 ### `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
 
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cc70dd7bcef9e229bd981ac4c38584f33Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `Description` | `${Ref:BindingsProductionSampleCurrentVersionA910A07C49e64622f553b9dd3b2b85d046b26114Commit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
 | `FunctionName` | `${Ref:TsugiteApi-Bindings-ProductionSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
 | `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 
@@ -127,21 +127,21 @@
 | --- | --- | --- |
 | `DependsOn[0]` | `TsugiteApi-Bindings-Sample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Code.S3Key` | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
 | `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
 | `Role` | `${GetAtt:TsugiteApi-Bindings-Sample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-<a id="r-bindingssamplecurrentversione902b04609c64292bdafbae34be2a5979af6ef3a"></a>
+<a id="r-bindingssamplecurrentversione902b0469d3dadbdb93ce854d108e37f1628555f"></a>
 
 ### `TsugiteApi-Bindings-Sample-CurrentVersion`
 
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsSampleCurrentVersionE902B04609c64292bdafbae34be2a5979af6ef3aCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `Description` | `${Ref:BindingsSampleCurrentVersionE902B0469d3dadbdb93ce854d108e37f1628555fCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
 | `FunctionName` | `${Ref:TsugiteApi-Bindings-Sample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
 | `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 
@@ -177,21 +177,21 @@
 | --- | --- | --- |
 | `DependsOn[0]` | `TsugiteApi-Bindings-StagingSample-ServiceRole` | [`DependsOn`](parameters.md#p-aws-lambda-function-dependson) |
 | `Code.S3Bucket.Fn::Sub` | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` | [`Code.S3Bucket`](parameters.md#p-aws-lambda-function-code-s3bucket) |
-| `Code.S3Key` | `f953b7e2153323145a748eb4298a3dc13c0f235dbdc5e9ae258e08e1d4827b1d.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
+| `Code.S3Key` | `43464a11e2aaaf179e06ddbe4fafda450535f0daeab5494b46b1499f6d7542e4.zip` | [`Code.S3Key`](parameters.md#p-aws-lambda-function-code-s3key) |
 | `Handler` | `sample_api.main.handler` | [`Handler`](parameters.md#p-aws-lambda-function-handler) |
 | `MemorySize` | `256` | [`MemorySize`](parameters.md#p-aws-lambda-function-memorysize) |
 | `Role` | `${GetAtt:TsugiteApi-Bindings-StagingSample-ServiceRole.Arn}` | [`Role`](parameters.md#p-aws-lambda-function-role) |
 | `Runtime` | `python3.15` | [`Runtime`](parameters.md#p-aws-lambda-function-runtime) |
 | `Timeout` | `10` | [`Timeout`](parameters.md#p-aws-lambda-function-timeout) |
 
-<a id="r-bindingsstagingsamplecurrentversion943f835fb8378c88d3f38f388ddfd93b5765938c"></a>
+<a id="r-bindingsstagingsamplecurrentversion943f835fa0f075dad8c77abf73817dd4e2dc1a1f"></a>
 
 ### `TsugiteApi-Bindings-StagingSample-CurrentVersion`
 
 | 設定項目 | 設定値 | 定義・許容値 |
 | --- | --- | --- |
 | `DeletionPolicy` | `Retain` | [`DeletionPolicy`](parameters.md#p-aws-lambda-version-deletionpolicy) |
-| `Description` | `${Ref:BindingsStagingSampleCurrentVersion943F835Fb8378c88d3f38f388ddfd93b5765938cCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
+| `Description` | `${Ref:BindingsStagingSampleCurrentVersion943F835Fa0f075dad8c77abf73817dd4e2dc1a1fCommit}` | [`Description`](parameters.md#p-aws-lambda-version-description) |
 | `FunctionName` | `${Ref:TsugiteApi-Bindings-StagingSample}` | [`FunctionName`](parameters.md#p-aws-lambda-version-functionname) |
 | `UpdateReplacePolicy` | `Retain` | [`UpdateReplacePolicy`](parameters.md#p-aws-lambda-version-updatereplacepolicy) |
 
