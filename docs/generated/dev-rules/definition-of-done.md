@@ -339,16 +339,16 @@
 | 指定プロジェクトの一般メンバーが並列段階を先に判断でき、必要な承認が揃うと最終段階が開く。 | — | [test_parallel_review](../../../packages/backend/tests/test_quint_approval_flow.py#L10) |
 | 不正な依存や担当先を拒否し、該当段階がない公開申請を未掲載に保つ。 | — | [test_invalid_review_graph](../../../packages/backend/tests/test_quint_approval_flow.py#L92) |
 | 条件対象外の中間段階を介しても先行承認を待ち、同一担当の二段階を別々の判断として扱う。 | — | [test_skipped_stage_keeps_its_predecessor](../../../packages/backend/tests/test_quint_approval_flow.py#L114) |
-| 削除や無効な移管の後は子部署を保持し、有効な移管を再送しても所属先は一つになる。 | — | [test_retirement_history](../../../packages/backend/tests/test_quint_governance.py#L13) |
-| 同じ受付番号で再送しても一件に保ち、他人の回答を拒み管理者の回答を本人に表示する。 | — | [test_private_inquiry_history](../../../packages/backend/tests/test_quint_governance.py#L42) |
-| 上限到達で一度通知し、次の呼び出しを拒否して新しい区間で再開する。 | — | [test_threshold_history](../../../packages/backend/tests/test_quint_governance.py#L72) |
-| 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。 | — | [test_log_history](../../../packages/backend/tests/test_quint_governance.py#L106) |
-| 受信者ごとの未読数と、同じ通知を再度開いたときの件数を照合する。 | — | [test_read_history](../../../packages/backend/tests/test_quint_governance.py#L156) |
-| 一般利用者の所属付与、管理権限の変更、解除を本人の一覧から照合する。 | — | [test_membership_history](../../../packages/backend/tests/test_quint_governance.py#L184) |
-| 本人と管理者が名前を更新し、第三者と旧版の書き込みが既存の値を変えない。 | — | [test_profile_history](../../../packages/backend/tests/test_quint_governance.py#L206) |
-| 重複・改名の拒否と、削除後も元の識別名が予約されていることを確かめる。 | — | [test_reserved_name_history](../../../packages/backend/tests/test_quint_governance.py#L240) |
-| 同期候補と本人確認結果を変え、既存氏名と保存した連絡先を各段階で読む。 | — | [test_directory_email_history](../../../packages/backend/tests/test_quint_governance.py#L268) |
-| 退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。 | — | [test_retired_token_history](../../../packages/backend/tests/test_quint_governance.py#L312) |
+| 削除や無効な移管の後は子部署を保持し、有効な移管を再送しても所属先は一つになる。 | — | [test_retirement_history](../../../packages/backend/tests/test_quint_governance.py#L16) |
+| 同じ受付番号で再送しても一件に保ち、他人の回答を拒み管理者の回答を本人に表示する。 | — | [test_private_inquiry_history](../../../packages/backend/tests/test_quint_governance.py#L45) |
+| 上限到達で一度通知し、次の呼び出しを拒否して新しい区間で再開する。 | — | [test_threshold_history](../../../packages/backend/tests/test_quint_governance.py#L111) |
+| 監査の役割と呼出時の帰属に従い、本人画面と監査画面の詳細を照合する。 | — | [test_log_history](../../../packages/backend/tests/test_quint_governance.py#L145) |
+| 受信者ごとの未読数と、同じ通知を再度開いたときの件数を照合する。 | — | [test_read_history](../../../packages/backend/tests/test_quint_governance.py#L195) |
+| 一般利用者の所属付与、管理権限の変更、解除を本人の一覧から照合する。 | — | [test_membership_history](../../../packages/backend/tests/test_quint_governance.py#L223) |
+| 本人と管理者が名前を更新し、第三者と旧版の書き込みが既存の値を変えない。 | — | [test_profile_history](../../../packages/backend/tests/test_quint_governance.py#L245) |
+| 重複・改名の拒否と、削除後も元の識別名が予約されていることを確かめる。 | — | [test_reserved_name_history](../../../packages/backend/tests/test_quint_governance.py#L279) |
+| 同期候補と本人確認結果を変え、既存氏名と保存した連絡先を各段階で読む。 | — | [test_directory_email_history](../../../packages/backend/tests/test_quint_governance.py#L307) |
+| 退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。 | — | [test_retired_token_history](../../../packages/backend/tests/test_quint_governance.py#L351) |
 | 利用権の操作列を再生し、取消や別環境では接続先への転送が起きない。 | — | [test_grant_history](../../../packages/backend/tests/test_quint_grants.py#L22) |
 | 利用条件と部署・提供者の承認順を再生し、最終判断まで呼び出しを拒否する。 | — | [test_ordered_history](../../../packages/backend/tests/test_quint_grants.py#L66) |
 | 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L114) |
@@ -363,7 +363,7 @@
 | 指名された利用者と提供プロジェクトのリーダーが順番に承認した場合だけ利用権を発行する。 | — | [test_named_and_project_usage_approvals](../../../packages/backend/tests/test_quint_publication.py#L136) |
 | 外部登録の有効な利用者をメールから識別子に解決し、照会障害時は申請も条件変更も確定しない。 | — | [test_external_contact_is_resolved_to_stable_identity](../../../packages/backend/tests/test_quint_publication.py#L185) |
 | 旧形式の申請の現在地を申請時の順番から復元し、却下・取り下げ・再申請を区別する。 | — | [test_existing_publication_progress](../../../packages/backend/tests/test_quint_publication.py#L229) |
-| 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L13) |
+| 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L14) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L71) |
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L98) |
 | 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L111) |
@@ -484,7 +484,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（269項目）
+### フロントエンド（270項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -752,6 +752,7 @@
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L12) |
 | 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L60) |
 | 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L85) |
+| 競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。 | — | [test_conflict_refresh_and_retry](../../../packages/frontend/tests/test_task_board.py#L107) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |

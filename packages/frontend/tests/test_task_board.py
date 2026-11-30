@@ -102,3 +102,26 @@ def test_board_after_server_rollback(
         with pytest.raises(messages.client.ResponseError, match="取得失敗"):
             asyncio.run(messages.inquiry_board(False, 0, 0, 0))
     assert old.await_count == 2
+
+
+def test_conflict_refresh_and_retry(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。"""
+    actions = portal_module("actions.task_board")
+    board = {"offsets": {"review": 20}}
+    actions.ctx["board"] = board
+    conflict = actions.client.ResponseError("競合", status=409)
+    update = AsyncMock(side_effect=conflict)
+    refresh = AsyncMock(side_effect=actions.client.ResponseError("取得失敗"))
+    monkeypatch.setattr(actions, "fetch_board", refresh)
+    asyncio.run(actions.process_card(board, update))
+    refresh.assert_awaited_once_with({"review": 20})
+    assert "board" not in actions.ctx and "再読み込み" in actions.ctx["message"]
+    asyncio.run(actions.process_card(board, update))
+    update.assert_awaited_once()
+    actions.ctx["board"] = board
+    update.side_effect = actions.client.ResponseError("通信失敗")
+    with pytest.raises(actions.client.ResponseError, match="通信失敗"):
+        asyncio.run(actions.process_card(board, update))
+    assert actions.ctx["board"] is board

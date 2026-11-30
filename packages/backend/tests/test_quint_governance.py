@@ -1,5 +1,8 @@
 """形式仕様に従い組織、問い合わせ、利用上限の各状態を実システムから読み戻す。"""
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from threading import Event
 from uuid import UUID
 
 import pytest
@@ -39,33 +42,69 @@ def test_retirement_history(states, portal):
 
 
 @pytest.mark.parametrize("states", histories("inquiries"))
-def test_private_inquiry_history(states, portal):
+def test_private_inquiry_history(states, portal, monkeypatch):
     """同じ受付番号で再送しても一件に保ち、他人の回答を拒み管理者の回答を本人に表示する。"""
     user, other, admin = (headers(portal, p) for p in ("consumer", "provider", "admin"))
     key = UUID(int=1)
-    for step in states:
-        op = step["operation"]
-        if op == "submit":
-            resp = portal.post(
-                "/api/inquiries", headers=user, json={"inquiry_id": str(key), "question": "状態確認"}
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Inquiry
+
+    original = Session.get
+    read, release = Event(), Event()
+    with ThreadPoolExecutor(1) as pool, ExitStack() as cleanup:
+        cleanup.callback(release.set)
+        for step in states:
+            op = step["operation"]
+            if op == "beginReply":
+
+                def hold(db, model, identity, **kwargs):
+                    row = original(db, model, identity, **kwargs)
+                    if model is Inquiry and identity == key.hex:
+                        read.set()
+                        assert release.wait(15)
+                    return row
+
+                with monkeypatch.context() as patch:
+                    patch.setattr(Session, "get", hold)
+                    pending = pool.submit(
+                        portal.put,
+                        f"/api/inquiries/{key}/reply",
+                        headers=admin,
+                        json={"answer": step["requested"]},
+                    )
+                    assert read.wait(15)
+            elif op == "finishReply":
+                release.set()
+                resp = pending.result(timeout=15)
+            elif op == "submit":
+                resp = portal.post(
+                    "/api/inquiries", headers=user, json={"inquiry_id": str(key), "question": "状態確認"}
+                )
+            elif op != "init":
+                resp = portal.put(
+                    f"/api/inquiries/{key}/reply",
+                    headers=admin if op == "adminReply" else other,
+                    json={"answer": step["requested"]},
+                )
+            if op not in {"init", "beginReply"}:
+                assert resp.status_code == step["response"]
+            assert portal.get("/api/inquiries", headers=other).raise_for_status().json() == []
+            rows = portal.get("/api/inquiries", headers=user).raise_for_status().json()
+            assert len(rows) == int(step["submitted"])
+            if rows:
+                assert rows[0]["inquiry_id"] == key.hex
+                assert (rows[0]["answer"] or "") == step["answer"]
+            board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
+            assert board["unanswered"] == [row for row in rows if row["answer"] is None]
+            assert board["answered"] == [row for row in rows if row["answer"] is not None]
+            audits = (
+                portal.get("/api/audit", headers=admin, params={"action": "inquiry.reply"})
+                .raise_for_status()
+                .json()
             )
-        elif op != "init":
-            resp = portal.put(
-                f"/api/inquiries/{key}/reply",
-                headers=admin if op == "adminReply" else other,
-                json={"answer": step["requested"]},
-            )
-        if op != "init":
-            assert resp.status_code == step["response"]
-        assert portal.get("/api/inquiries", headers=other).raise_for_status().json() == []
-        rows = portal.get("/api/inquiries", headers=user).raise_for_status().json()
-        assert len(rows) == int(step["submitted"])
-        if rows:
-            assert rows[0]["inquiry_id"] == key.hex
-            assert (rows[0]["answer"] or "") == step["answer"]
-        board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
-        assert board["unanswered"] == [row for row in rows if row["answer"] is None]
-        assert board["answered"] == [row for row in rows if row["answer"] is not None]
+            assert [(row["actor"], row["detail"]) for row in audits] == [("admin", key.hex)] * step[
+                "audits"
+            ]
 
 
 @pytest.mark.parametrize("states", histories("quota"))

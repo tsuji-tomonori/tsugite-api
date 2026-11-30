@@ -1380,36 +1380,51 @@
   "inquiries.inquiryTest": [
     {
       "answer": "",
+      "audits": 0,
       "operation": "init",
       "outcome": "idle",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "",
       "submitted": false
     },
     {
       "answer": "",
+      "audits": 0,
       "operation": "submit",
       "outcome": "created",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "",
       "submitted": true
     },
     {
       "answer": "",
+      "audits": 0,
       "operation": "submit",
       "outcome": "created",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "",
       "submitted": true
     },
     {
       "answer": "",
+      "audits": 0,
       "operation": "otherReply",
       "outcome": "forbidden",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "第三者の回答",
       "submitted": true
     },
     {
       "answer": "確認しました",
+      "audits": 1,
       "operation": "adminReply",
       "outcome": "allowed",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "確認しました",
       "submitted": true
     }
@@ -1417,50 +1432,71 @@
   "inquiries.retryTest": [
     {
       "answer": "",
+      "audits": 0,
       "operation": "init",
       "outcome": "idle",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "",
       "submitted": false
     },
     {
       "answer": "",
+      "audits": 0,
       "operation": "submit",
       "outcome": "created",
+      "pendingVersion": 0,
+      "previousAnswer": "",
       "requested": "",
       "submitted": true
     },
     {
       "answer": "",
-      "operation": "submit",
-      "outcome": "created",
-      "requested": "",
-      "submitted": true
-    },
-    {
-      "answer": "",
-      "operation": "otherReply",
-      "outcome": "forbidden",
-      "requested": "第三者の回答",
+      "audits": 0,
+      "operation": "beginReply",
+      "outcome": "idle",
+      "pendingVersion": 1,
+      "previousAnswer": "",
+      "requested": "別の回答",
       "submitted": true
     },
     {
       "answer": "確認しました",
+      "audits": 1,
       "operation": "adminReply",
       "outcome": "allowed",
+      "pendingVersion": 1,
+      "previousAnswer": "",
       "requested": "確認しました",
       "submitted": true
     },
     {
       "answer": "確認しました",
+      "audits": 1,
+      "operation": "finishReply",
+      "outcome": "conflict",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
+      "requested": "別の回答",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "audits": 1,
       "operation": "adminReply",
       "outcome": "allowed",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
       "requested": "確認しました",
       "submitted": true
     },
     {
       "answer": "確認しました",
+      "audits": 1,
       "operation": "adminReply",
       "outcome": "conflict",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
       "requested": "別の回答",
       "submitted": true
     }
@@ -2531,17 +2567,282 @@
       "outcome": "conflict"
     }
   ],
+  "task_reviews.concurrentTabsTest": [
+    {
+      "audits": 0,
+      "operation": "init",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 0,
+      "operation": "open",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 200,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 0,
+      "operation": "open",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 200,
+      "tab": 1,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 0,
+      "operation": "fail",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 409,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 1,
+      "operation": "decide",
+      "published": true,
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "publication"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 200,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 1,
+      "operation": "decide",
+      "published": true,
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "publication"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 409,
+      "tab": 1,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 1,
+      "operation": "decide",
+      "published": true,
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "publication"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 409,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 1,
+      "operation": "view",
+      "published": true,
+      "reader": "bob",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "publication"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "bob",
+              "publication"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "task_reviews.personalReviewsTest": [
     {
+      "audits": 0,
+      "operation": "init",
+      "published": false,
       "reader": "alice",
       "recorded": {
         "#set": []
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": []
       }
     },
     {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
       "reader": "alice",
       "recorded": {
         "#set": [
@@ -2553,6 +2854,20 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": [
           {
@@ -2565,6 +2880,9 @@
       }
     },
     {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
       "reader": "alice",
       "recorded": {
         "#set": [
@@ -2582,6 +2900,20 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": [
           {
@@ -2594,6 +2926,9 @@
       }
     },
     {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
       "reader": "alice",
       "recorded": {
         "#set": [
@@ -2617,6 +2952,20 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": [
           {
@@ -2629,6 +2978,9 @@
       }
     },
     {
+      "audits": 0,
+      "operation": "view",
+      "published": false,
       "reader": "bob",
       "recorded": {
         "#set": [
@@ -2652,11 +3004,28 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": []
       }
     },
     {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
       "reader": "bob",
       "recorded": {
         "#set": [
@@ -2686,6 +3055,20 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": [
           {
@@ -2698,6 +3081,9 @@
       }
     },
     {
+      "audits": 0,
+      "operation": "view",
+      "published": false,
       "reader": "alice",
       "recorded": {
         "#set": [
@@ -2727,6 +3113,20 @@
           }
         ]
       },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
       "visible": {
         "#set": [
           {

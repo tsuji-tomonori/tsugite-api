@@ -1,26 +1,44 @@
 /// 問い合わせの受付と回答
-/// 一つの受付番号に対する送信・再送と、管理者や第三者による回答操作を扱う。
+/// 一つの受付番号に対する送信・再送と、同じ版を読んだ管理者の回答を扱う。
 module inquiries {
   var operation: str
   var submitted: bool
   var answer: str
+  var previousAnswer: str
   var requested: str
   var outcome: str
-  action result(op, sent, value, input, code) = all {
-    operation' = op, submitted' = sent, answer' = value, requested' = input, outcome' = code
+  var pendingVersion: int
+  var audits: int
+  action result(op, sent, value, input, code, pending, count) = all {
+    previousAnswer' = answer, operation' = op, submitted' = sent, answer' = value, requested' = input, outcome' = code,
+    pendingVersion' = pending, audits' = count
   }
-  action init = all { operation' = "init", submitted' = false, answer' = "", requested' = "", outcome' = "idle" }
-  action submit = result("submit", true, answer, "", "created")
-  action otherReply = all { submitted, result("otherReply", true, answer, "第三者の回答", "forbidden") }
+  action init = all { operation' = "init", submitted' = false, answer' = "", requested' = "",
+    previousAnswer' = "", outcome' = "idle", pendingVersion' = 0, audits' = 0 }
+  action submit = result("submit", true, answer, "", "created", pendingVersion, audits)
+  action otherReply = all { submitted, result("otherReply", true, answer, "第三者の回答", "forbidden", pendingVersion, audits) }
   action adminReply(input) = all {
     submitted,
     result("adminReply", true, if (answer == "") input else answer, input,
-      if (answer == "" or answer == input) "allowed" else "conflict")
+      if (answer == "" or answer == input) "allowed" else "conflict",
+      pendingVersion, if (answer == "") audits + 1 else audits)
   }
-  action step = any { submit, otherReply, adminReply("確認しました"), adminReply("別の回答") }
-  /// 回答済みの問い合わせは受付済みであり、競合を拒否したときは先に保存した回答を保持する。
-  val safe = (answer != "" implies submitted) and (outcome == "conflict" implies answer != requested)
+  action beginReply = all { submitted, answer == "", pendingVersion == 0,
+    result("beginReply", true, answer, "別の回答", "idle", audits + 1, audits) }
+  action finishReply = all {
+    pendingVersion != 0,
+    val fresh = pendingVersion == audits + 1
+    result("finishReply", true, if (fresh) "別の回答" else answer, "別の回答",
+      if (fresh) "allowed" else "conflict", 0, if (fresh) audits + 1 else audits)
+  }
+  action step = any { submit, otherReply, adminReply("確認しました"), adminReply("別の回答"), beginReply, finishReply }
+  /// 回答と監査は一度だけ同時に確定し、競合や再送でも先に保存した回答が残る。
+  val safe = (answer != "" implies submitted) and audits == (if (answer == "") 0 else 1)
+    and (previousAnswer != "" implies answer == previousAnswer)
+    and (outcome == "conflict" implies audits == 1)
   run inquiryTest = init.then(submit).then(submit).then(otherReply).then(adminReply("確認しました"))
-  run retryTest = inquiryTest.then(adminReply("確認しました")).then(adminReply("別の回答"))
-    .expect(answer == "確認しました" and outcome == "conflict")
+  run retryTest = init.then(submit).then(beginReply).then(adminReply("確認しました")).then(finishReply)
+    .expect(outcome == "conflict" and answer == "確認しました")
+    .then(adminReply("確認しました")).expect(outcome == "allowed")
+    .then(adminReply("別の回答")).expect(answer == "確認しました" and outcome == "conflict" and audits == 1)
 }

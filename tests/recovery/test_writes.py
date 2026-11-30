@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from packages.backend.tests.conftest import contract_cache as contract_cache
 from packages.backend.tests.conftest import portal as portal
 from tests.recovery.contracts import states
+from tests.support.board_transactions import fail_audit_commit
 from tests.support.catalog import FORM, headers, publish_asset
 
 
@@ -85,6 +86,11 @@ def test_review_race(portal, monkeypatch, scope):
         if scope == "publication":
             return portal.get(url, headers=owner).raise_for_status().json()
         return portal.get("/api/requests", headers=user).raise_for_status().json()[0]
+
+    before = current()
+    with fail_audit_commit("publication.approve" if scope == "publication" else "step.approve"):
+        assert decide(0, row["revision"]).status_code == 409
+    assert current() == before and audit() == []
 
     # 両セッションが同じ行を読み、実際に書き込む直前で合流させる。
     from app.core.review_flow import select_node

@@ -141,6 +141,22 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "回答の確定時に業務監査を記録しない",
+        "packages/backend/src/app/apis/inquiries.py",
+        'audit(db, actor, request, "inquiry.reply", "", row.id)',
+        "pass",
+        "packages/backend/tests/test_quint_governance.py::test_private_inquiry_history",
+    ),
+    Mutation(
+        "task-board",
+        "競合時に古いカードの再取得を省く",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        "await fetch_board(offsets)",
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_conflict_refresh_and_retry",
+    ),
+    Mutation(
+        "task-board",
         "完了した利用申請を要対応列に戻す",
         "packages/frontend/src/web_app/actions/task_board.py",
         'if row["status"] == "pending"',
