@@ -292,7 +292,11 @@ def test_admin_metrics_across_pages(portal):
         )
         db.commit()
 
+    history_sql = []
+
     def reject_server_cursor(conn, cursor, statement, parameters, context, executemany):
+        if "FROM invocation_logs" in statement:
+            history_sql.append(statement)
         assert not context.execution_options.get("stream_results")
         assert not context.execution_options.get("yield_per")
 
@@ -301,6 +305,7 @@ def test_admin_metrics_across_pages(portal):
         data = portal.get("/api/metrics?minutes=60", headers=admin).raise_for_status().json()
     finally:
         event.remove(database, "before_cursor_execute", reject_server_cursor)
+    assert len(history_sql) == 1 and "GROUP BY" in history_sql[0]
     active = [point for point in data["points"] if point["calls"]]
     assert len(active) == 1
     assert active[0] == {

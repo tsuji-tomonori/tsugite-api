@@ -6,7 +6,7 @@ GET `/api/dashboard`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `dashboard_api_dashboard_get` · [dashboard:292](../../../packages/backend/src/app/apis/governance/observability.py#L292)
+共通 · `dashboard_api_dashboard_get` · [dashboard:296](../../../packages/backend/src/app/apis/governance/observability.py#L296)
 
 ## 入力
 
@@ -68,16 +68,16 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [dashboard:295](../../../packages/backend/src/app/apis/governance/observability.py#L295) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [dashboard:295](../../../packages/backend/src/app/apis/governance/observability.py#L295) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [dashboard:299](../../../packages/backend/src/app/apis/governance/observability.py#L299) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [dashboard:299](../../../packages/backend/src/app/apis/governance/observability.py#L299) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:293](../../../packages/backend/src/app/apis/governance/observability.py#L293) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dashboard:295](../../../packages/backend/src/app/apis/governance/observability.py#L295) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:317](../../../packages/backend/src/app/apis/governance/observability.py#L317) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:297](../../../packages/backend/src/app/apis/governance/observability.py#L297) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dashboard:299](../../../packages/backend/src/app/apis/governance/observability.py#L299) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:321](../../../packages/backend/src/app/apis/governance/observability.py#L321) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dashboard:308](../../../packages/backend/src/app/apis/governance/observability.py#L308) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dashboard:312](../../../packages/backend/src/app/apis/governance/observability.py#L312) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:313](../../../packages/backend/src/app/apis/governance/directory.py#L313) |
 | [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:33](../../../packages/backend/src/app/apis/governance/notifications.py#L33) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |

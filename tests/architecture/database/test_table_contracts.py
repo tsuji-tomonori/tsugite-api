@@ -89,8 +89,10 @@ def test_database_scale_gate():
         "packages/database/alembic.ini",
         "tests/support/database_scale.py",
         "tests/support/database_schema.py",
+        "packages/backend/src/app/apis/catalog/audit.py",
+        "packages/backend/src/app/apis/governance/observability.py",
     ):
-        assert path in scope["run"].split()
+        assert path in scope["run"].replace(")", " ").split()
     run = next(step for step in steps if " -m tests.support.database_scale" in step.get("run", ""))
     assert run["if"] == "steps.scale.outputs.required == 'true'"
     assert "continue-on-error" not in run
@@ -104,7 +106,7 @@ def test_database_scale_gate():
 
 def test_database_scale_regressions():
     """対象表の全件走査、検索と無関係な索引、P95の上限超過をそれぞれ検出する。"""
-    from tests.support.database_scale import P95_LIMIT_MS, violations
+    from tests.support.database_scale import P95_LIMIT_MS, latency_errors, violations
 
     indexed = {
         "Node Type": "Index Scan",
@@ -113,11 +115,27 @@ def test_database_scale_regressions():
         "Index Cond": "(request_id = 'a')",
     }
     args = ("audit_events", "request_id")
-    assert not violations(indexed, *args, P95_LIMIT_MS)
-    assert violations(indexed, *args, P95_LIMIT_MS + 1)
-    assert violations({**indexed, "Index Cond": "(asset_id = 'a')"}, *args, 1)
+    assert not violations(indexed, *args)
+    assert not latency_errors(P95_LIMIT_MS, P95_LIMIT_MS)
+    assert latency_errors(P95_LIMIT_MS + 1, P95_LIMIT_MS)
+    assert violations({**indexed, "Index Cond": "(asset_id = 'a')"}, *args)
     mixed = {
         "Node Type": "Nested Loop",
         "Plans": [indexed, {"Node Type": "Seq Scan", "Relation Name": "audit_events"}],
     }
-    assert violations(mixed, *args, 1)
+    assert violations(mixed, *args)
+    recent = {
+        **indexed,
+        "Index Name": "ix_audit_events_at_id",
+        "Index Cond": "",
+        "Filter": "asset_id = 'asset-0'",
+        "Actual Rows": 50,
+        "Rows Removed by Filter": 50,
+    }
+    assert not violations(recent, "audit_events", "asset_id", hot_scan_limit=110)
+    assert violations(
+        {**recent, "Rows Removed by Filter": 5000}, "audit_events", "asset_id", hot_scan_limit=110
+    )
+    download = {**indexed, "Actual Rows": 251, "Rows Removed by Filter": 9}
+    assert not violations(download, *args, page_scan_limit=300)
+    assert violations({**download, "Rows Removed by Filter": 5000}, *args, page_scan_limit=300)
