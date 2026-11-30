@@ -183,9 +183,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-ProductionSample}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsProductionSampleFollowDeployment84890A05` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionProductionSample}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-ProductionSample-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -288,9 +286,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-Sample}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsSampleFollowDeploymentDE6CB9A1` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionSample}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-Sample-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -816,9 +812,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-StagingSample}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `BindingsStagingSampleFollowDeployment26C28614` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionStagingSample}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Bindings-StagingSample-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ

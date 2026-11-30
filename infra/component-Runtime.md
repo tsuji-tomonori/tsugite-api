@@ -101,9 +101,7 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `RuntimeAccessFollowDeployment21E84A47` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Access-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionAccess}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Access-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -217,9 +215,7 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `RuntimeApiFollowDeployment23A21634` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Api-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionApi}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Runtime-Api-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ

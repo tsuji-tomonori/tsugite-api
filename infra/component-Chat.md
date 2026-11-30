@@ -111,9 +111,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Decision}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatDecisionFollowDeployment82EB099F` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Decision-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionDecision}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Decision-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -318,9 +316,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Generate}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatGenerateFollowDeployment90B48D41` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Generate-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionGenerate}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Generate-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -536,9 +532,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Tool}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatToolFollowDeployment8B673D27` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Tool-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionTool}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Tool-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
@@ -702,9 +696,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Worker}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `ChatWorkerFollowDeploymentB6C53D83` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Worker-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionWorker}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Chat-Worker-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ

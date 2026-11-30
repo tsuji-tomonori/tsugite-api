@@ -176,9 +176,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
-| `FunctionVersion.Fn::If[0]` | エイリアスが呼び出す関数バージョン。 | `DatabaseMigrationFollowDeploymentD585B672` |
-| `FunctionVersion.Fn::If[1]` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Database-Migration-CurrentVersion.Version}` |
-| `FunctionVersion.Fn::If[2]` | エイリアスが呼び出す関数バージョン。 | `${Ref:LiveVersionMigration}` |
+| `FunctionVersion` | エイリアスが呼び出す関数バージョン。 | `${GetAtt:TsugiteApi-Database-Migration-CurrentVersion.Version}` |
 | `Name` | エイリアスの名前。 | `live` |
 
 ### タグ
