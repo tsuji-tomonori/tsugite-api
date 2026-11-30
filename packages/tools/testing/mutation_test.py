@@ -28,6 +28,38 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "repository-layout",
+        "通常の配置検査を常に通過させる",
+        "tests/architecture/core/test_layout.py",
+        "return any(path.full_match",
+        "return True or any(path.full_match",
+        "tests/architecture/core/test_layout.py::test_layout_rejects_misplaced_files",
+    ),
+    Mutation(
+        "repository-layout",
+        "再生成されたファイルだけを比較する",
+        "tests/architecture/tools/test_generated_files.py",
+        "actual.keys() | fresh.keys()",
+        "fresh.keys()",
+        "tests/architecture/tools/test_generated_files.py::test_generation_rejects_extra_missing_and_edited_files",
+    ),
+    Mutation(
+        "repository-layout",
+        "関連表の一意性を検査から外す",
+        "tests/architecture/database/test_relational_design.py",
+        "if grain := ROW_KEYS.get(table.name):",
+        "if grain := set():",
+        "tests/architecture/database/test_relational_design.py::test_relational_rules_detect_redundancy",
+    ),
+    Mutation(
+        "repository-layout",
+        "外部入出力を全レイヤーに許可する",
+        "tests/architecture/core/dependencies.py",
+        "if forbidden_adapter(module, imported):",
+        "if False:",
+        "tests/architecture/core/test_dependencies.py::test_io_adapters_stay_in_their_layer",
+    ),
+    Mutation(
         "recovery",
         "期限を越えた計算結果を成功として確定する",
         "packages/backend/src/app/core/chat_jobs.py",
