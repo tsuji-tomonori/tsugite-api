@@ -75,3 +75,49 @@ def test_query_plan_regressions():
         detected = errors()
         assert any("未審査の走査: SCAN audit_events" in error for error in detected)
         assert f"受入操作で使われない索引: {name}" in detected
+
+
+def test_database_scale_gate():
+    """DDLと測定コードの変更を判定し、大量データ検証を必須ジョブで実行して測定結果を保存する。"""
+    jobs = yaml.load((ROOT / ".github/workflows/check.yml").read_text(), Loader=yaml.BaseLoader)["jobs"]
+    steps = jobs["table-contracts"]["steps"]
+    scope = next(step for step in steps if step.get("id") == "scale")
+    assert "if" not in scope and "continue-on-error" not in scope
+    for path in (
+        "packages/database/migrations",
+        "packages/database/src",
+        "packages/database/alembic.ini",
+        "tests/support/database_scale.py",
+        "tests/support/database_schema.py",
+    ):
+        assert path in scope["run"].split()
+    run = next(step for step in steps if " -m tests.support.database_scale" in step.get("run", ""))
+    assert run["if"] == "steps.scale.outputs.required == 'true'"
+    assert "continue-on-error" not in run
+    assert "--rows-per-table" not in run["run"]
+    assert any(
+        step.get("if") == "always()"
+        and "artifacts/formal/tables/*.json" in step.get("with", {}).get("path", "")
+        for step in steps
+    )
+
+
+def test_database_scale_regressions():
+    """対象表の全件走査、検索と無関係な索引、P95の上限超過をそれぞれ検出する。"""
+    from tests.support.database_scale import P95_LIMIT_MS, violations
+
+    indexed = {
+        "Node Type": "Index Scan",
+        "Relation Name": "audit_events",
+        "Index Name": "lookup",
+        "Index Cond": "(request_id = 'a')",
+    }
+    args = ("audit_events", "request_id")
+    assert not violations(indexed, *args, P95_LIMIT_MS)
+    assert violations(indexed, *args, P95_LIMIT_MS + 1)
+    assert violations({**indexed, "Index Cond": "(asset_id = 'a')"}, *args, 1)
+    mixed = {
+        "Node Type": "Nested Loop",
+        "Plans": [indexed, {"Node Type": "Seq Scan", "Relation Name": "audit_events"}],
+    }
+    assert violations(mixed, *args, 1)

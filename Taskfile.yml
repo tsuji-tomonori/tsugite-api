@@ -142,6 +142,9 @@ tasks:
   test:backend:
     desc: バックエンドの単体・APIテスト
     cmds: ['{{.RUN}} pytest -q packages/backend/tests {{.CLI_ARGS}}']
+  test:database-scale:
+    desc: ローカルPostgreSQL（TABLE_TEST_POSTGRES_URL）の一時スキーマで、監査・呼び出し履歴各1,000万件の検索性能を測定
+    cmds: ['uv run --locked --package tsugite-backend --group dev python -m tests.support.database_scale {{.CLI_ARGS}}']
   test:database:
     desc: DBマイグレーションテスト
     cmds: ['{{.RUN}} pytest -q packages/database/tests {{.CLI_ARGS}}']
