@@ -49,16 +49,24 @@ def test_stock_response(path: str, status: int, body: dict[str, object]) -> None
     assert json.loads(result["body"]) == body
 
 
+@pytest.mark.parametrize(
+    "environment",
+    [
+        pytest.param("sandbox", marks=pytest.mark.case_detail("検証環境の接頭辞を外して転送する")),
+        pytest.param("staging", marks=pytest.mark.case_detail("準本番環境の接頭辞を外して転送する")),
+        pytest.param("production", marks=pytest.mark.case_detail("本番環境の接頭辞を外して転送する")),
+    ],
+)
 @pytest.mark.usefixtures("lambda_event_loop")
-def test_sample_gateway_environment_path(monkeypatch):
+def test_sample_gateway_environment_path(monkeypatch, environment):
     """Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。"""
     from runpy import run_path
 
     from sample_api import main
 
-    monkeypatch.setenv("SAMPLE_GATEWAY_PREFIX", "/sandbox")
+    monkeypatch.setenv("SAMPLE_GATEWAY_PREFIX", "/" + environment)
     entrypoint = run_path(main.__file__)["handler"]
-    path = "/sandbox/warehouse-stock/items/TS-01"
+    path = f"/{environment}/warehouse-stock/items/TS-01"
     result = entrypoint(
         {
             "version": "2.0",

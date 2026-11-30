@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "rollback",
+        "移行関数を旧版に固定できてしまう",
+        "packages/infra/src/components/releases.py",
+        '(aliases.keys() - {"migration"})',
+        "records.keys()",
+        "packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version",
+    ),
+    Mutation(
         "recovery",
         "問い合わせ回答の版による排他制御を外す",
         "packages/database/src/tsugite_db/models/inquiries.py",

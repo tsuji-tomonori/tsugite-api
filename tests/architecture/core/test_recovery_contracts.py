@@ -44,6 +44,7 @@ def test_recovery_contracts():
         "tests.recovery.verify\n",
         "pytest -q tests/recovery",
         "tests.recovery.verify --report",
+        "bash tests/recovery/rollback.sh",
     ):
         assert command in script
 
