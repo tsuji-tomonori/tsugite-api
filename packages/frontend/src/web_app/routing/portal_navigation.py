@@ -73,6 +73,7 @@ async def load() -> None:
     """現在のURLに対応する画面データを取得する。"""
     if not ctx["me"]:
         return
+    ctx.pop("section_open", None)
     ctx["loaded_hash"] = str(window.location.hash)
     page = route()
     if page in ("catalog", "inventory"):

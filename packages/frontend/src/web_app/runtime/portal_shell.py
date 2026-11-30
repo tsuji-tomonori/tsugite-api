@@ -87,6 +87,13 @@ def section_links(entries: list[Screen], active: str, page: str) -> None:
             )
 
 
+async def open_section(path: str) -> None:
+    """目的の先頭画面を開き、狭い画面でも次の操作を選べるようにする。"""
+    await go(path)
+    if route() == path:
+        ctx["section_open"] = True
+
+
 class Portal(Page):
     def populate(self) -> None:
         """ログイン状態に合わせて共通レイアウトを描画する。"""
@@ -147,7 +154,9 @@ class Portal(Page):
             ),
             "",
         )
-        with t.div(classes="console-tools"):
+        with t.div(
+            classes="console-tools", data_section="open" if ctx.get("section_open") else "closed"
+        ):
             with t.button(
                 type="button",
                 id="nav-toggle",
@@ -189,7 +198,7 @@ class Portal(Page):
                         href="#/" + entries[0].path,
                         classes="nav-item active" if label == current else "nav-item",
                         aria_current="location" if label == current else "false",
-                        on_click=action(go, entries[0].path),
+                        on_click=action(open_section, entries[0].path),
                     )
             with t.section(classes="content"):
                 result_banner()

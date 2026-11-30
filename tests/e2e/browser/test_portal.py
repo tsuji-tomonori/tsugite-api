@@ -501,7 +501,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             user.get_by_role("button", name="条件を適用").click()
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
-            user.get_by_role("button", name=re.compile(r"UTC · 1$")).click()
+            user.locator(".time-chart").get_by_role("button", name=re.compile(r" · 1$")).click()
             denied = user.get_by_role("row").filter(
                 has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
             )

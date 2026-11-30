@@ -270,5 +270,5 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 
 @media (max-width: 780px) {
   .console-tools .section-links { order: 4; grid-column: 1 / -1; }
-  #app:has(.workspace[data-nav="closed"]) .section-links { display: none; }
+  #app:has(.workspace[data-nav="closed"]) .console-tools[data-section="closed"] .section-links { display: none; }
 }
