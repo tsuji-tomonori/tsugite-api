@@ -100,6 +100,14 @@ MUTATIONS = (
         "tests/architecture/database/test_table_contracts.py::test_query_plan_regressions",
     ),
     Mutation(
+        "database-scale",
+        "制限時間を超過した検索を合格にする",
+        "tests/support/database_scale.py",
+        "if p95 > P95_LIMIT_MS:",
+        "if False:",
+        "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+    ),
+    Mutation(
         "approval-flow",
         "先行段階が一つでも承認されれば合流先を開く",
         "packages/backend/src/app/core/review_flow.py",
