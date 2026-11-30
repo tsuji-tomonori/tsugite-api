@@ -18,11 +18,16 @@ def live_alias(function, label, **options):
 
 def record_releases(stack):
     pin = json.loads((ROOT / "deploy/rollback.json").read_text())
+    aliases = {a.node.id: a for a in stack.node.find_all() if isinstance(a, fn.Alias)}
+    if (
+        not isinstance(pin, dict)
+        or len(pin) > 1
+        or pin.keys() - (aliases.keys() - {"migration"})
+        or any(type(value) is not int or value < 1 for value in pin.values())
+    ):
+        raise ValueError("切り戻しには移行用以外の1関数と正の公開番号を指定してください")
     records = {}
-    for alias in stack.node.find_all():
-        if not isinstance(alias, fn.Alias):
-            continue
-        label = alias.node.id
+    for label, alias in aliases.items():
         version = alias.version
         resource = cast(fn.CfnVersion, version.node.default_child)
         version_id = stack.resolve(resource.logical_id)
@@ -34,11 +39,4 @@ def record_releases(stack):
         if label in pin:
             cast(fn.CfnAlias, alias.node.default_child).function_version = str(pin[label])
         records[label] = {"commit": commit.value_as_string, "version": version.version}
-    if (
-        not isinstance(pin, dict)
-        or len(pin) > 1
-        or pin.keys() - (records.keys() - {"migration"})
-        or any(type(value) is not int or value < 1 for value in pin.values())
-    ):
-        raise ValueError("切り戻しには移行用以外の1関数と正の公開番号を指定してください")
     CfnOutput(stack, "LambdaReleases", value=stack.to_json_string(records))

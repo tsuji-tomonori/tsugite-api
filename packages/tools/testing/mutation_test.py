@@ -31,7 +31,7 @@ MUTATIONS = (
         "rollback",
         "移行関数を旧版に固定できてしまう",
         "packages/infra/src/components/releases.py",
-        '(records.keys() - {"migration"})',
+        '(aliases.keys() - {"migration"})',
         "records.keys()",
         "packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version",
     ),

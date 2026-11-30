@@ -30,11 +30,22 @@ if not cases or any(case.find("skipped") is not None for case in cases):
 PY
 )
 
+chat_pair() {
+    local peer=$1 script="$root/tests/recovery/chat_event.py"
+    local sender worker_dir
+    for sender in "$peer" "$root"; do
+        worker_dir="$peer"
+        if [[ "$sender" == "$peer" ]]; then worker_dir="$root"; fi
+        CHAT_WORKER=test "$sender/.venv/bin/python" -I "$script" submit |
+            "$worker_dir/.venv/bin/python" -I "$script" worker |
+            "$sender/.venv/bin/python" -I "$script" status
+    done
+}
 contracts "${RECOVERY_BASE_DIR:?}" base "${backend[@]}" "${auth[@]}" "${worker[@]}" "${models[@]}" "${samples[@]}"
 
 # 固定中の通常配備と固定解除でも、元の公開版を含めて検証する。
 before='{}'
-if git cat-file -e "$RECOVERY_BASE_SHA:deploy/rollback.json"; then
+if git cat-file -e "$RECOVERY_BASE_SHA:deploy/rollback.json" 2>/dev/null; then
     before=$(git show "$RECOVERY_BASE_SHA:deploy/rollback.json")
 fi
 after=$(cat deploy/rollback.json)
@@ -44,25 +55,51 @@ release=$(jq -ncer --argjson old "$before" --argjson new "$after" '
     | if . == {} then "follow"
       elif type == "object" and length == 1 then to_entries[0] | "\(.key)/v\(.value)"
       else error("1関数だけ指定してください") end')
+labels=(backend api-auth chat-worker decision tool generate sample-sandbox sample-staging sample-production)
+candidate=$(mktemp -d)
+git worktree add --detach "$candidate" "$RECOVERY_BASE_SHA"
+trap 'git worktree remove --force "$candidate"' EXIT
+
+# 公開元が同じ関数群は一つの作業ツリーと依存環境を再利用する。
+declare -A checked
+rehearse() {
+    local label=$1 tag="refs/tags/lambda/$2" revision suite
+    git merge-base --is-ancestor "$tag" "$RECOVERY_BASE_SHA"
+    revision=$(git rev-parse "$tag^{commit}")
+    suite=$label
+    case "$label" in
+        sample-*) suite=sample ;;
+        decision|tool|generate) suite=model ;;
+    esac
+    echo "$label: $tag ($revision)"
+    [[ -z "${checked[$revision/$suite]:-}" ]] || return 0
+    git -C "$candidate" checkout --force --detach "$revision"
+    case "$suite" in
+        backend)
+            (cd "$candidate" && uv sync --locked --all-packages)
+            RECOVERY_BASE_DIR="$candidate" uv run --locked --all-packages pytest -q \
+                tests/recovery/test_versions.py::test_old_server --junitxml="$reports/rollback-db-$revision.xml"
+            nodes=("${backend[@]}") ;;
+        api-auth) nodes=("${auth[@]}" "${backend[1]}") ;;
+        chat-worker) nodes=("${worker[@]}") ;;
+        model) nodes=("${models[@]}") ;;
+        sample) nodes=("${samples[@]}") ;;
+        *) echo "切り戻し対象外: $label" >&2; return 1 ;;
+    esac
+    contracts "$candidate" "$suite-$revision" "${nodes[@]}"
+    if [[ "$suite" == backend || "$suite" == chat-worker ]]; then chat_pair "$candidate"; fi
+    checked[$revision/$suite]=1
+}
+
+for label in "${labels[@]}"; do
+    tag=$(git tag --merged "$RECOVERY_BASE_SHA" --sort=-v:refname -l "lambda/$label/v*" | sed -n '1p')
+    [[ "$tag" =~ ^lambda/$label/v[1-9][0-9]*$ ]]
+    rehearse "$label" "${tag#lambda/}"
+done
+
 [[ "$release" != follow ]] || exit 0
 [[ "$release" =~ ^(backend|api-auth|chat-worker|decision|tool|generate|sample-(sandbox|staging|production))/v[1-9][0-9]*$ ]]
-tag="refs/tags/lambda/$release"
-git merge-base --is-ancestor "$tag" "$RECOVERY_BASE_SHA"
 # 配備先の認証・権限・環境設定・モデル資材の変更をまたぐ固定は受け付けない。
-git diff --exit-code "$tag" HEAD -- packages/infra/src deploy/config packages/model/src/manifest.json \
+git diff --exit-code "refs/tags/lambda/$release" HEAD -- packages/infra/src deploy/config packages/model/src/manifest.json \
     ':(exclude)packages/infra/src/components/releases.py'
-candidate=$(mktemp -d)
-git worktree add --detach "$candidate" "$tag"
-trap 'git worktree remove --force "$candidate"' EXIT
-case "${release%/*}" in
-    backend)
-        (cd "$candidate" && uv run --locked --all-packages python packages/tools/packaging/build_frontend.py)
-        RECOVERY_BASE_DIR="$candidate" uv run --locked --all-packages pytest -q \
-            tests/recovery/test_versions.py::test_old_server --junitxml="$reports/rollback-database.xml"
-        nodes=("${backend[@]}") ;;
-    api-auth) nodes=("${auth[@]}" "${backend[1]}") ;;
-    chat-worker) nodes=("${worker[@]}") ;;
-    decision|tool|generate) nodes=("${models[@]}") ;;
-    sample-*) nodes=("${samples[@]}") ;;
-esac
-contracts "$candidate" pinned "${nodes[@]}"
+rehearse "${release%/*}" "$release"
