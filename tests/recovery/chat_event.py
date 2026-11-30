@@ -15,6 +15,7 @@ def exchange(stage):
     ):
         db = table()
         if stage == "submit":
+            db.get_item.return_value = {}
             actor = Actor("利用者", frozenset(["project"]), frozenset(), False, False)
             jobs.submit("検索", actor, "request")
             event = json.loads(client().invoke.call_args.kwargs["Payload"])
