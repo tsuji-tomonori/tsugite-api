@@ -114,6 +114,7 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
     )
     assert {
         "plan",
+        "formal",
         "package",
         "table-contracts",
         "http-contract",
@@ -135,6 +136,7 @@ def test_http_contract_failure_blocks_the_aggregate_job():
     for result in ("success", "failure", "skipped", "cancelled"):
         env = {
             **os.environ,
+            "FORMAL_RESULT": "success",
             "PLAN_RESULT": "success",
             "BROWSER_RESULT": "skipped",
             "BROWSER_SELECTED": "false",
