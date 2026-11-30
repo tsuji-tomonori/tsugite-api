@@ -21,6 +21,29 @@ async def inquiries(params: dict[str, Any]) -> list[dict[str, Any]]:
     return await client.request_rows("/inquiries?" + urlencode(params))
 
 
+async def inquiry_board(
+    incoming: bool, open_offset: int, answered_offset: int, history_offset: int
+) -> dict[str, Any]:
+    """同じ時点の未回答と回答済みのページを取得する。"""
+    params = {
+        "incoming": str(incoming).lower(),
+        "open_offset": open_offset,
+        "answered_offset": answered_offset,
+    }
+    try:
+        return await client.request_object("/inquiry-board?" + urlencode(params))
+    except client.ResponseError as error:
+        if error.status != 404:
+            raise
+    # 旧版では受付順に取得した一ページを両列で共有する。
+    history = await inquiries({"incoming": params["incoming"], "offset": history_offset})
+    return {
+        "unanswered": [row for row in history[:20] if row["answer"] is None],
+        "answered": [row for row in history[:20] if row["answer"] is not None],
+        "history": history,
+    }
+
+
 async def reply(key: str, data: dict[str, Any]) -> None:
     """問い合わせの回答を送る。"""
     await client.api("/inquiries/" + key + "/reply", "PUT", data)

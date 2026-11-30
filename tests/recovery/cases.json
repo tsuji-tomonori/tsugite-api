@@ -17,6 +17,582 @@
       "history": 1
     }
   ],
+  "inquiryrace.differentTest": [
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 200
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 409
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 409
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 409
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": [
+          1
+        ]
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 409
+    }
+  ],
+  "inquiryrace.sameTest": [
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 200
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "status": 409
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 409
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 200
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": [
+          1
+        ]
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "status": 200
+    }
+  ],
+  "inquiryrace.snapshotTest": [
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "",
+      "commits": 0,
+      "done": {
+        "#set": []
+      },
+      "first": "",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 0
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": []
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          1,
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 200
+    },
+    {
+      "answer": "\u5148\u884c\u56de\u7b54",
+      "commits": 1,
+      "done": {
+        "#set": [
+          1
+        ]
+      },
+      "first": "\u5148\u884c\u56de\u7b54",
+      "pending": {
+        "#set": [
+          2
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "status": 200
+    }
+  ],
   "jobdeadline.lateTest": [
     {
       "expired": false,

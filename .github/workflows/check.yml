@@ -63,11 +63,6 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 -m packages.tools.design.acceptance_history --base "$BASE_SHA"
-      #: 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。
-      - name: 要件の方針とQuintモデルのPR差分を照合
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 -m packages.tools.design.formal_changes --base "$BASE_SHA"
       #: 各要件に実在する受入テストと証跡の取得方法が定義されている。
       - name: 要件別の受入テスト定義を検査
         run: python3 -m packages.tools.testing.requirement_evidence --check
@@ -112,6 +107,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
       # 実行準備
@@ -129,6 +125,11 @@ jobs:
       # 実行準備
       - name: 固定版のQuintを用意
         run: npm ci --prefix tests/formal --ignore-scripts --no-audit
+      #: 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。
+      - name: 要件の方針とQuintモデルのPR差分を照合
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 -m packages.tools.design.formal_changes --base "$BASE_SHA"
       #: 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。
       - name: 要件とQuintの操作列を照合
         run: bash tests/formal/check.sh

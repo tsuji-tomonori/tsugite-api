@@ -53,7 +53,7 @@ runs:
         : "${E2E_PASSWORD:?Set E2E_PASSWORD in the cloudfront-e2e environment}"
         : "${E2E_TOTP_SEED:?Set E2E_TOTP_SEED in the cloudfront-e2e environment}"
         suite=tests/e2e/deployed/test_portal.py
-        cases=("$suite::test_consumer_login_and_catalog")
+        cases=("$suite::test_consumer_login_and_catalog" "$suite::test_consumer_inquiry_board")
         if [[ -n "$E2E_GATEWAY_ENDPOINT" ]]; then
           cases+=("$suite::test_authenticated_origin_boundary")
         else

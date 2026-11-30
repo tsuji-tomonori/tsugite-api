@@ -28,16 +28,19 @@ def test_task_board_scopes_and_pages(
     inquiry = dict(inquiry_id="question", question="開始日", answer=None)
     answered = dict(inquiry_id="answered", question="終了日", answer="月末です")
     request_list = AsyncMock(return_value=[grant, {**grant, "status": "approved"}])
-    inquiries = AsyncMock(side_effect=[[inquiry], [answered], [inquiry] * 21, [answered]])
+    inquiries = AsyncMock(
+        side_effect=[
+            {"unanswered": [inquiry], "answered": [answered]},
+            {"unanswered": [inquiry] * 21, "answered": [answered]},
+        ]
+    )
     monkeypatch.setattr(actions.access, "request_list", request_list)
     monkeypatch.setattr(actions.products, "publication_requests", AsyncMock(return_value=[]))
-    monkeypatch.setattr(actions.messages, "inquiries", inquiries)
+    monkeypatch.setattr(actions.messages, "inquiry_board", inquiries)
     monkeypatch.setattr(actions.messages, "task_reviews", AsyncMock(return_value=[]))
     asyncio.run(actions.load_board("tasks"))
     request_list.assert_awaited_once_with(True)
-    assert inquiries.await_args_list[0].args == (
-        {"incoming": "false", "answered": "false", "offset": 0},
-    )
+    inquiries.assert_awaited_once_with(False, 0, 0, 0)
     dom = render(view.task_board)[1]
     lanes = {el.getAttribute("aria-label"): el for el in dom.getElementsByTagName("section")}
     assert len(lanes["要対応"].getElementsByTagName("article")) == 1
@@ -46,9 +49,7 @@ def test_task_board_scopes_and_pages(
     assert "月末です" in lanes["完了"].toxml()
     ctx["me"]["admin"] = True
     asyncio.run(actions.board_page("open", 20))
-    assert inquiries.await_args_list[2].args == (
-        {"incoming": "true", "answered": "false", "offset": 20},
-    )
+    inquiries.assert_awaited_with(True, 20, 0, 0)
     dom = render(view.task_board)[1]
     assert "回答待ち" not in [
         el.getAttribute("aria-label") for el in dom.getElementsByTagName("section")
@@ -79,3 +80,25 @@ def test_drop_submits_only_current_card(
     view.drop_task(event)
     view.drop_task(event)
     button.click.assert_called_once_with()
+
+
+def test_board_after_server_rollback(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。"""
+    messages = portal_module("apis.messages")
+    rows = [{"inquiry_id": str(i), "answer": "回答" if i % 2 else None} for i in range(21)]
+    old = AsyncMock(side_effect=[rows, rows[20:]])
+    monkeypatch.setattr(messages, "inquiries", old)
+    snapshot = AsyncMock(side_effect=messages.client.ResponseError("見つかりません", status=404))
+    monkeypatch.setattr(messages.client, "request_object", snapshot)
+    first = asyncio.run(messages.inquiry_board(False, 0, 0, 0))
+    assert first == {"history": rows, "unanswered": rows[:20:2], "answered": rows[1:20:2]}
+    second = asyncio.run(messages.inquiry_board(False, 0, 0, 20))
+    assert second == {"history": rows[20:], "unanswered": rows[20:], "answered": []}
+    old.assert_awaited_with({"incoming": "false", "offset": 20})
+    for status in (403, None):
+        snapshot.side_effect = messages.client.ResponseError("取得失敗", status=status)
+        with pytest.raises(messages.client.ResponseError, match="取得失敗"):
+            asyncio.run(messages.inquiry_board(False, 0, 0, 0))
+    assert old.await_count == 2

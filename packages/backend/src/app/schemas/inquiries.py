@@ -33,3 +33,11 @@ class InquiryRecord(BaseModel):
     at: DatabaseTime
     #: 回答日時
     answered_at: DatabaseTime | None
+
+
+#: 同じ時点で取得した問い合わせの二列
+class InquiryBoard(BaseModel):
+    #: 未回答の問い合わせ
+    unanswered: list[InquiryRecord]
+    #: 回答済みの問い合わせ
+    answered: list[InquiryRecord]

@@ -100,9 +100,13 @@ def test_pull_request_checks_requirements_and_evidence():
     assert gate["env"]["PR_TITLE"] == "${{ github.event.pull_request.title }}"
     assert gate["env"]["PR_BODY"] == "${{ github.event.pull_request.body }}"
     assert gate["env"]["BASE_SHA"] == "${{ github.event.pull_request.base.sha }}"
+    formal_steps = workflow["jobs"]["formal"]["steps"]
     formal = next(
-        step for step in steps if "packages.tools.design.formal_changes" in step.get("run", "")
+        step for step in formal_steps if "packages.tools.design.formal_changes" in step.get("run", "")
     )
+    before = formal_steps[: formal_steps.index(formal)]
+    assert any(s.get("with", {}).get("fetch-depth") == "0" for s in before)
+    assert any("npm ci --prefix tests/formal" in s.get("run", "") and "if" not in s for s in before)
     assert "if" not in formal
     assert formal["env"]["BASE_SHA"] == gate["env"]["BASE_SHA"]
     assert '--base "$BASE_SHA"' in formal["run"]
