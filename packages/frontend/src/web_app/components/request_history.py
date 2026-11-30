@@ -31,7 +31,11 @@ def history_view() -> None:
     rights = {
         (r["asset_id"], r["environment"], r["project"]): r["asset_name"] for r in ctx["console_rights"]
     }
-    entries = [r for r in records("calls") if not r.get("asset") or (r["asset"], r["env"], r["project"]) in rights]
+    entries = [
+        r
+        for r in records("calls")
+        if not r.get("asset") or (r["asset"], r["env"], r["project"]) in rights
+    ]
     if not entries:
         t.p("実行履歴はありません。")
     for r in entries:

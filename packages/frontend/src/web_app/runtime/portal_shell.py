@@ -133,6 +133,20 @@ class Portal(Page):
                 else:
                     t.p("カタログを読み込み中…")
             return
+        groups = menu(user)
+        current = next(
+            (
+                label
+                for label, entries in groups.items()
+                if any(
+                    entry.path == active
+                    or entry.menu_paths
+                    and (page == entry.path or page.startswith(entry.path + "/"))
+                    for entry in entries
+                )
+            ),
+            "",
+        )
         with t.div(classes="console-tools"):
             with t.button(
                 type="button",
@@ -157,6 +171,8 @@ class Portal(Page):
                     t.a(parent.page_title(), href="#/" + parent.path)
                     t.span("›", aria_hidden="true")
                 t.strong(title)
+            if current:
+                section_links(groups[current], active, page)
             if active != "guide":
                 t.a(
                     "使い方ガイド",
@@ -167,20 +183,6 @@ class Portal(Page):
         with t.div(id="workspace", classes="workspace", data_nav="open" if nav_open else "closed"):
             with t.nav(id="portal-nav", classes="rail", aria_label="ポータル"):
                 t.strong("継手API", classes="rail-title")
-                groups = menu(user)
-                current = next(
-                    (
-                        label
-                        for label, entries in groups.items()
-                        if any(
-                            entry.path == active
-                            or entry.menu_paths
-                            and (page == entry.path or page.startswith(entry.path + "/"))
-                            for entry in entries
-                        )
-                    ),
-                    "",
-                )
                 for label, entries in groups.items():
                     t.a(
                         label,
@@ -189,14 +191,11 @@ class Portal(Page):
                         aria_current="location" if label == current else "false",
                         on_click=action(go, entries[0].path),
                     )
-            with t.div(classes="screen-workspace"):
-                if current:
-                    section_links(groups[current], active, page)
-                with t.section(classes="content"):
-                    result_banner()
-                    if not screen:
-                        page_heading(title)
-                        return
-                    if not screen.own_heading:
-                        page_heading(title, screen.description, screen.heading_action)
-                    screen.view()
+            with t.section(classes="content"):
+                result_banner()
+                if not screen:
+                    page_heading(title)
+                    return
+                if not screen.own_heading:
+                    page_heading(title, screen.description, screen.heading_action)
+                screen.view()

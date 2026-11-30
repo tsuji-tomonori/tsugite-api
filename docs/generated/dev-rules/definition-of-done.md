@@ -466,7 +466,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（267項目）
+### フロントエンド（268項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -480,10 +480,10 @@
 | ログインだけの実行を拒否し、選択した委任認証でOAuth交換した短期トークンを送る。 | — | [test_identity_and_delegated_token](../../../packages/frontend/tests/test_api_client.py#L67) |
 | 承認済み環境だけを表示し、同時実行でも同じ商品の個人認証情報を再利用する。 | — | [test_trial_uses_approved_environments_and_reuses_personal_credential](../../../packages/frontend/tests/test_api_client.py#L97) |
 | URL直接指定では入力したヘッダーと本文だけを使い、Cookieとリダイレクトを無効にする。 | — | [test_manual_request_uses_only_entered_headers](../../../packages/frontend/tests/test_api_client.py#L145) |
-| 送信先やヘッダーの形式が不正な場合やGETに本文がある場合は送信前にエラーになる。 | — | [test_invalid_manual_requests_are_rejected](../../../packages/frontend/tests/test_api_client.py#L177) |
-| 本人の有効な個人キーと利用可能な共有キーだけを候補にする。 | — | [test_manual_key_eligibility](../../../packages/frontend/tests/test_api_client.py#L189) |
-| キーを選ぶと呼び出しURLと認証ヘッダーの重複を確認してから、選択したキーを交換する。 | — | [test_manual_key_checks_destination_before_exchange](../../../packages/frontend/tests/test_api_client.py#L208) |
-| 従来キーは本人がログインしている場合だけキーIDと本人のトークンで送信する。 | — | [test_manual_legacy_key_uses_id](../../../packages/frontend/tests/test_api_client.py#L241) |
+| 送信先やヘッダーの形式が不正な場合やGETに本文がある場合は送信前にエラーになる。 | — | [test_invalid_manual_requests_are_rejected](../../../packages/frontend/tests/test_api_client.py#L179) |
+| 本人の有効な個人キーと利用可能な共有キーだけを候補にする。 | — | [test_manual_key_eligibility](../../../packages/frontend/tests/test_api_client.py#L191) |
+| キーを選ぶと呼び出しURLと認証ヘッダーの重複を確認してから、選択したキーを交換する。 | — | [test_manual_key_checks_destination_before_exchange](../../../packages/frontend/tests/test_api_client.py#L210) |
+| 従来キーは本人がログインしている場合だけキーIDと本人のトークンで送信する。 | — | [test_manual_legacy_key_uses_id](../../../packages/frontend/tests/test_api_client.py#L243) |
 | 呼び出し先にAPI識別名を使い、既存商品で識別名が未設定ならUUIDを使う。 | — | [test_invocation_path_uses_product_slug](../../../packages/frontend/tests/test_components.py#L34) |
 | チャットの候補と操作手順に、対応する商品・ガイドのリンクが付く。 | — | [test_chat_product_and_guide_are_linked](../../../packages/frontend/tests/test_components.py#L48) |
 | 提供者の検索結果で一致したガイドを先頭に表示し、件数を読み上げる。 | — | [test_guide_results_render_matching_cards_only](../../../packages/frontend/tests/test_components.py#L75) |
@@ -523,6 +523,7 @@
 | 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L295) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L54) |
+| 送信中のログアウトや利用者交代で、他人の履歴や固定商品が現れない。 | — | [test_personal_history](../../../packages/frontend/tests/test_request_history.py#L9) |
 | 役割と業務を入力すると目的の画面に進む手順が候補に含まれる。 | 読み取り権限についての言い換えから提供APIの手順を探せる。<br>認証方式を指定すると利用者向けの発行手順を探せる。<br>ユーザー追加の操作から管理者向けの招待手順を探せる。 | [test_search_by_work_and_role](../../../packages/frontend/tests/test_required_guide.py#L61) |
 | 該当する手順がないときは件数をゼロと示して再検索を案内する。 | — | [test_guide_search_no_match](../../../packages/frontend/tests/test_required_guide.py#L69) |
 | ガイド一覧の各手順は操作後の確認方法と入力できない画面例を持ち、対象画面を案内する。 | — | [test_every_guide_has_an_inert_example_and_ordered_steps](../../../packages/frontend/tests/test_required_guide.py#L83) |
@@ -672,11 +673,11 @@
 | 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L588) |
 | OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_json](../../../packages/frontend/tests/test_required_product_actions.py#L604) |
 | URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L628) |
-| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L684) |
-| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L718) |
-| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L776) |
-| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L798) |
-| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L860) |
+| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L685) |
+| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L719) |
+| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L777) |
+| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L799) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L861) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -686,10 +687,10 @@
 | 配列・オブジェクトの入力をOpenAPIに指定したシリアライズ形式と展開規則でURLに組み込む。 | 展開する配列は同名のクエリ項目を繰り返す<br>縦棒区切りの配列は一つの項目にまとめる<br>空白区切りの配列は一つの項目にまとめる<br>展開しないオブジェクトはキーと値を順番に並べる<br>展開するオブジェクトはキー別のクエリにする<br>入れ子のオブジェクトは項目名とキーを角括弧で結ぶ | [test_openapi_query_serialization](../../../packages/frontend/tests/test_required_product_client.py#L212) |
 | 構造を持つ必須パスパラメータをOpenAPIのsimple形式で組み込む。 | パスの配列は要素をコンマで区切る<br>展開したパスのオブジェクトはキーと値を等号で結ぶ | [test_openapi_path_structured_parameters](../../../packages/frontend/tests/test_required_product_client.py#L251) |
 | 配列を受け取る操作に無効な入力があれば、送信前に項目名と必要な形式を示す。 | 配列入力にオブジェクトを指定したときは必要な型を案内する<br>配列の記述が不完全なときはJSON形式を案内する | [test_openapi_reports_invalid_structured_input](../../../packages/frontend/tests/test_required_product_client.py#L284) |
-| 操作を押すと選択した環境とプロジェクトへ認証付きで送り、応答・照合ID・コピー用curlを表示する。 | 既存の認証情報を使って短期トークンで実行する<br>初回の実行で商品専用の認証情報を発行する | [test_api_docs_runs_and_copies_curl](../../../packages/frontend/tests/test_required_product_trial.py#L114) |
-| 必須入力の不足や本文の形式不正は送信前に知らせ、修正して再実行できる。 | 必須のパスパラメータを空にした場合は項目名を案内する<br>必須のJSON本文が空なら送信せずに本文の入力を求める<br>JSONとして成立しない本文では送信前に形式を案内する | [test_trial_explains_unusable_input](../../../packages/frontend/tests/test_required_product_trial.py#L186) |
-| 任意本文を空で送った呼び出しでもエラー本文と応答コードを示し、照合IDがなければ監査への入口を隠す。 | — | [test_trial_shows_error_response_without_request_id](../../../packages/frontend/tests/test_required_product_trial.py#L205) |
-| 実行中に同じボタンをもう一度押しても、同じ在庫の更新を重複して送信しない。 | — | [test_busy_execute_button_prevents_duplicate_request](../../../packages/frontend/tests/test_required_product_trial.py#L237) |
+| 操作を押すと選択した環境とプロジェクトへ認証付きで送り、応答・照合ID・コピー用curlを表示する。 | 既存の認証情報を使って短期トークンで実行する<br>初回の実行で商品専用の認証情報を発行する | [test_api_docs_runs_and_copies_curl](../../../packages/frontend/tests/test_required_product_trial.py#L115) |
+| 必須入力の不足や本文の形式不正は送信前に知らせ、修正して再実行できる。 | 必須のパスパラメータを空にした場合は項目名を案内する<br>必須のJSON本文が空なら送信せずに本文の入力を求める<br>JSONとして成立しない本文では送信前に形式を案内する | [test_trial_explains_unusable_input](../../../packages/frontend/tests/test_required_product_trial.py#L187) |
+| 任意本文を空で送った呼び出しでもエラー本文と応答コードを示し、照合IDがなければ監査への入口を隠す。 | — | [test_trial_shows_error_response_without_request_id](../../../packages/frontend/tests/test_required_product_trial.py#L206) |
+| 実行中に同じボタンをもう一度押しても、同じ在庫の更新を重複して送信しない。 | — | [test_busy_execute_button_prevents_duplicate_request](../../../packages/frontend/tests/test_required_product_trial.py#L238) |
 | カタログに商品情報とタグを表示し、検索条件には指定可能なタグを示す。 | — | [test_catalog_displays_matching_product](../../../packages/frontend/tests/test_required_product_views.py#L169) |
 | カタログ末尾のページでは総件数と今回の表示範囲を確認できる。 | — | [test_catalog_last_page_shows_count](../../../packages/frontend/tests/test_required_product_views.py#L183) |
 | 公開履歴は各版の公開日・バージョン・仕様差分・提供者の説明を同じ行にまとめる。 | — | [test_release_table_separates_versions](../../../packages/frontend/tests/test_required_product_views.py#L193) |
@@ -729,7 +730,7 @@
 | API呼び出しには登録済み画面の識別子だけを付加する。 | — | [test_request_carries_screen](../../../packages/frontend/tests/test_screen_logs.py#L34) |
 | 独立した画面ファイルを追加すると配布物に入り、URLからデータ取得と描画までできる。 | — | [test_new_screen_is_packaged_loaded_and_rendered](../../../packages/frontend/tests/test_screen_registry.py#L18) |
 | 既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。 | — | [test_existing_routes_and_role_menus](../../../packages/frontend/tests/test_screen_registry.py#L72) |
-| 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L106) |
+| 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L98) |
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L12) |
 | 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L59) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
@@ -784,8 +785,8 @@
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L15) |
 | 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L139) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L16) |
-| 雇用区分を登録して利用者に割り当てると本人のプロフィールに値が表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L11) |
-| 管理者が部署リーダーへの公開を選ぶと、上長の一覧に部下の兼務先だけが追加される。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L63) |
+| 雇用区分を登録して利用者に割り当てると本人のプロフィールに値が表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
+| 管理者が部署リーダーへの公開を選ぶと、上長の一覧に部下の兼務先だけが追加される。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L56) |
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L17) |
 | デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L26) |
 | ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L31) |

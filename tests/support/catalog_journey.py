@@ -45,10 +45,12 @@ def navigate(page: Page, label: str) -> None:
         }
         group = next((name for name, labels in groups.items() if label in labels), "組織・管理")
         rail.get_by_role("link", name=group, exact=True).click()
+        if toggle.get_attribute("aria-expanded") == "false":
+            toggle.click()
         expect(target).to_be_visible()
     with page.expect_response(lambda response: response.url.endswith("/me")):
         target.click()
-    expect(links.locator("[aria-current=page]")).to_have_text(label)
+    expect(page.locator(".section-links [aria-current=page]")).to_have_text(label)
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 

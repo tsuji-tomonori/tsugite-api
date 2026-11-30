@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from typing import Any
+from urllib.parse import parse_qs
 
 from apis import client
 from js import document, window
@@ -67,6 +68,12 @@ def route() -> str:
     path = str(window.location.hash).lstrip("#/") or "home"
     clean = path.partition("?")[0]
     return clean if clean.split("/", 1)[0] in ("catalog", "inventory", "console", "apply") else path
+
+
+def route_params() -> dict[str, str]:
+    """現在の画面に指定された条件を読み取る。"""
+    raw = str(getattr(getattr(window, "location", None), "hash", ""))
+    return {key: values[0] for key, values in parse_qs(raw.partition("?")[2]).items()}
 
 
 def render() -> None:

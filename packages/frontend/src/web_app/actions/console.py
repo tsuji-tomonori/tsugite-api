@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from urllib.parse import parse_qs
 
 from apis import access as access_api
 from apis import products as products_api
 from apis.manual import selectable_key
-from js import window
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, route_params, value
 from runtime.request_history import records
 
 
@@ -22,8 +20,7 @@ async def load_console(page: str) -> None:
     ctx["console_rights"] = [r for r in rights if r["status"] == "approved"]
     ctx["console_keys"] = [k for k in keys if k.get("mode") in ("app", "bearer")]
     ctx["manual_keys"] = {k["id"]: k for k in keys if selectable_key(k, ctx["me"])}
-    raw = str(getattr(getattr(window, "location", None), "hash", ""))
-    query = {k: v[0] for k, v in parse_qs(raw.partition("?")[2]).items()}
+    query = route_params()
     entry = (
         next((row for row in records("calls") if row.get("id") == query.get("history")), {})
         if query.get("history")
