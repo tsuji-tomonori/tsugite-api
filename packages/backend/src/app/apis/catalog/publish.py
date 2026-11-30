@@ -5,12 +5,20 @@ import json
 from app.apis.governance.directory import audit
 from app.core.catalog import event, listing, record
 from app.core.diagnostics import asset_object
-from app.core.publication import publication_policy, reviewer, validate_steps
+from app.core.publication import (
+    publication_policy,
+    review_progress,
+    reviewable,
+    reviewer,
+    validate_flow,
+    validate_steps,
+)
 from app.core.releases import record_release
+from app.core.review_flow import pending_nodes, select_node, start_flow
 from app.core.workspace import workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
-from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy
+from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy, ReviewListing
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
@@ -62,20 +70,33 @@ def publish(
         raise HTTPException(403)
     if published and not a.published and not a.publication_request:
         rules = publication_policy(db)
-        validate_steps(db, rules.steps)
-        if "department" in rules.steps and not actor.departments:
+        state = {}
+        steps = rules.steps
+        if rules.flow:
+            validate_flow(db, rules.flow)
+            state = start_flow(
+                [node.model_dump() for node in rules.flow],
+                asset_object(a, "targets"),
+                a.owner,
+                actor.departments,
+            )
+            steps = [node.reviewer for i, node in enumerate(rules.flow) if i not in state["skipped"]]
+        else:
+            validate_steps(db, steps)
+        if "department" in steps and not actor.departments:
             raise HTTPException(422, "公開申請には所属部署の登録が必要です")
         a.publication_request = json.dumps(
             {
+                **state,
                 "applicant": actor.subject,
-                "steps": rules.steps,
-                "remaining": rules.steps,
+                "steps": steps,
+                "remaining": steps,
                 "departments": sorted(actor.departments),
                 "guidelines": rules.guidelines,
             },
             ensure_ascii=False,
         )
-        event(db, request, actor, a, "publication.submit", a.owner, detail=" → ".join(rules.steps))
+        event(db, request, actor, a, "publication.submit", a.owner, detail=" → ".join(steps))
     elif not published and (a.published or a.publication_request):
         action = "unpublish" if a.published else "publication.withdraw"
         a.published = False
@@ -86,16 +107,22 @@ def publish(
 
 
 #: 提供ガイドラインと公開に必要な承認順を取得する
-@router.get("/publication-policy", response_model=PublicationPolicy)
+@router.get("/publication-policy", response_model_exclude_none=True, response_model=PublicationPolicy)
 def read_publication_policy(actor: User, db: DB):
     return publication_policy(db)
 
 
 #: 管理者が提供ガイドラインと今後の公開申請の承認順を設定する
-@router.put("/publication-policy", response_model=PublicationPolicy, responses=domain_errors(409, 503))
+@router.put(
+    "/publication-policy",
+    response_model_exclude_none=True,
+    response_model=PublicationPolicy,
+    responses=domain_errors(409, 503),
+)
 def configure_publication_policy(data: PublicationPolicy, request: Request, actor: User, db: DB):
     if not actor.admin:
         raise HTTPException(403)
+    validate_flow(db, data.flow)
     data.steps = validate_steps(db, data.steps)
     row = db.get(DirectoryTree, "publication")
     if data.revision != (row.revision if row else 0):
@@ -105,20 +132,34 @@ def configure_publication_policy(data: PublicationPolicy, request: Request, acto
         db.add(DirectoryTree(id="publication", units=encoded))
     else:
         row.units = encoded
-    audit(db, actor, request, "publication.policy", "", " → ".join(data.steps))
+    audit(
+        db,
+        actor,
+        request,
+        "publication.policy",
+        "",
+        " → ".join([node.reviewer for node in data.flow] if data.flow else data.steps),
+    )
     db.commit()
     return publication_policy(db)
 
 
 #: 自分が現在審査できる公開申請を一覧する
-@router.get("/publication-requests", response_model=list[Listing])
+@router.get("/publication-requests", response_model=list[ReviewListing])
 def publication_requests(actor: User, db: DB):
     rows = db.scalars(
         select(Asset)
         .options(defer(Asset.spec))
         .where(Asset.publication_request.is_not(None), Asset.removed_at.is_(None))
     )
-    return [listing(asset) for asset in rows if reviewer(asset, actor)]
+    return [
+        ReviewListing(
+            **listing(asset).model_dump(),
+            **review_progress(json.loads(asset.publication_request), actor, asset.owner),
+        )
+        for asset in rows
+        if asset.publication_request and reviewer(asset, actor)
+    ]
 
 
 #: 公開申請の現在の段階を承認または却下する
@@ -141,7 +182,13 @@ def decide_publication(
     if not reviewer(a, actor):
         raise HTTPException(403)
     pending = json.loads(a.publication_request)
-    stage = pending["remaining"].pop(0)
+    if pending.get("flow"):
+        index = select_node(reviewable(pending, actor, a.owner), data.node)
+        stage = pending["flow"][index]["reviewer"]
+        pending["completed"].append(index)
+        pending["remaining"] = [pending["flow"][i]["reviewer"] for i in pending_nodes(pending)]
+    else:
+        stage = pending["remaining"].pop(0)
     a.publication_request = None
     event(
         db,

@@ -5,7 +5,7 @@ import json
 from app.core.catalog import allowed_spec, event, listing, record
 from app.core.diagnostics import asset_object
 from app.core.offers import configured
-from app.core.publication import resolve_person, validate_steps
+from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.workspace import workspace_targets
 from app.dependencies import DB, User
@@ -36,10 +36,11 @@ def validated_spec(data, db):
         data.responsible = resolve_person(db, data.responsible)
     if data.offers is not None:
         for offer in data.offers.values():
+            validate_flow(db, offer.flow)
             offer.steps = validate_steps(db, offer.steps)
         if data.offers.keys() - data.targets.keys():
             raise HTTPException(422, "利用条件には出品する環境を指定してください")
-        if len(canonical(data.model_dump()["offers"])) > 120000:
+        if len(canonical(data.model_dump(exclude_none=True).get("offers"))) > 120000:
             raise HTTPException(422, "環境ごとの申請条件は合計120KB以内で指定してください")
     bindings = workspace_targets(db)
     for env, key in data.targets.items():
@@ -80,7 +81,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
         base_path=data.base_path,
         targets=json.dumps(data.targets),
         spec=spec,
-        offers=json.dumps(data.model_dump()["offers"] or {}, ensure_ascii=False),
+        offers=json.dumps(data.model_dump(exclude_none=True).get("offers") or {}, ensure_ascii=False),
         release_note=data.release_note,
         published=False,
     )
@@ -124,10 +125,10 @@ def edit(
         data.base_path,
     )
     previous = configured(row)
-    offers = data.model_dump()["offers"]
+    offers = data.model_dump(exclude_none=True).get("offers")
     if offers is None:
         offers = {env: rule for env, rule in previous.items() if env in data.targets}
-    inherited = Offer.model_validate({"route": "legacy"}).model_dump()
+    inherited = Offer.model_validate({"route": "legacy"}).model_dump(exclude_none=True)
     changed = {
         env
         for env in previous.keys() | offers.keys()

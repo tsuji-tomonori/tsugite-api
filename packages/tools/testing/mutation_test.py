@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "approval-flow",
+        "先行段階が一つでも承認されれば合流先を開く",
+        "packages/backend/src/app/core/review_flow.py",
+        'ready = passed.issuperset(node["after"])',
+        'ready = not node["after"] or bool(passed.intersection(node["after"]))',
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review[approvalflow.joinTest]",
+    ),
+    Mutation(
         "task-board",
         "完了した利用申請を要対応列に戻す",
         "packages/frontend/src/web_app/actions/task_board.py",

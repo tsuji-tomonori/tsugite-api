@@ -6,7 +6,7 @@ from app.core.catalog import listing, record
 from app.core.credential_policy import individual
 from app.core.diagnostics import asset_object
 from app.core.offers import configured, describe
-from app.core.publication import publication_policy, reviewer
+from app.core.publication import publication_policy, review_progress, reviewer
 from app.core.releases import history
 from app.core.workspace import allowed_audience
 from app.dependencies import DB, User
@@ -50,12 +50,12 @@ def detail(
     contact = db.get(Member, a.responsible) if a.responsible else None
     profile = db.get(MemberProfile, a.responsible) if contact else None
     summary = listing(a)
+    pending = json.loads(a.publication_request) if a.publication_request else {}
     steps = []
     outcome = None
     reason = ""
     if a.owner in actor.owners and not a.published:
         if a.publication_request:
-            pending = json.loads(a.publication_request)
             steps = pending.get("steps", [])
             if not steps:
                 # 旧形式の申請も提出時の監査記録から元の順番を復元する。
@@ -72,7 +72,8 @@ def detail(
                     summary.publication_total = len(original)
                     summary.publication_position = len(original) - len(remaining) + 1
         else:
-            steps = publication_policy(db).steps
+            rules = publication_policy(db)
+            steps = [] if rules.flow else rules.steps
             last = db.execute(
                 select(Event.action, Event.detail)
                 .where(
@@ -99,6 +100,7 @@ def detail(
         for env, status, count in db.execute(groups):
             counts.setdefault(env, {})[status] = count
     return Detail(
+        **(review_progress(pending, actor, a.owner) if can_review or a.owner in actor.owners else {}),
         access_counts=counts,
         responsible_label=(profile.full_name if profile else None)
         or (contact.username if contact else a.responsible)

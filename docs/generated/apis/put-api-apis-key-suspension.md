@@ -6,7 +6,7 @@ PUT `/api/apis/{key}/suspension`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `set_suspension` · [set_suspension:25](../../../packages/backend/src/app/apis/catalog/publish.py#L25)
+共通 · `set_suspension` · [set_suspension:33](../../../packages/backend/src/app/apis/catalog/publish.py#L33)
 
 ## 入力
 
@@ -92,7 +92,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 管理者による全環境の呼び出し停止を設定 | suspended に代入 | [set_suspension:38](../../../packages/backend/src/app/apis/catalog/publish.py#L38) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 管理者による全環境の呼び出し停止を設定 | suspended に代入 | [set_suspension:46](../../../packages/backend/src/app/apis/catalog/publish.py#L46) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

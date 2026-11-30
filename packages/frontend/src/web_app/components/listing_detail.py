@@ -132,6 +132,7 @@ def detail_page() -> None:
         t.p(product_views.publication_status(a))
     if a.get("can_review_publication"):
         t.p(a.get("publication_guidelines", ""), classes="terms-text")
+        product_views.review_node_field(a, True)
         field("公開判断の理由", "publication-reason", required=True)
         btn("公開申請を承認", review_publication, a, True, primary=True)
         btn("公開申請を却下", review_publication, a, False, danger=True)

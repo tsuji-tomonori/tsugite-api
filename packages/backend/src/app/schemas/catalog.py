@@ -20,6 +20,7 @@ from app.schemas.product_contract import (
     PublishedShape,
     ReleaseEntry,
 )
+from app.schemas.review_flow import ReviewFlow, ReviewStep
 
 Env = Literal[
     #: 検証環境
@@ -50,6 +51,8 @@ Route = Literal[
     "department_provider",
     #: 個別指定の承認経路
     "custom",
+    #: 図で定義した承認経路
+    "flow",
 ]
 
 
@@ -63,16 +66,10 @@ class ApplicationField(Input):
     allowed_values: list[Answer] = Field(default_factory=list, max_length=100)
 
 
-ReviewStep = Annotated[
-    str,
-    Field(
-        pattern=r"^(admin|project_leader|provider|department|unit/[a-z][a-z0-9-]{0,62}|person/[a-zA-Z0-9_.@+-]{1,180})$"
-    ),
-]
-
-
 #: 管理者が設定する商品公開の条件
 class PublicationPolicy(Input):
+    #: 条件と先行段階を持つ承認フロー
+    flow: ReviewFlow | None = None
     #: 提供ガイドラインの版（未設定は0）
     revision: int = Field(default=0, ge=0)
     #: 申請者と審査者が参照する提供指針
@@ -83,6 +80,8 @@ class PublicationPolicy(Input):
 
 #: 公開申請への判断
 class PublicationDecision(Input):
+    #: 判断するフロー内の段階番号（0始まり）
+    node: int | None = Field(default=None, ge=0, lt=32)
     #: 承認する場合は真
     approved: bool
     #: 判断対象の商品版
@@ -93,6 +92,8 @@ class PublicationDecision(Input):
 
 #: 環境別の利用条件・承認設定
 class Offer(Input):
+    #: 条件と先行段階を持つ承認フロー
+    flow: ReviewFlow | None = None
     #: 申請者に表示する案内
     instructions: str = Field("", max_length=4000)
     #: 利用規約の本文
@@ -106,6 +107,8 @@ class Offer(Input):
 
     @model_validator(mode="after")
     def unique_labels(self) -> Self:
+        if (self.route == "flow") != (self.flow is not None):
+            raise ValueError("フローを使用する場合は承認経路を指定してください")
         if (self.route == "custom") != bool(self.steps):
             raise ValueError("カスタム承認には承認者を1段階以上設定してください")
         if len({f.label for f in self.fields}) != len(self.fields):
@@ -213,8 +216,16 @@ class CatalogPage(BaseModel):
     total: int
 
 
+#: 閲覧者が審査できる公開申請
+class ReviewListing(Listing):
+    #: 公開審査中の各段階の担当と状態
+    publication_nodes: list[dict[str, str]] = Field(default_factory=list[dict[str, str]])
+    #: 現在の利用者が判断できる段階番号
+    reviewable: list[int] = Field(default_factory=list[int])
+
+
 #: カタログ掲載APIの詳細
-class Detail(Listing):
+class Detail(ReviewListing):
     #: 提供者に表示する環境・状態別の利用権と申請の件数
     access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     #: 提供者に示す申請時点の承認順、または次回申請の予定順
@@ -271,6 +282,8 @@ class Apply(Input):
 
 #: 利用申請への処理指示
 class Decision(Input):
+    #: 判断するフロー内の段階番号（0始まり）
+    node: int | None = Field(default=None, ge=0, lt=32)
     #: 申請への処理（承認・却下・取り下げ・取消）
     action: Literal[
         #: 承認
@@ -291,6 +304,8 @@ class Decision(Input):
 #: API利用申請と審査状態
 class Right(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    #: 現在の利用者が判断できる段階番号
+    reviewable: list[int] = Field(default_factory=list[int])
     #: 利用申請・利用権の識別子
     id: str
     #: カタログ掲載APIの識別子

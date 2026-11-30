@@ -15,7 +15,7 @@ from routing.portal_navigation import load
 from runtime.portal_ui import action, ctx
 
 from components.controls import btn, field
-from components.product_views import publication_status
+from components.product_views import publication_status, review_node_field
 from components.request_progress import request_status
 
 
@@ -68,6 +68,7 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
     ):
         t.span(kind, classes="task-kind")
         t.h3(row["name"] if publication else row["asset_name"])
+        review_node_field(row, publication)
         if publication:
             t.p(publication_status(row))
             t.a("申請の詳細", href="#/api/" + key)
