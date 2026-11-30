@@ -89,9 +89,7 @@ def section_links(entries: list[Screen], active: str, page: str) -> None:
 
 async def open_section(path: str) -> None:
     """目的の先頭画面を開き、狭い画面でも次の操作を選べるようにする。"""
-    await go(path)
-    if route() == path:
-        ctx["section_open"] = True
+    await go(path, show_section=True)
 
 
 class Portal(Page):

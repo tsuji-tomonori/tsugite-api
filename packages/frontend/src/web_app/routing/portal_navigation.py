@@ -53,7 +53,7 @@ def catalog_url(page: str) -> str:
     return page + ("?" + query if query else "")
 
 
-async def go(page: str, *, query: str | None = None) -> None:
+async def go(page: str, *, query: str | None = None, show_section: bool = False) -> None:
     """画面履歴を更新して遷移する。"""
     if page != route() and not can_leave():
         return
@@ -66,6 +66,7 @@ async def go(page: str, *, query: str | None = None) -> None:
         browser.loading()
     window.history.pushState(None, "", "#/" + target)
     await load()
+    ctx["section_open"] = show_section
     window.scrollTo(0, 0)
 
 
