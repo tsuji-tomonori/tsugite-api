@@ -119,6 +119,32 @@ def source_module(path):
     return ".".join(parts)
 
 
+def forbidden_adapter(module, imported):
+    def uses(*prefixes):
+        return any(imported == prefix or imported.startswith(prefix + ".") for prefix in prefixes)
+
+    aws = uses("boto3", "botocore")
+    network = uses("urllib.request", "http.client", "socket", "requests", "httpx", "aiohttp")
+    persistence = uses("sqlalchemy", "tsugite_db", "sqlite3", "psycopg")
+    if module.startswith("agent."):
+        return aws or network or persistence
+    if module.startswith("model."):
+        return persistence or (aws and module != "model.model_runtime")
+    if module.startswith("web_app."):
+        return (
+            aws
+            or network
+            or persistence
+            or (
+                uses("pyodide.http", "js.fetch", "js.XMLHttpRequest")
+                and not module.startswith("web_app.apis.")
+            )
+        )
+    return module.startswith("app.schemas.") and (
+        aws or network or persistence or uses("app.apis", "app.integrations")
+    )
+
+
 def dependency_violations(path, source):
     module = source_module(path)
     owner = layer(module)
@@ -127,8 +153,12 @@ def dependency_violations(path, source):
     errors = []
     for line, imported in dependencies(ast.parse(source, filename=str(path)), module.rpartition(".")[0]):
         target = layer(imported)
-        if owner == "エージェント" and imported.partition(".")[0] in {"boto3", "botocore"}:
-            target = "AWS SDK"
+        if forbidden_adapter(module, imported):
+            adapter = target or (
+                "AWS SDK" if imported.partition(".")[0] in {"boto3", "botocore"} else "外部入出力"
+            )
+            errors.append(f"{path}:{line}: {owner}から{adapter}への依存 {imported} はこの層の責務外です")
+            continue
         if target is None or target == owner or target in ALLOWED[owner]:
             continue
         if module == "app.integrations.upstream" and imported in {
