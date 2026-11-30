@@ -106,7 +106,14 @@ def status(subject, job_id):
         return None
     if "result" in job:
         return json.loads(job["result"])
-    return FAILED if job["deadline"] <= time() else {}
+    if job["deadline"] > time():
+        return {}
+    key = key_for(subject, job_id)
+    store(key, FAILED)
+    settled = table().get_item(Key={"pk": key}, ConsistentRead=True).get("Item")
+    if not settled or settled["expires"] <= time():
+        return None
+    return json.loads(settled["result"])
 
 
 def store(key, result):
@@ -218,4 +225,4 @@ def process(event, fields):
             **fields,
         )
         result = FAILED
-    store(key, result)
+    store(key, FAILED if job["deadline"] <= time() else result)

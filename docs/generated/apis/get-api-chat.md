@@ -134,6 +134,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_visibility.visible_collection`
 - `app.core.chat_jobs.key_for`
 - `app.core.chat_jobs.status`
+- `app.core.chat_jobs.store`
 - `app.core.chat_jobs.table`
 - `app.core.chat_search.manual_sources`
 - `app.core.config.local_demo`

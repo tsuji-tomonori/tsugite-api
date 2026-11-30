@@ -90,6 +90,7 @@ jobs:
             docs/generated/formal/domains.md
             tests/formal/*.qnt
             tests/formal/compositions/*.qnt
+            tests/formal/recovery/*.qnt
             tests/formal/cases.json
           if-no-files-found: error
       #: 各要件に実在する受入テストと証跡の取得方法が定義されている。
@@ -174,6 +175,13 @@ jobs:
       #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
       - name: アプリのCRUDとテーブル要件を照合
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json
+      # 実行準備
+      - run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      #: 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。
+      - name: 障害時の不変条件と実装の回復結果を照合
+        env:
+          RECOVERY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash tests/recovery/check.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

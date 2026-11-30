@@ -28,6 +28,30 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "recovery",
+        "期限を越えた計算結果を成功として確定する",
+        "packages/backend/src/app/core/chat_jobs.py",
+        'store(key, FAILED if job["deadline"] <= time() else result)',
+        "store(key, result)",
+        "tests/recovery/test_writes.py::test_deadline[unobserved]",
+    ),
+    Mutation(
+        "recovery",
+        "登録の再送で別の商品IDに仕様を書き込む",
+        "packages/backend/src/app/apis/catalog/register.py",
+        'uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex',
+        '__import__("uuid").uuid4().hex',
+        "tests/recovery/test_writes.py::test_registration_retry",
+    ),
+    Mutation(
+        "recovery",
+        "同じ版への二つの利用承認を競合として検出しない",
+        "packages/database/src/tsugite_db/models/access_rights.py",
+        '{"version_id_col": revision}',
+        "{}",
+        "tests/recovery/test_writes.py::test_review_race[usage]",
+    ),
+    Mutation(
         "approval-flow",
         "先行段階が一つでも承認されれば合流先を開く",
         "packages/backend/src/app/core/review_flow.py",
