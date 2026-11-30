@@ -34,6 +34,9 @@ jobs:
         run: |
           uv python install --default
           echo "$(uv python dir --bin)" >> "$GITHUB_PATH"
+      #: Git管理下の全ファイルについて、ディレクトリの用途、拡張子、配布禁止資材を検査する。
+      - name: ファイルの配置を検査
+        run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_layout
       #: 文書の生成元・リンク・起動手順・配備環境の設定一覧が掲載版と一致する。
       - name: 文書と生成元の対応を検査
         run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_document_sources
@@ -225,12 +228,9 @@ jobs:
           node-version: "24"
       #: 本番用E2Eを認証情報なしで収集できる。
       - run: uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed
-      #: API・DBの設計書と目次が実装から再生成した内容と一致する。
-      - name: API・DB設計書を再生成して差分を検査
-        run: |
-          uv run --locked --all-packages python -m packages.tools.design.generate
-          git add -A -- docs/generated/README.md docs/generated/apis docs/generated/db
-          git diff --cached --exit-code -- docs/generated/README.md docs/generated/apis docs/generated/db
+      #: API・DB設計書と商品仕様の全ファイルを空のディレクトリに再生成し、掲載版と照合する。
+      - name: 設計書のファイル名と内容を照合
+        run: uv run --locked --all-packages pytest -q tests/architecture/tools/test_generated_files.py
       #: 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。
       - name: 公開操作と受入テストの対応を検査
         env:
@@ -504,10 +504,16 @@ jobs:
         if: steps.scope.outputs.frontend_build == 'true'
       # 実行準備
       - name: 直近の公開済み翻訳を復元
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         if: steps.scope.outputs.synth == 'true'
         run: |
+          mkdir -p docs/generated/infra
+          mv docs/generated/infra "$RUNNER_TEMP/submitted-infra"
           if git cat-file -e origin/evidence:infra/translations.json 2>/dev/null; then
             git show origin/evidence:infra/translations.json > "$RUNNER_TEMP/infra-translations.json"
+          else
+            git show "$BASE_SHA:docs/generated/infra/translations.json" > "$RUNNER_TEMP/infra-translations.json"
           fi
       #: 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。
       - name: インフラ設計書を生成
@@ -516,6 +522,19 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
           INFRA_PREVIOUS_TRANSLATIONS: ${{ runner.temp }}/infra-translations.json
         run: task docs:infra:render
+      #: インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。
+      - name: インフラ設計書の混入と手編集を検査
+        if: steps.scope.outputs.synth == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA...HEAD" -- docs/generated/infra; then
+            submitted=$(git rev-parse HEAD:docs/generated/infra)
+            published=$(git rev-parse --verify --quiet origin/evidence:infra || true)
+            if [[ "$submitted" != "$published" ]]; then
+              diff -qr --no-dereference "$RUNNER_TEMP/submitted-infra" docs/generated/infra
+            fi
+          fi
       #: マージ後に公開するインフラ設計書を証跡と一緒に保存できる。
       - name: 生成した設計書を証跡に含める
         if: steps.scope.outputs.synth == 'true'
