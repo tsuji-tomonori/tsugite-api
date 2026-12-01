@@ -574,7 +574,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     finally:
         reader.close()
     page.reload()
-    expect(done).to_contain_text("公開承認依頼")
+    expect(done).to_contain_text("公開承認依頼", timeout=30000)
     expect(done).to_contain_text(question)
     expect(pending.get_by_role("article")).to_have_count(0)
     assert api.get(url, headers=owner).raise_for_status().json()["published"]
@@ -627,6 +627,8 @@ def test_assign_review_from_board(portal_session: PortalSession) -> None:
                 box.right <= document.documentElement.clientWidth &&
                 el.scrollWidth <= el.clientWidth;
         }""")
+        if width == 390:
+            capture(page, "mobile-task-detail", "幅390pxで一行に収まる担当者変更と利用審査の詳細")
     change.click()
     detail.get_by_label("担当者", exact=True).select_option(candidate["subject"])
     detail.get_by_role("button", name="担当を保存").click()

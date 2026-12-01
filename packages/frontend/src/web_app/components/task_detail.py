@@ -67,7 +67,7 @@ def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
 def drop_target() -> None:
     """詳細をドラッグした場合も同じ確定操作を呼び出す。"""
     with t.div(classes="task-drop", on_dragover=drag_over, on_drop=drop_task):
-        t.strong("この段階を確定")
+        t.strong("ここにドラッグしてこの段階を確定")
 
 
 def assignment_field(row: dict[str, Any], stage: dict[str, Any], kind: str, field_id: str) -> None:

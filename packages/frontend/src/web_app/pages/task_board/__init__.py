@@ -3,11 +3,16 @@
 from actions.task_board import load_board
 from components.task_board import task_board
 from routing.screen_registry import Screen
+from runtime.portal_ui import ctx, route
 
 SCREENS = (
     Screen(
         "tasks",
-        "タスクボード",
+        lambda: (
+            "タスク詳細"
+            if route() == "tasks" and (ctx.get("board") or {}).get("selected")
+            else "タスクボード"
+        ),
         task_board,
         load_board,
         group="タスク",
