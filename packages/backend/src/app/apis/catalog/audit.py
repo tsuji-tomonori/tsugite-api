@@ -54,4 +54,9 @@ def audit(
         stmt = stmt.where(Event.action == action)
     if request_id:
         stmt = stmt.where(Event.request_id == request_id)
-    return list(db.scalars(stmt.order_by(Event.at.desc(), Event.id.desc()).offset(offset).limit(limit)))
+    order = (Event.at.desc(), Event.id.desc())
+    if offset:
+        # 読み飛ばす履歴の本文は取得せず、該当ページの識別子だけで本文を引く。
+        page = stmt.with_only_columns(Event.id).order_by(*order).offset(offset).limit(limit).subquery()
+        return list(db.scalars(select(Event).join(page, Event.id == page.c.id).order_by(*order)))
+    return list(db.scalars(stmt.order_by(*order).limit(limit)))

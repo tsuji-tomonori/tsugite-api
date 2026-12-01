@@ -127,9 +127,17 @@ MUTATIONS = (
         "database-scale",
         "制限時間を超過した検索を合格にする",
         "tests/support/database_scale.py",
-        "if p95 > P95_LIMIT_MS:",
+        "if measured > limit:",
         "if False:",
         "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+    ),
+    Mutation(
+        "database-scale",
+        "集計で認証拒否の件数を成功として数える",
+        "packages/backend/src/app/apis/governance/observability.py",
+        "status.in_((401, 403, 429))",
+        "status == 200",
+        "packages/backend/tests/test_governance.py::test_admin_metrics_across_pages",
     ),
     Mutation(
         "approval-flow",
@@ -1283,10 +1291,10 @@ MUTATIONS = (
     ),
     Mutation(
         "backend",
-        "集計の次ページを取得せずに打ち切る",
+        "時間帯の呼び出し件数を旧ページサイズの500件で打ち切る",
         "packages/backend/src/app/apis/governance/observability.py",
-        "if len(rows) < page_size:",
-        "if len(rows) <= page_size:",
+        'func.count().label("calls")',
+        'case((func.count() > 500, 500), else_=func.count()).label("calls")',
         "packages/backend/tests/test_governance.py::test_admin_metrics_across_pages",
     ),
     Mutation(
