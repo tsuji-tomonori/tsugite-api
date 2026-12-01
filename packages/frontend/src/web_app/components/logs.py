@@ -22,7 +22,7 @@ def logs_view(scope: str = "personal") -> None:
         return
     if "log_rows" not in ctx:
         t.p("ログを取得できませんでした。")
-        btn("再読み込み", load)
+        btn("再読み込み", load, intent="view")
         return
     with t.div(classes="list-tools log-tools"):
         filters_view(False, scope=scope)
@@ -74,10 +74,10 @@ def logs_view(scope: str = "personal") -> None:
     offset = ctx.get("log_offset", 0)
     with t.nav(classes="pager", aria_label="アクセスログのページ"):
         if offset:
-            btn("前へ", log_page, max(0, offset - PAGE_SIZE))
+            btn("前へ", log_page, max(0, offset - PAGE_SIZE), intent="view")
         t.span(f"{offset + 1}～{offset + min(len(rows), PAGE_SIZE)}件", role="status")
         if len(rows) > PAGE_SIZE:
-            btn("次へ", log_page, offset + PAGE_SIZE)
+            btn("次へ", log_page, offset + PAGE_SIZE, intent="view")
 
 
 def detail_view() -> None:
@@ -107,6 +107,6 @@ def detail_view() -> None:
         for label, target in (("このIDで問い合わせる", "inquiry"), ("このIDでチャットに質問", "chat")):
             t.a(label, href="#/" + detail_path(key, unit, target, audit=audit))
         if ctx["me"]["admin"]:
-            btn("対象APIを開く", go, "api/" + row["asset_id"])
+            btn("対象APIを開く", go, "api/" + row["asset_id"], intent="view")
         if can_audit(ctx["me"]):
-            btn("業務操作履歴で照合", trace_lookup, key)
+            btn("業務操作履歴で照合", trace_lookup, key, intent="view")

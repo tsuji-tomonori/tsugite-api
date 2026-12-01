@@ -8,6 +8,7 @@ from http import HTTPStatus
 from typing import Any
 
 from content.access_log_display import local_time
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -164,7 +165,7 @@ def filter_form(
                     type="hidden", id="f-measure", value=f["measure"], required=input_rule("f-measure")
                 )
         absolute_period(f)
-        t.button("条件を適用", type="submit", classes="btn btn-primary")
+        t.button("条件を適用", type="submit", classes=button_classes("view"))
 
 
 async def inspect_bucket(at: str, minutes: int) -> None:

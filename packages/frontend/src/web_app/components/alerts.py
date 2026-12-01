@@ -36,7 +36,7 @@ def rule_form(targets: Sequence[tuple[str, str]], *, expanded: bool = False) -> 
         t.p(
             "UTCの固定区間で集計します。しきい値に達した呼び出しを通し、停止設定では次の呼び出しから429を返します。設定を保存するとカウンターをリセットします。"
         )
-        btn("ルールを保存", save_alert, primary=True)
+        btn("ルールを保存", save_alert, intent="execute")
 
 
 def alerts_view() -> None:
