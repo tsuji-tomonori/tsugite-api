@@ -12,7 +12,7 @@ from js import document, window
 from pages.login import login_page
 from puepy import Page, t
 from routing.portal_navigation import go
-from routing.screen_registry import Screen, menu, resolve
+from routing.screen_registry import Screen, menu, menu_shortcuts, resolve
 
 from runtime.portal_session import logout
 from runtime.portal_ui import action, ctx, role_title, route, value
@@ -108,7 +108,7 @@ class Portal(Page):
                 t.strong("継手API", classes="brand")
                 t.span("APIポータル", classes="product")
             if user:
-                header_search(global_search, groups)
+                header_search(global_search, menu_shortcuts(groups))
             with t.label(classes="mode-control"):
                 t.span("表示", classes="mode-label")
                 with t.select(

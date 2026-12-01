@@ -12,7 +12,6 @@ from content.guide_search import normalize, search
 from content.input_rules import input_rule
 from js import document
 from puepy import t
-from routing.screen_registry import Screen
 from runtime.portal_ui import action
 
 LABEL = "画面・API・マニュアルを検索"
@@ -22,21 +21,19 @@ LIMIT = 4
 class Suggestions:
     """この検索欄で最後に入力した語句の候補だけを表示する。"""
 
-    def __init__(self, groups: dict[str, list[Screen]]) -> None:
-        self.groups = groups
+    def __init__(self, screens: list[tuple[str, str, str]]) -> None:
+        self.screens = screens
         self.revision = 0
 
     def matching_screens(self, query: str) -> list[tuple[str, str]]:
         """メニューにある画面名と表示名を完全一致、前方一致、部分一致の順に探す。"""
         term = normalize(query)
         matches = []
-        for entries in self.groups.values():
-            for entry in entries:
-                title = entry.page_title()
-                names = [normalize(name) for name in (title, entry.menu_label) if name]
-                if any(term in name for name in names):
-                    rank = (term not in names, not any(name.startswith(term) for name in names))
-                    matches.append((rank, title, entry.path))
+        for path, title, menu_label in self.screens:
+            names = [normalize(name) for name in (title, menu_label) if name]
+            if any(term in name for name in names):
+                rank = (term not in names, not any(name.startswith(term) for name in names))
+                matches.append((rank, title, path))
         return [(title, path) for _, title, path in sorted(matches, key=lambda item: item[0])[:LIMIT]]
 
     def close(self, form: Any) -> None:
@@ -125,9 +122,9 @@ class Suggestions:
             targets[(index + (1 if event.key == "ArrowDown" else -1)) % len(targets)].focus()
 
 
-def header_search(submit: Callable[[], Awaitable[None]], groups: dict[str, list[Screen]]) -> None:
+def header_search(submit: Callable[[], Awaitable[None]], screens: list[tuple[str, str, str]]) -> None:
     """ヘッダーに横断検索欄を描画する。"""
-    suggestions = Suggestions(groups)
+    suggestions = Suggestions(screens)
     with t.form(
         classes="global-search",
         role="search",
