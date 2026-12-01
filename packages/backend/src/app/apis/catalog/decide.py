@@ -6,6 +6,7 @@ from app.core.catalog import NEXT, event, record, right_id
 from app.core.offers import can_review
 from app.core.publication import reviewable
 from app.core.review_flow import pending_nodes, select_node
+from app.core.task_assignment import require_assignee
 from app.dependencies import DB, User
 from app.schemas.catalog import Decision, Right
 from app.schemas.errors import domain_errors
@@ -69,6 +70,7 @@ def decide(
             stage = evidence["flow"][node]["reviewer"]
             if data.action == "approve":
                 evidence["completed"].append(node)
+        require_assignee(evidence, node if node is not None else len(evidence["decisions"]), actor)
         evidence["decisions"].append(
             {
                 "at": now().isoformat(),
@@ -93,6 +95,8 @@ def decide(
             row.stage = None
         row.submission = json.dumps(evidence, ensure_ascii=False)
     else:
+        if data.action in {"approve", "reject"}:
+            require_assignee(row.application, 0, actor)
         row.stage = None
     row.status = following
     row.decision_note = data.reason

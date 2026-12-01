@@ -165,6 +165,22 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "指名されていない所属者の審査を許可する",
+        "packages/backend/src/app/core/task_assignment.py",
+        'if selected and selected["subject"] != actor.subject:',
+        "if False:",
+        "packages/backend/tests/test_quint_task_assignment.py::test_project_task_assignment",
+    ),
+    Mutation(
+        "task-board",
+        "運営の回答だけで確認待ちを完了にする",
+        "packages/backend/src/app/apis/inquiries.py",
+        "row.awaiting_confirmation = True",
+        "row.awaiting_confirmation = False",
+        "packages/backend/tests/test_quint_governance.py::test_private_inquiry_history",
+    ),
+    Mutation(
+        "task-board",
         "回答の確定時に業務監査を記録しない",
         "packages/backend/src/app/apis/inquiries.py",
         'audit(db, actor, request, "inquiry.reply", "", row.id)',

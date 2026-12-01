@@ -24,7 +24,7 @@ async def publication(asset: dict[str, Any]) -> None:
 
 
 async def review_publication(
-    asset: dict[str, Any], approved: bool, field_id: str = "publication-reason"
+    asset: dict[str, Any], approved: bool, field_id: str = "publication-reason", node: int | None = None
 ) -> None:
     """現在の公開承認段階に判断を記録する。"""
     reason = value(field_id)
@@ -33,14 +33,12 @@ async def review_publication(
     if not approved and not window.confirm("公開申請を却下しますか？"):
         ctx["keep_form"] = True
         return
+    if node is None and asset.get("reviewable"):
+        node = int(value("publication-node-" + asset["id"]))
     await products_api.decide_publication(
         asset["id"],
         {
-            **(
-                {"node": int(value("publication-node-" + asset["id"]))}
-                if asset.get("reviewable")
-                else {}
-            ),
+            **({"node": node} if node is not None else {}),
             "revision": asset["revision"],
             "approved": approved,
             "reason": reason,

@@ -153,8 +153,22 @@ def task_reviews(
         submitted.asset_id == Event.asset_id,
         submitted.actor == Event.actor,
     )
+    released = exists().where(
+        submitted.action == "publish",
+        submitted.asset_id == Event.asset_id,
+        submitted.request_id == Event.request_id,
+    )
+    final = (Event.action != "step.approve") & ((Event.action != "publication.approve") | released)
     query = (
-        select(Event.at, Asset.name, Event.action, Event.detail, Event.project, Event.environment)
+        select(
+            Event.at,
+            Asset.name,
+            Event.action,
+            Event.detail,
+            Event.project,
+            Event.environment,
+            final.label("final"),
+        )
         .join(Asset, Asset.id == Event.asset_id)
         .where(
             Event.actor == actor.subject,

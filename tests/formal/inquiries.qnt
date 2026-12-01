@@ -3,6 +3,7 @@
 module inquiries {
   var operation: str
   var submitted: bool
+  var confirmed: bool
   var answer: str
   var previousAnswer: str
   var requested: str
@@ -10,10 +11,11 @@ module inquiries {
   var pendingVersion: int
   var audits: int
   action result(op, sent, value, input, code, pending, count) = all {
+    confirmed' = (confirmed or (op == "confirm" and code == "allowed")),
     previousAnswer' = answer, operation' = op, submitted' = sent, answer' = value, requested' = input, outcome' = code,
     pendingVersion' = pending, audits' = count
   }
-  action init = all { operation' = "init", submitted' = false, answer' = "", requested' = "",
+  action init = all { confirmed' = false, operation' = "init", submitted' = false, answer' = "", requested' = "",
     previousAnswer' = "", outcome' = "idle", pendingVersion' = 0, audits' = 0 }
   action submit = result("submit", true, answer, "", "created", pendingVersion, audits)
   action otherReply = all { submitted, result("otherReply", true, answer, "第三者の回答", "forbidden", pendingVersion, audits) }
@@ -31,12 +33,19 @@ module inquiries {
     result("finishReply", true, if (fresh) "別の回答" else answer, "別の回答",
       if (fresh) "allowed" else "conflict", 0, if (fresh) audits + 1 else audits)
   }
-  action step = any { submit, otherReply, adminReply("確認しました"), adminReply("別の回答"), beginReply, finishReply }
+  action confirm(own) = all { submitted,
+    result(if (own) "confirm" else "otherConfirm", true, answer, "",
+      if (not(own)) "forbidden" else if (answer == "") "conflict" else "allowed", pendingVersion, audits)
+  }
+  action step = any { confirm(true), confirm(false), submit, otherReply, adminReply("確認しました"), adminReply("別の回答"), beginReply, finishReply }
   /// 回答と監査は一度だけ同時に確定し、競合や再送でも先に保存した回答が残る。
   val safe = (answer != "" implies submitted) and audits == (if (answer == "") 0 else 1)
     and (previousAnswer != "" implies answer == previousAnswer)
-    and (outcome == "conflict" implies audits == 1)
+    and (confirmed implies answer != "")
+    and (outcome == "conflict" and operation != "confirm" implies audits == 1)
   run inquiryTest = init.then(submit).then(submit).then(otherReply).then(adminReply("確認しました"))
+  run confirmationTest = init.then(submit).then(confirm(true)).then(adminReply("確認しました"))
+    .then(confirm(false)).expect(not(confirmed)).then(confirm(true)).then(confirm(true)).expect(confirmed)
   run retryTest = init.then(submit).then(beginReply).then(adminReply("確認しました")).then(finishReply)
     .expect(outcome == "conflict" and answer == "確認しました")
     .then(adminReply("確認しました")).expect(outcome == "allowed")
