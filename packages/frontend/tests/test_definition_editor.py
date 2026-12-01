@@ -18,9 +18,14 @@ def test_definition_editor_uses_latest_input(
     field = SimpleNamespace(value="old", isConnected=True, setAttribute=Mock(), removeAttribute=Mock())
     upload = SimpleNamespace(files=SimpleNamespace(length=0), value="")
     status = SimpleNamespace(textContent="")
-    elements = {"spec": field, "spec-file": upload, "spec-status": status}
+    name = SimpleNamespace(value="")
+    elements = {"name": name, "spec": field, "spec-file": upload, "spec-status": status}
     monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=elements.__getitem__))
-    response = {"yaml_text": "openapi: 3.1.0", "converted": True, "spec": {"openapi": "3.1.0"}}
+    response = {
+        "yaml_text": "openapi: 3.1.0",
+        "converted": True,
+        "spec": {"openapi": "3.1.0", "info": {"title": "在庫"}},
+    }
 
     async def scenario() -> None:
         pending: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
@@ -40,6 +45,7 @@ def test_definition_editor_uses_latest_input(
         monkeypatch.setattr(module.products, "preview_definition", validation)
         await editor.preview(field, upload, status, editor.revision)
         assert field.value == response["yaml_text"] and "YAMLに変換" in status.textContent
+        assert name.value == "在庫"
         assert await editor.definition() == response["spec"]
         validation.assert_awaited_once_with("new", False)
         validation.side_effect = module.client.ResponseError("#/info：version が必要です", status=422)

@@ -68,6 +68,9 @@ class DefinitionEditor:
             if revision != self.revision or not field.isConnected:
                 return
             self.spec = result["spec"]
+            name = document.getElementById("name")
+            if name and not str(name.value).strip():
+                name.value = self.spec["info"]["title"]
             field.value = self.checked = result["yaml_text"]
             upload.value = ""
             version = self.spec["openapi"]
