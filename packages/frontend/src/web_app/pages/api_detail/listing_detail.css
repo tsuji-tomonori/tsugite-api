@@ -14,6 +14,13 @@
 .operation-definition p { margin: .75rem 0; }
 .operation-console { min-width: 0; padding: clamp(1rem, 2vw, 1.5rem); background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
 .operation-console h3, .operation-console h4 { margin: 0 0 1rem; }
+.operation-console .scope-choice {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin-block: var(--action-gap);
+}
+.operation-console .scope-choice input { flex: none; margin: 0; }
 .operation-console section { margin-top: 1.5rem; }
 .operation-console pre:empty { display: none; }
 .operation-console .btn:disabled { opacity: 1; }
