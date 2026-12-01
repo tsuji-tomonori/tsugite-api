@@ -54,7 +54,7 @@ def _render(tokens: list[dict[str, Any]]) -> None:
             _render(children)
 
 
-def product_description(source: str) -> None:
+def asset_description(source: str) -> None:
     """見出し・表・リストなどを描画し、入力されたHTMLは文字として表示する。"""
     with t.div(classes="product-description"):
         _render(_tokens(source))
@@ -99,4 +99,4 @@ class DescriptionPreview(Component):
         if len(text) > 1000:
             t.p("1,000文字以内で入力してください。")
         elif text:
-            product_description(text)
+            asset_description(text)

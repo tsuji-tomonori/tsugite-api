@@ -10,7 +10,7 @@ def test_description_uses_text_nodes(portal_module: Callable[[str], ModuleType])
     """表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。"""
     component = portal_module("components.product_description")
     source = "## 在庫\n\n| 倉庫 | 状態 |\n|---|---|\n| 東 | **出荷可** |\n\n<b>文字</b> [参照](https://example.org)"
-    _, dom = render(component.product_description, source)
+    _, dom = render(component.asset_description, source)
     assert dom.getElementsByTagName("h2")[0].firstChild.data == "在庫"
     assert dom.getElementsByTagName("thead")[0].firstChild.tagName == "tr"
     assert dom.getElementsByTagName("th")[0].getAttribute("scope") == "col"
