@@ -294,7 +294,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
             browser.close()
 
 
-def test_table_action_clearance() -> None:
+def test_table_action_clearance(request: pytest.FixtureRequest) -> None:
     """表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。"""
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -302,13 +302,23 @@ def test_table_action_clearance() -> None:
         page.set_content("""<main class="content"><button>前</button>
             <section class="resource-table"><table><tr><td><button>行内</button></td></tr></table></section>
             <details><summary>後</summary></details></main>""")
-        for before, after in ((8, 8), (7, 8), (8, -4)):
+        css = (
+            Path(__file__).resolve().parents[3]
+            / "packages/frontend/src/web_app/components/list_layout.css"
+        )
+        page.add_style_tag(path=css)
+        assert_action_spacing(page)
+        capture_image(
+            request.node,
+            "layout",
+            page.locator("main"),
+            "table-clearance",
+            "表の前後に8pxの余白を設けた境界検証用の画面",
+        )
+        for before, after in ((7, 8), (8, -4)):
             page.locator("section").evaluate(
                 "(el, m) => el.style.marginBlock = m", f"{before}px {after}px"
             )
-            if before == after == 8:
+            with pytest.raises(AssertionError, match="前|後"):
                 assert_action_spacing(page)
-            else:
-                with pytest.raises(AssertionError, match="前|後"):
-                    assert_action_spacing(page)
         browser.close()
