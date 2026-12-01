@@ -41,6 +41,7 @@ class LambdaAlerts(Construct):
             default=tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())["email"],
             allowed_pattern=r"[^\s@]+@[^\s@]+\.[^\s@]+",
         )
+        email.override_logical_id("LambdaAlertEmail")
         topic = sns.Topic(self, "Topic", enforce_ssl=True)
         cfn_topic = cast(sns.CfnTopic, topic.node.default_child)
         cfn_topic.kms_master_key_id = "alias/aws/sns"
@@ -142,8 +143,8 @@ class LambdaAlerts(Construct):
                 grant.apply_before(subscription)
                 groups[group] = subscription
             function.add_resource_dependency(groups[group])
-        self.forward(bucket, topic)
-        for role in [delivery, self.publisher]:
+        publisher = self.forward(bucket, topic)
+        for role in (delivery, publisher):
             NagSuppressions.add_resource_suppressions(
                 role,
                 [
@@ -165,7 +166,6 @@ class LambdaAlerts(Construct):
                 resources=[bucket.arn_for_objects("errors/*")],
             )
         )
-        self.publisher = runner
         topic.grant_publish(runner)
         document = ssm.CfnDocument(
             self,
@@ -201,11 +201,11 @@ class LambdaAlerts(Construct):
         arn = stack.format_arn(
             service="ssm",
             resource="automation-definition",
-            resource_name=document.ref + ":$DEFAULT",
+            resource_name=document.ref,
             arn_format=ArnFormat.SLASH_RESOURCE_NAME,
         )
         trigger.add_to_policy(
-            iam.PolicyStatement(actions=["ssm:StartAutomationExecution"], resources=[arn])
+            iam.PolicyStatement(actions=["ssm:StartAutomationExecution"], resources=[arn + ":$DEFAULT"])
         )
         runner.grant_pass_role(trigger)
         rule = events.CfnRule(
@@ -228,3 +228,4 @@ class LambdaAlerts(Construct):
             ],
         )
         rule.node.add_dependency(trigger, runner)
+        return runner

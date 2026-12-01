@@ -123,7 +123,7 @@
 | 操作パスのない許可済み要求は商品単位の判定結果を返す。 | — | [test_invocation_without_operation](../../../packages/api-auth/tests/test_authorizer.py#L100) |
 | 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L107) |
 
-### サンプルAPI（7項目）
+### サンプルAPI（8項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -134,6 +134,7 @@
 | 不良数の上限をゼロにすると、無欠点の検品ロットだけを取得できる。 | — | [test_inspection_defect_threshold_includes_zero](../../../packages/sample_api/tests/test_products.py#L93) |
 | 在庫サンプルが操作に応じたステータスとJSON応答を返す。 | 登録されている商品の在庫一覧を返す<br>指定した商品の在庫を返す<br>未登録の商品は該当なしと返す | [test_stock_response](../../../packages/sample_api/tests/test_stock_lambda.py#L36) |
 | Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | 検証環境の接頭辞を外して転送する<br>準本番環境の接頭辞を外して転送する<br>本番環境の接頭辞を外して転送する | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L61) |
+| 正常時は通知用ログを出さず、処理済み503では本文をJSONに保存する。 | — | [test_sample_error_log](../../../packages/sample_api/tests/test_stock_lambda.py#L83) |
 
 ### エージェント（7項目）
 
@@ -365,11 +366,11 @@
 | 旧形式の申請の現在地を申請時の順番から復元し、却下・取り下げ・再申請を区別する。 | — | [test_existing_publication_progress](../../../packages/backend/tests/test_quint_publication.py#L229) |
 | 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L13) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L71) |
-| 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L98) |
-| 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L111) |
-| ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。 | — | [test_member_partial_deletion](../../../packages/backend/tests/test_request_logs.py#L129) |
-| モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | — | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L185) |
-| モデルにも同じJSON形式を同梱し、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L211) |
+| 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L100) |
+| 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L113) |
+| ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。 | — | [test_member_partial_deletion](../../../packages/backend/tests/test_request_logs.py#L131) |
+| モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | — | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L187) |
+| モデルにも同じJSON形式を同梱し、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L213) |
 | 管轄部署の変更前後に呼び出すと、各部署のリーダーは実行時点で配下にあった記録を取得できる。 | — | [test_department_audit_uses_hierarchy_at_call_time](../../../packages/backend/tests/test_required_audit_scope.py#L8) |
 | 認証方式に応じた手順で期限付きトークンを発行し、利用後は対象の認証情報だけを失効させる。 | 本人の短期Bearerで承認済みAPI全体を呼べる<br>共有の短期Bearerを指定のAPIで利用できる<br>アプリと本人の資格で指定のAPIを利用できる<br>共有アプリで指定したメンバーが承認済み操作を利用できる<br>プロジェクトのリーダーがシステム認証を発行し、利用者のログインなしで交換できる | [test_issue_use_and_retire_credentials](../../../packages/backend/tests/test_required_credentials.py#L50) |
 | 提供APIと利用プロジェクトの両方で有効期間を制限したとき、短い方の上限が発行条件に反映される。 | — | [test_choose_shortest_scope_limit](../../../packages/backend/tests/test_required_credentials.py#L111) |
@@ -758,10 +759,12 @@
 | 管理者にだけ移管・削除を表示し、移管先には同種の別組織だけを提示する。 | — | [test_unit_retirement_actions_are_admin_only](../../../packages/frontend/tests/test_workspace_screens.py#L158) |
 | プロジェクト単位の集計であることを案内し、所属メンバーをユーザー名と氏名を含む表で表示する。 | — | [test_project_monitor_shows_members_as_a_table](../../../packages/frontend/tests/test_workspace_screens.py#L174) |
 
-### インフラ（18項目）
+### インフラ（20項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
+| CDKの補助関数を含む全LambdaがJSONで記録し、同じ通知経路で購読される。 | — | [test_lambda_alert_coverage](../../../packages/infra/tests/test_alerts.py#L17) |
+| 複数gzipバッチから制御イベントを除き、長い日本語のエラーを欠落なく転送する。 | — | [test_alert_batch_email](../../../packages/infra/tests/test_alerts.py#L51) |
 | 各リソース型の全件に空白以外の用途が合成されることをCDKで検査する。 | — | [test_every_resource_has_description](../../../packages/infra/tests/test_cdk_regression.py#L29) |
 | 標準構成のリソース型と論理ID、スタック出力をスナップショットと照合する。 | — | [test_cloudformation_structure_matches_snapshot](../../../packages/infra/tests/test_cdk_regression.py#L40) |
 | AWS Solutionsの全ルールを実行し、記録済み以外の指摘がないことを確認する。 | — | [test_cdk_nag_detects_no_new_findings](../../../packages/infra/tests/test_cdk_regression.py#L62) |
@@ -776,10 +779,10 @@
 | 常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。 | — | [test_cost_drivers_are_bounded](../../../packages/infra/tests/test_cost.py#L11) |
 | チャット処理と3モデルを分離し、予約枠を要求せず所定のメモリと作業領域で実行する。 | — | [test_chat_uses_separate_on_demand_python_functions](../../../packages/infra/tests/test_cost.py#L40) |
 | 非公開S3、呼び出しの認可、キャッシュと配信の設定が設計どおりである | — | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
-| すべてのリソースに管理情報を付け、タグ対応リソースには同じ値を付ける | サンプル付きの標準構成を検証<br>独自プロジェクト構成を検証 | [test_every_resource_has_ownership](../../../packages/infra/tests/test_stack.py#L141) |
-| 既存リソースの論理IDと分割後の所属が対応する | — | [test_existing_resources_keep_their_logical_ids](../../../packages/infra/tests/test_stack.py#L205) |
-| 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L215) |
-| 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L239) |
+| すべてのリソースに管理情報を付け、タグ対応リソースには同じ値を付ける | サンプル付きの標準構成を検証<br>独自プロジェクト構成を検証 | [test_every_resource_has_ownership](../../../packages/infra/tests/test_stack.py#L144) |
+| 既存リソースの論理IDと分割後の所属が対応する | — | [test_existing_resources_keep_their_logical_ids](../../../packages/infra/tests/test_stack.py#L209) |
+| 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L219) |
+| 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L243) |
 
 ### データベース（11項目）
 
@@ -968,20 +971,20 @@
 | PR差分は未変更の既存違反を除外し、全体検査は既存違反も検出する。 | — | [test_pull_request_range_and_full_checkout](../../../packages/tools/tests/test_required_ci_text.py#L86) |
 | 配備対象ブランチでは規約どおりの文書だけをステージしていても直接コミットを拒否する。 | mainでの直接コミットを拒否する<br>masterでの直接コミットを拒否する | [test_staged_protects_release_branches](../../../packages/tools/tests/test_required_ci_text.py#L115) |
 | 独自の接続先を指定すると配布物を作り、その接続設定で合成または配備する。 | 合成ではモデルを配信しない<br>配備では指定した承認条件とモデルを使用する | [test_cdk_receives_packaged_app_and_bindings](../../../packages/tools/tests/test_required_delivery_operations.py#L55) |
-| ビルドだけを選ぶとSPAとAPIとモデルの配布物を準備して終了する。 | — | [test_build_prepares_all_delivery_artifacts](../../../packages/tools/tests/test_required_delivery_operations.py#L71) |
-| デモではDBを最新まで移行してから指定したループバックのポートでAPIを起動する。 | — | [test_demo_uses_local_port_after_migration](../../../packages/tools/tests/test_required_delivery_operations.py#L78) |
-| 二拠点に全商品を一度ずつ公開し、再投入時は未公開に戻った一商品だけを再公開する。 | — | [test_seed_publishes_each_edition_and_reuses_existing_inventory](../../../packages/tools/tests/test_required_delivery_operations.py#L91) |
-| 監査を実行すると合成で得たCSVの各指摘を成果物から読める。 | — | [test_audit_retains_the_generated_report](../../../packages/tools/tests/test_required_delivery_operations.py#L148) |
-| 各レイヤーの実配布バージョンを監査し、途中で指摘があっても全件を調べて失敗する。 | 全レイヤーの監査成功を受け入れる<br>判定モデルの指摘を失敗として報告する | [test_audits_all_packaged_lambda_dependencies](../../../packages/tools/tests/test_required_delivery_operations.py#L172) |
-| 別の階層のメタデータやパッケージ本体だけでは依存を識別できず、監査を失敗にする。 | — | [test_empty_layer_cannot_pass_dependency_audit](../../../packages/tools/tests/test_required_delivery_operations.py#L203) |
-| 専用のエミュレーターが起動中に終了したらテストを開始せずプロセスを回収する。 | — | [test_emulator_startup_failure_stops_before_pytest](../../../packages/tools/tests/test_required_delivery_operations.py#L216) |
-| 同期は件数だけを確認でき、反映時は同一メールの別人を区別し照合の失敗した属性を保存しない。 | — | [test_directory_sync_previews_then_confirms_each_subject](../../../packages/tools/tests/test_required_delivery_operations.py#L232) |
-| 同期CLIは指定した環境と保存モードで照合し、運用者に処理の件数を表示する。 | 省略時は反映候補の件数を表示する<br>反映の指定時は保存件数を表示する | [test_directory_command_reports_preview_or_apply](../../../packages/tools/tests/test_required_delivery_operations.py#L286) |
-| ヘルスチェックに成功すると隔離環境でpytestを起動し、失敗コードを返して専用資格情報を破棄する。 | — | [test_emulator_runs_selected_tests_then_removes_credentials](../../../packages/tools/tests/test_required_delivery_operations.py#L303) |
-| 見本商品の仕様を更新すると各商品に日本語の操作とスキーマが揃い、廃止した仕様は消える。 | — | [test_sample_api_documents_follow_catalog_and_remove_retired_files](../../../packages/tools/tests/test_required_delivery_operations.py#L347) |
-| 契約の生成を選ぶとAPIの操作とテーブルの日本語カラム定義をJSONで取得できる。 | — | [test_contracts_command_exports_openapi_and_column_names](../../../packages/tools/tests/test_required_delivery_operations.py#L369) |
-| エミュレーターが認証情報を準備しない場合は待機を打ち切り、pytestを起動せず終了する。 | — | [test_emulator_timeout_cleans_up_without_running_pytest](../../../packages/tools/tests/test_required_delivery_operations.py#L383) |
-| 初回登録の各ジョブを再実行しても、既存の管理者がいればCognitoの更新を行わない。 | 既存の管理者がいると招待メールを送信しない<br>既存の管理者がいるとグループを変更しない | [test_bootstrap_workflow_can_be_retried_without_changing_admins](../../../packages/tools/tests/test_required_delivery_operations.py#L411) |
+| ビルドだけを選ぶとSPAとAPIとモデルの配布物を準備して終了する。 | — | [test_build_prepares_all_delivery_artifacts](../../../packages/tools/tests/test_required_delivery_operations.py#L74) |
+| デモではDBを最新まで移行してから指定したループバックのポートでAPIを起動する。 | — | [test_demo_uses_local_port_after_migration](../../../packages/tools/tests/test_required_delivery_operations.py#L81) |
+| 二拠点に全商品を一度ずつ公開し、再投入時は未公開に戻った一商品だけを再公開する。 | — | [test_seed_publishes_each_edition_and_reuses_existing_inventory](../../../packages/tools/tests/test_required_delivery_operations.py#L94) |
+| 監査を実行すると合成で得たCSVの各指摘を成果物から読める。 | — | [test_audit_retains_the_generated_report](../../../packages/tools/tests/test_required_delivery_operations.py#L151) |
+| 各レイヤーの実配布バージョンを監査し、途中で指摘があっても全件を調べて失敗する。 | 全レイヤーの監査成功を受け入れる<br>判定モデルの指摘を失敗として報告する | [test_audits_all_packaged_lambda_dependencies](../../../packages/tools/tests/test_required_delivery_operations.py#L175) |
+| 別の階層のメタデータやパッケージ本体だけでは依存を識別できず、監査を失敗にする。 | — | [test_empty_layer_cannot_pass_dependency_audit](../../../packages/tools/tests/test_required_delivery_operations.py#L206) |
+| 専用のエミュレーターが起動中に終了したらテストを開始せずプロセスを回収する。 | — | [test_emulator_startup_failure_stops_before_pytest](../../../packages/tools/tests/test_required_delivery_operations.py#L219) |
+| 同期は件数だけを確認でき、反映時は同一メールの別人を区別し照合の失敗した属性を保存しない。 | — | [test_directory_sync_previews_then_confirms_each_subject](../../../packages/tools/tests/test_required_delivery_operations.py#L235) |
+| 同期CLIは指定した環境と保存モードで照合し、運用者に処理の件数を表示する。 | 省略時は反映候補の件数を表示する<br>反映の指定時は保存件数を表示する | [test_directory_command_reports_preview_or_apply](../../../packages/tools/tests/test_required_delivery_operations.py#L289) |
+| ヘルスチェックに成功すると隔離環境でpytestを起動し、失敗コードを返して専用資格情報を破棄する。 | — | [test_emulator_runs_selected_tests_then_removes_credentials](../../../packages/tools/tests/test_required_delivery_operations.py#L306) |
+| 見本商品の仕様を更新すると各商品に日本語の操作とスキーマが揃い、廃止した仕様は消える。 | — | [test_sample_api_documents_follow_catalog_and_remove_retired_files](../../../packages/tools/tests/test_required_delivery_operations.py#L350) |
+| 契約の生成を選ぶとAPIの操作とテーブルの日本語カラム定義をJSONで取得できる。 | — | [test_contracts_command_exports_openapi_and_column_names](../../../packages/tools/tests/test_required_delivery_operations.py#L372) |
+| エミュレーターが認証情報を準備しない場合は待機を打ち切り、pytestを起動せず終了する。 | — | [test_emulator_timeout_cleans_up_without_running_pytest](../../../packages/tools/tests/test_required_delivery_operations.py#L386) |
+| 初回登録の各ジョブを再実行しても、既存の管理者がいればCognitoの更新を行わない。 | 既存の管理者がいると招待メールを送信しない<br>既存の管理者がいるとグループを変更しない | [test_bootstrap_workflow_can_be_retried_without_changing_admins](../../../packages/tools/tests/test_required_delivery_operations.py#L414) |
 | API配布物は移行とガイドを含み、固定依存から作る四つのLayerは再ビルドしても一致する。 | — | [test_backend_build_includes_migrations_and_reproducible_layers](../../../packages/tools/tests/test_required_delivery_packaging.py#L83) |
 | パッケージ初期化・相対参照・移行資材を含め、他の関数専用のモジュールを除外する。 | — | [test_function_bundle_isolates_handler_imports](../../../packages/tools/tests/test_required_delivery_packaging.py#L140) |
 | ビルドは判定資材を専用Layerに収め、生成関数の配布物にはサーバーとそのライセンスを同梱する。 | — | [test_model_package_pins_native_server_and_carries_its_license](../../../packages/tools/tests/test_required_delivery_packaging.py#L168) |
@@ -1018,11 +1021,12 @@
 | 境界値を許容し、片方だけが基準未満なら表示上の丸めで合格にしない。 | — | [test_coverage_compares_exact_line_and_branch_counts](../../../packages/tools/tests/test_unit_coverage.py#L6) |
 | 他スイートの結果で単体の未計測を補わず、未実行・分岐なし計測・下限未達を区別する。 | — | [test_gate_uses_only_the_packages_own_unit_run](../../../packages/tools/tests/test_unit_coverage.py#L17) |
 
-### AWSエミュレーターE2E（15項目）
+### AWSエミュレーターE2E（16項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | AWS EmulatorのCognito利用者とシステムのトークンを発行し、HTTPS到達・拒否・秘密更新を確認する | — | [test_client_tokens_reach_https](../../../tests/e2e/aws/test_credential_tokens.py#L40) |
+| HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L10) |
 | 合成したテンプレートから移行 Lambda を構築し、関数 ZIP と依存 Layer を登録できる | — | [test_deploy_migration_lambda](../../../tests/e2e/aws/test_migration_deployment.py#L29) |
 | 配布する関数 ZIP と依存 Layer の組み合わせで移行処理が DSQL 方言で全リビジョンを適用し、再実行できる | — | [test_run_packaged_migration_on_postgresql](../../../tests/e2e/aws/test_migration_deployment.py#L81) |
 | 配備用コードとLayerだけでモデルを読み込み、外部パッケージの読み込み元を確認する。 | 判定用の依存からネイティブ推論ライブラリを読み込む<br>生成用の依存からモデル取得用SDKを読み込む | [test_model_imports_from_deployment_packages](../../../tests/e2e/aws/test_model_packages.py#L31) |

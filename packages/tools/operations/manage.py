@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 from packages.tools.packaging.build_backend import build as backend
@@ -92,6 +93,9 @@ def main():
             publish_models()
         if args.command != "build":
             cdk_args = ["-c", "bindings=" + str(args.bindings.resolve())] if args.bindings else []
+            if args.command == "deploy":
+                alerts = tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())
+                cdk_args.extend(["--parameters", "LambdaAlertEmail=" + alerts["email"]])
             if args.command == "deploy" and args.require_approval:
                 cdk_args.extend(["--require-approval", args.require_approval])
             if args.command == "deploy" and args.outputs_file:
