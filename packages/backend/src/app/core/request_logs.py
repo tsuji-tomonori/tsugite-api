@@ -6,10 +6,14 @@ from uuid import uuid4
 
 from app.core.diagnostics import OperationalRepair, emit
 from fastapi import Request
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
+from starlette.exceptions import HTTPException
 from starlette.routing import Match
+from tsugite_logging import parameters, resource_id
 
 
 def install_request_logs(app):
@@ -36,12 +40,14 @@ def install_request_logs(app):
         if request.url.path.startswith("/api/"):
             result.headers["Cache-Control"] = "no-store"
             route = getattr(request.scope.get("route"), "path", None)
+            endpoint = request.scope.get("route")
             params = request.path_params
             if fields.get("reason") == "origin_denied":
                 for candidate in app.routes:
                     match, scope = candidate.matches(request.scope)
                     if match is Match.FULL:
                         route = getattr(scope.get("route", candidate), "path", None)
+                        endpoint = scope.get("route", candidate)
                         params = scope.get("path_params", {})
                         break
             if route and route.startswith("/") and not route.startswith("/api/"):
@@ -49,11 +55,18 @@ def install_request_logs(app):
             if route and route.startswith(
                 ("/api/apis/{key}", "/api/invoke/{key}", "/api/requests/{key}")
             ):
-                fields["asset_id"] = params.get("key")
+                fields["asset_id"] = resource_id(params.get("key"))
             fields.update(getattr(request.state, "diagnostics", {}))
             emit(
                 "http.access",
                 source="api",
+                trace_id=getattr(request.state, "trace_id", None),
+                resource=getattr(endpoint, "name", None) or "unmatched",
+                path_params=parameters(params.items(), params),
+                query_params=parameters(
+                    request.query_params.items(),
+                    {p.alias for p in getattr(getattr(endpoint, "dependant", None), "query_params", [])},
+                ),
                 status=result.status_code,
                 request_id=request.state.request_id,
                 method=request.method,
@@ -61,14 +74,29 @@ def install_request_logs(app):
                 operation=getattr(request.state, "operation", None),
                 screen=request.headers.get("x-tsugite-screen"),
                 actor_id=getattr(request.state, "actor_id", None),
-                target_subject_id=getattr(request.state, "target_subject_id", params.get("subject")),
+                target_subject_id=getattr(
+                    request.state, "target_subject_id", resource_id(params.get("subject"))
+                ),
                 **fields,
             )
         return result
 
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
+            "exception": exc.__cause__ or exc,
+        }
+        return await http_exception_handler(request, exc)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        request.state.diagnostics = {"exception": exc}
+        return await request_validation_exception_handler(request, exc)
+
     @app.exception_handler(OperationalRepair)
     async def repair(request, exc):
-        request.state.diagnostics = exc.fields
+        request.state.diagnostics = {**exc.fields, "exception": exc}
         return JSONResponse({"detail": exc.detail}, exc.status_code)
 
     @app.exception_handler(StaleDataError)
@@ -76,6 +104,7 @@ def install_request_logs(app):
     async def conflict(request, exc):
         code = getattr(getattr(exc, "orig", None), "sqlstate", None)
         request.state.diagnostics = {
+            "exception": exc,
             "reason": type(exc).__name__,
             "failed": isinstance(exc, IntegrityError) and code not in (None, "23505"),
         }
@@ -86,6 +115,5 @@ def install_request_logs(app):
         code = getattr(exc.orig, "sqlstate", "")
         request.state.diagnostics = {"reason": "database_" + (code or "unavailable"), "failed": True}
         status = 409 if code in {"40001", "OC000", "OC001"} else 503
-        if status == 503:
-            request.state.diagnostics["exception"] = exc
+        request.state.diagnostics["exception"] = exc
         return JSONResponse({"detail": "状態を再確認してから再実行してください"}, status)

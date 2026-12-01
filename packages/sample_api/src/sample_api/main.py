@@ -3,8 +3,9 @@
 import json
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from mangum import Mangum
+from tsugite_logging import bind_identity, enrich, lambda_entry, parameters
 
 from sample_api.apis import (
     bundle_recipes,
@@ -72,20 +73,52 @@ app.mount("/", warehouse_stock.app)
 adapter = Mangum(app, lifespan="off", api_gateway_base_path=os.getenv("SAMPLE_GATEWAY_PREFIX", "/"))
 
 
-def handler(event, context):
-    result = adapter(event, context)
-    if 500 <= result["statusCode"] < 600:
-        print(
-            json.dumps(
-                {
-                    "event": "http.access",
-                    "source": "sample",
-                    "level": "ERROR",
-                    "status": result["statusCode"],
-                    "message": result["body"],
-                    "request_id": getattr(context, "aws_request_id", None),
-                },
-                ensure_ascii=False,
-            )
-        )
+@app.middleware("http")
+async def sample_access(request: Request, call_next):
+    if "aws.event" not in request.scope:
+        return await call_next(request)
+    event = request.scope["aws.event"]
+    headers = request.headers
+    gateway = event.get("requestContext", {})
+    iam = gateway.get("authorizer", {}).get("iam", {})
+    role = os.getenv("PORTAL_RUNTIME_ROLE", "")
+    prefix, _, role_name = role.partition(":role/")
+    trusted = bool(role_name) and iam.get("userArn", "").startswith(
+        prefix.replace(":iam:", ":sts:") + ":assumed-role/" + role_name.rsplit("/", 1)[-1] + "/"
+    )
+    trace = (headers.get("x-tsugite-trace-id") if trusted else None) or gateway.get("requestId")
+    subject = headers.get("x-tsugite-subject") if trusted else None
+    bind_identity(trace, subject)
+    result = await call_next(request)
+    route = request.scope.get("route")
+    prefix = request.scope.get("root_path", "")
+    record = {
+        "event": "http.access",
+        "source": "sample",
+        "request_id": (headers.get("x-request-id") if trusted else None) or gateway.get("requestId"),
+        "level": "ERROR"
+        if result.status_code >= 500
+        else "WARN"
+        if result.status_code >= 400
+        else "INFO",
+        "actor_id": subject,
+        "method": request.method,
+        "route": prefix + getattr(route, "path", "") if route else None,
+        "resource": getattr(route, "name", "unmatched"),
+        "status": result.status_code,
+        "path_params": parameters(request.path_params.items(), request.path_params),
+        "query_params": parameters(
+            request.query_params.items(),
+            {p.alias for p in getattr(getattr(route, "dependant", None), "query_params", [])},
+        ),
+    }
+    failure = getattr(request.state, "failure", None)
+    if failure is not None:
+        record["message"] = '{"error_code":"INTERNAL_ERROR","detail":"サーバーでエラーが発生しました"}'
+    print(json.dumps(enrich(record, trace_id=trace, exception=failure), ensure_ascii=False))
     return result
+
+
+@lambda_entry
+def handler(event, context):
+    return adapter(event, context)

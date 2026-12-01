@@ -4,6 +4,7 @@ import secrets
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from typing import Annotated
+from uuid import uuid4
 
 import jwt
 from app.core.admin_roles import assigned_admins
@@ -13,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from tsugite_db.models import Member
 from tsugite_db.session import session
+from tsugite_logging import bind_identity, session_id
 
 bearer = HTTPBearer(auto_error=False)
 _demo_key = secrets.token_bytes(48)
@@ -42,6 +44,7 @@ class Actor:
     base_projects: frozenset[str] = frozenset()
     generation: int = 0
     metadata: dict[str, frozenset[str]] = field(default_factory=dict, hash=False)
+    trace_id: str = ""
     metadata_leads: frozenset[str] = frozenset()
 
 
@@ -64,7 +67,13 @@ def demo_token(persona: str, db: Session | None = None) -> str:
     if not local_demo() or groups is None:
         raise HTTPException(404)
     return jwt.encode(
-        {"sub": persona, "iat": int(time()), "exp": int(time()) + 3600, "groups": groups},
+        {
+            "origin_jti": str(uuid4()),
+            "sub": persona,
+            "iat": int(time()),
+            "exp": int(time()) + 3600,
+            "groups": groups,
+        },
         _demo_key,
         algorithm="HS256",
     )
@@ -92,12 +101,14 @@ def identify(token: str) -> Actor:
             client = claims["client_id"]
             project = {m["client"]: m["project"] for m in cfg.get("machine_projects", [])}.get(client)
             if project and "hub/invoke" in claims.get("scope", "").split():
+                bind_identity(session_id(claims, token), client)
                 return Actor(
                     client,
                     frozenset([project]),
                     frozenset(),
                     False,
                     True,
+                    trace_id=session_id(claims, token),
                     issued=int(claims.get("iat", 0)),
                     expires=int(claims["exp"]),
                 )
@@ -106,6 +117,7 @@ def identify(token: str) -> Actor:
             groups = claims.get("cognito:groups", [])
         owners = frozenset(g[4:] for g in groups if g.startswith("own-"))
         projects = frozenset(g[4:] for g in groups if g.startswith("use-")) | owners
+        bind_identity(session_id(claims, token), claims["sub"])
         return Actor(
             claims["sub"],
             projects,
@@ -115,6 +127,7 @@ def identify(token: str) -> Actor:
             "admin" in groups,
             issued=int(claims.get("iat", 0)),
             expires=int(claims["exp"]),
+            trace_id=session_id(claims, token),
             base_projects=projects,
         )
     except jwt.exceptions.PyJWKClientConnectionError as exc:
@@ -145,6 +158,7 @@ def current(
     if credentials is None:
         raise HTTPException(401, "ログインしてください")
     actor = identify_session(db, credentials.credentials)
+    request.state.trace_id = actor.trace_id
     request.state.actor_id = actor.subject
     check_member(db, actor)
     from app.core.workspace import populate

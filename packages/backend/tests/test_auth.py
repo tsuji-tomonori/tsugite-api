@@ -107,3 +107,27 @@ def test_portal_origin_with_valid_access_token(portal, signer, monkeypatch, dire
     assert allowed.status_code == 200 and allowed.json()["subject"] == "user-id"
     denied = portal.get("/api/me", headers={**token, **direct_headers})
     assert denied.status_code == 403 and denied.json() == {"detail": "入口を確認してください"}
+
+
+def test_verified_session_logs_survive_refresh(portal, signer, monkeypatch):
+    """更新前後の署名済みJWTで同じセッションを記録し、別ログイン・無効なJWT・外部ヘッダーと区別する。"""
+    import json
+    from unittest.mock import Mock
+
+    from app.core.diagnostics import logger
+
+    sink = Mock(level=0)
+    monkeypatch.setattr(logger, "handlers", [sink])
+    for session, token_id in (("one", "first"), ("one", "refreshed"), ("two", "second-login")):
+        token = signer(origin_jti=session, jti=token_id)
+        response = portal.get(
+            "/api/me", headers={"Authorization": "Bearer " + token, "x-tsugite-trace-id": "forged"}
+        )
+        assert response.status_code == 200
+        entry = json.loads(sink.handle.call_args.args[0].getMessage())
+        assert (entry["trace_id"], entry["user_id"]) == (session, "user-id")
+        assert token not in str(entry)
+    token = signer(origin_jti="unverified", token_use="id")
+    assert portal.get("/api/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    entry = json.loads(sink.handle.call_args.args[0].getMessage())
+    assert entry["user_id"] is None and entry["trace_id"] == entry["request_id"]

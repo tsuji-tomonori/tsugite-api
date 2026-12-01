@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "session-logs",
+        "セッションの代わりに更新ごとのトークン識別子を優先する",
+        "packages/backend/src/tsugite_logging/__init__.py",
+        'claims.get("origin_jti") or claims.get("jti")',
+        'claims.get("jti") or claims.get("origin_jti")',
+        "packages/backend/tests/test_auth.py::test_verified_session_logs_survive_refresh",
+    ),
+    Mutation(
         "lambda-alerts",
         "上限を超えた障害ログの後半を失う",
         "packages/infra/src/ops/notify.py",

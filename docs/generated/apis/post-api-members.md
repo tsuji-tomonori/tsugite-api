@@ -6,7 +6,7 @@ POST `/api/members`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `invite_api_members_post` · [invite:173](../../../packages/backend/src/app/apis/governance/members.py#L173)
+共通 · `invite_api_members_post` · [invite:175](../../../packages/backend/src/app/apis/governance/members.py#L175)
 
 ## 入力
 
@@ -107,24 +107,24 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:42](../../../packages/backend/src/app/apis/governance/members.py#L42) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:44](../../../packages/backend/src/app/apis/governance/members.py#L44) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [invite:215](../../../packages/backend/src/app/apis/governance/members.py#L215) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [invite:212](../../../packages/backend/src/app/apis/governance/members.py#L212) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [invite:178](../../../packages/backend/src/app/apis/governance/members.py#L178) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [invite:224](../../../packages/backend/src/app/apis/governance/members.py#L224) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [invite:217](../../../packages/backend/src/app/apis/governance/members.py#L217) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [invite:214](../../../packages/backend/src/app/apis/governance/members.py#L214) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [invite:180](../../../packages/backend/src/app/apis/governance/members.py#L180) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [invite:226](../../../packages/backend/src/app/apis/governance/members.py#L226) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:148](../../../packages/backend/src/app/core/auth.py#L148) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者を作成 | admin_create_user | [invite:185](../../../packages/backend/src/app/apis/governance/members.py#L185) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者をグループに追加 | admin_add_user_to_group | [invite:202](../../../packages/backend/src/app/apis/governance/members.py#L202) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 招待に失敗した利用者を削除 | admin_delete_user | [undo_invitation:157](../../../packages/backend/src/app/apis/governance/members.py#L157) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者を作成 | admin_create_user | [invite:187](../../../packages/backend/src/app/apis/governance/members.py#L187) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者をグループに追加 | admin_add_user_to_group | [invite:204](../../../packages/backend/src/app/apis/governance/members.py#L204) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 招待に失敗した利用者を削除 | admin_delete_user | [undo_invitation:159](../../../packages/backend/src/app/apis/governance/members.py#L159) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
@@ -155,5 +155,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.units`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
+- `tsugite_logging.bind_identity`
+- `tsugite_logging.resource_id`
+- `tsugite_logging.session_id`
 
 </details>

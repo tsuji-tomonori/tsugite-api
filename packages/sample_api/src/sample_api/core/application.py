@@ -42,6 +42,7 @@ def create_asset_app(db: SampleDatabase, title: str, description: str) -> FastAP
 
     @app.exception_handler(Exception)
     async def internal_error(request, exc):
+        request.state.failure = exc
         return JSONResponse(
             {"error_code": "INTERNAL_ERROR", "detail": "サーバーでエラーが発生しました"}, 500
         )

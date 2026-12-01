@@ -4,10 +4,10 @@ import json
 import logging
 from datetime import UTC, datetime
 from time import monotonic
-from traceback import walk_tb
 
 from app.core.log_record import INVOKE_ROUTE, log_record
 from fastapi import HTTPException
+from tsugite_logging import enrich
 
 logger = logging.getLogger("tsugite.access")
 logger.setLevel(logging.INFO)
@@ -16,14 +16,14 @@ if not logger.handlers:
 logger.propagate = False
 
 
-def emit(event, *, exception=None, **fields):
+def emit(
+    event, *, exception=None, trace_id=None, resource=None, path_params=None, query_params=None, **fields
+):
     record = log_record(event, **fields)
-    payload = dict(record)
-    if exception is not None:
-        payload["stackTrace"] = [
-            f"{frame.f_code.co_filename}:{line} in {frame.f_code.co_name}"
-            for frame, line in walk_tb(exception.__traceback__)
-        ]
+    payload = enrich(record, trace_id=trace_id, exception=exception)
+    payload.update(resource=resource or record["operation"] or event)
+    if path_params is not None:
+        payload.update(path_params=path_params, query_params=query_params or {})
     logger.log(getattr(logging, record["level"]), json.dumps(payload, ensure_ascii=False))
 
 

@@ -26,11 +26,12 @@ def test_sample_error_log(monkeypatch, capsys):
 
     assert invoke("/items")["statusCode"] == 200
     assert invoke("/items/UNKNOWN")["statusCode"] == 404
-    assert not capsys.readouterr().out
+    assert [json.loads(line)["status"] for line in capsys.readouterr().out.splitlines()] == [200, 404]
     failed = Mock()
     failed.execute.side_effect = sqlite3.OperationalError("fixture")
     monkeypatch.setattr(SampleDatabase, "connection", property(lambda _: failed))
     result = invoke("/items")
     assert result["statusCode"] == 500
     record = json.loads(capsys.readouterr().out)
+    assert record["stackTrace"] and record["errorType"] == "OperationalError"
     assert record["status"] == 500 and record["message"] == result["body"]

@@ -160,7 +160,7 @@ def test_member_partial_deletion(monkeypatch):
 
         actor: Actor = identify(request.headers["authorization"].removeprefix("Bearer "))
         request.state.actor_id = actor.subject
-        return members.remove_member(subject, row.username, request, actor, db)
+        return members.remove_member(subject, request, actor, db)
 
     async def run():
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
@@ -241,3 +241,45 @@ def test_packaged_model_reports_weight_repair(tmp_path, monkeypatch, capsys):
     assert entry["operation"] == "decision" and "S3" in entry["operator_action"]
     assert entry["actor_id"] == "actor" and entry["request_id"] == "trace"
     assert "private message" not in str(entry)
+
+
+def test_trace_fields_and_parameter_privacy():
+    """リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。"""
+    from tsugite_logging import bind_identity, enrich, lambda_entry, parameters
+
+    @lambda_entry
+    def run(event, context):
+        if event:
+            bind_identity("session", "actor")
+        return enrich({"request_id": "req"}, exception=ValueError("private"))
+
+    context = SimpleNamespace(
+        function_name="worker",
+        function_version="3",
+        invoked_function_arn="arn:aws:lambda:r:123:function:worker:live",
+        aws_request_id="invoke",
+    )
+    first = run(True, context)
+    assert (
+        first["lambda_name"],
+        first["lambda_version"],
+        first["lambda_alias"],
+        first["lambda_request_id"],
+    ) == ("worker", "3", "live", "invoke")
+    assert first["trace_id"] == "session" and first["user_id"] == "actor"
+    assert run(False, context)["user_id"] is None and run(False, context)["trace_id"] == "req"
+    fields = {
+        "key": "asset-1",
+        "limit": "50",
+        "q": "secret",
+        "job_id": "tsc_secret",
+        "subject": "private@example.com",
+        "password": "secret",
+    }
+    assert parameters(fields.items(), fields) == {
+        "key": "asset-1",
+        "limit": "50",
+        "q": "[redacted]",
+        "job_id": "[redacted]",
+        "subject": "[redacted]",
+    }

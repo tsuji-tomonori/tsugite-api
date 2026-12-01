@@ -33,6 +33,10 @@ def service_role(scope, name, service, **options):
 class LambdaAlerts(Construct):
     def __init__(self, stack, key):
         super().__init__(stack, key)
+        self.group = logs.LogGroup(self, "FunctionLogs", retention=logs.RetentionDays.ONE_MONTH)
+
+    def subscribe(self):
+        stack = Stack.of(self)
         email = CfnParameter(
             self,
             "Email",
@@ -116,33 +120,24 @@ class LambdaAlerts(Construct):
             actions=["firehose:PutRecord", "firehose:PutRecordBatch"],
             resource_arns=[stream.attr_arn],
         )
-        fallback = logs.LogGroup(self, "FunctionLogs", retention=logs.RetentionDays.ONE_MONTH)
-        groups = {}
+        subscription = logs.CfnSubscriptionFilter(
+            self,
+            "AlertFilter",
+            log_group_name=self.group.log_group_name,
+            destination_arn=stream.attr_arn,
+            role_arn=writer.role_arn,
+            filter_pattern=ERROR_FILTER,
+        )
+        grant.apply_before(subscription)
         for function in stack.node.find_all():
-            if not isinstance(function, fn.CfnFunction):
-                continue
-            config = function.logging_config
-            group = getattr(config, "log_group", None) or fallback.log_group_name
-            function.logging_config = fn.CfnFunction.LoggingConfigProperty(
-                log_format="JSON",
-                log_group=group,
-                application_log_level="ERROR"
-                if getattr(config, "application_log_level", None) == "FATAL"
-                else "INFO",
-                system_log_level="INFO",
-            )
-            if group not in groups:
-                subscription = logs.CfnSubscriptionFilter(
-                    function,
-                    "AlertFilter",
-                    log_group_name=group,
-                    destination_arn=stream.attr_arn,
-                    role_arn=writer.role_arn,
-                    filter_pattern=ERROR_FILTER,
+            if isinstance(function, fn.CfnFunction):
+                function.logging_config = fn.CfnFunction.LoggingConfigProperty(
+                    log_format="JSON",
+                    log_group=self.group.log_group_name,
+                    application_log_level="INFO",
+                    system_log_level="INFO",
                 )
-                grant.apply_before(subscription)
-                groups[group] = subscription
-            function.add_resource_dependency(groups[group])
+                function.add_resource_dependency(subscription)
         publisher = self.forward(bucket, topic)
         for role in (delivery, publisher):
             NagSuppressions.add_resource_suppressions(

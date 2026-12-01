@@ -71,7 +71,6 @@ def test_invitation_profile_and_retirement(portal, role):
     )
     removed = portal.delete(
         f"/api/members/{subject}",
-        params={"username": person["username"]},
         headers=admin,
     )
     assert removed.status_code == 200

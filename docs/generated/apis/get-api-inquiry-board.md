@@ -96,7 +96,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:101](../../../packages/backend/src/app/apis/inquiries.py#L101) |
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:66](../../../packages/backend/src/app/apis/inquiries.py#L66) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:148](../../../packages/backend/src/app/core/auth.py#L148) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
@@ -128,5 +128,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.units`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
+- `tsugite_logging.bind_identity`
+- `tsugite_logging.resource_id`
+- `tsugite_logging.session_id`
 
 </details>

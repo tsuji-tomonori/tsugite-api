@@ -8,39 +8,51 @@ from pathlib import Path
 
 import boto3
 from log_record import log_record
+from tsugite_logging import bind_identity, enrich, lambda_entry
 
 
 class WeightMismatch(ValueError):
     """The downloaded object differs from a pinned weight."""
 
 
-def model_failure(event, context, exc):
+def model_log(event, context, exc=None):
     fields = event.get("log_context", {})
     role = os.environ.get("MODEL_ROLE")
     action = None
     if isinstance(exc, WeightMismatch):
         action = "対象モデルのmanifest.jsonにあるSHA-256とS3の重みを照合する。固定版の重みを復元し、推論が成功することを確認する。"
     entry = log_record(
-        "model.failure",
+        "model.failure" if exc else "model.complete",
         source="model",
         operation=role,
         method="POST",
         route="/api/chat",
-        failed=True,
+        failed=exc is not None,
         action=action,
-        reason=type(exc).__name__,
+        reason=type(exc).__name__ if exc else None,
         actor_id=fields.get("actor_id"),
         screen=fields.get("screen"),
         request_id=fields.get("request_id") or getattr(context, "aws_request_id", None),
     )
-    print(json.dumps(entry, ensure_ascii=False))
+    payload = enrich(entry, trace_id=fields.get("trace_id"), exception=exc)
+    payload.update(resource=role, model_id=os.getenv("MODEL_ID"))
+    print(json.dumps(payload, ensure_ascii=False))
+
+
+def model_failure(event, context, exc):
+    model_log(event, context, exc)
 
 
 def logged_model(handler):
+    @lambda_entry
     @wraps(handler)
     def invoke(event, context):
+        fields = event.get("log_context", {})
+        bind_identity(fields.get("trace_id") or fields.get("request_id"), fields.get("actor_id"))
         try:
-            return handler(event, context)
+            result = handler(event, context)
+            model_log(event, context)
+            return result
         except Exception as exc:
             model_failure(event, context, exc)
             raise

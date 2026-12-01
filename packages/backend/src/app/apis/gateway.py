@@ -171,6 +171,7 @@ async def invoke(
             "x-tsugite-project": project,
             "x-tsugite-subject": actor.subject,
             "x-request-id": request.state.request_id,
+            "x-tsugite-trace-id": actor.trace_id or request.state.request_id,
         }
         admit(db, request, actor, asset, project, environment)
         event(db, request, actor, asset, "invoke.start", project, environment, request.method)
@@ -199,6 +200,7 @@ async def invoke(
         db.commit()
         raise
     except Exception as exc:
+        request.state.diagnostics = {"exception": exc}
         db.rollback()
         event(db, request, actor, asset, "invoke.error", member_project, environment, "502")
         log_result(502)

@@ -45,8 +45,11 @@ class CatalogStack(Stack):
         code = fn.Code.from_asset(str(ROOT / "build/backend"))
         auth_code = fn.Code.from_asset(str(ROOT / "build/authorizer"))
         dependency_code = fn.Code.from_asset(str(ROOT / "build/runtime-layer.zip"))
+        alerts = LambdaAlerts(self, "Ops")
         database = CatalogDatabase(self, "Database")
-        runtime = ApiRuntime(self, "Runtime", database.cluster, param, code, auth_code, dependency_code)
+        runtime = ApiRuntime(
+            self, "Runtime", database.cluster, param, code, auth_code, dependency_code, alerts.group
+        )
         chat = PortalChat(
             self,
             "Chat",
@@ -54,6 +57,7 @@ class CatalogStack(Stack):
             database.cluster,
             fn.Code.from_asset(str(ROOT / "build/chat-worker")),
             runtime.dependencies,
+            alerts.group,
         )
         sample = {}
         if not config_file:
@@ -69,6 +73,7 @@ class CatalogStack(Stack):
             chat.worker_role,
             sample,
             runtime.specifications,
+            alerts.group,
         )
         schema.node.add_dependency(chat)
         runtime.api.node.add_dependency(schema)
@@ -83,7 +88,7 @@ class CatalogStack(Stack):
         delivery = PortalDelivery(self, "Portal", prefix, gateway.api, runtime.origin_secret)
         identity = PortalIdentity(self, "Identities", projects, delivery.url)
         UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime.role, param)
-        LambdaAlerts(self, "Ops")
+        alerts.subscribe()
         preserve_logical_ids(self)
         record_releases(self)
         CfnOutput(self, "GatewayEndpoint", value=gateway.api.api_endpoint)

@@ -7,7 +7,6 @@ from aws_cdk import Aws, Duration, RemovalPolicy, Size
 from aws_cdk import aws_dynamodb as ddb
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as fn
-from aws_cdk import aws_logs as logs
 from cdk_nag import NagSuppressions
 from constructs import Construct
 
@@ -16,7 +15,7 @@ from .releases import live_alias
 
 
 class PortalChat(Construct):
-    def __init__(self, scope: Construct, key: str, api, cluster, backend_code, dependencies):
+    def __init__(self, scope: Construct, key: str, api, cluster, backend_code, dependencies, group):
         super().__init__(scope, key)
         jobs = ddb.Table(
             self,
@@ -45,7 +44,6 @@ class PortalChat(Construct):
         role.add_to_policy(
             iam.PolicyStatement(actions=["dsql:DbConnect"], resources=[cluster.attr_resource_arn])
         )
-        group = self.log_group("Worker")
         worker = fn.Function(
             self,
             "Worker",
@@ -85,7 +83,6 @@ class PortalChat(Construct):
                 name + "Role",
                 assumed_by=cast(iam.IPrincipal, iam.ServicePrincipal("lambda.amazonaws.com")),
             )
-            group = self.log_group(name)
             self.allow_logs(group, inference_role)
             inference = fn.Function(
                 self,
@@ -100,6 +97,7 @@ class PortalChat(Construct):
                 ),
                 environment={
                     "MODEL_ROLE": model,
+                    "MODEL_ID": artifacts[model][0]["repo"] + "@" + artifacts[model][0]["revision"],
                     "TOKENIZERS_PARALLELISM": "false",
                 },
                 log_group=group,
@@ -153,9 +151,6 @@ class PortalChat(Construct):
         api.add_environment("CHAT_TABLE", jobs.table_name)
         api.add_environment("CHAT_WORKER", worker_alias.function_arn)
         self.worker_role = role
-
-    def log_group(self, name):
-        return logs.LogGroup(self, name + "Logs", retention=logs.RetentionDays.ONE_MONTH)
 
     @staticmethod
     def allow_logs(group, role):

@@ -87,6 +87,8 @@ def affected(path, suites):
         or Path(path).name.lower() == "readme.md"
     ):
         return set()
+    if path.startswith("packages/backend/src/tsugite_logging/"):
+        return {API_AUTH, BACKEND, AGENT, MODEL, SAMPLE_API, INFRA, TOOLS, "types", "aws", "aws_portal"}
     if path == "packages/backend/src/app/core/log_record.py":
         return {
             API_AUTH,

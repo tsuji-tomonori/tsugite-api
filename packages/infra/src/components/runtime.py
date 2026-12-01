@@ -13,7 +13,9 @@ from .functions import EVENT_PYTHON, catalog_function
 
 
 class ApiRuntime(Construct):
-    def __init__(self, scope: Construct, key: str, cluster, param, code, auth_code, dependency_code):
+    def __init__(
+        self, scope: Construct, key: str, cluster, param, code, auth_code, dependency_code, group
+    ):
         super().__init__(scope, key)
         secret = sm.Secret(
             self, "OriginKey", generate_secret_string=sm.SecretStringGenerator(exclude_punctuation=True)
@@ -64,7 +66,7 @@ class ApiRuntime(Construct):
         self.role = role
         self.origin_secret = secret
         self.api = catalog_function(
-            self, "Api", "app.main.handler", runtime_env, code, self.dependencies, role
+            self, "Api", "app.main.handler", runtime_env, code, self.dependencies, group, role
         )
         archive = s3.Bucket(
             self,
@@ -86,5 +88,6 @@ class ApiRuntime(Construct):
             runtime_env,
             auth_code,
             self.dependencies,
+            group,
             role,
         )

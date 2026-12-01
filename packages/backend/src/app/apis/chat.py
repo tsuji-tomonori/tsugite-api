@@ -46,6 +46,7 @@ def start_chat(data: ChatQuestion, actor: User, db: DB, request: Request):
                 role,
                 data,
                 actor_id=actor.subject,
+                trace_id=actor.trace_id,
                 request_id=request.state.request_id,
                 screen=request.headers.get("x-tsugite-screen"),
             )
