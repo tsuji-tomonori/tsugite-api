@@ -276,7 +276,7 @@ def test_retire_workspace_units(tmp_path: Path, request: pytest.FixtureRequest) 
 
 
 def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequest) -> None:
-    """狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。"""
+    """狭幅・中幅・広幅で部署の操作領域を特定し、件数・作成操作・表の配置を検査する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "layout.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
