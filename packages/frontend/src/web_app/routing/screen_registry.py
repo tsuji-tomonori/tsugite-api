@@ -27,6 +27,7 @@ class Screen:
     own_heading: bool = False
     clear_on_load: tuple[str, ...] = ()
 
+    menu_label: str = ""
     menu_paths: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None
     examples: dict[str, Callable[[], None]] = field(default_factory=dict)
 

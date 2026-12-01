@@ -81,7 +81,7 @@ def section_links(entries: list[Screen], active: str, page: str) -> None:
                 and (page == entry.path or page.startswith(entry.path + "/"))
             )
             t.a(
-                "自分の対応待ち" if entry.path == "tasks" else entry.page_title(),
+                entry.menu_label or entry.page_title(),
                 href="#/" + entry.path,
                 aria_current="page" if selected else "false",
                 on_click=action(go, entry.path),
@@ -101,13 +101,14 @@ class Portal(Page):
         title = screen.page_title() if screen else "画面が見つかりません"
         active = (screen.parent or screen.path) if screen else ""
         nav_open = ctx.get("nav_open", not window.matchMedia("(max-width: 780px)").matches)
+        groups = menu(user) if user else {}
         with t.header(classes="mast"):
             with t.div(classes="identity"):
                 t.span("", classes="brand-mark", aria_hidden="true")
                 t.strong("継手API", classes="brand")
                 t.span("APIポータル", classes="product")
             if user:
-                header_search(global_search)
+                header_search(global_search, groups)
             with t.label(classes="mode-control"):
                 t.span("表示", classes="mode-label")
                 with t.select(
@@ -141,7 +142,6 @@ class Portal(Page):
                 else:
                     t.p("カタログを読み込み中…")
             return
-        groups = menu(user)
         current = next(
             (
                 label

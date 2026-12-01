@@ -98,7 +98,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
 
 
 def test_header_search_suggestions(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """入力中のAPIと手順の候補を開き、候補を選ばず検索しても関連記事を読める。"""
+    """入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。"""
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
@@ -111,8 +111,19 @@ def test_header_search_suggestions(demo_url: str, request: pytest.FixtureRequest
         page = browser.new_page()
         page.goto(demo_url)
         page.get_by_role("button", name="利用チーム", exact=True).click()
-        field = page.get_by_label("API・マニュアルを検索")
+        field = page.get_by_label("画面・API・マニュアルを検索")
         panel = page.locator("#global-suggestions")
+        field.fill("アクセスログ")
+        shortcut = panel.get_by_role("link", name="画面 アクセスログ")
+        expect(shortcut).to_be_visible()
+        field.press("ArrowDown")
+        expect(shortcut).to_be_focused()
+        capture_image(
+            request.node, "header-search", page, "screen-shortcut", "画面名でアクセスログを選択"
+        )
+        shortcut.press("Enter")
+        expect(page).to_have_url(demo_url.rstrip("/") + "/#/logs")
+        expect(panel).to_be_hidden()
         field.fill("両替")
         asset = panel.locator('a[href^="#/api/"]').first
         expect(asset).to_contain_text("為替")
@@ -374,15 +385,15 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             page.get_by_label("API名", exact=True).fill("入力中のAPI")
             mode.select_option("light")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
-            page.get_by_label("API・マニュアルを検索").fill("配送")
+            page.get_by_label("画面・API・マニュアルを検索").fill("配送")
             page.once("dialog", lambda dialog: dialog.dismiss())
             with page.expect_event("dialog"):
-                page.get_by_label("API・マニュアルを検索").press("Enter")
+                page.get_by_label("画面・API・マニュアルを検索").press("Enter")
             expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
             page.once("dialog", lambda dialog: dialog.accept())
             with page.expect_event("dialog"):
-                page.get_by_label("API・マニュアルを検索").press("Enter")
+                page.get_by_label("画面・API・マニュアルを検索").press("Enter")
             expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
             expect(page.locator(".result-table tbody tr")).to_have_count(1)
             expect(link).to_contain_text("配送")
@@ -609,7 +620,7 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         )
         assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
         second.get_by_role("button", name="ナビゲーション", exact=True).click()
-        expect(second.get_by_label("API・マニュアルを検索")).to_be_visible()
+        expect(second.get_by_label("画面・API・マニュアルを検索")).to_be_visible()
         second.get_by_role("button", name="ログアウト").click()
         expect(second.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
         expect(page.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
