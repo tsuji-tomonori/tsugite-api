@@ -363,8 +363,27 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     expect(cmd).to_contain_text('{"packages":3}')
                     assert "tst_" not in cmd.inner_text()
                     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-                    docs.get_by_role("button", name="コマンドをコピー").click()
-                    expect(docs.get_by_role("status")).to_have_text("コピーしました")
+                    copy = docs.get_by_role("button", name="コマンドをコピー")
+                    audit = docs.get_by_role("button", name="この実行の業務操作履歴")
+                    for width in (1280, 390):
+                        page.set_viewport_size({"width": width, "height": 900})
+                        copy.click()
+                        expect(docs.get_by_role("status")).to_have_text("✓ コピーしました")
+                        first, second = copy.bounding_box(), audit.bounding_box()
+                        assert first and second
+                        assert (
+                            max(
+                                second["x"] - first["x"] - first["width"],
+                                second["y"] - first["y"] - first["height"],
+                            )
+                            >= 15.5
+                        )
+                    capture(
+                        cmd.locator(".."),
+                        "curl-copied",
+                        "スマートフォン幅でのボタンの間隔とコピー完了表示",
+                    )
+                    page.set_viewport_size({"width": 1280, "height": 1000})
                     assert page.evaluate("navigator.clipboard.readText()") == cmd.inner_text()
                     trace = invocation.value.headers["x-request-id"]
                     expect(docs.locator('pre[aria-live="polite"]')).to_contain_text(trace)
