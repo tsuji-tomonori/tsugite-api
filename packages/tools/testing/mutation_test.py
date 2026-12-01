@@ -36,6 +36,14 @@ MUTATIONS = (
         "tests/e2e/browser/test_layout.py::test_project_header_scroll",
     ),
     Mutation(
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",
@@ -533,6 +541,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "最近使った商品の並び順を逆にする",
+        "packages/frontend/src/web_app/components/request_history.py",
+        "asset_links(recent, assets)",
+        "asset_links(recent[::-1], assets)",
+        "packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links",
+    ),
+    Mutation(
+        "frontend",
         "履歴を別の利用者にも表示する",
         "packages/frontend/src/web_app/runtime/request_history.py",
         'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
@@ -829,6 +845,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "編集画面を開くボタンを確定操作の配色にする",
+        "packages/frontend/src/web_app/components/listing_detail.py",
+        'go, "edit/" + a["id"], intent="view"',
+        'go, "edit/" + a["id"], intent="execute"',
+        "packages/frontend/tests/test_components.py::test_publication_button_intents",
+    ),
+    Mutation(
+        "frontend",
         "一覧で氏名を表示名に置き換える",
         "packages/frontend/src/web_app/components/member_identity.py",
         'name = person.get("full_name")',
@@ -896,11 +920,11 @@ MUTATIONS = (
         "frontend",
         "利用状況に業務メニューを表示する",
         "packages/frontend/src/web_app/components/dashboard.py",
-        '        btn("利用状況を再読み込み", load)',
-        '        btn("利用状況を再読み込み", load)\n'
+        '        btn("利用状況を再読み込み", load, intent="view")',
+        '        btn("利用状況を再読み込み", load, intent="view")\n'
         '    with t.div(classes="box"):\n'
         '        t.h2("業務メニュー")\n'
-        '        btn("APIを探す", go, "catalog", primary=True)',
+        '        btn("APIを探す", go, "catalog", intent="view")',
         "packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure",
     ),
     Mutation(

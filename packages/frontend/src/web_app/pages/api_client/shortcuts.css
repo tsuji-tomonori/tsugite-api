@@ -1,0 +1,20 @@
+/* 最近使ったAPIの見出しと履歴リンクを、商品一覧から離して配置する。 */
+.shortcut-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--action-gap);
+  margin-block-end: var(--action-gap);
+}
+.shortcut-heading h2, .shortcut-heading + p { margin: 0; }
+.shortcut-list {
+  display: grid;
+  gap: var(--action-gap);
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+.favorite-control { margin-block: var(--action-gap); }
+@media (max-width: 600px) {
+  .shortcut-heading { flex-direction: column; }
+}
