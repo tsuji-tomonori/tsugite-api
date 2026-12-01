@@ -2,6 +2,7 @@
 
 import json
 
+from app.apis.catalog.managed_grants import managed_grants
 from app.core.catalog import NEXT, event, record, right_id
 from app.core.offers import can_review
 from app.core.publication import reviewable
@@ -19,14 +20,14 @@ router = APIRouter()
 #: 個人の利用申請を承認・却下・取り下げ・取消する
 @router.post(
     "/requests/{key}/{project}/{environment}/{principal}",
-    responses=domain_errors(403, 404, 409),
+    responses=domain_errors(403, 404, 409, 503),
     response_model=Right,
     operation_id="decidePersonal",
 )
 #: プロジェクトの利用申請を承認・却下・取り下げ・取消する
 @router.post(
     "/requests/{key}/{project}/{environment}",
-    responses=domain_errors(403, 404, 409),
+    responses=domain_errors(403, 404, 409, 503),
     response_model=Right,
     operation_id="decide",
 )
@@ -52,7 +53,10 @@ def decide(
     if data.action == "withdraw":
         allowed = row.subject == actor.subject if row.subject else project in actor.projects
     elif data.action == "revoke":
-        allowed = asset.owner in actor.owners
+        allowed = (
+            db.scalar(managed_grants(db, actor, grant=row, owner=asset.owner).where(Access.id == row.id))
+            is not None
+        )
     else:
         allowed = can_review(db, actor, asset, row)
     if not allowed:

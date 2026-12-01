@@ -14,6 +14,7 @@ def event(db, request, actor, asset, action, project="", environment="", detail=
     db.add(
         Event(
             actor=actor.subject,
+            target_subject=getattr(request.state, "target_subject_id", None),
             asset_id=asset.id,
             owner=asset.owner,
             project=project,

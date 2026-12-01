@@ -240,11 +240,13 @@ def catalog_journey(
             consumer.get_by_role("button", name="認証して実行").click()
             expect(consumer.get_by_text("HTTP 200", exact=False)).to_be_visible()
         with when("提供者が権限を取り消す"):
-            navigate(provider, "届いた申請")
-            provider.get_by_label("取消理由").fill("棚卸し完了")
+            navigate(provider, "利用権限の管理")
+            capture(provider, "07b-managed-grants", "提供商品に対する利用権限の一覧")
+            grant_row = provider.get_by_role("row").filter(has_text="棚卸API")
+            grant_row.get_by_label("取消理由").fill("棚卸し完了")
             provider.once("dialog", lambda dialog: dialog.accept())
-            provider.get_by_role("button", name="権限を取り消す").click()
-            expect(provider.get_by_text("finance · 検証 · 取消済み")).to_be_visible()
+            grant_row.get_by_role("button", name="権限を取り消す").click()
+            expect(grant_row).to_have_count(0)
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):
             consumer.get_by_role("button", name="認証して実行").click()
             expect(consumer.get_by_text("HTTP 403", exact=False)).to_be_visible()
