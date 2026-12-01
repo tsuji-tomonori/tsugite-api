@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from actions.requests import decide, save_guidelines
+from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL
 from js import document
 from puepy import t
@@ -110,7 +111,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                         field(
                             f"{row.get('asset_name') or row['asset_id']}の{label}",
                             "reason-" + row["id"],
-                            required=True,
+                            required=input_rule("decision-reason"),
                         )
                         with t.div(classes="btn-grouping"):
                             for title, op in acts:
@@ -149,7 +150,7 @@ def inbox() -> None:
             document.getElementById("publication-visual").hidden = not visual
             document.getElementById("publication-serial").hidden = visual
 
-        with t.details(classes="box", on_click=manage):
+        with t.details(classes="box", on_click=manage, on_change=product_views.change_step_target):
             t.summary("提供ガイドラインと公開承認の設定")
             field(
                 "提供ガイドライン",
