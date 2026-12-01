@@ -101,3 +101,33 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(user.get_by_text("テスト実施ID　QA-882", exact=True)).to_be_visible()
         capture_image(request.node, "publication", user, "terms", "本番の利用条件と受理された申請内容")
         browser.close()
+
+
+def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.goto(url)
+        page.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(page, "提供するAPI")
+        page.get_by_role("button", name="APIを登録", exact=True).click()
+        page.locator("#api-slug").fill("public-stock")
+        page.locator("#sandbox").select_option("sample-sandbox")
+        page.locator("#production").select_option(label="公開HTTPS URLを入力")
+        base = "https://api.example.org/v1"
+        page.get_by_label("本番の公開ベースURL", exact=True).fill(base)
+        page.get_by_role("button", name="下書きを保存").click()
+        page.get_by_role("button", name="内容を編集").click()
+        expect(page.get_by_label("本番の公開ベースURL", exact=True)).to_have_value(base)
+        expect(page.locator("#sandbox")).to_have_value("sample-sandbox")
+        expect(page.locator("#url-sandbox")).to_be_hidden()
+        capture_image(
+            request.node,
+            "publication",
+            page.locator("#url-field-production"),
+            "public-url",
+            "保存した本番の公開ベースURL",
+        )
+        browser.close()

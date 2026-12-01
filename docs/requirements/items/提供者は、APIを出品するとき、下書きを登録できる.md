@@ -22,7 +22,16 @@
 
 > 実装検証 test_lambda_adapter test_https_adapter — 接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。
 
+<!-- AC-03 -->
+提供チームは環境ごとに委任された接続先名を選ぶか、外部APIの公開HTTPSベースURLを指定する。公開URLは登録時に保存し、公開承認時と呼び出し時に公開IPだけに接続する。外部APIにポータルの資格情報と所属情報は送らない。
+
+> Quint publictargets.destinationTest — 公開URLの保存、公開確認、指定先への転送と内部IP解決時の拒否を照合する。
+> 実装検証 test_save_public_destination — 入力した環境別URLを再編集画面で確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
@@ -47,3 +56,4 @@
 - 2026-11-28 公開申請の導入に合わせ、確認者と掲載条件を更新した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 申請中の改名で審査を閉じ、再申請後に公開できることを検査する。
+- 2026-12-01 AC-03 一般公開APIを出品できるよう、環境別のURL入力と転送時の接続条件を追加した。

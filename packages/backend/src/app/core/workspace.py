@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from dataclasses import replace
 
-from app.core.config import local_demo, settings, targets
+from app.core.config import Target, local_demo, settings, targets
 from app.core.metadata import BUILTIN_FIELDS, DEPARTMENT, PROJECT
 from sqlalchemy import select
 from tsugite_db.models import Affiliation, DirectoryTree, LogUnit, Member
@@ -207,3 +207,17 @@ def related_affiliations(tree, rows, leads, relations):
         if row["unit_id"] in tree
         and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
     }
+
+
+def resolve_target(bindings, name, owner, environment):
+    if not isinstance(name, str):
+        return None
+    if name.startswith("https://"):
+        try:
+            return Target(owner=owner, environment=environment, kind="public_https", address=name)
+        except ValueError:
+            return None
+    target = bindings.get(name)
+    if target and (target.owner, target.environment) == (owner, environment):
+        return target
+    return None

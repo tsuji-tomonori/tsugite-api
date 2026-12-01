@@ -6,7 +6,7 @@ DELETE `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `delete_api_apis__key__delete` · [delete:187](../../../packages/backend/src/app/apis/catalog/register.py#L187)
+共通 · `delete_api_apis__key__delete` · [delete:188](../../../packages/backend/src/app/apis/catalog/register.py#L188)
 
 ## 入力
 
@@ -85,14 +85,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:174](../../../packages/backend/src/app/apis/catalog/register.py#L174) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_rights:178](../../../packages/backend/src/app/apis/catalog/register.py#L178) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_rights:180](../../../packages/backend/src/app/apis/catalog/register.py#L180) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:181](../../../packages/backend/src/app/apis/catalog/register.py#L181) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:175](../../../packages/backend/src/app/apis/catalog/register.py#L175) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_rights:179](../../../packages/backend/src/app/apis/catalog/register.py#L179) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_rights:181](../../../packages/backend/src/app/apis/catalog/register.py#L181) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:182](../../../packages/backend/src/app/apis/catalog/register.py#L182) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:201](../../../packages/backend/src/app/apis/catalog/register.py#L201) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [delete:202](../../../packages/backend/src/app/apis/catalog/register.py#L202) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:202](../../../packages/backend/src/app/apis/catalog/register.py#L202) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [delete:203](../../../packages/backend/src/app/apis/catalog/register.py#L203) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -104,7 +104,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:75](../../../packages/backend/src/app/core/config.py#L75) |
 
 <details><summary>解析した関数・依存</summary>
 

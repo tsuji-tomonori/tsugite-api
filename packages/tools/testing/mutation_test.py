@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "public-url",
+        "複数の名前解決結果に内部IPが混在しても転送する",
+        "packages/backend/src/app/integrations/upstream.py",
+        "all(public_ip(address) for address in addresses)",
+        "any(public_ip(address) for address in addresses)",
+        "packages/backend/tests/test_quint_public_targets.py::test_public_destination",
+    ),
+    Mutation(
         "lambda-alerts",
         "上限を超えた障害ログの後半を失う",
         "packages/infra/src/ops/notify.py",

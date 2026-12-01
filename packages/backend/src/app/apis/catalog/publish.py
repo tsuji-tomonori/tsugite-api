@@ -15,7 +15,7 @@ from app.core.publication import (
 )
 from app.core.releases import record_release
 from app.core.review_flow import pending_nodes, select_node, start_flow
-from app.core.workspace import workspace_targets
+from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
 from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy, ReviewListing
@@ -204,12 +204,10 @@ def decide_publication(
     elif data.approved:
         bindings = workspace_targets(db)
         for env, name in asset_object(a, "targets").items():
-            if name not in bindings or (bindings[name].owner, bindings[name].environment) != (
-                a.owner,
-                env,
-            ):
+            target = resolve_target(bindings, name, a.owner, env)
+            if not target:
                 raise HTTPException(409, "接続設定を確認してください")
-            probe(bindings[name])
+            probe(target)
         record_release(db, a)
         a.published = True
         event(db, request, actor, a, "publish", a.owner)

@@ -6,7 +6,7 @@ POST `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `register` · [register:71](../../../packages/backend/src/app/apis/catalog/register.py#L71)
+共通 · `register` · [register:72](../../../packages/backend/src/app/apis/catalog/register.py#L72)
 
 ## 入力
 
@@ -138,7 +138,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:30](../../../packages/backend/src/app/apis/catalog/register.py#L30) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:90](../../../packages/backend/src/app/apis/catalog/register.py#L90) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:91](../../../packages/backend/src/app/apis/catalog/register.py#L91) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -155,7 +155,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:40](../../../packages/backend/src/app/core/publication.py#L40) |
 | API仕様文書の保管（Amazon S3） | s3 | C | API仕様文書を保存 | put_object | [archive_spec:23](../../../packages/backend/src/app/integrations/spec_archive.py#L23) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:75](../../../packages/backend/src/app/core/config.py#L75) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -185,6 +185,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
 - `app.core.workspace.project_ids`
+- `app.core.workspace.resolve_target`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
 - `app.core.workspace.workspace_targets`

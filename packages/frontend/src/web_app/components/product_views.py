@@ -14,6 +14,7 @@ from components.controls import field
 from components.review_flow import STATUS, flow_editor, flow_preview, read_flow
 
 ENV = {"sandbox": "基本版（検証）", "staging": "準本番", "production": "本番"}
+PUBLIC_URL = ":public-url"
 ROUTES = {
     "provider": "提供者が承認",
     "department_provider": "所属部署が承認 → 提供者が承認",
