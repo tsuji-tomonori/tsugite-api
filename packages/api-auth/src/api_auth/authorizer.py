@@ -13,8 +13,10 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from tsugite_db.models import AccessLog, Event
 from tsugite_db.session import engine
+from tsugite_logging import lambda_entry, parameters
 
 
+@lambda_entry
 def handler(event, context):
     ctx = event.get("requestContext", {})
     fields = {
@@ -28,11 +30,13 @@ def handler(event, context):
         result = authorize_event(event, fields)
     except Exception as exc:
         fields.update(failed=True, reason=type(exc).__name__)
-        emit("invoke.authorization", **fields)
+        emit("invoke.authorization", exception=exc, **fields)
         raise
     if not result["isAuthorized"]:
         fields.setdefault("reason", "authorization_denied")
         emit("invoke.authorization", status=403, **fields)
+    else:
+        emit("invoke.authorization", status=200, **fields)
     return result
 
 
@@ -48,11 +52,17 @@ def authorize_event(event, fields):
     if len(parts) < 6 or parts[1:3] != ["api", "invoke"]:
         return {"isAuthorized": False}
     key, environment, project = parts[3:6]
+    fields["path_params"] = parameters(
+        zip(("key", "environment", "project"), parts[3:6], strict=True),
+        {"key", "environment", "project"},
+    )
     with Session(engine()) as db:
         try:
             actor = invocation_actor(db, token, headers)
             fields["actor_id"] = actor.subject
+            fields["trace_id"] = actor.trace_id
         except HTTPException as exc:
+            fields["exception"] = exc
             if exc.status_code >= 500:
                 fields.update(failed=True, reason="authentication_service_error")
             return {"isAuthorized": False}
@@ -72,6 +82,7 @@ def authorize_event(event, fields):
             if pattern:
                 check_operation(db, asset, actor, method + " " + pattern, project)
         except HTTPException as exc:
+            fields["exception"] = exc
             if isinstance(exc, OperationalRepair):
                 fields.update(exc.fields)
             elif exc.status_code >= 500:

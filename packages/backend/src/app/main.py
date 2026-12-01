@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from mangum import Mangum
+from tsugite_logging import lambda_entry
 
 from app.apis import catalog, chat, gateway, inquiries
 from app.apis.governance import router as governance
@@ -78,4 +79,4 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
-handler = Mangum(app, lifespan="off")
+handler = lambda_entry(Mangum(app, lifespan="off"))

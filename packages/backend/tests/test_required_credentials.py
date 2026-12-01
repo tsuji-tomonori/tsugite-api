@@ -395,7 +395,22 @@ def test_oauth_exchange_keeps_original_token_valid(portal, specify_type):
     assert exchanged.status_code == 200
     result = exchanged.json()
     assert result["issued_token_type"] == token_type and result["token_type"] == "Bearer"
+    import jwt
+    from app.core.access_token import signer
+    from app.core.auth import identify
+
+    session = identify(form["subject_token"]).trace_id
     for access_token in (credential["access_token"], result["access_token"]):
+        assert (
+            jwt.decode(
+                access_token[4:],
+                signer(),
+                algorithms=["HS256"],
+                audience="tsugite-invoke",
+                options={"verify_exp": False, "verify_iat": False},
+            )["origin_jti"]
+            == session
+        )
         invoked = portal.get(invoke_url, headers={"Authorization": f"Bearer {access_token}"})
         assert invoked.status_code == 200 and invoked.headers["x-request-id"]
 

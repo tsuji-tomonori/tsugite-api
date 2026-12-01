@@ -25,7 +25,7 @@ def policy(monkeypatch):
     session.return_value.__enter__.return_value = db
     monkeypatch.setattr(authorizer, "engine", Mock())
     monkeypatch.setattr(authorizer, "Session", session)
-    actor = SimpleNamespace(subject="reader", key_id="key", projects={"project"})
+    actor = SimpleNamespace(trace_id="session", subject="reader", key_id="key", projects={"project"})
     asset = SimpleNamespace(id="asset", owner="owner", spec='{"paths":{"/items":{"get":{}}}}')
     for name, value in {
         "invocation_actor": actor,

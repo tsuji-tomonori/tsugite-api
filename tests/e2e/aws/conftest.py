@@ -41,6 +41,10 @@ def resources(aws, tmp_path_factory):
     resources = template["Resources"]
     sample_ids = set(STOCK_FUNCTIONS.values())
     role_ids = {resources[name]["Properties"]["Role"]["Fn::GetAtt"][0] for name in sample_ids}
+    role_ids.update(
+        resources[name]["Properties"]["Environment"]["Variables"]["PORTAL_RUNTIME_ROLE"]["Fn::GetAtt"][0]
+        for name in sample_ids
+    )
     ids = sample_ids | role_ids
     selected = {k: v for k, v in resources.items() if v["Type"] in kinds or k in ids}
 
