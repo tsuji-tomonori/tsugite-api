@@ -294,8 +294,9 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
         expect(admin.get_by_role("link", name="企画部", exact=True)).to_be_visible()
         for width in (320, 768, 1440):
             admin.set_viewport_size({"width": width, "height": 960})
-            create = admin.get_by_role("link", name="部署を作成", exact=True).bounding_box()
-            count = admin.get_by_text(re.compile(r"^全 \d+ 件$")).bounding_box()
+            toolbar = admin.locator(".directory-toolbar")
+            create = toolbar.get_by_role("link", name="部署を作成", exact=True).bounding_box()
+            count = toolbar.get_by_text(re.compile(r"^全 \d+ 件$")).bounding_box()
             description = admin.get_by_text("親部署は一覧に表示されます。", exact=False).bounding_box()
             region = admin.get_by_role("region", name="部署一覧").bounding_box()
             assert create and count and description and region
