@@ -173,3 +173,52 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][2]))
     detail = render(view.task_board)[1].toxml()
     assert "自分の担当" in detail and "この段階を承認" in detail
+
+
+def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> None:
+    """確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": False, "subject": "me"}
+    inquiry = {
+        "inquiry_id": "waiting",
+        "question": "利用開始日",
+        "answer": "本日です",
+        "awaiting_confirmation": True,
+    }
+    completed = {
+        "inquiry_id": "completed",
+        "question": "利用終了日",
+        "answer": "月末です",
+        "awaiting_confirmation": False,
+    }
+    review = {
+        "at": "2026-12-01T00:00:00+00:00",
+        "name": "在庫",
+        "action": "publication.approve",
+        "detail": "仕様を確認",
+        "project": "supply",
+        "environment": "sandbox",
+    }
+    view.ctx["board"] = {
+        "scope": "project/unknown",
+        "offsets": {"history": 20},
+        "grants": [],
+        "publications": [],
+        "unanswered": [],
+        "answered": [inquiry, completed],
+        "reviews": [{**review, "final": True}, {**review, "final": False}],
+        "history": [completed] * 21,
+    }
+
+    dom = render(view.task_board)[1].toxml()
+
+    assert all(
+        label in dom
+        for label in (
+            "利用者確認待ち",
+            "利用終了日",
+            "途中段階の判断履歴",
+            "前へ",
+            "次へ",
+        )
+    )

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from actions.audit import audit_filter, audit_page, download_audit
 from content.access_log_display import local_time
+from content.button_style import button_classes
 from content.portal_labels import ACTIONS, LABEL
 from puepy import t
 from runtime.portal_ui import action, ctx
@@ -22,7 +23,7 @@ def audit_search(request_id: str, selected_action: str) -> None:
             options=[("", "すべての操作"), *ACTIONS.items()],
             text=selected_action,
         )
-        t.button("絞り込む", type="submit", classes="btn btn-primary")
+        t.button("絞り込む", type="submit", classes=button_classes("view"))
 
 
 def audit_view() -> None:
@@ -56,6 +57,6 @@ def audit_view() -> None:
                     t.td(row["request_id"], classes="mono")
     with t.div(classes="pager"):
         if ctx["audit_offset"]:
-            btn("新しい記録", audit_page, ctx["audit_offset"] - 30)
+            btn("新しい記録", audit_page, ctx["audit_offset"] - 30, intent="view")
         if len(ctx["rows"]) > 30:
-            btn("以前の記録", audit_page, ctx["audit_offset"] + 30)
+            btn("以前の記録", audit_page, ctx["audit_offset"] + 30, intent="view")

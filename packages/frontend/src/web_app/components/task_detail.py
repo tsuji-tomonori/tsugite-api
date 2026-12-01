@@ -13,6 +13,7 @@ from actions.task_board import (
     save_assignee,
 )
 from content.access_log_display import local_time
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL
 from js import document
@@ -59,7 +60,7 @@ def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
     t.button(
         label,
         type="button",
-        classes="btn btn-primary task-submit",
+        classes=button_classes("execute") + " task-submit",
         on_click=action(process_card, ctx["board"], fn, *args),
     )
 
@@ -79,7 +80,15 @@ def assignment_field(row: dict[str, Any], stage: dict[str, Any], kind: str, fiel
         params = dict(kind=kind, key=row["id"], revision=row["revision"], node=stage["node"])
         people = ctx["board"].get("candidates", {}).get(field_id)
         if people is None:
-            btn("担当者を変更", process_card, ctx["board"], choose_assignee, params, field_id)
+            btn(
+                "担当者を変更",
+                process_card,
+                ctx["board"],
+                choose_assignee,
+                params,
+                field_id,
+                intent="view",
+            )
         else:
             field(
                 "担当者",
@@ -91,7 +100,15 @@ def assignment_field(row: dict[str, Any], stage: dict[str, Any], kind: str, fiel
                 ],
                 text=who or "",
             )
-            btn("担当を保存", process_card, ctx["board"], save_assignee, params, field_id)
+            btn(
+                "担当を保存",
+                process_card,
+                ctx["board"],
+                save_assignee,
+                params,
+                field_id,
+                intent="execute",
+            )
     elif stage["reviewer"].startswith("person/"):
         t.p("個人宛て　自分の担当")
     else:
@@ -138,7 +155,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
                         False,
                         reason,
                         node,
-                        danger=True,
+                        intent="danger",
                     )
             else:
                 field("判断理由", reason, required=input_rule("decision-reason"))
@@ -153,7 +170,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
                         "reject",
                         reason,
                         node,
-                        danger=True,
+                        intent="danger",
                     )
 
     if actionable:
@@ -183,7 +200,14 @@ def inquiry_detail(row: dict[str, Any], actionable: bool) -> None:
             t.p("回答済み")
             t.p(row["answer"], classes="chat-text")
             if row.get("awaiting_confirmation") and row.get("own"):
-                btn("回答を確認して完了", process_card, ctx["board"], confirm_answer, key)
+                btn(
+                    "回答を確認して完了",
+                    process_card,
+                    ctx["board"],
+                    confirm_answer,
+                    key,
+                    intent="execute",
+                )
         else:
             t.p("運営の回答待ち")
 

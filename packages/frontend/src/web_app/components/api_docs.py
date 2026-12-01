@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlencode
 from apis import access as access_api
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, credential_headers, fetch
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
 from js import document, window
@@ -299,7 +300,7 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, en
         def use_example(event: Any) -> None:
             document.getElementById(element_id).value = stringify(sample)
 
-        t.button("入力例を使用", type="button", classes="btn", on_click=use_example)
+        t.button("入力例を使用", type="button", classes=button_classes("view"), on_click=use_example)
 
 
 def curl_command(url: str, options: dict[str, Any]) -> str:
@@ -388,7 +389,10 @@ def try_operation(
             await go(console_url(asset["id"], method.upper() + " " + path, env, project))
 
         t.button(
-            "この操作をAPIクライアントで試す", type="button", classes="btn", on_click=action(open_client)
+            "この操作をAPIクライアントで試す",
+            type="button",
+            classes=button_classes("view"),
+            on_click=action(open_client),
         )
     for i, param in enumerate(params):
         if param["in"] in ("query", "path"):
@@ -438,7 +442,12 @@ def try_operation(
             document.getElementById(prefix + "-body").value = example_text
             update_media(example_text)
 
-        t.button("本文の入力例を使用", type="button", classes="btn", on_click=use_body_example)
+        t.button(
+            "本文の入力例を使用",
+            type="button",
+            classes=button_classes("view"),
+            on_click=use_body_example,
+        )
 
     with t.label(classes="scope-choice"):
         t.input(type="checkbox", id=prefix + "-save-inputs", required=input_rule("trial-history"))
@@ -552,7 +561,7 @@ def try_operation(
                 document.getElementById(prefix + "-curl").textContent
             )
             notice = document.getElementById(prefix + "-copied")
-            notice.textContent = "コピーしました"
+            notice.textContent = "✓ コピーしました"
             await asyncio.sleep(2)
             notice.textContent = ""
         except Exception:
@@ -563,27 +572,28 @@ def try_operation(
     def audit_lookup(event: Any) -> None:
         action(trace_lookup, str(event.currentTarget.dataset.trace))(event)
 
-    t.button(submit_label, type="button", classes="btn btn-primary", on_click=submit)
+    t.button(submit_label, type="button", classes=button_classes("execute"), on_click=submit)
     t.pre("", id=prefix + "-response", classes="code", aria_live="polite")
     with t.section(id=prefix + "-replay", hidden=True):
         t.h4("今回のcurlコマンド")
         t.p("シェル変数 ACCESS_TOKEN に、この認証情報の有効なアクセストークンを設定してください。")
         t.pre("", id=prefix + "-curl", classes="code")
-        t.button(
-            "コマンドをコピー",
-            type="button",
-            classes="btn",
-            on_click=lambda event: asyncio.ensure_future(copy_and_report()),
-        )
-        t.span("", role="status", id=prefix + "-copied")
-    t.button(
-        "この実行の業務操作履歴",
-        type="button",
-        classes="btn",
-        hidden=True,
-        id=prefix + "-audit",
-        on_click=audit_lookup,
-    )
+        with t.div(classes="btn-grouping"):
+            t.button(
+                "コマンドをコピー",
+                type="button",
+                classes=button_classes("execute"),
+                on_click=lambda event: asyncio.ensure_future(copy_and_report()),
+            )
+            t.button(
+                "この実行の業務操作履歴",
+                type="button",
+                classes=button_classes("view"),
+                hidden=True,
+                id=prefix + "-audit",
+                on_click=audit_lookup,
+            )
+            t.span("", role="status", id=prefix + "-copied")
 
 
 def operation_definition(
