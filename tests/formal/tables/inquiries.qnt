@@ -6,13 +6,14 @@ module inquiries {
     "answer|TEXT|nullable",
     "at|DATETIME|required",
     "answered_at|DATETIME|nullable",
+    "awaiting_confirmation|BOOLEAN|nullable",
     "revision|INTEGER|required"
   ]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")
   pure val createdAt = 7
-  pure val additions: List[(int, str)] = []
+  pure val additions: List[(int, str)] = [(17, "awaiting_confirmation")]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
 

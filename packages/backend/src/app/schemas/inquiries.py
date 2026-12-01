@@ -31,6 +31,10 @@ class InquiryRecord(BaseModel):
     answer: str | None
     #: 問い合わせ受付日時
     at: DatabaseTime
+    #: 回答後に利用者の確認を待っているか
+    awaiting_confirmation: bool = False
+    #: 閲覧者本人の問い合わせか
+    own: bool = False
     #: 回答日時
     answered_at: DatabaseTime | None
 

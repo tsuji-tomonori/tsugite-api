@@ -19,6 +19,8 @@ class Message(Input):
 
 #: 自分が判断を終えた承認依頼
 class TaskReview(BaseModel):
+    #: この判断が申請全体を終了したか
+    final: bool = True
     #: 判断時刻
     at: DatabaseTime
     #: 対象商品の名称

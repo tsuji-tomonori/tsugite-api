@@ -1377,10 +1377,11 @@
       "status": "approved"
     }
   ],
-  "inquiries.inquiryTest": [
+  "inquiries.confirmationTest": [
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
       "operation": "init",
       "outcome": "idle",
       "pendingVersion": 0,
@@ -1391,6 +1392,7 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
       "operation": "submit",
       "outcome": "created",
       "pendingVersion": 0,
@@ -1401,6 +1403,75 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
+      "operation": "confirm",
+      "outcome": "conflict",
+      "pendingVersion": 0,
+      "previousAnswer": "",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "audits": 1,
+      "confirmed": false,
+      "operation": "adminReply",
+      "outcome": "allowed",
+      "pendingVersion": 0,
+      "previousAnswer": "",
+      "requested": "確認しました",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "audits": 1,
+      "confirmed": false,
+      "operation": "otherConfirm",
+      "outcome": "forbidden",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "audits": 1,
+      "confirmed": true,
+      "operation": "confirm",
+      "outcome": "allowed",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "確認しました",
+      "audits": 1,
+      "confirmed": true,
+      "operation": "confirm",
+      "outcome": "allowed",
+      "pendingVersion": 0,
+      "previousAnswer": "確認しました",
+      "requested": "",
+      "submitted": true
+    }
+  ],
+  "inquiries.inquiryTest": [
+    {
+      "answer": "",
+      "audits": 0,
+      "confirmed": false,
+      "operation": "init",
+      "outcome": "idle",
+      "pendingVersion": 0,
+      "previousAnswer": "",
+      "requested": "",
+      "submitted": false
+    },
+    {
+      "answer": "",
+      "audits": 0,
+      "confirmed": false,
       "operation": "submit",
       "outcome": "created",
       "pendingVersion": 0,
@@ -1411,6 +1482,18 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
+      "operation": "submit",
+      "outcome": "created",
+      "pendingVersion": 0,
+      "previousAnswer": "",
+      "requested": "",
+      "submitted": true
+    },
+    {
+      "answer": "",
+      "audits": 0,
+      "confirmed": false,
       "operation": "otherReply",
       "outcome": "forbidden",
       "pendingVersion": 0,
@@ -1421,6 +1504,7 @@
     {
       "answer": "確認しました",
       "audits": 1,
+      "confirmed": false,
       "operation": "adminReply",
       "outcome": "allowed",
       "pendingVersion": 0,
@@ -1433,6 +1517,7 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
       "operation": "init",
       "outcome": "idle",
       "pendingVersion": 0,
@@ -1443,6 +1528,7 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
       "operation": "submit",
       "outcome": "created",
       "pendingVersion": 0,
@@ -1453,6 +1539,7 @@
     {
       "answer": "",
       "audits": 0,
+      "confirmed": false,
       "operation": "beginReply",
       "outcome": "idle",
       "pendingVersion": 1,
@@ -1463,6 +1550,7 @@
     {
       "answer": "確認しました",
       "audits": 1,
+      "confirmed": false,
       "operation": "adminReply",
       "outcome": "allowed",
       "pendingVersion": 1,
@@ -1473,6 +1561,7 @@
     {
       "answer": "確認しました",
       "audits": 1,
+      "confirmed": false,
       "operation": "finishReply",
       "outcome": "conflict",
       "pendingVersion": 0,
@@ -1483,6 +1572,7 @@
     {
       "answer": "確認しました",
       "audits": 1,
+      "confirmed": false,
       "operation": "adminReply",
       "outcome": "allowed",
       "pendingVersion": 0,
@@ -1493,6 +1583,7 @@
     {
       "answer": "確認しました",
       "audits": 1,
+      "confirmed": false,
       "operation": "adminReply",
       "outcome": "conflict",
       "pendingVersion": 0,
@@ -3026,6 +3117,126 @@
       }
     }
   ],
+  "task_reviews.intermediateTest": [
+    {
+      "audits": 0,
+      "operation": "init",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": []
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
+      "visible": {
+        "#set": []
+      }
+    },
+    {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "step.approve"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "step.approve"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "audits": 0,
+      "operation": "record",
+      "published": false,
+      "reader": "alice",
+      "recorded": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "alice",
+              "step.approve"
+            ]
+          }
+        ]
+      },
+      "seen": {
+        "#map": [
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ]
+      },
+      "status": 0,
+      "tab": 0,
+      "visible": {
+        "#set": [
+          {
+            "#tup": [
+              "alice",
+              "approve"
+            ]
+          },
+          {
+            "#tup": [
+              "alice",
+              "step.approve"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "task_reviews.personalReviewsTest": [
     {
       "audits": 0,
@@ -3351,6 +3562,88 @@
           }
         ]
       }
+    }
+  ],
+  "taskassignment.handoffTest": [
+    {
+      "assignee": "",
+      "code": 0,
+      "done": false,
+      "operation": "init",
+      "stale": false,
+      "whom": ""
+    },
+    {
+      "assignee": "",
+      "code": 422,
+      "done": false,
+      "operation": "assign",
+      "stale": false,
+      "whom": "outside"
+    },
+    {
+      "assignee": "",
+      "code": 422,
+      "done": false,
+      "operation": "assign",
+      "stale": false,
+      "whom": "applicant"
+    },
+    {
+      "assignee": "first",
+      "code": 200,
+      "done": false,
+      "operation": "assign",
+      "stale": false,
+      "whom": "first"
+    },
+    {
+      "assignee": "first",
+      "code": 409,
+      "done": false,
+      "operation": "assign",
+      "stale": true,
+      "whom": "second"
+    },
+    {
+      "assignee": "first",
+      "code": 403,
+      "done": false,
+      "operation": "decide",
+      "stale": false,
+      "whom": "second"
+    },
+    {
+      "assignee": "",
+      "code": 200,
+      "done": false,
+      "operation": "assign",
+      "stale": false,
+      "whom": ""
+    },
+    {
+      "assignee": "second",
+      "code": 200,
+      "done": false,
+      "operation": "assign",
+      "stale": false,
+      "whom": "second"
+    },
+    {
+      "assignee": "second",
+      "code": 403,
+      "done": false,
+      "operation": "decide",
+      "stale": false,
+      "whom": "first"
+    },
+    {
+      "assignee": "second",
+      "code": 200,
+      "done": true,
+      "operation": "decide",
+      "stale": false,
+      "whom": "second"
     }
   ],
   "usagereview.orderedTest": [

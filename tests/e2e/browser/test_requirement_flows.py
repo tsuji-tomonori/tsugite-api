@@ -112,7 +112,9 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     check_controls(page, axe_script)
     capture(page, "invalid-slug", "識別名に修正理由が表示され、他の入力が維持されている")
     slug.fill("stock-edit")
-    page.locator("#sandbox").select_option(index=1)
+    page.locator("#sandbox").select_option(label="公開HTTPS URLを入力")
+    destination = page.locator("#url-sandbox")
+    destination.fill("https://inventory.example.org/v1")
     page.route(
         "**/api/apis", lambda route: route.fulfill(status=401, json={"detail": "ログインしてください"})
     )
@@ -120,6 +122,8 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     page.get_by_role("button", name="提供チーム", exact=True).click()
     expect(name).to_have_value("在庫照会の編集")
     expect(slug).to_have_value("stock-edit")
+    expect(destination).to_be_visible()
+    expect(destination).to_have_value("https://inventory.example.org/v1")
     capture(page, "resumed-editor", "同じ提供者で再ログインした後の編集内容")
 
 
@@ -530,7 +534,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
         "link", name="タスク"
     ).click()
-    expect(page.get_by_text("自分の対応待ち 2件", exact=True)).to_be_visible()
+    expect(page.get_by_text("このページのタスク 2件", exact=True)).to_be_visible()
     pending = page.get_by_role("region", name="要対応", exact=True)
     done = page.get_by_role("region", name="完了", exact=True)
     approval = pending.get_by_role("article").filter(has_text="公開承認依頼")
@@ -541,12 +545,26 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     approval.get_by_role("button", name="この段階を承認").click()
     expect(approval.get_by_label("判断理由")).to_be_focused()
     approval.get_by_label("判断理由").fill("仕様と接続先を確認")
-    approval.drag_to(done)
+    approval.drag_to(page.locator(".task-drop"), source_position={"x": 7, "y": 7})
     expect(done).to_contain_text("仕様と接続先を確認")
     expect(approval).to_have_count(0)
     inquiry.get_by_label("回答", exact=False).fill("本日から利用できます")
     inquiry.get_by_role("button", name="回答を送信").press("Enter")
-    expect(done).to_contain_text("本日から利用できます")
+    waiting = page.get_by_role("region", name="利用者確認待ち")
+    expect(waiting).to_contain_text("本日から利用できます")
+    expect(waiting.get_by_role("button", name="回答を確認して完了")).to_have_count(0)
+    browser = page.context.browser
+    assert browser
+    reader = browser.new_page()
+    try:
+        open_portal(api, reader, "利用チーム")
+        reader.goto(str(api.base_url) + "/#/tasks")
+        reader.get_by_role("button", name="回答を確認して完了").click()
+        expect(reader.get_by_role("region", name="完了", exact=True)).to_contain_text(
+            "本日から利用できます"
+        )
+    finally:
+        reader.close()
     page.reload()
     expect(done).to_contain_text("仕様と接続先を確認")
     expect(done).to_contain_text("本日から利用できます")
@@ -559,3 +577,47 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
         == "本日から利用できます"
     )
     capture(page, "completed-tasks", "再読込後の完了列に残った本人の承認理由と問い合わせの回答")
+
+
+def test_assign_review_from_board(portal_session: PortalSession) -> None:
+    """審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。"""
+    api, page, capture = portal_session
+    admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    candidate = (
+        api.post(
+            "/api/members",
+            headers=admin,
+            json={"email": "colleague@example.test", "full_name": "審査 花子", "project": "supply"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    url, _ = publish(api, owner, FORM)
+    api.post(
+        url + "/requests",
+        headers=user,
+        json={"environment": "sandbox", "project": "finance", "reason": "検証"},
+    ).raise_for_status()
+    open_portal(api, page, "提供チーム")
+    page.goto(str(api.base_url) + "/#/tasks")
+    pending = page.get_by_role("region", name="要対応", exact=True)
+    active = page.get_by_role("region", name="担当中")
+    card = active.get_by_role("article")
+    expect(pending).to_contain_text("未割当")
+    pending.get_by_role("button", name="担当者を変更").click()
+    pending.get_by_label("担当者", exact=True).select_option(candidate["subject"])
+    pending.get_by_role("button", name="担当を保存").click()
+    expect(card).to_contain_text("審査 花子")
+    page.get_by_label("審査タスクの表示").select_option("mine")
+    expect(card).to_have_count(0)
+    page.get_by_label("審査タスクの表示").select_option("project/supply")
+    expect(card).to_contain_text("審査 花子")
+    expect(card.get_by_role("button", name="この段階を承認")).to_have_count(0)
+    card.get_by_role("button", name="担当者を変更").click()
+    card.get_by_label("担当者", exact=True).select_option("provider")
+    card.get_by_role("button", name="担当を保存").click()
+    expect(card).to_contain_text("自分の担当")
+    capture(page, "assigned-review", "提供プロジェクトの利用審査を引き取り、担当中のカードで判断できる")
+    card.get_by_label("判断理由").fill("提供条件を確認")
+    card.get_by_role("button", name="この段階を承認").click()
+    expect(page.get_by_role("region", name="完了", exact=True)).to_contain_text("提供条件を確認")

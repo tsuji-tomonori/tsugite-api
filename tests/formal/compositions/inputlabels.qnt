@@ -26,7 +26,7 @@ module inputlabels {
     "name", "offer-instructions", "offer-target", "offer-terms", "org-parent", "org-title",
     "policy-metadata", "policy-titles", "policy-unit", "product-tag-dictionary", "profile-display-name",
     "publication-guidelines", "release-note", "responsible", "review-attribute",
-    "review-parents", "search", "spec", "spec-file", "summary", "theme", "trial-history"
+    "review-parents", "review-scope", "task-assignee", "search", "spec", "spec-file", "summary", "theme", "trial-history"
   ]
   pure val conditional = [
     "application-answer", "approval-identifier", "public-base-url", "review-comparison", "trial-body",
