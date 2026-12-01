@@ -123,22 +123,34 @@ def review_card(row: dict[str, Any], publication: bool, stage: dict[str, Any]) -
             node = stage.get("node") if row.get("reviewable") else None
             if publication:
                 field("判断理由", reason, required=input_rule("publication-reason"))
-                submit("この段階を承認", review_publication, row, True, reason, node)
-                btn(
-                    "却下",
-                    process_card,
-                    ctx["board"],
-                    review_publication,
-                    row,
-                    False,
-                    reason,
-                    node,
-                    danger=True,
-                )
+                with t.div(classes="btn-grouping"):
+                    submit("この段階を承認", review_publication, row, True, reason, node)
+                    btn(
+                        "却下",
+                        process_card,
+                        ctx["board"],
+                        review_publication,
+                        row,
+                        False,
+                        reason,
+                        node,
+                        danger=True,
+                    )
             else:
                 field("判断理由", reason, required=input_rule("decision-reason"))
-                submit("この段階を承認", decide, row, "approve", reason, node)
-                btn("却下", process_card, ctx["board"], decide, row, "reject", reason, node, danger=True)
+                with t.div(classes="btn-grouping"):
+                    submit("この段階を承認", decide, row, "approve", reason, node)
+                    btn(
+                        "却下",
+                        process_card,
+                        ctx["board"],
+                        decide,
+                        row,
+                        "reject",
+                        reason,
+                        node,
+                        danger=True,
+                    )
 
 
 def inquiry_card(row: dict[str, Any], actionable: bool) -> None:

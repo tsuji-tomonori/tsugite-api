@@ -196,6 +196,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review[approvalflow.joinTest]",
     ),
     Mutation(
+        "action-spacing",
+        "承認済み申請の操作から共通の余白を外す",
+        "packages/frontend/src/web_app/components/requests.py",
+        'with t.div(classes="btn-grouping"):\n                            btn("APIを開く"',
+        'with t.div():\n                            btn("APIを開く"',
+        "packages/frontend/tests/test_required_product_views.py::test_approved_request_links_to_client",
+    ),
+    Mutation(
         "task-board",
         "指名されていない所属者の審査を許可する",
         "packages/backend/src/app/core/task_assignment.py",

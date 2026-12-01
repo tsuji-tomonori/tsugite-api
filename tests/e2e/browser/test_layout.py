@@ -8,6 +8,7 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 from packages.tools.demo.seed_marketplace import seed
+from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
@@ -41,6 +42,42 @@ def assert_button_markers(page: Page) -> None:
     assert not violations, (page.url, violations)
 
 
+def assert_action_spacing(page: Page) -> None:
+    """各操作のクリック領域の間隔を、折り返しや入れ子の配置も含めて実測する。"""
+    actions = page.locator(
+        'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label'
+    )
+    violations = actions.evaluate_all("""elements => {
+        const controls = elements.filter(el => el.checkVisibility({visibilityProperty: true}));
+        const label = el => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 24) || el.id;
+        const boxes = controls.flatMap(el => [...el.getClientRects()]
+            .filter(r => r.width && r.height).map(r => ({el, r}))).sort((a, b) => a.r.top - b.r.top);
+        const violations = [];
+        for (const [i, a] of boxes.entries()) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const b = boxes[j];
+                const dy = b.r.top - a.r.bottom;
+                if (dy >= 16) break;
+                if (a.el.contains(b.el) || b.el.contains(a.el) ||
+                    a.el.control === b.el || b.el.control === a.el) continue;
+                const dx = Math.max(a.r.left - b.r.right, b.r.left - a.r.right);
+                const gap = Math.max(dx, dy);
+                let minimum = 4;
+                if (a.el.matches('.btn') && b.el.matches('.btn')) minimum = 16;
+                if (a.el.parentElement === b.el.parentElement) {
+                    if (a.el.parentElement.matches('.time-chart')) minimum = 0;
+                    if (a.el.parentElement.matches('.calendar-days')) minimum = 2;
+                }
+                if (gap < minimum - 0.01) {
+                    violations.push([label(a.el), label(b.el), gap, minimum]);
+                }
+            }
+        }
+        return violations;
+    }""")
+    assert not violations, (page.url, page.viewport_size, violations)
+
+
 def assert_layout(page: Page) -> None:
     """展開後のページ幅、関連する欄の間隔、表見出しとグラフの実寸を確認する。"""
     page.evaluate("document.fonts.ready")
@@ -59,8 +96,10 @@ def assert_layout(page: Page) -> None:
             timeout=5000,
         )
     assert_button_markers(page)
+    assert_action_spacing(page)
     page.locator("details").evaluate_all("nodes => nodes.forEach(node => node.open = true)")
     assert_button_markers(page)
+    assert_action_spacing(page)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for bar in page.locator(".time-bar").evaluate_all(
         "els => els.map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height])"
@@ -100,10 +139,25 @@ def assert_layout(page: Page) -> None:
 
 
 def inspect_screen(page: Page, case: pytest.Item, role: str, label: str) -> None:
-    for width in (320, 1440):
+    details = page.locator("details")
+    initial = details.evaluate_all("nodes => nodes.map(node => node.open)")
+    for width in (320, 768, 1440):
+        details.evaluate_all(
+            "(nodes, initial) => nodes.forEach((node, i) => node.open = initial[i])", initial
+        )
         page.set_viewport_size({"width": width, "height": 900})
         try:
             assert_layout(page)
+            if role == "consumer" and label == "自分の申請":
+                row = (
+                    page.get_by_role("row")
+                    .filter(has=page.get_by_role("button", name="APIを開く", exact=True))
+                    .first
+                )
+                expect(row.get_by_role("button", name="APIクライアントで開く")).to_be_visible()
+                capture_image(
+                    case, "layout", row, f"request-actions-{width}", f"承認済みの申請・画面幅{width}px"
+                )
         except AssertionError:
             capture_image(case, "layout", page, f"{role}-{label}-{width}", label)
             raise
@@ -147,6 +201,8 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
         api.put(
             "workspace/units/planning", headers=admin, json={"kind": "department", "name": "業務企画部"}
         ).raise_for_status()
+        with httpx.Client(base_url=url, trust_env=False) as portal:
+            approved(portal, headers(portal, "provider"), headers(portal, "consumer"))
         roles = ["consumer", "provider", "admin", "auditor"]
         for unit in ("planning", "finance"):
             email = unit + "@example.org"
@@ -178,6 +234,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page.goto(url)
                 expect(page.get_by_role("button", name="利用チーム", exact=True)).to_be_visible()
                 assert_button_markers(page)
+                assert_action_spacing(page)
                 page.evaluate("token => sessionStorage.setItem('access', token)", token)
                 page.reload()
                 nav = page.get_by_role("navigation", name="ポータル")
