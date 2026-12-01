@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from urllib.parse import quote
 
 from actions.members import change_admin_role, member_add, member_page, member_remove
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from puepy import t
 from routing.portal_navigation import go
@@ -35,7 +36,7 @@ def invite_form(projects: Sequence[str], *, expanded: bool = False) -> None:
             "member-project",
             options=[(p, p) for p in projects],
         )
-        t.button("追加する", type="submit", classes="btn btn-primary")
+        t.button("追加する", type="submit", classes=button_classes("execute"))
 
 
 def members_view() -> None:
@@ -60,12 +61,17 @@ def members_view() -> None:
                             "管理者権限を剥奪" if row.get("admin") else "管理者権限を付与",
                             change_admin_role,
                             row,
-                            danger=bool(row.get("admin")),
+                            intent="danger" if row.get("admin") else "execute",
                         )
-                        btn("プロフィールを編集", go, "member-profile/" + quote(row["subject"], safe=""))
+                        btn(
+                            "プロフィールを編集",
+                            go,
+                            "member-profile/" + quote(row["subject"], safe=""),
+                            intent="view",
+                        )
                     if row["subject"] != ctx["me"]["subject"]:
-                        btn("削除", member_remove, row, danger=True)
+                        btn("削除", member_remove, row, intent="danger")
     if data["next"]:
-        btn("次のユーザー", member_page, data["next"])
+        btn("次のユーザー", member_page, data["next"], intent="view")
     if ctx.get("member_cursor"):
-        btn("先頭に戻る", member_page, "")
+        btn("先頭に戻る", member_page, "", intent="view")

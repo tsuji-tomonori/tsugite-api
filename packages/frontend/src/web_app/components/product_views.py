@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from apis import client
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -53,7 +54,7 @@ def field_row(spec: dict[str, Any]) -> None:
                 classes="form-control field-values",
                 required=input_rule("application-values"),
             )
-        t.button("項目を削除", type="button", classes="btn", data_remove="yes")
+        t.button("項目を削除", type="button", classes=button_classes("view"), data_remove="yes")
 
 
 def step_label(step: str) -> str:
@@ -182,7 +183,7 @@ def step_row(step: str, units: list[dict[str, Any]]) -> None:
                 type="text",
                 required=input_rule("approval-identifier", step in ("person/", "unit/")),
             )
-        t.button("段階を削除", type="button", classes="btn", data_remove="step")
+        t.button("段階を削除", type="button", classes=button_classes("view"), data_remove="step")
 
 
 def change_step_target(event: Any) -> None:
@@ -277,13 +278,15 @@ def offer_editor(
                         step_row(step, units)
                 with t.div(id=prefix + "-step-template", hidden=True):
                     step_row("provider", units)
-                t.button("承認段階を追加", type="button", classes="btn", data_add="step")
+                t.button(
+                    "承認段階を追加", type="button", classes=button_classes("view"), data_add="step"
+                )
             with t.div(id=prefix + "-fields"):
                 for spec in rule.get("fields", []):
                     field_row(spec)
             with t.div(id=prefix + "-template", hidden=True):
                 field_row({})
-            t.button("申請項目を追加", type="button", classes="btn", data_add="yes")
+            t.button("申請項目を追加", type="button", classes=button_classes("view"), data_add="yes")
 
 
 def read_offer(env: str, value: Callable[[str], str]) -> dict[str, Any]:

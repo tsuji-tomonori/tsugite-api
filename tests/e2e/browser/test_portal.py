@@ -329,16 +329,19 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             link = page.locator(".asset-title").first
             expect(link).to_be_visible()
             page.locator("summary").filter(has_text="検索条件").click()
-            primary = page.get_by_role("button", name="検索", exact=True)
+            search = page.get_by_role("button", name="検索", exact=True)
+            logout = page.get_by_role("button", name="ログアウト", exact=True)
             mode = page.get_by_label("表示モード")
             for theme, link_color in (("light", "rgb(37, 36, 32)"), ("dark", "rgb(239, 238, 235)")):
                 mode.select_option(theme)
                 expect(link).to_have_css("color", link_color)
-                expect(primary).to_have_css("background-color", link_color)
+                expect(logout).to_have_css("background-color", link_color)
+                surface = "rgb(255, 255, 255)" if theme == "light" else "rgb(25, 24, 22)"
+                expect(search).to_have_css("background-color", surface)
                 expect(page.locator("body")).to_have_css(
                     "background-color", "rgb(249, 249, 249)" if theme == "light" else "rgb(16, 15, 14)"
                 )
-                expect(primary).to_have_css("border-radius", "4px")
+                expect(search).to_have_css("border-radius", "4px")
                 expect(page.locator(".result-table").first).to_have_css("border-radius", "4px")
                 expect(page.locator(".form-select").first).to_have_css("border-radius", "4px")
                 readings = [
@@ -346,7 +349,8 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     for label, item in (
                         ("本文", page.locator(".description").first),
                         ("リンク", link),
-                        ("主要操作", primary),
+                        ("確定操作", logout),
+                        ("検索", search),
                         ("入力", page.locator("#filter-env")),
                         ("現在地", page.locator(".nav-item.active")),
                     )
@@ -370,7 +374,13 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             page.reload()
             expect(mode).to_have_value("dark")
             navigate(page, "提供するAPI")
-            page.get_by_role("button", name="APIを登録").click()
+            registration = page.get_by_role("button", name="APIを登録")
+            expect(registration).to_have_css("background-color", "rgb(25, 24, 22)")
+            registration.click()
+            for name in ("下書きを保存", "保存して公開申請"):
+                expect(page.get_by_role("button", name=name, exact=True)).to_have_css(
+                    "background-color", "rgb(239, 238, 235)"
+                )
             page.get_by_label("API名（必須）", exact=True).fill("入力中のAPI")
             mode.select_option("light")
             expect(page.get_by_label("API名（必須）", exact=True)).to_have_value("入力中のAPI")

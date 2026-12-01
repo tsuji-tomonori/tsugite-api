@@ -100,7 +100,7 @@ def asset_tag_editor(dictionary: dict[str, Any]) -> None:
             text="allow" if dictionary.get("allow_custom", True) else "restrict",
         )
         t.small("この設定は、新しく商品に追加するタグに適用されます。")
-        btn("分類辞書を保存", save, primary=True)
+        btn("分類辞書を保存", save, intent="execute")
 
 
 def field_editor() -> None:
@@ -174,5 +174,5 @@ def field_editor() -> None:
         )
         t.p("リーダーには、担当するグループとその配下のメンバーが所属している値が見えます。")
         with t.div(classes="btn-grouping"):
-            btn("保存", save, primary=True)
+            btn("保存", save, intent="execute")
             link("キャンセル", "metadata", button=True)
