@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",

@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-86操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+87操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -59,6 +59,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 発行済みの認証情報を一覧する | [GET `/api/keys`](get-api-keys.md) | 共通 | list_keys_api_keys_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 従来方式のAPIキーを発行する | [POST `/api/keys`](post-api-keys.md) | 共通 | issue_api_keys_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 認証情報を失効させる | [DELETE `/api/keys/{key}`](delete-api-keys-key.md) | 共通 | revoke_api_keys__key__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する | [GET `/api/managed-grants`](get-api-managed-grants.md) | 共通 | managedGrants | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監視対象に指定できるAPIの利用先を一覧する | [GET `/api/management-targets`](get-api-management-targets.md) | 共通 | management_targets_api_management_targets_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ログイン中の利用者の所属と権限を確認する | [GET `/api/me`](get-api-me.md) | 共通 | me | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 本人の利用者プロフィールを取得する | [GET `/api/me/profile`](get-api-me-profile.md) | 共通 | my_profile_api_me_profile_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
