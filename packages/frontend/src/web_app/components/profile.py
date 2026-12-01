@@ -39,10 +39,10 @@ def view() -> None:
             required=input_rule("profile-display-name"),
         )
         with t.div(classes="btn-grouping"):
-            btn("保存する", save, profile_endpoint(page), profile["revision"], primary=True)
-            btn("再読み込み", load_profile, page)
+            btn("保存する", save, profile_endpoint(page), profile["revision"], intent="execute")
+            btn("再読み込み", load_profile, page, intent="view")
             if page != "profile":
-                btn("ユーザー管理に戻る", go, "members")
+                btn("ユーザー管理に戻る", go, "members", intent="view")
 
     directory = ctx.get("profile_directory")
     if directory:

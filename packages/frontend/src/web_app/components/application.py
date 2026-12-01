@@ -58,4 +58,4 @@ def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = 
         )
         product_views.application_form(a, field, environment)
         field("利用目的", "reason", textarea=True, required=input_rule("reason"))
-        btn("申請する", apply, a, primary=True)
+        btn("申請する", apply, a, intent="execute")

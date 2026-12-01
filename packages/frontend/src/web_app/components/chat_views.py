@@ -12,6 +12,7 @@ from apis import client
 from apis import messages as messages_api
 from apis.messages import post_inquiry, wait_for_result
 from content.access_log_display import LOG_QUESTIONS, answer_log_question
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document, window
 from puepy import t
@@ -190,7 +191,7 @@ def home(
         t.button(
             "この質問を運営に送信",
             type="button",
-            classes="btn btn-primary",
+            classes=button_classes("execute"),
             disabled=turn.get("sending", False),
             on_click=send,
         )
@@ -224,7 +225,7 @@ def home(
                         t.button(
                             question,
                             type="button",
-                            classes="btn btn-outline-secondary",
+                            classes=button_classes("execute"),
                             on_click=suggestion(question),
                         )
         with t.div(id="chat-history", classes="chat-history", role="log", aria_label="会話"):
@@ -241,7 +242,7 @@ def home(
                                 t.button(
                                     "再試行",
                                     type="button",
-                                    classes="btn",
+                                    classes=button_classes("execute"),
                                     on_click=suggestion(turn["question"]),
                                     disabled=state["busy"],
                                 )
@@ -253,7 +254,7 @@ def home(
                             t.button(
                                 "待機を中止",
                                 type="button",
-                                classes="btn",
+                                classes=button_classes("execute"),
                                 on_click=lambda event: state["task"].cancel(),
                             )
         with t.form(classes="chat-composer", on_submit=submit):
@@ -270,12 +271,12 @@ def home(
                     value=state.get("question_text", ""),
                     on_input=remember_question,
                 )
-            t.button("送信", type="submit", disabled=state["busy"], classes="btn btn-primary")
+            t.button("送信", type="submit", disabled=state["busy"], classes=button_classes("execute"))
         with t.div(classes="chat-actions"):
             t.button(
                 "運営に問い合わせる",
                 type="button",
-                classes="btn btn-outline-secondary",
+                classes=button_classes("view"),
                 on_click=contact,
                 aria_expanded="true" if state["contact"] else "false",
             )

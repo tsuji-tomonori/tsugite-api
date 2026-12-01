@@ -37,11 +37,11 @@ def monitoring_view(unit: dict[str, Any], paths: dict[str, str]) -> None:
     usage = ctx.get("workspace_usage")
     if not usage or usage["unit_id"] != unit["id"]:
         t.p("利用状況を取得できませんでした。")
-        btn("再読み込み", load)
+        btn("再読み込み", load, intent="view")
         return
     with t.div(classes="results-head"):
         t.h3("利用状況")
-        btn("更新", load)
+        btn("更新", load, intent="view")
     scope = "プロジェクト" if unit["kind"] == "project" else "部署"
     t.p(f"選択した{scope}の利用実績を集計しています。")
     with t.div(classes="stat-grid"):

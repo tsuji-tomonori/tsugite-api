@@ -15,6 +15,6 @@ SCREENS = (
         group="APIを提供する",
         order=10,
         visible=lambda user: bool(user["owners"]),
-        heading_action=lambda: btn("APIを登録", go, "register", primary=True),
+        heading_action=lambda: btn("APIを登録", go, "register", intent="view"),
     ),
 )
