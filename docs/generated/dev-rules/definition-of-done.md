@@ -127,6 +127,7 @@
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
+| 正常と該当なしでは障害通知を出さず、DB障害では実際の500の本文を記録する。 | — | [test_sample_error_log](../../../packages/sample_api/tests/test_error_logs.py#L13) |
 | 掲載中の商品の各操作で、正常・入力不正・該当なし・DB障害の実応答を公開仕様と照合する。 | — | [test_product_http_contract](../../../packages/sample_api/tests/test_http_contract.py#L25) |
 | 全商品の出品仕様がFastAPIと一致し、再生成した各YAMLを同じ内容で公開できる。 | — | [test_generated_product_contracts](../../../packages/sample_api/tests/test_products.py#L14) |
 | 全商品で5つの業務操作とヘルスチェックを実行し、商品境界とLambda応答を照合する。 | — | [test_each_product_operation_through_lambda](../../../packages/sample_api/tests/test_products.py#L32) |
@@ -134,7 +135,6 @@
 | 不良数の上限をゼロにすると、無欠点の検品ロットだけを取得できる。 | — | [test_inspection_defect_threshold_includes_zero](../../../packages/sample_api/tests/test_products.py#L93) |
 | 在庫サンプルが操作に応じたステータスとJSON応答を返す。 | 登録されている商品の在庫一覧を返す<br>指定した商品の在庫を返す<br>未登録の商品は該当なしと返す | [test_stock_response](../../../packages/sample_api/tests/test_stock_lambda.py#L36) |
 | Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | 検証環境の接頭辞を外して転送する<br>準本番環境の接頭辞を外して転送する<br>本番環境の接頭辞を外して転送する | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L61) |
-| 正常時は通知用ログを出さず、処理済み503では本文をJSONに保存する。 | — | [test_sample_error_log](../../../packages/sample_api/tests/test_stock_lambda.py#L83) |
 
 ### エージェント（7項目）
 
