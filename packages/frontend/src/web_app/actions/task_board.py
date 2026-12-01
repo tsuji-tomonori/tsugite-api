@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from apis import access, client, messages, products
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, value
 
 
 async def load_board(_page: str) -> None:
@@ -25,6 +25,7 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         messages.task_reviews(offsets.get("review", 0)),
     )
     ctx["board"] = {
+        "scope": (ctx.get("board") or {}).get("scope", "all"),
         "offsets": offsets,
         "grants": [row for row in grants if row["status"] == "pending"],
         "publications": publications,
@@ -59,3 +60,27 @@ async def process_card(
             )
         else:
             ctx.update(message=f"{exc}　最新のタスクを表示しました。", error=True)
+
+
+async def choose_assignee(params: dict[str, Any], field_id: str) -> None:
+    """担当者を選ぶ段階についてだけ候補を取得する。"""
+    board = ctx["board"]
+    rows = await messages.assignment_candidates(params)
+    board.setdefault("candidates", {})[field_id] = rows
+
+
+async def save_assignee(params: dict[str, Any], field_id: str) -> None:
+    """担当変更後は同じページの版と担当を取り直す。"""
+    await messages.assign_task({**params, "subject": value(field_id) or None})
+    await fetch_board(ctx["board"]["offsets"])
+
+
+async def confirm_answer(key: str) -> None:
+    """回答確認後にボードの列を更新する。"""
+    await messages.confirm_inquiry(key)
+    await fetch_board(ctx["board"]["offsets"])
+
+
+async def change_review_scope() -> None:
+    """閲覧中の審査を選択した宛先に絞る。"""
+    ctx["board"]["scope"] = value("review-scope")

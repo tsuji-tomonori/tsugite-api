@@ -6,7 +6,7 @@ GET `/api/inquiry-board`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inquiryBoard` · [inquiry_board:85](../../../packages/backend/src/app/apis/inquiries.py#L85)
+共通 · `inquiryBoard` · [inquiry_board:87](../../../packages/backend/src/app/apis/inquiries.py#L87)
 
 ## 入力
 
@@ -41,12 +41,16 @@ GET `/api/inquiry-board`
 | 問い合わせ本文 | unanswered[].question | 必須 | 文字列 |
 | 回答本文 | unanswered[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | unanswered[].at | 必須 | 文字列、形式 `"date-time"` |
+| 回答後に利用者の確認を待っているか | unanswered[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
+| 閲覧者本人の問い合わせか | unanswered[].own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | unanswered[].answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 回答済みの問い合わせ | answered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | answered[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | answered[].question | 必須 | 文字列 |
 | 回答本文 | answered[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | answered[].at | 必須 | 文字列、形式 `"date-time"` |
+| 回答後に利用者の確認を待っているか | answered[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
+| 閲覧者本人の問い合わせか | answered[].own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | answered[].answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 
 ### 403 application/json の項目
@@ -94,8 +98,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:101](../../../packages/backend/src/app/apis/inquiries.py#L101) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:66](../../../packages/backend/src/app/apis/inquiries.py#L66) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:103](../../../packages/backend/src/app/apis/inquiries.py#L103) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:68](../../../packages/backend/src/app/apis/inquiries.py#L68) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

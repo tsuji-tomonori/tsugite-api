@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-80操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+83操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -45,6 +45,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | サービスの稼働状態を確認する | [GET `/api/health`](get-api-health.md) | 共通 | health_api_health_get | 認証不要 |
 | 問い合わせ履歴を取得する | [GET `/api/inquiries`](get-api-inquiries.md) | 共通 | get_inquiries_api_inquiries_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 運営への問い合わせを送信する | [POST `/api/inquiries`](post-api-inquiries.md) | 共通 | submit_inquiry_api_inquiries_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 問い合わせ本人が回答を確認して完了する | [PUT `/api/inquiries/{inquiry_id}/confirmation`](put-api-inquiries-inquiry_id-confirmation.md) | 共通 | confirmInquiry | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 問い合わせに回答する | [PUT `/api/inquiries/{inquiry_id}/reply`](put-api-inquiries-inquiry_id-reply.md) | 共通 | reply_to_inquiry_api_inquiries__inquiry_id__reply_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | タスクボードの未回答列と回答済み列を同時に取得する | [GET `/api/inquiry-board`](get-api-inquiry-board.md) | 共通 | inquiryBoard | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにDELETEリクエストを転送する | [DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](delete-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -78,6 +79,8 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | APIの利用申請を一覧する | [GET `/api/requests`](get-api-requests.md) | 共通 | requests | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) | 共通 | decide | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 個人の利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) | 共通 | decidePersonal | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 審査段階の担当候補を取得する | [GET `/api/task-assignment`](get-api-task-assignment.md) | 共通 | taskCandidates | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 審査段階のプロジェクト担当者を設定または解除する | [PUT `/api/task-assignment`](put-api-task-assignment.md) | 共通 | setTaskAssignee | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 自分が手動で審査した段階を新しい順に取得する | [GET `/api/task-reviews`](get-api-task-reviews.md) | 共通 | taskReviews | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 組織の構成と利用者の所属を確認する | [GET `/api/workspace`](get-api-workspace.md) | 共通 | workspace_api_workspace_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用者の所属を解除する | [DELETE `/api/workspace/memberships`](delete-api-workspace-memberships.md) | 共通 | unassign_api_workspace_memberships_delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
