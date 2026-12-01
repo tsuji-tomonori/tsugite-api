@@ -68,7 +68,7 @@ def registration_codes(username: str, secret: str) -> None:
         status = document.getElementById("auth-copy-status")
         try:
             await window.navigator.clipboard.writeText(secret)
-            status.textContent = "設定コードをコピーしました。"
+            status.textContent = "✓ 設定コードをコピーしました。"
         except Exception:
             status.textContent = "設定コードを選択してコピーしてください。"
 
