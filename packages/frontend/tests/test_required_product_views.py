@@ -280,9 +280,10 @@ def test_approved_request_links_to_client(portal_module: Module, right: dict[str
         term in visible(doc)
         for term in ("在庫照会", "finance", "年度末の棚卸", "利用目的を確認", "利用中")
     )
-    assert {"APIを開く", "APIクライアントで開く"} <= {
-        visible(b) for b in doc.getElementsByTagName("button")
-    }
+    buttons = list(doc.getElementsByTagName("button"))
+    assert [visible(button) for button in buttons] == ["APIを開く", "APIクライアントで開く"]
+    group = buttons[0].parentNode
+    assert buttons[1].parentNode is group and "btn-grouping" in group.getAttribute("class").split()
 
 
 def test_pending_request_can_be_withdrawn(portal_module: Module, right: dict[str, Any]) -> None:

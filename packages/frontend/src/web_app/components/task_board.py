@@ -78,25 +78,27 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
             t.p(publication_status(row))
             t.a("申請の詳細", href="#/api/" + key)
             field("判断理由", "publication-reason-" + key, required=True)
-            submit("この段階を承認", review_publication, row, True, "publication-reason-" + key)
-            btn(
-                "却下",
-                process_card,
-                ctx["board"],
-                review_publication,
-                row,
-                False,
-                "publication-reason-" + key,
-                danger=True,
-            )
+            with t.div(classes="btn-grouping"):
+                submit("この段階を承認", review_publication, row, True, "publication-reason-" + key)
+                btn(
+                    "却下",
+                    process_card,
+                    ctx["board"],
+                    review_publication,
+                    row,
+                    False,
+                    "publication-reason-" + key,
+                    danger=True,
+                )
         else:
             t.p(row["project"] + " · " + LABEL[row["environment"]])
             request_status(row)
             t.p(row["reason"], classes="chat-text")
             t.a("申請の詳細", href="#/inbox")
             field("判断理由", "reason-" + key, required=True)
-            submit("この段階を承認", decide, row, "approve")
-            btn("却下", process_card, ctx["board"], decide, row, "reject", danger=True)
+            with t.div(classes="btn-grouping"):
+                submit("この段階を承認", decide, row, "approve")
+                btn("却下", process_card, ctx["board"], decide, row, "reject", danger=True)
 
 
 def inquiry_card(row: dict[str, Any], actionable: bool) -> None:

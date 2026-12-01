@@ -123,8 +123,9 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                                     danger=op != "approve",
                                 )
                     if not incoming and row["status"] == "approved":
-                        btn("APIを開く", go, "api/" + row["asset_id"])
-                        btn("APIクライアントで開く", go, "console/" + row["asset_id"])
+                        with t.div(classes="btn-grouping"):
+                            btn("APIを開く", go, "api/" + row["asset_id"])
+                            btn("APIクライアントで開く", go, "console/" + row["asset_id"])
             if not incoming:
                 with t.tr(), t.td(colspan=5):
                     request_progress(row)

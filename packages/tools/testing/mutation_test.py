@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "action-spacing",
+        "承認済み申請の操作から共通の余白を外す",
+        "packages/frontend/src/web_app/components/requests.py",
+        'with t.div(classes="btn-grouping"):\n                            btn("APIを開く"',
+        'with t.div():\n                            btn("APIを開く"',
+        "packages/frontend/tests/test_required_product_views.py::test_approved_request_links_to_client",
+    ),
+    Mutation(
         "lambda-alerts",
         "上限を超えた障害ログの後半を失う",
         "packages/infra/src/ops/notify.py",

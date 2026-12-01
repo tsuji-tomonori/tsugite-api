@@ -16,6 +16,7 @@
 .operation-console h3, .operation-console h4 { margin: 0 0 1rem; }
 .operation-console section { margin-top: 1.5rem; }
 .operation-console pre:empty { display: none; }
+.operation-console > a { display: block; width: fit-content; margin-block-start: var(--action-gap); }
 .operation-console .btn:disabled { opacity: 1; }
 .operation-console [hidden] { display: none; }
 .offer-editor, .application-field { border-inline-start: 2px solid var(--line); margin-block: .75rem; padding-inline-start: 1rem; }
@@ -34,6 +35,7 @@
   .operation-columns { grid-template-columns: minmax(0, 1fr); }
 }
 
+.approval-step, #publication-serial { margin-block-end: var(--action-gap); }
 .approval-step:not(:has(option[value="person/"]:checked, option[value="unit/"]:checked)) .step-identifier {
     display: none;
 }
