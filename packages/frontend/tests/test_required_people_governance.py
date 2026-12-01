@@ -335,7 +335,7 @@ def test_confirm_member_removal(
     monkeypatch.setattr(service, "remove_member", delete)
     asyncio.run(actions.member_remove(person("former", "suzuki", "former@example.test")))
     if confirm:
-        delete.assert_awaited_once_with("former", "suzuki")
+        delete.assert_awaited_once_with("former")
     else:
         delete.assert_not_awaited()
 

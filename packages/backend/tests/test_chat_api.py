@@ -108,7 +108,12 @@ def test_async_chat_resolves_public_product_through_worker(portal, monkeypatch):
     queue.invoke.assert_called_once()
     invocation = queue.invoke.call_args.kwargs
     assert (invocation["FunctionName"], invocation["InvocationType"]) == ("worker", "Event")
-    jobs.handler(json.loads(invocation["Payload"]), None)
+    from app.core.auth import identify
+
+    trace = identify(consumer["Authorization"].removeprefix("Bearer ")).trace_id
+    event = json.loads(invocation["Payload"])
+    assert trace and event["trace_id"] == trace and "trace_id" not in event["actor"]
+    jobs.handler(event, None)
     params = {"job_id": receipt}
     result = portal.get("/api/chat", headers=consumer, params=params).raise_for_status().json()
     assert result["kind"] == "catalog"

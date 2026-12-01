@@ -131,7 +131,8 @@ def test_packaged_sample_products(resources, tmp_path):
                     "rawQueryString": "",
                     "body": '{"units": 7}' if method == "POST" else None,
                     "requestContext": {
-                        "http": {"method": method, "path": path, "sourceIp": "127.0.0.1"}
+                        "requestId": f"sample-{len(events)}",
+                        "http": {"method": method, "path": path, "sourceIp": "127.0.0.1"},
                     },
                 }
             )
@@ -144,7 +145,11 @@ def test_packaged_sample_products(resources, tmp_path):
         check=True,
     )
     for event, line in zip(events, process.stdout.splitlines(), strict=True):
-        payload = json.loads(line)
+        observed = json.loads(line)
+        payload = observed["response"]
+        (record,) = observed["logs"]
+        assert record["trace_id"] == event["requestContext"]["requestId"]
+        assert record["status"] == payload["statusCode"] and record["resource"] != "unmatched"
         assert payload["statusCode"] == 200, (event, payload)
         result = json.loads(payload["body"])
         assert result

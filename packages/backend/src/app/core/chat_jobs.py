@@ -18,6 +18,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
 from tsugite_db.session import engine
+from tsugite_logging import bind_identity, lambda_entry
 
 JOB_SECONDS = 150
 JOB_TTL = 900
@@ -62,6 +63,7 @@ def key_for(subject, job_id):
 def submit(question, actor, job_id, request_id=None, screen=None):
     key = key_for(actor.subject, job_id)
     data = asdict(actor)
+    trace_id = data.pop("trace_id")
     data.pop("metadata_leads", None)
     data["metadata"] = {key: sorted(values) for key, values in actor.metadata.items()}
     for name in SETS:
@@ -92,6 +94,7 @@ def submit(question, actor, job_id, request_id=None, screen=None):
                     "key": key,
                     "question": question,
                     "actor": data,
+                    "trace_id": trace_id or request_id,
                     "request_id": request_id,
                     "screen": screen if screen in SCREENS else None,
                 }
@@ -143,6 +146,7 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
     name = os.environ.get("CHAT_" + role.upper())
     if not name:
         return {}
+    failure = None
     try:
         invocation = lambda_client().invoke(
             FunctionName=name,
@@ -157,6 +161,7 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
         reason = "model_response_invalid"
     except Exception as exc:
         reason = type(exc).__name__
+        failure = exc
     emit(
         "chat.model_unavailable",
         source="worker",
@@ -164,18 +169,22 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
         method="POST",
         failed=True,
         operation=role,
+        exception=failure,
         reason=reason,
         **fields,
     )
     return {}
 
 
+@lambda_entry
 def handler(event, context):
     fields = {
+        "trace_id": event.get("trace_id") or event.get("request_id"),
         "actor_id": event.get("actor", {}).get("subject"),
         "request_id": event.get("request_id") or getattr(context, "aws_request_id", None),
         "screen": event.get("screen"),
     }
+    bind_identity(fields["trace_id"], fields["actor_id"])
     try:
         return process(event, fields)
     except Exception as exc:
@@ -186,6 +195,7 @@ def handler(event, context):
             method="POST",
             failed=True,
             reason=type(exc).__name__,
+            exception=exc,
             **fields,
         )
         raise
@@ -195,6 +205,7 @@ def process(event, fields):
     key = event["key"]
     job = table().get_item(Key={"pk": key}, ConsistentRead=True).get("Item")
     if not job or job.get("result") or job["deadline"] <= time():
+        emit("chat.job_skipped", source="worker", operation="process", **fields)
         return
     data = event["actor"]
     actor = Actor(
@@ -210,6 +221,7 @@ def process(event, fields):
             return visible_collection(db, actor, spec=True)
 
     try:
+        emit("chat.agent", source="worker", operation="ask", **fields)
         result = ask(
             event["question"], load_assets, actor, lambda role, data: models(role, data, **fields)
         )
@@ -219,6 +231,7 @@ def process(event, fields):
             source="worker",
             route="/api/chat",
             method="POST",
+            exception=exc,
             **exc.fields,
             **fields,
         )
@@ -231,6 +244,7 @@ def process(event, fields):
             method="POST",
             failed=True,
             reason=type(exc).__name__,
+            exception=exc,
             **fields,
         )
         result = FAILED

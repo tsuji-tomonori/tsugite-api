@@ -64,6 +64,7 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/backend/src/app/migrate.py",
         "packages/backend/src/app/core/chat_jobs.py",
         "packages/backend/src/app/core/log_record.py",
+        "packages/backend/src/tsugite_logging/__init__.py",
         "packages/database/src/tsugite_db/models.py",
         "packages/database/migrations/versions/v007_inquiries.py",
         "packages/database/alembic.ini",

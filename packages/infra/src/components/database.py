@@ -20,7 +20,7 @@ class CatalogDatabase(Construct):
         self.cluster = dsql.CfnCluster(self, "Default", deletion_protection_enabled=True)
         self.cluster.apply_removal_policy(RemovalPolicy.RETAIN)
 
-    def install_schema(self, role, code, dependencies, chat_role, sample, specifications):
+    def install_schema(self, role, code, dependencies, chat_role, sample, specifications, group):
         migration = catalog_function(
             self,
             "Migration",
@@ -28,6 +28,7 @@ class CatalogDatabase(Construct):
             {"DSQL_HOST": self.cluster.attr_endpoint, "DSQL_USER": "admin"},
             code,
             dependencies,
+            group,
             timeout_seconds=900,
         )
         migration.add_to_role_policy(

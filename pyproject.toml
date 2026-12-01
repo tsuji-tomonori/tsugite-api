@@ -51,6 +51,7 @@ relative_files = true
 source = [
     "packages/api-auth/src",
     "packages/backend/src/app",
+    "packages/backend/src/tsugite_logging",
     "packages/database",
     "packages/frontend/src/web_app",
     "packages/infra",

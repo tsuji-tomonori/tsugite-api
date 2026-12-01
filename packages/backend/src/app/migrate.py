@@ -11,19 +11,29 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from tsugite_db.models import Asset, AssetRoute, Event
 from tsugite_db.session import engine
+from tsugite_logging import lambda_entry
 
 from app.core.diagnostics import emit
 from app.core.releases import record_release
 
 
+@lambda_entry
 def handler(event, context):
     try:
-        return migrate(event)
+        result = migrate(event)
+        emit(
+            "schema.migration",
+            source="migration",
+            operation=event.get("RequestType"),
+            request_id=event.get("RequestId"),
+        )
+        return result
     except Exception as exc:
         emit(
             "schema.migration_failed",
             source="migration",
             failed=True,
+            exception=exc,
             operation=event.get("RequestType"),
             request_id=event.get("RequestId") or getattr(context, "aws_request_id", None),
             reason=type(exc).__name__,

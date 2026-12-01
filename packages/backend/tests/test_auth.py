@@ -107,3 +107,41 @@ def test_portal_origin_with_valid_access_token(portal, signer, monkeypatch, dire
     assert allowed.status_code == 200 and allowed.json()["subject"] == "user-id"
     denied = portal.get("/api/me", headers={**token, **direct_headers})
     assert denied.status_code == 403 and denied.json() == {"detail": "入口を確認してください"}
+
+
+def test_verified_session_logs_survive_refresh(portal, signer, monkeypatch, record_property):
+    """更新前後の署名済みJWTで同じセッションを記録し、別ログイン・無効なJWT・外部ヘッダーと区別する。"""
+    import json
+    from unittest.mock import Mock
+
+    from app.core.diagnostics import logger
+
+    sink = Mock(level=0)
+    monkeypatch.setattr(logger, "handlers", [sink])
+    for session, token_id in (("one", "first"), ("one", "refreshed"), ("two", "second-login")):
+        token = signer(origin_jti=session, jti=token_id)
+        response = portal.get(
+            "/api/me", headers={"Authorization": "Bearer " + token, "x-tsugite-trace-id": "forged"}
+        )
+        assert response.status_code == 200
+        entry = json.loads(sink.handle.call_args.args[0].getMessage())
+        assert (entry["trace_id"], entry["user_id"]) == (session, "user-id")
+        assert token not in str(entry)
+        record_property(
+            "measurement",
+            json.dumps(
+                {k: entry[k] for k in ("resource", "status", "trace_id", "user_id", "request_id")}
+            ),
+        )
+    for method, path, options, status in (
+        ("GET", "/api/config", {}, 200),
+        ("POST", "/api/chat", {"content": "{", "headers": {"Content-Type": "application/json"}}, 422),
+    ):
+        options.setdefault("headers", {})["Authorization"] = "Bearer " + signer(origin_jti="one")
+        assert portal.request(method, path, **options).status_code == status
+        entry = json.loads(sink.handle.call_args.args[0].getMessage())
+        assert (entry["trace_id"], entry["user_id"]) == ("one", "user-id")
+    token = signer(origin_jti="unverified", token_use="id")
+    assert portal.get("/api/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    entry = json.loads(sink.handle.call_args.args[0].getMessage())
+    assert entry["user_id"] is None and entry["trace_id"] == entry["request_id"]
