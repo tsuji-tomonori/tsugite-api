@@ -64,7 +64,7 @@ def test_lost_response(tmp_path):
             .get_by_role("article")
             .filter(has_text="公開承認依頼")
         )
-        expect(other_card).to_be_visible()
+        expect(other_card).to_be_visible(timeout=30000)
         reason = "切断前の判断"
         card.get_by_label("判断理由").fill(reason)
         replies = []

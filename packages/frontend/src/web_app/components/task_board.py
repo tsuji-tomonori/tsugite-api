@@ -198,6 +198,8 @@ def task_board() -> None:
     scope = board.get("scope", "all")
     projects = sorted({stage["project"] for _, _, stage in tasks if stage.get("project")})
     names = ctx["me"].get("known_project_labels", {})
+    if scope not in {"all", "mine"} and scope.removeprefix("project/") not in projects:
+        scope = "all"
     field(
         "審査タスクの表示",
         "review-scope",
@@ -206,7 +208,7 @@ def task_board() -> None:
             ("mine", "自分の担当"),
             *[("project/" + key, names.get(key, key)) for key in projects],
         ],
-        text=scope if scope in {"all", "mine"} or scope.removeprefix("project/") in projects else "all",
+        text=scope,
         on_change=action(change_review_scope),
     )
     if scope == "mine":
@@ -216,7 +218,7 @@ def task_board() -> None:
             for card in tasks
             if card[2].get("subject") == viewer or card[2].get("reviewer") == "person/" + viewer
         ]
-    elif scope.removeprefix("project/") in projects:
+    elif scope.startswith("project/"):
         tasks = [card for card in tasks if card[2].get("project") == scope.removeprefix("project/")]
     t.p("判断理由または回答を入力し、カード内のボタンか「この段階を確定」へのドラッグで送信します。")
     with t.div(classes="task-drop", on_dragover=drag_over, on_drop=drop_task):
