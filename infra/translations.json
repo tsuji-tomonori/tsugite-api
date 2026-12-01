@@ -23,6 +23,7 @@
     "A single line format of the access logs of data, as specified by selected $context variables.": "選択した $context 変数で指定されたデータアクセスログの単一行形式。",
     "A unique identifier for the origin.": "原点のユニークな識別子。",
     "A unique resource server identifier for the resource server.": "リソースサーバー用のユニークなリソースサーバー識別子。",
+    "Activates or deactivates token revocation.": "トークンの取消を有効化または無効化します。",
     "An Amazon S3 bucket in the same AWS-Region as your function.": "AWS-Region と同じ AWS-Region の Amazon S3 バケットです。",
     "Displays the state of multi-factor authentication (MFA) as on, off, or optional.": "マルチファクタ認証(MFA)の状態をオン、オフ、またはオプションとして表示します。",
     "Enables delivery of events to Amazon EventBridge.": "Amazon EventBridge へのイベントの配信を有効にします。",

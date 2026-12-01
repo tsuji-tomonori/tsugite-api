@@ -219,6 +219,7 @@
 | `AllowedOAuthFlowsUserPoolClient` | アプリクライアントで OAuth 2.0 認可サーバー機能を使用するには、真に設定します。 | `true` |
 | `AllowedOAuthScopes[0]` | OAuth、OpenID Connect(OIDC)、アプリクライアントがアクセスを許可するカスタムスコープ。 | `openid` |
 | `CallbackURLs[0]` | 許可されたリダイレクト、コールバック、管理されたログイン認証用のURLのリスト。 | `https://${GetAtt:TsugiteApi-Portal.DomainName}/` |
+| `EnableTokenRevocation` | トークンの取消を有効化または無効化します。 | `true` |
 | `ExplicitAuthFlows[0]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_USER_PASSWORD_AUTH` |
 | `ExplicitAuthFlows[1]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_USER_SRP_AUTH` |
 | `ExplicitAuthFlows[2]` | ユーザープールクライアントがサポートしたい認証フロー。 | `ALLOW_REFRESH_TOKEN_AUTH` |

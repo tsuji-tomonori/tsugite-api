@@ -9,15 +9,11 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Access-AlertFilter`](#r-runtimeaccessalertfilter425b1111) | `AWS::Logs::SubscriptionFilter` |
-| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2ab8ec2fb47add150234f5ec58215fa037) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a9253a38554c6e220ce9b359b20746653) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
-| [`TsugiteApi-Runtime-AccessLogs`](#r-accesslogs8b620eca) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-AlertFilter`](#r-runtimeapialertfilter95d36295) | `AWS::Logs::SubscriptionFilter` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b896555cf6c797d3bca23f886781f9216) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b62b8e8e8b0adf51b7092ee7d90546949) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
-| [`TsugiteApi-Runtime-ApiLogs`](#r-apilogs3d05d88b) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Runtime-OriginKey`](#r-originkey10cf34fb) | `AWS::SecretsManager::Secret` |
 | [`TsugiteApi-Runtime-RuntimeRole`](#r-runtimerolefd8790a4) | `AWS::IAM::Role` |
@@ -39,11 +35,11 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-Access-AlertFilter` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `a87a64809ab78c2e46fe72c89512b844ce50edf275a7e3274ba5a79977816c9d.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `dc597bda4848df6d67cfed732cffe2a70802f0706f8ac1d4ad2de3bd7df90919.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
 | `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
@@ -53,7 +49,7 @@
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
 | `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
-| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Runtime-AccessLogs}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
 | `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
@@ -69,34 +65,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Access` |
 
-<a id="r-runtimeaccessalertfilter425b1111"></a>
-
-## `TsugiteApi-Runtime-Access-AlertFilter`
-
-リソースタイプ　`AWS::Logs::SubscriptionFilter`
-
-用途　Lambdaの障害イベントだけを配信ストリームに転送する。
-
-### 設定値
-
-| 設定項目 | 定義 | 設定値 |
-| --- | --- | --- |
-| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-LogsWriter-DefaultPolicy` |
-| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
-| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
-| `DestinationArn` | 目的地のAmazonリソース名(ARN)。 | `${GetAtt:TsugiteApi-Ops-Stream.Arn}` |
-| `FilterPattern` | 転送先 AWS リソースに配信されるものを制限するフィルタリング式。 | <code>{ ($.status &gt;= 500 &amp;&amp; $.status &lt; 600) &#124;&#124; (($.status NOT EXISTS &#124;&#124; $.status IS NULL) &amp;&amp; ($.level = "ERROR" &#124;&#124; $.level = "CRITICAL" &#124;&#124; $.level = "FATAL" &#124;&#124; $.errorType = "&#42;")) &#124;&#124; ($.record.status = "error" &#124;&#124; $.record.status = "failure" &#124;&#124; $.record.status = "timeout") }</code> |
-| `LogGroupName` | サブスクリプションフィルタを関連付けるロググループ。 | `${Ref:TsugiteApi-Runtime-AccessLogs}` |
-| `RoleArn` | CWL 権限を付与する IAM の役割の ARN は、対象のログイベントを宛先ストリームに配信します。 | `${GetAtt:TsugiteApi-Ops-LogsWriter.Arn}` |
-
-### タグ
-
-| キー | 値 |
-| --- | --- |
-| — | タグなし |
-
-<a id="r-runtimeaccesscurrentversionbe034e2ab8ec2fb47add150234f5ec58215fa037"></a>
+<a id="r-runtimeaccesscurrentversionbe034e2a9253a38554c6e220ce9b359b20746653"></a>
 
 ## `TsugiteApi-Runtime-Access-CurrentVersion`
 
@@ -110,7 +79,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2Ab8ec2fb47add150234f5ec58215fa037Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A9253a38554c6e220ce9b359b20746653Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -143,31 +112,6 @@
 | --- | --- |
 | — | タグなし |
 
-<a id="r-accesslogs8b620eca"></a>
-
-## `TsugiteApi-Runtime-AccessLogs`
-
-リソースタイプ　`AWS::Logs::LogGroup`
-
-用途　商品APIの認証情報と利用権を検査するときの実行ログを保存し、失敗の原因を追跡する。
-
-### 設定値
-
-| 設定項目 | 定義 | 設定値 |
-| --- | --- | --- |
-| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
-| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
-
-### タグ
-
-| キー | 値 |
-| --- | --- |
-| `Application` | `TsugiteAPI` |
-| `Component` | `Runtime` |
-| `ManagedBy` | `AWS-CDK` |
-| `Name` | `TsugiteApi-Runtime-AccessLogs` |
-
 <a id="r-apif70053cd"></a>
 
 ## `TsugiteApi-Runtime-Api`
@@ -181,11 +125,11 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Runtime-Api-AlertFilter` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `7a1e5eae0b4ace3b4d3fa0f6a2f6658a1ad31c8d8dbc9722873987cb80dfeaa7.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `139d77c36b28b12c772c8d40fa00d52c72250d60d20c1a6a25076e0f7286c919.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
@@ -198,7 +142,7 @@
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
 | `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
-| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Runtime-ApiLogs}` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
 | `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
@@ -214,34 +158,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapialertfilter95d36295"></a>
-
-## `TsugiteApi-Runtime-Api-AlertFilter`
-
-リソースタイプ　`AWS::Logs::SubscriptionFilter`
-
-用途　Lambdaの障害イベントだけを配信ストリームに転送する。
-
-### 設定値
-
-| 設定項目 | 定義 | 設定値 |
-| --- | --- | --- |
-| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-LogsWriter-DefaultPolicy` |
-| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
-| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
-| `DestinationArn` | 目的地のAmazonリソース名(ARN)。 | `${GetAtt:TsugiteApi-Ops-Stream.Arn}` |
-| `FilterPattern` | 転送先 AWS リソースに配信されるものを制限するフィルタリング式。 | <code>{ ($.status &gt;= 500 &amp;&amp; $.status &lt; 600) &#124;&#124; (($.status NOT EXISTS &#124;&#124; $.status IS NULL) &amp;&amp; ($.level = "ERROR" &#124;&#124; $.level = "CRITICAL" &#124;&#124; $.level = "FATAL" &#124;&#124; $.errorType = "&#42;")) &#124;&#124; ($.record.status = "error" &#124;&#124; $.record.status = "failure" &#124;&#124; $.record.status = "timeout") }</code> |
-| `LogGroupName` | サブスクリプションフィルタを関連付けるロググループ。 | `${Ref:TsugiteApi-Runtime-ApiLogs}` |
-| `RoleArn` | CWL 権限を付与する IAM の役割の ARN は、対象のログイベントを宛先ストリームに配信します。 | `${GetAtt:TsugiteApi-Ops-LogsWriter.Arn}` |
-
-### タグ
-
-| キー | 値 |
-| --- | --- |
-| — | タグなし |
-
-<a id="r-runtimeapicurrentversion898cca4b896555cf6c797d3bca23f886781f9216"></a>
+<a id="r-runtimeapicurrentversion898cca4b62b8e8e8b0adf51b7092ee7d90546949"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -255,7 +172,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B896555cf6c797d3bca23f886781f9216Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B62b8e8e8b0adf51b7092ee7d90546949Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -287,31 +204,6 @@
 | キー | 値 |
 | --- | --- |
 | — | タグなし |
-
-<a id="r-apilogs3d05d88b"></a>
-
-## `TsugiteApi-Runtime-ApiLogs`
-
-リソースタイプ　`AWS::Logs::LogGroup`
-
-用途　ポータルの業務処理と承認済みの商品APIの呼び出しを実行するときの実行ログを保存し、失敗の原因を追跡する。
-
-### 設定値
-
-| 設定項目 | 定義 | 設定値 |
-| --- | --- | --- |
-| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
-| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
-
-### タグ
-
-| キー | 値 |
-| --- | --- |
-| `Application` | `TsugiteAPI` |
-| `Component` | `Runtime` |
-| `ManagedBy` | `AWS-CDK` |
-| `Name` | `TsugiteApi-Runtime-ApiLogs` |
 
 <a id="r-runtimedependencies72fc0eee"></a>
 
@@ -408,33 +300,29 @@
 | `PolicyDocument.Statement[2].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
 | `PolicyDocument.Statement[2].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
 | `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-ApiLogs.Arn}` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-FunctionLogs.Arn}` |
 | `PolicyDocument.Statement[3].Action` | ポリシー文書。 | `s3:PutObject` |
 | `PolicyDocument.Statement[3].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/*` |
-| `PolicyDocument.Statement[4].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
-| `PolicyDocument.Statement[4].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[4].Action[0]` | ポリシー文書。 | `dynamodb:GetItem` |
+| `PolicyDocument.Statement[4].Action[1]` | ポリシー文書。 | `dynamodb:PutItem` |
+| `PolicyDocument.Statement[4].Action[2]` | ポリシー文書。 | `dynamodb:UpdateItem` |
 | `PolicyDocument.Statement[4].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[4].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-AccessLogs.Arn}` |
-| `PolicyDocument.Statement[5].Action[0]` | ポリシー文書。 | `dynamodb:GetItem` |
-| `PolicyDocument.Statement[5].Action[1]` | ポリシー文書。 | `dynamodb:PutItem` |
-| `PolicyDocument.Statement[5].Action[2]` | ポリシー文書。 | `dynamodb:UpdateItem` |
+| `PolicyDocument.Statement[4].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` |
+| `PolicyDocument.Statement[5].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
 | `PolicyDocument.Statement[5].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[5].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Chat-Jobs.Arn}` |
-| `PolicyDocument.Statement[6].Action` | ポリシー文書。 | `lambda:InvokeFunction` |
+| `PolicyDocument.Statement[5].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
+| `PolicyDocument.Statement[6].Action` | ポリシー文書。 | `execute-api:Invoke` |
 | `PolicyDocument.Statement[6].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[6].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
-| `PolicyDocument.Statement[7].Action` | ポリシー文書。 | `execute-api:Invoke` |
+| `PolicyDocument.Statement[6].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/$default/*/*` |
+| `PolicyDocument.Statement[7].Action[0]` | ポリシー文書。 | `cognito-idp:AdminCreateUser` |
+| `PolicyDocument.Statement[7].Action[1]` | ポリシー文書。 | `cognito-idp:AdminDeleteUser` |
+| `PolicyDocument.Statement[7].Action[2]` | ポリシー文書。 | `cognito-idp:AdminGetUser` |
+| `PolicyDocument.Statement[7].Action[3]` | ポリシー文書。 | `cognito-idp:AdminAddUserToGroup` |
+| `PolicyDocument.Statement[7].Action[4]` | ポリシー文書。 | `cognito-idp:ListUsers` |
+| `PolicyDocument.Statement[7].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
 | `PolicyDocument.Statement[7].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:execute-api:${Ref:AWS::Region}:${Ref:AWS::AccountId}:${Ref:TsugiteApi-Bindings-SampleGateway}/$default/*/*` |
-| `PolicyDocument.Statement[8].Action[0]` | ポリシー文書。 | `cognito-idp:AdminCreateUser` |
-| `PolicyDocument.Statement[8].Action[1]` | ポリシー文書。 | `cognito-idp:AdminDeleteUser` |
-| `PolicyDocument.Statement[8].Action[2]` | ポリシー文書。 | `cognito-idp:AdminGetUser` |
-| `PolicyDocument.Statement[8].Action[3]` | ポリシー文書。 | `cognito-idp:AdminAddUserToGroup` |
-| `PolicyDocument.Statement[8].Action[4]` | ポリシー文書。 | `cognito-idp:ListUsers` |
-| `PolicyDocument.Statement[8].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
-| `PolicyDocument.Statement[8].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[8].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
+| `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `RuntimeRoleDefaultPolicy31263C89` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Runtime-RuntimeRole}` |

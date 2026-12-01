@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` |
-| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-AlertFilter` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Architectures[0]` | 機能が支える指示セットのアーキテクチャ。 | `arm64` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
 | `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` |
@@ -318,7 +318,7 @@
 | `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `true` |
 | `ServiceToken` | CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
 | `SourceBucketNames[0].Fn::Sub` | 配布用アーカイブを格納するS3バケットの名前。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `466991882e366157ba252606fc31cf71d22f277ac61626d569f7e7ada3621df5.zip` |
+| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `c90a228dd1338aee876c6cd45419b12c3bd55ef7141139183d0636cfa7999d7b.zip` |
 | `WaitForDistributionInvalidation` | CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。 | `true` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
 

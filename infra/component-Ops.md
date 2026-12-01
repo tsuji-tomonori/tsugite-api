@@ -8,6 +8,7 @@
 
 | リソース名 | リソースタイプ |
 | --- | --- |
+| [`TsugiteApi-Ops-AlertFilter`](#r-opsalertfiltere091cd21) | `AWS::Logs::SubscriptionFilter` |
 | [`TsugiteApi-Ops-Buffer`](#r-opsbuffere2f098f8) | `AWS::S3::Bucket` |
 | [`TsugiteApi-Ops-Buffer-Policy`](#r-opsbufferpolicyd60ed05f) | `AWS::S3::BucketPolicy` |
 | [`TsugiteApi-Ops-Delivery`](#r-opsdeliverya2bc8f11) | `AWS::IAM::Role` |
@@ -25,6 +26,30 @@
 | [`TsugiteApi-Ops-Topic-Policy`](#r-opstopicpolicy9fc2901b) | `AWS::SNS::TopicPolicy` |
 | [`TsugiteApi-Ops-Trigger`](#r-opstriggercba30985) | `AWS::IAM::Role` |
 | [`TsugiteApi-Ops-Trigger-DefaultPolicy`](#r-opstriggerdefaultpolicyf8ac6277) | `AWS::IAM::Policy` |
+
+<a id="r-opsalertfiltere091cd21"></a>
+
+## `TsugiteApi-Ops-AlertFilter`
+
+リソースタイプ　`AWS::Logs::SubscriptionFilter`
+
+用途　Lambdaの障害イベントだけを配信ストリームに転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-LogsWriter-DefaultPolicy` |
+| `DestinationArn` | 目的地のAmazonリソース名(ARN)。 | `${GetAtt:TsugiteApi-Ops-Stream.Arn}` |
+| `FilterPattern` | 転送先 AWS リソースに配信されるものを制限するフィルタリング式。 | <code>{ ($.status &gt;= 500 &amp;&amp; $.status &lt; 600) &#124;&#124; (($.status NOT EXISTS &#124;&#124; $.status IS NULL) &amp;&amp; ($.level = "ERROR" &#124;&#124; $.level = "CRITICAL" &#124;&#124; $.level = "FATAL" &#124;&#124; $.errorType = "&#42;")) &#124;&#124; ($.record.status = "error" &#124;&#124; $.record.status = "failure" &#124;&#124; $.record.status = "timeout") }</code> |
+| `LogGroupName` | サブスクリプションフィルタを関連付けるロググループ。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
+| `RoleArn` | CWL 権限を付与する IAM の役割の ARN は、対象のログイベントを宛先ストリームに配信します。 | `${GetAtt:TsugiteApi-Ops-LogsWriter.Arn}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-opsbuffere2f098f8"></a>
 
@@ -149,7 +174,7 @@
 
 リソースタイプ　`AWS::Logs::LogGroup`
 
-用途　専用グループのない関数のログを記録する。
+用途　全関数の構造化ログを集約する。
 
 ### 設定値
 
