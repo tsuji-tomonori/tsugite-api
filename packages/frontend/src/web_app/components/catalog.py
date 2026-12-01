@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from actions.catalog import clear_search, jump_page, search, turn_page
 from content.guide_search import search as search_guides
+from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from puepy import t
 from runtime.portal_ui import action, ctx, route
@@ -93,7 +94,12 @@ def cards() -> None:
                 with t.label():
                     t.span("ページ番号")
                     t.input(
-                        id="catalog-page", type="number", min=1, max=pages, value=page, required=True
+                        id="catalog-page",
+                        type="number",
+                        min=1,
+                        max=pages,
+                        value=page,
+                        required=input_rule("catalog-page"),
                     )
                 t.button("移動", type="submit", classes="btn")
             if page < pages:

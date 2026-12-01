@@ -8,6 +8,7 @@ from actions.listing_data import review_publication
 from actions.requests import decide
 from actions.task_board import board_page, process_card
 from content.access_log_display import local_time
+from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL
 from js import document
 from puepy import t
@@ -77,7 +78,11 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
         if publication:
             t.p(publication_status(row))
             t.a("申請の詳細", href="#/api/" + key)
-            field("判断理由", "publication-reason-" + key, required=True)
+            field(
+                "判断理由",
+                "publication-reason-" + key,
+                required=input_rule("publication-reason"),
+            )
             with t.div(classes="btn-grouping"):
                 submit("この段階を承認", review_publication, row, True, "publication-reason-" + key)
                 btn(
@@ -95,7 +100,11 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
             request_status(row)
             t.p(row["reason"], classes="chat-text")
             t.a("申請の詳細", href="#/inbox")
-            field("判断理由", "reason-" + key, required=True)
+            field(
+                "判断理由",
+                "reason-" + key,
+                required=input_rule("decision-reason"),
+            )
             with t.div(classes="btn-grouping"):
                 submit("この段階を承認", decide, row, "approve")
                 btn("却下", process_card, ctx["board"], decide, row, "reject", danger=True)
@@ -117,7 +126,12 @@ def inquiry_card(row: dict[str, Any], actionable: bool) -> None:
         t.h3(row["question"], classes="chat-text")
         t.small("受付番号 " + key)
         if actionable:
-            field("回答", "reply-" + key, textarea=True, required=True)
+            field(
+                "回答",
+                "reply-" + key,
+                textarea=True,
+                required=input_rule("inquiry-reply"),
+            )
             submit("回答を送信", reply_inquiry, key)
         elif row["answer"]:
             t.p("回答済み")
