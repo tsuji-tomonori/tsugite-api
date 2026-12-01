@@ -12,6 +12,7 @@ SCREENS = (
         load_board,
         group="タスク",
         order=0,
+        menu_label="自分の対応待ち",
         clear_on_load=("board",),
     ),
 )
