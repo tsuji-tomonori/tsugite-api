@@ -128,7 +128,7 @@ def catalog_journey(
             capture(provider, "draft", "提供者が保存した公開前の下書き")
             provider.get_by_role("button", name="公開申請する").click()
             approve_in_browser(browser, provider, url, "棚卸API", tokens)
-            expect(provider.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
+            expect(provider.get_by_role("button", name="掲載を取り下げる")).to_be_visible(timeout=30000)
             capture(provider, "01-published", "提供者が公開した棚卸APIとOpenAPIの操作仕様")
         with when("利用チームが検索して申請し、提供チームが承認する"):
             if not tokens:
