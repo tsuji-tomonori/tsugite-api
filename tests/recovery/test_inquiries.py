@@ -14,6 +14,7 @@ from tsugite_db.session import engine
 from packages.backend.tests.conftest import contract_cache as contract_cache
 from packages.backend.tests.conftest import portal as portal
 from tests.recovery.contracts import states
+from tests.support.board_transactions import fail_audit_commit
 from tests.support.catalog import headers
 
 
@@ -72,6 +73,13 @@ def test_concurrent_replies(portal, monkeypatch, case):
     def reply(i):
         return portal.put(url, headers=people[i], json={"answer": answers[i]})
 
+    with fail_audit_commit("inquiry.reply"):
+        assert reply(0).status_code == 409
+    with Session(engine()) as db:
+        row = db.get_one(Inquiry, key)
+        assert (row.answer, row.answered_at, row.revision) == (None, None, 1)
+    assert portal.get("/api/audit?action=inquiry.reply", headers=admin).raise_for_status().json() == []
+
     with monkeypatch.context() as patch, ThreadPoolExecutor(2) as pool:
         patch.setattr(Session, "get", read)
         futures = [pool.submit(reply, i) for i in range(2)]
@@ -87,6 +95,9 @@ def test_concurrent_replies(portal, monkeypatch, case):
     if retry.is_success:
         assert retry.json() == saved
     assert reply(winner).raise_for_status().json() == saved
+    (audit,) = portal.get("/api/audit?action=inquiry.reply", headers=admin).raise_for_status().json()
+    actor = portal.get("/api/me", headers=people[winner]).raise_for_status().json()["subject"]
+    assert (audit["actor"], audit["detail"]) == (actor, key)
     assert portal.put(url, headers=user, json={"answer": "第三者の回答"}).status_code == 403
     with Session(engine()) as db:
         row = db.scalars(select(Inquiry)).one()

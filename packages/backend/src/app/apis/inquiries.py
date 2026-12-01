@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from app.apis.governance.directory import audit
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
 from app.schemas.inquiries import InquiryBoard, InquiryRecord, InquiryReply, InquirySubmission
@@ -130,5 +131,6 @@ def reply_to_inquiry(
             raise HTTPException(409, "すでに回答済みです")
         return result(row)
     row.answer, row.answered_at = answer, now()
+    audit(db, actor, request, "inquiry.reply", "", row.id)
     db.commit()
     return result(row)

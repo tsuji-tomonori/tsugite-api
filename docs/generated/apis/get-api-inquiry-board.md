@@ -6,7 +6,7 @@ GET `/api/inquiry-board`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inquiryBoard` · [inquiry_board:84](../../../packages/backend/src/app/apis/inquiries.py#L84)
+共通 · `inquiryBoard` · [inquiry_board:85](../../../packages/backend/src/app/apis/inquiries.py#L85)
 
 ## 入力
 
@@ -94,8 +94,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:100](../../../packages/backend/src/app/apis/inquiries.py#L100) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:65](../../../packages/backend/src/app/apis/inquiries.py#L65) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:101](../../../packages/backend/src/app/apis/inquiries.py#L101) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:66](../../../packages/backend/src/app/apis/inquiries.py#L66) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

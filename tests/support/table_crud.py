@@ -67,7 +67,7 @@ CONTRACTS = {
     },
     "test_quint_governance.py::test_private_inquiry_history": {
         "POST /api/inquiries": {"inquiries": "C"},
-        "PUT /api/inquiries/{key}/reply": {"inquiries": "U"},
+        "PUT /api/inquiries/{key}/reply": {"inquiries": "U", "audit_events": "C"},
         "GET /api/inquiries": {"inquiries": "R"},
         "GET /api/inquiry-board": {"inquiries": "R"},
     },
