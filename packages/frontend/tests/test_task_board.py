@@ -198,3 +198,27 @@ def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> 
         strict=True,
     ):
         assert expected in card.toxml() and "在庫" in card.toxml()
+
+
+def test_empty_board_and_intermediate_history(portal_module: Callable[[str], ModuleType]) -> None:
+    """未読み込み時に復旧操作を示し、無効な絞り込みでも途中判断と旧履歴を表示する。"""
+    view = portal_module("components.task_board")
+    view.ctx.pop("board", None)
+    assert "再読み込み" in render(view.task_board)[1].toxml()
+
+    view.ctx["me"] = {"admin": False, "subject": "me"}
+    view.ctx["board"] = dict(
+        scope="project/removed",
+        grants=[],
+        publications=[],
+        unanswered=[],
+        awaiting=[],
+        completed=[],
+        awaiting_count=0,
+        reviews=[{"action": "access.approve", "name": "在庫", "final": False}],
+        history=[{}] * 21,
+        offsets={},
+    )
+    html = render(view.task_board)[1].toxml()
+    assert "途中段階の判断履歴" in html
+    assert "問い合わせ　1ページ" in html and "次へ" in html
