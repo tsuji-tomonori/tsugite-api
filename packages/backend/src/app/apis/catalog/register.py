@@ -3,19 +3,19 @@
 import json
 from uuid import NAMESPACE_URL, uuid5
 
-from app.core.catalog import allowed_spec, event, listing, record
+from app.core.catalog import event, listing, record
 from app.core.diagnostics import asset_object
 from app.core.offers import configured
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
+from app.core.spec_validation import parse_source, validate_definition
 from app.core.workspace import workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
 from app.schemas import outputs
-from app.schemas.catalog import Listing, NewListing, Offer, Register
+from app.schemas.catalog import DefinitionPreview, DefinitionSource, Listing, NewListing, Offer, Register
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
-from openapi_spec_validator import validate
 from sqlalchemy import select
 from tsugite_db.models import Access, Asset, AssetRoute, now
 
@@ -48,16 +48,20 @@ def validated_spec(data, db):
         target = bindings.get(key)
         if not target or target.owner != data.owner or target.environment != env:
             raise HTTPException(422, "プロジェクトと環境に対応する接続先を選んでください")
-    spec = json.dumps(data.spec, ensure_ascii=False)
-    if len(spec.encode()) > 500_000 or not allowed_spec(data.spec) or not data.spec.get("paths"):
-        raise HTTPException(422, "外部参照を含まない500KB以内のOpenAPI JSONを指定してください")
-    if not str(data.spec.get("openapi", "")).startswith(("3.0.", "3.1.")):
-        raise HTTPException(422, "OpenAPI 3.0または3.1を指定してください")
-    try:
-        validate(data.spec)
-    except Exception as exc:
-        raise HTTPException(422, "OpenAPIの形式または内部参照を確認してください") from exc
-    return spec
+    return validate_definition(data.spec)
+
+
+#: 商品に掲載するOpenAPI定義を検証する
+@router.post(
+    "/definition-preview",
+    response_model=DefinitionPreview,
+    responses=domain_errors(403),
+    operation_id="previewDefinition",
+)
+def preview_definition(data: DefinitionSource, actor: User):
+    if not actor.owners:
+        raise HTTPException(403, "提供プロジェクトの権限が必要です")
+    return parse_source(data.source, data.json_file)
 
 
 #: APIをカタログに登録する

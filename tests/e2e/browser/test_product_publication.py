@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -51,8 +52,34 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         spec = deepcopy(SPEC)
         spec["paths"]["/orders"] = {"post": {"responses": {"201": {"description": "登録"}}}}
         owner.locator("#spec-file").set_input_files(
+            {
+                "name": "incomplete.yaml",
+                "mimeType": "application/yaml",
+                "buffer": b"openapi: 3.1.0\ninfo: {title: Stock}\npaths: {/stock: {}}",
+            }
+        )
+        status = owner.locator("#spec-status")
+        expect(status).to_contain_text("#/info")
+        expect(status).to_contain_text("version")
+        capture_image(
+            request.node,
+            "publication",
+            owner.locator("#definition-editor"),
+            "definition-error",
+            "ファイル選択直後に表示した必須項目の不足",
+        )
+        owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        expect(owner.locator("#spec-file")).to_have_attribute("aria-invalid", "true")
+        owner.locator("#spec").fill(
+            "openapi: 3.1.0\ninfo: {title: Stock, version: '1'}\npaths: {/stock: {}}"
+        )
+        owner.locator("#spec").blur()
+        expect(status).to_contain_text("OpenAPI 3.1.0 の検証に成功しました")
+        owner.locator("#spec-file").set_input_files(
             {"name": "stock.json", "mimeType": "application/json", "buffer": json.dumps(spec).encode()}
         )
+        expect(status).to_contain_text("JSONをYAMLに変換しました")
+        expect(owner.locator("#spec")).to_have_value(re.compile(r"openapi: 3\.0\.3"))
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         user.goto(url)

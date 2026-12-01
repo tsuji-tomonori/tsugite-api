@@ -69,21 +69,6 @@ def right_id(asset_id: str, project: str, environment: str, subject: str = "") -
     return base + "/" + sha256(subject.encode()).hexdigest()[:32] if subject else base
 
 
-def allowed_spec(node):
-    if isinstance(node, dict):
-        return all(
-            (
-                key not in {"$ref", "$dynamicRef", "$recursiveRef"}
-                or isinstance(v, str)
-                and v.startswith("#/")
-            )
-            and key not in {"$id", "$dynamicAnchor"}
-            and allowed_spec(v)
-            for key, v in node.items()
-        )
-    return not isinstance(node, list) or all(allowed_spec(v) for v in node)
-
-
 NEXT = {
     "approve": ("pending", "approved"),
     "reject": ("pending", "rejected"),

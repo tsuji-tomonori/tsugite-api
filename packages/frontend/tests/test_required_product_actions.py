@@ -50,6 +50,16 @@ def inputs(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> dict[str, 
     )
     monkeypatch.setattr(js.window, "confirm", Mock(return_value=True), raising=False)
     monkeypatch.setattr(js.window, "location", SimpleNamespace(hash="#/catalog"), raising=False)
+
+    async def preview(source: str, json_file: bool) -> dict[str, Any]:
+        try:
+            spec = json.loads(source)
+            assert isinstance(spec["info"], dict)
+        except (ValueError, KeyError, AssertionError) as exc:
+            raise portal_module("apis.client").ResponseError("定義に誤りがあります", status=422) from exc
+        return {"spec": spec, "yaml_text": source, "converted": True}
+
+    monkeypatch.setattr(portal_module("apis.products"), "preview_definition", preview)
     return data
 
 
@@ -873,10 +883,11 @@ def test_registration_errors_identify_correct_control(
         with pytest.raises(action.client.FieldError) as error:
             asyncio.run(action.register())
         assert set(error.value.fields) == {field}
-    original = action.document.getElementById
-    file = SimpleNamespace(size=500001, text=AsyncMock(return_value="invalid"))
+    document = portal_module("actions.definition_preview").document
+    original = document.getElementById
+    file = SimpleNamespace(name="invalid.json", size=500001, text=AsyncMock(return_value="invalid"))
     monkeypatch.setattr(
-        action.document,
+        document,
         "getElementById",
         lambda key: SimpleNamespace(files=Nodes([file])) if key == "spec-file" else original(key),
     )

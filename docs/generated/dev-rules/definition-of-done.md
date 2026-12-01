@@ -259,7 +259,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（221項目）
+### バックエンド（222項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -296,6 +296,7 @@
 | 提供者・部署・プロジェクトの上限、更新と失効の秒境界、発行後の上限短縮を確認する | — | [test_nested_token_lifetime](../../../packages/backend/tests/test_credential_lifecycle.py#L18) |
 | 60日後もシステム資格で再発行でき、古いアクセストークン・従来キーは失効する | — | [test_persistent_system_and_legacy_expiry](../../../packages/backend/tests/test_credential_lifecycle.py#L93) |
 | 本人の認証情報との交換だけを許可し、失効・他人の認証情報・ログイン単独の実行を拒否する。 | — | [test_interactive_exchange_requires_registered_credential](../../../packages/backend/tests/test_credential_lifecycle.py#L133) |
+| 対応する各版のJSONをYAMLに変換し、構文・必須属性・型・参照のエラー箇所を返す。 | — | [test_definition_preview](../../../packages/backend/tests/test_definition_preview.py#L11) |
 | 権限を毎回照合し、取消後は同じトークンでも拒否する | — | [test_gateway_authorizer_rechecks_each_invocation](../../../packages/backend/tests/test_gateway_event.py#L8) |
 | スタック削除イベントでDBを削除しない | — | [test_stack_deletion_preserves_database](../../../packages/backend/tests/test_gateway_event.py#L67) |
 | API Gateway用の認可関数で、本人キー・別ユーザー・失効の判定を確認する | — | [test_gateway_scoped_key_authorizer](../../../packages/backend/tests/test_gateway_event.py#L74) |
@@ -485,7 +486,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（270項目）
+### フロントエンド（271項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -518,6 +519,7 @@
 | 条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。 | — | [test_log_search_starts_collapsed_and_shows_active_conditions](../../../packages/frontend/tests/test_components.py#L315) |
 | 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L331) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
+| 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。 | — | [test_superseded_suggestions](../../../packages/frontend/tests/test_header_search.py#L10) |
 | 両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。 | — | [test_suggestions_show_ranked_links_and_handle_failure](../../../packages/frontend/tests/test_header_search.py#L32) |
 | 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L66) |
@@ -674,29 +676,29 @@
 | 最後の所属を外れた利用者のプロジェクト一覧は0件となり、他組織の名前を表示しない。 | — | [test_empty_project_directory](../../../packages/frontend/tests/test_required_people_workspace.py#L452) |
 | 管理画面のリンク先が対象組織の情報を読み込み、選んだ仕事に対応する画面を表示する。 | 作成画面で新しいプロジェクトの名称を入力する<br>対象プロジェクトの現在の基本設定から編集を始める<br>所属追加の画面から既存利用者を選べる<br>所属編集の画面から対象者の役職を確認する<br>モニタリング画面で選択したプロジェクトのAPI利用実績を取得する | [test_workspace_screens_load_selected_project](../../../packages/frontend/tests/test_required_people_workspace.py#L508) |
 | 新規作成では利用者が指定した識別子・名称と親部署を選んだ組織種別で保存する。 | 上位部署を持つ新しい部署を作成する<br>管轄部署を持つ新しいプロジェクトを作成する | [test_create_named_organization](../../../packages/frontend/tests/test_required_people_workspace.py#L562) |
-| 検索し直すと先頭ページから選択した環境と入力した語句で問い合わせ、返った商品を表示対象にする。 | — | [test_search_resets_page_and_submits_filters](../../../packages/frontend/tests/test_required_product_actions.py#L56) |
-| 申請すると、選択した対象・環境・目的に加えて、同意した条件の版と回答を送信する。 | 本人を対象に利用目的と利用規約への同意を送る<br>プロジェクト全員を対象に環境別の利用条件を送る | [test_application_submits_terms_and_answers](../../../packages/frontend/tests/test_required_product_actions.py#L113) |
-| 掲載を開始または停止したときは掲載状態だけを更新し、最新の商品画面を読み直す。 | 下書きを公開してカタログ掲載を受け付ける<br>掲載停止は新規受付だけを止める | [test_publication_updates_listing_acceptance](../../../packages/frontend/tests/test_required_product_actions.py#L165) |
-| 商品単位で一時停止・再開を確認すると、全環境に適用する指定を送る。 | 全環境の呼び出しを一時停止する<br>一時停止中の商品の呼び出しを再開する | [test_suspension_controls_all_environments](../../../packages/frontend/tests/test_required_product_actions.py#L192) |
-| 商品の削除は表示した版を指定し、終了後に提供一覧へ戻る。 | — | [test_delete_listing_sends_seen_revision](../../../packages/frontend/tests/test_required_product_actions.py#L208) |
-| 提供者の審査は、対象の申請・環境・プロジェクトに理由と判断時点の版を送る。 | — | [test_review_preserves_reason_and_revision](../../../packages/frontend/tests/test_required_product_actions.py#L221) |
-| 新規商品を保存すると選択環境の接続先・仕様・利用条件を登録し、指定時にその商品を公開する。 | 下書きの商品を作成し直ちには公開しない<br>保存した新規商品の識別子を指定して公開する | [test_register_with_openapi_and_environment](../../../packages/frontend/tests/test_required_product_actions.py#L250) |
-| 提供者が設定した承認担当の順序、回答候補、必須か任意かを本番の利用条件として保持する。 | — | [test_provider_custom_approval_order_and_questions](../../../packages/frontend/tests/test_required_product_actions.py#L304) |
-| 提供者の必須条件が満たされないときは利用申請を送信せず、修正すべき項目を案内する。 | 必須の申請項目が空なら項目名を示す<br>規約への同意がなければ同意を求める | [test_application_requires_answers_and_terms](../../../packages/frontend/tests/test_required_product_actions.py#L365) |
-| 限定公開の部署・プロジェクト、委任先と自動承認条件を表示時の版とともに保存する。 | — | [test_provider_policy_targets_units_and_titles](../../../packages/frontend/tests/test_required_product_actions.py#L395) |
-| URLを直接指定して送ると、接続先専用のヘッダーと本文が使われ、応答状態と本文を画面で読める。 | — | [test_manual_browser_send_displays_response](../../../packages/frontend/tests/test_required_product_actions.py#L426) |
-| API Docsの初回発行は選択プロジェクトと商品のみに使う短期の個人認証情報を作る。 | — | [test_trial_issues_personal_product_key](../../../packages/frontend/tests/test_required_product_actions.py#L462) |
-| 商品を開くと商品別の申請と仕様を読み、提供者にはその商品用の管理設定を読み込む。 | 利用者は商品仕様、認証情報と利用申請を取得する<br>提供者は加えて公開範囲、操作の設定と部署の選択肢を取得する | [test_listing_loads_appropriate_details](../../../packages/frontend/tests/test_required_product_actions.py#L498) |
-| 既存商品の仕様をJSONファイルで変更すると、名称と説明を取り込み、識別名と表示中の版を保って更新する。 | — | [test_upload_updates_existing_listing_with_openapi_metadata](../../../packages/frontend/tests/test_required_product_actions.py#L527) |
-| 新規商品にAPI識別名を入力しないと必要な項目を知らせ、商品を作成しない。 | — | [test_create_requires_product_identifier](../../../packages/frontend/tests/test_required_product_actions.py#L575) |
-| 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L588) |
-| OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_json](../../../packages/frontend/tests/test_required_product_actions.py#L604) |
-| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L628) |
-| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L685) |
-| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L719) |
-| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L777) |
-| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L799) |
-| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L861) |
+| 検索し直すと先頭ページから選択した環境と入力した語句で問い合わせ、返った商品を表示対象にする。 | — | [test_search_resets_page_and_submits_filters](../../../packages/frontend/tests/test_required_product_actions.py#L66) |
+| 申請すると、選択した対象・環境・目的に加えて、同意した条件の版と回答を送信する。 | 本人を対象に利用目的と利用規約への同意を送る<br>プロジェクト全員を対象に環境別の利用条件を送る | [test_application_submits_terms_and_answers](../../../packages/frontend/tests/test_required_product_actions.py#L123) |
+| 掲載を開始または停止したときは掲載状態だけを更新し、最新の商品画面を読み直す。 | 下書きを公開してカタログ掲載を受け付ける<br>掲載停止は新規受付だけを止める | [test_publication_updates_listing_acceptance](../../../packages/frontend/tests/test_required_product_actions.py#L175) |
+| 商品単位で一時停止・再開を確認すると、全環境に適用する指定を送る。 | 全環境の呼び出しを一時停止する<br>一時停止中の商品の呼び出しを再開する | [test_suspension_controls_all_environments](../../../packages/frontend/tests/test_required_product_actions.py#L202) |
+| 商品の削除は表示した版を指定し、終了後に提供一覧へ戻る。 | — | [test_delete_listing_sends_seen_revision](../../../packages/frontend/tests/test_required_product_actions.py#L218) |
+| 提供者の審査は、対象の申請・環境・プロジェクトに理由と判断時点の版を送る。 | — | [test_review_preserves_reason_and_revision](../../../packages/frontend/tests/test_required_product_actions.py#L231) |
+| 新規商品を保存すると選択環境の接続先・仕様・利用条件を登録し、指定時にその商品を公開する。 | 下書きの商品を作成し直ちには公開しない<br>保存した新規商品の識別子を指定して公開する | [test_register_with_openapi_and_environment](../../../packages/frontend/tests/test_required_product_actions.py#L260) |
+| 提供者が設定した承認担当の順序、回答候補、必須か任意かを本番の利用条件として保持する。 | — | [test_provider_custom_approval_order_and_questions](../../../packages/frontend/tests/test_required_product_actions.py#L314) |
+| 提供者の必須条件が満たされないときは利用申請を送信せず、修正すべき項目を案内する。 | 必須の申請項目が空なら項目名を示す<br>規約への同意がなければ同意を求める | [test_application_requires_answers_and_terms](../../../packages/frontend/tests/test_required_product_actions.py#L375) |
+| 限定公開の部署・プロジェクト、委任先と自動承認条件を表示時の版とともに保存する。 | — | [test_provider_policy_targets_units_and_titles](../../../packages/frontend/tests/test_required_product_actions.py#L405) |
+| URLを直接指定して送ると、接続先専用のヘッダーと本文が使われ、応答状態と本文を画面で読める。 | — | [test_manual_browser_send_displays_response](../../../packages/frontend/tests/test_required_product_actions.py#L436) |
+| API Docsの初回発行は選択プロジェクトと商品のみに使う短期の個人認証情報を作る。 | — | [test_trial_issues_personal_product_key](../../../packages/frontend/tests/test_required_product_actions.py#L472) |
+| 商品を開くと商品別の申請と仕様を読み、提供者にはその商品用の管理設定を読み込む。 | 利用者は商品仕様、認証情報と利用申請を取得する<br>提供者は加えて公開範囲、操作の設定と部署の選択肢を取得する | [test_listing_loads_appropriate_details](../../../packages/frontend/tests/test_required_product_actions.py#L508) |
+| 既存商品の仕様をJSONファイルで変更すると、名称と説明を取り込み、識別名と表示中の版を保って更新する。 | — | [test_upload_updates_existing_listing_with_openapi_metadata](../../../packages/frontend/tests/test_required_product_actions.py#L537) |
+| 新規商品にAPI識別名を入力しないと必要な項目を知らせ、商品を作成しない。 | — | [test_create_requires_product_identifier](../../../packages/frontend/tests/test_required_product_actions.py#L585) |
+| 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L598) |
+| OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_json](../../../packages/frontend/tests/test_required_product_actions.py#L614) |
+| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L638) |
+| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L695) |
+| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L729) |
+| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L787) |
+| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L809) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L871) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -824,7 +826,7 @@
 | 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L409) |
 | スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L561) |
 | 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L626) |
-| 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L17) |
+| 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L55) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L96) |

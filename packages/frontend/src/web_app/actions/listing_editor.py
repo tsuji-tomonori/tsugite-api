@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
@@ -10,14 +9,15 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
-from js import document, window
+from js import window
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
 
+from actions.definition_preview import DefinitionEditor
 from actions.listing_data import publication
 
 
-async def register(publish_now: bool = False) -> None:
+async def register(publish_now: bool = False, editor: DefinitionEditor | None = None) -> None:
     """フォームの入力を商品として保存する。"""
     editing = route().startswith("edit/")
     slug = ctx["detail"].get("slug") if editing else None
@@ -35,26 +35,8 @@ async def register(publish_now: bool = False) -> None:
     if not chosen:
         raise client.FieldError({"sandbox": "接続先を一つ以上選んでください"})
     bindings = ctx["me"]["targets"]
-    spec_text = value("spec")
-    files = document.getElementById("spec-file").files
-    if files.length:
-        file = files.item(0)
-        if file.size > 500000:
-            raise client.FieldError({"spec-file": "500KB以内のファイルを選んでください"})
-        spec_text = str(await file.text())
-    try:
-        spec = json.loads(spec_text)
-        info = spec["info"]
-        if not isinstance(info, dict):
-            raise TypeError("OpenAPIのinfoにオブジェクトを指定してください")
-    except (ValueError, TypeError, KeyError) as exc:
-        raise client.FieldError(
-            {
-                "spec-file"
-                if files.length
-                else "spec": "OpenAPI 3.0 / 3.1 のJSONファイルを指定してください"
-            }
-        ) from exc
+    spec = await (editor or DefinitionEditor()).definition()
+    info = spec["info"]
     selected = {
         bindings[k]["environment"]: product_views.read_offer(bindings[k]["environment"], value)
         for k in chosen

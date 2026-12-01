@@ -6,7 +6,7 @@ POST `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `register` · [register:71](../../../packages/backend/src/app/apis/catalog/register.py#L71)
+共通 · `register` · [register:75](../../../packages/backend/src/app/apis/catalog/register.py#L75)
 
 ## 入力
 
@@ -138,7 +138,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:30](../../../packages/backend/src/app/apis/catalog/register.py#L30) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:90](../../../packages/backend/src/app/apis/catalog/register.py#L90) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:94](../../../packages/backend/src/app/apis/catalog/register.py#L94) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -170,7 +170,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
-- `app.core.catalog.allowed_spec`
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.event`
 - `app.core.catalog.listing`
@@ -181,6 +180,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.publication.resolve_person`
 - `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`
+- `app.core.spec_validation.check_references`
+- `app.core.spec_validation.check_schema`
+- `app.core.spec_validation.document_validator`
+- `app.core.spec_validation.pointer`
+- `app.core.spec_validation.schema_failure`
+- `app.core.spec_validation.validate_definition`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
