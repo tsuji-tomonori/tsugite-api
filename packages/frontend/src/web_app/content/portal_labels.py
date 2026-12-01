@@ -36,6 +36,8 @@ ACTIONS = {
     "profile.invite_set": "招待時のプロフィール登録",
     "profile.self_update": "本人によるプロフィール変更",
     "profile.admin_update": "管理者によるプロフィール変更",
+    "task.assign": "審査担当者の変更",
+    "inquiry.confirm": "問い合わせの完了",
     "inquiry.reply": "問い合わせ回答",
     "notify": "通知送信",
     "alert.configure": "ルール変更",

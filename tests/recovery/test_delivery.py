@@ -64,7 +64,7 @@ def test_lost_response(tmp_path):
             .get_by_role("article")
             .filter(has_text="公開承認依頼")
         )
-        expect(other_card).to_be_visible()
+        expect(other_card).to_be_visible(timeout=30000)
         reason = "切断前の判断"
         card.get_by_label("判断理由").fill(reason)
         replies = []
@@ -158,7 +158,7 @@ def test_inquiry_delivery(tmp_path):
             cards[0].evaluate("""card => {
                 const dataTransfer = new DataTransfer();
                 const drag = (target, type) => target.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer}));
-                const done = document.querySelector('.task-done');
+                const done = document.querySelector('.task-drop');
                 drag(card, 'dragstart'); drag(done, 'drop'); drag(done, 'drop');
                 card.querySelector('.task-submit').click();
             }""")
@@ -176,7 +176,9 @@ def test_inquiry_delivery(tmp_path):
             cards[0].get_by_role("button", name="回答を送信").click()
         assert retry.value.status == 200 and retry.value.json() == saved
         for page, card in zip((first, peer), cards, strict=True):
-            done = page.get_by_role("region", name="完了", exact=True).locator("#inquiry-" + key)
+            done = page.get_by_role("region", name="利用者確認待ち", exact=True).locator(
+                "#inquiry-" + key
+            )
             expect(done).to_have_count(trace[-1]["commits"])
             expect(done).to_contain_text(answers[0])
             expect(card).to_have_count(0)

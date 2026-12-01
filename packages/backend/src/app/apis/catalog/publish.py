@@ -16,6 +16,7 @@ from app.core.publication import (
 )
 from app.core.releases import record_release
 from app.core.review_flow import pending_nodes, select_node, start_flow
+from app.core.task_assignment import publication_position, publication_tasks, require_assignee
 from app.core.workspace import workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
@@ -156,7 +157,8 @@ def publication_requests(actor: User, db: DB):
     return [
         ReviewListing(
             **listing(asset).model_dump(),
-            **review_progress(json.loads(asset.publication_request), actor, asset.owner),
+            **review_progress(state := json.loads(asset.publication_request), actor, asset.owner),
+            tasks=publication_tasks(state, actor, asset.owner),
         )
         for asset in rows
         if asset.publication_request and reviewer(asset, actor)
@@ -189,7 +191,10 @@ def decide_publication(
         pending["completed"].append(index)
         pending["remaining"] = [pending["flow"][i]["reviewer"] for i in pending_nodes(pending)]
     else:
+        index = publication_position(pending)
         stage = pending["remaining"].pop(0)
+    require_assignee(pending, index, actor)
+    pending.get("assignments", {}).pop(str(index), None)
     a.publication_request = None
     event(
         db,

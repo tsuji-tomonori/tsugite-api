@@ -11,8 +11,10 @@ from .me import router as me_router
 from .publish import router as publish_router
 from .register import router as register_router
 from .requests import router as requests_router
+from .task_assignment import router as task_assignment_router
 
 router = APIRouter()
+router.include_router(task_assignment_router)
 router.include_router(me_router)
 router.include_router(catalog_router)
 router.include_router(register_router)

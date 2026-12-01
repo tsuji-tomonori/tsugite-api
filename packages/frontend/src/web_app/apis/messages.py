@@ -105,3 +105,18 @@ async def wait_for_result(job_id: str) -> dict[str, Any]:
 async def task_reviews(offset: int) -> list[dict[str, Any]]:
     """自分が判断した承認依頼を一ページ取得する。"""
     return await client.request_rows("/task-reviews?offset=" + str(offset))
+
+
+async def assignment_candidates(params: dict[str, Any]) -> list[dict[str, Any]]:
+    """表示中の審査段階の担当候補を取得する。"""
+    return await client.request_rows("/task-assignment?" + urlencode(params))
+
+
+async def assign_task(data: dict[str, Any]) -> None:
+    """審査段階の所属者を設定する。"""
+    await client.api("/task-assignment", "PUT", data)
+
+
+async def confirm_inquiry(key: str) -> None:
+    """利用者が回答を読んだ問い合わせを完了する。"""
+    await client.api("/inquiries/" + key + "/confirmation", "PUT")
