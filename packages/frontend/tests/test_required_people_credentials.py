@@ -260,6 +260,7 @@ def test_manage_issued_credential(
     )
     buttons.click("クライアントシークレットをコピー" if mode == "app" else "アクセストークンをコピー")
     copy.assert_awaited_once_with(new_value)
+    assert ui.ctx["message"] == "✓ コピーしました"
     buttons.click("秘密の表示を閉じる")
     assert new_value not in render(page.keys_view)[1].toxml()
 

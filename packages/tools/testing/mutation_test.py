@@ -629,6 +629,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "curlのコピー完了からチェックマークを取り除く",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        'notice.textContent = "✓ コピーしました"',
+        'notice.textContent = "コピーしました"',
+        "packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl",
+    ),
+    Mutation(
+        "frontend",
         "履歴保存をインラインに戻して実行ボタンと同じ行に流す",
         "packages/frontend/src/web_app/pages/api_detail/listing_detail.css",
         ".operation-console .scope-choice {\n  display: flex;",
