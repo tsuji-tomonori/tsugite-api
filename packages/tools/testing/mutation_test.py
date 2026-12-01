@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "現在地と目的別リンクを二段に折り返す",
+        "packages/frontend/public/ui.css",
+        ".console-tools > * { flex: none; }",
+        ".console-tools { flex-wrap: wrap; }",
+        "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",
