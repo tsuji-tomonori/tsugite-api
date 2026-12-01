@@ -24,7 +24,7 @@ def login_panel() -> None:
                 ("admin", "管理者"),
             ]:
                 btn(title, login, key, primary=key == "consumer")
-        with t.details():
+        with t.details(classes="box"):
             t.summary("追加したユーザーでログイン")
             field("登録メールアドレス", "login-email")
             btn("このユーザーでログイン", login_member)
