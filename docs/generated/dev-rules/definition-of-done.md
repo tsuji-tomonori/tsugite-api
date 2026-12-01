@@ -515,7 +515,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（282項目）
+### フロントエンド（283項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -792,10 +792,11 @@
 | 既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。 | — | [test_existing_routes_and_role_menus](../../../packages/frontend/tests/test_screen_registry.py#L72) |
 | 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L98) |
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L13) |
-| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L61) |
-| 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L86) |
-| 競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。 | — | [test_conflict_refresh_and_retry](../../../packages/frontend/tests/test_task_board.py#L108) |
-| 全件・自分の担当・指定プロジェクトで個人宛てと他人宛ての段階を区別する。 | — | [test_assigned_review_scope](../../../packages/frontend/tests/test_task_board.py#L131) |
+| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L63) |
+| 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L88) |
+| 競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。 | — | [test_conflict_refresh_and_retry](../../../packages/frontend/tests/test_task_board.py#L110) |
+| 全件・自分の担当・指定プロジェクトで個人宛てと他人宛ての段階を区別する。 | — | [test_assigned_review_scope](../../../packages/frontend/tests/test_task_board.py#L133) |
+| 確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。 | — | [test_board_history_tickets](../../../packages/frontend/tests/test_task_board.py#L178) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |
@@ -887,7 +888,7 @@
 | 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L457) |
 | 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L483) |
 | 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L518) |
-| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L582) |
+| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L590) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L13) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L13) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L29) |

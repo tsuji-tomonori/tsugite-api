@@ -269,6 +269,14 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "概要を選んでも詳細を開かない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'board["selected"] = (detail, args)',
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
+    ),
+    Mutation(
+        "task-board",
         "競合時に古いカードの再取得を省く",
         "packages/frontend/src/web_app/actions/task_board.py",
         "await fetch_board(offsets)",
