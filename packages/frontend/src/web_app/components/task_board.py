@@ -42,6 +42,7 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
 def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
+    t.h1("タスク詳細" if board and board.get("selected") else "タスクボード")
     if board is None:
         btn("再読み込み", load, intent="view")
         return
