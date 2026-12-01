@@ -3,6 +3,11 @@
 import ast
 import json
 
+import pytest
+import yaml
+
+from tests.formal.input_labels import EDITORS, check_report
+
 from ..core.project import ROOT, project_files
 
 FRONTEND = ROOT / "packages/frontend/src/web_app"
@@ -43,6 +48,15 @@ def check_inputs(path, source, cases):
             scope.append(outer)
         definition = next((n for n in scope if isinstance(n, ast.FunctionDef)), None)
         owner = definition.name if definition else ""
+        if tag == "legend":
+            for call in ast.walk(node):
+                if isinstance(call, ast.Call) and ast.unparse(call.func) == "input_rule":
+                    key = call.args[0]
+                    if isinstance(key, ast.Constant) and key.value in cases:
+                        used.add(key.value)
+                    else:
+                        errors.append(f"{node.lineno}: 必須グループに入力モデルの対応がありません")
+            continue
         if not native and (
             tag not in {name for _, name in ADAPTERS}
             or tag == "field"
@@ -142,6 +156,27 @@ def test_input_case_execution_is_required():
     )
     assert 'python3 tests/formal/input_labels.py --report "$out/input-labels.xml"' in script
 
+    workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())
+    steps = workflow["jobs"]["browser"]["steps"]
+    assert any(
+        step.get("run")
+        == "python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml"
+        and "if" not in step
+        for step in steps
+    )
+
+
+def test_skipped_editor_evidence_fails(tmp_path):
+    """対象の編集画面または配色検査がスキップされた実行記録ではCIを通さない。"""
+    report = tmp_path / "result.xml"
+    report.write_text(
+        '<testsuite><testcase name="test_required_label_colors"><skipped/></testcase><testcase name="test_save_public_destination"/></testsuite>'
+    )
+    with pytest.raises(SystemExit, match="test_required_label_colors"):
+        check_report(report, browser=True)
+    with pytest.raises(SystemExit, match=r"test_editor_required_labels\[edit/stock\]"):
+        check_report(report)
+
 
 def test_input_model_rejects_bypasses():
     """新規項目の未登録、他項目の流用、固定値による上書き、見出し欠落を拒否する。"""
@@ -154,3 +189,39 @@ def test_input_model_rejects_bypasses():
         'with t.label():\n    t.select(id="reason", required=input_rule("reason"))',
     ):
         assert check_inputs(FRONTEND / "components/example.py", source, cases)[1], source
+
+
+def test_listing_required_fields_match_save_contract():
+    """保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。"""
+    cases = json.loads(CASES.read_text())
+    from app.schemas.catalog import NewListing, Register
+
+    for schema, creating in ((NewListing, True), (Register, False)):
+        required = {key for key, field in schema.model_fields.items() if field.is_required()}
+        # 説明は定義から補完し、編集時の提供プロジェクトは既存商品の値を使う。
+        direct = {"name": "name", "spec": "spec", "targets": "listing-targets"}
+        assert required == set(direct) | {"owner", "summary"} | ({"slug"} if creating else set())
+        for key in (*direct.values(), "listing-owner"):
+            assert all(cases[key]), key
+        assert cases["api-slug"][int(creating)] == creating
+
+
+def test_edit_routes_have_rendered_cases():
+    """編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。"""
+    routes = {
+        node.args[0].value
+        for path in (FRONTEND / "pages").glob("*/__init__.py")
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, ast.Call)
+        and ast.unparse(node.func) == "Screen"
+        and isinstance(node.args[0], ast.Constant)
+    }
+    editors = {
+        route for route in routes if {"edit", "member"} & set(route.split("/")) or "profile" in route
+    }
+    editors.update({"register", "metadata/", "attributes/"})
+    covered = {
+        max((r for r in routes if r == path or r.endswith("/") and path.startswith(r)), key=len)
+        for path in EDITORS
+    }
+    assert editors == covered
