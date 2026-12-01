@@ -277,9 +277,9 @@ def test_incomplete_authentication_asks_for_a_new_login(
     [
         pytest.param(
             "guide/credential",
-            "認証情報",
+            "APIキー",
             id="credential",
-            marks=pytest.mark.case_detail("共有されたガイドURLから認証情報の手順を直接開ける。"),
+            marks=pytest.mark.case_detail("共有されたガイドURLからAPIキーの手順を直接開ける。"),
         ),
         pytest.param(
             "guide/nonexistent-article",
