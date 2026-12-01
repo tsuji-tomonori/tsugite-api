@@ -19,6 +19,7 @@ from playwright.sync_api import Locator, Route, expect, sync_playwright
 from tests.support.catalog import headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import ROOT, serve_portal
+from tests.support.screenshots import capture_image
 
 
 @contextmanager
@@ -156,7 +157,7 @@ def assert_action_rows(panel: Locator) -> None:
         bottom = box["y"] + box["height"]
 
 
-def test_wrapped_history_label_keeps_action_rows() -> None:
+def test_wrapped_history_label_keeps_action_rows(request: pytest.FixtureRequest) -> None:
     """履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -181,6 +182,13 @@ def test_wrapped_history_label_keeps_action_rows() -> None:
             text.selectNodeContents(el);
             return text.getClientRects().length > 1;
         }""")
+        capture_image(
+            request.node,
+            "api-docs",
+            panel,
+            "console-actions-wrapped",
+            "折り返した履歴保存欄と実行ボタンの間隔",
+        )
         browser.close()
 
 

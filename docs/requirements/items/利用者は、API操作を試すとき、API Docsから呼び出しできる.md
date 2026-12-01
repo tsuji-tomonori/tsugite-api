@@ -35,6 +35,8 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows` / `console-actions-wrapped.png`
+
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens`
