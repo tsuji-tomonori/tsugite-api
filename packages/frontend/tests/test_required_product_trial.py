@@ -151,11 +151,21 @@ def test_api_docs_runs_and_copies_curl(
     output = browser.element("trial-response").textContent
     assert all(term in output for term in ("HTTP 201", "trace-17", "在庫登録完了"))
     assert not browser.element("submit").disabled and not browser.element("trial-audit").hidden
+
+    async def confirm_notice(seconds: float) -> None:
+        assert browser.element("trial-copied").textContent == "✓ コピーしました"
+
+    monkeypatch.setattr(docs.asyncio, "sleep", confirm_notice)
     asyncio.run(browser.click("コマンドをコピー"))
+    assert browser.element("trial-copied").textContent == ""
+    browser.clipboard.side_effect = PermissionError
+    asyncio.run(browser.click("コマンドをコピー"))
+    assert browser.element("trial-copied").textContent == "コマンドを選択してコピーしてください"
     command = browser.element("trial-curl").textContent
     assert "ACCESS_TOKEN" in command and "temporary-example" not in command
     assert '{"stock": 12}' in command
-    browser.clipboard.assert_awaited_once_with(command)
+    assert browser.clipboard.await_count == 2
+    browser.clipboard.assert_awaited_with(command)
 
 
 @pytest.mark.parametrize(
