@@ -23,10 +23,10 @@ def login_panel() -> None:
                 ("auditor", "監査担当"),
                 ("admin", "管理者"),
             ]:
-                btn(title, login, key, primary=key == "consumer")
+                btn(title, login, key, intent="execute")
         with t.details(classes="box"):
             t.summary("追加したユーザーでログイン")
             field("登録メールアドレス", "login-email")
-            btn("このユーザーでログイン", login_member)
+            btn("このユーザーでログイン", login_member, intent="execute")
     else:
         login_views.portal_form(ctx, action, client.store, refresh_session)

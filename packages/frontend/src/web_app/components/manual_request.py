@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, fetch
 from apis.manual import METHODS, apply_key, request_options
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document, window
 from puepy import t
@@ -124,5 +125,5 @@ def view() -> None:
         with t.label(classes="scope-choice"):
             t.input(type="checkbox", id="manual-save-inputs", required=input_rule("manual-save-inputs"))
             t.span("クエリと本文もこの端末の履歴に保存（認証ヘッダーは毎回入力）")
-        t.button("指定したURLに送信", type="button", classes="btn btn-primary", on_click=submit)
+        t.button("指定したURLに送信", type="button", classes=button_classes("execute"), on_click=submit)
         t.pre("", id="manual-response", classes="code", aria_live="polite")

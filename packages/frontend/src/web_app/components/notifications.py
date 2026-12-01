@@ -8,6 +8,7 @@ from typing import Any
 from actions.management_targets import target_options
 from actions.notifications import more_notices, read_notice, send_notice
 from content.access_log_display import local_time
+from content.button_style import button_classes
 from puepy import t
 from runtime.portal_ui import ctx
 
@@ -31,7 +32,7 @@ def notice_form(
             field("送信先のAPIと利用プロジェクト", "notify-target", options=targets)
         field("件名", "notify-title")
         field("お知らせ本文", "notify-body", textarea=True)
-        btn("通知を送信", send_notice, primary=True)
+        btn("通知を送信", send_notice, intent="execute")
 
 
 def notices_view() -> None:
@@ -39,7 +40,7 @@ def notices_view() -> None:
     me = ctx["me"]
     rows = ctx["notices"]["items"]
     with t.div(classes="list-tools"):
-        t.a("タスクボードを開く", href="#/tasks", classes="btn btn-outline-secondary")
+        t.a("タスクボードを開く", href="#/tasks", classes=button_classes("view"))
         if me["admin"] or me["owners"] and ctx.get("targets"):
             notice_form(me, target_options())
     if not rows:
@@ -57,9 +58,9 @@ def notices_view() -> None:
                     t.td(n["project"])
                     with t.td():
                         if n["unread"]:
-                            btn("既読にする", read_notice, n["id"])
+                            btn("既読にする", read_notice, n["id"], intent="execute")
     with t.div(classes="btn-grouping"):
         if ctx.get("notice_offset", 0):
-            btn("新しい通知", more_notices, ctx["notice_offset"] - 30)
+            btn("新しい通知", more_notices, ctx["notice_offset"] - 30, intent="view")
         if len(rows) == 30:
-            btn("以前の通知", more_notices, ctx.get("notice_offset", 0) + 30)
+            btn("以前の通知", more_notices, ctx.get("notice_offset", 0) + 30, intent="view")

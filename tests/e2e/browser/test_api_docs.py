@@ -167,9 +167,9 @@ def test_wrapped_history_label_keeps_action_rows(request: pytest.FixtureRequest)
         page.set_content("""
             <section class="operation-console" lang="ja">
                 <label class="field">送信するリクエスト本文<textarea class="form-control"></textarea></label>
-                <button class="btn">本文の入力例を使用</button>
+                <button class="btn btn-view">本文の入力例を使用</button>
                 <label class="scope-choice"><input type="checkbox"><span>パラメータと本文もこの端末の履歴に保存</span></label>
-                <button class="btn btn-primary">認証して実行</button>
+                <button class="btn btn-execute">認証して実行</button>
             </section>
         """)
         frontend = ROOT / "packages/frontend"
@@ -363,8 +363,27 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     expect(cmd).to_contain_text('{"packages":3}')
                     assert "tst_" not in cmd.inner_text()
                     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-                    docs.get_by_role("button", name="コマンドをコピー").click()
-                    expect(docs.get_by_role("status")).to_have_text("コピーしました")
+                    copy = docs.get_by_role("button", name="コマンドをコピー")
+                    audit = docs.get_by_role("button", name="この実行の業務操作履歴")
+                    for width in (1280, 390):
+                        page.set_viewport_size({"width": width, "height": 900})
+                        copy.click()
+                        expect(docs.get_by_role("status")).to_have_text("✓ コピーしました")
+                        first, second = copy.bounding_box(), audit.bounding_box()
+                        assert first and second
+                        assert (
+                            max(
+                                second["x"] - first["x"] - first["width"],
+                                second["y"] - first["y"] - first["height"],
+                            )
+                            >= 15.5
+                        )
+                    capture(
+                        cmd.locator(".."),
+                        "curl-copied",
+                        "スマートフォン幅でのボタンの間隔とコピー完了表示",
+                    )
+                    page.set_viewport_size({"width": 1280, "height": 1000})
                     assert page.evaluate("navigator.clipboard.readText()") == cmd.inner_text()
                     trace = invocation.value.headers["x-request-id"]
                     expect(docs.locator('pre[aria-live="polite"]')).to_contain_text(trace)

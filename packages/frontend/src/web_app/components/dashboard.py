@@ -39,7 +39,7 @@ def dashboard_view() -> None:
                 t.p("メトリクスを取得できませんでした。")
             else:
                 graph(data["points"], "calls", data["minutes"])
-            btn("メトリクスを開く", go, "metrics")
+            btn("メトリクスを開く", go, "metrics", intent="view")
         with t.section(classes="box"):
             t.h2("自分の最近の呼び出し")
             logs = ctx.get("recent_logs")
@@ -52,6 +52,6 @@ def dashboard_view() -> None:
                 t.p("最近の呼び出しを取得できませんでした。")
             elif not logs:
                 t.p("直近24時間の呼び出しはありません。", classes="muted")
-            btn("アクセスログを開く", go, "logs")
+            btn("アクセスログを開く", go, "logs", intent="view")
     if summary is None or data is None or logs is None:
-        btn("利用状況を再読み込み", load)
+        btn("利用状況を再読み込み", load, intent="view")

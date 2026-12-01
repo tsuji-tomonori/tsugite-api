@@ -63,7 +63,7 @@ def key_form(
                         t.span(asset["name"])
                 if not assets:
                     t.p("選択できるAPIはありません。", classes="muted")
-        btn("キーを発行", create_key, primary=True)
+        btn("キーを発行", create_key, intent="execute")
 
 
 def keys_view() -> None:
@@ -106,7 +106,7 @@ def keys_view() -> None:
             await window.navigator.clipboard.writeText(ctx["issued_key"]["secret"])
         except Exception as exc:
             raise client.InputError("キー全文を選択して手動でコピーしてください。") from exc
-        ctx["message"] = "キーをコピーしました"
+        ctx["message"] = "✓ キーをコピーしました"
 
     async def revoke_key(row: dict[str, Any]) -> None:
         if window.confirm(row["name"] + " を失効し、このキーを使った呼び出しを停止しますか？"):
@@ -124,8 +124,8 @@ def keys_view() -> None:
             t.p("キー全文はこの画面で一度だけ表示します。安全な保管先にコピーしてください。")
             t.code(secret["secret"], classes="code", id="issued-secret")
             with t.div(classes="btn-grouping"):
-                btn("キーをコピー", copy_secret, primary=True)
-                btn("表示を閉じる", hide_secret)
+                btn("キーをコピー", copy_secret, intent="execute")
+                btn("表示を閉じる", hide_secret, intent="view")
     with t.div(classes="list-tools"):
         t.h2("従来のAPIキー")
         if projects:
@@ -180,4 +180,4 @@ def keys_view() -> None:
                     )
                     if not row["revoked"] and can_revoke:
                         with t.div(classes="btn-grouping"):
-                            btn("キーを失効", revoke_key, row, danger=True)
+                            btn("キーを失効", revoke_key, row, intent="danger")
