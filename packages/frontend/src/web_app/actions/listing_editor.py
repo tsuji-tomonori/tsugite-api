@@ -31,10 +31,32 @@ async def register(publish_now: bool = False) -> None:
                 "api-slug": "API識別名は63文字以内で、先頭を半角英小文字にし、英小文字・数字・単語間のハイフンで入力してください。"
             }
         )
-    chosen = [value(k) for k in product_views.ENV if value(k)]
+    chosen = {env: value(env) for env in product_views.ENV if value(env)}
     if not chosen:
         raise client.FieldError({"sandbox": "接続先を一つ以上選んでください"})
-    bindings = ctx["me"]["targets"]
+    owners = ctx["me"].get("owners", [])
+    owner = owners[0] if len(owners) == 1 else ""
+    if editing:
+        owner = ctx["detail"].get("owner") or owner
+    elif len(owners) > 1:
+        owner = value("listing-owner")
+        if not owner:
+            raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
+    for env, target in chosen.items():
+        if target == product_views.PUBLIC_URL:
+            url = value("url-" + env).strip()
+            if not url.startswith("https://") or len(url) <= 8:
+                raise client.FieldError(
+                    {"url-" + env: "https:// で始まる公開ベースURLを入力してください"}
+                )
+            chosen[env] = url
+        else:
+            assigned = ctx["me"]["targets"][target]["owner"]
+            if owner and owner != assigned:
+                raise client.FieldError({env: "同じ提供プロジェクトの接続先を指定してください"})
+            owner = assigned
+    if not owner:
+        raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
     spec_text = value("spec")
     files = document.getElementById("spec-file").files
     if files.length:
@@ -55,10 +77,7 @@ async def register(publish_now: bool = False) -> None:
                 else "spec": "OpenAPI 3.0 / 3.1 のJSONファイルを指定してください"
             }
         ) from exc
-    selected = {
-        bindings[k]["environment"]: product_views.read_offer(bindings[k]["environment"], value)
-        for k in chosen
-    }
+    selected = {env: product_views.read_offer(env, value) for env in chosen}
     data = {
         "tags": [
             tag.strip()
@@ -71,8 +90,8 @@ async def register(publish_now: bool = False) -> None:
         "name": value("name") or info.get("title", ""),
         "slug": slug or None,
         "summary": value("summary") or info.get("description") or info.get("title", ""),
-        "owner": bindings[chosen[0]]["owner"],
-        "targets": {bindings[k]["environment"]: k for k in chosen},
+        "owner": owner,
+        "targets": chosen,
         "spec": spec,
     }
     if responsible := value("responsible"):

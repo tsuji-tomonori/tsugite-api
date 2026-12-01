@@ -112,7 +112,9 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     check_controls(page, axe_script)
     capture(page, "invalid-slug", "識別名に修正理由が表示され、他の入力が維持されている")
     slug.fill("stock-edit")
-    page.locator("#sandbox").select_option(index=1)
+    page.locator("#sandbox").select_option(label="公開HTTPS URLを入力")
+    destination = page.locator("#url-sandbox")
+    destination.fill("https://inventory.example.org/v1")
     page.route(
         "**/api/apis", lambda route: route.fulfill(status=401, json={"detail": "ログインしてください"})
     )
@@ -120,6 +122,8 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     page.get_by_role("button", name="提供チーム", exact=True).click()
     expect(name).to_have_value("在庫照会の編集")
     expect(slug).to_have_value("stock-edit")
+    expect(destination).to_be_visible()
+    expect(destination).to_have_value("https://inventory.example.org/v1")
     capture(page, "resumed-editor", "同じ提供者で再ログインした後の編集内容")
 
 

@@ -43,13 +43,14 @@ def field(
     disabled: bool = False,
     *,
     rule: str | None = None,
+    declared: bool = False,
 ) -> None:
     """ラベルと必須表示を持つ入力欄を作る。"""
     with t.label(classes="field"):
         if required is not None:
             label += "（必須）" if required else "（任意）"
         else:
-            required = input_rule(rule or name)
+            required = input_rule(rule or name, declared)
         t.span(label, id=name + "-label")
         if options is not None:
             with t.select(
