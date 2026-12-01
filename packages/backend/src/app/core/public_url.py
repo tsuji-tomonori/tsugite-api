@@ -2,11 +2,11 @@
 
 import re
 from ipaddress import IPv4Address, IPv6Address, IPv6Network, ip_address
-from typing import Literal
+from typing import Self
 from urllib.parse import urlsplit
 
 from app.core.config import Target
-from pydantic import field_validator
+from pydantic import model_validator
 
 GLOBAL_UNICAST = IPv6Network("2000::/3")
 
@@ -46,12 +46,9 @@ def validate_public_url(address: str) -> None:
 class PublicTarget(Target):
     """提供者が指定した公開HTTPS URLへの認証不要の接続を表す。"""
 
-    kind: Literal["https"] = "https"
-    secret_arn: Literal[""] = ""
-    sign_gateway: Literal[False] = False
-
-    @field_validator("address")
-    @classmethod
-    def public_address(cls, address: str) -> str:
-        validate_public_url(address)
-        return address
+    @model_validator(mode="after")
+    def public_destination(self) -> Self:
+        if self.kind != "https" or self.secret_arn or self.sign_gateway:
+            raise ValueError("公開URLには認証不要のHTTPS接続を指定してください")
+        validate_public_url(self.address)
+        return self

@@ -216,7 +216,7 @@ def resolve_target(bindings, name, owner, environment):
         return None
     if name.startswith("https://"):
         try:
-            return PublicTarget(owner=owner, environment=environment, address=name)
+            return PublicTarget(owner=owner, environment=environment, kind="https", address=name)
         except ValueError:
             return None
     target = bindings.get(name)
