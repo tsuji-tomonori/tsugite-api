@@ -686,6 +686,8 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
 
 def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) -> None:
     """申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。"""
+    from uuid import uuid4
+
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
@@ -703,15 +705,28 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
         expect(visitor.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
         visitor.goto(demo_url + "/#/api/" + key)
         expect(visitor.get_by_role("heading", name=FORM["name"], exact=True)).to_be_visible()
+        user = headers(api, "consumer")
+        question = "在庫を確認できるAPIを探したい"
+        job = str(uuid4())
+        api.post(
+            "/api/chat", headers=user, json={"question": question, "job_id": job}
+        ).raise_for_status()
+        result = api.get("/api/chat", headers=user, params={"job_id": job}).raise_for_status().json()
+        assert key in {item["id"] for item in result["products"]}
         admin.goto(demo_url)
         admin.get_by_role("button", name="管理者", exact=True).click()
         expect(admin.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
         navigate(admin, "商品利用状況")
         admin.get_by_role("button", name=FORM["name"], exact=True).click()
-        row = admin.get_by_role("row").filter(has_text="consumer")
+        row = admin.get_by_role("row").filter(has_text="consumer").filter(has_text="詳細閲覧")
         expect(row).to_contain_text("finance")
         expect(row).to_contain_text("詳細閲覧")
+        expect(admin.get_by_role("row").filter(has_text=question)).to_contain_text("finance")
         capture_image(
-            request.node, "interest", admin, "catalog-interest", "申請前の商品閲覧者と所属プロジェクト"
+            request.node,
+            "interest",
+            admin.locator(".content"),
+            "catalog-interest",
+            "申請前の商品閲覧者・所属プロジェクトと検索時の質問",
         )
         browser.close()
