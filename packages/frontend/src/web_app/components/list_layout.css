@@ -89,7 +89,12 @@
   .download-label { display: none; }
 }
 
+/* 高さが限られる一覧では見出しを一段小さくし、表の表示面積と操作の余白を両立する。 */
 @media (max-height: 800px) {
+  .page-heading:has(+ .list-tools) h1 {
+    font-size: var(--cs-font-size-heading-l);
+    line-height: var(--cs-line-height-heading-l);
+  }
   .list-tools { margin-bottom: 4px; }
 }
 
