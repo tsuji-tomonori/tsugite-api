@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",

@@ -158,15 +158,19 @@ def build() -> None:
                         with archive_file(tar, member) as stream:
                             shutil.copyfileobj(stream, file)
     files = {}
-    for package in ("puepy", "segno"):
+    for package in ("puepy", "segno", "mistune"):
         spec = find_spec(package)
         if spec is None or spec.origin is None:
             raise RuntimeError(f"{package}のインストール先が見つかりません")
         vendor = DIST / "vendor" / package
         vendor.mkdir(parents=True, exist_ok=True)
-        for src in sorted(Path(spec.origin).parent.glob("*.py")):
-            shutil.copy(src, vendor / src.name)
-            files[f"/vendor/{package}/{src.name}"] = f"./{package}/{src.name}"
+        package_root = Path(spec.origin).parent
+        for src in sorted(package_root.rglob("*.py")):
+            relative = src.relative_to(package_root)
+            dest = vendor / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src, dest)
+            files[f"/vendor/{package}/{relative}"] = f"./{package}/{relative}"
         wheel = distribution(package)
         for package_file in wheel.files or ():
             if package_file.name.upper() == "LICENSE":

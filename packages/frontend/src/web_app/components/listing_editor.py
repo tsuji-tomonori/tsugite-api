@@ -15,6 +15,7 @@ from runtime.portal_ui import ctx, route
 
 from components import product_views
 from components.controls import btn, field
+from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
 
 SAMPLE = {
@@ -61,7 +62,18 @@ def listing_identity(item: dict[str, Any]) -> None:
         t.small(
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
-    field("用途・説明", "summary", text=item.get("summary", ""))
+    source = item.get("summary", "")
+    preview: DescriptionPreview
+
+    def update_preview(event: Any) -> None:
+        preview.state["text"] = str(event.target.value)
+
+    with t.div(on_input=update_preview):
+        field("用途・説明", "summary", textarea=True, text=source)
+    t.small("Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（1,000文字まで）。")
+    with t.details(classes="description-preview"):
+        t.summary("説明のプレビュー")
+        preview = t.description_preview(source=source)
     field(
         "タグ（複数はカンマ区切り）",
         "catalog-tags",
