@@ -6,7 +6,7 @@ PUT `/api/inquiries/{inquiry_id}/reply`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `reply_to_inquiry_api_inquiries__inquiry_id__reply_put` · [reply_to_inquiry:111](../../../packages/backend/src/app/apis/inquiries.py#L111)
+共通 · `reply_to_inquiry_api_inquiries__inquiry_id__reply_put` · [reply_to_inquiry:112](../../../packages/backend/src/app/apis/inquiries.py#L112)
 
 ## 入力
 
@@ -106,12 +106,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:24](../../../packages/backend/src/app/apis/governance/directory.py#L24) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [reply_to_inquiry:121](../../../packages/backend/src/app/apis/inquiries.py#L121) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答本文を設定 | answer に代入 | [reply_to_inquiry:132](../../../packages/backend/src/app/apis/inquiries.py#L132) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答日時を設定 | answered_at に代入 | [reply_to_inquiry:132](../../../packages/backend/src/app/apis/inquiries.py#L132) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [reply_to_inquiry:122](../../../packages/backend/src/app/apis/inquiries.py#L122) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答本文を設定 | answer に代入 | [reply_to_inquiry:133](../../../packages/backend/src/app/apis/inquiries.py#L133) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答日時を設定 | answered_at に代入 | [reply_to_inquiry:133](../../../packages/backend/src/app/apis/inquiries.py#L133) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -123,6 +124,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
+- `app.apis.governance.directory.audit`
 - `app.apis.inquiries.reply_to_inquiry`
 - `app.apis.inquiries.result`
 - `app.core.admin_roles.assigned_admins`

@@ -1,8 +1,10 @@
 """通知から開くタスクの状態を取得し、現在の担当段階を処理する。"""
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from typing import Any
 
-from apis import access, messages, products
+from apis import access, client, messages, products
 from runtime.portal_ui import ctx
 
 
@@ -34,3 +36,26 @@ async def fetch_board(offsets: dict[str, int]) -> None:
 async def board_page(source: str, offset: int) -> None:
     """選んだ履歴のページを切り替える。"""
     await fetch_board({**ctx["board"]["offsets"], source: offset})
+
+
+async def process_card(
+    board: dict[str, Any], operation: Callable[..., Awaitable[None]], *args: Any
+) -> None:
+    """他の担当者の確定や権限変更を受けたら、現在のページで操作できるカードを読み直す。"""
+    if ctx.get("board") is not board:
+        return
+    try:
+        await operation(*args)
+    except client.ResponseError as exc:
+        if exc.status not in (403, 409):
+            raise
+        offsets = board["offsets"]
+        ctx.pop("board", None)
+        try:
+            await fetch_board(offsets)
+        except client.ResponseError:
+            ctx.update(
+                message=f"{exc}　最新のタスクを取得できません。再読み込みしてください。", error=True
+            )
+        else:
+            ctx.update(message=f"{exc}　最新のタスクを表示しました。", error=True)

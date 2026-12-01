@@ -36,6 +36,7 @@ ACTIONS = {
     "profile.invite_set": "招待時のプロフィール登録",
     "profile.self_update": "本人によるプロフィール変更",
     "profile.admin_update": "管理者によるプロフィール変更",
+    "inquiry.reply": "問い合わせ回答",
     "notify": "通知送信",
     "alert.configure": "ルール変更",
     "alert.trigger": "しきい値到達",

@@ -6,7 +6,7 @@ POST `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:28](../../../packages/backend/src/app/apis/inquiries.py#L28)
+共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:29](../../../packages/backend/src/app/apis/inquiries.py#L29)
 
 ## 入力
 
@@ -101,9 +101,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:36](../../../packages/backend/src/app/apis/inquiries.py#L36) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:33](../../../packages/backend/src/app/apis/inquiries.py#L33) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:41](../../../packages/backend/src/app/apis/inquiries.py#L41) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:37](../../../packages/backend/src/app/apis/inquiries.py#L37) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:34](../../../packages/backend/src/app/apis/inquiries.py#L34) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:42](../../../packages/backend/src/app/apis/inquiries.py#L42) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

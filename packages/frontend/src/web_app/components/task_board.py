@@ -6,7 +6,7 @@ from typing import Any
 from actions.inquiries import reply_inquiry
 from actions.listing_data import review_publication
 from actions.requests import decide
-from actions.task_board import board_page
+from actions.task_board import board_page, process_card
 from content.access_log_display import local_time
 from content.portal_labels import ACTIONS, LABEL
 from js import document
@@ -51,7 +51,12 @@ def drop_task(event: Any) -> None:
 
 def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
     """ドラッグとタップ・キーボードに共通の確定操作を置く。"""
-    t.button(label, type="button", classes="btn btn-primary task-submit", on_click=action(fn, *args))
+    t.button(
+        label,
+        type="button",
+        classes="btn btn-primary task-submit",
+        on_click=action(process_card, ctx["board"], fn, *args),
+    )
 
 
 def review_card(row: dict[str, Any], publication: bool) -> None:
@@ -74,7 +79,16 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
             t.a("申請の詳細", href="#/api/" + key)
             field("判断理由", "publication-reason-" + key, required=True)
             submit("この段階を承認", review_publication, row, True, "publication-reason-" + key)
-            btn("却下", review_publication, row, False, "publication-reason-" + key, danger=True)
+            btn(
+                "却下",
+                process_card,
+                ctx["board"],
+                review_publication,
+                row,
+                False,
+                "publication-reason-" + key,
+                danger=True,
+            )
         else:
             t.p(row["project"] + " · " + LABEL[row["environment"]])
             request_status(row)
@@ -82,7 +96,7 @@ def review_card(row: dict[str, Any], publication: bool) -> None:
             t.a("申請の詳細", href="#/inbox")
             field("判断理由", "reason-" + key, required=True)
             submit("この段階を承認", decide, row, "approve")
-            btn("却下", decide, row, "reject", danger=True)
+            btn("却下", process_card, ctx["board"], decide, row, "reject", danger=True)
 
 
 def inquiry_card(row: dict[str, Any], actionable: bool) -> None:

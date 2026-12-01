@@ -39,13 +39,35 @@ def test_retirement_history(states, portal):
 
 
 @pytest.mark.parametrize("states", histories("inquiries"))
-def test_private_inquiry_history(states, portal):
+def test_private_inquiry_history(states, portal, monkeypatch):
     """同じ受付番号で再送しても一件に保ち、他人の回答を拒み管理者の回答を本人に表示する。"""
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Inquiry
+    from tsugite_db.session import engine
+
     user, other, admin = (headers(portal, p) for p in ("consumer", "provider", "admin"))
     key = UUID(int=1)
+    original = Session.get
     for step in states:
         op = step["operation"]
-        if op == "submit":
+        if op == "beginReply":
+            with Session(engine()) as reader:
+                pending = reader.get_one(Inquiry, key.hex)
+                assert pending.revision == step["pendingVersion"]
+        elif op == "finishReply":
+            # 先に読み取った行で更新を再開し、各HTTP操作が確定したDB差分を個別に観測する。
+            def resume(db, model, identity, **kwargs):
+                if model is Inquiry and identity == key.hex:
+                    db.add(pending)
+                    return pending
+                return original(db, model, identity, **kwargs)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(Session, "get", resume)
+                resp = portal.put(
+                    f"/api/inquiries/{key}/reply", headers=admin, json={"answer": step["requested"]}
+                )
+        elif op == "submit":
             resp = portal.post(
                 "/api/inquiries", headers=user, json={"inquiry_id": str(key), "question": "状態確認"}
             )
@@ -55,7 +77,7 @@ def test_private_inquiry_history(states, portal):
                 headers=admin if op == "adminReply" else other,
                 json={"answer": step["requested"]},
             )
-        if op != "init":
+        if op not in {"init", "beginReply"}:
             assert resp.status_code == step["response"]
         assert portal.get("/api/inquiries", headers=other).raise_for_status().json() == []
         rows = portal.get("/api/inquiries", headers=user).raise_for_status().json()
@@ -66,6 +88,12 @@ def test_private_inquiry_history(states, portal):
         board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
         assert board["unanswered"] == [row for row in rows if row["answer"] is None]
         assert board["answered"] == [row for row in rows if row["answer"] is not None]
+        audits = (
+            portal.get("/api/audit", headers=admin, params={"action": "inquiry.reply"})
+            .raise_for_status()
+            .json()
+        )
+        assert [(row["actor"], row["detail"]) for row in audits] == [("admin", key.hex)] * step["audits"]
 
 
 @pytest.mark.parametrize("states", histories("quota"))
