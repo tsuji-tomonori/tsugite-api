@@ -341,6 +341,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "標準項目を任意項目と表示する",
+        "packages/frontend/src/web_app/components/metadata.py",
+        't.span("標準項目", classes="metadata-badge")',
+        't.span("任意項目", classes="metadata-badge")',
+        "packages/frontend/tests/test_required_people_metadata.py::test_metadata_field_directory",
+    ),
+    Mutation(
+        "frontend",
         "古い401応答で別のログインも破棄する",
         "packages/frontend/src/web_app/apis/client.py",
         'if result.status == 401 and token and store.getItem("access") == token:',
