@@ -10,7 +10,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
-from tests.support.portal_server import serve_portal
+from tests.support.portal_server import ROOT, serve_portal
 from tests.support.screenshots import capture_image
 
 
@@ -83,6 +83,62 @@ def assert_action_spacing(page: Page) -> None:
     assert not violations, (page.url, page.viewport_size, violations)
 
 
+def assert_header_row(page: Page) -> None:
+    """現在地、表示中のリンク、メニューボタンが同じ一行に収まることを確認する。"""
+    bounds = page.locator(".console-tools").evaluate("""bar => {
+        const rects = [...bar.querySelectorAll('button, a, .crumb strong, .crumb span')]
+            .filter(el => el.getClientRects().length)
+            .flatMap(el => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return [...range.getClientRects()];
+            }).filter(rect => rect.height && rect.width);
+        return [Math.max(...rects.map(r => r.top)), Math.min(...rects.map(r => r.bottom))];
+    }""")
+    assert bounds[0] < bounds[1], (page.url, page.viewport_size, bounds)
+
+
+def test_project_header_scroll(request: pytest.FixtureRequest) -> None:
+    """プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。"""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.set_content("""
+            <div class="console-tools">
+              <button class="menu-button" aria-label="ナビゲーション"><span class="menu-icon"></span></button>
+              <div class="crumb"><a href="#home">継手API</a><span>›</span><a href="#projects">プロジェクト</a>
+                <span>›</span><strong>プロジェクトの詳細</strong></div>
+              <nav class="section-links"><a href="#logs">監査履歴</a><a href="#units">部署</a>
+                <a href="#projects">プロジェクト</a><a href="#members">所属一覧</a></nav>
+              <a class="guide-shortcut" href="#guide">使い方ガイド</a>
+            </div>
+        """)
+        frontend = ROOT / "packages/frontend"
+        page.add_style_tag(path=frontend / "public/ui.css")
+        page.add_style_tag(path=frontend / "src/web_app/pages/guide/guide.css")
+        page.add_script_tag(path=frontend / "public/portal-ux.js")
+        bar = page.locator(".console-tools")
+        for width in (320, 420, 768, 1024, 1440):
+            page.set_viewport_size({"width": width, "height": 800})
+            assert_header_row(page)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if width in (320, 1440):
+                assert bar.evaluate("el => el.scrollWidth > el.clientWidth") == (width == 320)
+        page.set_viewport_size({"width": 320, "height": 800})
+        page.get_by_role("button").focus()
+        for link in bar.get_by_role("link").all():
+            page.keyboard.press("Tab")
+            expect(link).to_be_focused()
+            expect(link).to_be_in_viewport(ratio=1)
+        assert bar.evaluate("el => el.scrollLeft > 0")
+        capture_image(
+            request.node, "layout", bar, "project-header-scroll", "横スクロールでヘッダーの末尾を表示"
+        )
+        page.keyboard.press("Enter")
+        expect(page).to_have_url("about:blank#guide")
+        browser.close()
+
+
 def assert_layout(page: Page) -> None:
     """展開後のページ幅、関連する欄の間隔、表見出しとグラフの実寸を確認する。"""
     page.evaluate("document.fonts.ready")
@@ -100,6 +156,7 @@ def assert_layout(page: Page) -> None:
         }""",
             timeout=5000,
         )
+    assert_header_row(page)
     assert_button_markers(page)
     assert_action_spacing(page)
     page.locator("details").evaluate_all("nodes => nodes.forEach(node => node.open = true)")
