@@ -52,34 +52,8 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         spec = deepcopy(SPEC)
         spec["paths"]["/orders"] = {"post": {"responses": {"201": {"description": "登録"}}}}
         owner.locator("#spec-file").set_input_files(
-            {
-                "name": "incomplete.yaml",
-                "mimeType": "application/yaml",
-                "buffer": b"openapi: 3.1.0\ninfo: {title: Stock}\npaths: {/stock: {}}",
-            }
-        )
-        status = owner.locator("#spec-status")
-        expect(status).to_contain_text("#/info")
-        expect(status).to_contain_text("version")
-        capture_image(
-            request.node,
-            "publication",
-            owner.locator("#definition-editor"),
-            "definition-error",
-            "ファイル選択直後に表示した必須項目の不足",
-        )
-        owner.get_by_role("button", name="下書きを保存", exact=True).click()
-        expect(owner.locator("#spec-file")).to_have_attribute("aria-invalid", "true")
-        owner.locator("#spec").fill(
-            "openapi: 3.1.0\ninfo: {title: Stock, version: '1'}\npaths: {/stock: {}}"
-        )
-        owner.locator("#spec").blur()
-        expect(status).to_contain_text("OpenAPI 3.1.0 の検証に成功しました")
-        owner.locator("#spec-file").set_input_files(
             {"name": "stock.json", "mimeType": "application/json", "buffer": json.dumps(spec).encode()}
         )
-        expect(status).to_contain_text("JSONをYAMLに変換しました")
-        expect(owner.locator("#spec")).to_have_value(re.compile(r"openapi: 3\.0\.3"))
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         user.goto(url)
@@ -127,4 +101,50 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         ).to_be_visible()
         expect(user.get_by_text("テスト実施ID　QA-882", exact=True)).to_be_visible()
         capture_image(request.node, "publication", user, "terms", "本番の利用条件と受理された申請内容")
+        browser.close()
+
+
+def test_check_definition_before_publication(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        owner = browser.new_page()
+        owner.goto(url)
+        owner.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(owner, "提供するAPI")
+        owner.get_by_role("button", name="APIを登録", exact=True).click()
+        owner.get_by_label("API識別名（必須）", exact=True).fill("checked-definition")
+        owner.locator("#sandbox").select_option("sample-sandbox")
+        owner.locator("#spec-file").set_input_files(
+            {
+                "name": "incomplete.yaml",
+                "mimeType": "application/yaml",
+                "buffer": b"openapi: 3.1.0\ninfo: {title: Stock}\npaths: {/stock: {}}",
+            }
+        )
+        status = owner.locator("#spec-status")
+        expect(status).to_contain_text("#/info")
+        expect(status).to_contain_text("version")
+        capture_image(
+            request.node,
+            "publication",
+            owner.locator("#definition-editor"),
+            "definition-error",
+            "ファイル選択直後に表示した必須項目の不足",
+        )
+        owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        expect(owner.locator("#spec-file")).to_have_attribute("aria-invalid", "true")
+        owner.locator("#spec").fill(
+            "openapi: 3.1.0\ninfo: {title: Stock, version: '1'}\npaths: {/stock: {}}"
+        )
+        owner.locator("#spec").blur()
+        expect(status).to_contain_text("OpenAPI 3.1.0 の検証に成功しました")
+        owner.locator("#spec-file").set_input_files(
+            {"name": "stock.json", "mimeType": "application/json", "buffer": json.dumps(SPEC).encode()}
+        )
+        expect(status).to_contain_text("JSONをYAMLに変換しました")
+        expect(owner.locator("#spec")).to_have_value(re.compile(r"openapi: 3\.0\.3"))
+        owner.get_by_role("button", name="保存して公開申請").click()
+        expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         browser.close()
