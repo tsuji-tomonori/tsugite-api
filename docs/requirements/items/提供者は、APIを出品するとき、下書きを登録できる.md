@@ -28,7 +28,14 @@
 > Quint publictargets.destinationTest — 公開URLの保存、公開確認、指定先への転送と内部IP解決時の拒否を照合する。
 > 実装検証 test_save_public_destination — 入力した環境別URLを再編集画面で確認する。
 
+<!-- AC-04 -->
+提供者は登録画面でAPI名を入力する。未入力または空白だけで保存や公開申請を選ぶと、API名の欄に入力を促す。
+
+> 実装検証 test_save_public_destination test_create_requires_product_identifier — 表示のみ：必須の表示、入力欄へのフォーカス、保存前のエラーを確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_create_requires_product_identifier`
 
 - 受入テスト `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 公開操作 `portal/register` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
@@ -59,3 +66,4 @@
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 申請中の改名で審査を閉じ、再申請後に公開できることを検査する。
 - 2026-12-01 AC-03 一般公開APIを出品できるよう、環境別のURL入力と転送時の接続条件を追加した。
+- 2026-12-02 登録画面でAPI名を必須にし、保存前に入力漏れを確認できるようにした。

@@ -280,3 +280,5 @@ textarea.form-control { min-height: 76px; resize: vertical; }
   .console-tools .section-links { order: 4; grid-column: 1 / -1; }
   #app:has(.workspace[data-nav="closed"]) .console-tools[data-section="closed"] .section-links { display: none; }
 }
+
+.tag-chip { border-radius: 1em; max-width: 100%; overflow-wrap: anywhere; }

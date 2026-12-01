@@ -72,7 +72,11 @@ def asset_tag_editor(dictionary: dict[str, Any]) -> None:
                 )
             definitions[name] = description.strip()
         saved = await organization_api.save_asset_tags(
-            {"revision": dictionary["revision"], "definitions": definitions}
+            {
+                "revision": dictionary["revision"],
+                "definitions": definitions,
+                "allow_custom": value("product-tag-policy") == "allow",
+            }
         )
         ctx["workspace"]["product_tags"] = saved
         ctx["message"] = "商品タグの分類辞書を保存しました"
@@ -89,6 +93,13 @@ def asset_tag_editor(dictionary: dict[str, Any]) -> None:
             placeholder="配送｜配達 送り状 shipment delivery",
         )
         t.p("公開時に商品名・説明・OpenAPIと照合します。変更は次の公開から適用されます。")
+        field(
+            "未登録タグの扱い",
+            "product-tag-policy",
+            options=[("allow", "未登録タグを許可"), ("restrict", "辞書のタグのみ")],
+            text="allow" if dictionary.get("allow_custom", True) else "restrict",
+        )
+        t.small("この設定は、新しく商品に追加するタグに適用されます。")
         btn("分類辞書を保存", save, primary=True)
 
 

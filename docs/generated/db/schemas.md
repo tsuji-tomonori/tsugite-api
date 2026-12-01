@@ -672,6 +672,7 @@
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 編集対象の版番号 | revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
+| 提供者が辞書にない商品タグを追加できるか | allow_custom | 任意 | 真偽値、既定値 `true` |
 | タグ名とその説明・代表語の対応 | definitions | 必須 | オブジェクト、最大項目数 `64` |
 
 <details><summary>JSON Schema</summary>
@@ -680,6 +681,11 @@
 {
   "additionalProperties": false,
   "properties": {
+    "allow_custom": {
+      "default": true,
+      "title": "提供者が辞書にない商品タグを追加できるか",
+      "type": "boolean"
+    },
     "definitions": {
       "maxProperties": 64,
       "patternProperties": {

@@ -10,10 +10,10 @@ module inputlabels {
     "inquiry-reply", "interest-days", "interest-scope", "key-kind", "key-name", "key-project", "key-scope", "listing-owner", "login-code",
     "login-email", "login-password", "login-repeat", "login-user", "manual-method",
     "manual-url", "member-email", "member-full-name", "member-project", "metadata-key",
-    "metadata-label", "metadata-scope", "notify-body", "notify-project", "notify-target",
+    "metadata-label", "metadata-scope", "name", "notify-body", "notify-project", "notify-target",
     "notify-title", "offer-route", "op-person", "org-interest", "org-leader", "org-subject", "org-unit-id",
     "org-unit-name", "period-date", "period-time", "policy-visibility", "profile-full-name",
-    "project", "publication-mode", "publication-reason", "reason", "review-focus",
+    "product-tag-policy", "project", "publication-mode", "publication-reason", "reason", "review-focus",
     "review-node", "review-operator", "review-who", "terms-consent", "trial-binding",
     "unit-destination"
   ]
@@ -23,7 +23,7 @@ module inputlabels {
     "f-measure", "f-minutes", "f-unit", "filter-env", "filter-tag", "global-query",
     "guide-query", "guide-role", "inherited-token-limit", "inquiry-scope", "key-asset",
     "manual-body", "manual-headers", "manual-key", "manual-save-inputs", "member-display-name",
-    "name", "offer-instructions", "offer-target", "offer-terms", "org-parent", "org-title",
+    "offer-instructions", "offer-target", "offer-terms", "org-parent", "org-title",
     "policy-metadata", "policy-titles", "policy-unit", "product-tag-dictionary", "profile-display-name",
     "publication-guidelines", "release-note", "responsible", "review-attribute",
     "review-parents", "review-scope", "task-assignee", "search", "spec", "spec-file", "summary", "theme", "trial-history"

@@ -537,7 +537,7 @@ def test_listing_loads_appropriate_details(
 def test_upload_updates_existing_listing_with_openapi_metadata(
     portal_module: Module, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """既存商品の仕様をJSONファイルで変更すると、名称と説明を取り込み、識別名と表示中の版を保って更新する。"""
+    """既存商品の仕様をJSONファイルで変更すると、入力済みの名称を維持して説明を取り込み、識別名と表示中の版を保って更新する。"""
     import js
 
     action = portal_module("actions.listing_editor")
@@ -554,7 +554,12 @@ def test_upload_updates_existing_listing_with_openapi_metadata(
     )
     js.window.location.hash = "#/edit/stock-id"
     inputs.update(
-        {"production": "live", "offer-production-route": "provider", "release-note": "公開版を更新"}
+        {
+            "name": "在庫一覧",
+            "production": "live",
+            "offer-production-route": "provider",
+            "release-note": "公開版を更新",
+        }
     )
     example = {
         "openapi": "3.1.0",
@@ -577,7 +582,7 @@ def test_upload_updates_existing_listing_with_openapi_metadata(
     assert api.await_args is not None
     path, method, payload = api.await_args.args
     assert (path, method) == ("/apis/stock-id?revision=12", "PUT")
-    assert payload["name"] == "倉庫の在庫" and payload["summary"] == "棚番ごとの在庫です"
+    assert payload["name"] == "在庫一覧" and payload["summary"] == "棚番ごとの在庫です"
     assert payload["slug"] == "stock" and payload["spec"] == example
     assert payload["targets"] == {"production": "live"}
 
@@ -590,6 +595,11 @@ def test_create_requires_product_identifier(
     state.update(detail=None, me={"owners": ["supply"], "targets": {}})
     create = AsyncMock()
     monkeypatch.setattr(portal_module("apis.client"), "request_object", create)
+    for publish in (False, True):
+        inputs.update({"name": "   ", "spec": '{"info":{"title":"在庫"}}'})
+        with pytest.raises(portal_module("apis.client").FieldError, match="API名"):
+            asyncio.run(portal_module("actions.listing_editor").register(publish))
+    inputs["name"] = "在庫"
     with pytest.raises(portal_module("apis.client").InputError, match="識別名"):
         asyncio.run(portal_module("actions.listing_editor").register())
     create.assert_not_awaited()
@@ -819,6 +829,7 @@ def test_save_confirms_only_affected_environments(
     spec = {"info": {"title": "在庫"}, "paths": {}}
     inputs.update(
         {
+            "name": "在庫",
             "spec": json.dumps(spec),
             "base-path": "/v1",
             "sandbox": "test",
@@ -875,7 +886,7 @@ def test_registration_errors_identify_correct_control(
     action = portal_module("actions.listing_editor")
     action.ctx["me"] = {"targets": {"test": {"environment": "sandbox", "owner": "supply"}}}
     for patch, field in (
-        ({"api-slug": "invalid name"}, "api-slug"),
+        ({"name": "在庫", "api-slug": "invalid name"}, "api-slug"),
         ({"api-slug": "valid"}, "sandbox"),
         ({"sandbox": "test", "spec": '{"info":false}'}, "spec"),
     ):
@@ -905,7 +916,12 @@ def test_public_url_without_assigned_target(
     action = portal_module("actions.listing_editor")
     action.ctx.update(me={"owners": ["supply", "sales"], "targets": {}})
     inputs.update(
-        {"api-slug": "orders", "spec": '{"info":{"title":"注文"}}', "production": ":public-url"}
+        {
+            "name": "注文",
+            "api-slug": "orders",
+            "spec": '{"info":{"title":"注文"}}',
+            "production": ":public-url",
+        }
     )
     for control, patch in (("listing-owner", {}), ("url-production", {"listing-owner": "sales"})):
         inputs.update(patch)
