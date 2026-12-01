@@ -67,34 +67,35 @@
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L297) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.packages != '[]'` かつ `${{ !cancelled() }}` |
 | [task types](../../../.github/workflows/check.yml#L327) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
 | [uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser](../../../.github/workflows/check.yml#L345) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
-| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L347) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
-| [task test:aws](../../../.github/workflows/check.yml#L385) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
-| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L388) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
-| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L391) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
-| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L462) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
-| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L466) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
-| [task lint](../../../.github/workflows/check.yml#L482) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
-| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L485) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
-| [task test:hooks](../../../.github/workflows/check.yml#L494) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
-| [task synth](../../../.github/workflows/check.yml#L505) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L511) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L522) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
-| [インフラ設計書を生成](../../../.github/workflows/check.yml#L538) | 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [インフラ設計書の混入と手編集を検査](../../../.github/workflows/check.yml#L545) | インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [生成した設計書を証跡に含める](../../../.github/workflows/check.yml#L558) | マージ後に公開するインフラ設計書を証跡と一緒に保存できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [task contracts docs:api](../../../.github/workflows/check.yml#L564) | OpenAPI・テーブル定義・API設計書を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L567) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [task audit](../../../.github/workflows/check.yml#L573) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
-| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L576) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L583) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L587) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
-| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L605) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
-| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L614) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [アップロード前に証跡の認証情報をマスク](../../../.github/workflows/check.yml#L624) | 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && hashFiles('evidence/report.md') != '' }}` |
-| [集約したテスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L641) | 集約JUnit・観測ログをマスクしてから、HTML/PDFを生成する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [Build screenshot report](../../../.github/workflows/check.yml#L649) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
-| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L664) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [JavaScriptの命名規則を検査](../../../.github/workflows/check.yml#L696) | JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。 | `${{ !cancelled() }}` |
+| [python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L347) | 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
+| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L349) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
+| [task test:aws](../../../.github/workflows/check.yml#L387) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
+| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L390) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
+| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L393) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
+| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L464) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
+| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L468) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
+| [task lint](../../../.github/workflows/check.yml#L484) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
+| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L487) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
+| [task test:hooks](../../../.github/workflows/check.yml#L496) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
+| [task synth](../../../.github/workflows/check.yml#L507) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L513) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L524) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
+| [インフラ設計書を生成](../../../.github/workflows/check.yml#L540) | 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [インフラ設計書の混入と手編集を検査](../../../.github/workflows/check.yml#L547) | インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [生成した設計書を証跡に含める](../../../.github/workflows/check.yml#L560) | マージ後に公開するインフラ設計書を証跡と一緒に保存できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [task contracts docs:api](../../../.github/workflows/check.yml#L566) | OpenAPI・テーブル定義・API設計書を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L569) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [task audit](../../../.github/workflows/check.yml#L575) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
+| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L578) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L585) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L589) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
+| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L607) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
+| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L616) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [アップロード前に証跡の認証情報をマスク](../../../.github/workflows/check.yml#L626) | 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && hashFiles('evidence/report.md') != '' }}` |
+| [集約したテスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L643) | 集約JUnit・観測ログをマスクしてから、HTML/PDFを生成する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [Build screenshot report](../../../.github/workflows/check.yml#L651) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
+| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L666) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [JavaScriptの命名規則を検査](../../../.github/workflows/check.yml#L698) | JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。 | `${{ !cancelled() }}` |
 
 ### 静的解析の設定
 
@@ -171,7 +172,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（91項目）
+### アーキテクチャ（96項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -234,20 +235,25 @@
 | 監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。 | — | [test_query_plan_regressions](../../../tests/architecture/database/test_table_contracts.py#L52) |
 | DDLと測定コードの変更を判定し、大量データ検証を必須ジョブで実行して測定結果を保存する。 | — | [test_database_scale_gate](../../../tests/architecture/database/test_table_contracts.py#L80) |
 | 対象表の全件走査、検索と無関係な索引、P95の上限超過をそれぞれ検出する。 | — | [test_database_scale_regressions](../../../tests/architecture/database/test_table_contracts.py#L107) |
-| 全画面で機能ごとの定義を検査し、共通コードへの画面登録と個別画面間の直接依存を検出する。 | — | [test_portal_screens_keep_their_feature_boundaries](../../../tests/architecture/frontend/test_frontend_screens.py#L11) |
-| 画面が同じディレクトリの補助処理と共通の表示部品を組み合わせられる。 | — | [test_feature_can_compose_components_and_its_own_helpers](../../../tests/architecture/frontend/test_frontend_screens.py#L24) |
-| 画面定義の欠落、空の宣言、別モジュールからの丸ごと転送を検出する。 | — | [test_feature_requires_local_screen_declaration](../../../tests/architecture/frontend/test_frontend_screens.py#L37) |
-| 共通コードに移した画面一覧と、別名で取り込んだ個別画面の両方を検出する。 | — | [test_shared_code_cannot_own_or_import_an_individual_screen](../../../tests/architecture/frontend/test_frontend_screens.py#L49) |
-| 画面間の相対インポートと共通レイアウトへの逆向き依存を行番号付きで検出する。 | — | [test_feature_cannot_depend_on_another_screen_or_the_shell](../../../tests/architecture/frontend/test_frontend_screens.py#L58) |
-| 共通レイアウトへのURL別の条件分岐を検出し、通知やガイドへのリンクを許可する。 | — | [test_shared_layout_delegates_route_dispatch](../../../tests/architecture/frontend/test_frontend_screens.py#L68) |
-| 遷移時の状態破棄を許可し、共通ナビゲーションに戻した画面別API取得を検出する。 | — | [test_page_loading_stays_in_the_feature](../../../tests/architecture/frontend/test_frontend_screens.py#L83) |
-| 部品からの画面参照とページ内の独自描画を別名・相対インポートでも検出する。 | — | [test_components_cannot_import_pages_and_pages_cannot_define_widgets](../../../tests/architecture/frontend/test_frontend_screens.py#L93) |
-| フロントのソース先頭行と公開関数の説明が日本語で記述されていることを確認する。 | — | [test_frontend_source_describes_files_and_public_functions](../../../tests/architecture/frontend/test_frontend_screens.py#L104) |
-| スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。 | — | [test_markup_and_styles_require_a_japanese_comment](../../../tests/architecture/frontend/test_frontend_screens.py#L115) |
-| 共通ボタンの配色を直書きした画面や、画面移動に実行用の配色を割り当てた箇所を検出する。 | — | [test_portal_buttons_declare_their_intent](../../../tests/architecture/frontend/test_frontend_screens.py#L143) |
-| 画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。 | — | [test_inputs_have_model_cases](../../../tests/architecture/frontend/test_input_labels.py#L121) |
-| 全項目の再生成とテスト実行結果の照合が必須の形式検査に含まれることを確認する。 | — | [test_input_case_execution_is_required](../../../tests/architecture/frontend/test_input_labels.py#L133) |
-| 新規項目の未登録、他項目の流用、固定値による上書き、見出し欠落を拒否する。 | — | [test_input_model_rejects_bypasses](../../../tests/architecture/frontend/test_input_labels.py#L146) |
+| 全画面で機能ごとの定義を検査し、共通コードへの画面登録と個別画面間の直接依存を検出する。 | — | [test_portal_screens_keep_their_feature_boundaries](../../../tests/architecture/frontend/test_frontend_screens.py#L13) |
+| 画面が同じディレクトリの補助処理と共通の表示部品を組み合わせられる。 | — | [test_feature_can_compose_components_and_its_own_helpers](../../../tests/architecture/frontend/test_frontend_screens.py#L26) |
+| 画面定義の欠落、空の宣言、別モジュールからの丸ごと転送を検出する。 | — | [test_feature_requires_local_screen_declaration](../../../tests/architecture/frontend/test_frontend_screens.py#L39) |
+| 共通コードに移した画面一覧と、別名で取り込んだ個別画面の両方を検出する。 | — | [test_shared_code_cannot_own_or_import_an_individual_screen](../../../tests/architecture/frontend/test_frontend_screens.py#L51) |
+| 画面間の相対インポートと共通レイアウトへの逆向き依存を行番号付きで検出する。 | — | [test_feature_cannot_depend_on_another_screen_or_the_shell](../../../tests/architecture/frontend/test_frontend_screens.py#L60) |
+| 共通レイアウトへのURL別の条件分岐を検出し、通知やガイドへのリンクを許可する。 | — | [test_shared_layout_delegates_route_dispatch](../../../tests/architecture/frontend/test_frontend_screens.py#L70) |
+| 遷移時の状態破棄を許可し、共通ナビゲーションに戻した画面別API取得を検出する。 | — | [test_page_loading_stays_in_the_feature](../../../tests/architecture/frontend/test_frontend_screens.py#L85) |
+| 部品からの画面参照とページ内の独自描画を別名・相対インポートでも検出する。 | — | [test_components_cannot_import_pages_and_pages_cannot_define_widgets](../../../tests/architecture/frontend/test_frontend_screens.py#L95) |
+| フロントのソース先頭行と公開関数の説明が日本語で記述されていることを確認する。 | — | [test_frontend_source_describes_files_and_public_functions](../../../tests/architecture/frontend/test_frontend_screens.py#L106) |
+| スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。 | — | [test_markup_and_styles_require_a_japanese_comment](../../../tests/architecture/frontend/test_frontend_screens.py#L117) |
+| 全画面の巡回が、折りたたみの展開前後に操作と表の余白を実測することを保証する。 | — | [test_all_screen_layouts_measure_spacing_before_and_after_expansion](../../../tests/architecture/frontend/test_frontend_screens.py#L145) |
+| 共通の一覧表とスクロール表の上下に、通常のスタイルで最低8pxを確保する。 | — | [test_table_containers_provide_shared_block_spacing](../../../tests/architecture/frontend/test_frontend_screens.py#L162) |
+| 共通ボタンの配色を直書きした画面や、画面移動に実行用の配色を割り当てた箇所を検出する。 | — | [test_portal_buttons_declare_their_intent](../../../tests/architecture/frontend/test_frontend_screens.py#L182) |
+| 画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。 | — | [test_inputs_have_model_cases](../../../tests/architecture/frontend/test_input_labels.py#L135) |
+| 全項目の再生成とテスト実行結果の照合が必須の形式検査に含まれることを確認する。 | — | [test_input_case_execution_is_required](../../../tests/architecture/frontend/test_input_labels.py#L147) |
+| 対象の編集画面または配色検査がスキップされた実行記録ではCIを通さない。 | — | [test_skipped_editor_evidence_fails](../../../tests/architecture/frontend/test_input_labels.py#L169) |
+| 新規項目の未登録、他項目の流用、固定値による上書き、見出し欠落を拒否する。 | — | [test_input_model_rejects_bypasses](../../../tests/architecture/frontend/test_input_labels.py#L181) |
+| 保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。 | — | [test_listing_required_fields_match_save_contract](../../../tests/architecture/frontend/test_input_labels.py#L194) |
+| 編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。 | — | [test_edit_routes_have_rendered_cases](../../../tests/architecture/frontend/test_input_labels.py#L209) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
@@ -509,7 +515,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（284項目）
+### フロントエンド（283項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -544,14 +550,15 @@
 | 公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。 | — | [test_publication_button_intents](../../../packages/frontend/tests/test_components.py#L359) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
-| 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L57) |
-| 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L111) |
+| 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L63) |
+| 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |
 | 検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。 | — | [test_superseded_suggestions](../../../packages/frontend/tests/test_header_search.py#L10) |
 | 両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。 | — | [test_suggestions_show_ranked_links_and_handle_failure](../../../packages/frontend/tests/test_header_search.py#L32) |
 | 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L66) |
 | 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L105) |
-| 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L24) |
-| パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L49) |
+| 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L27) |
+| パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L52) |
+| 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L79) |
 | 応答を受け取れずに再送しても受付番号を再利用し、次の新規送信には別の番号を使う。 | — | [test_retry_reuses_pending_inquiry_id](../../../packages/frontend/tests/test_inquiry_form.py#L13) |
 | 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L36) |
 | 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L49) |
@@ -621,7 +628,7 @@
 | デモの利用者として入ると本人の所属を読み込み、ログアウトで未ログイン状態に戻る。 | — | [test_demo_login_and_logout_restore_anonymous_home](../../../packages/frontend/tests/test_required_guide_navigation.py#L179) |
 | 追加確認の回答は最初のログインと同じユーザープールと継続セッションに送り、成功後にログインする。 | 認証アプリの確認コードを招待先利用者の継続セッションで送る。<br>初回パスワードを同じ利用者の継続セッションで設定する。 | [test_login_challenge_continues_the_same_user_pool_session](../../../packages/frontend/tests/test_required_guide_navigation.py#L230) |
 | 認証サービスから資格情報も次の操作も返らないときは、再ログインを日本語で案内する。 | — | [test_incomplete_authentication_asks_for_a_new_login](../../../packages/frontend/tests/test_required_guide_navigation.py#L263) |
-| ガイド記事のブックマークは対象の内容を表示し、元の一覧に戻れる。 | 共有されたガイドURLから認証情報の手順を直接開ける。<br>見つからないガイドでは一覧へ戻る案内を表示する。 | [test_guide_article_can_be_opened_from_a_bookmark](../../../packages/frontend/tests/test_required_guide_navigation.py#L292) |
+| ガイド記事のブックマークは対象の内容を表示し、元の一覧に戻れる。 | 共有されたガイドURLからAPIキーの手順を直接開ける。<br>見つからないガイドでは一覧へ戻る案内を表示する。 | [test_guide_article_can_be_opened_from_a_bookmark](../../../packages/frontend/tests/test_required_guide_navigation.py#L292) |
 | 現在の利用者区分を日本語で識別できる。 | 一般利用者に利用者の役割名を表示する。<br>提供プロジェクトを担当する人には共通の利用者名を表示する。<br>全体監査権限を持つ人には監査担当の役割名を表示する。<br>全体管理権限を持つ人には管理者の役割名を表示する。 | [test_header_identifies_the_current_role](../../../packages/frontend/tests/test_required_guide_navigation.py#L340) |
 | 画面を狭めるとメニューを折り畳み、十分に広くしたときはメニューを表示する。 | — | [test_mobile_breakpoint_closes_navigation_and_desktop_reveals_it](../../../packages/frontend/tests/test_required_guide_navigation.py#L349) |
 | ローカルのデモでは業務の役割を選ぶか追加済み利用者のメールアドレスでログインできる。 | — | [test_demo_login_lets_the_reader_choose_a_role_or_invited_user](../../../packages/frontend/tests/test_required_guide_navigation.py#L362) |
@@ -648,20 +655,17 @@
 | 監視画面が読み込み中の再操作を重複実行せず、完了後は次の要求を受け付ける。 | — | [test_block_repeated_monitoring_action_until_first_completes](../../../packages/frontend/tests/test_required_monitoring_runtime.py#L10) |
 | 集計操作が失敗すると対象操作を運用ログに渡し、画面に理由を示して入力を再開できる。 | — | [test_failed_monitoring_query_records_action_and_releases_screen](../../../packages/frontend/tests/test_required_monitoring_runtime.py#L48) |
 | 対象プロジェクトの権限と有効期間上限に合った方式と発行条件を選べる。 | リーダーはシステム認証を選べ、標準値で60分・45分を表示する<br>メンバーは本人用の方式を選び、部署の20分上限が適用される | [test_credential_modes_and_validity](../../../packages/frontend/tests/test_required_people_credentials.py#L60) |
-| 従来キーの発行では対象プロジェクト、共有・本人限定と承認済みのAPIを選べる。 | — | [test_legacy_key_scope_and_project](../../../packages/frontend/tests/test_required_people_credentials.py#L90) |
-| アプリ認証を発行すると指定した利用者・API操作・更新時刻を発行サービスに渡す。 | — | [test_issue_app_with_selected_operation](../../../packages/frontend/tests/test_required_people_credentials.py#L102) |
-| 発行済みの方式に応じて利用範囲・有効期限・呼び出し方と失効状態を確認できる。 | — | [test_key_directory_explains_each_method](../../../packages/frontend/tests/test_required_people_credentials.py#L176) |
-| 対象行の更新操作は選択した認証情報を更新し、新しく発行された資格を画面に表示する。 | アプリのシークレットを更新して発行結果を確認する<br>短期Bearerを更新し新しいアクセストークンを確認する | [test_manage_issued_credential](../../../packages/frontend/tests/test_required_people_credentials.py#L227) |
-| 発行先を選んで条件を取得すると、選択したプロジェクトのAPIと操作が発行画面に現れる。 | — | [test_refresh_project_conditions](../../../packages/frontend/tests/test_required_people_credentials.py#L275) |
-| 個別の操作を絞らない場合でも方式・プロジェクト・指定APIとトークンの期限を保存する。 | 短期Bearerは承認済みの全APIを利用範囲にできる<br>無人実行用には特定APIの全操作を選択できる | [test_issue_whole_api_access](../../../packages/frontend/tests/test_required_people_credentials.py#L321) |
-| 従来キーの発行フォームが選択した範囲で発行し、受け取ったキーを利用者に提示する。 | 共有キーは承認済みのAPI全体に発行できる<br>本人限定キーは指定したAPIだけに発行できる | [test_issue_legacy_key](../../../packages/frontend/tests/test_required_people_credentials.py#L401) |
-| 認証方式と対象範囲を変更すると、その方式で指定できる利用者・API操作の欄を表示する。 | プロジェクトのアプリは対象API・操作・利用者を指定できる<br>本人用Bearerで対象を全APIとすると個別の操作選択を閉じる<br>無人実行は対象API・操作を選べるが利用者指定を表示しない | [test_change_credential_scope](../../../packages/frontend/tests/test_required_people_credentials.py#L483) |
-| 認証情報の失効操作を確定した場合だけ、対象行の資格を失効させる。 | 従来APIキーを選んで失効を確定できる<br>従来キーの失効を取りやめるとキーは更新されない<br>アプリの認証情報を識別子で失効できる<br>アプリの失効を取りやめると資格は更新されない | [test_revoke_selected_key](../../../packages/frontend/tests/test_required_people_credentials.py#L566) |
-| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L639) |
-| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L682) |
-| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L743) |
-| 個別APIを選ぶ本人限定キーでAPIを指定し忘れた場合、選択を求めて発行を止める。 | — | [test_missing_target_on_specific_legacy_key](../../../packages/frontend/tests/test_required_people_credentials.py#L763) |
-| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L797) |
+| アプリ認証を発行すると指定した利用者・API操作・更新時刻を発行サービスに渡す。 | — | [test_issue_app_with_selected_operation](../../../packages/frontend/tests/test_required_people_credentials.py#L90) |
+| 発行済みの方式に応じて利用範囲・有効期限・呼び出し方と失効状態を確認できる。 | — | [test_key_directory_explains_each_method](../../../packages/frontend/tests/test_required_people_credentials.py#L164) |
+| 対象行の更新操作は選択した認証情報を更新し、新しく発行された資格を画面に表示する。 | アプリのシークレットを更新して発行結果を確認する<br>短期Bearerを更新し新しいアクセストークンを確認する | [test_manage_issued_credential](../../../packages/frontend/tests/test_required_people_credentials.py#L220) |
+| 発行先を選んで条件を取得すると、選択したプロジェクトのAPIと操作が発行画面に現れる。 | — | [test_refresh_project_conditions](../../../packages/frontend/tests/test_required_people_credentials.py#L268) |
+| 個別の操作を絞らない場合でも方式・プロジェクト・指定APIとトークンの期限を保存する。 | 短期Bearerは承認済みの全APIを利用範囲にできる<br>無人実行用には特定APIの全操作を選択できる | [test_issue_whole_api_access](../../../packages/frontend/tests/test_required_people_credentials.py#L314) |
+| 認証方式と対象範囲を変更すると、その方式で指定できる利用者・API操作の欄を表示する。 | プロジェクトのアプリは対象API・操作・利用者を指定できる<br>本人用Bearerで対象を全APIとすると個別の操作選択を閉じる<br>無人実行は対象API・操作を選べるが利用者指定を表示しない | [test_change_credential_scope](../../../packages/frontend/tests/test_required_people_credentials.py#L404) |
+| 認証情報の失効操作を確定した場合だけ、対象行の資格を失効させる。 | 従来APIキーを選んで失効を確定できる<br>従来キーの失効を取りやめるとキーは更新されない<br>アプリの認証情報を識別子で失効できる<br>アプリの失効を取りやめると資格は更新されない | [test_revoke_selected_key](../../../packages/frontend/tests/test_required_people_credentials.py#L487) |
+| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L561) |
+| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L604) |
+| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L665) |
+| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L685) |
 | 受信者は通知の件名と本文を確認し、未読の通知だけを既読にできる。 | — | [test_recipient_reads_notice](../../../packages/frontend/tests/test_required_people_governance.py#L22) |
 | 通知送信フォームは送信者の役割に合う宛先と件名・本文の入力欄を表示する。 | 管理者は全体または指定した所属先を選べる<br>提供者は申請元を宛先に選べる | [test_sender_audiences](../../../packages/frontend/tests/test_required_people_governance.py#L67) |
 | 利用上限の表には対象API・環境・プロジェクトと通知のみか停止つきかを表示する。 | — | [test_alert_rule_table](../../../packages/frontend/tests/test_required_people_governance.py#L78) |
@@ -724,16 +728,16 @@
 | API Docsの初回発行は選択プロジェクトと商品のみに使う短期の個人認証情報を作る。 | — | [test_trial_issues_personal_product_key](../../../packages/frontend/tests/test_required_product_actions.py#L472) |
 | 商品を開くと商品別の申請と仕様を読み、提供者にはその商品用の管理設定を読み込む。 | 利用者は商品仕様、認証情報と利用申請を取得する<br>提供者は加えて公開範囲、操作の設定と部署の選択肢を取得する | [test_listing_loads_appropriate_details](../../../packages/frontend/tests/test_required_product_actions.py#L508) |
 | 既存商品の仕様をJSONファイルで変更すると、名称と説明を取り込み、識別名と表示中の版を保って更新する。 | — | [test_upload_updates_existing_listing_with_openapi_metadata](../../../packages/frontend/tests/test_required_product_actions.py#L537) |
-| 新規商品にAPI識別名を入力しないと必要な項目を知らせ、商品を作成しない。 | — | [test_create_requires_product_identifier](../../../packages/frontend/tests/test_required_product_actions.py#L585) |
-| 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L598) |
-| OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_json](../../../packages/frontend/tests/test_required_product_actions.py#L614) |
-| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L638) |
-| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L695) |
-| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L729) |
-| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L787) |
-| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L809) |
-| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L871) |
-| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L901) |
+| 新規商品にAPI識別名を入力しないと必要な項目を知らせ、商品を作成しない。 | — | [test_create_requires_product_identifier](../../../packages/frontend/tests/test_required_product_actions.py#L590) |
+| 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L603) |
+| OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_json](../../../packages/frontend/tests/test_required_product_actions.py#L619) |
+| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L643) |
+| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L700) |
+| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L734) |
+| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L792) |
+| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L814) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L877) |
+| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L907) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -788,10 +792,11 @@
 | 既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。 | — | [test_existing_routes_and_role_menus](../../../packages/frontend/tests/test_screen_registry.py#L72) |
 | 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L98) |
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L13) |
-| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L61) |
-| 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L86) |
-| 競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。 | — | [test_conflict_refresh_and_retry](../../../packages/frontend/tests/test_task_board.py#L108) |
-| 全件・自分の担当・指定プロジェクトで個人宛てと他人宛ての段階を区別する。 | — | [test_assigned_review_scope](../../../packages/frontend/tests/test_task_board.py#L131) |
+| 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L63) |
+| 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L88) |
+| 競合後は同じページを読み直し、古い操作や復旧失敗から業務更新を繰り返さない。 | — | [test_conflict_refresh_and_retry](../../../packages/frontend/tests/test_task_board.py#L110) |
+| 全件・自分の担当・指定プロジェクトで個人宛てと他人宛ての段階を区別する。 | — | [test_assigned_review_scope](../../../packages/frontend/tests/test_task_board.py#L133) |
+| 確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。 | — | [test_board_history_tickets](../../../packages/frontend/tests/test_task_board.py#L178) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |
@@ -839,7 +844,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（46項目）
+### ブラウザーE2E（47項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -850,9 +855,9 @@
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L17) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L15) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
-| 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_input_labels.py#L14) |
-| プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L96) |
-| 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L250) |
+| プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
+| 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L263) |
+| 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L354) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L16) |
 | 雇用区分を登録して利用者に割り当てると本人のプロフィールに値が表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 管理者が部署リーダーへの公開を選ぶと、上長の一覧に部下の兼務先だけが追加される。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L56) |
@@ -868,8 +873,9 @@
 | 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L647) |
 | 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L708) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
-| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L107) |
-| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L140) |
+| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L110) |
+| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L165) |
+| 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L19) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L55) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L96) |
@@ -883,12 +889,12 @@
 | 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L457) |
 | 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L483) |
 | 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L518) |
-| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L582) |
+| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L590) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L13) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L13) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L29) |
-| finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L212) |
-| 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L237) |
+| finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L203) |
+| 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L228) |
 
 ### 開発ツール（173項目）
 

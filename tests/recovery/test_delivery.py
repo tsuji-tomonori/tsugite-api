@@ -57,6 +57,8 @@ def test_lost_response(tmp_path):
         asset, _ = pending(api)
         admin = headers(api, "admin")
         card = open_board(page, url)
+        card.get_by_role("button").click()
+        card = page.get_by_role("region", name="タスク詳細")
         other_tab = context.new_page()
         other_tab.goto(page.url)
         other_card = (
@@ -65,6 +67,8 @@ def test_lost_response(tmp_path):
             .filter(has_text="公開承認依頼")
         )
         expect(other_card).to_be_visible(timeout=30000)
+        other_card.get_by_role("button").click()
+        other_card = other_tab.get_by_role("region", name="タスク詳細")
         reason = "切断前の判断"
         card.get_by_label("判断理由").fill(reason)
         replies = []
@@ -98,10 +102,12 @@ def test_lost_response(tmp_path):
             done = (
                 tab.get_by_role("region", name="完了", exact=True)
                 .get_by_role("article")
-                .filter(has_text=reason)
+                .filter(has_text="公開承認依頼")
             )
             expect(done).to_have_count(int(trace[-1]["cardDone"]))
             expect(pending_card).to_have_count(0)
+            done.get_by_role("button").click()
+            expect(pending_card).to_contain_text(reason)
         assert len(history(api, asset, admin)) == trace[-1]["history"]
         browser.close()
 
@@ -131,6 +137,12 @@ def test_inquiry_delivery(tmp_path):
         peer.get_by_role("link", name="タスクボードを開く").click()
         cards = [
             page.get_by_role("region", name="要対応", exact=True).locator("#inquiry-" + key)
+            for page in (first, peer)
+        ]
+        for ticket in cards:
+            ticket.get_by_role("button").click()
+        cards = [
+            page.get_by_role("region", name="タスク詳細").get_by_role("article")
             for page in (first, peer)
         ]
         answers = ["先行回答", "別の回答"]
@@ -180,6 +192,7 @@ def test_inquiry_delivery(tmp_path):
                 "#inquiry-" + key
             )
             expect(done).to_have_count(trace[-1]["commits"])
-            expect(done).to_contain_text(answers[0])
             expect(card).to_have_count(0)
+            done.get_by_role("button").click()
+            expect(card).to_contain_text(answers[0])
         browser.close()

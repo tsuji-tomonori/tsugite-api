@@ -36,6 +36,22 @@ MUTATIONS = (
         "tests/e2e/browser/test_layout.py::test_project_header_scroll",
     ),
     Mutation(
+        "table-spacing",
+        "共通の表の上下余白を取り除く",
+        "packages/frontend/src/web_app/components/list_layout.css",
+        ".resource-table, .table-scroll { margin-block: 8px; }",
+        ".resource-table, .table-scroll { margin-block: 0; }",
+        "tests/architecture/frontend/test_frontend_screens.py::test_table_containers_provide_shared_block_spacing",
+    ),
+    Mutation(
+        "table-spacing",
+        "表と操作の最小余白を通常の操作同士と同じ値に下げる",
+        "tests/e2e/browser/test_layout.py",
+        "let minimum = table ? 8 : 4;",
+        "let minimum = 4;",
+        "tests/e2e/browser/test_layout.py::test_table_action_clearance",
+    ),
+    Mutation(
         "managed-grants",
         "所属するだけでプロジェクトの利用権を取り消せる",
         "packages/backend/src/app/apis/catalog/managed_grants.py",
@@ -258,6 +274,14 @@ MUTATIONS = (
         'audit(db, actor, request, "inquiry.reply", "", row.id)',
         "pass",
         "packages/backend/tests/test_quint_governance.py::test_private_inquiry_history",
+    ),
+    Mutation(
+        "task-board",
+        "概要を選んでも詳細を開かない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'board["selected"] = (detail, args)',
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
     ),
     Mutation(
         "task-board",
@@ -661,11 +685,19 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "編集画面だけAPI名の必須指定を外す",
+        "packages/frontend/src/web_app/components/listing_editor.py",
+        'field("API名", "name", text=item.get("name", ""))',
+        'field("API名", "name", text=item.get("name", ""), required=not bool(item))',
+        "packages/frontend/tests/test_input_labels.py::test_editor_required_labels[edit/stock]",
+    ),
+    Mutation(
+        "frontend",
         "必須入力の記号をラベル末尾に移す",
         "packages/frontend/public/ui.css",
         "span:first-of-type::before",
         "span:first-of-type::after",
-        "tests/e2e/browser/test_input_labels.py::test_required_label_colors",
+        "tests/e2e/browser/test_rendered_input_labels.py::test_required_label_colors",
     ),
     Mutation(
         "frontend",

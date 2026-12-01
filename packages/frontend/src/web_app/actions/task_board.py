@@ -84,3 +84,12 @@ async def confirm_answer(key: str) -> None:
 async def change_review_scope() -> None:
     """閲覧中の審査を選択した宛先に絞る。"""
     ctx["board"]["scope"] = value("review-scope")
+
+
+async def select_task(detail: Callable[..., None] | None = None, *args: Any) -> None:
+    """表示中のページと絞り込みを維持して一覧と詳細を切り替える。"""
+    board = ctx["board"]
+    if detail is None:
+        board.pop("selected", None)
+    else:
+        board["selected"] = (detail, args)
