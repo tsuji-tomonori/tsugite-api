@@ -23,7 +23,7 @@ def metrics_view() -> None:
     data = ctx.get("metrics")
     if data is None:
         t.p("メトリクスを取得できませんでした。")
-        btn("メトリクスを再読み込み", load)
+        btn("メトリクスを再読み込み", load, intent="view")
         return
     key = ctx["filters"]["measure"]
     pts = data["points"]
@@ -49,4 +49,6 @@ def metrics_view() -> None:
                             t.td(local_time(p["at"]), title=p["at"])
                             t.td(str(p[key]))
                             with t.td():
-                                btn("ログを見る", inspect_bucket, p["at"], data["minutes"])
+                                btn(
+                                    "ログを見る", inspect_bucket, p["at"], data["minutes"], intent="view"
+                                )

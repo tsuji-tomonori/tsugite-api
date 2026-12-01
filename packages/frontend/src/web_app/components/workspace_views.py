@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from apis import client
 from apis import organization as organization_api
+from content.button_style import button_classes
 from js import window
 from puepy import t
 from routing.portal_navigation import go
@@ -31,7 +32,7 @@ def endpoint(unit: dict[str, Any]) -> str:
 
 def link(label: str, path: str, *, button: bool = False) -> None:
     """組織画面へのリンクを描画する。"""
-    attrs = {"classes": "btn btn-outline-secondary"} if button else {}
+    attrs = {"classes": button_classes("view")} if button else {}
     t.a(label, href="#/" + path, on_click=action(go, path), **attrs)
 
 
@@ -174,7 +175,7 @@ def unit_editor(
             text=draft.get("parent") or "",
         )
         with t.div(classes="btn-grouping"):
-            btn("保存", save, primary=True)
+            btn("保存", save, intent="execute")
             link("キャンセル", url(root, "detail", unit["id"]) if unit else root, button=True)
 
 
@@ -212,6 +213,6 @@ def retirement_form(
             t.p("移管すると、所属者・配下の組織・API商品・利用権・認証情報を移管先に引き継ぎます。")
             t.p("移管先の所属者にも共有の利用権が適用されます。監査履歴には当時の識別子が残ります。")
         field("移管先", "unit-destination", options=[("", "選択してください"), *candidates])
-        btn(label + "を移管", transfer, danger=True)
+        btn(label + "を移管", transfer, intent="danger")
         t.p("所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。")
-        btn(label + "を削除", remove, danger=True)
+        btn(label + "を削除", remove, intent="danger")

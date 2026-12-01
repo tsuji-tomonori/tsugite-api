@@ -152,7 +152,7 @@ def test_guide_article_shows_admin_navigation_only_to_admins(
         button,
         portal_module("routing.screen_registry").guide_examples(),
     )
-    button.assert_called_once_with("「ユーザー管理」を開く", navigate, "members", primary=True)
+    button.assert_called_once_with("「ユーザー管理」を開く", navigate, "members", intent="view")
 
 
 def test_each_guide_renders_inert_example(portal_module: Callable[[str], ModuleType]) -> None:
@@ -354,3 +354,23 @@ def test_schema_block_preserves_json_tokens(portal_module: Callable[[str], Modul
         ("json-boolean", "false"),
         ("json-null", "null"),
     ]
+
+
+def test_publication_button_intents(portal_module: Callable[[str], ModuleType]) -> None:
+    """公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。"""
+    actions = portal_module("components.listing_detail").publication_actions
+    asset = {"id": "sample", "published": False}
+    _, dom = render(actions, asset)
+    buttons = {
+        b.firstChild.data: set(b.getAttribute("class").split())
+        for b in dom.getElementsByTagName("button")
+    }
+    assert buttons == {
+        "公開申請する": {"btn", "btn-execute"},
+        "内容を編集": {"btn", "btn-view"},
+        "APIを削除": {"btn", "btn-danger"},
+    }
+    _, pending = render(actions, {**asset, "publication_stage": 1})
+    withdrawal = pending.getElementsByTagName("button")[0]
+    assert withdrawal.firstChild.data == "公開申請を取り下げる"
+    assert "btn-danger" in withdrawal.getAttribute("class").split()
