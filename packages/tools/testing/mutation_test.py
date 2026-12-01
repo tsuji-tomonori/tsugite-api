@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "session-logs",
+        "セッションの代わりに更新ごとのトークン識別子を優先する",
+        "packages/backend/src/tsugite_logging/__init__.py",
+        'claims.get("origin_jti") or claims.get("jti")',
+        'claims.get("jti") or claims.get("origin_jti")',
+        "packages/backend/tests/test_auth.py::test_verified_session_logs_survive_refresh",
+    ),
+    Mutation(
         "public-url",
         "複数の名前解決結果に内部IPが混在しても転送する",
         "packages/backend/src/app/integrations/upstream.py",

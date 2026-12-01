@@ -2,6 +2,8 @@
 
 import ast
 
+from packages.infra.tests.conftest import cdk_test_assets as cdk_test_assets
+
 from ..core.dependencies import dependencies, source_module
 from ..core.project import ROOT
 
@@ -33,3 +35,40 @@ def test_cdk_description_assertion_is_present():
     calls = {ast.unparse(node.func) for node in ast.walk(body) if isinstance(node, ast.Call)}
     assert {"Template.from_stack", "template.all_resources", "Match.string_like_regexp"} <= calls
     assert any(isinstance(node, ast.Constant) and node.value == "Description" for node in ast.walk(body))
+
+
+def test_lambda_handlers_use_trace_context(tmp_path, cdk_test_assets):
+    """合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。"""
+    from aws_cdk import App
+    from aws_cdk.assertions import Template
+
+    from packages.infra.src.stack import CatalogStack
+
+    template = Template.from_stack(CatalogStack(App(outdir=str(tmp_path / "out")), "TsugiteApi"))
+    functions = template.find_resources("AWS::Lambda::Function")
+    groups = {f["Properties"]["LoggingConfig"]["LogGroup"]["Ref"] for f in functions.values()}
+    assert len(groups) == 1
+    managed = {
+        "SchemaProviderframeworkonEvent33CC9CF6": "framework.onEvent",
+        "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92": "index.handler",
+    }
+    for identifier, function in functions.items():
+        props = function["Properties"]
+        assert props["LoggingConfig"]["LogFormat"] == "JSON"
+        target = props["Handler"]
+        if managed.get(identifier) == target:
+            continue
+        module, name = target.rsplit(".", 1)
+        (path,) = (ROOT / "packages").glob("*/src/" + module.replace(".", "/") + ".py")
+        assert any(
+            isinstance(node, ast.FunctionDef)
+            and node.name == name
+            and any(
+                ast.unparse(deco) in {"lambda_entry", "logged_model"} for deco in node.decorator_list
+            )
+            or isinstance(node, ast.Assign)
+            and any(ast.unparse(t) == name for t in node.targets)
+            and isinstance(node.value, ast.Call)
+            and ast.unparse(node.value.func) == "lambda_entry"
+            for node in ast.parse(path.read_bytes()).body
+        ), target

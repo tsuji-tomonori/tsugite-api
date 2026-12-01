@@ -27,6 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 from tsugite_db.models import Access, AccessLog, AssetRoute, PortalKey
+from tsugite_logging import parameters
 
 router = APIRouter()
 
@@ -149,9 +150,27 @@ async def invoke(
     try:
         authorize(db, asset, project, environment, actor)
         path = "/" + tail
-        request.state.operation = operation_template(asset_object(asset, "spec"), request.method, path)
+        spec = asset_object(asset, "spec")
+        request.state.operation = operation_template(spec, request.method, path)
         if request.state.operation is None:
             raise HTTPException(404, "OpenAPIに定義されていない操作です")
+        item = dict(path_items(spec))[request.state.operation]
+        operation = item[request.method.lower()]
+        declared = {
+            p["name"]
+            for p in [*item.get("parameters", []), *operation.get("parameters", [])]
+            if isinstance(p, dict) and p.get("in") == "query" and "name" in p
+        }
+        parts = {
+            segment[1:-1]: value
+            for segment, value in zip(request.state.operation.split("/"), path.split("/"), strict=True)
+            if segment.startswith("{") and segment.endswith("}")
+        }
+        request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
+            "upstream_path_params": {k: "[redacted]" for k in parts},
+            "upstream_query_params": {k: "[redacted]" for k in declared if k in request.query_params},
+        }
         check_operation(db, asset, actor, request.method + " " + request.state.operation, project)
         target_name = asset_object(asset, "targets").get(environment)
         binding = resolve_target(workspace_targets(db), target_name, asset.owner, environment)
@@ -161,6 +180,11 @@ async def invoke(
                 "対象APIのassets.targetsと配備済み接続先の所有者・環境を照合し、正しい接続設定を復元する。対象環境で呼び出しを確認する。",
                 asset_id=asset.id,
                 detail="接続先を利用できません",
+            )
+        if binding.sign_gateway:
+            request.state.diagnostics["upstream_path_params"].update(parameters(parts.items(), parts))
+            request.state.diagnostics["upstream_query_params"].update(
+                parameters(request.query_params.items(), declared)
             )
         body = bytearray()
         async for chunk in request.stream():
@@ -172,6 +196,7 @@ async def invoke(
             "x-tsugite-project": project,
             "x-tsugite-subject": actor.subject,
             "x-request-id": request.state.request_id,
+            "x-tsugite-trace-id": actor.trace_id or request.state.request_id,
         }
         admit(db, request, actor, asset, project, environment)
         event(db, request, actor, asset, "invoke.start", project, environment, request.method)
@@ -200,6 +225,7 @@ async def invoke(
         db.commit()
         raise
     except Exception as exc:
+        request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "exception": exc}
         db.rollback()
         event(db, request, actor, asset, "invoke.error", member_project, environment, "502")
         log_result(502)

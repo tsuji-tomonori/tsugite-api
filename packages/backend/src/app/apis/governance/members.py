@@ -1,5 +1,7 @@
 """利用者の所属や権限を管理する。"""
 
+import json
+
 import boto3
 from app.core.admin_roles import assigned_admins, save_admins
 from app.core.auth import DEMO_GROUPS
@@ -235,8 +237,6 @@ def invite(data: Invitation, request: Request, actor: User, db: DB):
 def remove_member(
     #: 対象利用者の識別子
     subject: str,
-    #: 削除する利用者のログイン名
-    username: str,
     request: Request,
     actor: User,
     db: DB,
@@ -245,14 +245,21 @@ def remove_member(
     if subject == actor.subject:
         raise HTTPException(409, "自分自身は削除できません")
     row = db.get(Member, subject)
-    if row and row.username != username:
-        raise HTTPException(409)
+    username = row.username if row else subject
     idp = None if local_demo() else boto3.client("cognito-idp")
     if idp is None:
         if not row and (subject != username or subject not in DEMO_GROUPS):
             raise HTTPException(404)
     else:
         try:
+            if row is None:
+                #: 利用者・グループの管理（Cognitoユーザープール） / 利用者の識別子からログイン名を取得
+                matches = idp.list_users(
+                    UserPoolId=pool(), Filter="sub = " + json.dumps(subject), Limit=1
+                )
+                if not matches.get("Users"):
+                    raise HTTPException(404)
+                username = matches["Users"][0]["Username"]
             #: 利用者・グループの管理（Cognitoユーザープール） / 利用者の登録情報を取得
             user = idp.admin_get_user(UserPoolId=pool(), Username=username)
         except idp.exceptions.UserNotFoundException:

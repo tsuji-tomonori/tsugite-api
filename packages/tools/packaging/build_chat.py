@@ -32,6 +32,11 @@ def stage():
                 json.dumps({role: manifest[role] for role in ("tool", "generate")}), encoding="utf-8"
             )
         shutil.copy2(ROOT / "packages/backend/src/app/core/log_record.py", target)
+        shutil.copytree(
+            ROOT / "packages/backend/src/tsugite_logging",
+            target / "tsugite_logging",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
 
 
 def build():

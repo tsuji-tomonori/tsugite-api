@@ -2,10 +2,15 @@
 
 import json
 import sys
+from contextlib import redirect_stdout
+from io import StringIO
 
 # 起動オプション -I -S により、開発環境のsite-packagesは使用しない。
 sys.path.insert(0, sys.argv[1])
 from sample_api.main import handler  # noqa: E402
 
 for event in json.load(sys.stdin):
-    print(json.dumps(handler(event, None)))
+    with redirect_stdout(StringIO()) as output:
+        response = handler(event, None)
+    records = [json.loads(line) for line in output.getvalue().splitlines()]
+    print(json.dumps({"response": response, "logs": records}))

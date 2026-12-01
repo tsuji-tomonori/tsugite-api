@@ -6,7 +6,7 @@ POST `/api/credentials`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `issue_api_credentials_post` · [issue:106](../../../packages/backend/src/app/apis/governance/credentials.py#L106)
+共通 · `issue_api_credentials_post` · [issue:107](../../../packages/backend/src/app/apis/governance/credentials.py#L107)
 
 ## 入力
 
@@ -131,8 +131,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/governance/directory.py#L290) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:47](../../../packages/backend/src/app/apis/governance/directory.py#L47) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:156](../../../packages/backend/src/app/apis/governance/credentials.py#L156) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:131](../../../packages/backend/src/app/apis/governance/credentials.py#L131) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:157](../../../packages/backend/src/app/apis/governance/credentials.py#L157) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:132](../../../packages/backend/src/app/apis/governance/credentials.py#L132) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:75](../../../packages/backend/src/app/apis/governance/keys.py#L75) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:70](../../../packages/backend/src/app/apis/governance/credentials.py#L70) |
@@ -152,7 +152,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:52](../../../packages/backend/src/app/apis/governance/directory.py#L52) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:57](../../../packages/backend/src/app/apis/governance/directory.py#L57) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:73](../../../packages/backend/src/app/apis/governance/directory.py#L73) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
@@ -212,5 +212,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.units`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
+- `tsugite_logging.bind_identity`
+- `tsugite_logging.resource_id`
+- `tsugite_logging.session_id`
 
 </details>

@@ -55,7 +55,14 @@ def sign_gateway_request(request: httpx.Request) -> httpx.Request:
     if request.url.query:
         query = urlencode(request.url.params.multi_items(), quote_via=quote)
         request.url = request.url.copy_with(query=query.encode("ascii"))
-    signed = AWSRequest(method=request.method, url=str(request.url), data=request.content)
+    signed = AWSRequest(
+        method=request.method,
+        url=str(request.url),
+        data=request.content,
+        headers={
+            k: v for k, v in request.headers.items() if k.startswith("x-tsugite-") or k == "x-request-id"
+        },
+    )
     SigV4Auth(credentials.get_frozen_credentials(), "execute-api", os.environ["AWS_REGION"]).add_auth(
         signed
     )

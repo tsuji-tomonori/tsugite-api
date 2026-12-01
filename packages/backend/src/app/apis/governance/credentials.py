@@ -85,6 +85,7 @@ def mint(db, key, actor, session_channel):
             "iat": issued,
             "exp": end,
             "jti": nonce,
+            "origin_jti": actor.trace_id or nonce,
         }
     )
     return {
@@ -275,6 +276,7 @@ async def oauth_exchange(
         return error("invalid_request", "利用者のアクセストークンが必要です")
     try:
         actor = populate(db, identify_session(db, form["subject_token"]))
+        request.state.trace_id = actor.trace_id
         request.state.actor_id = actor.subject
         check_member(db, actor)
         if actor.machine:
@@ -312,6 +314,7 @@ def exchange(data: Exchange, db: DB, request: Request, response: Response):
         if scheme.lower() != "bearer" or not access:
             raise unavailable()
         actor = populate(db, identify_session(db, access))
+        request.state.trace_id = actor.trace_id
         request.state.actor_id = actor.subject
         check_member(db, actor)
         if actor.machine:
@@ -320,6 +323,7 @@ def exchange(data: Exchange, db: DB, request: Request, response: Response):
         if request.headers.get("authorization"):
             raise HTTPException(400, "システム認証には利用者トークンを指定しません")
         actor = machine_actor(db, key)
+        request.state.trace_id = actor.trace_id
         request.state.actor_id = actor.subject
     result = mint(db, key, actor, "app" if key.mode == "app" else "")
     audit(db, actor, request, "token.exchange", key.project, key.id)

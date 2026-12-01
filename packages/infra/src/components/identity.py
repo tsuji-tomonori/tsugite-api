@@ -41,6 +41,7 @@ class PortalIdentity(Construct):
         portal = pool.add_client(
             "WebClient",
             generate_secret=False,
+            enable_token_revocation=True,
             auth_flows=cog.AuthFlow(user_password=True, user_srp=True),
             prevent_user_existence_errors=True,
             o_auth=cog.OAuthSettings(
