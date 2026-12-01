@@ -682,7 +682,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
         disclosure.click()
         expect(key).to_be_visible()
         copy.click()
-        expect(page.get_by_text("設定コードをコピーしました。")).to_be_visible()
+        expect(page.get_by_text("✓ 設定コードをコピーしました。", exact=True)).to_be_visible()
         assert page.evaluate("navigator.clipboard.readText()") == secret
         disclosure.click()
         expect(key).to_be_hidden()
