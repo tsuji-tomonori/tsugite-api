@@ -1,5 +1,5 @@
 /* アクセスログと監査履歴の表を配置する。 */
-.log-table, .log-detail {
+.log-table {
     max-height: none;
     max-width: 100%;
 }
@@ -7,6 +7,13 @@
 .log-table tbody tr { cursor: pointer; }
 .log-table tbody tr:hover, .log-table tbody tr:focus-within { background: var(--rollover); }
 .log-table td:first-child, .log-table td:nth-child(2) { min-width: 10rem; }
+.log-detail table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.log-detail th, .log-detail td {
+    text-align: start;
+    vertical-align: top;
+    padding: .75rem clamp(.5rem, 2vw, 1rem);
+    border-bottom: 1px solid var(--line);
+}
 .log-detail th { width: 32%; }
 .log-links { align-items: center; flex-wrap: wrap; gap: 1.25rem; }
 
