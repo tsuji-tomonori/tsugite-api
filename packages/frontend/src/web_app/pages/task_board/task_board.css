@@ -5,6 +5,7 @@
 .task-lane h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
 .task-done { border-top: 3px solid var(--cs-color-text-status-success); }
 .task-card { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: .9rem; overflow-wrap: anywhere; }
+.task-board ~ nav { margin-block-end: var(--action-gap); }
 .task-card + .task-card { margin-top: .7rem; }
 .task-card[draggable=true] { cursor: grab; }
 .task-card h3 { margin-block: .35rem; font-size: 1rem; }

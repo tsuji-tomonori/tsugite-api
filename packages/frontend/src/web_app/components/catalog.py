@@ -90,7 +90,7 @@ def cards() -> None:
                 btn("前へ", turn_page, page - 1)
             t.span(f"{start}–{min(count, page * size)} 件を表示")
             t.span(f"{page} / {pages} ページ")
-            with t.form(on_submit=action(jump_page)):
+            with t.form(classes="btn-grouping", on_submit=action(jump_page)):
                 with t.label():
                     t.span("ページ番号")
                     t.input(

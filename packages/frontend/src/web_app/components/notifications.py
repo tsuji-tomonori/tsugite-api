@@ -37,10 +37,10 @@ def notice_form(
 def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
     me = ctx["me"]
-    t.a("タスクボードを開く", href="#/tasks", classes="btn btn-outline-secondary")
     rows = ctx["notices"]["items"]
-    if me["admin"] or me["owners"] and ctx.get("targets"):
-        with t.div(classes="list-tools"):
+    with t.div(classes="list-tools"):
+        t.a("タスクボードを開く", href="#/tasks", classes="btn btn-outline-secondary")
+        if me["admin"] or me["owners"] and ctx.get("targets"):
             notice_form(me, target_options())
     if not rows:
         t.p("届いている通知はありません。", classes="empty")
@@ -58,7 +58,8 @@ def notices_view() -> None:
                     with t.td():
                         if n["unread"]:
                             btn("既読にする", read_notice, n["id"])
-    if ctx.get("notice_offset", 0):
-        btn("新しい通知", more_notices, ctx["notice_offset"] - 30)
-    if len(rows) == 30:
-        btn("以前の通知", more_notices, ctx.get("notice_offset", 0) + 30)
+    with t.div(classes="btn-grouping"):
+        if ctx.get("notice_offset", 0):
+            btn("新しい通知", more_notices, ctx["notice_offset"] - 30)
+        if len(rows) == 30:
+            btn("以前の通知", more_notices, ctx.get("notice_offset", 0) + 30)

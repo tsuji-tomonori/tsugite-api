@@ -102,6 +102,9 @@ def provider_view(
                             f"op-allow-{n}", op, selected=allowed is None or op in allowed
                         )
                 t.p("選択をすべて外して保存すると、この利用者の呼び出しを停止します。", classes="muted")
-                btn("選んだ操作を保存", save_selection, primary=True)
-            if allowed is not None:
-                btn("個別設定を解除して継承", save_selection, True)
+            if operations or allowed is not None:
+                with t.div(classes="btn-grouping"):
+                    if operations:
+                        btn("選んだ操作を保存", save_selection, primary=True)
+                    if allowed is not None:
+                        btn("個別設定を解除して継承", save_selection, True)
