@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
+from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from puepy import t
 from puepy.core import Tag
@@ -15,18 +16,13 @@ def btn(
     label: str,
     fn: Callable[..., Awaitable[None]] | None,
     *args: Any,
-    primary: bool = False,
-    danger: bool = False,
+    intent: ButtonIntent,
 ) -> Tag:
     """クリックで非同期処理を実行するボタンを作る。"""
     return t.button(
         label,
         type="button",
-        classes="btn btn-danger"
-        if danger
-        else "btn btn-primary"
-        if primary
-        else "btn btn-outline-secondary",
+        classes=button_classes(intent),
         **({"on_click": action(fn, *args)} if fn is not None else {}),
     )
 

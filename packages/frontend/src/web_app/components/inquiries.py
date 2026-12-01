@@ -59,12 +59,12 @@ def inquiries() -> None:
                                         maxlength=2000,
                                         required=input_rule("inquiry-reply"),
                                     )
-                                btn("回答を送信", reply_inquiry, key, primary=True)
+                                btn("回答を送信", reply_inquiry, key, intent="execute")
                         else:
                             t.span("回答待ち", classes="muted")
     offset = ctx.get("inquiry_offset", 0)
     with t.div(classes="chat-actions"):
         if offset:
-            btn("前へ", inquiry_page, admin_view, max(0, offset - 20))
+            btn("前へ", inquiry_page, admin_view, max(0, offset - 20), intent="view")
         if len(entries) > 20:
-            btn("次へ", inquiry_page, admin_view, offset + 20)
+            btn("次へ", inquiry_page, admin_view, offset + 20, intent="view")

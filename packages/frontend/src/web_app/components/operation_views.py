@@ -7,6 +7,7 @@ from typing import Any
 
 from apis import client
 from apis import products as products_api
+from content.button_style import button_classes
 from js import document
 from puepy import t
 
@@ -69,7 +70,7 @@ def provider_view(
             return
         options = sorted(names.items(), key=lambda pair: (pair[1], pair[0]))
         field("対象の利用者", "op-person", options=options, text=subject or options[0][0])
-        btn("権限を表示", choose)
+        btn("権限を表示", choose, intent="view")
         if not subject:
             return
         with t.section():
@@ -88,13 +89,13 @@ def provider_view(
                         t.button(
                             "参照だけを選ぶ",
                             type="button",
-                            classes="btn btn-outline-secondary",
+                            classes=button_classes("view"),
                             on_click=select_operations(True),
                         )
                         t.button(
                             "すべて外す",
                             type="button",
-                            classes="btn btn-outline-secondary",
+                            classes=button_classes("view"),
                             on_click=select_operations(False),
                         )
                     for n, op in enumerate(operations):
@@ -105,6 +106,6 @@ def provider_view(
             if operations or allowed is not None:
                 with t.div(classes="btn-grouping"):
                     if operations:
-                        btn("選んだ操作を保存", save_selection, primary=True)
+                        btn("選んだ操作を保存", save_selection, intent="execute")
                     if allowed is not None:
-                        btn("個別設定を解除して継承", save_selection, True)
+                        btn("個別設定を解除して継承", save_selection, True, intent="execute")

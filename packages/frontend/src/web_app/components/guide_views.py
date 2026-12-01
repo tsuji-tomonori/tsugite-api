@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from content.button_style import button_classes
 from content.guide_content import BY_ID, GUIDES, audiences
 from content.guide_search import search
 from content.input_rules import input_rule
@@ -61,7 +62,7 @@ def index(ctx: dict[str, Any]) -> None:
                 id="guide-clear",
                 hidden=not (query or role != ROLES[0]),
                 type="button",
-                classes="btn btn-outline-secondary",
+                classes=button_classes("view"),
                 on_click=reset,
             )
         with disclosure("検索条件"):
@@ -94,7 +95,7 @@ def index(ctx: dict[str, Any]) -> None:
                                 value=label,
                                 selected=label == role,
                             )
-                t.button("ガイドを検索", type="submit", classes="btn btn-primary")
+                t.button("ガイドを検索", type="submit", classes=button_classes("view"))
 
     t.p(
         "手順が見つかりませんでした。業務の種類を［すべて］にするか、画面名や別の言葉で検索してください。",
@@ -145,7 +146,7 @@ def article(
             and (key not in ("notice", "alerts") or user["admin"] or user["owners"])
         )
         if allowed:
-            btn("「" + pages[g.start] + "」を開く", go, g.start, primary=True)
+            btn("「" + pages[g.start] + "」を開く", go, g.start, intent="view")
 
     next_steps = {
         "apply": ("status",),
