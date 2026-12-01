@@ -13,7 +13,7 @@ module inquiries {
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")
   pure val createdAt = 7
-  pure val additions: List[(int, str)] = [(16, "awaiting_confirmation")]
+  pure val additions: List[(int, str)] = [(17, "awaiting_confirmation")]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
 

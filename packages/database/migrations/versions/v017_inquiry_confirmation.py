@@ -4,8 +4,8 @@ import sqlalchemy as sa
 from alembic import op
 from tsugite_db.migration_columns import column_names
 
-revision = "016"
-down_revision = "015"
+revision = "017"
+down_revision = "016"
 
 
 def upgrade() -> None:
