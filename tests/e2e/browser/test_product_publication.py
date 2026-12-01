@@ -104,6 +104,39 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         browser.close()
 
 
+def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.goto(url)
+        page.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(page, "提供するAPI")
+        page.get_by_role("button", name="APIを登録", exact=True).click()
+        page.locator("#api-slug").fill("public-stock")
+        page.locator("#sandbox").select_option("sample-sandbox")
+        page.locator("#production").select_option(label="公開HTTPS URLを入力")
+        base = "https://api.example.org/v1"
+        entry = page.get_by_label("本番の公開ベースURL", exact=True)
+        expect(entry).to_have_js_property("required", True)
+        expect(page.locator("#url-sandbox")).to_have_js_property("required", False)
+        entry.fill(base)
+        page.get_by_role("button", name="下書きを保存").click()
+        page.get_by_role("button", name="内容を編集").click()
+        expect(page.get_by_label("本番の公開ベースURL", exact=True)).to_have_value(base)
+        expect(page.locator("#sandbox")).to_have_value("sample-sandbox")
+        expect(page.locator("#url-sandbox")).to_be_hidden()
+        capture_image(
+            request.node,
+            "publication",
+            page.locator("#url-field-production"),
+            "public-url",
+            "保存した本番の公開ベースURL",
+        )
+        browser.close()
+
+
 def test_check_definition_before_publication(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     """不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}

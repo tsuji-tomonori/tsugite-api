@@ -44,6 +44,14 @@ MUTATIONS = (
         "packages/backend/tests/test_definition_preview.py::test_definition_preview",
     ),
     Mutation(
+        "public-url",
+        "複数の名前解決結果に内部IPが混在しても転送する",
+        "packages/backend/src/app/integrations/upstream.py",
+        "all(public_ip(address) for address in addresses)",
+        "any(public_ip(address) for address in addresses)",
+        "packages/backend/tests/test_quint_public_targets.py::test_public_destination",
+    ),
+    Mutation(
         "product-tags",
         "公開時の自動タグを再計算しない",
         "packages/backend/src/app/core/product_tags.py",
@@ -679,8 +687,8 @@ MUTATIONS = (
         "publication",
         "接続を確認する前に最終承認の記録を確定する",
         "packages/backend/src/app/apis/catalog/publish.py",
-        "            probe(bindings[name])",
-        "            db.commit()\n            probe(bindings[name])",
+        "            probe(target)",
+        "            db.commit()\n            probe(target)",
         "packages/backend/tests/test_quint_publication.py::test_publication_review[publication.retryTest]",
     ),
     Mutation(

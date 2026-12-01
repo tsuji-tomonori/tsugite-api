@@ -9,7 +9,7 @@ from app.core.offers import configured
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
-from app.core.workspace import workspace_targets
+from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
 from app.schemas import outputs
@@ -45,9 +45,10 @@ def validated_spec(data, db):
             raise HTTPException(422, "環境ごとの申請条件は合計120KB以内で指定してください")
     bindings = workspace_targets(db)
     for env, key in data.targets.items():
-        target = bindings.get(key)
-        if not target or target.owner != data.owner or target.environment != env:
-            raise HTTPException(422, "プロジェクトと環境に対応する接続先を選んでください")
+        if not resolve_target(bindings, key, data.owner, env):
+            raise HTTPException(
+                422, f"{env}の接続先には、割り当て済みの名前または公開HTTPS URLを指定してください"
+            )
     return validate_definition(data.spec)
 
 

@@ -134,7 +134,7 @@ GUIDES = (
         "提供者",
         "APIを下書き登録して公開する",
         "inventory",
-        "提供チームに割り当てられた接続先とOpenAPI定義（YAML・JSON）を用意します。",
+        "公開APIのHTTPSベースURLまたは提供チームに割り当てられた接続先と、OpenAPI定義（YAML・JSON）を用意します。",
         (
             "［提供するAPI］→［APIを登録］を開き、API名と用途を入力します。",
             "［API識別名］には、呼び出しURLに使う一意な名前（例：stock-lookup）を入力します。",

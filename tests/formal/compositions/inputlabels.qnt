@@ -7,7 +7,7 @@ module inputlabels {
     "console-asset", "console-operation", "cred-actions", "cred-kind", "cred-mode",
     "cred-name", "cred-refresh", "cred-scope", "cred-ttl", "cred-user-scope",
     "credential-project", "decision-reason", "environment", "grant-kind", "inquiry-question",
-    "inquiry-reply", "key-kind", "key-name", "key-project", "key-scope", "login-code",
+    "inquiry-reply", "key-kind", "key-name", "key-project", "key-scope", "listing-owner", "login-code",
     "login-email", "login-password", "login-repeat", "login-user", "manual-method",
     "manual-url", "member-email", "member-full-name", "member-project", "metadata-key",
     "metadata-label", "metadata-scope", "notify-body", "notify-project", "notify-target",
@@ -29,7 +29,7 @@ module inputlabels {
     "review-parents", "review-scope", "task-assignee", "search", "spec", "spec-file", "summary", "theme", "trial-history"
   ]
   pure val conditional = [
-    "application-answer", "approval-identifier", "review-comparison", "trial-body",
+    "application-answer", "approval-identifier", "public-base-url", "review-comparison", "trial-body",
     "trial-media"
   ]
   pure val parameters = [
