@@ -84,30 +84,55 @@ def catalog_interest(
     else:
         source = source.where(*members)
     views = row.kind == "view"
-    summary = source.with_only_columns(
-        Asset.id, Asset.name,
-        func.count(case((views, 1))).label("views"),
-        func.count(distinct(case((views, row.subject)))).label("visitors"),
-        func.count(case((row.kind == "search", 1))).label("searches"),
-    ).group_by(Asset.id, Asset.name).order_by(Asset.name, Asset.id)
+    summary = (
+        source.with_only_columns(
+            Asset.id,
+            Asset.name,
+            func.count(case((views, 1))).label("views"),
+            func.count(distinct(case((views, row.subject)))).label("visitors"),
+            func.count(case((row.kind == "search", 1))).label("searches"),
+        )
+        .group_by(Asset.id, Asset.name)
+        .order_by(Asset.name, Asset.id)
+    )
     products = db.execute(summary.offset(offset).limit(PAGE_SIZE + 1)).mappings().all()
-    history = list(db.scalars(source.where(row.asset_id == asset_id).order_by(
-        row.at.desc(), row.id.desc()
-    ).offset(detail_offset).limit(PAGE_SIZE + 1))) if asset_id else []
+    history = (
+        list(
+            db.scalars(
+                source.where(row.asset_id == asset_id)
+                .order_by(row.at.desc(), row.id.desc())
+                .offset(detail_offset)
+                .limit(PAGE_SIZE + 1)
+            )
+        )
+        if asset_id
+        else []
+    )
     accounts = directory_accounts(db, (item.subject for item in history))
     profiles = directory_profiles(db, (item.subject for item in history))
     details = []
     for item in history[:PAGE_SIZE]:
         account, profile = accounts.get(item.subject), profiles.get(item.subject)
-        details.append({
-            "subject": item.subject,
-            "name": (profile.display_name or profile.full_name if profile else "")
-            or (account.username if account and not account.deleted else item.subject),
-            "at": item.at.replace(tzinfo=UTC), "kind": item.kind,
-            "projects": json.loads(item.projects), "question": item.question,
-        })
+        details.append(
+            {
+                "subject": item.subject,
+                "name": (profile.display_name or profile.full_name if profile else "")
+                or (account.username if account and not account.deleted else item.subject),
+                "at": item.at.replace(tzinfo=UTC),
+                "kind": item.kind,
+                "projects": json.loads(item.projects),
+                "question": item.question,
+            }
+        )
     return {
-        "scopes": choices, "scope": scope, "start": start, "end": end,
-        "registered": registered, "active": active, "products": products[:PAGE_SIZE],
-        "more_products": len(products) > PAGE_SIZE, "history": details, "more_history": len(history) > PAGE_SIZE,
+        "scopes": choices,
+        "scope": scope,
+        "start": start,
+        "end": end,
+        "registered": registered,
+        "active": active,
+        "products": products[:PAGE_SIZE],
+        "more_products": len(products) > PAGE_SIZE,
+        "history": details,
+        "more_history": len(history) > PAGE_SIZE,
     }

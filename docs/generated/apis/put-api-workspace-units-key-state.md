@@ -6,7 +6,7 @@ PUT `/api/workspace/units/{key}/state`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `change_state_api_workspace_units__key__state_put` · [change_state:243](../../../packages/backend/src/app/apis/governance/directory.py#L243)
+共通 · `change_state_api_workspace_units__key__state_put` · [change_state:249](../../../packages/backend/src/app/apis/governance/directory.py#L249)
 
 ## 入力
 
