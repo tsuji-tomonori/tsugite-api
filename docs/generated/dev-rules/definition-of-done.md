@@ -376,7 +376,7 @@
 | ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。 | — | [test_member_partial_deletion](../../../packages/backend/tests/test_request_logs.py#L131) |
 | モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | — | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L187) |
 | モデルにも同じJSON形式を同梱し、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L213) |
-| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L247) |
+| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L257) |
 | 管轄部署の変更前後に呼び出すと、各部署のリーダーは実行時点で配下にあった記録を取得できる。 | — | [test_department_audit_uses_hierarchy_at_call_time](../../../packages/backend/tests/test_required_audit_scope.py#L8) |
 | 認証方式に応じた手順で期限付きトークンを発行し、利用後は対象の認証情報だけを失効させる。 | 本人の短期Bearerで承認済みAPI全体を呼べる<br>共有の短期Bearerを指定のAPIで利用できる<br>アプリと本人の資格で指定のAPIを利用できる<br>共有アプリで指定したメンバーが承認済み操作を利用できる<br>プロジェクトのリーダーがシステム認証を発行し、利用者のログインなしで交換できる | [test_issue_use_and_retire_credentials](../../../packages/backend/tests/test_required_credentials.py#L50) |
 | 提供APIと利用プロジェクトの両方で有効期間を制限したとき、短い方の上限が発行条件に反映される。 | — | [test_choose_shortest_scope_limit](../../../packages/backend/tests/test_required_credentials.py#L111) |

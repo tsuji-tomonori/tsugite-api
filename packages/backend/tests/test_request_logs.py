@@ -229,6 +229,16 @@ def test_packaged_model_reports_weight_repair(tmp_path, monkeypatch, capsys):
     runtime = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runtime)
     monkeypatch.setenv("MODEL_ROLE", "decision")
+    monkeypatch.setenv("MODEL_ID", "model@revision")
+    event = {"log_context": {"trace_id": "session", "actor_id": "actor", "request_id": "request"}}
+    assert runtime.logged_model(lambda event, context: {"output": 1})(event, None) == {"output": 1}
+    completed = json.loads(capsys.readouterr().out)
+    assert (completed["event"], completed["model_id"], completed["trace_id"], completed["user_id"]) == (
+        "model.complete",
+        "model@revision",
+        "session",
+        "actor",
+    )
 
     @runtime.logged_model
     def predict(event, context):

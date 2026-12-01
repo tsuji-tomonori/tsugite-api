@@ -63,6 +63,7 @@ def key_for(subject, job_id):
 def submit(question, actor, job_id, request_id=None, screen=None):
     key = key_for(actor.subject, job_id)
     data = asdict(actor)
+    trace_id = data.pop("trace_id")
     data.pop("metadata_leads", None)
     data["metadata"] = {key: sorted(values) for key, values in actor.metadata.items()}
     for name in SETS:
@@ -91,6 +92,7 @@ def submit(question, actor, job_id, request_id=None, screen=None):
                     "key": key,
                     "question": question,
                     "actor": data,
+                    "trace_id": trace_id or request_id,
                     "request_id": request_id,
                     "screen": screen if screen in SCREENS else None,
                 }
@@ -168,7 +170,7 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
 @lambda_entry
 def handler(event, context):
     fields = {
-        "trace_id": event.get("actor", {}).get("trace_id") or event.get("request_id"),
+        "trace_id": event.get("trace_id") or event.get("request_id"),
         "actor_id": event.get("actor", {}).get("subject"),
         "request_id": event.get("request_id") or getattr(context, "aws_request_id", None),
         "screen": event.get("screen"),
