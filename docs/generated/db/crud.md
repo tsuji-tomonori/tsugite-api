@@ -25,7 +25,7 @@
 | カタログのAPIを検索する<br>[GET `/api/apis`](../apis/get-api-apis.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | — | R | — | — | — | R | C | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
-| APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | R | — | — | R | R | — | — | — | — | — | R | R | R |
+| APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | R | C | — | R | R | — | — | — | — | — | R | R | R |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R/U | R | — | — | — | R | R/U | C | — | — | — | R | — | — | — | — | — | — | R | C/R |
 | APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | — | — | — | R | R | — | — | — | — | — | R | R | — |
 | APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | C | — | — | C/R/U | R | — | — | — | — | — | R | R | — |
@@ -39,7 +39,7 @@
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
-| チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
+| チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | R | — | — | — | — | R | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | API・組織単位のトークン有効期間上限を確認する<br>[GET `/api/credential-limits/{kind}/{key}`](../apis/get-api-credential-limits-kind-key.md) | R | R | — | — | — | — | R | — | — | — | R | R | — | — | — | — | — | — | R | — |
@@ -66,7 +66,7 @@
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | R | R | — | — | C | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | R | — | — | R/U | — | — | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
-| ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
+| ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | R | — | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 本人の氏名と表示名を更新する<br>[PATCH `/api/me/profile`](../apis/patch-api-me-profile.md) | — | R | — | — | — | — | — | C | — | — | — | R | — | — | — | — | — | C/R/U | R | — |
 | ポータルの利用者を一覧する<br>[GET `/api/members`](../apis/get-api-members.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |

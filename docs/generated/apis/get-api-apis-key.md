@@ -137,6 +137,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:65](../../../packages/backend/src/app/apis/catalog/detail.py#L65) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:80](../../../packages/backend/src/app/apis/catalog/detail.py#L80) |
+| [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |

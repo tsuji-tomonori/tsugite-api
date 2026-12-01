@@ -320,6 +320,8 @@ class SourceIndex:
                 "sqlalchemy.select",
                 #: レコードを追加
                 "sqlalchemy.insert",
+                #: 重複した検索・日別利用を除いてレコードを追加
+                "sqlalchemy.dialects.postgresql.insert",
                 #: 更新
                 "sqlalchemy.update",
                 #: レコードを削除
