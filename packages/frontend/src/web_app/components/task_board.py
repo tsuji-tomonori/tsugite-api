@@ -15,6 +15,7 @@ from actions.task_board import (
     save_assignee,
 )
 from content.access_log_display import local_time
+from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL
 from js import document
 from puepy import t
@@ -80,6 +81,7 @@ def assignment_field(row: dict[str, Any], stage: dict[str, Any], kind: str, fiel
             field(
                 "担当者",
                 field_id,
+                rule="task-assignee",
                 options=[
                     ("", "未割当"),
                     *[(p["subject"], p.get("full_name") or p["username"]) for p in people],
@@ -119,8 +121,8 @@ def review_card(row: dict[str, Any], publication: bool, stage: dict[str, Any]) -
         if actionable:
             reason = "reason-" + card_id
             node = stage.get("node") if row.get("reviewable") else None
-            field("判断理由", reason, required=True)
             if publication:
+                field("判断理由", reason, required=input_rule("publication-reason"))
                 submit("この段階を承認", review_publication, row, True, reason, node)
                 btn(
                     "却下",
@@ -134,6 +136,7 @@ def review_card(row: dict[str, Any], publication: bool, stage: dict[str, Any]) -
                     danger=True,
                 )
             else:
+                field("判断理由", reason, required=input_rule("decision-reason"))
                 submit("この段階を承認", decide, row, "approve", reason, node)
                 btn("却下", process_card, ctx["board"], decide, row, "reject", reason, node, danger=True)
 
@@ -155,7 +158,7 @@ def inquiry_card(row: dict[str, Any], actionable: bool) -> None:
         t.small("受付番号 " + key)
         t.p("自分の問い合わせ" if row.get("own") else "運営宛て")
         if actionable:
-            field("回答", "reply-" + key, textarea=True, required=True)
+            field("回答", "reply-" + key, textarea=True, required=input_rule("inquiry-reply"))
             submit("回答を送信", reply_inquiry, key)
         elif row["answer"]:
             t.p("回答済み")

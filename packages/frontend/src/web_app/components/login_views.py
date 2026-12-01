@@ -10,6 +10,7 @@ from urllib.parse import quote, urlencode
 import segno
 from apis import client
 from apis.portal_auth import PortalLogin
+from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 
@@ -44,11 +45,11 @@ STEPS = {
 }
 
 
-def auth_input(label: str, name: str, **attrs: Any) -> None:
+def auth_input(label: str, name: str, *, required: bool | None = True, **attrs: Any) -> None:
     """認証用の入力欄を作る。"""
     with t.label(classes="field"):
         t.span(label)
-        t.input(id=name, name=name, classes="form-control", required=True, **attrs)
+        t.input(id=name, name=name, classes="form-control", required=required, **attrs)
 
 
 def registration_codes(username: str, secret: str) -> None:
@@ -127,7 +128,12 @@ def portal_form(
     with t.form(classes="auth-form", on_submit=action(submit)):
         if step in {"signin", "forgot"}:
             auth_input(
-                "ユーザー名", "login-user", type="text", value=flow.username, autocomplete="username"
+                "ユーザー名",
+                "login-user",
+                type="text",
+                value=flow.username,
+                autocomplete="username",
+                required=input_rule("login-user"),
             )
         if step == "setup":
             registration_codes(flow.username, flow.secret)
@@ -140,9 +146,16 @@ def portal_form(
                 pattern="[0-9]{6}",
                 maxlength=6,
                 autocomplete="one-time-code",
+                required=input_rule("login-code"),
             )
         if step == "signin":
-            auth_input("パスワード", "login-password", type="password", autocomplete="current-password")
+            auth_input(
+                "パスワード",
+                "login-password",
+                type="password",
+                autocomplete="current-password",
+                required=input_rule("login-password"),
+            )
         if step in {"new_password", "confirm_reset"}:
             t.p(
                 "14文字以上で、英大文字・英小文字・数字・記号をそれぞれ含めてください。",
@@ -155,9 +168,14 @@ def portal_form(
                 minlength=14,
                 autocomplete="new-password",
                 aria_describedby="password-rules",
+                required=input_rule("login-password"),
             )
             auth_input(
-                "新しいパスワード（確認）", "login-repeat", type="password", autocomplete="new-password"
+                "新しいパスワード（確認）",
+                "login-repeat",
+                type="password",
+                autocomplete="new-password",
+                required=input_rule("login-repeat"),
             )
         t.button(submit_label, type="submit", classes="btn btn-primary")
     label, target = (

@@ -9,6 +9,7 @@ from typing import Any
 from apis import products
 from apis.client import ResponseError
 from content.guide_search import search
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import action
@@ -124,5 +125,6 @@ def header_search(submit: Callable[[], Awaitable[None]]) -> None:
             aria_controls="global-suggestions",
             on_input=suggestions.input,
             on_compositionend=suggestions.input,
+            required=input_rule("global-query"),
         )
         t.div(id="global-suggestions", classes="search-suggestions", hidden=True, aria_live="polite")

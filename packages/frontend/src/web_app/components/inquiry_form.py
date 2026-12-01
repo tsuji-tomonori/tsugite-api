@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from content.input_rules import input_rule
 from puepy import t
 
 
@@ -28,7 +29,7 @@ def inquiry_form(
                 classes="form-control",
                 minlength=2,
                 maxlength=max_length,
-                required=True,
+                required=input_rule("inquiry-question"),
                 disabled=state.get("sending", False),
                 on_input=remember,
             )
