@@ -28,12 +28,28 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",
         "allowed = key in actor.leads",
         "allowed = key in actor.projects",
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
+    ),
+    Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
     ),
     Mutation(
         "definition-preview",
@@ -674,6 +690,14 @@ MUTATIONS = (
         "background-color: currentColor;",
         "background-color: gold;",
         "tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color",
+    ),
+    Mutation(
+        "frontend",
+        "画面候補をAPIの応答前に開けなくする",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if screens:\n            panel.hidden = False",
+        "if screens:\n            panel.hidden = True",
+        "packages/frontend/tests/test_header_search.py::test_screen_shortcuts",
     ),
     Mutation(
         "frontend",

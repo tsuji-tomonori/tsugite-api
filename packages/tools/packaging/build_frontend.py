@@ -10,6 +10,7 @@ from importlib.metadata import distribution
 from importlib.util import find_spec
 from pathlib import Path
 from typing import IO, Any
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from tinycss2 import parse_component_value_list
 from tinycss2.ast import (
@@ -171,6 +172,17 @@ def build() -> None:
         for package_file in wheel.files or ():
             if package_file.name.upper() == "LICENSE":
                 shutil.copy(str(wheel.locate_file(package_file)), vendor / "LICENSE")
+    markdown = distribution("mistune")
+    with ZipFile(DIST / "vendor/mistune.zip", "w") as bundle:
+        for module_file in sorted(markdown.files or ()):
+            if module_file.parts[0] == "mistune" and module_file.suffix == ".py":
+                target = module_file.relative_to("mistune").as_posix()
+            elif module_file.name == "LICENSE":
+                target = "LICENSE"
+            else:
+                continue
+            bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
+    files["/vendor/mistune.zip"] = "./mistune/*"
     files.update(copy_app_modules(source, DIST))
     shutil.copy(ROOT / "packages/backend/src/app/core/log_record.py", DIST / "log_record.py")
     files["/log_record.py"] = "./log_record.py"

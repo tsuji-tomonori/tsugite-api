@@ -67,6 +67,7 @@
 | 発行済みの認証情報を一覧する<br>[GET `/api/keys`](../apis/get-api-keys.md) | — | R | — | — | R | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | R | R | — | — | C | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | R | — | — | R/U | — | — | C | — | — | — | R | — | — | — | — | — | — | R | — |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | R | — | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
@@ -162,6 +163,7 @@
 | 発行済みの認証情報を一覧する<br>[GET `/api/keys`](../apis/get-api-keys.md) | — | — | — | — | R |
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | — | — | — | — | R |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | — | — | — | R |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | R | — | — | — | R |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | — | — | — | — | R |
 | ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | — | — | — | R |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | — | — | — | R |
@@ -182,8 +184,8 @@
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | R | — | — | — | R |
 | 自分が現在審査できる公開申請を一覧する<br>[GET `/api/publication-requests`](../apis/get-api-publication-requests.md) | — | — | — | — | R |
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
-| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
-| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
+| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R | — | — | — | R |
+| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R | — | — | — | R |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |

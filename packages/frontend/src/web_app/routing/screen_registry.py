@@ -27,6 +27,7 @@ class Screen:
     own_heading: bool = False
     clear_on_load: tuple[str, ...] = ()
 
+    menu_label: str = ""
     menu_paths: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None
     examples: dict[str, Callable[[], None]] = field(default_factory=dict)
 
@@ -83,3 +84,12 @@ def menu(user: dict[str, Any]) -> dict[str, list[Screen]]:
                 entries.append(screen)
     order = ("APIを探す", "APIを使う", "APIを提供する", "タスク", "組織・管理")
     return {label: groups[label] for label in dict.fromkeys((*order, *groups)) if label in groups}
+
+
+def menu_shortcuts(groups: dict[str, list[Screen]]) -> list[tuple[str, str, str]]:
+    """メニューの遷移先・画面名・表示名を検索欄に渡す。"""
+    return [
+        (entry.path, entry.page_title(), entry.menu_label)
+        for entries in groups.values()
+        for entry in entries
+    ]
