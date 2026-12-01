@@ -267,7 +267,7 @@ def test_retire_workspace_units(tmp_path: Path, request: pytest.FixtureRequest) 
 
 
 def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequest) -> None:
-    """狭幅・中幅・広幅で部署の操作領域を特定し、件数・作成操作・表の配置を検査する。"""
+    """狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "layout.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -289,17 +289,30 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
                 "data-nav", "closed" if width <= 780 else "open"
             )
             toolbar = admin.locator(".directory-toolbar")
-            create = toolbar.get_by_role("link", name="部署を作成", exact=True).bounding_box()
-            count = toolbar.get_by_text(re.compile(r"^全 \d+ 件$")).bounding_box()
-            description = admin.get_by_text("親部署は一覧に表示されます。", exact=False).bounding_box()
-            region = admin.get_by_role("region", name="部署一覧").bounding_box()
-            assert create and count and description and region
-            assert create["y"] - (description["y"] + description["height"]) >= 16
-            assert create["x"] - (count["x"] + count["width"]) >= 16
-            assert abs(count["x"] - region["x"]) <= 1
-            assert abs((create["x"] + create["width"]) - (region["x"] + region["width"])) <= 1
-            assert region["y"] - (create["y"] + create["height"]) >= 16
-            assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            expect(toolbar.get_by_role("link", name="部署を作成", exact=True)).to_be_visible()
+            expect(toolbar.get_by_text(re.compile(r"^全 \d+ 件$"))).to_be_visible()
+            # リサイズに伴うスクロール位置の変化が座標に混ざらないよう、同じフレームで測る。
+            bounds = toolbar.evaluate("""async bar => {
+                await document.fonts.ready;
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const rect = element => element.getBoundingClientRect().toJSON();
+                const content = bar.closest('.content');
+                return {
+                    create: rect(bar.querySelector('a')),
+                    count: rect(bar.querySelector('strong')),
+                    description: rect(content.querySelector('.directory-description')),
+                    region: rect(content.querySelector('[role="region"][aria-label="部署一覧"]')),
+                    overflow: document.documentElement.scrollWidth - innerWidth,
+                };
+            }""")
+            create, count = bounds["create"], bounds["count"]
+            region = bounds["region"]
+            assert create["top"] - bounds["description"]["bottom"] >= 16, (width, bounds)
+            assert create["left"] - count["right"] >= 16, (width, bounds)
+            assert abs(count["left"] - region["left"]) <= 1, (width, bounds)
+            assert abs(create["right"] - region["right"]) <= 1, (width, bounds)
+            assert region["top"] - create["bottom"] >= 16, (width, bounds)
+            assert bounds["overflow"] <= 0, (width, bounds)
             capture_image(
                 request.node, "workspace", admin, f"directory-{width}", f"部署一覧・幅{width}px"
             )
