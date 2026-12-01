@@ -14,13 +14,15 @@ from tsugite_db.models import Inquiry, now
 router = APIRouter()
 
 
-def result(row):
+def result(row, actor):
     return InquiryRecord(
         inquiry_id=row.id,
         question=row.question,
         answer=row.answer,
         at=row.at,
         answered_at=row.answered_at,
+        awaiting_confirmation=bool(row.awaiting_confirmation),
+        own=row.subject == actor.subject,
     )
 
 
@@ -44,7 +46,7 @@ def submit_inquiry(data: InquirySubmission, actor: User, db: DB):
                 raise
     if row.subject != actor.subject or row.question != question:
         raise HTTPException(409, "問い合わせ内容を確認してください")
-    return result(row)
+    return result(row, actor)
 
 
 #: 問い合わせ履歴を取得する
@@ -59,7 +61,7 @@ def get_inquiries(
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
 ):
-    return [result(row) for row in db.scalars(inquiry_page(actor, incoming, answered, offset))]
+    return [result(row, actor) for row in db.scalars(inquiry_page(actor, incoming, answered, offset))]
 
 
 def inquiry_page(actor, incoming, answered, offset):
@@ -100,8 +102,8 @@ def inquiry_board(
     )
     rows = db.scalars(select(Inquiry).from_statement(ordered)).all()
     return InquiryBoard(
-        unanswered=[result(row) for row in rows if row.answer is None],
-        answered=[result(row) for row in rows if row.answer is not None],
+        unanswered=[result(row, actor) for row in rows if row.answer is None],
+        answered=[result(row, actor) for row in rows if row.answer is not None],
     )
 
 
@@ -129,8 +131,37 @@ def reply_to_inquiry(
     if row.answer is not None:
         if row.answer != answer:
             raise HTTPException(409, "すでに回答済みです")
-        return result(row)
+        return result(row, actor)
     row.answer, row.answered_at = answer, now()
+    row.awaiting_confirmation = True
     audit(db, actor, request, "inquiry.reply", "", row.id)
     db.commit()
-    return result(row)
+    return result(row, actor)
+
+
+#: 問い合わせ本人が回答を確認して完了する
+@router.put(
+    "/inquiries/{inquiry_id}/confirmation",
+    responses=domain_errors(403, 404, 409),
+    response_model=InquiryRecord,
+    operation_id="confirmInquiry",
+)
+def confirm_inquiry(
+    #: 問い合わせの識別子
+    inquiry_id: UUID,
+    request: Request,
+    actor: User,
+    db: DB,
+):
+    row = db.get(Inquiry, inquiry_id.hex)
+    if row is None:
+        raise HTTPException(404)
+    if row.subject != actor.subject:
+        raise HTTPException(403)
+    if row.answer is None:
+        raise HTTPException(409, "運営の回答を待ってください")
+    if row.awaiting_confirmation:
+        row.awaiting_confirmation = False
+        audit(db, actor, request, "inquiry.confirm", "", row.id)
+        db.commit()
+    return result(row, actor)

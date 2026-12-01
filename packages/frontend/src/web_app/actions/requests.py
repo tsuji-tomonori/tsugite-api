@@ -13,9 +13,11 @@ from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
 
 
-async def decide(row: dict[str, Any], decision: str) -> None:
+async def decide(
+    row: dict[str, Any], decision: str, field_id: str = "", node: int | None = None
+) -> None:
     """選択した申請に判断結果を記録する。"""
-    field_id = "reason-" + row["id"]
+    field_id = field_id or "reason-" + row["id"]
     reason = value(field_id)
     if not reason:
         raise client.FieldError({field_id: "理由を入力してください。"})
@@ -25,10 +27,12 @@ async def decide(row: dict[str, Any], decision: str) -> None:
     if verb and not window.confirm(f"{row.get('asset_name') or row.get('asset_id', '')}：{verb}か？"):
         ctx["keep_form"] = True
         return
+    if node is None and row.get("reviewable"):
+        node = int(value("node-" + row["id"]))
     await access_api.review(
         row["id"],
         {
-            **({"node": int(value("node-" + row["id"]))} if row.get("reviewable") else {}),
+            **({"node": node} if node is not None else {}),
             "action": decision,
             "revision": row["revision"],
             "reason": reason,

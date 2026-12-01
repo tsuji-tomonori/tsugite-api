@@ -29,6 +29,8 @@ class Inquiry(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     #: 管理者の回答日時
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    #: 回答後に利用者の確認を待っているか
+    awaiting_confirmation: Mapped[bool | None] = mapped_column()
     #: 問い合わせ更新時の競合検出番号
     revision: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": revision}

@@ -294,6 +294,7 @@
 | 管理者の回答本文 | answer | TEXT | — | 可 |
 | 問い合わせ受付日時 | at | DATETIME | — | 不可 |
 | 管理者の回答日時 | answered_at | DATETIME | — | 可 |
+| 回答後に利用者の確認を待っているか | awaiting_confirmation | BOOLEAN | — | 可 |
 | 問い合わせ更新時の競合検出番号 | revision | INTEGER | — | 不可 |
 
 <a id="invocation_logs"></a>
