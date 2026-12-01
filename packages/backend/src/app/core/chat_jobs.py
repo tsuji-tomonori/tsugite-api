@@ -82,7 +82,9 @@ def submit(question, actor, job_id, request_id=None, screen=None):
         if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
             raise
         raise RateLimited from exc
-    table().put_item(Item={"pk": key, "deadline": now + JOB_SECONDS, "expires": now + JOB_TTL})
+    table().put_item(
+        Item={"pk": key, "question": question, "deadline": now + JOB_SECONDS, "expires": now + JOB_TTL}
+    )
     try:
         lambda_client().invoke(
             FunctionName=os.environ["CHAT_WORKER"],
@@ -103,12 +105,19 @@ def submit(question, actor, job_id, request_id=None, screen=None):
         raise
 
 
-def status(subject, job_id):
+def answer(job, include_question):
+    result = json.loads(job["result"])
+    if include_question and result.get("kind") == "catalog" and "question" in job:
+        result["question"] = job["question"]
+    return result
+
+
+def status(subject, job_id, *, include_question=False):
     job = table().get_item(Key={"pk": key_for(subject, job_id)}, ConsistentRead=True).get("Item")
     if not job or job["expires"] <= time():
         return None
     if "result" in job:
-        return json.loads(job["result"])
+        return answer(job, include_question)
     if job["deadline"] > time():
         return {}
     key = key_for(subject, job_id)
@@ -116,7 +125,7 @@ def status(subject, job_id):
     settled = table().get_item(Key={"pk": key}, ConsistentRead=True).get("Item")
     if not settled or settled["expires"] <= time():
         return None
-    return json.loads(settled["result"])
+    return answer(settled, include_question)
 
 
 def store(key, result):

@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "catalog-interest",
+        "一般のプロジェクトメンバーにも検索明細を公開する",
+        "packages/backend/src/app/core/catalog_activity.py",
+        "allowed = key in actor.leads",
+        "allowed = key in actor.projects",
+        "packages/backend/tests/test_quint_interest.py::test_product_interest",
+    ),
+    Mutation(
         "definition-preview",
         "古いファイルの検証結果で新しい入力を上書きする",
         "packages/frontend/src/web_app/actions/definition_preview.py",

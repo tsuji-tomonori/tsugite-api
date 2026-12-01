@@ -6,7 +6,7 @@ DELETE `/api/workspace/memberships`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `unassign_api_workspace_memberships_delete` · [unassign:217](../../../packages/backend/src/app/apis/governance/directory.py#L217)
+共通 · `unassign_api_workspace_memberships_delete` · [unassign:225](../../../packages/backend/src/app/apis/governance/directory.py#L225)
 
 ## 入力
 
@@ -85,10 +85,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | C | レコードを追加 | db.add | [unassign:232](../../../packages/backend/src/app/apis/governance/directory.py#L232) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [unassign:229](../../../packages/backend/src/app/apis/governance/directory.py#L229) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | C | レコードを追加 | db.add | [unassign:240](../../../packages/backend/src/app/apis/governance/directory.py#L240) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [unassign:237](../../../packages/backend/src/app/apis/governance/directory.py#L237) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属が有効かを設定 | active に代入 | [unassign:233](../../../packages/backend/src/app/apis/governance/directory.py#L233) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属が有効かを設定 | active に代入 | [unassign:241](../../../packages/backend/src/app/apis/governance/directory.py#L241) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

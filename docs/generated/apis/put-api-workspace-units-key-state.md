@@ -6,7 +6,7 @@ PUT `/api/workspace/units/{key}/state`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `change_state_api_workspace_units__key__state_put` · [change_state:243](../../../packages/backend/src/app/apis/governance/directory.py#L243)
+共通 · `change_state_api_workspace_units__key__state_put` · [change_state:251](../../../packages/backend/src/app/apis/governance/directory.py#L251)
 
 ## 入力
 
@@ -44,6 +44,7 @@ PUT `/api/workspace/units/{key}/state`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| この所属の商品利用状況を閲覧できる人 | interest_access | 任意 | 文字列 |
 | 部署・プロジェクトの識別子 | id | 必須 | 文字列 |
 | 所属先を分類するメタデータのキー | kind | 必須 | 文字列 |
 | 部署・プロジェクト名 | name | 必須 | 文字列 |

@@ -613,6 +613,58 @@
 
 </details>
 
+<a id="assetinterest"></a>
+
+## 商品ごとの利用状況（AssetInterest）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 商品識別子 | id | 必須 | 文字列 |
+| 商品名 | name | 必須 | 文字列 |
+| 商品詳細の閲覧回数 | views | 必須 | 整数 |
+| 商品詳細の閲覧人数 | visitors | 必須 | 整数 |
+| 商品を結果に含むチャット検索回数 | searches | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "id": {
+      "title": "商品識別子",
+      "type": "string"
+    },
+    "name": {
+      "title": "商品名",
+      "type": "string"
+    },
+    "searches": {
+      "title": "商品を結果に含むチャット検索回数",
+      "type": "integer"
+    },
+    "views": {
+      "title": "商品詳細の閲覧回数",
+      "type": "integer"
+    },
+    "visitors": {
+      "title": "商品詳細の閲覧人数",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "views",
+    "visitors",
+    "searches"
+  ],
+  "title": "商品ごとの利用状況",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="assettagdictionary"></a>
 
 ## 商品の自動分類に使うメタデータ（AssetTagDictionary）
@@ -2229,6 +2281,161 @@
     "question"
   ],
   "title": "運営への問い合わせ内容",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="interestentry"></a>
+
+## 個別の利用記録（InterestEntry）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者識別子 | subject | 必須 | 文字列 |
+| 利用者名 | name | 必須 | 文字列 |
+| 利用日時 | at | 必須 | 文字列、形式 `"date-time"` |
+| 利用の種類 | kind | 必須 | 文字列 |
+| 利用時点の所属プロジェクト | projects | 必須 | 配列 / 文字列 |
+| 検索時の質問 | question | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "at": {
+      "format": "date-time",
+      "title": "利用日時",
+      "type": "string"
+    },
+    "kind": {
+      "title": "利用の種類",
+      "type": "string"
+    },
+    "name": {
+      "title": "利用者名",
+      "type": "string"
+    },
+    "projects": {
+      "items": {
+        "type": "string"
+      },
+      "title": "利用時点の所属プロジェクト",
+      "type": "array"
+    },
+    "question": {
+      "title": "検索時の質問",
+      "type": "string"
+    },
+    "subject": {
+      "title": "利用者識別子",
+      "type": "string"
+    }
+  },
+  "required": [
+    "subject",
+    "name",
+    "at",
+    "kind",
+    "projects",
+    "question"
+  ],
+  "title": "個別の利用記録",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="interestreport"></a>
+
+## 商品利用状況の集計（InterestReport）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 選択できる組織 | scopes | 必須 | オブジェクト（キーに対応する値は文字列） |
+| 現在の集計範囲 | scope | 必須 | 文字列 |
+| 集計開始日時 | start | 必須 | 文字列、形式 `"date-time"` |
+| 集計終了日時 | end | 必須 | 文字列、形式 `"date-time"` |
+| 現在の登録人数 | registered | 必須 | 整数 |
+| 期間中の利用人数 | active | 必須 | 整数 |
+| 商品別の集計 | products | 必須 | 配列 / [商品ごとの利用状況（AssetInterest）](#assetinterest) |
+| 続きの商品があるか | more_products | 必須 | 真偽値 |
+| 選んだ商品の利用記録 | history | 必須 | 配列 / [個別の利用記録（InterestEntry）](#interestentry) |
+| 続きの利用記録があるか | more_history | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "active": {
+      "title": "期間中の利用人数",
+      "type": "integer"
+    },
+    "end": {
+      "format": "date-time",
+      "title": "集計終了日時",
+      "type": "string"
+    },
+    "history": {
+      "items": {
+        "$ref": "#/components/schemas/InterestEntry"
+      },
+      "title": "選んだ商品の利用記録",
+      "type": "array"
+    },
+    "more_history": {
+      "title": "続きの利用記録があるか",
+      "type": "boolean"
+    },
+    "more_products": {
+      "title": "続きの商品があるか",
+      "type": "boolean"
+    },
+    "products": {
+      "items": {
+        "$ref": "#/components/schemas/AssetInterest"
+      },
+      "title": "商品別の集計",
+      "type": "array"
+    },
+    "registered": {
+      "title": "現在の登録人数",
+      "type": "integer"
+    },
+    "scope": {
+      "title": "現在の集計範囲",
+      "type": "string"
+    },
+    "scopes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "選択できる組織",
+      "type": "object"
+    },
+    "start": {
+      "format": "date-time",
+      "title": "集計開始日時",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scopes",
+    "scope",
+    "start",
+    "end",
+    "registered",
+    "active",
+    "products",
+    "more_products",
+    "history",
+    "more_history"
+  ],
+  "title": "商品利用状況の集計",
   "type": "object"
 }
 ```
@@ -4454,6 +4661,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 商品利用状況の閲覧権限 | can_view_interest | 任意 | 真偽値 |
 | ナビゲーションに表示するメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](#metadatafield) |
 | 本人のメタデータ（項目キーごとの値の識別子） | metadata | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 管理者が参照できるプロジェクト | known_projects | 必須 | 配列 / 文字列 |
@@ -4480,6 +4688,10 @@
     },
     "auditor": {
       "title": "監査担当者か",
+      "type": "boolean"
+    },
+    "can_view_interest": {
+      "title": "商品利用状況の閲覧権限",
       "type": "boolean"
     },
     "departments": {
@@ -6173,6 +6385,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| この所属の商品利用状況を閲覧できる人 | interest_access | 任意 | 文字列 |
 | 部署・プロジェクトの識別子 | id | 必須 | 文字列 |
 | 所属先を分類するメタデータのキー | kind | 必須 | 文字列 |
 | 部署・プロジェクト名 | name | 必須 | 文字列 |
@@ -6186,6 +6399,10 @@
   "properties": {
     "id": {
       "title": "部署・プロジェクトの識別子",
+      "type": "string"
+    },
+    "interest_access": {
+      "title": "この所属の商品利用状況を閲覧できる人",
       "type": "string"
     },
     "kind": {
@@ -6228,6 +6445,7 @@
 | 所属先を分類するメタデータのキー | kind | 必須 | 文字列 |
 | 部署・プロジェクト名 | name | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 親部署の識別子 | parent | 任意 | 文字列、既定値 `""` |
+| この所属の商品利用状況を閲覧できる人 | interest_access | 任意 | 文字列、既定値 `"off"`、指定値 この所属の商品利用状況を閲覧できる人（`off`）、この所属の商品利用状況を閲覧できる人（`leaders`）、この所属の商品利用状況を閲覧できる人（`members`） |
 
 <details><summary>JSON Schema</summary>
 
@@ -6235,6 +6453,16 @@
 {
   "additionalProperties": false,
   "properties": {
+    "interest_access": {
+      "default": "off",
+      "enum": [
+        "off",
+        "leaders",
+        "members"
+      ],
+      "title": "この所属の商品利用状況を閲覧できる人",
+      "type": "string"
+    },
     "kind": {
       "title": "所属先を分類するメタデータのキー",
       "type": "string"

@@ -75,3 +75,8 @@ async def download_chunk(params: dict[str, Any]) -> Any:
             "Authorization": "Bearer " + str(client.store.getItem("access")),
         },
     )
+
+
+async def interest(params: dict[str, Any]) -> dict[str, Any]:
+    """指定した範囲の商品利用状況を取得する。"""
+    return await client.request_object("/catalog-interest?" + urlencode(params))

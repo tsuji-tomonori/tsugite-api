@@ -128,7 +128,13 @@ def unit_editor(
         if not unit and key in by_id:
             raise client.InputError("この識別子は既に使われています")
         await organization_api.save_unit(
-            key, {"name": value("org-unit-name"), "kind": kind, "parent": value("org-parent")}
+            key,
+            {
+                "name": value("org-unit-name"),
+                "kind": kind,
+                "parent": value("org-parent"),
+                **({"interest_access": value("org-interest")} if kind != "project" else {}),
+            },
         )
         await go(url(root, "detail", key))
         ctx["message"] = label + "を保存しました"
@@ -137,6 +143,17 @@ def unit_editor(
         field("名称", "org-unit-name", text=draft.get("name", ""))
         if not unit:
             field("識別子", "org-unit-id", placeholder="例　sales-west")
+        if kind != "project":
+            field(
+                "商品利用状況を閲覧できる人",
+                "org-interest",
+                options=[
+                    ("off", "管理者のみ"),
+                    ("leaders", "管理者とこの所属のリーダー"),
+                    ("members", "管理者とこの所属の全員"),
+                ],
+                text=draft.get("interest_access", "off"),
+            )
         custom = root.startswith("attributes/")
         parents = [
             (k, paths[k])

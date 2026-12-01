@@ -19,6 +19,7 @@ SCREENS = frozenset(
         "departments",
         "projects",
         "metrics",
+        "catalog-interest",
         "logs",
         "members",
         "profile",

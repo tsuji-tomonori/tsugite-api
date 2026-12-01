@@ -14,6 +14,7 @@
 | [API呼び出し識別名](#asset_routes) | asset_routes | 呼び出し用API識別名 | AssetRoute |
 | [APIカタログ](#assets) | assets | 掲載API | Asset |
 | [監査履歴](#audit_events) | audit_events | 監査イベント | Event |
+| [商品への関心とポータル利用](#catalog_activity) | catalog_activity | ポータル利用記録 | CatalogActivity |
 | [短期トークンの発行状態](#credential_leases) | credential_leases | 短期トークンの再利用・更新記録 | CredentialLease |
 | [認証情報の利用制限](#credential_rules) | credential_rules | 対象別の有効期間・操作制限 | CredentialRule |
 | [組織階層](#directory_tree) | directory_tree | 組織構成の保存記録 | DirectoryTree |
@@ -200,6 +201,27 @@
 | 監査対象の操作種別 | action | VARCHAR(32) | — | 不可 |
 | 監査記録の補足内容 | detail | TEXT | — | 不可 |
 | 操作をたどるためのリクエスト識別子 | request_id | VARCHAR(40) | — | 不可 |
+
+<a id="catalog_activity"></a>
+
+## 商品への関心とポータル利用（catalog_activity）
+
+[テーブルの形式仕様](../../../tests/formal/tables/catalog_activity.qnt)
+
+**1レコードの意味**　利用者の日別の起動、商品詳細の閲覧、検索結果に含まれた商品を記録します。
+
+レコード名は「ポータル利用記録」です。
+
+| カラムの和名 | 物理名 | SQL型 | 主キー | NULL |
+| --- | --- | --- | --- | --- |
+| 閲覧または検索結果の一意な識別子 | id | VARCHAR(64) | ○ | 不可 |
+| 利用日時 | at | DATETIME | — | 不可 |
+| 利用者識別子 | subject | VARCHAR(180) | — | 不可 |
+| 利用の種類 | kind | VARCHAR(12) | — | 不可 |
+| 対象商品 | asset_id | VARCHAR(32) | — | 不可 |
+| 利用時点の所属プロジェクト一覧 | projects | TEXT | — | 不可 |
+| 利用時点の所属組織と上位組織 | units | TEXT | — | 不可 |
+| 商品が検索結果に含まれたときの質問 | question | TEXT | — | 不可 |
 
 <a id="credential_leases"></a>
 

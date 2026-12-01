@@ -71,6 +71,7 @@ def main():
         [
             "-q",
             "packages/backend/tests/test_governance.py",
+            "packages/backend/tests/test_quint_interest.py",
             "packages/backend/tests/test_required_audit_scope.py",
             "packages/backend/tests/test_required_products.py::test_project_transfer_with_established_usage",
         ],

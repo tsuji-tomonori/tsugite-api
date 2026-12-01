@@ -6,6 +6,7 @@ from uuid import UUID
 
 from app.core import chat_jobs as jobs
 from app.core.catalog import listing
+from app.core.catalog_activity import capture
 from app.core.catalog_visibility import visible_collection
 from app.core.chat_search import NO_MATCH, ask, manual_sources
 from app.dependencies import DB, User
@@ -55,7 +56,7 @@ def start_chat(data: ChatQuestion, actor: User, db: DB, request: Request):
         with _lock:
             if len(_local) >= 200:
                 _local.pop(next(iter(_local)))
-            _local.setdefault(key, result)
+            _local.setdefault(key, {**result, "question": question})
     return ChatReceipt(job_id=data.job_id)
 
 
@@ -68,7 +69,7 @@ def chat_result(
     db: DB,
 ):
     if os.getenv("CHAT_WORKER"):
-        result = jobs.status(actor.subject, job_id)
+        result = jobs.status(actor.subject, job_id, include_question=True)
     else:
         with _lock:
             result = _local.get(jobs.key_for(actor.subject, job_id))
@@ -82,6 +83,15 @@ def chat_result(
     if result["kind"] == "catalog":
         visible = {asset.id: asset for asset in visible_collection(db, actor, keys=keys)}
         products = [listing(visible[key]) for key in keys if key in visible]
+        if result.get("question"):
+            capture(
+                db,
+                actor,
+                "search",
+                [p.id for p in products],
+                question=result["question"],
+                job=str(job_id),
+            )
     elif result["kind"] == "manual":
         sources = manual_sources(actor)
         guides = [

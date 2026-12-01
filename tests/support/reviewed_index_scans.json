@@ -11,6 +11,9 @@
   "access_rights WHERE access_rights.status = ?": {
     "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。"
   },
+  "affiliations": {
+    "SCAN affiliations": "組織階層を含む所属名簿から登録人数を重複なく数える。"
+  },
   "affiliations WHERE affiliations.unit_id = ?": {
     "SCAN affiliations": "組織の移管時に所属を列挙する。通常の所属判定は主キーの先頭列を使う。"
   },
@@ -44,5 +47,8 @@
   },
   "portal_members": {
     "SCAN portal_members": "管理者が利用者の全件を取得する。"
+  },
+  "portal_members WHERE portal_members.deleted IS 0": {
+    "SCAN portal_members": "現在の有効な登録者名簿を列挙する。"
   }
 }
