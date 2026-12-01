@@ -263,7 +263,7 @@ def test_log_download_pages(portal):
 
 def test_admin_metrics_across_pages(portal):
     """管理者が同時刻の501件をカーソル非対応のDBで集計しても、失敗や二重計上が起きない。"""
-    from datetime import UTC, datetime
+    from datetime import UTC, datetime, timedelta
 
     from sqlalchemy import event
     from sqlalchemy.orm import Session
@@ -271,7 +271,8 @@ def test_admin_metrics_across_pages(portal):
     from tsugite_db.session import engine
 
     admin = headers(portal, "admin")
-    stamp = datetime.now(UTC)
+    stamp = datetime(2026, 1, 2, 0, 59, 59, 999999, UTC)
+    start = stamp.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
     database = engine()
     with Session(database) as db:
         db.add_all(
@@ -292,15 +293,26 @@ def test_admin_metrics_across_pages(portal):
         )
         db.commit()
 
+    history_sql = []
+
     def reject_server_cursor(conn, cursor, statement, parameters, context, executemany):
+        if "FROM invocation_logs" in statement:
+            history_sql.append(statement)
         assert not context.execution_options.get("stream_results")
         assert not context.execution_options.get("yield_per")
 
     event.listen(database, "before_cursor_execute", reject_server_cursor)
     try:
-        data = portal.get("/api/metrics?minutes=60", headers=admin).raise_for_status().json()
+        params = {
+            "minutes": "60",
+            "start": start.isoformat(),
+            "end": (start + timedelta(hours=3)).isoformat(),
+        }
+        data = portal.get("/api/metrics", params=params, headers=admin).raise_for_status().json()
     finally:
         event.remove(database, "before_cursor_execute", reject_server_cursor)
+    assert len(history_sql) == 1 and "GROUP BY" in history_sql[0]
+    assert [p["calls"] for p in data["points"]] == [0, 501, 0]
     active = [point for point in data["points"] if point["calls"]]
     assert len(active) == 1
     assert active[0] == {

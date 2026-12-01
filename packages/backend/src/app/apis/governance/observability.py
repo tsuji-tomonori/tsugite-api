@@ -14,7 +14,7 @@ from app.schemas import outputs
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from sqlalchemy import func, or_, select, true
+from sqlalchemy import Integer, case, cast, extract, func, or_, select, true, tuple_
 from sqlalchemy.orm import load_only
 from sqlalchemy.sql.elements import ColumnElement
 from tsugite_db.models import Access, AccessLog, Asset
@@ -67,6 +67,8 @@ def log_condition(
     global_access = actor.admin or actor.auditor
     if not global_access and not actor.leads:
         raise HTTPException(403, "監査履歴を閲覧する権限がありません")
+    if global_access and not unit:
+        return true()
     tree = units(db)
     condition = true() if global_access else led_calls(tree, actor.leads)
     if unit:
@@ -208,7 +210,9 @@ def download(
             at = datetime.fromisoformat(stamp)
         except ValueError as exc:
             raise HTTPException(422, "無効なカーソルです") from exc
-        stmt = stmt.where(or_(AccessLog.at > at, (AccessLog.at == at) & (AccessLog.request_id > key)))
+        stmt = stmt.where(
+            AccessLog.at >= at, tuple_(AccessLog.at, AccessLog.request_id) > tuple_(at, key)
+        )
     records = list(db.scalars(stmt.order_by(AccessLog.at, AccessLog.request_id).limit(251)))
     headers = {"Content-Disposition": 'attachment; filename="access-log.jsonl"'}
     if len(records) > 250:
@@ -224,25 +228,6 @@ def download(
     )
 
 
-def metric_rows(db, stmt):
-    # DSQLではサーバー側カーソルを使えないため、一意なリクエストIDを境に分割する。
-    page_size = 500
-    ordered = (
-        stmt.with_only_columns(
-            AccessLog.request_id, AccessLog.at, AccessLog.status, AccessLog.duration_ms
-        )
-        .order_by(AccessLog.request_id)
-        .limit(page_size)
-    )
-    page = ordered
-    while True:
-        rows = db.execute(page).all()
-        yield from rows
-        if len(rows) < page_size:
-            return
-        page = ordered.where(AccessLog.request_id > rows[-1].request_id)
-
-
 #: 時間帯別の呼び出し件数と応答時間を集計する
 @router.get("/metrics", responses={**domain_errors(403), 200: {"model": outputs.Metrics}})
 def metrics(
@@ -256,8 +241,10 @@ def metrics(
 ):
     start, end, stmt = period
     seconds = int(minutes) * 60
-    first = int(start.timestamp()) // seconds
-    last = (int((end - timedelta(microseconds=1)).timestamp())) // seconds
+    width = timedelta(seconds=seconds)
+    origin = datetime(1970, 1, 1, tzinfo=UTC)
+    first = (start - origin) // width
+    last = (end - origin - timedelta(microseconds=1)) // width
     if last - first > 1500:
         raise HTTPException(422, "期間を短くするか集計間隔を長くしてください")
     buckets: list[dict] = [
@@ -267,23 +254,40 @@ def metrics(
             success=0,
             errors=0,
             denied=0,
-            elapsed=0,
+            avg_ms=0,
             max_ms=0,
         )
         for n in range(first, last + 1)
     ]
-    for row in metric_rows(db, visible(stmt, actor, db, unit)):
-        at, status, latency = row.at, row.status, row.duration_ms
-        bucket = buckets[int(at.replace(tzinfo=UTC).timestamp()) // seconds - first]
-        bucket["calls"] += 1
-        bucket["success"] += int(200 <= status < 300)
-        bucket["errors"] += int(status >= 400)
-        bucket["denied"] += int(status in (401, 403, 429))
-        bucket["elapsed"] += latency
-        bucket["max_ms"] = max(bucket["max_ms"], latency)
-    for bucket in buckets:
-        bucket["avg_ms"] = round(bucket.pop("elapsed") / bucket["calls"], 1) if bucket["calls"] else 0
-        bucket.pop("elapsed", None)
+    if db.get_bind().dialect.name == "sqlite":
+        # SQLiteの日時関数が小数秒を次の秒に丸める前に切り捨てる。
+        epoch = cast(func.strftime("%s", func.substr(AccessLog.at, 1, 19)), Integer)
+    else:
+        epoch = extract("epoch", AccessLog.at)
+    bucket_id = func.floor(epoch / seconds).label("bucket_id")
+    status = AccessLog.status
+    grouped = (
+        visible(stmt, actor, db, unit)
+        .with_only_columns(
+            bucket_id,
+            func.count().label("calls"),
+            func.sum(case((status.between(200, 299), 1), else_=0)).label("success"),
+            func.sum(case((status >= 400, 1), else_=0)).label("errors"),
+            func.sum(case((status.in_((401, 403, 429)), 1), else_=0)).label("denied"),
+            func.sum(AccessLog.duration_ms).label("elapsed"),
+            func.max(AccessLog.duration_ms).label("maximum"),
+        )
+        .group_by("bucket_id")
+    )
+    for row in db.execute(grouped):
+        buckets[int(row.bucket_id) - first].update(
+            calls=row.calls,
+            success=row.success,
+            errors=row.errors,
+            denied=row.denied,
+            avg_ms=round(row.elapsed / row.calls, 1),
+            max_ms=row.maximum,
+        )
     return {"start": start, "end": end, "minutes": int(minutes), "points": buckets}
 
 
