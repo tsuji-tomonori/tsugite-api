@@ -31,6 +31,8 @@ class Asset(Base):
     summary: Mapped[str] = mapped_column(Text)
     #: 商品を分類するタグの配列（JSON）
     tags: Mapped[str | None] = mapped_column(Text)
+    #: 最終公開時に自動分類したタグか
+    auto_classified: Mapped[bool | None] = mapped_column()
     #: 接続先APIの基底パス
     base_path: Mapped[str | None] = mapped_column(String(300))
     #: 登録したOpenAPI仕様（JSON）

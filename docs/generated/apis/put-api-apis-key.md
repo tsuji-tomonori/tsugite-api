@@ -139,10 +139,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:175](../../../packages/backend/src/app/apis/catalog/register.py#L175) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_rights:179](../../../packages/backend/src/app/apis/catalog/register.py#L179) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_rights:181](../../../packages/backend/src/app/apis/catalog/register.py#L181) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:182](../../../packages/backend/src/app/apis/catalog/register.py#L182) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:176](../../../packages/backend/src/app/apis/catalog/register.py#L176) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_rights:180](../../../packages/backend/src/app/apis/catalog/register.py#L180) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_rights:182](../../../packages/backend/src/app/apis/catalog/register.py#L182) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:183](../../../packages/backend/src/app/apis/catalog/register.py#L183) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:30](../../../packages/backend/src/app/apis/catalog/register.py#L30) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
@@ -152,13 +152,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:143](../../../packages/backend/src/app/apis/catalog/register.py#L143) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:148](../../../packages/backend/src/app/apis/catalog/register.py#L148) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [edit:149](../../../packages/backend/src/app/apis/catalog/register.py#L149) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [edit:151](../../../packages/backend/src/app/apis/catalog/register.py#L151) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 次の公開版の変更説明を設定 | release_note に代入 | [edit:152](../../../packages/backend/src/app/apis/catalog/register.py#L152) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 接続先APIの基底パスを設定 | base_path に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | U | API名を設定 | name に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 登録したOpenAPI仕様（JSON）を設定 | spec に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | U | APIの用途・概要を設定 | summary に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 提供環境と接続先の対応（JSON）を設定 | targets に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [edit:151](../../../packages/backend/src/app/apis/catalog/register.py#L151) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [edit:152](../../../packages/backend/src/app/apis/catalog/register.py#L152) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 次の公開版の変更説明を設定 | release_note に代入 | [edit:153](../../../packages/backend/src/app/apis/catalog/register.py#L153) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 接続先APIの基底パスを設定 | base_path に代入 | [edit:154](../../../packages/backend/src/app/apis/catalog/register.py#L154) |
+| [APIカタログ](../db/database.md#assets) | assets | U | API名を設定 | name に代入 | [edit:154](../../../packages/backend/src/app/apis/catalog/register.py#L154) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 登録したOpenAPI仕様（JSON）を設定 | spec に代入 | [edit:154](../../../packages/backend/src/app/apis/catalog/register.py#L154) |
+| [APIカタログ](../db/database.md#assets) | assets | U | APIの用途・概要を設定 | summary に代入 | [edit:154](../../../packages/backend/src/app/apis/catalog/register.py#L154) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 提供環境と接続先の対応（JSON）を設定 | targets に代入 | [edit:154](../../../packages/backend/src/app/apis/catalog/register.py#L154) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -177,7 +178,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:40](../../../packages/backend/src/app/core/publication.py#L40) |
 | API仕様文書の保管（Amazon S3） | s3 | C | API仕様文書を保存 | put_object | [archive_spec:23](../../../packages/backend/src/app/integrations/spec_archive.py#L23) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:75](../../../packages/backend/src/app/core/config.py#L75) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
 

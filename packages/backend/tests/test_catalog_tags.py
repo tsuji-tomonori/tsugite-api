@@ -69,3 +69,94 @@ def test_owner_sees_counts_for_edit(portal):
         "sandbox": {"approved": 1}
     }
     assert portal.get(url, headers=user).raise_for_status().json()["access_counts"] == {}
+
+
+def test_classification_metadata(portal):
+    """管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。"""
+    admin, user = headers(portal, "admin"), headers(portal, "consumer")
+    url = "/api/workspace/product-tags"
+    settings = portal.get("/api/workspace", headers=admin).raise_for_status().json()["product_tags"]
+    assert "在庫" in settings["definitions"] and settings["revision"] == 0
+    assert "product_tags" not in portal.get("/api/workspace", headers=user).json()
+    assert portal.put(url, headers=user, json=settings).status_code == 403
+    assert portal.put(url, headers=admin, json=settings).raise_for_status().json()["revision"] == 1
+    assert portal.put(url, headers=admin, json=settings).status_code == 409
+    for definitions in ({" ": "注文"}, {"配送": ""}, {"A": "a", " A ": "b"}, {"配送｜在庫": "荷物"}):
+        assert (
+            portal.put(url, headers=admin, json={"revision": 1, "definitions": definitions}).status_code
+            == 422
+        )
+    assert (
+        portal.put(url, headers=admin, json={"revision": 1, "definitions": {}})
+        .raise_for_status()
+        .json()["definitions"]
+        == {}
+    )
+
+
+def test_classifier_input_fields():
+    """商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。"""
+    import json
+    from types import SimpleNamespace
+
+    from app.core.product_tags import classify
+
+    spec = {
+        "info": {"title": "顧客"},
+        "paths": {"/v1": {"$ref": "#/components/pathItems/one"}},
+        "components": {"pathItems": {"one": {"get": {"operationId": "quoteCurrency"}}}},
+    }
+    asset = SimpleNamespace(name="従業員", summary="棚卸", spec=json.dumps(spec))
+    definitions = {
+        "人事": "従業員",
+        "在庫": "棚卸",
+        "顧客": "得意先",
+        "為替": "currency",
+        "請求": "売掛",
+    }
+    assert set(classify(asset, definitions)) == {"人事", "在庫", "顧客", "為替"}
+    assert classify(asset, {"配送": "配達"}) == []
+
+
+def test_default_dictionary_on_sample_products():
+    """既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。"""
+    import json
+    from types import SimpleNamespace
+
+    from app.core.product_tags import DEFAULT_DEFINITIONS, classify
+    from sample_api.main import PRODUCTS
+
+    expected = {
+        "bundle-recipes": "販売",
+        "business-calendar": "営業日",
+        "count-variances": "在庫",
+        "counter-holds": "販売",
+        "emergency-dispatch": "保守",
+        "exchange-rates": "為替",
+        "library-loans": "図書",
+        "meeting-rooms": "施設",
+        "museum-collection": "文化財",
+        "packing-cartons": "物流",
+        "parcel-tracking": "配送",
+        "pick-waves": "物流",
+        "power-meters": "エネルギー",
+        "presale-quotas": "販売",
+        "purchase-orders": "発注",
+        "rail-services": "交通",
+        "receipt-inspections": "物流",
+        "return-grading": "返品・交換",
+        "service-intervals": "保守",
+        "shelf-replenishment": "物流",
+        "store-directory": "店舗",
+        "warehouse-stock": "在庫",
+        "weather-stations": "気象",
+        "web-assortments": "販売",
+    }
+    for slug, label in expected.items():
+        spec = PRODUCTS[slug].openapi()
+        asset = SimpleNamespace(
+            name=spec["info"]["title"], summary=spec["info"]["description"], spec=json.dumps(spec)
+        )
+        tags = classify(asset, DEFAULT_DEFINITIONS)
+        assert label in tags, (slug, tags)
+        assert ("営業日" in tags) == (slug == "business-calendar")

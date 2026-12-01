@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from dataclasses import replace
 
-from app.core.config import Target, local_demo, settings, targets
+from app.core.config import local_demo, settings, targets
 from app.core.metadata import BUILTIN_FIELDS, DEPARTMENT, PROJECT
 from sqlalchemy import select
 from tsugite_db.models import Affiliation, DirectoryTree, LogUnit, Member
@@ -210,11 +210,13 @@ def related_affiliations(tree, rows, leads, relations):
 
 
 def resolve_target(bindings, name, owner, environment):
+    from app.core.public_url import PublicTarget
+
     if not isinstance(name, str):
         return None
     if name.startswith("https://"):
         try:
-            return Target(owner=owner, environment=environment, kind="public_https", address=name)
+            return PublicTarget(owner=owner, environment=environment, address=name)
         except ValueError:
             return None
     target = bindings.get(name)

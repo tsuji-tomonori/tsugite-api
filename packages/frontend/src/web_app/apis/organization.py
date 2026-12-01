@@ -83,3 +83,8 @@ async def save_field(key: str, data: dict[str, Any]) -> None:
 async def set_admin_role(subject: str, admin: bool) -> None:
     """利用者の管理者権限を設定する。"""
     await client.api("/members/" + quote(subject, safe="") + "/admin-role", "PUT", {"admin": admin})
+
+
+async def save_asset_tags(data: dict[str, Any]) -> dict[str, Any]:
+    """商品の分類辞書を保存する。"""
+    return await client.request_object("/workspace/product-tags", "PUT", data)

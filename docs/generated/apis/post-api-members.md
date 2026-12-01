@@ -125,7 +125,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者を作成 | admin_create_user | [invite:185](../../../packages/backend/src/app/apis/governance/members.py#L185) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者をグループに追加 | admin_add_user_to_group | [invite:202](../../../packages/backend/src/app/apis/governance/members.py#L202) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 招待に失敗した利用者を削除 | admin_delete_user | [undo_invitation:157](../../../packages/backend/src/app/apis/governance/members.py#L157) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:75](../../../packages/backend/src/app/core/config.py#L75) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
 

@@ -12,7 +12,7 @@ from urllib.parse import quote, urlencode
 import boto3
 import httpx
 from app.core.config import Target
-from app.core.public_url import public_ip
+from app.core.public_url import PublicTarget, public_ip
 from botocore.auth import SigV4Auth
 from botocore.awsrequest import AWSRequest
 from botocore.config import Config
@@ -81,10 +81,10 @@ def probe(target: Target) -> None:
         if target.kind == "lambda":
             #: 接続先関数の実行（Lambda） / 接続先関数を実行する権限を確認
             aws("lambda").invoke(FunctionName=target.address, InvocationType="DryRun")
-        elif target.kind in ("https", "public_https"):
+        elif target.kind == "https":
             with https_client(4) as client:
                 headers = auth_headers(target)
-                if target.kind == "public_https":
+                if isinstance(target, PublicTarget):
                     reply = client.head(target.address, auth=pin_public_request)
                 elif target.sign_gateway:
                     reply = client.head(target.address, headers=headers, auth=sign_gateway_request)
@@ -120,8 +120,8 @@ def dispatch(target: Target, method: str, path: str, query: str, body: bytes, he
             ensure_ascii=False,
         ).encode()
         return response(200, payload, "application/json")
-    if target.kind in ("https", "public_https"):
-        if target.kind == "public_https":
+    if target.kind == "https":
+        if isinstance(target, PublicTarget):
             headers = {"content-type": headers.get("content-type", "application/json")}
             auth = pin_public_request
         else:

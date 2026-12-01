@@ -23,7 +23,7 @@ class Target(BaseModel):
         #: 本番環境
         "production",
     ]
-    kind: Literal["lambda", "https", "demo", "public_https"]
+    kind: Literal["lambda", "https", "demo"]
     address: str
     secret_arn: str = ""
     sign_gateway: bool = False
@@ -43,12 +43,6 @@ class Target(BaseModel):
                 or url.fragment
             ):
                 raise ValueError("HTTPS接続先を確認してください")
-        if self.kind == "public_https":
-            from app.core.public_url import validate_public_url
-
-            validate_public_url(self.address)
-            if self.secret_arn or self.sign_gateway:
-                raise ValueError("公開URLには接続先用の認証情報を設定できません")
         if self.sign_gateway:
             region = os.environ.get("AWS_REGION", "")
             host = urlsplit(self.address).netloc
