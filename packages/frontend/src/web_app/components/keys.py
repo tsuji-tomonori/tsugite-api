@@ -106,7 +106,7 @@ def keys_view() -> None:
             await window.navigator.clipboard.writeText(ctx["issued_key"]["secret"])
         except Exception as exc:
             raise client.InputError("キー全文を選択して手動でコピーしてください。") from exc
-        ctx["message"] = "キーをコピーしました"
+        ctx["message"] = "✓ キーをコピーしました"
 
     async def revoke_key(row: dict[str, Any]) -> None:
         if window.confirm(row["name"] + " を失効し、このキーを使った呼び出しを停止しますか？"):

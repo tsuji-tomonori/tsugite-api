@@ -378,7 +378,7 @@ def credentials_view(
             await window.navigator.clipboard.writeText(value)
         except Exception as exc:
             raise client.InputError("表示されている値を選択して手動でコピーしてください。") from exc
-        ctx["message"] = "コピーしました"
+        ctx["message"] = "✓ コピーしました"
 
     if secret.get("mode") and secret.get("subject") == owner:
         with t.section(classes="box"):
