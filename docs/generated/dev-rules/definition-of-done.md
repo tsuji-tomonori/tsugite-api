@@ -1021,12 +1021,13 @@
 | 境界値を許容し、片方だけが基準未満なら表示上の丸めで合格にしない。 | — | [test_coverage_compares_exact_line_and_branch_counts](../../../packages/tools/tests/test_unit_coverage.py#L6) |
 | 他スイートの結果で単体の未計測を補わず、未実行・分岐なし計測・下限未達を区別する。 | — | [test_gate_uses_only_the_packages_own_unit_run](../../../packages/tools/tests/test_unit_coverage.py#L17) |
 
-### AWSエミュレーターE2E（16項目）
+### AWSエミュレーターE2E（17項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | AWS EmulatorのCognito利用者とシステムのトークンを発行し、HTTPS到達・拒否・秘密更新を確認する | — | [test_client_tokens_reach_https](../../../tests/e2e/aws/test_credential_tokens.py#L40) |
 | HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L10) |
+| 配信バッチをS3に置き、SNSの購読先から元の障害本文とストリームURLを取得する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L37) |
 | 合成したテンプレートから移行 Lambda を構築し、関数 ZIP と依存 Layer を登録できる | — | [test_deploy_migration_lambda](../../../tests/e2e/aws/test_migration_deployment.py#L29) |
 | 配布する関数 ZIP と依存 Layer の組み合わせで移行処理が DSQL 方言で全リビジョンを適用し、再実行できる | — | [test_run_packaged_migration_on_postgresql](../../../tests/e2e/aws/test_migration_deployment.py#L81) |
 | 配備用コードとLayerだけでモデルを読み込み、外部パッケージの読み込み元を確認する。 | 判定用の依存からネイティブ推論ライブラリを読み込む<br>生成用の依存からモデル取得用SDKを読み込む | [test_model_imports_from_deployment_packages](../../../tests/e2e/aws/test_model_packages.py#L31) |
