@@ -9,6 +9,7 @@ from app.core.diagnostics import asset_object
 from app.core.offers import configured, describe
 from app.core.publication import publication_policy, review_progress, reviewer
 from app.core.releases import history
+from app.core.spec_yaml import dump_spec
 from app.core.workspace import allowed_audience
 from app.dependencies import DB, User
 from app.schemas.catalog import Detail
@@ -116,7 +117,8 @@ def detail(
         if a.publication_request
         else "",
         suspended=bool(a.suspended),
-        spec=asset_object(a, "spec"),
+        spec=(spec := asset_object(a, "spec")),
+        yaml_text=dump_spec(spec) if a.spec.lstrip().startswith("{") else a.spec,
         offers={
             env: describe(rule, a.revision, a.owner in actor.owners)
             for env, rule in configured(a).items()

@@ -118,6 +118,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.publication.reviewer`
 - `app.core.review_flow.node_states`
 - `app.core.review_flow.pending_nodes`
+- `app.core.spec_yaml.load_spec`
 - `app.core.task_assignment.publication_position`
 - `app.core.task_assignment.publication_tasks`
 - `app.core.task_assignment.task_stages`
