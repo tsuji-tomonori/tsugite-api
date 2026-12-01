@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import quote
 
 from apis import client
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx
@@ -160,6 +161,7 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
         control("operator").value = "eq" if condition.get("matches", True) else "ne"
         control("comparison").value = condition.get("value", "")
         control("predicate").hidden = not condition
+        control("comparison").required = input_rule("review-comparison", bool(condition))
         control("remove").disabled = len(nodes) == 1
         for op in ("next", "parallel"):
             control(op).disabled = len(nodes) >= 32
@@ -222,10 +224,17 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
     node = nodes[0]
     condition = node.get("when") or {}
 
-    def menu(key: str, title: str, choices: Iterable[tuple[str | int, str]], current: str | int) -> None:
+    def menu(
+        key: str,
+        title: str,
+        choices: Iterable[tuple[str | int, str]],
+        current: str | int,
+        *,
+        required: bool | None = None,
+    ) -> None:
         with t.label(classes="field"):
             t.span(title)
-            with t.select(id=prefix + "-" + key, classes="form-select"):
+            with t.select(id=prefix + "-" + key, classes="form-select", required=required):
                 for k, label in choices:
                     t.option(label, value=str(k), selected=k == current)
 
@@ -247,23 +256,46 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
             "編集する段階",
             [(i, f"{i + 1}. {names[n['reviewer']]}") for i, n in enumerate(nodes)],
             0,
+            required=input_rule("review-focus"),
         )
-        menu("who", "この段階の承認担当", names.items(), node["reviewer"])
+        menu(
+            "who",
+            "この段階の承認担当",
+            names.items(),
+            node["reviewer"],
+            required=input_rule("review-who"),
+        )
         with t.label(classes="field"):
             t.span("先行段階（複数選択ですべての承認を待つ）")
-            t.select(id=prefix + "-parents", classes="form-select", multiple=True, size=3)
-        menu("attribute", "実行条件", FIELDS.items(), condition.get("field", ""))
+            t.select(
+                id=prefix + "-parents",
+                classes="form-select",
+                multiple=True,
+                size=3,
+                required=input_rule("review-parents"),
+            )
+        menu(
+            "attribute",
+            "実行条件",
+            FIELDS.items(),
+            condition.get("field", ""),
+            required=input_rule("review-attribute"),
+        )
         with t.div(id=prefix + "-predicate", hidden=not condition):
             menu(
                 "operator",
                 "比較方法",
                 [("eq", "一致する"), ("ne", "一致しない")],
                 "eq" if condition.get("matches", True) else "ne",
+                required=input_rule("review-operator"),
             )
             with t.label(classes="field"):
                 t.span("比較値（環境は sandbox・staging・production、組織はID）")
                 t.input(
-                    id=prefix + "-comparison", classes="form-control", value=condition.get("value", "")
+                    id=prefix + "-comparison",
+                    classes="form-control",
+                    value=condition.get("value", ""),
+                    required=input_rule("review-comparison", bool(condition)),
                 )
         with t.div(classes="btn-grouping"):
             for key, label in [

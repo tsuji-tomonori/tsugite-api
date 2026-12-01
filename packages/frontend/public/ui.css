@@ -134,6 +134,12 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .asset-title + small { display: block; overflow-wrap: anywhere; font-weight: 400; }
 .searchbar .field { margin: 0; }
 .field > span { margin-bottom: 8px; }
+label:has(> :is(input, select, textarea)[required]) > span:first-of-type::before {
+  content: "*" / "";
+  color: light-dark(#b42318, #ff928a);
+  font-weight: 700;
+  margin-inline-end: .25em;
+}
 .form-control, .form-select {
   display: block; width: 100%; padding: 8px 12px; color: var(--ink);
   border: var(--cs-border-width-field) solid var(--field-edge);

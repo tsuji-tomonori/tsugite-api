@@ -6,6 +6,7 @@ from typing import Any
 
 from apis import client
 from apis import organization as organization_api
+from content.input_rules import input_rule
 from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
@@ -133,12 +134,17 @@ def field_editor() -> None:
                 "metadata-label",
                 text=item.get("label", ""),
                 placeholder="例　雇用区分",
-                required=True,
+                required=input_rule("metadata-label"),
             )
         if editing:
             t.p("キー　" + item["key"])
         else:
-            field("キー", "metadata-key", placeholder="例　employment-type", required=True)
+            field(
+                "キー",
+                "metadata-key",
+                placeholder="例　employment-type",
+                required=input_rule("metadata-key"),
+            )
         scope = "all" if item.get("public_values") else "assigned"
         if source := item.get("leader_field"):
             scope = "leader:" + source

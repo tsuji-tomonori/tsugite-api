@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from actions.listing_editor import register
+from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import document
 from puepy import t
@@ -50,7 +51,12 @@ def listing_identity(item: dict[str, Any]) -> None:
     if item.get("slug"):
         t.p("API識別名　" + item["slug"])
     else:
-        field("API識別名", "api-slug", placeholder="stock-lookup", required=True)
+        field(
+            "API識別名",
+            "api-slug",
+            placeholder="stock-lookup",
+            required=input_rule("api-slug"),
+        )
         t.small(
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
@@ -100,6 +106,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 classes="form-control",
                 placeholder="ユーザー名（メールアドレス）",
                 value=item.get("responsible") or "",
+                required=input_rule("responsible"),
             )
         with t.datalist(id="responsible-people"):
             for person in ctx.get("policy_directory", {}).get("users", []):
@@ -116,6 +123,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 options=opts,
                 text=item.get("bindings", {}).get(env, ""),
                 on_change=change_target,
+                rule="offer-target",
             )
             with t.div(id="conditions-" + env, hidden=not item.get("bindings", {}).get(env)):
                 product_views.offer_editor(
@@ -140,7 +148,13 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         )
         with t.label(classes="field"):
             t.span("OpenAPIファイル（JSON）")
-            t.input(id="spec-file", type="file", accept=".json,application/json", classes="form-control")
+            t.input(
+                id="spec-file",
+                type="file",
+                accept=".json,application/json",
+                classes="form-control",
+                required=input_rule("spec-file"),
+            )
         field(
             "またはOpenAPI定義を貼り付け（JSON）",
             "spec",

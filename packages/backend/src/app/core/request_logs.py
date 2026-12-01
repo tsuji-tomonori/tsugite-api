@@ -109,12 +109,16 @@ def install_request_logs(app):
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
-        request.state.diagnostics = {"exception": exc}
+        request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "exception": exc}
         return await request_validation_exception_handler(request, exc)
 
     @app.exception_handler(OperationalRepair)
     async def repair(request, exc):
-        request.state.diagnostics = {**exc.fields, "exception": exc}
+        request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
+            **exc.fields,
+            "exception": exc,
+        }
         return JSONResponse({"detail": exc.detail}, exc.status_code)
 
     @app.exception_handler(StaleDataError)
@@ -122,6 +126,7 @@ def install_request_logs(app):
     async def conflict(request, exc):
         code = getattr(getattr(exc, "orig", None), "sqlstate", None)
         request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
             "exception": exc,
             "reason": type(exc).__name__,
             "failed": isinstance(exc, IntegrityError) and code not in (None, "23505"),
@@ -131,7 +136,11 @@ def install_request_logs(app):
     @app.exception_handler(OperationalError)
     async def db_error(request, exc):
         code = getattr(exc.orig, "sqlstate", "")
-        request.state.diagnostics = {"reason": "database_" + (code or "unavailable"), "failed": True}
+        request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
+            "reason": "database_" + (code or "unavailable"),
+            "failed": True,
+        }
         status = 409 if code in {"40001", "OC000", "OC001"} else 503
         request.state.diagnostics["exception"] = exc
         return JSONResponse({"detail": "状態を再確認してから再実行してください"}, status)

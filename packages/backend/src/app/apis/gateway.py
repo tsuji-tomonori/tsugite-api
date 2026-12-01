@@ -224,7 +224,7 @@ async def invoke(
         db.commit()
         raise
     except Exception as exc:
-        request.state.diagnostics = {"exception": exc}
+        request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "exception": exc}
         db.rollback()
         event(db, request, actor, asset, "invoke.error", member_project, environment, "502")
         log_result(502)
