@@ -3,7 +3,7 @@
 import json
 from uuid import NAMESPACE_URL, uuid5
 
-from app.core.catalog import allowed_spec, event, listing, record
+from app.core.catalog import allowed_spec, asset_tags, event, listing, record
 from app.core.diagnostics import asset_object
 from app.core.offers import configured
 from app.core.publication import resolve_person, validate_flow, validate_steps
@@ -146,7 +146,8 @@ def edit(
     if changed or data.release_note != (row.release_note or ""):
         row.published = False
     row.offers = json.dumps(offers, ensure_ascii=False)
-    if "tags" in data.model_fields_set:
+    if "tags" in data.model_fields_set and data.tags != asset_tags(row):
+        row.auto_classified = False
         row.tags = json.dumps(data.tags, ensure_ascii=False)
     row.release_note = data.release_note
     row.name, row.summary, row.spec, row.targets, row.base_path = (

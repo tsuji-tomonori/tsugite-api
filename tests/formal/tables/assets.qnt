@@ -5,6 +5,7 @@ module assets {
     "name|VARCHAR(120)|required",
     "summary|TEXT|required",
     "tags|TEXT|nullable",
+    "auto_classified|BOOLEAN|nullable",
     "base_path|VARCHAR(300)|nullable",
     "spec|TEXT|required",
     "offers|TEXT|nullable",
@@ -31,7 +32,8 @@ module assets {
     (9, "suspended"),
     (13, "publication_request"),
     (13, "responsible"),
-    (14, "tags")
+    (14, "tags"),
+    (16, "auto_classified")
   ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
