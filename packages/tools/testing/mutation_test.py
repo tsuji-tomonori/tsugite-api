@@ -237,6 +237,14 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "確認待ちの取得に完了列のページ位置を使う",
+        "packages/backend/src/app/apis/inquiries.py",
+        "offset(awaiting_offset or 0)",
+        "offset(completed_offset or 0)",
+        "packages/backend/tests/test_required_messages.py::test_confirmation_pages",
+    ),
+    Mutation(
+        "task-board",
         "概要を選んでも詳細を開かない",
         "packages/frontend/src/web_app/actions/task_board.py",
         'board["selected"] = (detail, args)',
@@ -306,6 +314,14 @@ MUTATIONS = (
         "settings[kind].add(key)",
         'if kind != "secrets": settings[kind].add(key)',
         "tests/architecture/core/test_document_sources.py::test_published_entrypoints_match_sources",
+    ),
+    Mutation(
+        "frontend",
+        "標準項目を任意項目と表示する",
+        "packages/frontend/src/web_app/components/metadata.py",
+        't.span("標準項目", classes="metadata-badge")',
+        't.span("任意項目", classes="metadata-badge")',
+        "packages/frontend/tests/test_required_people_metadata.py::test_metadata_field_directory",
     ),
     Mutation(
         "frontend",
@@ -530,6 +546,14 @@ MUTATIONS = (
         "if key in grounded][:3]",
         "if key in grounded or key in raw_semantic][:3]",
         "packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources",
+    ),
+    Mutation(
+        "frontend",
+        "最近使った商品の並び順を逆にする",
+        "packages/frontend/src/web_app/components/request_history.py",
+        "asset_links(recent, assets)",
+        "asset_links(recent[::-1], assets)",
+        "packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links",
     ),
     Mutation(
         "frontend",

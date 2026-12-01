@@ -41,7 +41,7 @@ def test_task_board_scopes_and_pages(
     monkeypatch.setattr(actions.messages, "task_reviews", AsyncMock(return_value=[]))
     asyncio.run(actions.load_board("tasks"))
     request_list.assert_awaited_once_with(True)
-    inquiries.assert_awaited_once_with(False, 0, 0, 0)
+    inquiries.assert_awaited_once_with(False, 0, 0, 0, 0, 0)
     dom = render(view.task_board)[1]
     lanes = {el.getAttribute("aria-label"): el for el in dom.getElementsByTagName("section")}
     assert len(lanes["要対応"].getElementsByTagName("article")) == 1
@@ -52,7 +52,7 @@ def test_task_board_scopes_and_pages(
     assert "終了日" in lanes["完了"].toxml() and "月末です" not in lanes["完了"].toxml()
     ctx["me"]["admin"] = True
     asyncio.run(actions.board_page("open", 20))
-    inquiries.assert_awaited_with(True, 20, 0, 0)
+    inquiries.assert_awaited_with(True, 20, 0, 0, 0, 0)
     dom = render(view.task_board)[1]
     assert "回答待ち" not in [
         el.getAttribute("aria-label") for el in dom.getElementsByTagName("section")
@@ -173,3 +173,28 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][2]))
     detail = render(view.task_board)[1].toxml()
     assert "自分の担当" in detail and "この段階を承認" in detail
+
+
+def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> None:
+    """商品名が同じ利用申請でもカードの申請元・環境・受付番号を開く前に読み分けられる。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": False, "known_project_labels": {"sales": "営業部"}}
+    base = dict(asset_name="在庫", project="sales", environment="sandbox")
+    view.ctx["board"] = dict(
+        grants=[dict(base, id="984d1cc0"), dict(base, id="902ebe40", environment="production")],
+        unanswered=[],
+        awaiting=[],
+        completed=[],
+        awaiting_count=0,
+        reviews=[],
+        offsets={},
+        publications=[],
+    )
+    cards = render(view.task_board)[1].getElementsByTagName("article")
+    assert len(cards) == 2
+    for card, expected in zip(
+        cards,
+        ("営業部 ／ 検証 ／ 受付番号 984d1cc0", "営業部 ／ 本番 ／ 受付番号 902ebe40"),
+        strict=True,
+    ):
+        assert expected in card.toxml() and "在庫" in card.toxml()

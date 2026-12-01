@@ -2138,6 +2138,61 @@
 
 </details>
 
+<a id="inquiryboardlanes"></a>
+
+## 同じ時点で取得した状態別の問い合わせ（InquiryBoardLanes）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 未回答の問い合わせ | unanswered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
+| 確認待ちの問い合わせ | awaiting | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
+| 確認を終えた問い合わせ | completed | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
+| 閲覧範囲内の確認待ち総件数 | awaiting_count | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "awaiting": {
+      "items": {
+        "$ref": "#/components/schemas/InquiryRecord"
+      },
+      "title": "確認待ちの問い合わせ",
+      "type": "array"
+    },
+    "awaiting_count": {
+      "title": "閲覧範囲内の確認待ち総件数",
+      "type": "integer"
+    },
+    "completed": {
+      "items": {
+        "$ref": "#/components/schemas/InquiryRecord"
+      },
+      "title": "確認を終えた問い合わせ",
+      "type": "array"
+    },
+    "unanswered": {
+      "items": {
+        "$ref": "#/components/schemas/InquiryRecord"
+      },
+      "title": "未回答の問い合わせ",
+      "type": "array"
+    }
+  },
+  "required": [
+    "unanswered",
+    "awaiting",
+    "completed",
+    "awaiting_count"
+  ],
+  "title": "同じ時点で取得した状態別の問い合わせ",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="inquiryrecord"></a>
 
 ## 問い合わせの受付・回答履歴（InquiryRecord）

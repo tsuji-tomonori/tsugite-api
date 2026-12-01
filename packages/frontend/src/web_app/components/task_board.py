@@ -3,7 +3,8 @@
 from collections.abc import Callable
 from typing import Any
 
-from actions.task_board import board_page, change_review_scope, select_task
+from actions.task_board import board_page, change_review_scope, open_ticket, select_task
+from content.portal_labels import LABEL
 from puepy import t
 from routing.portal_navigation import load
 from runtime.portal_ui import action, ctx
@@ -12,12 +13,21 @@ from components.controls import btn, field
 from components.task_detail import history_detail, inquiry_detail, review_detail, review_kind
 
 
-def ticket(key: str, kind: str, summary: str, detail: Callable[..., None], *args: Any) -> None:
+def ticket(
+    key: str, kind: str, summary: str, detail: Callable[..., None], *args: Any, context: str = ""
+) -> None:
     """種別と概要をひとつのボタンにまとめ、キーボードでも詳細を開けるようにする。"""
     with t.article(classes="task-card", id=key):
-        with t.button(type="button", classes="task-ticket", on_click=action(select_task, detail, *args)):
+        with t.button(
+            type="button",
+            classes="task-ticket",
+            id="ticket-" + key,
+            on_click=action(open_ticket, key, detail, *args),
+        ):
             t.span(kind, classes="task-kind")
             t.span(summary, classes="task-summary")
+            if context:
+                t.small(context)
 
 
 def inquiry_ticket(row: dict[str, Any], actionable: bool) -> None:
@@ -54,7 +64,9 @@ def task_board() -> None:
     t.a("通知一覧に戻る", href="#/notifications")
     admin = ctx["me"]["admin"]
     unanswered = board["unanswered"][:20]
-    answered = board["answered"][:20]
+    legacy = board.get("answered", [])[:20]
+    awaiting = board.get("awaiting", [row for row in legacy if row.get("awaiting_confirmation")])
+    completed = board.get("completed", [row for row in legacy if not row.get("awaiting_confirmation")])
     reviews = board["reviews"][:20]
     tasks = [
         (row, publication, stage)
@@ -104,6 +116,12 @@ def task_board() -> None:
                         row,
                         publication,
                         stage,
+                        context=(
+                            f"受付番号 {row['id'][:8]}"
+                            if publication
+                            else f"{names.get(row['project'], row['project'])} ／ "
+                            f"{LABEL[row['environment']]} ／ 受付番号 {row['id'][:8]}"
+                        ),
                     )
                 for row in incoming:
                     inquiry_ticket(row, True)
@@ -117,15 +135,17 @@ def task_board() -> None:
         with t.section(aria_label="利用者確認待ち", classes="task-lane"):
             t.h2("利用者確認待ち")
             t.p("問い合わせた本人が回答を確認すると完了します。")
-            for row in answered:
-                if row.get("awaiting_confirmation"):
-                    inquiry_ticket(row, False)
+            if "awaiting_count" in board:
+                t.p(f"確認待ち {board['awaiting_count']}件")
+            for row in awaiting[:20]:
+                inquiry_ticket(row, False)
+            pager("確認待ちの問い合わせ", "awaiting", awaiting)
         with t.section(aria_label="完了", classes="task-lane task-done"):
             t.h2("完了")
             t.p("最終承認・却下した申請と、確認が終わった問い合わせです。")
-            for row in answered:
-                if not row.get("awaiting_confirmation"):
-                    inquiry_ticket(row, False)
+            for row in completed[:20]:
+                inquiry_ticket(row, False)
+            pager("完了した問い合わせ", "completed", completed)
             for index, row in enumerate(reviews):
                 if row.get("final", True):
                     ticket(
@@ -135,9 +155,7 @@ def task_board() -> None:
                         history_detail,
                         row,
                     )
-            if not any(row.get("final", True) for row in reviews) and all(
-                row.get("awaiting_confirmation") for row in answered
-            ):
+            if not any(row.get("final", True) for row in reviews) and not completed:
                 t.p("完了したタスクはありません。", classes="muted")
     intermediates = [row for row in reviews if not row.get("final", True)]
     if intermediates:
@@ -155,6 +173,7 @@ def task_board() -> None:
         pager("問い合わせ", "history", board["history"])
     else:
         pager("未回答の問い合わせ", "open", board["unanswered"])
-        pager("回答済みの問い合わせ", "answered", board["answered"])
+        if "answered" in board:
+            pager("回答済みの問い合わせ", "answered", board["answered"])
     pager("自分の判断履歴", "review", board["reviews"])
     btn("再読み込み", load)

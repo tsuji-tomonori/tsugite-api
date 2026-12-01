@@ -269,3 +269,69 @@ def test_inquiry_board_pages(portal):
                 assert [int(r["inquiry_id"], 16) for r in board[column]] == list(range(start, 0, -2))[
                     offset : offset + 21
                 ]
+
+
+def test_confirmation_pages(portal):
+    """新しい完了履歴に埋もれた確認待ちを本人の初期ページに表示し、状態ごとの件数と順序を保つ。"""
+    from datetime import UTC, datetime
+    from uuid import UUID
+
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Inquiry
+    from tsugite_db.session import engine
+
+    user, admin = headers(portal, "consumer"), headers(portal, "admin")
+    stamp = datetime(2026, 1, 1, tzinfo=UTC)
+    with Session(engine()) as db:
+        for i in range(1, 45):
+            db.add(
+                Inquiry(
+                    id=UUID(int=i).hex,
+                    at=stamp,
+                    answered_at=stamp,
+                    question=f"質問{i}",
+                    answer="回答",
+                    subject="provider" if i == 44 else "consumer",
+                    awaiting_confirmation=True if i <= 21 or i == 44 else (False if i % 2 else None),
+                )
+            )
+        db.commit()
+
+    endpoint = "/api/inquiry-board"
+
+    def page(wait, done, *, incoming=False):
+        return (
+            portal.get(
+                endpoint,
+                headers=admin if incoming else user,
+                params={
+                    "incoming": incoming,
+                    "awaiting_offset": wait,
+                    "completed_offset": done,
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+
+    def ids(board, lane):
+        return [int(r["inquiry_id"], 16) for r in board[lane]]
+
+    first = page(0, 0)
+    assert first["awaiting_count"] == 21 and first["unanswered"] == []
+    assert ids(first, "awaiting") == list(range(21, 0, -1))
+    assert ids(first, "completed") == list(range(43, 22, -1))
+    assert page(0, 20)["awaiting"] == first["awaiting"]
+    assert ids(page(0, 20), "completed") == [23, 22]
+    assert ids(page(20, 0), "awaiting") == [1]
+    assert page(20, 0)["completed"] == first["completed"]
+    assert page(60, 60) == {"unanswered": [], "completed": [], "awaiting": [], "awaiting_count": 21}
+    assert page(0, 0, incoming=True)["awaiting_count"] == 22
+    assert (
+        portal.get(endpoint, headers=user, params={"incoming": True, "awaiting_offset": 0}).status_code
+        == 403
+    )
+    for key in ("awaiting_offset", "completed_offset"):
+        assert portal.get(endpoint, headers=user, params={key: -1}).status_code == 422
+    portal.put(f"/api/inquiries/{UUID(int=1)}/confirmation", headers=user).raise_for_status()
+    assert page(20, 20)["awaiting_count"] == 20 and ids(page(20, 20), "completed") == [23, 22, 1]

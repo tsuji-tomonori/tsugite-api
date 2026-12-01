@@ -638,6 +638,10 @@ def test_assign_review_from_board(portal_session: PortalSession) -> None:
     page.get_by_label("審査タスクの表示").select_option("project/supply")
     card.get_by_role("button").click()
     expect(detail).to_contain_text("審査 花子")
+    detail.get_by_role("button", name="タスクボードに戻る").click()
+    expect(page.get_by_label("審査タスクの表示")).to_have_value("project/supply")
+    expect(card.get_by_role("button")).to_be_focused()
+    card.get_by_role("button").press("Enter")
     expect(detail.get_by_role("button", name="この段階を承認")).to_have_count(0)
     change.click()
     detail.get_by_label("担当者", exact=True).select_option("provider")
@@ -651,3 +655,73 @@ def test_assign_review_from_board(portal_session: PortalSession) -> None:
         "button", name=re.compile("利用承認依頼")
     ).click()
     expect(detail).to_contain_text("提供条件を確認")
+
+
+def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
+    """古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。"""
+    from uuid import UUID
+
+    api, page, capture = portal_session
+    admin, user = headers(api, "admin"), headers(api, "consumer")
+    for i in range(22):
+        key = UUID(int=i + 1).hex
+        api.post(
+            "/api/inquiries", headers=user, json={"inquiry_id": key, "question": f"質問{i:02}"}
+        ).raise_for_status()
+        api.put(
+            f"/api/inquiries/{key}/reply", headers=admin, json={"answer": "確認してください"}
+        ).raise_for_status()
+        if i:
+            api.put(f"/api/inquiries/{key}/confirmation", headers=user).raise_for_status()
+    open_portal(api, page, "利用チーム")
+    page.goto(str(api.base_url) + "/#/tasks")
+    waiting = page.get_by_role("region", name="利用者確認待ち", exact=True)
+    completed = page.get_by_role("region", name="完了", exact=True)
+    original = waiting.get_by_role("button", name=re.compile("質問00"))
+    expect(original).to_be_visible(timeout=30000)
+    expect(waiting).to_contain_text("確認待ち 1件")
+    expect(completed.get_by_role("article")).to_have_count(20)
+    completed.get_by_role("button", name="次へ").click()
+    expect(completed.get_by_role("article")).to_have_count(1)
+    expect(completed).to_contain_text("質問01")
+    expect(original).to_be_visible()
+    capture(page, "independent-inquiry-pages", "完了の2ページ目でも古い確認待ちが表示される")
+    original.click()
+    page.get_by_role("button", name="回答を確認して完了").click()
+    expect(waiting).to_contain_text("確認待ち 0件")
+    expect(waiting.get_by_role("article")).to_have_count(0)
+    expect(completed.get_by_role("article")).to_have_count(2)
+    expect(completed).to_contain_text("質問00")
+
+
+def test_mobile_department_directory(portal_session: PortalSession) -> None:
+    """幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。"""
+    api, page, capture = portal_session
+    admin = headers(api, "admin")
+    page.set_viewport_size({"width": 320, "height": 800})
+    open_portal(api, page, "管理者")
+    page.goto(str(api.base_url) + "/#/departments")
+    for count in (0, 1, 2):
+        if count:
+            api.put(
+                f"/api/workspace/units/dept-{count}",
+                headers=admin,
+                json={"name": f"部署{count}", "kind": "department"},
+            ).raise_for_status()
+            page.reload()
+        expect(page.get_by_text(f"全 {count} 件", exact=True)).to_be_visible(timeout=30000)
+        control = page.get_by_role("link", name="部署を作成")
+        below = (
+            page.get_by_role("region", name="部署一覧")
+            if count
+            else page.get_by_text("部署は登録されていません。")
+        )
+        above = page.get_by_text("親部署は一覧に表示されます。", exact=False)
+        description, create, content = (item.bounding_box() for item in (above, control, below))
+        assert description and create and content
+        assert create["y"] - description["y"] - description["height"] >= 16
+        assert content["y"] - create["y"] - create["height"] >= 16
+        assert create["x"] >= 0 and create["x"] + create["width"] <= 320
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if count == 1:
+            capture(page, "mobile-department-directory", "幅320pxで1件の部署と作成操作を表示")

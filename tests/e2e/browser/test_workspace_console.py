@@ -197,6 +197,21 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             names = directory.locator("tbody th a")
             expect(names).to_have_count(10)
             first_page = names.all_text_contents()
+            for width in (320, 768, 1440):
+                admin.set_viewport_size({"width": width, "height": 960})
+                create = admin.get_by_role("link", name="部署を作成", exact=True).bounding_box()
+                count = admin.get_by_text(re.compile(r"^全 \d+ 件$")).bounding_box()
+                description = admin.get_by_text(
+                    "親部署は一覧に表示されます。", exact=False
+                ).bounding_box()
+                region = admin.get_by_role("region", name="部署一覧").bounding_box()
+                assert create and count and description and region
+                assert create["y"] - (description["y"] + description["height"]) >= 16
+                assert create["x"] - (count["x"] + count["width"]) >= 16
+                assert abs(count["x"] - region["x"]) <= 1
+                assert abs((create["x"] + create["width"]) - (region["x"] + region["width"])) <= 1
+                assert region["y"] - (create["y"] + create["height"]) >= 16
+                assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture(admin, "directory", "部署一覧に10件とページ移動を表示")
             admin.get_by_role("link", name="次へ", exact=True).click()
             expect(admin).to_have_url(re.compile(r"#/departments/page/2$"))
