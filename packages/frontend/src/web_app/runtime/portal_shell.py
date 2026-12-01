@@ -132,7 +132,7 @@ class Portal(Page):
                     " / ".join(sorted(set(user["owners"] + user["projects"]))) or role_title(),
                     classes="project",
                 )
-                btn("ログアウト", logout)
+                btn("ログアウト", logout, intent="execute")
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
                 result_banner()

@@ -167,9 +167,9 @@ def test_wrapped_history_label_keeps_action_rows(request: pytest.FixtureRequest)
         page.set_content("""
             <section class="operation-console" lang="ja">
                 <label class="field">送信するリクエスト本文<textarea class="form-control"></textarea></label>
-                <button class="btn">本文の入力例を使用</button>
+                <button class="btn btn-view">本文の入力例を使用</button>
                 <label class="scope-choice"><input type="checkbox"><span>パラメータと本文もこの端末の履歴に保存</span></label>
-                <button class="btn btn-primary">認証して実行</button>
+                <button class="btn btn-execute">認証して実行</button>
             </section>
         """)
         frontend = ROOT / "packages/frontend"

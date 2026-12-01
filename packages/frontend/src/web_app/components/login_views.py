@@ -10,6 +10,7 @@ from urllib.parse import quote, urlencode
 import segno
 from apis import client
 from apis.portal_auth import PortalLogin
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document, window
 from puepy import t
@@ -79,7 +80,7 @@ def registration_codes(username: str, secret: str) -> None:
         t.button(
             "設定コードをコピー",
             type="button",
-            classes="btn",
+            classes=button_classes("execute"),
             on_click=lambda event: asyncio.ensure_future(copy_code()),
         )
         t.span("", id="auth-copy-status", role="status")
@@ -177,7 +178,7 @@ def portal_form(
                 autocomplete="new-password",
                 required=input_rule("login-repeat"),
             )
-        t.button(submit_label, type="submit", classes="btn btn-primary")
+        t.button(submit_label, type="submit", classes=button_classes("execute"))
     label, target = (
         ("パスワードを忘れた方", "forgot") if step == "signin" else ("ログインに戻る", "signin")
     )
