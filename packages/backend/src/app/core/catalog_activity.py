@@ -12,8 +12,9 @@ from tsugite_db.models import CatalogActivity
 
 def capture(db, actor, kind, asset_ids=("",), *, question="", job=""):
     at = datetime.now(UTC)
-    key = at.date().isoformat() if kind == "visit" else str(job or uuid4())
     groups = ancestry(units(db), set(actor.projects).union(*actor.metadata.values(), actor.departments))
+    membership = "|" + "|".join(sorted(groups)) + "|"
+    key = at.date().isoformat() + membership if kind == "visit" else str(job or uuid4())
     records = [
         {
             "id": sha256(json.dumps([actor.subject, kind, key, asset]).encode()).hexdigest(),
@@ -23,7 +24,7 @@ def capture(db, actor, kind, asset_ids=("",), *, question="", job=""):
             "asset_id": asset,
             "question": question,
             "projects": json.dumps(sorted(actor.projects)),
-            "units": "|" + "|".join(sorted(groups)) + "|",
+            "units": membership,
         }
         for asset in dict.fromkeys(asset_ids)
     ]

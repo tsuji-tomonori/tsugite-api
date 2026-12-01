@@ -172,3 +172,70 @@ def test_selected_metric_filters_reach_the_api(
         assert start.utcoffset() == end.utcoffset() == timedelta(0)
         assert end - start == timedelta(hours=24)
     assert ui.ctx["metrics"] == summary
+
+
+def test_catalog_interest_filters_and_history(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """集計条件の変更と商品選択で期間・ページを保持し、氏名・所属・検索時の質問を表示する。"""
+    screen = portal_module("pages.catalog_interest")
+    component = portal_module("components.catalog_interest")
+    client = portal_module("apis.client")
+    assert screen.visible({"can_view_interest": True}) and not screen.visible({})
+    monkeypatch.delitem(component.ctx, "interest_report", raising=False)
+    render(component.interest_view)
+    report = {
+        "scope": "supply",
+        "scopes": {"supply": "提供チーム"},
+        "registered": 3,
+        "active": 2,
+        "products": [],
+        "more_products": False,
+        "more_history": False,
+        "history": [],
+    }
+    getter = AsyncMock(return_value=report)
+    monkeypatch.setattr(client, "request_object", getter)
+    asyncio.run(component.load_interest("catalog-interest"))
+    assert "この期間の閲覧・検索記録はありません" in visible_text(render(component.interest_view)[1])
+    monkeypatch.setattr(
+        component, "value", {"interest-scope": "supply", "interest-days": "7"}.__getitem__
+    )
+    asyncio.run(component.apply_filters())
+    assert "scope=supply&days=7" in str(getter.await_args)
+    report.update(
+        products=[{"id": "one", "name": "商品A", "views": 3, "visitors": 2, "searches": 1}],
+        more_products=True,
+        more_history=True,
+        history=[
+            {
+                "at": START,
+                "subject": "reader",
+                "name": "閲覧者",
+                "projects": ["finance"],
+                "kind": "search",
+                "question": "棚卸の方法",
+            },
+            {
+                "at": END,
+                "subject": "visitor",
+                "name": "訪問者",
+                "projects": [],
+                "kind": "view",
+                "question": "",
+            },
+        ],
+    )
+    asyncio.run(component.refresh("supply", "7", 25, "one", "商品A", 25))
+    doc = visible_text(render(component.interest_view)[1])
+    for label in (
+        "登録ユーザー 3 人",
+        "アクティブユーザー 2 人",
+        "finance",
+        "棚卸の方法",
+        "所属なし",
+        "詳細閲覧",
+        "前の商品",
+        "次の履歴",
+    ):
+        assert label in doc

@@ -83,7 +83,14 @@ def chat_result(
         visible = {asset.id: asset for asset in visible_collection(db, actor, keys=keys)}
         products = [listing(visible[key]) for key in keys if key in visible]
         if result.get("question"):
-            capture(db, actor, "search", [p.id for p in products], question=result["question"], job=job_id)
+            capture(
+                db,
+                actor,
+                "search",
+                [p.id for p in products],
+                question=result["question"],
+                job=str(job_id),
+            )
     elif result["kind"] == "manual":
         sources = manual_sources(actor)
         guides = [
