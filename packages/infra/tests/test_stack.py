@@ -122,6 +122,9 @@ NO_RESOURCE_TAGS = {
     "AWS::Lambda::EventInvokeConfig",
     "AWS::Lambda::LayerVersion",
     "AWS::Lambda::Permission",
+    "AWS::Logs::SubscriptionFilter",
+    "AWS::SNS::TopicPolicy",
+    "AWS::SNS::Subscription",
     "AWS::Lambda::Alias",
     "AWS::Lambda::Version",
     "AWS::S3::BucketPolicy",
@@ -167,6 +170,7 @@ def test_every_resource_has_ownership(tmp_path, custom):
             "Bindings",
             "Stack",
             "Chat",
+            "Ops",
         }, logical_id
         props = resource.get("Properties", {})
         tags = props.get("UserPoolTags", props.get("Tags"))

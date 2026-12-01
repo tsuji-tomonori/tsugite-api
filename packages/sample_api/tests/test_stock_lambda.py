@@ -78,3 +78,19 @@ def test_sample_gateway_environment_path(monkeypatch, environment):
     )
     assert result["statusCode"] == 200
     assert json.loads(result["body"]) == {"sku": "TS-01", "stock": 12}
+
+
+def test_sample_error_log(monkeypatch, capsys):
+    """正常時は通知用ログを出さず、処理済み503では本文をJSONに保存する。"""
+    from sample_api import main
+
+    for status in (200, 404, 503):
+        result = {"statusCode": status, "body": "保存先が応答しません"}
+        monkeypatch.setattr(main, "adapter", lambda *_: result)
+        assert handler({}, None) == result
+        output = capsys.readouterr().out
+        if status == 503:
+            assert json.loads(output)["message"] == result["body"]
+            assert json.loads(output)["status"] == status
+        else:
+            assert output == ""

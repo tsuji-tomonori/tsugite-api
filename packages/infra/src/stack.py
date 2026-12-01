@@ -10,6 +10,7 @@ from aws_cdk import CfnOutput, Stack
 from aws_cdk import aws_lambda as fn
 from constructs import Construct
 
+from .components.alerts import LambdaAlerts
 from .components.bindings import UpstreamBindings, sample_target
 from .components.chat import PortalChat
 from .components.database import CatalogDatabase
@@ -82,6 +83,7 @@ class CatalogStack(Stack):
         delivery = PortalDelivery(self, "Portal", prefix, gateway.api, runtime.origin_secret)
         identity = PortalIdentity(self, "Identities", projects, delivery.url)
         UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime.role, param)
+        LambdaAlerts(self, "Ops")
         preserve_logical_ids(self)
         record_releases(self)
         CfnOutput(self, "GatewayEndpoint", value=gateway.api.api_endpoint)

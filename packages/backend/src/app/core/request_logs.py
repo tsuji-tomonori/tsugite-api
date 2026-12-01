@@ -28,7 +28,7 @@ def install_request_logs(app):
             else:
                 result = await call_next(request)
         except Exception as exc:
-            fields.update(reason=type(exc).__name__, failed=True)
+            fields.update(reason=type(exc).__name__, failed=True, exception=exc)
             result = JSONResponse(
                 {"error_code": "INTERNAL_ERROR", "detail": "サーバーでエラーが発生しました"}, 500
             )
@@ -86,4 +86,6 @@ def install_request_logs(app):
         code = getattr(exc.orig, "sqlstate", "")
         request.state.diagnostics = {"reason": "database_" + (code or "unavailable"), "failed": True}
         status = 409 if code in {"40001", "OC000", "OC001"} else 503
+        if status == 503:
+            request.state.diagnostics["exception"] = exc
         return JSONResponse({"detail": "状態を再確認してから再実行してください"}, status)

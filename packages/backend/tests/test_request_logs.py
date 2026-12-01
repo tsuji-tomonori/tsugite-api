@@ -87,6 +87,8 @@ def test_http_log(logged_api, case, status, level):
     assert entry["request_id"] == response.headers["X-Request-ID"]
     assert entry["at"].endswith("+00:00")
     assert "private message" not in json.dumps(entry)
+    if case == 2:
+        assert any("test_request_logs.py:" in frame for frame in entry["stackTrace"])
     if level == "CRITICAL":
         assert entry["reason"] == "invalid_asset_spec"
         assert all(word in entry["operator_action"] for word in ("assets", "asset_id", "spec", "復元"))
