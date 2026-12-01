@@ -541,6 +541,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "履歴保存をインラインに戻して実行ボタンと同じ行に流す",
+        "packages/frontend/src/web_app/pages/api_detail/listing_detail.css",
+        ".operation-console .scope-choice {\n  display: flex;",
+        ".operation-console .scope-choice {\n  display: inline;",
+        "tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows",
+    ),
+    Mutation(
+        "frontend",
         "待機アイコンをボタンの文字色から固定色に戻す",
         "packages/frontend/public/ui.css",
         "background-color: currentColor;",

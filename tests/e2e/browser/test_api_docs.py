@@ -14,11 +14,11 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import Route, expect, sync_playwright
+from playwright.sync_api import Locator, Route, expect, sync_playwright
 
 from tests.support.catalog import headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
-from tests.support.portal_server import serve_portal
+from tests.support.portal_server import ROOT, serve_portal
 
 
 @contextmanager
@@ -134,6 +134,56 @@ def delivery_spec() -> dict[str, Any]:
     }
 
 
+def assert_action_rows(panel: Locator) -> None:
+    """本文入力例、履歴保存、実行の順に独立した行を占め、左端が本文にそろう。"""
+    controls = (
+        panel.get_by_label("送信するリクエスト本文"),
+        panel.get_by_role("button", name="本文の入力例を使用"),
+        panel.get_by_role("checkbox", name="パラメータと本文もこの端末の履歴に保存").locator(".."),
+        panel.get_by_role("button", name="認証して実行"),
+    )
+    bounds = panel.bounding_box()
+    assert bounds
+    bottom = left = None
+    for control in controls:
+        box = control.bounding_box()
+        assert box and box["width"] > 0 and box["height"] > 0
+        assert bounds["x"] <= box["x"] and box["x"] + box["width"] <= bounds["x"] + bounds["width"] + 1
+        if bottom is not None and left is not None:
+            assert box["y"] > bottom, f"{control} が前の行と重なっています"
+            assert abs(box["x"] - left) <= 1, f"{control} の左端が本文からずれています"
+        left = box["x"]
+        bottom = box["y"] + box["height"]
+
+
+def test_wrapped_history_label_keeps_action_rows() -> None:
+    """履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page(viewport={"width": 880, "height": 640})
+        page.set_content("""
+            <section class="operation-console" lang="ja">
+                <label class="field">送信するリクエスト本文<textarea class="form-control"></textarea></label>
+                <button class="btn">本文の入力例を使用</button>
+                <label class="scope-choice"><input type="checkbox"><span>パラメータと本文もこの端末の履歴に保存</span></label>
+                <button class="btn btn-primary">認証して実行</button>
+            </section>
+        """)
+        frontend = ROOT / "packages/frontend"
+        page.add_style_tag(path=frontend / "public/ui.css")
+        page.add_style_tag(path=frontend / "src/web_app/pages/api_detail/listing_detail.css")
+        panel = page.locator(".operation-console")
+        assert_action_rows(panel)
+        page.set_viewport_size({"width": 240, "height": 640})
+        assert_action_rows(panel)
+        assert panel.locator("label span").evaluate("""el => {
+            const text = document.createRange();
+            text.selectNodeContents(el);
+            return text.getClientRects().length > 1;
+        }""")
+        browser.close()
+
+
 def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     """OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する"""
     with delivery_service(tmp_path) as (target, cert, calls):
@@ -227,10 +277,22 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                             && (stacked ? definition.bottom <= consoleBox.top
                                         : definition.right <= consoleBox.left);
                     }"""
-                    page.wait_for_function(check_layout, arg=False)
-                    page.set_viewport_size({"width": 390, "height": 844})
-                    page.wait_for_function(check_layout, arg=True)
+                    panel = docs.locator(".operation-console").first
+                    for width in (1280, 961, 390):
+                        page.set_viewport_size({"width": width, "height": 900})
+                        page.wait_for_function(check_layout, arg=width <= 960)
+                        assert_action_rows(panel)
+                    capture(
+                        panel,
+                        "console-actions-mobile",
+                        "スマートフォン幅で本文入力例・履歴保存・実行が縦に並ぶ",
+                    )
                     page.set_viewport_size({"width": 1280, "height": 1000})
+                    capture(
+                        panel,
+                        "console-actions-desktop",
+                        "右側の実行欄で本文入力例・履歴保存・実行の左端がそろう",
+                    )
                     schemas = docs.get_by_text("application/json のスキーマ", exact=True)
                     schemas.first.click()
                     request_schema = schemas.first.locator("..").locator("pre")
