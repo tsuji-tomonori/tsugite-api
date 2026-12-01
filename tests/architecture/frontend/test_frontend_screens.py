@@ -177,3 +177,27 @@ def test_table_containers_provide_shared_block_spacing():
                 margins[selector] = min(v.value for v in values)
     assert set(margins) == {".resource-table", ".table-scroll"}
     assert min(margins.values()) >= 8, margins
+
+
+def test_portal_buttons_declare_their_intent():
+    """共通ボタンの配色を直書きした画面や、画面移動に実行用の配色を割り当てた箇所を検出する。"""
+    root = ROOT / "packages/frontend/src/web_app"
+    errors = []
+    for path in project_files(root, ".py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if (
+                    "btn" in node.value.split()
+                    and path.relative_to(root).as_posix() != "content/button_style.py"
+                ):
+                    errors.append(f"{path}:{node.lineno} ボタンの配色は共通関数で指定してください")
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "btn":
+                intent = next((k.value for k in node.keywords if k.arg == "intent"), None)
+                navigate = (
+                    len(node.args) > 1 and isinstance(node.args[1], ast.Name) and node.args[1].id == "go"
+                )
+                if intent is None or (
+                    navigate and not (isinstance(intent, ast.Constant) and intent.value == "view")
+                ):
+                    errors.append(f"{path}:{node.lineno} 操作に対応する役割を指定してください")
+    assert not errors, "\n".join(errors)

@@ -102,7 +102,7 @@ def limit_view(
         ctx.pop("credential_limit", None)
 
     if state.get("endpoint") != endpoint or state.get("owner") != me:
-        btn("アクセストークンの上限を設定", open_limit)
+        btn("アクセストークンの上限を設定", open_limit, intent="view")
         return
     decision = state["data"]
     upper = decision["inherited_minutes"]
@@ -118,8 +118,8 @@ def limit_view(
         required=input_rule("inherited-token-limit"),
     )
     with t.div(classes="btn-grouping"):
-        btn("有効期限の上限を保存", save, primary=True)
-        btn("設定を閉じる", close)
+        btn("有効期限の上限を保存", save, intent="execute")
+        btn("設定を閉じる", close, intent="view")
 
 
 def checked(identifier: str) -> bool:
@@ -343,7 +343,7 @@ def render_form(
         "更新開始は発行からの経過時間です。指定時間を過ぎて次に取得すると、新しいトークンが発行されます。",
         classes="muted",
     )
-    btn("APIキーを発行", issue, primary=True)
+    btn("APIキーを発行", issue, intent="execute")
 
 
 def remember(ctx: dict[str, Any], result: dict[str, Any], mode: str) -> None:
@@ -393,7 +393,7 @@ def credentials_view(
                 if secret.get(k):
                     t.h3(label)
                     t.code(secret[k], classes="code", id="credential-value-" + k)
-                    btn(label + "をコピー", copy, secret[k])
+                    btn(label + "をコピー", copy, secret[k], intent="execute")
             if secret.get("token") and isinstance(secret.get("expires_in"), int):
                 t.p(
                     f"取得時点の残り有効時間　{secret['expires_in'] // 60}分{secret['expires_in'] % 60}秒"
@@ -403,7 +403,7 @@ def credentials_view(
                         f"次回更新まで　{secret['refresh_after'] // 60}分{secret['refresh_after'] % 60}秒"
                     )
             t.p("この表示を閉じる前に、必要な値を保管してください。")
-            btn("秘密の表示を閉じる", clear)
+            btn("秘密の表示を閉じる", clear, intent="view")
     named = dict(projects)
     opts = ctx.get("credential_options", {})
     loaded = opts.get("owner") == owner and opts.get("project") in named
@@ -428,7 +428,7 @@ def credentials_view(
                     options=projects,
                     text=opts["project"] if loaded else "",
                 )
-                btn("発行条件を確認", prepare)
+                btn("発行条件を確認", prepare, intent="view")
                 if loaded:
                     t.p("発行先　" + named[opts["project"]], classes="muted")
                     render_form(ctx, opts["project"], opts["data"], field, btn, reload)
@@ -552,7 +552,7 @@ def credentials_view(
                                     or row["project"] in directory["leads"]
                                 )
                             ):
-                                btn("アクセストークンを取得・更新", obtain, row)
+                                btn("アクセストークンを取得・更新", obtain, row, intent="execute")
                             leader = directory["admin"] or row["project"] in directory["leads"]
                             creator_can_rotate = (
                                 mode == "app"
@@ -560,6 +560,6 @@ def credentials_view(
                                 and (not row.get("users") or owner in row["users"])
                             )
                             if mode in ("app", "system") and (leader or creator_can_rotate):
-                                btn("シークレットを更新", rotate, row, danger=True)
+                                btn("シークレットを更新", rotate, row, intent="danger")
                             if manager:
-                                btn("APIキーを失効", revoke, row, danger=True)
+                                btn("APIキーを失効", revoke, row, intent="danger")

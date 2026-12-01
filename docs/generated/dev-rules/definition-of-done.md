@@ -171,7 +171,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（92項目）
+### アーキテクチャ（93項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -246,6 +246,7 @@
 | スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。 | — | [test_markup_and_styles_require_a_japanese_comment](../../../tests/architecture/frontend/test_frontend_screens.py#L117) |
 | 全画面の巡回が、折りたたみの展開前後に操作と表の余白を実測することを保証する。 | — | [test_all_screen_layouts_measure_spacing_before_and_after_expansion](../../../tests/architecture/frontend/test_frontend_screens.py#L145) |
 | 共通の一覧表とスクロール表の上下に、通常のスタイルで最低8pxを確保する。 | — | [test_table_containers_provide_shared_block_spacing](../../../tests/architecture/frontend/test_frontend_screens.py#L162) |
+| 共通ボタンの配色を直書きした画面や、画面移動に実行用の配色を割り当てた箇所を検出する。 | — | [test_portal_buttons_declare_their_intent](../../../tests/architecture/frontend/test_frontend_screens.py#L182) |
 | 画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。 | — | [test_inputs_have_model_cases](../../../tests/architecture/frontend/test_input_labels.py#L121) |
 | 全項目の再生成とテスト実行結果の照合が必須の形式検査に含まれることを確認する。 | — | [test_input_case_execution_is_required](../../../tests/architecture/frontend/test_input_labels.py#L133) |
 | 新規項目の未登録、他項目の流用、固定値による上書き、見出し欠落を拒否する。 | — | [test_input_model_rejects_bypasses](../../../tests/architecture/frontend/test_input_labels.py#L146) |
@@ -507,7 +508,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（276項目）
+### フロントエンド（277項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -539,6 +540,7 @@
 | 送信したURL・形式・本文をシェルで再現し、短期トークンは変数で参照する。 | — | [test_curl_reuses_request_without_exposing_token](../../../packages/frontend/tests/test_components.py#L285) |
 | 条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。 | — | [test_log_search_starts_collapsed_and_shows_active_conditions](../../../packages/frontend/tests/test_components.py#L315) |
 | 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L331) |
+| 公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。 | — | [test_publication_button_intents](../../../packages/frontend/tests/test_components.py#L359) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L57) |
@@ -648,10 +650,10 @@
 | 個別の操作を絞らない場合でも方式・プロジェクト・指定APIとトークンの期限を保存する。 | 短期Bearerは承認済みの全APIを利用範囲にできる<br>無人実行用には特定APIの全操作を選択できる | [test_issue_whole_api_access](../../../packages/frontend/tests/test_required_people_credentials.py#L314) |
 | 認証方式と対象範囲を変更すると、その方式で指定できる利用者・API操作の欄を表示する。 | プロジェクトのアプリは対象API・操作・利用者を指定できる<br>本人用Bearerで対象を全APIとすると個別の操作選択を閉じる<br>無人実行は対象API・操作を選べるが利用者指定を表示しない | [test_change_credential_scope](../../../packages/frontend/tests/test_required_people_credentials.py#L404) |
 | 認証情報の失効操作を確定した場合だけ、対象行の資格を失効させる。 | 従来APIキーを選んで失効を確定できる<br>従来キーの失効を取りやめるとキーは更新されない<br>アプリの認証情報を識別子で失効できる<br>アプリの失効を取りやめると資格は更新されない | [test_revoke_selected_key](../../../packages/frontend/tests/test_required_people_credentials.py#L487) |
-| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L560) |
-| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L603) |
-| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L664) |
-| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L684) |
+| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L561) |
+| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L604) |
+| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L665) |
+| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L685) |
 | 受信者は通知の件名と本文を確認し、未読の通知だけを既読にできる。 | — | [test_recipient_reads_notice](../../../packages/frontend/tests/test_required_people_governance.py#L22) |
 | 通知送信フォームは送信者の役割に合う宛先と件名・本文の入力欄を表示する。 | 管理者は全体または指定した所属先を選べる<br>提供者は申請元を宛先に選べる | [test_sender_audiences](../../../packages/frontend/tests/test_required_people_governance.py#L67) |
 | 利用上限の表には対象API・環境・プロジェクトと通知のみか停止つきかを表示する。 | — | [test_alert_rule_table](../../../packages/frontend/tests/test_required_people_governance.py#L78) |
@@ -852,10 +854,10 @@
 | 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L145) |
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L194) |
 | 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L296) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L409) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L561) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L626) |
-| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L687) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L419) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L571) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L636) |
+| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L697) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L107) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L140) |

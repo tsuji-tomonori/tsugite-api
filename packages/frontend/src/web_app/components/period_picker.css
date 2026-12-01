@@ -34,4 +34,4 @@
 }
 .calendar-heading button { border-color: var(--field-edge); padding-inline: 8px; }
 .calendar-days button:hover { background: var(--rollover); }
-.calendar-days button[aria-pressed="true"] { color: var(--primary-ink); background: var(--primary); font-weight: 700; }
+.calendar-days button[aria-pressed="true"] { color: var(--ink); background: var(--rollover); border: 2px solid currentColor; font-weight: 700; }

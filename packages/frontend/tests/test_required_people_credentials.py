@@ -510,6 +510,7 @@ def test_revoke_selected_key(
         revoke.assert_awaited_once_with(f"key-{mode}")
     else:
         revoke.assert_not_awaited()
+    assert revoke.await_count == int(confirm)
 
 
 @pytest.mark.parametrize(

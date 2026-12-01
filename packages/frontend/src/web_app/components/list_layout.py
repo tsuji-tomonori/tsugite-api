@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
 
+from content.button_style import button_classes
 from puepy import t
 
 
@@ -35,7 +36,7 @@ def download_button(label: str, on_click: Callable[..., Any]) -> None:
     """画面幅に合わせた保存ボタンを描画する。"""
     with t.button(
         type="button",
-        classes="btn btn-outline-secondary",
+        classes=button_classes("execute"),
         aria_label=label + "して保存",
         title=label,
         on_click=on_click,

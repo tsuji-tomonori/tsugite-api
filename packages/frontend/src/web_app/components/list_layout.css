@@ -56,8 +56,7 @@
   .mast:has(.global-search) .identity { flex-grow: 1; }
   .content:has(> .list-tools) > .page-heading .btn { padding-inline: 12px; }
 }
-.btn-danger, .http-failure, .field-error { color: light-dark(#842222, #ffc0b6); }
-.btn-danger { border: 2px solid currentColor; font-weight: 700; }
+.http-failure, .field-error { color: light-dark(#842222, #ffc0b6); }
 .http-success { color: light-dark(#19562b, #a7e7b4); }
 .code:is(.http-success, .http-failure) { color: var(--ink); border-inline-start: 4px solid; }
 .code.http-success { border-inline-start-color: light-dark(#19562b, #a7e7b4); }
