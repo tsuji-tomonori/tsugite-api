@@ -52,3 +52,84 @@ def test_definition_editor_uses_latest_input(
             await editor.definition()
 
     asyncio.run(scenario())
+
+
+def test_reselect_yaml_replaces_invalid_upload(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。"""
+    module = portal_module("actions.definition_preview")
+    editor = module.DefinitionEditor()
+    field, upload = Mock(id="spec", value="", isConnected=True), Mock(id="spec-file")
+    status = SimpleNamespace(textContent="")
+    note = Mock(textContent="前の定義のエラー")
+    feedback = Mock(textContent=note.textContent)
+    elements = {
+        "spec": field,
+        "spec-file": upload,
+        "spec-status": status,
+        "spec-file-error": note,
+        "action-feedback": feedback,
+    }
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=elements.get))
+    source = "openapi: 3.1.0"
+    upload.files.length = 1
+    file = SimpleNamespace(name="定義.yaml", size=20, text=AsyncMock(return_value=source))
+    upload.files.item.return_value = file
+    validate = AsyncMock(
+        return_value={"spec": {"openapi": "3.1.0"}, "yaml_text": source, "converted": False}
+    )
+    monkeypatch.setattr(module.products, "preview_definition", validate)
+
+    async def scenario() -> None:
+        editor.changed(SimpleNamespace(target=upload, type="change"))
+        assert "確認しています" in status.textContent
+        await asyncio.sleep(0)
+        validate.assert_awaited_once_with(source, False)
+        note.remove.assert_called_once()
+        feedback.remove.assert_called_once()
+        assert field.value == source and upload.value == ""
+        assert status.textContent == "OpenAPI 3.1.0 の検証に成功しました。"
+        feedback.textContent = "ほかの項目のエラー"
+        file.text.side_effect = OSError("読込失敗")
+        editor.changed(SimpleNamespace(target=upload, type="change"))
+        await asyncio.sleep(0)
+        assert "選び直してください" in status.textContent
+        feedback.remove.assert_called_once()
+        validate.assert_awaited_once()
+        assert editor.checked is None
+        field.isConnected = False
+        await editor.preview(field, upload, status, editor.revision)
+        assert "選び直してください" in status.textContent
+        file.text.side_effect = None
+        await editor.preview(field, upload, status, editor.revision)
+        validate.assert_awaited_once()
+
+    asyncio.run(scenario())
+
+
+def test_save_rechecks_changed_or_oversized_definition(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。"""
+    module = portal_module("actions.definition_preview")
+    editor = module.DefinitionEditor()
+    field = SimpleNamespace(value="在" * 166667)
+    upload = SimpleNamespace(files=SimpleNamespace(length=0))
+    elements = {"spec": field, "spec-file": upload}
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=elements.__getitem__))
+
+    async def changed_during_save(source: str, json_file: bool) -> dict[str, Any]:
+        field.value = "修正後の定義"
+        editor.revision += 1
+        return {"spec": {"openapi": "3.1.0"}}
+
+    validate = AsyncMock(side_effect=changed_during_save)
+    monkeypatch.setattr(module.products, "preview_definition", validate)
+    with pytest.raises(module.client.FieldError, match="500KB"):
+        asyncio.run(editor.definition())
+    validate.assert_not_awaited()
+    field.value = "openapi: 3.1.0"
+    with pytest.raises(module.client.FieldError, match="定義が変更されました"):
+        asyncio.run(editor.definition())
+    validate.assert_awaited_once_with("openapi: 3.1.0", False)
