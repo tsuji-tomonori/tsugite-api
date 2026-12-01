@@ -222,6 +222,8 @@ def test_empty_board_and_intermediate_history(portal_module: Callable[[str], Mod
     html = render(view.task_board)[1].toxml()
     assert "途中段階の判断履歴" in html
     assert "問い合わせ　1ページ" in html and "次へ" in html
+
+
 def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> None:
     """確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。"""
     view = portal_module("components.task_board")

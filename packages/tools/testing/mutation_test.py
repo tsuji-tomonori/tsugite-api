@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "table-spacing",
+        "共通の表の上下余白を取り除く",
+        "packages/frontend/src/web_app/components/list_layout.css",
+        ".resource-table, .table-scroll { margin-block: 8px; }",
+        ".resource-table, .table-scroll { margin-block: 0; }",
+        "tests/architecture/frontend/test_frontend_screens.py::test_table_containers_provide_shared_block_spacing",
+    ),
+    Mutation(
+        "table-spacing",
+        "表と操作の最小余白を通常の操作同士と同じ値に下げる",
+        "tests/e2e/browser/test_layout.py",
+        "let minimum = table ? 8 : 4;",
+        "let minimum = 4;",
+        "tests/e2e/browser/test_layout.py::test_table_action_clearance",
+    ),
+    Mutation(
         "managed-grants",
         "所属するだけでプロジェクトの利用権を取り消せる",
         "packages/backend/src/app/apis/catalog/managed_grants.py",
