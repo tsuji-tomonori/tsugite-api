@@ -44,21 +44,21 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
         with t.nav(aria_label=label, classes="btn-grouping"):
             t.span(f"{label}　{offset // 20 + 1}ページ")
             if offset:
-                btn("前へ", board_page, source, offset - 20)
+                btn("前へ", board_page, source, offset - 20, intent="view")
             if len(rows) > 20:
-                btn("次へ", board_page, source, offset + 20)
+                btn("次へ", board_page, source, offset + 20, intent="view")
 
 
 def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
     if board is None:
-        btn("再読み込み", load)
+        btn("再読み込み", load, intent="view")
         return
     if selected := board.get("selected"):
         detail, args = selected
         with t.section(classes="task-detail", aria_label="タスク詳細"):
-            btn("タスクボードに戻る", select_task)
+            btn("タスクボードに戻る", select_task, intent="view")
             detail(*args)
         return
     t.a("通知一覧に戻る", href="#/notifications")
@@ -176,4 +176,4 @@ def task_board() -> None:
         if "answered" in board:
             pager("回答済みの問い合わせ", "answered", board["answered"])
     pager("自分の判断履歴", "review", board["reviews"])
-    btn("再読み込み", load)
+    btn("再読み込み", load, intent="view")

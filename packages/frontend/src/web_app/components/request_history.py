@@ -21,7 +21,9 @@ def favorite_control(asset_id: str) -> None:
     """選択中の商品をこの端末のお気に入りに追加・解除する。"""
     saved = any(r.get("asset") == asset_id for r in records("pins"))
     with t.div(classes="favorite-control"):
-        btn("お気に入りから外す" if saved else "お気に入りに追加", toggle_pin, asset_id)
+        btn(
+            "お気に入りから外す" if saved else "お気に入りに追加", toggle_pin, asset_id, intent="execute"
+        )
 
 
 def shortcuts() -> None:
