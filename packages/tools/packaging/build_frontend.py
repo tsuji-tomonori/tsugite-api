@@ -174,16 +174,14 @@ def build() -> None:
                 shutil.copy(str(wheel.locate_file(package_file)), vendor / "LICENSE")
     markdown = distribution("mistune")
     with ZipFile(DIST / "vendor/mistune.zip", "w") as bundle:
-        for member in sorted(markdown.files or ()):
-            if member.parts[0] == "mistune" and member.suffix == ".py":
-                target = member.relative_to("mistune").as_posix()
-            elif member.name == "LICENSE":
+        for module_file in sorted(markdown.files or ()):
+            if module_file.parts[0] == "mistune" and module_file.suffix == ".py":
+                target = module_file.relative_to("mistune").as_posix()
+            elif module_file.name == "LICENSE":
                 target = "LICENSE"
             else:
                 continue
-            bundle.writestr(
-                ZipInfo(target), Path(markdown.locate_file(member)).read_bytes(), ZIP_DEFLATED
-            )
+            bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
     files["/vendor/mistune.zip"] = "./mistune/*"
     files.update(copy_app_modules(source, DIST))
     shutil.copy(ROOT / "packages/backend/src/app/core/log_record.py", DIST / "log_record.py")
