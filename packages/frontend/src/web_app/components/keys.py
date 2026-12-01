@@ -7,6 +7,7 @@ from typing import Any
 
 from apis import access as access_api
 from apis import client
+from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 from routing.portal_navigation import load
@@ -45,6 +46,7 @@ def key_form(
                 aria_labelledby="key-scope-label",
                 classes="form-select",
                 on_change=_show_scope_options,
+                required=input_rule("key-scope"),
             ):
                 t.option("利用を承認されたすべてのAPI", value="all")
                 t.option("指定したAPIのみ", value="selected")
@@ -53,7 +55,11 @@ def key_form(
                 t.summary("対象APIを選ぶ")
                 for asset in assets:
                     with t.label(classes="compact-row"):
-                        t.input(type="checkbox", id="key-asset-" + asset["id"])
+                        t.input(
+                            type="checkbox",
+                            id="key-asset-" + asset["id"],
+                            required=input_rule("key-asset"),
+                        )
                         t.span(asset["name"])
                 if not assets:
                     t.p("選択できるAPIはありません。", classes="muted")

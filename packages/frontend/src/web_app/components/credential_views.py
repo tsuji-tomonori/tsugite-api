@@ -9,6 +9,7 @@ from urllib.parse import quote
 
 from apis import access as access_api
 from apis import client
+from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 
@@ -35,6 +36,8 @@ def number(
     high: int,
     placeholder: str = "",
     on_change: Callable[[Any], None] | None = None,
+    *,
+    required: bool | None = None,
 ) -> None:
     """範囲付きの数値入力欄を描画する。"""
     attrs = {"on_change": on_change} if on_change else {}
@@ -51,6 +54,7 @@ def number(
             placeholder=placeholder,
             aria_labelledby=identifier + "-label",
             **attrs,
+            required=required,
         )
 
 
@@ -111,6 +115,7 @@ def limit_view(
         1,
         upper,
         "空欄で上位設定を継承",
+        required=input_rule("inherited-token-limit"),
     )
     with t.div(classes="btn-grouping"):
         btn("有効期限の上限を保存", save, primary=True)
@@ -132,7 +137,13 @@ def checkbox(
     """ラベル付きチェックボックスを描画する。"""
     attrs = {"on_change": on_change} if on_change else {}
     with t.label(classes="compact-row"):
-        t.input(type="checkbox", id=identifier, checked=selected, **attrs)
+        t.input(
+            type="checkbox",
+            id=identifier,
+            checked=selected,
+            **attrs,
+            required=input_rule("credential-check"),
+        )
         t.span(label)
 
 
@@ -141,12 +152,16 @@ def choose(
     identifier: str,
     choices: Iterable[tuple[str, str]],
     on_change: Callable[[Any], None] | None = None,
+    *,
+    required: bool | None = None,
 ) -> None:
     """選択肢と変更時の処理を設定する。"""
     with t.label(classes="field"):
         t.span(label)
         attrs = {"on_change": on_change} if on_change else {}
-        with t.select(id=identifier, classes="form-select", aria_label=label, **attrs):
+        with t.select(
+            id=identifier, classes="form-select", aria_label=label, **attrs, required=required
+        ):
             for name, title in choices:
                 t.option(title, value=name)
 
@@ -243,7 +258,7 @@ def render_form(
 
     t.h3("認証方式と利用条件")
     field("認証情報の名前", "cred-name", placeholder="例　棚卸アプリ")
-    choose("認証方式", "cred-mode", modes.items(), sync)
+    choose("認証方式", "cred-mode", modes.items(), sync, required=input_rule("cred-mode"))
     notes = {
         "bearer": "発行したトークンをBearerとしてすぐに使えます。有効期間中は値を持つ人が呼び出せます。",
         "app": "アプリのクライアント認証情報と利用者のログイン情報で、本人に許可した操作のトークンを取得します。",
@@ -256,12 +271,14 @@ def render_form(
         "cred-kind",
         [("personal", "本人")] if personal else [("personal", "本人"), ("shared", "プロジェクト")],
         sync,
+        required=input_rule("cred-kind"),
     )
     choose(
         "対象APIの選び方",
         "cred-scope",
         [("all", "利用を承認されたすべてのAPI"), ("selected", "APIと操作を選ぶ")],
         sync,
+        required=input_rule("cred-scope"),
     )
     with t.div(id="cred-api-list", hidden=True):
         for i, asset in enumerate(assets):
@@ -272,6 +289,7 @@ def render_form(
                     f"cred-actions-{i}",
                     [("all", "すべての操作"), ("selected", "操作を指定")],
                     sync,
+                    required=input_rule("cred-actions"),
                 )
                 with t.div(id=f"cred-ops-{i}", hidden=True):
                     for j, op in enumerate(asset["operations"]):
@@ -284,6 +302,7 @@ def render_form(
             "cred-user-scope",
             [("all", "対象プロジェクトの利用者"), ("selected", "利用者を指定")],
             sync,
+            required=input_rule("cred-user-scope"),
         )
         with t.div(id="cred-user-list", hidden=True):
             for i, r in enumerate(members):
@@ -303,9 +322,22 @@ def render_form(
         if raw.isdecimal() and int(raw) > 0:
             refresh.max = raw
 
-    number("トークンの有効期限（分）", "cred-ttl", default_ttl, 1, maximum, on_change=ttl_changed)
     number(
-        "更新を開始できる経過時間（分）", "cred-refresh", max(1, default_ttl * 3 // 4), 1, default_ttl
+        "トークンの有効期限（分）",
+        "cred-ttl",
+        default_ttl,
+        1,
+        maximum,
+        on_change=ttl_changed,
+        required=input_rule("cred-ttl"),
+    )
+    number(
+        "更新を開始できる経過時間（分）",
+        "cred-refresh",
+        max(1, default_ttl * 3 // 4),
+        1,
+        default_ttl,
+        required=input_rule("cred-refresh"),
     )
     t.p(
         "更新開始は発行からの経過時間です。指定時間を過ぎて次に取得すると、新しいトークンが発行されます。",
