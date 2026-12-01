@@ -1,6 +1,9 @@
 """提供者とリーダーの管理範囲を一覧・取消・監査で照合する。"""
 
+from unittest.mock import Mock
+
 import pytest
+from botocore.exceptions import BotoCoreError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from tsugite_db.models import Event
@@ -128,3 +131,43 @@ def test_membership_removed_after_listing(portal, monkeypatch):
         ).status_code
         == 403
     )
+
+
+def test_directory_failure_during_personal_revocation(portal, monkeypatch):
+    """所属照会の障害時は個人権限の開示と取消を保留し、提供者は同じ版で取り消せる。"""
+    _, people = setup_people(portal, monkeypatch)
+    owner = headers(portal, "provider")
+    user, lead = people["applicant"], people["approver"]
+    _, url = publish(portal, owner)
+    project = portal.get("/api/me", headers=user).json()["personal_project"]
+    pending = (
+        portal.post(
+            url + "/requests",
+            headers=user,
+            json={
+                "reason": "個人で利用",
+                "environment": "sandbox",
+                "project": project,
+                "personal": True,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    path = "/api/requests/" + pending["id"]
+    approved = (
+        portal.post(
+            path,
+            headers=owner,
+            json={"reason": "確認", "revision": pending["revision"], "action": "approve"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    monkeypatch.setattr(
+        "app.apis.catalog.managed_grants.federated_members", Mock(side_effect=BotoCoreError())
+    )
+    assert portal.get("/api/managed-grants", headers=lead).status_code == 503
+    revoke = {"reason": "利用終了", "revision": approved["revision"], "action": "revoke"}
+    assert portal.post(path, headers=lead, json=revoke).status_code == 503
+    assert portal.post(path, headers=owner, json=revoke).raise_for_status().json()["status"] == "revoked"

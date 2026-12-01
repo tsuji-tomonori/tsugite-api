@@ -45,7 +45,6 @@ POST `/api/requests/{key}/{project}/{environment}`
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
 | 404 | Not Found | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 409 | Conflict | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
-| 503 | Service Unavailable | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
@@ -119,12 +118,6 @@ POST `/api/requests/{key}/{project}/{environment}`
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 ### 409 application/json の項目
-
-| 項目の和名 | 物理名 | 指定 | 型・制約 |
-| --- | --- | --- | --- |
-| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
-
-### 503 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
