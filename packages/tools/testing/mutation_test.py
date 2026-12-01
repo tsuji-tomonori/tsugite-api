@@ -44,6 +44,14 @@ MUTATIONS = (
         "tests/e2e/browser/test_layout.py::test_table_action_clearance",
     ),
     Mutation(
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",
@@ -538,6 +546,14 @@ MUTATIONS = (
         "if key in grounded][:3]",
         "if key in grounded or key in raw_semantic][:3]",
         "packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources",
+    ),
+    Mutation(
+        "frontend",
+        "最近使った商品の並び順を逆にする",
+        "packages/frontend/src/web_app/components/request_history.py",
+        "asset_links(recent, assets)",
+        "asset_links(recent[::-1], assets)",
+        "packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links",
     ),
     Mutation(
         "frontend",

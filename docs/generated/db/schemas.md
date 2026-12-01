@@ -3437,6 +3437,95 @@
 
 </details>
 
+<a id="managedgrant"></a>
+
+## 管理画面で取り消せる承認済みの利用権（ManagedGrant）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用権の識別子 | id | 必須 | 文字列 |
+| 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| APIの商品名 | asset_name | 必須 | 文字列 |
+| 利用プロジェクトの識別子 | project | 必須 | 文字列 |
+| 利用プロジェクトの名称 | project_name | 必須 | 文字列 |
+| 提供環境 | environment | 必須 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 個人利用権を持つ利用者の識別子 | subject | 必須 | 文字列 または 空値 |
+| 個人利用権を持つ利用者の表示名 | holder_name | 必須 | 文字列 または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "asset_name": {
+      "title": "APIの商品名",
+      "type": "string"
+    },
+    "environment": {
+      "enum": [
+        "sandbox",
+        "staging",
+        "production"
+      ],
+      "title": "提供環境",
+      "type": "string"
+    },
+    "holder_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人利用権を持つ利用者の表示名"
+    },
+    "id": {
+      "title": "利用権の識別子",
+      "type": "string"
+    },
+    "project": {
+      "title": "利用プロジェクトの識別子",
+      "type": "string"
+    },
+    "project_name": {
+      "title": "利用プロジェクトの名称",
+      "type": "string"
+    },
+    "revision": {
+      "title": "更新時の競合検出に使う版番号",
+      "type": "integer"
+    },
+    "subject": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人利用権を持つ利用者の識別子"
+    }
+  },
+  "required": [
+    "id",
+    "revision",
+    "asset_name",
+    "project",
+    "project_name",
+    "environment",
+    "subject",
+    "holder_name"
+  ],
+  "title": "管理画面で取り消せる承認済みの利用権",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="managementtarget"></a>
 
 ## 監視対象のAPI・プロジェクト・環境（ManagementTarget）

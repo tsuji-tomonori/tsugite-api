@@ -94,6 +94,7 @@ def approved_view() -> None:
     )
     if not asset:
         return
+    request_history.favorite_control(asset["id"])
     if asset["suspended"]:
         t.p("このAPIは一時停止中です。")
         return
