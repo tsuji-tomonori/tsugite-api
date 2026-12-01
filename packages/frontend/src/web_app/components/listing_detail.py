@@ -7,6 +7,7 @@ from typing import Any
 
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
+from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import window
 from puepy import t
@@ -52,6 +53,7 @@ def policy_form(
                                 name="policy-" + key,
                                 value=u["id"],
                                 checked=u["id"] in rules[key],
+                                required=input_rule("policy-unit"),
                             )
                             t.span(u["name"])
         values = {u["id"]: u for u in tree}
@@ -69,6 +71,7 @@ def policy_form(
                             name="policy-metadata_values",
                             value=key,
                             checked=key in selected,
+                            required=input_rule("policy-metadata"),
                         )
                         t.span(
                             " / ".join(
@@ -133,7 +136,11 @@ def detail_page() -> None:
     if a.get("can_review_publication"):
         t.p(a.get("publication_guidelines", ""), classes="terms-text")
         product_views.review_node_field(a, True)
-        field("公開判断の理由", "publication-reason", required=True)
+        field(
+            "公開判断の理由",
+            "publication-reason",
+            required=input_rule("publication-reason"),
+        )
         btn("公開申請を承認", review_publication, a, True, primary=True)
         btn("公開申請を却下", review_publication, a, False, danger=True)
     if a["owner"] in ctx["me"]["owners"]:

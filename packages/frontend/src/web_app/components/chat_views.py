@@ -12,6 +12,7 @@ from apis import client
 from apis import messages as messages_api
 from apis.messages import post_inquiry, wait_for_result
 from content.access_log_display import LOG_QUESTIONS, answer_log_question
+from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 
@@ -261,7 +262,7 @@ def home(
                 t.input(
                     id="chat-question",
                     type="text",
-                    required=True,
+                    required=input_rule("chat-question"),
                     minlength=2,
                     maxlength=400,
                     classes="form-control",
