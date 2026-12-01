@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlencode
 from apis import access as access_api
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, credential_headers, fetch
+from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
 from js import document, window
 from puepy import t
@@ -251,12 +252,17 @@ def build_location(
 
 
 def option_list(
-    label: str, element_id: str, choices: Sequence[tuple[str, str]], selected: str = ""
+    label: str,
+    element_id: str,
+    choices: Sequence[tuple[str, str]],
+    selected: str = "",
+    *,
+    required: bool | None = None,
 ) -> None:
     """ラベル付きの選択欄を表示する。"""
     with t.label(classes="field"):
         t.span(label)
-        with t.select(id=element_id, classes="form-select", aria_label=label):
+        with t.select(id=element_id, classes="form-select", aria_label=label, required=required):
             for key, text in choices:
                 t.option(text, value=key, selected=key == selected)
 
@@ -268,10 +274,14 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, en
     if sample is None and isinstance(schema, dict):
         sample = schema.get("example", schema.get("default"))
     with t.label(classes="field"):
-        required = param["in"] == "path" or param.get("required", False)
+        required = input_rule("trial-param", bool(param.get("required")), path=param["in"] == "path")
         t.span(param["name"] + "（" + param["in"] + "）" + ("（必須）" if required else "（任意）"))
         if isinstance(schema, dict) and "enum" in schema:
-            with t.select(id=element_id, required=required, classes="form-select"):
+            with t.select(
+                id=element_id,
+                required=required,
+                classes="form-select",
+            ):
                 t.option("選択してください", value="")
                 for val in schema["enum"]:
                     t.option(stringify(val), value=stringify(val), selected=stringify(val) == entered)
@@ -366,6 +376,7 @@ def try_operation(
         binding_label,
         prefix + "-key",
         choices,
+        required=input_rule("trial-binding"),
     )
     if prefix.startswith("docs-"):
 
@@ -389,11 +400,20 @@ def try_operation(
             )
     content = body.get("content", {})
     if content:
+
+        def update_media(text: str) -> None:
+            document.getElementById(prefix + "-media").required = input_rule(
+                "trial-media", bool(body.get("required") or text.strip())
+            )
+
         option_list(
             "本文の形式（本文送信時は必須）",
             prefix + "-media",
             [(k, k) for k in content],
             draft.get("media", ""),
+            required=input_rule(
+                "trial-media", bool(body.get("required") or draft.get("body", "").strip())
+            ),
         )
         with t.label(classes="field"):
             t.span("送信するリクエスト本文" + ("（必須）" if body.get("required") else "（任意）"))
@@ -401,23 +421,27 @@ def try_operation(
                 draft.get("body", ""),
                 id=prefix + "-body",
                 classes="form-control",
-                required=bool(body.get("required")),
+                required=input_rule("trial-body", bool(body.get("required"))),
+                on_input=lambda event: update_media(str(event.target.value)),
             )
 
         def use_body_example(event: Any) -> None:
             media = content[value(prefix + "-media")]
             media_type = value(prefix + "-media")
             sample = body_example(spec, media)
-            document.getElementById(prefix + "-body").value = (
+            example_text = (
                 json.dumps(sample, ensure_ascii=False, indent=2)
                 if media_type == "application/json" or media_type.endswith("+json")
                 else stringify(sample)
             )
 
+            document.getElementById(prefix + "-body").value = example_text
+            update_media(example_text)
+
         t.button("本文の入力例を使用", type="button", classes="btn", on_click=use_body_example)
 
     with t.label(classes="scope-choice"):
-        t.input(type="checkbox", id=prefix + "-save-inputs")
+        t.input(type="checkbox", id=prefix + "-save-inputs", required=input_rule("trial-history"))
         t.span("パラメータと本文もこの端末の履歴に保存")
 
     async def send(button: Any, out: Any) -> None:

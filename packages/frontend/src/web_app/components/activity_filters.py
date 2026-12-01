@@ -8,6 +8,7 @@ from http import HTTPStatus
 from typing import Any
 
 from content.access_log_display import local_time
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from routing.portal_navigation import go, load
@@ -99,12 +100,16 @@ def filter_form(
     """集計範囲を入力するフォームを描画する。"""
 
     def choice(k: str, title: str, opts: Sequence[tuple[str, str]]) -> None:
-        field(title, "f-" + k, options=opts, text=f[k])
+        field(title, "f-" + k, options=opts, text=f[k], rule="activity-filter")
 
     with t.form(on_submit=lambda event: submit_filters(chart, event)):
         with t.div(classes="filter-grid"):
             if not chart:
-                field("照合するリクエストID", "access-id", text=request_id)
+                field(
+                    "照合するリクエストID",
+                    "access-id",
+                    text=request_id,
+                )
             choices = [
                 (u["id"], u["name"])
                 for u in workspace.get("units", [])
@@ -118,7 +123,7 @@ def filter_form(
             if choices and scope != "personal":
                 choice("unit", "集計する部署・プロジェクト", [("", "閲覧できる全範囲")] + choices)
             else:
-                t.input(type="hidden", id="f-unit", value="")
+                t.input(type="hidden", id="f-unit", value="", required=input_rule("f-unit"))
             period_choice(f)
             choice(
                 "asset", "対象API", [("", "すべて")] + sorted({(v["asset_id"], v["name"]) for v in dims})
@@ -152,8 +157,12 @@ def filter_form(
                 choice("minutes", "集計間隔", [(str(n), str(n) + "分") for n in (1, 5, 15, 60, 1440)])
                 choice("measure", "表示指標", list(MEASURES.items()))
             else:
-                t.input(type="hidden", id="f-minutes", value=f["minutes"])
-                t.input(type="hidden", id="f-measure", value=f["measure"])
+                t.input(
+                    type="hidden", id="f-minutes", value=f["minutes"], required=input_rule("f-minutes")
+                )
+                t.input(
+                    type="hidden", id="f-measure", value=f["measure"], required=input_rule("f-measure")
+                )
         absolute_period(f)
         t.button("条件を適用", type="submit", classes="btn btn-primary")
 
