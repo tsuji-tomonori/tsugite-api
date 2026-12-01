@@ -61,7 +61,7 @@ def listing_identity(item: dict[str, Any]) -> None:
         text="、".join(item.get("tags", [])),
         placeholder="在庫、物流",
     )
-    t.small("タグは1件40文字まで、最大20件です。")
+    t.small("空欄にすると公開時に自動分類します。手動タグは1件40文字まで、最大20件です。")
 
 
 def inventory_form(asset: dict[str, Any] | None = None) -> None:
