@@ -104,7 +104,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:37](../../../packages/backend/src/app/apis/inquiries.py#L37) |
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:34](../../../packages/backend/src/app/apis/inquiries.py#L34) |
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:42](../../../packages/backend/src/app/apis/inquiries.py#L42) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:148](../../../packages/backend/src/app/core/auth.py#L148) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス

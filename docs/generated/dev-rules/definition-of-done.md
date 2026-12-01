@@ -18,7 +18,7 @@
 | --- | --- |
 | 単体テストのパッケージ別下限 | C0 90%、C1 85% |
 | 全体の最低行カバレッジ・許容低下幅 | 各PRの `definition-of-done` 成果物に適用値を掲載 |
-| 計測対象 | `packages/api-auth/src`、`packages/backend/src/app`、`packages/database`、`packages/frontend/src/web_app`、`packages/infra`、`packages/sample_api/src/sample_api`、`packages/agent/src`、`packages/model/src`、`packages/tools` |
+| 計測対象 | `packages/api-auth/src`、`packages/backend/src/app`、`packages/backend/src/tsugite_logging`、`packages/database`、`packages/frontend/src/web_app`、`packages/infra`、`packages/sample_api/src/sample_api`、`packages/agent/src`、`packages/model/src`、`packages/tools` |
 | 計測から除くパターン | `*/tests/*`、`*/cdk.out/*`、`*/__pycache__/*` |
 
 ## 分野別の変更と必要な検査
@@ -123,11 +123,12 @@
 | 操作パスのない許可済み要求は商品単位の判定結果を返す。 | — | [test_invocation_without_operation](../../../packages/api-auth/tests/test_authorizer.py#L100) |
 | 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L107) |
 
-### サンプルAPI（8項目）
+### サンプルAPI（9項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | 正常と該当なしでは障害通知を出さず、DB障害では実際の500の本文を記録する。 | — | [test_sample_error_log](../../../packages/sample_api/tests/test_error_logs.py#L13) |
+| ポータルの実行ロールから呼び出す場合だけセッションを引き継ぎ、商品と操作を識別できる。 | — | [test_sample_trusts_only_portal_role](../../../packages/sample_api/tests/test_error_logs.py#L41) |
 | 掲載中の商品の各操作で、正常・入力不正・該当なし・DB障害の実応答を公開仕様と照合する。 | — | [test_product_http_contract](../../../packages/sample_api/tests/test_http_contract.py#L25) |
 | 全商品の出品仕様がFastAPIと一致し、再生成した各YAMLを同じ内容で公開できる。 | — | [test_generated_product_contracts](../../../packages/sample_api/tests/test_products.py#L14) |
 | 全商品で5つの業務操作とヘルスチェックを実行し、商品境界とLambda応答を照合する。 | — | [test_each_product_operation_through_lambda](../../../packages/sample_api/tests/test_products.py#L32) |
@@ -170,7 +171,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（86項目）
+### アーキテクチャ（87項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -179,6 +180,7 @@
 | 公開操作のOpenAPI IDと実装が対応する | — | [test_published_operations_have_stable_ids](../../../tests/architecture/backend/test_routes.py#L6) |
 | FastAPIに登録した業務ルートはapis配下で定義し、下位層からルーターを参照しない。 | — | [test_route_handlers_belong_to_api_layer](../../../tests/architecture/backend/test_routes.py#L18) |
 | デモを含む全操作で、公開するパス・クエリの各項目に記録またはマスクの方針がある。 | — | [test_parameters_have_logging_policy](../../../tests/architecture/backend/test_session_logs.py#L8) |
+| 各配布単位の新しいログ出力が、機微情報の処理と実行コンテキストの付与を経由する。 | — | [test_backend_logs_use_structured_emitters](../../../tests/architecture/backend/test_session_logs.py#L25) |
 | 全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。 | — | [test_test_cases_have_japanese_descriptions](../../../tests/architecture/core/test_case_descriptions.py#L20) |
 | 各パッケージの依存宣言から逆依存をたどり、変更元と利用側の単体テストを選ぶ。 | — | [test_workspace_dependency_changes_verify_consumers](../../../tests/architecture/core/test_ci_scope.py#L17) |
 | 実装が他の配布単位から読み込むモジュールを解析し、変更時に利用側のテストが選ばれる。 | — | [test_imported_modules_verify_their_actual_consumers](../../../tests/architecture/core/test_ci_scope.py#L45) |
@@ -242,9 +244,9 @@
 | 部品からの画面参照とページ内の独自描画を別名・相対インポートでも検出する。 | — | [test_components_cannot_import_pages_and_pages_cannot_define_widgets](../../../tests/architecture/frontend/test_frontend_screens.py#L93) |
 | フロントのソース先頭行と公開関数の説明が日本語で記述されていることを確認する。 | — | [test_frontend_source_describes_files_and_public_functions](../../../tests/architecture/frontend/test_frontend_screens.py#L104) |
 | スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。 | — | [test_markup_and_styles_require_a_japanese_comment](../../../tests/architecture/frontend/test_frontend_screens.py#L115) |
-| CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L9) |
-| CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L24) |
-| 配備するアプリ関数をスナップショットと実装から列挙し、全入口で共通のログコンテキストを要求する。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L38) |
+| CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
+| CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
+| 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
 | エージェントが使う推論モデルの役割、取得元、ハッシュを検査する。 | — | [test_model_distributes_pinned_weights](../../../tests/architecture/model/test_distribution.py#L7) |
 | 推論関数の配布物から業務パッケージを読み込まずにハンドラーを起動準備できる。 | 判定関数は業務パッケージなしで読み込める<br>生成関数は業務パッケージと判定用依存なしで読み込める | [test_packaged_worker_imports_independently](../../../tests/architecture/model/test_workers.py#L27) |
 | 商品ごとにルート、入出力モデル、公開用OpenAPIが一対一で対応する。 | — | [test_each_product_has_a_published_contract](../../../tests/architecture/sample_api/test_products.py#L6) |
@@ -374,7 +376,7 @@
 | ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。 | — | [test_member_partial_deletion](../../../packages/backend/tests/test_request_logs.py#L131) |
 | モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | — | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L187) |
 | モデルにも同じJSON形式を同梱し、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L213) |
-| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L246) |
+| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L247) |
 | 管轄部署の変更前後に呼び出すと、各部署のリーダーは実行時点で配下にあった記録を取得できる。 | — | [test_department_audit_uses_hierarchy_at_call_time](../../../packages/backend/tests/test_required_audit_scope.py#L8) |
 | 認証方式に応じた手順で期限付きトークンを発行し、利用後は対象の認証情報だけを失効させる。 | 本人の短期Bearerで承認済みAPI全体を呼べる<br>共有の短期Bearerを指定のAPIで利用できる<br>アプリと本人の資格で指定のAPIを利用できる<br>共有アプリで指定したメンバーが承認済み操作を利用できる<br>プロジェクトのリーダーがシステム認証を発行し、利用者のログインなしで交換できる | [test_issue_use_and_retire_credentials](../../../packages/backend/tests/test_required_credentials.py#L50) |
 | 提供APIと利用プロジェクトの両方で有効期間を制限したとき、短い方の上限が発行条件に反映される。 | — | [test_choose_shortest_scope_limit](../../../packages/backend/tests/test_required_credentials.py#L111) |
@@ -385,13 +387,13 @@
 | 提供者が対象APIの有効期間を縮めると、長すぎる発行条件を拒み、新しい上限以内の発行を許可する。 | — | [test_shortened_api_limit_requires_shorter_credential](../../../packages/backend/tests/test_required_credentials.py#L293) |
 | 承認されたAPIを呼び出せた本人も、権利の取消後はトークンを更新してもそのAPIを実行できない。 | — | [test_revoked_grant_applies_to_refreshed_bearer](../../../packages/backend/tests/test_required_credentials.py#L317) |
 | API Docsで本人のログインを短期Bearerに交換し、元の期限までは直前のトークンでも呼び出せる。 | 希望するトークン種別を省略して短期Bearerを取得する<br>アクセストークンを指定してOAuth交換したあとも直前のトークンを利用できる | [test_oauth_exchange_keeps_original_token_valid](../../../packages/backend/tests/test_required_credentials.py#L368) |
-| 個人と共有の両方で認証情報を発行すると、共有のメンバーと本人がそれぞれの範囲を確認できる。 | — | [test_whole_project_and_individual_inventories](../../../packages/backend/tests/test_required_credentials.py#L403) |
-| 組織で定めた上限を守って発行し、更新開始時刻は指定した有効期間の中に限定する。 | — | [test_shorter_project_cap_rejects_invalid_refresh](../../../packages/backend/tests/test_required_credentials.py#L433) |
-| 後任のプロジェクトリーダーは共有システム認証のシークレットを更新し、同じ資格名で継続運用できる。 | — | [test_project_leader_takes_over_shared_system_credential](../../../packages/backend/tests/test_required_credentials.py#L460) |
-| 削除済みまたは存在しない認証情報の操作を再試行しても、同じプロジェクトの有効なキーを維持する。 | — | [test_retired_key_and_missing_key_do_not_change_other_issuances](../../../packages/backend/tests/test_required_credentials.py#L515) |
-| API Docsの交換フォームで未対応の方式や種別を指定したとき、短期トークンを発行しない。 | トークン交換以外の方式は入力エラーとして返す<br>交換元の種類にIDトークンを選んだフォームを拒否する<br>アクセストークン以外の応答種別を指定したフォームを拒否する | [test_oauth_exchange_form_accepts_only_documented_token_types](../../../packages/backend/tests/test_required_credentials.py#L557) |
-| 短期Bearer方式には更新するクライアントシークレットがなく、本人はポータルからトークンを更新できる。 | — | [test_personal_bearer_has_no_client_secret_to_rotate](../../../packages/backend/tests/test_required_credentials.py#L583) |
-| リーダーがシステム認証を失効させた後はシークレットを再発行できず、一覧でも失効状態を保つ。 | — | [test_project_system_credential_cannot_be_rotated_after_retirement](../../../packages/backend/tests/test_required_credentials.py#L600) |
+| 個人と共有の両方で認証情報を発行すると、共有のメンバーと本人がそれぞれの範囲を確認できる。 | — | [test_whole_project_and_individual_inventories](../../../packages/backend/tests/test_required_credentials.py#L418) |
+| 組織で定めた上限を守って発行し、更新開始時刻は指定した有効期間の中に限定する。 | — | [test_shorter_project_cap_rejects_invalid_refresh](../../../packages/backend/tests/test_required_credentials.py#L448) |
+| 後任のプロジェクトリーダーは共有システム認証のシークレットを更新し、同じ資格名で継続運用できる。 | — | [test_project_leader_takes_over_shared_system_credential](../../../packages/backend/tests/test_required_credentials.py#L475) |
+| 削除済みまたは存在しない認証情報の操作を再試行しても、同じプロジェクトの有効なキーを維持する。 | — | [test_retired_key_and_missing_key_do_not_change_other_issuances](../../../packages/backend/tests/test_required_credentials.py#L530) |
+| API Docsの交換フォームで未対応の方式や種別を指定したとき、短期トークンを発行しない。 | トークン交換以外の方式は入力エラーとして返す<br>交換元の種類にIDトークンを選んだフォームを拒否する<br>アクセストークン以外の応答種別を指定したフォームを拒否する | [test_oauth_exchange_form_accepts_only_documented_token_types](../../../packages/backend/tests/test_required_credentials.py#L572) |
+| 短期Bearer方式には更新するクライアントシークレットがなく、本人はポータルからトークンを更新できる。 | — | [test_personal_bearer_has_no_client_secret_to_rotate](../../../packages/backend/tests/test_required_credentials.py#L598) |
+| リーダーがシステム認証を失効させた後はシークレットを再発行できず、一覧でも失効状態を保つ。 | — | [test_project_system_credential_cannot_be_rotated_after_retirement](../../../packages/backend/tests/test_required_credentials.py#L615) |
 | 同名のパス引数を操作ごとに和名化し、依存から受ける検索件数の範囲と既定値を保持する。 | — | [test_portal_schema_localizes_operation_and_parameter_by_context](../../../packages/backend/tests/test_required_design_contract.py#L42) |
 | 和名を適用しても配列と辞書の返却型・共通モデル参照・必須フィールドは元の仕様と一致する。 | — | [test_localized_schema_preserves_arrays_maps_responses_and_required_fields](../../../packages/backend/tests/test_required_design_contract.py#L63) |
 | 厳格な設計チェックは和名を取得できない定義の位置を開発者に報告する。 | 和名を取得できない操作にはHTTPメソッドとパスを示す<br>和名のない新規モデルにはモデル名を示す<br>新しい項目だけの和名が不足した場合はモデル名と項目名を示す | [test_strict_design_check_identifies_the_missing_name](../../../packages/backend/tests/test_required_design_contract.py#L114) |

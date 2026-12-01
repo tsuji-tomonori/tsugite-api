@@ -8,7 +8,7 @@ from pathlib import Path
 
 import boto3
 from log_record import log_record
-from tsugite_logging import bind_identity, enrich, lambda_entry
+from tsugite_logging import bind_identity, lambda_entry, write_event
 
 
 class WeightMismatch(ValueError):
@@ -34,9 +34,11 @@ def model_log(event, context, exc=None):
         screen=fields.get("screen"),
         request_id=fields.get("request_id") or getattr(context, "aws_request_id", None),
     )
-    payload = enrich(entry, trace_id=fields.get("trace_id"), exception=exc)
-    payload.update(resource=role, model_id=os.getenv("MODEL_ID"))
-    print(json.dumps(payload, ensure_ascii=False))
+    write_event(
+        {**entry, "resource": role, "model_id": os.getenv("MODEL_ID")},
+        trace_id=fields.get("trace_id"),
+        exception=exc,
+    )
 
 
 def model_failure(event, context, exc):

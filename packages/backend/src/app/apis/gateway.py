@@ -26,6 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 from tsugite_db.models import Access, AccessLog, AssetRoute, PortalKey
+from tsugite_logging import parameters
 
 router = APIRouter()
 
@@ -148,9 +149,27 @@ async def invoke(
     try:
         authorize(db, asset, project, environment, actor)
         path = "/" + tail
-        request.state.operation = operation_template(asset_object(asset, "spec"), request.method, path)
+        spec = asset_object(asset, "spec")
+        request.state.operation = operation_template(spec, request.method, path)
         if request.state.operation is None:
             raise HTTPException(404, "OpenAPIに定義されていない操作です")
+        item = dict(path_items(spec))[request.state.operation]
+        operation = item[request.method.lower()]
+        declared = {
+            p["name"]
+            for p in [*item.get("parameters", []), *operation.get("parameters", [])]
+            if isinstance(p, dict) and p.get("in") == "query" and "name" in p
+        }
+        parts = {
+            segment[1:-1]: value
+            for segment, value in zip(request.state.operation.split("/"), path.split("/"), strict=True)
+            if segment.startswith("{") and segment.endswith("}")
+        }
+        request.state.diagnostics = {
+            **getattr(request.state, "diagnostics", {}),
+            "upstream_path_params": {k: "[redacted]" for k in parts},
+            "upstream_query_params": {k: "[redacted]" for k in declared if k in request.query_params},
+        }
         check_operation(db, asset, actor, request.method + " " + request.state.operation, project)
         target_name = asset_object(asset, "targets").get(environment)
         binding = workspace_targets(db).get(target_name) if isinstance(target_name, str) else None
@@ -160,6 +179,11 @@ async def invoke(
                 "対象APIのassets.targetsと配備済み接続先の所有者・環境を照合し、正しい接続設定を復元する。対象環境で呼び出しを確認する。",
                 asset_id=asset.id,
                 detail="接続先を利用できません",
+            )
+        if binding.sign_gateway:
+            request.state.diagnostics["upstream_path_params"].update(parameters(parts.items(), parts))
+            request.state.diagnostics["upstream_query_params"].update(
+                parameters(request.query_params.items(), declared)
             )
         body = bytearray()
         async for chunk in request.stream():

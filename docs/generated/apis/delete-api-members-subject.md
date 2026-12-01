@@ -97,7 +97,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [forget_profile:54](../../../packages/backend/src/app/core/member_profiles.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [remove_member:273](../../../packages/backend/src/app/apis/governance/members.py#L273) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [remove_member:247](../../../packages/backend/src/app/apis/governance/members.py#L247) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:148](../../../packages/backend/src/app/core/auth.py#L148) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | U | 削除済みかを設定 | deleted に代入 | [remove_member:279](../../../packages/backend/src/app/apis/governance/members.py#L279) |
 

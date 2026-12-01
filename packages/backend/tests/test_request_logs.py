@@ -237,13 +237,14 @@ def test_packaged_model_reports_weight_repair(tmp_path, monkeypatch, capsys):
     with pytest.raises(runtime.WeightMismatch, match="private message"):
         predict({"log_context": {"actor_id": "actor", "request_id": "trace", "screen": "home"}}, None)
     entry = json.loads(capsys.readouterr().out)
+    assert entry["trace_id"] == "trace" and "stackTrace" in entry
     assert entry["level"] == "CRITICAL" and entry["source"] == "model"
     assert entry["operation"] == "decision" and "S3" in entry["operator_action"]
     assert entry["actor_id"] == "actor" and entry["request_id"] == "trace"
     assert "private message" not in str(entry)
 
 
-def test_trace_fields_and_parameter_privacy():
+def test_trace_fields_and_parameter_privacy(record_property):
     """リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。"""
     from tsugite_logging import bind_identity, enrich, lambda_entry, parameters
 
@@ -267,6 +268,7 @@ def test_trace_fields_and_parameter_privacy():
         first["lambda_request_id"],
     ) == ("worker", "3", "live", "invoke")
     assert first["trace_id"] == "session" and first["user_id"] == "actor"
+    record_property("measurement", json.dumps(first, ensure_ascii=False))
     assert run(False, context)["user_id"] is None and run(False, context)["trace_id"] == "req"
     fields = {
         "key": "asset-1",

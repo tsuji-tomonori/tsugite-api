@@ -39,8 +39,8 @@ def install_request_logs(app):
         result.headers["X-Request-ID"] = request.state.request_id
         if request.url.path.startswith("/api/"):
             result.headers["Cache-Control"] = "no-store"
-            route = getattr(request.scope.get("route"), "path", None)
             endpoint = request.scope.get("route")
+            route = getattr(endpoint, "path", None)
             params = request.path_params
             if fields.get("reason") == "origin_denied":
                 for candidate in app.routes:

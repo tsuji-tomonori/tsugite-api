@@ -62,6 +62,7 @@ def authorize_event(event, fields):
             fields["actor_id"] = actor.subject
             fields["trace_id"] = actor.trace_id
         except HTTPException as exc:
+            fields["exception"] = exc
             if exc.status_code >= 500:
                 fields.update(failed=True, reason="authentication_service_error")
             return {"isAuthorized": False}
@@ -81,6 +82,7 @@ def authorize_event(event, fields):
             if pattern:
                 check_operation(db, asset, actor, method + " " + pattern, project)
         except HTTPException as exc:
+            fields["exception"] = exc
             if isinstance(exc, OperationalRepair):
                 fields.update(exc.fields)
             elif exc.status_code >= 500:

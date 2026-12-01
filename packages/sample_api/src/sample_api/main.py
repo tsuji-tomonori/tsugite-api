@@ -1,11 +1,10 @@
 """商品別のFastAPIアプリをベースパスに割り当て、環境ごとのLambdaから呼び出す。"""
 
-import json
 import os
 
 from fastapi import FastAPI, Request
 from mangum import Mangum
-from tsugite_logging import bind_identity, enrich, lambda_entry, parameters
+from tsugite_logging import bind_identity, lambda_entry, parameters, write_event
 
 from sample_api.apis import (
     bundle_recipes,
@@ -114,8 +113,8 @@ async def sample_access(request: Request, call_next):
     }
     failure = getattr(request.state, "failure", None)
     if failure is not None:
-        record["message"] = '{"error_code":"INTERNAL_ERROR","detail":"サーバーでエラーが発生しました"}'
-    print(json.dumps(enrich(record, trace_id=trace, exception=failure), ensure_ascii=False))
+        record["message"] = request.state.error_message
+    write_event(record, trace_id=trace, exception=failure)
     return result
 
 

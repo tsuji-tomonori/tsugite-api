@@ -101,14 +101,15 @@ def identify(token: str) -> Actor:
             client = claims["client_id"]
             project = {m["client"]: m["project"] for m in cfg.get("machine_projects", [])}.get(client)
             if project and "hub/invoke" in claims.get("scope", "").split():
-                bind_identity(session_id(claims, token), client)
+                trace_id = session_id(claims, token)
+                bind_identity(trace_id, client)
                 return Actor(
                     client,
                     frozenset([project]),
                     frozenset(),
                     False,
                     True,
-                    trace_id=session_id(claims, token),
+                    trace_id=trace_id,
                     issued=int(claims.get("iat", 0)),
                     expires=int(claims["exp"]),
                 )
@@ -117,7 +118,8 @@ def identify(token: str) -> Actor:
             groups = claims.get("cognito:groups", [])
         owners = frozenset(g[4:] for g in groups if g.startswith("own-"))
         projects = frozenset(g[4:] for g in groups if g.startswith("use-")) | owners
-        bind_identity(session_id(claims, token), claims["sub"])
+        trace_id = session_id(claims, token)
+        bind_identity(trace_id, claims["sub"])
         return Actor(
             claims["sub"],
             projects,
@@ -127,7 +129,7 @@ def identify(token: str) -> Actor:
             "admin" in groups,
             issued=int(claims.get("iat", 0)),
             expires=int(claims["exp"]),
-            trace_id=session_id(claims, token),
+            trace_id=trace_id,
             base_projects=projects,
         )
     except jwt.exceptions.PyJWKClientConnectionError as exc:

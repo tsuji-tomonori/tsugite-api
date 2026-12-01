@@ -17,13 +17,26 @@ logger.propagate = False
 
 
 def emit(
-    event, *, exception=None, trace_id=None, resource=None, path_params=None, query_params=None, **fields
+    event,
+    *,
+    exception=None,
+    trace_id=None,
+    resource=None,
+    path_params=None,
+    query_params=None,
+    upstream_path_params=None,
+    upstream_query_params=None,
+    **fields,
 ):
     record = log_record(event, **fields)
     payload = enrich(record, trace_id=trace_id, exception=exception)
     payload.update(resource=resource or record["operation"] or event)
     if path_params is not None:
         payload.update(path_params=path_params, query_params=query_params or {})
+    if upstream_path_params is not None:
+        payload.update(
+            upstream_path_params=upstream_path_params, upstream_query_params=upstream_query_params
+        )
     logger.log(getattr(logging, record["level"]), json.dumps(payload, ensure_ascii=False))
 
 

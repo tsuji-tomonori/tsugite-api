@@ -1,10 +1,11 @@
 """各Lambdaで実行単位の識別子と、安全に記録できるリクエスト項目をそろえる。"""
 
+import json
 import logging
 import os
 import re
 from contextvars import ContextVar
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from functools import wraps
 from hashlib import sha256
 from traceback import walk_tb
@@ -131,6 +132,7 @@ def session_id(claims, token):
 def enrich(record, *, trace_id=None, exception=None):
     context = _context.get({})
     result = {**record, **context}
+    result["timestamp"] = record.get("at") or datetime.now(UTC).isoformat()
     result["trace_id"] = (
         trace_id
         or context.get("trace_id")
@@ -149,3 +151,7 @@ def enrich(record, *, trace_id=None, exception=None):
             for frame, line in walk_tb(exception.__traceback__)
         ]
     return result
+
+
+def write_event(record, *, trace_id=None, exception=None):
+    print(json.dumps(enrich(record, trace_id=trace_id, exception=exception), ensure_ascii=False))

@@ -20,3 +20,35 @@ def test_parameters_have_logging_policy(monkeypatch):
                     product,
                     path,
                 )
+
+
+def test_backend_logs_use_structured_emitters():
+    """各配布単位の新しいログ出力が、機微情報の処理と実行コンテキストの付与を経由する。"""
+    import ast
+
+    from tests.architecture.core.project import ROOT
+
+    sinks = {"app/core/diagnostics.py": {"logger.log"}, "tsugite_logging/__init__.py": {"print"}}
+    for package in ("backend", "agent", "api-auth", "model", "sample_api", "database"):
+        source = ROOT / "packages" / package / "src"
+        for path in source.rglob("*.py"):
+            allowed = sinks.get(path.relative_to(source).as_posix(), set())
+            for node in ast.walk(ast.parse(path.read_bytes())):
+                if isinstance(node, ast.Call):
+                    call = ast.unparse(node.func)
+                    if call == "print" or call.startswith(
+                        ("logger.", "logging.", "sys.stdout.", "sys.stderr.")
+                    ):
+                        if call.rsplit(".", 1)[-1] in {
+                            "log",
+                            "debug",
+                            "info",
+                            "warn",
+                            "warning",
+                            "error",
+                            "exception",
+                            "critical",
+                            "write",
+                            "print",
+                        }:
+                            assert call in allowed, (path, node.lineno)

@@ -175,7 +175,6 @@ def handler(event, context):
     }
     bind_identity(fields["trace_id"], fields["actor_id"])
     try:
-        emit("chat.agent", source="worker", operation="ask", **fields)
         return process(event, fields)
     except Exception as exc:
         emit(
@@ -195,6 +194,7 @@ def process(event, fields):
     key = event["key"]
     job = table().get_item(Key={"pk": key}, ConsistentRead=True).get("Item")
     if not job or job.get("result") or job["deadline"] <= time():
+        emit("chat.job_skipped", source="worker", operation="process", **fields)
         return
     data = event["actor"]
     actor = Actor(
@@ -210,6 +210,7 @@ def process(event, fields):
             return visible_collection(db, actor, spec=True)
 
     try:
+        emit("chat.agent", source="worker", operation="ask", **fields)
         result = ask(
             event["question"], load_assets, actor, lambda role, data: models(role, data, **fields)
         )
