@@ -266,7 +266,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（235項目）
+### バックエンド（236項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -282,13 +282,14 @@
 | OpenAPIの固定パスを優先し、許可された操作だけを通す | — | [test_route_contract](../../../packages/backend/tests/test_catalog.py#L206) |
 | Lambdaではデモ用ログインを無効にする | — | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L214) |
 | 未申請・取下げ後の権限を拒否し、他プロジェクトに監査記録を開示しない | — | [test_withdrawal_and_audit_visibility](../../../packages/backend/tests/test_catalog.py#L227) |
-| 登録・編集したタグで検索でき、候補と件数には閲覧できる商品だけが反映される。 | — | [test_catalog_tag_selection](../../../packages/backend/tests/test_catalog_tags.py#L6) |
-| 空白だけのタグ、区切り文字、文字数や件数の上限超過を登録時に拒否する。 | — | [test_invalid_catalog_tags](../../../packages/backend/tests/test_catalog_tags.py#L57) |
-| 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L64) |
-| 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L74) |
-| 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L97) |
-| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L121) |
-| 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L165) |
+| 登録・編集したタグで検索でき、候補と件数には閲覧できる商品だけが反映される。 | — | [test_catalog_tag_selection](../../../packages/backend/tests/test_catalog_tags.py#L8) |
+| 空白だけのタグ、区切り文字、文字数や件数の上限超過を登録時に拒否する。 | — | [test_invalid_catalog_tags](../../../packages/backend/tests/test_catalog_tags.py#L59) |
+| 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L66) |
+| 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L76) |
+| 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L99) |
+| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L119) |
+| 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L157) |
+| 未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。 | — | [test_tag_preview](../../../packages/backend/tests/test_catalog_tags.py#L195) |
 | チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L17) |
 | 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L35) |
 | ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L44) |
@@ -376,7 +377,7 @@
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |
 | 本人、別人、共有キーとマシンの権利を区別し、停止・失効を即時反映する。 | — | [test_entitlement_policy](../../../packages/backend/tests/test_quint_policy.py#L74) |
-| 最終承認で複数分類し、辞書変更後の再分類と手動指定を検索結果まで検証する。 | — | [test_publication_tag_search](../../../packages/backend/tests/test_quint_product_tags.py#L10) |
+| 最終承認で複数分類し、辞書変更後の再分類と手動指定を検索結果まで検証する。 | — | [test_publication_tag_search](../../../packages/backend/tests/test_quint_product_tags.py#L12) |
 | 指定URLで公開と呼び出しを行い、内部IPへの名前解決に変わった場合は転送を止める。 | — | [test_public_destination](../../../packages/backend/tests/test_quint_public_targets.py#L14) |
 | 最終承認の接続失敗で申請と版を保持し、再試行で一度だけ掲載する。 | — | [test_publication_review](../../../packages/backend/tests/test_quint_publication.py#L31) |
 | 公開申請の却下・修正・取り下げは以前の申請を終了し、古い判断では公開できない。 | — | [test_publication_rejection_and_edits](../../../packages/backend/tests/test_quint_publication.py#L103) |
@@ -506,7 +507,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（280項目）
+### フロントエンド（281項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -524,21 +525,22 @@
 | 本人の有効な個人キーと利用可能な共有キーだけを候補にする。 | — | [test_manual_key_eligibility](../../../packages/frontend/tests/test_api_client.py#L191) |
 | キーを選ぶと呼び出しURLと認証ヘッダーの重複を確認してから、選択したキーを交換する。 | — | [test_manual_key_checks_destination_before_exchange](../../../packages/frontend/tests/test_api_client.py#L210) |
 | 従来キーは本人がログインしている場合だけキーIDと本人のトークンで送信する。 | — | [test_manual_legacy_key_uses_id](../../../packages/frontend/tests/test_api_client.py#L243) |
-| 呼び出し先にAPI識別名を使い、既存商品で識別名が未設定ならUUIDを使う。 | — | [test_invocation_path_uses_product_slug](../../../packages/frontend/tests/test_components.py#L34) |
-| チャットの候補と操作手順に、対応する商品・ガイドのリンクが付く。 | — | [test_chat_product_and_guide_are_linked](../../../packages/frontend/tests/test_components.py#L48) |
-| 提供者の検索結果で一致したガイドを先頭に表示し、件数を読み上げる。 | — | [test_guide_results_render_matching_cards_only](../../../packages/frontend/tests/test_components.py#L75) |
-| ガイドの条件をクリアすると全件に戻り、検索欄にフォーカスする。 | — | [test_guide_reset_restores_role_and_keyboard_focus](../../../packages/frontend/tests/test_components.py#L89) |
-| ユーザー管理の手順は閲覧でき、管理画面へのボタンは管理者にだけ表示する。 | — | [test_guide_article_shows_admin_navigation_only_to_admins](../../../packages/frontend/tests/test_components.py#L125) |
-| 全手順でサンプルデータから実画面の操作部品を描画し、画面例の内側だけを操作不能にする。 | — | [test_each_guide_renders_inert_example](../../../packages/frontend/tests/test_components.py#L158) |
-| OpenAPIの型定義を参照し、クエリ入力欄に既定値の例を表示する。 | — | [test_operation_parameter_renders_openapi_default](../../../packages/frontend/tests/test_components.py#L186) |
-| パスの予約文字をエンコードし、配列とオブジェクトを指定形式で送る。 | — | [test_operation_location_encodes_path_and_query_values](../../../packages/frontend/tests/test_components.py#L196) |
-| 必須のクエリ入力が空なら、入力項目名を示して送信を止める。 | — | [test_operation_location_requires_mandatory_query](../../../packages/frontend/tests/test_components.py#L218) |
-| 公開履歴の表に版番号・公開日・変更された操作を表示し、空の差分は省く。 | — | [test_publication_history_shows_release_changes](../../../packages/frontend/tests/test_components.py#L225) |
-| ログインフォームに入力ラベルと自動入力の用途を示し、Enterで送信できる。 | — | [test_login_form_uses_native_labels_and_keyboard_submit](../../../packages/frontend/tests/test_components.py#L261) |
-| 送信したURL・形式・本文をシェルで再現し、短期トークンは変数で参照する。 | — | [test_curl_reuses_request_without_exposing_token](../../../packages/frontend/tests/test_components.py#L285) |
-| 条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。 | — | [test_log_search_starts_collapsed_and_shows_active_conditions](../../../packages/frontend/tests/test_components.py#L315) |
-| 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L331) |
-| 日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。 | — | [test_tag_picker_respects_input_and_policy](../../../packages/frontend/tests/test_components.py#L359) |
+| 呼び出し先にAPI識別名を使い、既存商品で識別名が未設定ならUUIDを使う。 | — | [test_invocation_path_uses_product_slug](../../../packages/frontend/tests/test_components.py#L35) |
+| チャットの候補と操作手順に、対応する商品・ガイドのリンクが付く。 | — | [test_chat_product_and_guide_are_linked](../../../packages/frontend/tests/test_components.py#L49) |
+| 提供者の検索結果で一致したガイドを先頭に表示し、件数を読み上げる。 | — | [test_guide_results_render_matching_cards_only](../../../packages/frontend/tests/test_components.py#L76) |
+| ガイドの条件をクリアすると全件に戻り、検索欄にフォーカスする。 | — | [test_guide_reset_restores_role_and_keyboard_focus](../../../packages/frontend/tests/test_components.py#L90) |
+| ユーザー管理の手順は閲覧でき、管理画面へのボタンは管理者にだけ表示する。 | — | [test_guide_article_shows_admin_navigation_only_to_admins](../../../packages/frontend/tests/test_components.py#L126) |
+| 全手順でサンプルデータから実画面の操作部品を描画し、画面例の内側だけを操作不能にする。 | — | [test_each_guide_renders_inert_example](../../../packages/frontend/tests/test_components.py#L159) |
+| OpenAPIの型定義を参照し、クエリ入力欄に既定値の例を表示する。 | — | [test_operation_parameter_renders_openapi_default](../../../packages/frontend/tests/test_components.py#L187) |
+| パスの予約文字をエンコードし、配列とオブジェクトを指定形式で送る。 | — | [test_operation_location_encodes_path_and_query_values](../../../packages/frontend/tests/test_components.py#L197) |
+| 必須のクエリ入力が空なら、入力項目名を示して送信を止める。 | — | [test_operation_location_requires_mandatory_query](../../../packages/frontend/tests/test_components.py#L219) |
+| 公開履歴の表に版番号・公開日・変更された操作を表示し、空の差分は省く。 | — | [test_publication_history_shows_release_changes](../../../packages/frontend/tests/test_components.py#L226) |
+| ログインフォームに入力ラベルと自動入力の用途を示し、Enterで送信できる。 | — | [test_login_form_uses_native_labels_and_keyboard_submit](../../../packages/frontend/tests/test_components.py#L262) |
+| 送信したURL・形式・本文をシェルで再現し、短期トークンは変数で参照する。 | — | [test_curl_reuses_request_without_exposing_token](../../../packages/frontend/tests/test_components.py#L286) |
+| 条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。 | — | [test_log_search_starts_collapsed_and_shows_active_conditions](../../../packages/frontend/tests/test_components.py#L316) |
+| 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L332) |
+| 日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。 | — | [test_tag_picker_respects_input_and_policy](../../../packages/frontend/tests/test_components.py#L360) |
+| 現在の入力だけを分類し、手入力・重複・20件の上限を尊重してフォームに追加する。 | — | [test_generate_tags_before_save](../../../packages/frontend/tests/test_components.py#L415) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L57) |
@@ -859,8 +861,8 @@
 | 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L626) |
 | 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L687) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
-| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L117) |
-| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L154) |
+| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L128) |
+| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L165) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L55) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L96) |

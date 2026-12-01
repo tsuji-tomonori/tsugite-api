@@ -6,7 +6,7 @@ POST `/api/definition-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewDefinition` · [preview_definition:63](../../../packages/backend/src/app/apis/catalog/register.py#L63)
+共通 · `previewDefinition` · [preview_definition:72](../../../packages/backend/src/app/apis/catalog/register.py#L72)
 
 ## 入力
 

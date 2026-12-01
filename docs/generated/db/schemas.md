@@ -6070,6 +6070,88 @@
 
 </details>
 
+<a id="tagpreview"></a>
+
+## 分類辞書に一致したタグ候補（TagPreview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 関連度の高い順に並べた商品タグ | tags | 必須 | 配列 / 文字列、最小文字数 `1`、最大文字数 `40`、正規表現 `"^[^,、，\\r\\n]+$"` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "tags": {
+      "items": {
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[^,、，\\r\\n]+$",
+        "type": "string"
+      },
+      "title": "関連度の高い順に並べた商品タグ",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tags"
+  ],
+  "title": "分類辞書に一致したタグ候補",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="tagpreviewsource"></a>
+
+## 保存前に分類したい商品情報（TagPreviewSource）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 任意のOpenAPI本文 | source | 任意 | 文字列、最大文字数 `500000`、既定値 `""` |
+| JSONファイルとして選択されたか | json_file | 任意 | 真偽値、既定値 `false` |
+| 入力中のAPI名 | name | 任意 | 文字列、最大文字数 `120`、既定値 `""` |
+| 入力中の用途・説明 | summary | 任意 | 文字列、最大文字数 `1000`、既定値 `""` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "json_file": {
+      "default": false,
+      "title": "JSONファイルとして選択されたか",
+      "type": "boolean"
+    },
+    "name": {
+      "default": "",
+      "maxLength": 120,
+      "title": "入力中のAPI名",
+      "type": "string"
+    },
+    "source": {
+      "default": "",
+      "maxLength": 500000,
+      "title": "任意のOpenAPI本文",
+      "type": "string"
+    },
+    "summary": {
+      "default": "",
+      "maxLength": 1000,
+      "title": "入力中の用途・説明",
+      "type": "string"
+    }
+  },
+  "title": "保存前に分類したい商品情報",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="taskassignment"></a>
 
 ## 審査段階の担当変更（TaskAssignment）

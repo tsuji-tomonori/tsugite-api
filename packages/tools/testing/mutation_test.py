@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "tag-preview",
+        "プレビューから入力中の用途と説明を除外する",
+        "packages/backend/src/app/apis/catalog/register.py",
+        "classify(data.name, data.summary, spec, tag_dictionary(db).definitions)",
+        'classify(data.name, "", spec, tag_dictionary(db).definitions)',
+        "packages/backend/tests/test_catalog_tags.py::test_tag_preview",
+    ),
+    Mutation(
         "product-tags",
         "管理者が禁止した未登録タグを保存する",
         "packages/backend/src/app/core/product_tags.py",

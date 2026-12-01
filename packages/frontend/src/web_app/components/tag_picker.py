@@ -5,11 +5,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from apis import client
+from actions.definition_preview import DefinitionEditor
+from apis import client, products
 from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx, value
+
+from components.controls import btn
 
 
 def selected_tags() -> list[str]:
@@ -30,7 +33,9 @@ def merged_tags(text: str, policy: dict[str, Any], previous: list[str]) -> list[
     return tags
 
 
-def tag_picker(initial: list[str], policy: dict[str, Any]) -> None:
+def tag_picker(
+    initial: list[str], policy: dict[str, Any], editor: DefinitionEditor | None = None
+) -> None:
     """タグ名と代表語を検索し、候補または入力した語を個別に確定する。"""
     definitions = policy.get("definitions", {})
     free = policy.get("allow_custom", True)
@@ -69,6 +74,44 @@ def tag_picker(initial: list[str], policy: dict[str, Any]) -> None:
         ctx["editor_dirty"] = True
         suggest()
         entry.focus()
+
+    async def generate(definition: DefinitionEditor) -> None:
+        """現在の商品内容で分類し、未選択の候補を編集可能なタグとして追加する。"""
+        status = document.getElementById("tag-status")
+        revision = definition.revision
+        name, summary = value("name"), value("summary")
+        field = document.getElementById("spec")
+        upload = document.getElementById("spec-file")
+        source, json_file = await definition.read(field, upload)
+        if not (name or summary or source.strip()):
+            status.textContent = "API名・用途・説明・OpenAPI定義のいずれかを入力してください。"
+            ctx["keep_form"] = True
+            return
+        labels = await products.preview_tags(name, summary, source, json_file)
+        if not status.isConnected:
+            return
+        ctx["keep_form"] = True
+        if revision != definition.revision or (name, summary) != (value("name"), value("summary")):
+            status.textContent = "入力内容が変わりました。もう一度タグを自動入力してください。"
+            return
+        current = merged_tags(value("catalog-tags"), policy, initial)
+        missing = [tag for tag in labels if tag not in current]
+        additions = missing[: 20 - len(current)]
+        for tag in additions:
+            button("selected-tags", tag, True)
+        if additions:
+            ctx["editor_dirty"] = True
+            suggest()
+        if len(additions) < len(missing):
+            status.textContent = f"{len(additions)}件追加しました。タグの上限は20件です。"
+        elif additions:
+            status.textContent = f"{len(additions)}件のタグを追加しました。不要なタグは削除できます。"
+        else:
+            status.textContent = (
+                "一致するタグはすべて入力済みです。"
+                if labels
+                else "入力内容に一致するタグはありません。"
+            )
 
     def keydown(event: Any) -> None:
         if event.key in ("Enter", ",", "、", "，") and not event.isComposing and event.keyCode != 229:
@@ -111,6 +154,8 @@ def tag_picker(initial: list[str], policy: dict[str, Any]) -> None:
                 classes="btn btn-outline-secondary",
                 on_click=lambda event: add(value("catalog-tags")),
             )
+            if editor is not None:
+                btn("入力内容からタグを自動入力", generate, editor)
         t.div(
             id="tag-suggestions",
             classes="btn-grouping",

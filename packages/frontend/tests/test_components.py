@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 from urllib.parse import parse_qsl, urlsplit
 from xml.dom.minidom import Document
 
@@ -409,3 +410,66 @@ def test_tag_picker_respects_input_and_policy(
     for text in ("在" * 41, ",".join(map(str, range(21)))):
         with pytest.raises(picker.client.FieldError, match="40文字"):
             picker.merged_tags(text, {"allow_custom": True}, [])
+
+
+def test_generate_tags_before_save(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """現在の入力だけを分類し、手入力・重複・20件の上限を尊重してフォームに追加する。"""
+    picker = portal_module("components.tag_picker")
+    entry = SimpleNamespace(value="")
+    status = SimpleNamespace(textContent="", isConnected=True)
+    selected: list[Any] = []
+    nodes = {
+        "name": SimpleNamespace(value=""),
+        "summary": SimpleNamespace(value=""),
+        "spec": SimpleNamespace(value=""),
+        "spec-file": SimpleNamespace(files=SimpleNamespace(length=0)),
+        "catalog-tags": entry,
+        "tag-status": status,
+        "selected-tags": SimpleNamespace(appendChild=selected.append),
+        "tag-suggestions": SimpleNamespace(replaceChildren=Mock()),
+    }
+    monkeypatch.setattr(
+        picker,
+        "document",
+        SimpleNamespace(
+            getElementById=nodes.__getitem__,
+            createElement=lambda _: SimpleNamespace(setAttribute=Mock()),
+        ),
+    )
+    monkeypatch.setattr(picker, "value", lambda key: nodes[key].value)
+    monkeypatch.setattr(picker, "selected_tags", lambda: [chip.value for chip in selected])
+    trigger = Mock()
+    monkeypatch.setattr(picker, "btn", trigger)
+    editor = picker.DefinitionEditor()
+    render(picker.tag_picker, [], {}, editor)
+    _, generate, definition = trigger.call_args.args
+    api = AsyncMock(return_value=["在庫", "物流"])
+    monkeypatch.setattr(picker.products, "preview_tags", api)
+    asyncio.run(generate(definition))
+    api.assert_not_awaited()
+    assert "入力してください" in status.textContent
+    nodes["summary"].value = "倉庫"
+    entry.value = "物流"
+    asyncio.run(generate(definition))
+    api.assert_awaited_once_with("", "倉庫", "", False)
+    assert [chip.value for chip in selected] == ["在庫"] and entry.value == "物流"
+    asyncio.run(generate(definition))
+    assert "入力済み" in status.textContent
+    api.return_value = []
+    asyncio.run(generate(definition))
+    assert "一致するタグはありません" in status.textContent
+    selected.extend(SimpleNamespace(value=str(i)) for i in range(17))
+    api.return_value = ["新規1", "新規2"]
+    asyncio.run(generate(definition))
+    assert selected[-1].value == "新規1" and "上限" in status.textContent
+
+    async def delayed(*args: Any) -> list[str]:
+        editor.revision += 1
+        return ["古い候補"]
+
+    api.side_effect = delayed
+    asyncio.run(generate(definition))
+    assert "入力内容が変わりました" in status.textContent
+    assert "古い候補" not in [chip.value for chip in selected]
