@@ -12,6 +12,7 @@ from runtime.portal_ui import action, ctx, route
 
 from components.controls import btn, field
 from components.list_layout import disclosure, result_table
+from components.product_description import description_excerpt
 from components.product_views import publication_status
 
 
@@ -80,7 +81,7 @@ def cards() -> None:
                         t.small(LABEL[status], classes="request-status")
                     if row.get("tags"):
                         t.small("タグ　" + "、".join(row["tags"]), classes="muted")
-                t.td(row["summary"], classes="description")
+                t.td(description_excerpt(row["summary"]), classes="description")
                 t.td(row["owner"])
                 t.td("、".join(LABEL[env] for env in row["environments"]) or "—")
                 if inventory:

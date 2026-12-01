@@ -19,6 +19,7 @@ from runtime.portal_ui import ctx
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field
 from components.page_heading import page_heading
+from components.product_description import asset_description
 
 
 def policy_form(
@@ -119,7 +120,8 @@ def detail_page() -> None:
         page_heading("APIの詳細")
         t.p("APIを読み込み中…")
         return
-    page_heading(a["name"], a["summary"])
+    page_heading(a["name"])
+    asset_description(a["summary"])
     if a.get("tags"):
         t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
