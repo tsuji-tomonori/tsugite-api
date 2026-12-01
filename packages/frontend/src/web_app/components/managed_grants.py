@@ -33,4 +33,4 @@ def grants_view() -> None:
                 t.td("個人 · " + row["holder_name"] if row["subject"] else "プロジェクト全体")
                 with t.td():
                     field("取消理由", "reason-" + row["id"], required=input_rule("decision-reason"))
-                    btn("権限を取り消す", decide, row, "revoke", danger=True)
+                    btn("権限を取り消す", decide, row, "revoke", intent="danger")

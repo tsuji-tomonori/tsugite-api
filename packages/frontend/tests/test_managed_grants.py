@@ -33,13 +33,13 @@ def test_managed_grant_rows(
     monkeypatch.setattr(
         view,
         "btn",
-        lambda label, fn, row, op, danger: actions.append(
-            (label, fn, row["id"], row["revision"], op, danger)
+        lambda label, fn, row, op, intent: actions.append(
+            (label, fn, row["id"], row["revision"], op, intent)
         ),
     )
     dom = render(view.grants_view)[1]
     first, second = dom.getElementsByTagName("tbody")[0].getElementsByTagName("tr")
     assert "プロジェクト全体" in first.toxml() and "個人 · 田中" in second.toxml()
     assert actions == [
-        ("権限を取り消す", view.decide, row["id"], row["revision"], "revoke", True) for row in rows
+        ("権限を取り消す", view.decide, row["id"], row["revision"], "revoke", "danger") for row in rows
     ]

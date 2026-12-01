@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from actions.requests import decide, save_guidelines
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL
 from js import document
@@ -120,13 +121,12 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                                     decide,
                                     row,
                                     op,
-                                    primary=op == "approve",
-                                    danger=op != "approve",
+                                    intent="danger" if op != "approve" else "execute",
                                 )
                     if not incoming and row["status"] == "approved":
                         with t.div(classes="btn-grouping"):
-                            btn("APIを開く", go, "api/" + row["asset_id"])
-                            btn("APIクライアントで開く", go, "console/" + row["asset_id"])
+                            btn("APIを開く", go, "api/" + row["asset_id"], intent="view")
+                            btn("APIクライアントで開く", go, "console/" + row["asset_id"], intent="view")
             if not incoming:
                 with t.tr(), t.td(colspan=5):
                     request_progress(row)
@@ -179,8 +179,10 @@ def inbox() -> None:
                         product_views.step_row(step, units)
                 with t.div(id="publication-template", hidden=True):
                     product_views.step_row("admin", units)
-                t.button("承認段階を追加", type="button", classes="btn", data_add="step")
-            btn("提供ガイドラインと承認順を保存", save_guidelines)
+                t.button(
+                    "承認段階を追加", type="button", classes=button_classes("view"), data_add="step"
+                )
+            btn("提供ガイドラインと承認順を保存", save_guidelines, intent="execute")
     t.h2("公開申請")
     with t.ul():
         for asset in ctx.get("publication_requests", []):
