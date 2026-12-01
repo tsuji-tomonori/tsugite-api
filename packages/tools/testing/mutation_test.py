@@ -52,6 +52,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
     ),
     Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
+    ),
+    Mutation(
         "definition-preview",
         "古いファイルの検証結果で新しい入力を上書きする",
         "packages/frontend/src/web_app/actions/definition_preview.py",
@@ -666,6 +674,14 @@ MUTATIONS = (
         "background-color: currentColor;",
         "background-color: gold;",
         "tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color",
+    ),
+    Mutation(
+        "frontend",
+        "画面候補をAPIの応答前に開けなくする",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if screens:\n            panel.hidden = False",
+        "if screens:\n            panel.hidden = True",
+        "packages/frontend/tests/test_header_search.py::test_screen_shortcuts",
     ),
     Mutation(
         "frontend",

@@ -18,6 +18,7 @@ from js import document, window
 from puepy import t
 
 from components.inquiry_form import inquiry_form
+from components.product_description import description_excerpt
 
 SUGGESTIONS = ("在庫を確認できるAPIを探して", "APIキーを発行する手順を教えて")
 ENVIRONMENTS = {"sandbox": "検証", "staging": "準本番", "production": "本番"}
@@ -45,7 +46,7 @@ def show_result(reply: dict[str, Any]) -> None:
             with t.h3():
                 t.a(product["name"], href="#/api/" + quote(product["id"], safe=""))
             if product["summary"]:
-                t.p(product["summary"])
+                t.p(description_excerpt(product["summary"]))
             if product["environments"]:
                 t.small("・".join(ENVIRONMENTS.get(env, env) for env in product["environments"]))
     for index, guide in enumerate(reply.get("guides", [])):
