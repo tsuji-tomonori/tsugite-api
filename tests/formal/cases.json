@@ -1017,6 +1017,68 @@
       }
     }
   ],
+  "grantmanagement.managedTest": [
+    {
+      "outcome": "forbidden",
+      "role": "member",
+      "target": "shared",
+      "visible": false
+    },
+    {
+      "outcome": "allowed",
+      "role": "provider",
+      "target": "outside",
+      "visible": true
+    },
+    {
+      "outcome": "allowed",
+      "role": "projectLeader",
+      "target": "shared",
+      "visible": true
+    },
+    {
+      "outcome": "allowed",
+      "role": "projectLeader",
+      "target": "personal",
+      "visible": true
+    },
+    {
+      "outcome": "allowed",
+      "role": "projectLeader",
+      "target": "private",
+      "visible": true
+    },
+    {
+      "outcome": "forbidden",
+      "role": "projectLeader",
+      "target": "outside",
+      "visible": false
+    },
+    {
+      "outcome": "allowed",
+      "role": "departmentLeader",
+      "target": "shared",
+      "visible": true
+    },
+    {
+      "outcome": "allowed",
+      "role": "departmentLeader",
+      "target": "personal",
+      "visible": true
+    },
+    {
+      "outcome": "allowed",
+      "role": "departmentLeader",
+      "target": "private",
+      "visible": true
+    },
+    {
+      "outcome": "forbidden",
+      "role": "departmentLeader",
+      "target": "outside",
+      "visible": false
+    }
+  ],
   "grants.closedTest": [
     {
       "cancelled": false,
