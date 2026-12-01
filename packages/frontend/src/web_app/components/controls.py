@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
+from content.input_rules import input_rule
 from puepy import t
 from puepy.core import Tag
 from runtime.portal_ui import action
@@ -40,11 +41,15 @@ def field(
     required: bool | None = None,
     on_change: Callable[[Any], None] | None = None,
     disabled: bool = False,
+    *,
+    rule: str | None = None,
 ) -> None:
     """ラベルと必須表示を持つ入力欄を作る。"""
     with t.label(classes="field"):
         if required is not None:
             label += "（必須）" if required else "（任意）"
+        else:
+            required = input_rule(rule or name)
         t.span(label, id=name + "-label")
         if options is not None:
             with t.select(

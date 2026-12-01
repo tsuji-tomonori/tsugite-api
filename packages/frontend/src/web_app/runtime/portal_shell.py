@@ -7,6 +7,7 @@ from typing import Any
 from components.controls import btn
 from components.header_search import header_search
 from components.page_heading import page_heading
+from content.input_rules import input_rule
 from js import document, window
 from pages.login import login_page
 from puepy import Page, t
@@ -109,7 +110,9 @@ class Portal(Page):
                 header_search(global_search)
             with t.label(classes="mode-control"):
                 t.span("表示", classes="mode-label")
-                with t.select(aria_label="表示モード", on_change=theme_changed):
+                with t.select(
+                    aria_label="表示モード", on_change=theme_changed, required=input_rule("theme")
+                ):
                     for key, label in (("auto", "端末設定"), ("light", "ライト"), ("dark", "ダーク")):
                         t.option(
                             label,

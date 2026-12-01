@@ -6,6 +6,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from actions.profile import load_profile, profile_endpoint, save
+from content.input_rules import input_rule
 from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route
@@ -25,8 +26,18 @@ def view() -> None:
         return
     with t.section(classes="box"):
         t.p("メールアドレス　" + (profile["email"] or "—"))
-        field("氏名", "profile-full-name", text=profile["full_name"] or "", required=True)
-        field("表示名", "profile-display-name", text=profile["display_name"] or "", required=False)
+        field(
+            "氏名",
+            "profile-full-name",
+            text=profile["full_name"] or "",
+            required=input_rule("profile-full-name"),
+        )
+        field(
+            "表示名",
+            "profile-display-name",
+            text=profile["display_name"] or "",
+            required=input_rule("profile-display-name"),
+        )
         with t.div(classes="btn-grouping"):
             btn("保存する", save, profile_endpoint(page), profile["revision"], primary=True)
             btn("再読み込み", load_profile, page)

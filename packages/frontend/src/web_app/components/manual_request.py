@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, fetch
 from apis.manual import METHODS, apply_key, request_options
+from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 from runtime.portal_ui import ctx
@@ -95,7 +96,7 @@ def view() -> None:
         field(
             "リクエストURL",
             "manual-url",
-            required=True,
+            required=input_rule("manual-url"),
             text=entry.get("url", ""),
             placeholder="https://api.example.jp/items?limit=10",
         )
@@ -109,11 +110,19 @@ def view() -> None:
         if not keys:
             t.a("利用できるAPIキーを確認", href="#/keys")
         field(
-            "ヘッダー（任意）", "manual-headers", textarea=True, placeholder="Accept: application/json"
+            "ヘッダー（任意）",
+            "manual-headers",
+            textarea=True,
+            placeholder="Accept: application/json",
         )
-        field("本文（任意）", "manual-body", textarea=True, text=entry.get("draft", {}).get("body", ""))
+        field(
+            "本文（任意）",
+            "manual-body",
+            textarea=True,
+            text=entry.get("draft", {}).get("body", ""),
+        )
         with t.label(classes="scope-choice"):
-            t.input(type="checkbox", id="manual-save-inputs")
+            t.input(type="checkbox", id="manual-save-inputs", required=input_rule("manual-save-inputs"))
             t.span("クエリと本文もこの端末の履歴に保存（認証ヘッダーは毎回入力）")
         t.button("指定したURLに送信", type="button", classes="btn btn-primary", on_click=submit)
         t.pre("", id="manual-response", classes="code", aria_live="polite")

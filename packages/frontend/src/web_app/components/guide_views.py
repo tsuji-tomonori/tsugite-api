@@ -7,6 +7,7 @@ from typing import Any
 
 from content.guide_content import BY_ID, GUIDES, audiences
 from content.guide_search import search
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 
@@ -74,6 +75,7 @@ def index(ctx: dict[str, Any]) -> None:
                         value=query,
                         on_input=update,
                         placeholder="例　APIを使いたい、読み取りだけ許可したい",
+                        required=input_rule("guide-query"),
                     )
                 with t.label(classes="field"):
                     t.span("業務の種類", id="guide-role-label")
@@ -82,6 +84,7 @@ def index(ctx: dict[str, Any]) -> None:
                         aria_labelledby="guide-role-label",
                         classes="form-select",
                         on_change=update,
+                        required=input_rule("guide-role"),
                     ):
                         for label in ROLES:
                             t.option(

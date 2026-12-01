@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from actions.console import select_asset, select_operation
+from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
 from puepy import t
 from runtime.portal_ui import action, ctx
@@ -19,11 +20,19 @@ def select(
     choices: Sequence[tuple[str, str]],
     selected: str,
     change: Callable[..., Awaitable[None]],
+    *,
+    required: bool | None = None,
 ) -> None:
     """変更時の処理を持つ選択欄を描画する。"""
     with t.label(classes="field"):
         t.span(label)
-        with t.select(id=identifier, classes="form-select", aria_label=label, on_change=action(change)):
+        with t.select(
+            id=identifier,
+            classes="form-select",
+            aria_label=label,
+            on_change=action(change),
+            required=required,
+        ):
             for key, title in choices:
                 t.option(title, value=key, selected=key == selected)
 
@@ -81,6 +90,7 @@ def approved_view() -> None:
         [("", "選んでください"), *assets.items()],
         asset["id"] if asset else "",
         select_asset,
+        required=input_rule("console-asset"),
     )
     if not asset:
         return
@@ -101,6 +111,7 @@ def approved_view() -> None:
         [(n, (n + "　" + o.get("summary", "")).strip()) for n, (_, _, o, _) in choices.items()],
         name,
         select_operation,
+        required=input_rule("console-operation"),
     )
     method, path, op, params = choices[name]
     options = bindings(asset, name)

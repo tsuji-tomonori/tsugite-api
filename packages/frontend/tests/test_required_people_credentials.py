@@ -493,9 +493,9 @@ def test_change_credential_scope(
     choices: dict[str, Any] = {}
     choose = view.choose
 
-    def track(label: str, identifier: str, options: Any, on_change: Any = None) -> Any:
+    def track(label: str, identifier: str, options: Any, on_change: Any = None, **attrs: Any) -> Any:
         choices[identifier] = on_change
-        return choose(label, identifier, options, on_change)
+        return choose(label, identifier, options, on_change, **attrs)
 
     monkeypatch.setattr(view, "choose", track)
     dom = render(
@@ -695,9 +695,10 @@ def test_change_expiry_updates_refresh_bounds(
         high: int,
         placeholder: str = "",
         on_change: Any = None,
+        **attrs: Any,
     ) -> Any:
         changed[identifier] = on_change
-        return draw_number(label, identifier, initial, low, high, placeholder, on_change)
+        return draw_number(label, identifier, initial, low, high, placeholder, on_change, **attrs)
 
     monkeypatch.setattr(view, "number", remember_number)
     dom = render(

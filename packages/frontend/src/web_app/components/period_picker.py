@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from typing import Any
 
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from puepy.core import Component
@@ -79,7 +80,7 @@ class PeriodCalendar(Component):
                 type="date",
                 id=self.prefix + "-date",
                 value=self.state["day"],
-                required=True,
+                required=input_rule("period-date"),
                 classes="form-control",
                 max="9999-12-31",
                 on_change=lambda event: (
@@ -105,6 +106,7 @@ def period_choice(filters: dict[str, str]) -> None:
             aria_labelledby="f-hours-label",
             classes="form-select",
             on_change=_switch_period,
+            required=input_rule("f-hours"),
         ):
             for key, label in (*PERIODS.items(), ("custom", "日時指定（UTC）")):
                 t.option(label, value=key, selected=key == selected)
@@ -133,6 +135,6 @@ def absolute_period(filters: dict[str, str]) -> None:
                             id=prefix + "-time",
                             value=instant.time().isoformat(),
                             step="any",
-                            required=True,
+                            required=input_rule("period-time"),
                             classes="form-control",
                         )

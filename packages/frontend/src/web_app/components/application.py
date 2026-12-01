@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from actions.application import apply
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx
@@ -44,7 +45,7 @@ def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = 
             "利用プロジェクト",
             "project",
             on_change=project_changed,
-            required=True,
+            required=input_rule("project"),
             options=[(p, p) for p in projects] + [(me["personal_project"], "個人ワークスペース")],
         )
         field(
@@ -52,9 +53,9 @@ def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = 
             "grant-kind",
             disabled=not projects,
             text="project" if projects else "personal",
-            required=True,
+            required=input_rule("grant-kind"),
             options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
         )
         product_views.application_form(a, field, environment)
-        field("利用目的", "reason", textarea=True, required=True)
+        field("利用目的", "reason", textarea=True, required=input_rule("reason"))
         btn("申請する", apply, a, primary=True)

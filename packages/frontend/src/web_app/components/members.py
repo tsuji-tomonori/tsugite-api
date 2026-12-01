@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from urllib.parse import quote
 
 from actions.members import change_admin_role, member_add, member_page, member_remove
+from content.input_rules import input_rule
 from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import action, ctx
@@ -18,10 +19,22 @@ from components.member_identity import full_name_cell
 def invite_form(projects: Sequence[str], *, expanded: bool = False) -> None:
     """利用者の招待フォームを描画する。"""
     with disclosure("ユーザーを追加", expanded=expanded), t.form(on_submit=action(member_add)):
-        field("ユーザー名（メールアドレス）", "member-email", required=True)
-        field("氏名", "member-full-name", required=True)
-        field("表示名", "member-display-name", required=False)
-        field("所属プロジェクト", "member-project", options=[(p, p) for p in projects])
+        field(
+            "ユーザー名（メールアドレス）",
+            "member-email",
+            required=input_rule("member-email"),
+        )
+        field("氏名", "member-full-name", required=input_rule("member-full-name"))
+        field(
+            "表示名",
+            "member-display-name",
+            required=input_rule("member-display-name"),
+        )
+        field(
+            "所属プロジェクト",
+            "member-project",
+            options=[(p, p) for p in projects],
+        )
         t.button("追加する", type="submit", classes="btn btn-primary")
 
 
