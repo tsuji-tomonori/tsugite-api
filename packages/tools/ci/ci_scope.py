@@ -129,6 +129,8 @@ def affected(path, suites):
         return {MODEL, INFRA, "types", "audit", "aws"}
     if path == "packages/tools/packaging/build_chat.py":
         return {MODEL, INFRA, TOOLS, "types", "audit", "aws"}
+    if path == "deploy/config/alerts.toml":
+        return {INFRA, "types", "aws", "audit"}
     if path.startswith("packages/infra/"):
         return (
             {INFRA, TOOLS, "aws", "audit"}

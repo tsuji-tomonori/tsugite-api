@@ -1,5 +1,6 @@
 """商品別のFastAPIアプリをベースパスに割り当て、環境ごとのLambdaから呼び出す。"""
 
+import json
 import os
 
 from fastapi import FastAPI
@@ -68,4 +69,23 @@ for slug, product in PRODUCTS.items():
 
 # 既存の出品がベースパスなしで呼ぶ在庫照会を維持する。
 app.mount("/", warehouse_stock.app)
-handler = Mangum(app, lifespan="off", api_gateway_base_path=os.getenv("SAMPLE_GATEWAY_PREFIX", "/"))
+adapter = Mangum(app, lifespan="off", api_gateway_base_path=os.getenv("SAMPLE_GATEWAY_PREFIX", "/"))
+
+
+def handler(event, context):
+    result = adapter(event, context)
+    if 500 <= result["statusCode"] < 600:
+        print(
+            json.dumps(
+                {
+                    "event": "http.access",
+                    "source": "sample",
+                    "level": "ERROR",
+                    "status": result["statusCode"],
+                    "message": result["body"],
+                    "request_id": getattr(context, "aws_request_id", None),
+                },
+                ensure_ascii=False,
+            )
+        )
+    return result

@@ -1,6 +1,18 @@
 """合成時にリソースの用途を記録する。補助リソースには親の処理と担当する役割を記す。"""
 
 PURPOSES = {
+    "Ops-Topic": "運用担当者へLambda障害を配信する",
+    "Ops-Topic-Policy": "通知通信にTLSを必須とする",
+    "Ops-Recipient": "設定したメールアドレスで障害を購読する",
+    "Ops-Buffer": "障害ログの配信バッチを一時保管する",
+    "Ops-Delivery": "配信ストリームに一時保管を許可する",
+    "Ops-Stream": "CloudWatch Logsから抽出した障害をまとめる",
+    "Ops-LogsWriter": "ログサービスに障害の転送を許可する",
+    "Ops-FunctionLogs": "専用グループのない関数のログを記録する",
+    "Ops-Publisher": "運用通知にバッチの読み取りとSNS配信を許可する",
+    "Ops-Trigger": "バッチ到着時に運用通知を起動する",
+    "Ops-Notify": "ログストリームのURLとエラー全文をSNSへ転送する",
+    "Ops-OnBatch": "一時保管されたバッチごとに運用通知を開始する",
     "Bindings-PortalSettings": "認証先、プロジェクト、環境別の接続先を実行時に読み出す",
     "Bindings-SampleGateway": "ポータルからIAM署名されたサンプル商品のHTTPリクエストを受け付ける",
     "Bindings-SampleGateway-DefaultStage": "サンプル提供元のルートを公開し、アクセスログを記録する",
@@ -60,6 +72,8 @@ SUPPORT = {
 
 def resource_description(name: str, kind: str) -> str:
     """スタック名を除いた構成名から用途を解決し、未定義の構成は合成時に知らせる。"""
+    if kind == "AWS::Logs::SubscriptionFilter":
+        return "Lambdaの障害イベントだけを配信ストリームに転送する。"
     if name in PURPOSES:
         return PURPOSES[name] + "。"
     for prefix, action in (

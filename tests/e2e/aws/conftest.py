@@ -44,6 +44,10 @@ def resources(aws, tmp_path_factory):
     ids = sample_ids | role_ids
     selected = {k: v for k, v in resources.items() if v["Type"] in kinds or k in ids}
 
+    for resource in selected.values():
+        if dependencies := resource.get("DependsOn"):
+            resource["DependsOn"] = [name for name in dependencies if name in selected]
+
     # Publish the synthesized file assets before CloudFormation creates the functions.
     manifest = json.loads((assembly / "TsugiteApi.assets.json").read_text())["files"]
     asset_bucket = "tsugite-emulator-file-assets"

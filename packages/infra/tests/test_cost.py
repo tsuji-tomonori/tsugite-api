@@ -34,7 +34,7 @@ def test_cost_drivers_are_bounded(tmp_path):
         )
     groups = template.find_resources("AWS::Logs::LogGroup")
     retention = Counter(group.get("Properties", {}).get("RetentionInDays") for group in groups.values())
-    assert retention == {30: 7, 90: 2}
+    assert retention == {30: 8, 90: 2}
 
 
 def test_chat_uses_separate_on_demand_python_functions(tmp_path):

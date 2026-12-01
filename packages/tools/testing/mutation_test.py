@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "lambda-alerts",
+        "上限を超えた障害ログの後半を失う",
+        "packages/infra/src/ops/notify.py",
+        "offset = end",
+        "offset = len(payload)",
+        "packages/infra/tests/test_alerts.py::test_alert_batch_email",
+    ),
+    Mutation(
         "rollback",
         "移行関数を旧版に固定できてしまう",
         "packages/infra/src/components/releases.py",

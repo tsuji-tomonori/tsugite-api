@@ -1,0 +1,36 @@
+"""サンプル商品のLambda呼び出しが障害時だけ元のエラー本文をJSONで記録する。"""
+
+import json
+import sqlite3
+from unittest.mock import Mock
+
+import pytest
+from sample_api.core.database import SampleDatabase
+from sample_api.main import handler
+
+
+@pytest.mark.usefixtures("lambda_event_loop")
+def test_sample_error_log(monkeypatch, capsys):
+    """正常と該当なしでは障害通知を出さず、DB障害では実際の500の本文を記録する。"""
+
+    def invoke(path):
+        return handler(
+            {
+                "version": "2.0",
+                "rawPath": path,
+                "headers": {},
+                "requestContext": {"http": {"method": "GET", "path": path, "sourceIp": "127.0.0.1"}},
+            },
+            None,
+        )
+
+    assert invoke("/items")["statusCode"] == 200
+    assert invoke("/items/UNKNOWN")["statusCode"] == 404
+    assert not capsys.readouterr().out
+    failed = Mock()
+    failed.execute.side_effect = sqlite3.OperationalError("fixture")
+    monkeypatch.setattr(SampleDatabase, "connection", property(lambda _: failed))
+    result = invoke("/items")
+    assert result["statusCode"] == 500
+    record = json.loads(capsys.readouterr().out)
+    assert record["status"] == 500 and record["message"] == result["body"]

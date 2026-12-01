@@ -54,6 +54,8 @@ def managed(tmp_path, monkeypatch):
 )
 def test_cdk_receives_packaged_app_and_bindings(tmp_path, managed, monkeypatch, action, options):
     """独自の接続先を指定すると配布物を作り、その接続設定で合成または配備する。"""
+    (tmp_path / "deploy/config").mkdir(parents=True)
+    (tmp_path / "deploy/config/alerts.toml").write_text('email = "ops@example.test"')
     config = tmp_path / "接続例.json"
     config.write_text("{}")
     monkeypatch.setattr(sys, "argv", ["manage", action, "--bindings", config.name, *options])
@@ -66,6 +68,7 @@ def test_cdk_receives_packaged_app_and_bindings(tmp_path, managed, monkeypatch, 
     assert f"bindings={config}" in cdk
     if options:
         assert cdk[cdk.index("--require-approval") + 1] == "any-change"
+        assert cdk[cdk.index("--parameters") + 1] == "LambdaAlertEmail=ops@example.test"
 
 
 def test_build_prepares_all_delivery_artifacts(managed, monkeypatch):
