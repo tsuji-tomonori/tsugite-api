@@ -46,8 +46,10 @@ def test_task_board_scopes_and_pages(
     lanes = {el.getAttribute("aria-label"): el for el in dom.getElementsByTagName("section")}
     assert len(lanes["要対応"].getElementsByTagName("article")) == 1
     assert "利用承認依頼" in lanes["要対応"].toxml()
-    assert "開始日" in lanes["回答待ち"].toxml() and not lanes["回答待ち"].getElementsByTagName("button")
-    assert "月末です" in lanes["完了"].toxml()
+    assert "開始日" in lanes["回答待ち"].toxml() and not lanes["回答待ち"].getElementsByTagName(
+        "textarea"
+    )
+    assert "終了日" in lanes["完了"].toxml() and "月末です" not in lanes["完了"].toxml()
     ctx["me"]["admin"] = True
     asyncio.run(actions.board_page("open", 20))
     inquiries.assert_awaited_with(True, 20, 0, 0)
@@ -55,14 +57,14 @@ def test_task_board_scopes_and_pages(
     assert "回答待ち" not in [
         el.getAttribute("aria-label") for el in dom.getElementsByTagName("section")
     ]
-    assert all(label in dom.toxml() for label in ("回答を送信", "前へ", "次へ"))
+    assert all(label in dom.toxml() for label in ("問い合わせ", "前へ", "次へ"))
 
 
 def test_drop_submits_only_current_card(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。"""
-    view = portal_module("components.task_board")
+    view = portal_module("components.task_detail")
     document, event = Mock(), Mock()
     monkeypatch.setattr(view, "document", document)
     event.currentTarget.id = "access-right"
@@ -160,6 +162,14 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     assert len(all_rows) == 3
     assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
     (peer,) = cards("project/all")
-    assert "同僚" in peer and "担当者を変更" in peer and "この段階を承認" not in peer
-    (mine,) = cards("project/supply")
-    assert "自分の担当" in mine and "この段階を承認" in mine
+    assert "担当者を変更" not in peer and "同僚" not in peer
+    assert len(cards("project/supply")) == 1
+    row = board["publications"][0]
+    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][0]))
+    detail = render(view.task_board)[1].toxml()
+    assert "同僚" in detail and "担当者を変更" in detail and "この段階を承認" not in detail
+    asyncio.run(view.select_task())
+    assert board["scope"] == "project/supply" and "selected" not in board
+    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][2]))
+    detail = render(view.task_board)[1].toxml()
+    assert "自分の担当" in detail and "この段階を承認" in detail
