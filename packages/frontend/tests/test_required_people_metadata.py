@@ -202,7 +202,7 @@ def test_create_attribute_value_with_parent(
     options = {o.getAttribute("value") for o in dom.getElementsByTagName("option")}
     assert {"staff", "contract", "special"} <= options
     assert "dept" not in options and "hq" not in options and "stock" not in options
-    values = {"org-unit-name": "派遣", "org-unit-id": "dispatch", "org-parent": "contract"}
+    values = {"org-unit-name": "派遣", "org-unit-id": "dispatch", "org-parent": "contract", "org-interest": "leaders"}
     monkeypatch.setattr(view, "value", values.__getitem__)
     buttons.click("保存")
     assert save.await_args is not None

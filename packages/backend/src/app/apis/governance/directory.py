@@ -179,7 +179,9 @@ def unit(
         raise HTTPException(422, "親の種類が一致しないか、循環する配置です")
     if key in tree and tree[key]["kind"] != data.kind:
         raise HTTPException(409, "種類の変更はできません")
-    tree[key] = {"id": key, **data.model_dump(), "stopped": tree.get(key, {}).get("stopped", False)}
+    if data.kind == PROJECT and data.interest_access != "off":
+        raise HTTPException(422, "プロジェクトの商品利用状況はリーダーが閲覧できます")
+    tree[key] = {**tree.get(key, {}), "id": key, **data.model_dump(exclude_unset=True), "parent": data.parent, "stopped": tree.get(key, {}).get("stopped", False)}
     audit(db, actor, request, "unit.save", key, data.name)
     save_tree(db, tree)
     return tree[key]

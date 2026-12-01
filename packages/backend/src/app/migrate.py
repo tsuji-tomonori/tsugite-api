@@ -51,7 +51,7 @@ def migrate(event):
             "GRANT SELECT, INSERT, UPDATE ON assets, access_rights, portal_members, alert_rules, directory_tree, affiliations, api_keys, credential_leases, credential_rules, inquiries TO tsugite_app"
         )
         conn.exec_driver_sql(
-            "GRANT SELECT, INSERT ON spec_releases, audit_events, invocation_logs, notices, notice_reads, invocation_units, asset_routes TO tsugite_app"
+            "GRANT SELECT, INSERT ON catalog_activity, spec_releases, audit_events, invocation_logs, notices, notice_reads, invocation_units, asset_routes TO tsugite_app"
         )
         conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON portal_member_profiles TO tsugite_app")
         conn.exec_driver_sql(

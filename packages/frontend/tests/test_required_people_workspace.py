@@ -573,7 +573,7 @@ def test_create_named_organization(
     root = "projects" if kind == "project" else "departments"
     monkeypatch.setattr(view, "btn", buttons)
     monkeypatch.setattr(view, "go", AsyncMock())
-    values = {"org-unit-id": "shipment", "org-unit-name": "物流改革", "org-parent": "head"}
+    values = {"org-unit-id": "shipment", "org-unit-name": "物流改革", "org-parent": "head", "org-interest": "leaders"}
     monkeypatch.setattr(view, "value", values.__getitem__)
     save = AsyncMock(return_value=unit("shipment", "物流改革", kind, "head"))
     monkeypatch.setattr(api, "save_unit", save)

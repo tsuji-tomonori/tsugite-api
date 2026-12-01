@@ -1501,6 +1501,33 @@
       "submitted": true
     }
   ],
+  "interest.departmentTest": [
+    {
+      "allowed": false,
+      "leader": false,
+      "mode": "off"
+    },
+    {
+      "allowed": true,
+      "leader": false,
+      "mode": "members"
+    },
+    {
+      "allowed": false,
+      "leader": false,
+      "mode": "leaders"
+    },
+    {
+      "allowed": true,
+      "leader": true,
+      "mode": "leaders"
+    },
+    {
+      "allowed": false,
+      "leader": true,
+      "mode": "off"
+    }
+  ],
   "membership.membershipTest": [
     {
       "leader": false,

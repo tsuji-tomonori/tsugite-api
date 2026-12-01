@@ -3,6 +3,7 @@
 import json
 
 from app.core.catalog import listing, record
+from app.core.catalog_activity import capture
 from app.core.credential_policy import individual
 from app.core.diagnostics import asset_object
 from app.core.offers import configured, describe
@@ -12,7 +13,7 @@ from app.core.workspace import allowed_audience
 from app.dependencies import DB, User
 from app.schemas.catalog import Detail
 from app.schemas.errors import domain_errors
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
 from tsugite_db.models import Access, Event, Member, MemberProfile
 
@@ -26,6 +27,7 @@ router = APIRouter()
 def detail(
     #: カタログ掲載APIの識別子
     key: str,
+    request: Request,
     actor: User,
     db: DB,
 ):
@@ -99,7 +101,7 @@ def detail(
         )
         for env, status, count in db.execute(groups):
             counts.setdefault(env, {})[status] = count
-    return Detail(
+    result = Detail(
         **(review_progress(pending, actor, a.owner) if can_review or a.owner in actor.owners else {}),
         access_counts=counts,
         responsible_label=(profile.full_name if profile else None)
@@ -125,3 +127,6 @@ def detail(
         base_path=a.base_path or "",
         bindings=asset_object(a, "targets") if a.owner in actor.owners else {},
     )
+    if request.headers.get("x-tsugite-screen") == "api":
+        capture(db, actor, "view", [key])
+    return result

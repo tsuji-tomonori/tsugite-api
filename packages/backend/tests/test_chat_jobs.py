@@ -41,7 +41,7 @@ def test_worker_dispatch_and_result_lifecycle(monkeypatch):
     assert update["Key"] == {"pk": key}
     assert "attribute_not_exists(#result)" in update["ConditionExpression"]
     rows[key]["result"] = update["ExpressionAttributeValues"][":result"]
-    assert jobs.status(actor.subject, "request") == {"kind": "catalog", "keys": ["api"]}
+    assert jobs.status(actor.subject, "request") == {"kind": "catalog", "keys": ["api"], "question": "検索"}
     jobs.handler(payload, None)
     table.update_item.assert_called_once()
     monkeypatch.setattr(jobs, "time", lambda: 100 + jobs.JOB_TTL)

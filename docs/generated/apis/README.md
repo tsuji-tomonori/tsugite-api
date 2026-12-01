@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-80操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+81操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -29,6 +29,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 管理者が対象APIの呼び出しを全環境で停止または再開する | [PUT `/api/apis/{key}/suspension`](put-api-apis-key-suspension.md) | 共通 | set_suspension | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監査履歴を検索する | [GET `/api/audit`](get-api-audit.md) | 共通 | audit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | クライアント認証情報をアクセストークンに交換する | [POST `/api/auth/token`](post-api-auth-token.md) | 共通 | exchange_api_auth_token_post | ボディのclient_id・client_secretが必須。appでは本人のAuthorization: Bearerが必須。systemではAuthorizationを送信すると400。 |
+| 商品ごとの閲覧人数・回数とチャット検索の質問を確認する | [GET `/api/catalog-interest`](get-api-catalog-interest.md) | 共通 | catalog_interest_api_catalog_interest_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | カタログのAPIをページ単位で取得する | [GET `/api/catalog-page`](get-api-catalog-page.md) | 共通 | catalogPage | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | チャットの回答を取得する | [GET `/api/chat`](get-api-chat.md) | 共通 | chat_result_api_chat_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | チャットの質問を受け付ける | [POST `/api/chat`](post-api-chat.md) | 共通 | start_chat_api_chat_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |

@@ -225,4 +225,6 @@ def process(event, fields):
             **fields,
         )
         result = FAILED
+    if result["kind"] == "catalog":
+        result = {**result, "question": event["question"]}
     store(key, FAILED if job["deadline"] <= time() else result)

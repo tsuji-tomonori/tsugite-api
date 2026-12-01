@@ -6,7 +6,7 @@ GET `/api/me`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `me` · [me:15](../../../packages/backend/src/app/apis/catalog/me.py#L15)
+共通 · `me` · [me:16](../../../packages/backend/src/app/apis/catalog/me.py#L16)
 
 ## 入力
 
@@ -31,6 +31,7 @@ GET `/api/me`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 商品利用状況の閲覧権限 | can_view_interest | 任意 | 真偽値 |
 | ナビゲーションに表示するメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](../db/schemas.md#metadatafield) |
 | メタデータのキー | metadata_fields[].key | 必須 | 文字列 |
 | 項目の表示名 | metadata_fields[].label | 必須 | 文字列 |
@@ -107,6 +108,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.catalog_activity.capture`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.config.targets`

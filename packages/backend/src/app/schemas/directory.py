@@ -1,5 +1,7 @@
 """部署とプロジェクトの設定・所属変更に使う入力項目を定義する。"""
 
+from typing import Literal
+
 from pydantic import Field
 
 from app.schemas.base import Input
@@ -13,6 +15,8 @@ class UnitData(Input):
     name: str = Field(min_length=1, max_length=120)
     #: 親部署の識別子
     parent: str = ""
+    #: この所属の商品利用状況を閲覧できる人
+    interest_access: Literal["off", "leaders", "members"] = "off"
 
 
 #: 組織への所属設定

@@ -10,6 +10,7 @@ from .audit_events import Event as Event
 from .base import Base as Base
 from .base import new_id as new_id
 from .base import now as now
+from .catalog_activity import CatalogActivity as CatalogActivity
 from .credential_leases import CredentialLease as CredentialLease
 from .credential_rules import CredentialRule as CredentialRule
 from .directory_tree import DirectoryTree as DirectoryTree

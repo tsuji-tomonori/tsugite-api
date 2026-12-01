@@ -6,7 +6,7 @@ GET `/api/chat`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `chat_result_api_chat_get` · [chat_result:63](../../../packages/backend/src/app/apis/chat.py#L63)
+共通 · `chat_result_api_chat_get` · [chat_result:64](../../../packages/backend/src/app/apis/chat.py#L64)
 
 ## 入力
 
@@ -131,6 +131,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.listing`
+- `app.core.catalog_activity.capture`
 - `app.core.catalog_visibility.visible_collection`
 - `app.core.chat_jobs.key_for`
 - `app.core.chat_jobs.status`
