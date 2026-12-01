@@ -18,8 +18,9 @@
 > 実装検証 test_trial_uses_approved_environments_and_reuses_personal_credential — 実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。
 
 <!-- AC-02 -->
-操作の仕様と実行欄を横に並べ、狭い画面では縦に並べる。OpenAPI原本はJSONでダウンロードできる。利用申請は専用画面で行う。入力欄には必須・任意を示し、送信中は実行中の文言を表示し、その右にボタンの文字と同じ色の砂時計を添える。実行後はURLと本文を反映したcurlコマンドをコピーできる。認証トークンはシェル変数で参照する。
+操作の仕様と実行欄を横に並べ、狭い画面では縦に並べる。本文の入力例、端末への履歴保存、実行ボタンは本文欄の左端にそろえて別々の行に置き、保存の説明が折り返しても間隔を保つ。OpenAPI原本はJSONでダウンロードできる。利用申請は専用画面で行う。入力欄には必須・任意を示し、送信中は実行中の文言を表示し、その右にボタンの文字と同じ色の砂時計を添える。実行後はURLと本文を反映したcurlコマンドをコピーできる。認証トークンはシェル変数で参照する。
 
+> 実装検証 test_openapi_key_console test_wrapped_history_label_keeps_action_rows — 表示のみ：実行欄の各操作の座標と、狭い幅で説明が折り返したときの配置を照合する。
 > 実装検証 test_busy_icon_follows_button_color test_api_docs_runs_and_copies_curl — 実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。
 
 <!-- AC-03 -->
@@ -34,10 +35,12 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows` / `console-actions-wrapped.png`
+
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens`
-- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png`
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png` / `console-actions-desktop.png` / `console-actions-mobile.png`
 
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types`
 
@@ -64,3 +67,4 @@
 - 2026-11-29 停止・範囲外・キー失効が重なる場合の判定を検査する。
 - 2026-11-29 待機表示を検証した #74 の各配色で、実測したボタンとアイコンの色および待機中の画像を追跡する。
 - 2026-11-30 仕様から引き継いだ操作・環境と履歴からの入力復元をブラウザーで検証する。
+- 2026-12-01 AC-02 規則変更なし：履歴保存の説明による実行ボタンの位置ずれを画面幅ごとに検出する。
