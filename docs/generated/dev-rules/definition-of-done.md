@@ -259,7 +259,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（224項目）
+### バックエンド（225項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -279,6 +279,7 @@
 | 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L64) |
 | 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L74) |
 | 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L97) |
+| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L121) |
 | チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L17) |
 | 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L35) |
 | ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L44) |

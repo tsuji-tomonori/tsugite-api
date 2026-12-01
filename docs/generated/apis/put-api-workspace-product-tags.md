@@ -99,7 +99,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_asset_tags:77](../../../packages/backend/src/app/apis/governance/metadata.py#L77) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_asset_tags:72](../../../packages/backend/src/app/apis/governance/metadata.py#L72) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:20](../../../packages/backend/src/app/core/product_tags.py#L20) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:32](../../../packages/backend/src/app/core/product_tags.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_asset_tags:78](../../../packages/backend/src/app/apis/governance/metadata.py#L78) |

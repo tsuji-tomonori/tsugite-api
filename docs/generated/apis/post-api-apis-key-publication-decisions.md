@@ -135,11 +135,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:193](../../../packages/backend/src/app/apis/catalog/publish.py#L193) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:204](../../../packages/backend/src/app/apis/catalog/publish.py#L204) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:216](../../../packages/backend/src/app/apis/catalog/publish.py#L216) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:79](../../../packages/backend/src/app/core/product_tags.py#L79) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:80](../../../packages/backend/src/app/core/product_tags.py#L80) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:96](../../../packages/backend/src/app/core/product_tags.py#L96) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:97](../../../packages/backend/src/app/core/product_tags.py#L97) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:20](../../../packages/backend/src/app/core/product_tags.py#L20) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:32](../../../packages/backend/src/app/core/product_tags.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:135](../../../packages/backend/src/app/core/auth.py#L135) |
