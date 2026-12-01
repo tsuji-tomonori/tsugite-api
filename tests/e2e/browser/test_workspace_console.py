@@ -294,17 +294,31 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
         expect(admin.get_by_role("link", name="企画部", exact=True)).to_be_visible()
         for width in (320, 768, 1440):
             admin.set_viewport_size({"width": width, "height": 960})
-            create = admin.get_by_role("link", name="部署を作成", exact=True).bounding_box()
-            count = admin.get_by_text(re.compile(r"^全 \d+ 件$")).bounding_box()
-            description = admin.get_by_text("親部署は一覧に表示されます。", exact=False).bounding_box()
-            region = admin.get_by_role("region", name="部署一覧").bounding_box()
-            assert create and count and description and region
-            assert create["y"] - (description["y"] + description["height"]) >= 16
-            assert create["x"] - (count["x"] + count["width"]) >= 16
-            assert abs(count["x"] - region["x"]) <= 1
-            assert abs((create["x"] + create["width"]) - (region["x"] + region["width"])) <= 1
-            assert region["y"] - (create["y"] + create["height"]) >= 16
-            assert admin.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            toolbar = admin.locator(".directory-toolbar")
+            expect(toolbar.get_by_role("link", name="部署を作成", exact=True)).to_be_visible()
+            expect(toolbar.get_by_text(re.compile(r"^全 \d+ 件$"))).to_be_visible()
+            # リサイズに伴うスクロール位置の変化が座標に混ざらないよう、同じフレームで測る。
+            bounds = toolbar.evaluate("""async bar => {
+                await document.fonts.ready;
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const rect = element => element.getBoundingClientRect().toJSON();
+                const content = bar.closest('.content');
+                return {
+                    create: rect(bar.querySelector('a')),
+                    count: rect(bar.querySelector('strong')),
+                    description: rect(content.querySelector('.directory-description')),
+                    region: rect(content.querySelector('[role="region"][aria-label="部署一覧"]')),
+                    overflow: document.documentElement.scrollWidth - innerWidth,
+                };
+            }""")
+            create, count = bounds["create"], bounds["count"]
+            region = bounds["region"]
+            assert create["top"] - bounds["description"]["bottom"] >= 16, (width, bounds)
+            assert create["left"] - count["right"] >= 16, (width, bounds)
+            assert abs(count["left"] - region["left"]) <= 1, (width, bounds)
+            assert abs(create["right"] - region["right"]) <= 1, (width, bounds)
+            assert region["top"] - create["bottom"] >= 16, (width, bounds)
+            assert bounds["overflow"] <= 0, (width, bounds)
             capture_image(
                 request.node, "workspace", admin, f"directory-{width}", f"部署一覧・幅{width}px"
             )
