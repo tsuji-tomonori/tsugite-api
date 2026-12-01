@@ -31,6 +31,8 @@
 ### 受入テスト
 
 - 受入テスト `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
+- 公開操作 `portal/register` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
+- 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
