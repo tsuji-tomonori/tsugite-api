@@ -81,3 +81,8 @@ async def limits(endpoint: str) -> dict[str, Any]:
 async def save_limits(endpoint: str, data: dict[str, Any]) -> None:
     """有効期限の上限を保存する。"""
     await client.api(endpoint, "PUT", data)
+
+
+async def managed_grants() -> list[dict[str, Any]]:
+    """取り消せる利用権の一覧を取得する。"""
+    return await client.request_rows("/managed-grants")

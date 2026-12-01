@@ -28,12 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "product-description",
-        "表の見出しを通常のセルに変える",
-        "packages/frontend/src/web_app/components/product_description.py",
-        'tag = "th" if attrs["head"] else "td"',
-        'tag = "td"',
-        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
     ),
     Mutation(
         "catalog-interest",
@@ -42,6 +42,14 @@ MUTATIONS = (
         "allowed = key in actor.leads",
         "allowed = key in actor.projects",
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
+    ),
+    Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
     ),
     Mutation(
         "definition-preview",
