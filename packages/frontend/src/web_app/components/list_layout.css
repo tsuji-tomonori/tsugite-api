@@ -41,6 +41,7 @@
 
 .result-table thead th { white-space: nowrap; }
 .result-table .btn { white-space: nowrap; }
+.result-table td > details + .btn-grouping { margin-block-start: var(--action-gap); }
 @media (max-width: 780px) {
   .mast .mode-label { display: inline; }
   #app:has(.workspace[data-nav="closed"]) .mast .project { display: none; }
