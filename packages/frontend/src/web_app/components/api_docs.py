@@ -552,7 +552,7 @@ def try_operation(
                 document.getElementById(prefix + "-curl").textContent
             )
             notice = document.getElementById(prefix + "-copied")
-            notice.textContent = "コピーしました"
+            notice.textContent = "✓ コピーしました"
             await asyncio.sleep(2)
             notice.textContent = ""
         except Exception:
@@ -569,21 +569,22 @@ def try_operation(
         t.h4("今回のcurlコマンド")
         t.p("シェル変数 ACCESS_TOKEN に、この認証情報の有効なアクセストークンを設定してください。")
         t.pre("", id=prefix + "-curl", classes="code")
-        t.button(
-            "コマンドをコピー",
-            type="button",
-            classes="btn",
-            on_click=lambda event: asyncio.ensure_future(copy_and_report()),
-        )
-        t.span("", role="status", id=prefix + "-copied")
-    t.button(
-        "この実行の業務操作履歴",
-        type="button",
-        classes="btn",
-        hidden=True,
-        id=prefix + "-audit",
-        on_click=audit_lookup,
-    )
+        with t.div(classes="btn-grouping"):
+            t.button(
+                "コマンドをコピー",
+                type="button",
+                classes="btn",
+                on_click=lambda event: asyncio.ensure_future(copy_and_report()),
+            )
+            t.button(
+                "この実行の業務操作履歴",
+                type="button",
+                classes="btn",
+                hidden=True,
+                id=prefix + "-audit",
+                on_click=audit_lookup,
+            )
+            t.span("", role="status", id=prefix + "-copied")
 
 
 def operation_definition(
