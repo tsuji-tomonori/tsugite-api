@@ -28,12 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "action-spacing",
-        "承認済み申請の操作から共通の余白を外す",
-        "packages/frontend/src/web_app/components/requests.py",
-        'with t.div(classes="btn-grouping"):\n                            btn("APIを開く"',
-        'with t.div():\n                            btn("APIを開く"',
-        "packages/frontend/tests/test_required_product_views.py::test_approved_request_links_to_client",
+        "product-tags",
+        "公開時の自動タグを再計算しない",
+        "packages/backend/src/app/core/product_tags.py",
+        "if not asset.auto_classified and asset_tags(asset):",
+        "if asset_tags(asset):",
+        "packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search",
     ),
     Mutation(
         "lambda-alerts",
@@ -162,6 +162,14 @@ MUTATIONS = (
         'ready = passed.issuperset(node["after"])',
         'ready = not node["after"] or bool(passed.intersection(node["after"]))',
         "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review[approvalflow.joinTest]",
+    ),
+    Mutation(
+        "action-spacing",
+        "承認済み申請の操作から共通の余白を外す",
+        "packages/frontend/src/web_app/components/requests.py",
+        'with t.div(classes="btn-grouping"):\n                            btn("APIを開く"',
+        'with t.div():\n                            btn("APIを開く"',
+        "packages/frontend/tests/test_required_product_views.py::test_approved_request_links_to_client",
     ),
     Mutation(
         "task-board",

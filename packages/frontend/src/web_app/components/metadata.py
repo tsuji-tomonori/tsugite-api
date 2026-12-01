@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from apis import client
 from apis import organization as organization_api
 from puepy import t
@@ -48,6 +50,45 @@ def field_list() -> None:
                         if data["admin"]:
                             with t.td():
                                 link("設定を編集", "metadata/edit/" + key)
+
+    if data["admin"] and "product_tags" in data:
+        asset_tag_editor(data["product_tags"])
+
+
+def asset_tag_editor(dictionary: dict[str, Any]) -> None:
+    """商品タグの名前と分類例を編集する。"""
+
+    async def save() -> None:
+        definitions = {}
+        for line in value("product-tag-dictionary").splitlines():
+            if not line.strip():
+                continue
+            name, separator, description = line.partition("｜")
+            name = name.strip()
+            if not separator or not name or not description.strip() or name in definitions:
+                raise client.InputError(
+                    "各行に重複しないタグ名と説明を全角の｜で区切って入力してください"
+                )
+            definitions[name] = description.strip()
+        saved = await organization_api.save_asset_tags(
+            {"revision": dictionary["revision"], "definitions": definitions}
+        )
+        ctx["workspace"]["product_tags"] = saved
+        ctx["message"] = "商品タグの分類辞書を保存しました"
+
+    with t.section(classes="box"):
+        t.h2("商品タグの自動分類")
+        field(
+            "タグ名｜説明・代表語（1行に1件）",
+            "product-tag-dictionary",
+            textarea=True,
+            text="\n".join(
+                name + "｜" + description for name, description in dictionary["definitions"].items()
+            ),
+            placeholder="配送｜配達 送り状 shipment delivery",
+        )
+        t.p("公開時に商品名・説明・OpenAPIと照合します。変更は次の公開から適用されます。")
+        btn("分類辞書を保存", save, primary=True)
 
 
 def field_editor() -> None:

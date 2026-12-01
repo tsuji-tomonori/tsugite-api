@@ -1,0 +1,69 @@
+"""分類辞書と商品タグの変更を公開・検索APIで再生する。"""
+
+import pytest
+
+from tests.support.catalog import FORM, headers
+from tests.support.quint import histories
+
+
+@pytest.mark.parametrize("states", histories("producttags"))
+def test_publication_tag_search(states, portal):
+    """最終承認で複数分類し、辞書変更後の再分類と手動指定を検索結果まで検証する。"""
+    owner, admin, reader = (headers(portal, role) for role in ("provider", "admin", "consumer"))
+    form = {
+        **FORM,
+        "spec": {
+            **FORM["spec"],
+            "paths": {
+                "/shipments": {
+                    "get": {"summary": "送り状を作成", "responses": {"200": {"description": "OK"}}}
+                }
+            },
+        },
+    }
+    row = portal.post("/api/apis", headers=owner, json=form).raise_for_status().json()
+    url = "/api/apis/" + row["id"]
+    for state in states:
+        op = state["op"]
+        if op in {"submit", "withdraw"}:
+            row = (
+                portal.put(url + "/publication", headers=owner, params={"published": op == "submit"})
+                .raise_for_status()
+                .json()
+            )
+        elif op == "approve":
+            row = (
+                portal.post(
+                    url + "/publication-decisions",
+                    headers=admin,
+                    json={"approved": True, "revision": row["revision"], "reason": "確認済み"},
+                )
+                .raise_for_status()
+                .json()
+            )
+        elif op == "configure":
+            portal.put(
+                "/api/workspace/product-tags",
+                headers=admin,
+                json={"revision": 0, "definitions": {"荷物": "送り状 配送"}},
+            ).raise_for_status()
+        elif op == "edit":
+            row = (
+                portal.put(
+                    url,
+                    headers=owner,
+                    params={"revision": row["revision"]},
+                    json={**form, "tags": ["手動"]},
+                )
+                .raise_for_status()
+                .json()
+            )
+        labels = set(state["labels"]["#set"])
+        assert set(row["tags"]) == labels
+        for label in ("在庫", "配送", "荷物", "手動"):
+            page = (
+                portal.get("/api/catalog-page", headers=reader, params={"tag": label})
+                .raise_for_status()
+                .json()
+            )
+            assert page["total"] == int(state["phase"] == "live" and label in labels)

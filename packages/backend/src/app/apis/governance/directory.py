@@ -8,6 +8,7 @@ from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
 from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
 from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
+from app.core.product_tags import tag_dictionary
 from app.core.workspace import ancestry, related_affiliations, retired_units, units
 from app.dependencies import DB, User
 from app.schemas import outputs
@@ -130,6 +131,7 @@ def workspace(actor: User, db: DB):
         subject: directory_fields(profiles.get(subject), accounts.get(subject)) for subject in people_ids
     }
     return {
+        **({"product_tags": tag_dictionary(db).model_dump()} if actor.admin else {}),
         "admin": actor.admin,
         "metadata_fields": list(fields_by_key.values()),
         "units": visible_units,
