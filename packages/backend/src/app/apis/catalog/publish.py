@@ -5,6 +5,7 @@ import json
 from app.apis.governance.directory import audit
 from app.core.catalog import event, listing, record
 from app.core.diagnostics import asset_object
+from app.core.product_tags import classify_publication
 from app.core.publication import (
     publication_policy,
     review_progress,
@@ -210,6 +211,7 @@ def decide_publication(
             ):
                 raise HTTPException(409, "接続設定を確認してください")
             probe(bindings[name])
+        classify_publication(db, a)
         record_release(db, a)
         a.published = True
         event(db, request, actor, a, "publish", a.owner)

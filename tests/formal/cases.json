@@ -1777,6 +1777,176 @@
       "removed": false
     }
   ],
+  "producttags.classifyTest": [
+    {
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "init",
+      "phase": "draft"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "submit",
+      "phase": "pending"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "approve",
+      "phase": "live"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "configure",
+      "phase": "live"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "withdraw",
+      "phase": "draft"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "submit",
+      "phase": "pending"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "manual": false,
+      "op": "approve",
+      "phase": "live"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "manual": false,
+      "op": "withdraw",
+      "phase": "draft"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "手動"
+        ]
+      },
+      "manual": true,
+      "op": "edit",
+      "phase": "draft"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "手動"
+        ]
+      },
+      "manual": true,
+      "op": "submit",
+      "phase": "pending"
+    },
+    {
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "手動"
+        ]
+      },
+      "manual": true,
+      "op": "approve",
+      "phase": "live"
+    }
+  ],
   "profiles.profileTest": [
     {
       "hasFullName": false,

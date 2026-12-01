@@ -259,7 +259,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（224項目）
+### バックエンド（228項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -277,17 +277,20 @@
 | 登録・編集したタグで検索でき、候補と件数には閲覧できる商品だけが反映される。 | — | [test_catalog_tag_selection](../../../packages/backend/tests/test_catalog_tags.py#L6) |
 | 空白だけのタグ、区切り文字、文字数や件数の上限超過を登録時に拒否する。 | — | [test_invalid_catalog_tags](../../../packages/backend/tests/test_catalog_tags.py#L57) |
 | 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L64) |
+| 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L74) |
+| 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L97) |
+| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L121) |
 | チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L17) |
 | 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L35) |
 | ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L44) |
 | 問い合わせの案内だけでは未送信で、送信後の回答は本人と管理者にだけ表示する。 | — | [test_inquiry_requires_explicit_submission_and_private_reply](../../../packages/backend/tests/test_chat_api.py#L59) |
 | APIが受け付けた質問をワーカーがDBで検索し、本人の受付番号で公開商品を取得できる。 | — | [test_async_chat_resolves_public_product_through_worker](../../../packages/backend/tests/test_chat_api.py#L82) |
 | 同じ受付番号の再送はワーカーを増やさず、本人が有効期間内に結果を取得できる。 | — | [test_worker_dispatch_and_result_lifecycle](../../../packages/backend/tests/test_chat_jobs.py#L11) |
-| モデルの辞書応答を返し、設定漏れ・関数エラー・壊れた応答では空の候補で処理を続ける。 | — | [test_worker_model_result_and_unavailable_model](../../../packages/backend/tests/test_chat_jobs.py#L55) |
-| 期限ちょうどのジョブは失敗として返し、遅れて届いたワーカーが上書きしない。 | — | [test_expired_job_returns_error_without_invoking_models](../../../packages/backend/tests/test_chat_jobs.py#L76) |
-| 重複した受付を抑止し、結果保存が競合した場合だけ先に書き込まれた結果を維持する。 | — | [test_concurrent_submission_and_result_updates](../../../packages/backend/tests/test_chat_jobs.py#L92) |
-| ワーカーの起動に失敗したときは失敗結果を保存し、受付側へ起動例外を返す。 | — | [test_worker_dispatch_failure_persists_retry_result](../../../packages/backend/tests/test_chat_jobs.py#L116) |
-| 消えたジョブは処理せず、保存先の障害は要求識別子を記録して再送可能にする。 | — | [test_unknown_job_and_worker_storage_failure](../../../packages/backend/tests/test_chat_jobs.py#L134) |
+| モデルの辞書応答を返し、設定漏れ・関数エラー・壊れた応答では空の候補で処理を続ける。 | — | [test_worker_model_result_and_unavailable_model](../../../packages/backend/tests/test_chat_jobs.py#L51) |
+| 期限ちょうどのジョブは失敗として返し、遅れて届いたワーカーが上書きしない。 | — | [test_expired_job_returns_error_without_invoking_models](../../../packages/backend/tests/test_chat_jobs.py#L72) |
+| 重複した受付を抑止し、結果保存が競合した場合だけ先に書き込まれた結果を維持する。 | — | [test_concurrent_submission_and_result_updates](../../../packages/backend/tests/test_chat_jobs.py#L88) |
+| ワーカーの起動に失敗したときは失敗結果を保存し、受付側へ起動例外を返す。 | — | [test_worker_dispatch_failure_persists_retry_result](../../../packages/backend/tests/test_chat_jobs.py#L112) |
+| 消えたジョブは処理せず、保存先の障害は要求識別子を記録して再送可能にする。 | — | [test_unknown_job_and_worker_storage_failure](../../../packages/backend/tests/test_chat_jobs.py#L130) |
 | 語句が一致しない質問も日本語埋め込みで公開商品に結び付ける。 | — | [test_model_resolves_paraphrase_with_hybrid_retrieval](../../../packages/backend/tests/test_chat_search.py#L12) |
 | 生成モデルに架空の案内文や無効な出典を渡されても、実在するガイドに戻す。 | — | [test_manual_answer_rejects_generated_text_outside_evidence](../../../packages/backend/tests/test_chat_search.py#L41) |
 | 対象外と判定した質問はおすすめという語を含んでも検索・生成を呼ばない。 | — | [test_strong_outside_decision_prevents_tools_and_generation](../../../packages/backend/tests/test_chat_search.py#L56) |
@@ -362,6 +365,7 @@
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |
 | 本人、別人、共有キーとマシンの権利を区別し、停止・失効を即時反映する。 | — | [test_entitlement_policy](../../../packages/backend/tests/test_quint_policy.py#L74) |
+| 最終承認で複数分類し、辞書変更後の再分類と手動指定を検索結果まで検証する。 | — | [test_publication_tag_search](../../../packages/backend/tests/test_quint_product_tags.py#L10) |
 | 最終承認の接続失敗で申請と版を保持し、再試行で一度だけ掲載する。 | — | [test_publication_review](../../../packages/backend/tests/test_quint_publication.py#L31) |
 | 公開申請の却下・修正・取り下げは以前の申請を終了し、古い判断では公開できない。 | — | [test_publication_rejection_and_edits](../../../packages/backend/tests/test_quint_publication.py#L103) |
 | 指名された利用者と提供プロジェクトのリーダーが順番に承認した場合だけ利用権を発行する。 | — | [test_named_and_project_usage_approvals](../../../packages/backend/tests/test_quint_publication.py#L136) |
@@ -488,7 +492,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（271項目）
+### フロントエンド（272項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -660,6 +664,7 @@
 | 任意属性の値に利用者を割り当てると、その値を対象に役割名とリーダー権限を保存する。 | — | [test_assign_role_in_attribute_group](../../../packages/frontend/tests/test_required_people_metadata.py#L219) |
 | 公開された値名は一覧で読めるが、名簿が提供されていない値の利用者や役割は表示されない。 | — | [test_public_group_value_without_roster](../../../packages/frontend/tests/test_required_people_metadata.py#L241) |
 | プロフィールに本人の割当てがなければ他人の属性値や役割を表示しない。 | — | [test_profile_with_no_values](../../../packages/frontend/tests/test_required_people_metadata.py#L255) |
+| 管理者がタグの説明を更新し、空行を取り除いた辞書と版番号を送信する。 | — | [test_product_tag_dictionary_editor](../../../packages/frontend/tests/test_required_people_metadata.py#L268) |
 | 対象者を選んで許可操作の保存または継承を選ぶと、該当する利用者とAPIに変更を適用する。 | 個別制限を設け、参照操作だけを保存する<br>選択をすべて外して保存すると個別許可は0件になる<br>個別設定を解除して利用申請の許可範囲を継承する | [test_person_operation_policy](../../../packages/frontend/tests/test_required_people_permissions.py#L41) |
 | プロジェクトのトークン上限を開き、上位上限を確認して個別上限の設定・解除ができる。 | 上位から継承していた有効期間に19分の上限を設定する<br>個別上限を空欄に戻し上位組織の上限を継承する | [test_project_token_limit](../../../packages/frontend/tests/test_required_people_permissions.py#L100) |
 | 部署の一覧を開くと部署だけを10件ずつ表示し、名称から詳細へ進める。 | 最初の10件を部署の表に表示する<br>次ページには残り2件だけ表示する | [test_department_directory_pages](../../../packages/frontend/tests/test_required_people_workspace.py#L34) |

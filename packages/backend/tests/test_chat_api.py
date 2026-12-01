@@ -50,7 +50,7 @@ def test_invalid_worker_step_returns_first_visible_guide_step(portal, monkeypatc
     guide = manual["guides"][0]
     saved = {"kind": "manual", "answer": "", "keys": [guide["id"]], "focus": [guide["id"], "2"]}
     monkeypatch.setenv("CHAT_WORKER", "worker")
-    monkeypatch.setattr(jobs, "status", lambda subject, job_id: saved)
+    monkeypatch.setattr(jobs, "status", lambda subject, job_id, **kwargs: saved)
     reply = portal.get("/api/chat", headers=consumer, params={"job_id": key})
     assert reply.status_code == 200
     assert reply.json()["answer"] == guide["steps"][0]
@@ -113,4 +113,12 @@ def test_async_chat_resolves_public_product_through_worker(portal, monkeypatch):
     result = portal.get("/api/chat", headers=consumer, params=params).raise_for_status().json()
     assert result["kind"] == "catalog"
     assert [row["id"] for row in result["products"]] == [product]
+    report = (
+        portal.get(
+            "/api/catalog-interest", headers=headers(portal, "admin"), params={"asset_id": product}
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert [entry["question"] for entry in report["history"]] == ["在庫を確認できるAPIを探したい"]
     assert portal.get("/api/chat", headers=provider, params=params).status_code == 404

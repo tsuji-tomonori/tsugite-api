@@ -6,7 +6,7 @@ module catalog_activity {
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val secondaryIndexes = [["at"]]
   pure val crud = Set("C", "R")
-  pure val createdAt = 16
+  pure val createdAt = 17
   pure val additions: List[(int, str)] = []
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"

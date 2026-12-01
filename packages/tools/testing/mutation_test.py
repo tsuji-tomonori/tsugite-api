@@ -36,6 +36,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
     ),
     Mutation(
+        "product-tags",
+        "公開時の自動タグを再計算しない",
+        "packages/backend/src/app/core/product_tags.py",
+        "if not asset.auto_classified and asset_tags(asset):",
+        "if asset_tags(asset):",
+        "packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search",
+    ),
+    Mutation(
         "lambda-alerts",
         "上限を超えた障害ログの後半を失う",
         "packages/infra/src/ops/notify.py",

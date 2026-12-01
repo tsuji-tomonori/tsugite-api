@@ -68,7 +68,7 @@ def chat_result(
     db: DB,
 ):
     if os.getenv("CHAT_WORKER"):
-        result = jobs.status(actor.subject, job_id)
+        result = jobs.status(actor.subject, job_id, include_question=True)
     else:
         with _lock:
             result = _local.get(jobs.key_for(actor.subject, job_id))

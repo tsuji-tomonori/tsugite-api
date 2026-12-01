@@ -3,6 +3,8 @@
 from datetime import datetime
 from typing import Literal, NotRequired, TypedDict
 
+from app.schemas.metadata import AssetTagDictionary
+
 
 #: サーバー内部のエラー
 class InternalServerError(TypedDict):
@@ -221,6 +223,8 @@ class Affiliation(Person):
 
 #: 組織構成と利用者の所属一覧
 class Workspace(TypedDict):
+    #: 管理者が編集できる商品タグの分類辞書
+    product_tags: NotRequired[AssetTagDictionary]
     #: 設定可能なメタデータ項目
     metadata_fields: list[MetadataField]
     #: 全体管理者か

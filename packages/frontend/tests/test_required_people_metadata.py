@@ -263,3 +263,20 @@ def test_profile_with_no_values(portal_module: Module) -> None:
     dom = render(profile.person_metadata, tree, "operator")[1]
     assert "統括" not in content(dom)
     assert "社員" not in content(dom)
+
+
+def test_product_tag_dictionary_editor(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
+    """管理者がタグの説明を更新し、空行を取り除いた辞書と版番号を送信する。"""
+    tree = metadata_directory(admin=True)
+    tree["product_tags"] = {"revision": 2, "definitions": {"配送": "荷物"}}
+    screen = enter(portal_module, monkeypatch, "metadata", tree)
+    view = portal_module("components.metadata")
+    api = portal_module("apis.organization")
+    buttons = Buttons(portal_module("components.controls"))
+    monkeypatch.setattr(view, "btn", buttons)
+    saved = AsyncMock(return_value={"revision": 3, "definitions": {"在庫": "棚卸"}})
+    monkeypatch.setattr(api, "save_asset_tags", saved)
+    assert "配送｜荷物" in content(render(screen.view)[1])
+    monkeypatch.setattr(view, "value", lambda name: " 在庫｜ 棚卸 \n\n")
+    buttons.click("分類辞書を保存")
+    saved.assert_awaited_once_with({"revision": 2, "definitions": {"在庫": "棚卸"}})
