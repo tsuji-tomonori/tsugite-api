@@ -136,6 +136,7 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .field > span { margin-bottom: 8px; }
 .scope-choice { display: block; margin-block: var(--action-gap); }
 label.compact-row { margin-block: 8px; }
+fieldset > legend[data-required="true"]::before,
 label:has(> :is(input, select, textarea)[required]) > span:first-of-type::before {
   content: "*" / "";
   color: light-dark(#b42318, #ff928a);

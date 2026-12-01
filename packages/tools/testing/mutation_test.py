@@ -621,11 +621,19 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "編集画面だけAPI名の必須指定を外す",
+        "packages/frontend/src/web_app/components/listing_editor.py",
+        'field("API名", "name", text=item.get("name", ""))',
+        'field("API名", "name", text=item.get("name", ""), required=not bool(item))',
+        "packages/frontend/tests/test_input_labels.py::test_editor_required_labels[edit/stock]",
+    ),
+    Mutation(
+        "frontend",
         "必須入力の記号をラベル末尾に移す",
         "packages/frontend/public/ui.css",
         "span:first-of-type::before",
         "span:first-of-type::after",
-        "tests/e2e/browser/test_input_labels.py::test_required_label_colors",
+        "tests/e2e/browser/test_rendered_input_labels.py::test_required_label_colors",
     ),
     Mutation(
         "frontend",
