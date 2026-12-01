@@ -222,8 +222,8 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 "仕様や接続先を変えると全環境の利用権と申請を終了します。利用条件のみの変更では、変更した環境で再申請が必要です。"
             )
         with t.div(classes="btn-grouping"):
-            btn("変更を保存" if asset else "下書きを保存", register, False, definition)
-            btn("保存して公開申請", register, True, definition, primary=True)
+            btn("変更を保存" if asset else "下書きを保存", register, False, definition, intent="execute")
+            btn("保存して公開申請", register, True, definition, intent="execute")
 
 
 def editor() -> None:

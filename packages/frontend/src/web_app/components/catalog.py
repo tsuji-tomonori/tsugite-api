@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from actions.catalog import clear_search, jump_page, search, turn_page
+from content.button_style import button_classes
 from content.guide_search import search as search_guides
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
@@ -51,7 +52,7 @@ def cards() -> None:
                     options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)],
                     text=ctx["tag"],
                 )
-                t.button("検索", type="submit", classes="btn btn-primary")
+                t.button("検索", type="submit", classes=button_classes("view"))
     if not inventory and ctx["query"] and not ctx["env"]:
         matches = search_guides(ctx["query"])
         if matches:
@@ -66,7 +67,7 @@ def cards() -> None:
             t.h3("該当するAPIはありません。")
             t.p("キーワード・提供環境・タグを変更して検索してください。")
             if filtered:
-                btn("条件をクリア", clear_search)
+                btn("条件をクリア", clear_search, intent="view")
         return
     headings = ["API名", "用途", "提供元", "提供環境"]
     if inventory:
@@ -88,7 +89,7 @@ def cards() -> None:
     if pages > 1:
         with t.div(classes="pager"):
             if page > 1:
-                btn("前へ", turn_page, page - 1)
+                btn("前へ", turn_page, page - 1, intent="view")
             t.span(f"{start}–{min(count, page * size)} 件を表示")
             t.span(f"{page} / {pages} ページ")
             with t.form(classes="btn-grouping", on_submit=action(jump_page)):
@@ -102,6 +103,6 @@ def cards() -> None:
                         value=page,
                         required=input_rule("catalog-page"),
                     )
-                t.button("移動", type="submit", classes="btn")
+                t.button("移動", type="submit", classes=button_classes("view"))
             if page < pages:
-                btn("次へ", turn_page, page + 1)
+                btn("次へ", turn_page, page + 1, intent="view")
