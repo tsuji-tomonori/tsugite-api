@@ -140,7 +140,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:36](../../../packages/backend/src/app/apis/catalog/detail.py#L36) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:98](../../../packages/backend/src/app/apis/catalog/detail.py#L98) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:65](../../../packages/backend/src/app/apis/catalog/detail.py#L65) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:80](../../../packages/backend/src/app/apis/catalog/detail.py#L80) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |
