@@ -533,6 +533,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "最近使った商品の並び順を逆にする",
+        "packages/frontend/src/web_app/components/request_history.py",
+        "asset_links(recent, assets)",
+        "asset_links(recent[::-1], assets)",
+        "packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links",
+    ),
+    Mutation(
+        "frontend",
         "履歴を別の利用者にも表示する",
         "packages/frontend/src/web_app/runtime/request_history.py",
         'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
