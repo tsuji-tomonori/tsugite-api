@@ -87,18 +87,6 @@ def test_credential_modes_and_validity(portal_module: Module, manager: bool, lim
         assert label in content(dom)
 
 
-def test_legacy_key_scope_and_project(portal_module: Module) -> None:
-    """従来キーの発行では対象プロジェクト、共有・本人限定と承認済みのAPIを選べる。"""
-    view = portal_module("components.keys")
-    dom = render(
-        view.key_form, [("stock", "在庫管理")], [{"id": "inv", "name": "棚卸照会"}], AsyncMock()
-    )[1]
-    text = content(dom)
-    for label in ("在庫管理", "共有", "本人", "棚卸照会"):
-        assert label in text
-    assert any(o.getAttribute("value") == "stock" for o in dom.getElementsByTagName("option"))
-
-
 def test_issue_app_with_selected_operation(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -137,7 +125,7 @@ def test_issue_app_with_selected_operation(
         buttons,
         reload,
     )
-    buttons.click("認証情報を発行")
+    buttons.click("APIキーを発行")
     submitted.assert_awaited_once()
     assert submitted.await_args is not None
     body = submitted.await_args.args[0]
@@ -186,6 +174,11 @@ def test_key_directory_explains_each_method(portal_module: Module) -> None:
         key_assets=[{"id": "inventory", "name": "棚卸照会"}],
     )
     dom = render(keys.keys_view)[1]
+    tables = dom.getElementsByTagName("table")
+    assert len(tables) == 1 and tables[0].getAttribute("aria-label") == "APIキー一覧"
+    summaries = [content(el) for el in dom.getElementsByTagName("summary")]
+    assert summaries.count("APIキーを作成") == 1
+    assert "従来のAPIキー" not in content(dom)
     for mode in ("bearer", "app", "system"):
         row = content(row_with(dom, f"棚卸-{mode}"))
         for label in ("30分", "20分", "GET /stock", "在庫管理"):
@@ -366,7 +359,7 @@ def test_issue_whole_api_access(
         buttons,
         AsyncMock(),
     )
-    buttons.click("認証情報を発行")
+    buttons.click("APIキーを発行")
     assert received.await_args is not None
     data = received.await_args.args[0]
     assert (data["project"], data["name"], data["mode"], data["api_ids"]) == (
@@ -376,77 +369,6 @@ def test_issue_whole_api_access(
         expected_apis,
     )
     assert (data["ttl_minutes"], data["refresh_minutes"]) == (30, 19)
-
-
-@pytest.mark.parametrize(
-    ("kind", "scope", "assets"),
-    [
-        pytest.param(
-            "shared",
-            "all",
-            [],
-            id="shared-all",
-            marks=pytest.mark.case_detail("共有キーは承認済みのAPI全体に発行できる"),
-        ),
-        pytest.param(
-            "personal",
-            "selected",
-            ["inventory"],
-            id="personal-specific",
-            marks=pytest.mark.case_detail("本人限定キーは指定したAPIだけに発行できる"),
-        ),
-    ],
-)
-def test_issue_legacy_key(
-    portal_module: Module, monkeypatch: pytest.MonkeyPatch, kind: str, scope: str, assets: list[str]
-) -> None:
-    """従来キーの発行フォームが選択した範囲で発行し、受け取ったキーを利用者に提示する。"""
-
-    page = portal_module("components.keys")
-    api = portal_module("apis.access")
-    ui = portal_module("runtime.portal_ui")
-    js = portal_module("js")
-    inputs = {"key-name": "棚卸担当", "key-project": "stock", "key-scope": scope, "key-kind": kind}
-    ui.ctx.update(
-        me=member(),
-        workspace=workspace([unit("stock", "在庫移行", "project")]),
-        keys=[],
-        key_assets=[{"id": "inventory", "name": "在庫照会"}, {"id": "delivery", "name": "配送照会"}],
-    )
-    attrs = {
-        "getElementById": lambda key: SimpleNamespace(
-            checked=key == "key-asset-inventory", value=inputs.get(key, "")
-        )
-    }
-    monkeypatch.setattr(page, "value", inputs.__getitem__)
-    monkeypatch.setattr(js, "document", SimpleNamespace(**attrs), raising=False)
-    monkeypatch.setattr(page, "document", js.document, raising=False)
-    create = AsyncMock(return_value={"secret": "tsu_example_value", "id": "k-issued"})
-    monkeypatch.setattr(api, "create_key", create)
-    monkeypatch.setattr(page, "load", AsyncMock())
-    controls = portal_module("components.controls")
-    buttons = Buttons(controls)
-
-    monkeypatch.setattr(page, "btn", buttons)
-    render(page.keys_view)
-    buttons.click("キーを発行")
-    assert create.await_args is not None
-    assert create.await_args.args[0] == {
-        "name": "棚卸担当",
-        "project": "stock",
-        "kind": kind,
-        "api_ids": assets,
-    }
-    issued_page = render(page.keys_view)[1]
-    assert "tsu_example_value" in issued_page.toxml()
-    copy = AsyncMock()
-    monkeypatch.setattr(
-        js.window, "navigator", SimpleNamespace(clipboard=SimpleNamespace(writeText=copy)), raising=False
-    )
-    buttons.click("キーをコピー")
-    copy.assert_awaited_once_with("tsu_example_value")
-    buttons.click("表示を閉じる")
-    assert "tsu_example_value" not in render(page.keys_view)[1].toxml()
 
 
 @pytest.mark.parametrize(
@@ -582,7 +504,7 @@ def test_revoke_selected_key(
     revoke = AsyncMock(return_value={})
     monkeypatch.setattr(api, "delete_key", revoke)
     render(keys.keys_view)
-    buttons.click("キーを失効" if mode == "legacy" else "認証情報を失効")
+    buttons.click("APIキーを失効")
     if confirm:
         revoke.assert_awaited_once_with(f"key-{mode}")
     else:
@@ -673,7 +595,7 @@ def test_correct_incomplete_credential_form(
         AsyncMock(),
     )
     with pytest.raises(ValueError, match=error_label):
-        buttons.click("認証情報を発行")
+        buttons.click("APIキーを発行")
     submit.assert_not_awaited()
 
 
@@ -756,40 +678,6 @@ def test_shared_legacy_key_status_and_usage(portal_module: Module, active: bool,
         assert row.getElementsByTagName("details")
     else:
         assert not row.getElementsByTagName("button")
-
-
-def test_missing_target_on_specific_legacy_key(
-    portal_module: Module, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """個別APIを選ぶ本人限定キーでAPIを指定し忘れた場合、選択を求めて発行を止める。"""
-    page = portal_module("components.keys")
-    ui = portal_module("runtime.portal_ui")
-    api = portal_module("apis.access")
-    controls = portal_module("components.controls")
-    ui.ctx.update(
-        me=member(),
-        workspace=workspace([unit("stock", "在庫移行", "project")]),
-        keys=[],
-        key_assets=[{"name": "棚卸API", "id": "inv"}],
-    )
-    buttons = Buttons(controls)
-    monkeypatch.setattr(page, "btn", buttons)
-    values = {
-        "key-name": "棚卸",
-        "key-project": "stock",
-        "key-kind": "personal",
-        "key-scope": "selected",
-    }
-    monkeypatch.setattr(page, "value", values.__getitem__)
-    monkeypatch.setattr(
-        page, "document", SimpleNamespace(getElementById=lambda _: SimpleNamespace(checked=False))
-    )
-    create = AsyncMock()
-    monkeypatch.setattr(api, "create_key", create)
-    render(page.keys_view)
-    with pytest.raises(ValueError, match="API"):
-        buttons.click("キーを発行")
-    create.assert_not_awaited()
 
 
 def test_cancel_application_secret_rotation(

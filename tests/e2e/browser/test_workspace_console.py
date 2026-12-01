@@ -128,28 +128,19 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             leader.goto(url)
             leader.get_by_role("button", name="利用チーム", exact=True).click()
             expect(leader.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
-            menu(leader, re.compile("APIキー"))
-            for name, kind, scope in (
-                ("在庫試験用", "personal", "selected"),
-                ("経理共有", "shared", "all"),
+            for name, kind, scopes in (
+                ("在庫試験用", "personal", [asset]),
+                ("経理共有", "shared", []),
             ):
-                open_form(leader, "APIキーを作成")
-                leader.get_by_label("キー名", exact=True).fill(name)
-                leader.get_by_label("プロジェクト", exact=True).select_option("finance")
-                leader.get_by_label("キーの種類").select_option(kind)
-                leader.get_by_label("APIの範囲").select_option(scope)
-                if scope == "selected":
-                    open_form(leader, "対象APIを選ぶ")
-                    leader.get_by_label("在庫", exact=True).check()
-                leader.get_by_role("button", name="キーを発行").click()
-                expect(leader.locator("#issued-secret")).to_be_visible()
-                # Never capture or retain a newly issued credential in test artifacts.
-                try:
-                    assert len(leader.locator("#issued-secret").inner_text()) >= 24
-                finally:
-                    leader.get_by_role("button", name="表示を閉じる").click()
-                    expect(leader.locator("#issued-secret")).to_have_count(0)
-                expect(leader.get_by_role("rowheader", name=name, exact=True)).to_be_visible()
+                api.post(
+                    "/api/keys",
+                    headers=user,
+                    json={"name": name, "kind": kind, "project": "finance", "api_ids": scopes},
+                ).raise_for_status()
+            menu(leader, re.compile("APIキー"))
+            table = leader.get_by_role("table", name="APIキー一覧")
+            for name in ("在庫試験用", "経理共有"):
+                expect(table.get_by_role("rowheader", name=name, exact=True)).to_be_visible()
 
             capture(leader, "keys", "同じプロジェクトの本人専用キーと共有キー。範囲と状態を確認")
             records = api.get("/api/keys", headers=user).raise_for_status().json()

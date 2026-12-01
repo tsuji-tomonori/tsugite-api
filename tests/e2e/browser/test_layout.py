@@ -45,10 +45,13 @@ def assert_button_markers(page: Page) -> None:
 def assert_action_spacing(page: Page) -> None:
     """各操作のクリック領域の間隔を、折り返しや入れ子の配置も含めて実測する。"""
     actions = page.locator(
-        'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label'
+        """button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label,
+        .content .resource-table, .content .table-scroll, .content table"""
     )
     violations = actions.evaluate_all("""elements => {
-        const controls = elements.filter(el => el.checkVisibility({visibilityProperty: true}));
+        const tableBox = el => el.matches('.resource-table, .table-scroll, table');
+        const controls = elements.filter(el => el.checkVisibility({visibilityProperty: true}) &&
+            !(el.matches('table') && el.parentElement.closest('.resource-table, .table-scroll')));
         const label = el => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 24) || el.id;
         const boxes = controls.flatMap(el => [...el.getClientRects()]
             .filter(r => r.width && r.height).map(r => ({el, r}))).sort((a, b) => a.r.top - b.r.top);
@@ -62,7 +65,9 @@ def assert_action_spacing(page: Page) -> None:
                     a.el.control === b.el || b.el.control === a.el) continue;
                 const dx = Math.max(a.r.left - b.r.right, b.r.left - a.r.right);
                 const gap = Math.max(dx, dy);
-                let minimum = 4;
+                const table = tableBox(a.el) || tableBox(b.el);
+                if (table && (!a.el.closest('.content') || !b.el.closest('.content'))) continue;
+                let minimum = table ? 8 : 4;
                 if (a.el.matches('.btn') && b.el.matches('.btn')) minimum = 16;
                 if (a.el.parentElement === b.el.parentElement) {
                     if (a.el.parentElement.matches('.time-chart')) minimum = 0;
@@ -147,7 +152,15 @@ def inspect_screen(page: Page, case: pytest.Item, role: str, label: str) -> None
         )
         page.set_viewport_size({"width": width, "height": 900})
         try:
+            if role == "consumer" and label == "APIキー":
+                expect(
+                    page.get_by_role("table", name="APIキー一覧").get_by_text("余白検証用")
+                ).to_be_visible()
             assert_layout(page)
+            if role == "consumer" and label == "APIキー":
+                capture_image(
+                    case, "layout", page, f"api-key-table-{width}", f"APIキー一覧・画面幅{width}px"
+                )
             if role == "consumer" and label == "自分の申請":
                 row = (
                     page.get_by_role("row")
@@ -203,6 +216,20 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
         ).raise_for_status()
         with httpx.Client(base_url=url, trust_env=False) as portal:
             approved(portal, headers(portal, "provider"), headers(portal, "consumer"))
+        consumer = {
+            "Authorization": "Bearer "
+            + api.post("demo/consumer").raise_for_status().json()["access_token"]
+        }
+        api.post(
+            "credentials",
+            headers=consumer,
+            json={
+                "name": "余白検証用",
+                "mode": "bearer",
+                "kind": "personal",
+                "project": "finance",
+            },
+        ).raise_for_status()
         roles = ["consumer", "provider", "admin", "auditor"]
         for unit in ("planning", "finance"):
             email = unit + "@example.org"
@@ -260,3 +287,23 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                     inspect_details(page, label, request.node, role)
                 page.close()
             browser.close()
+
+
+def test_table_action_clearance() -> None:
+    """表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。"""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.set_content("""<main class="content"><button>前</button>
+            <section class="resource-table"><table><tr><td><button>行内</button></td></tr></table></section>
+            <details><summary>後</summary></details></main>""")
+        for before, after in ((8, 8), (7, 8), (8, -4)):
+            page.locator("section").evaluate(
+                "(el, m) => el.style.marginBlock = m", f"{before}px {after}px"
+            )
+            if before == after == 8:
+                assert_action_spacing(page)
+            else:
+                with pytest.raises(AssertionError, match="前|後"):
+                    assert_action_spacing(page)
+        browser.close()

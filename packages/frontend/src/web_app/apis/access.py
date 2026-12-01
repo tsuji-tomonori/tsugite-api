@@ -43,11 +43,6 @@ async def key_assets() -> list[dict[str, Any]]:
     return await client.request_rows("/key-assets")
 
 
-async def create_key(data: dict[str, Any]) -> dict[str, Any]:
-    """キーを作成する。"""
-    return await client.request_object("/keys", "POST", data)
-
-
 async def delete_key(key: str) -> None:
     """キーを削除する。"""
     await client.api("/keys/" + quote(key, safe=""), "DELETE")

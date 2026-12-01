@@ -1,4 +1,4 @@
-"""ログイン中のポータルで三方式の認証情報を発行し、有効期間の変更、実時間での更新、シークレット変更、失効を確かめる。"""
+"""ログイン中のポータルで三方式のAPIキーを発行し、有効期間の変更、実時間での更新、シークレット変更、失効を確かめる。"""
 
 import hashlib
 import os
@@ -56,21 +56,21 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 content="#credential-value-secret,#credential-value-token{color:transparent!important}"
             )
             for mode, label in result_labels.items():
-                page.locator("summary").filter(has_text="認証情報を作成").click()
+                page.locator("summary").filter(has_text="APIキーを作成").click()
                 page.get_by_label("発行先プロジェクト").select_option("finance")
                 page.get_by_role("button", name="発行条件を確認").click()
-                page.get_by_label("認証情報の名前").fill(label)
+                page.get_by_label("APIキーの名前").fill(label)
                 page.get_by_label("認証方式", exact=True).select_option(mode)
                 page.get_by_label("対象APIの選び方").select_option("selected")
                 page.locator("#cred-api-list").get_by_label("在庫", exact=True).check()
                 page.get_by_label("在庫で許可する操作").select_option("selected")
                 page.get_by_label("GET /items", exact=True).check()
                 if mode == "app":
-                    page.get_by_label("認証情報の所有者").select_option("shared")
+                    page.get_by_label("APIキーの所有者").select_option("shared")
                     page.get_by_label("アプリを利用できる人").select_option("selected")
                     page.get_by_label("consumer（佐藤 花子）", exact=True).check()
                 if mode == "system":
-                    expect(page.get_by_label("認証情報の所有者")).to_be_disabled()
+                    expect(page.get_by_label("APIキーの所有者")).to_be_disabled()
                 ttl = page.get_by_label("トークンの有効期限（分）")
                 expect(ttl).to_have_attribute("max", "15")
                 ttl.fill("10")
@@ -83,7 +83,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "application-grant",
                         "利用者とOpenAPIの操作を選び、10分の有効期限と5分後の更新開始を設定",
                     )
-                page.get_by_role("button", name="認証情報を発行", exact=True).click()
+                page.get_by_role("button", name="APIキーを発行", exact=True).click()
                 output = page.locator("#credential-value-" + ("token" if mode == "bearer" else "secret"))
                 expect(output).to_be_visible()
                 if mode == "bearer":
@@ -145,7 +145,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             assert hashlib.sha256(renewed.encode()).digest() != hashlib.sha256(value.encode()).digest()
             assert api.get(path, headers={"Authorization": "Bearer " + renewed}).is_success
             page.get_by_role("button", name="秘密の表示を閉じる").click()
-            live.get_by_role("button", name="認証情報を失効").click()
+            live.get_by_role("button", name="APIキーを失効").click()
             expect(live.get_by_text("失効済み", exact=False)).to_be_visible()
             assert api.get(path, headers={"Authorization": "Bearer " + value}).status_code in (401, 403)
             assert api.get(path, headers={"Authorization": "Bearer " + renewed}).status_code in (

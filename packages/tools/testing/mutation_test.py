@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "table-spacing",
+        "表と操作の最小余白を通常の操作同士と同じ値に下げる",
+        "tests/e2e/browser/test_layout.py",
+        "let minimum = table ? 8 : 4;",
+        "let minimum = 4;",
+        "tests/e2e/browser/test_layout.py::test_table_action_clearance",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",
