@@ -25,6 +25,7 @@
 
 - 受入テスト `packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
+- 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 - 公開操作 `portal/save_asset_tags_api_workspace_product_tags_put` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 
 
