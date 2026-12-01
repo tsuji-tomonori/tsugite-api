@@ -58,6 +58,13 @@ async def update_asset(asset_id: str, revision: int, data: dict[str, Any]) -> di
     return await client.request_object("/apis/" + asset_id + "?revision=" + str(revision), "PUT", data)
 
 
+async def preview_definition(source: str, json_file: bool) -> dict[str, Any]:
+    """入力中の定義を検証し、編集用のYAMLを取得する。"""
+    return await client.request_object(
+        "/definition-preview", "POST", {"source": source, "json_file": json_file}
+    )
+
+
 async def create_asset(data: dict[str, Any]) -> dict[str, Any]:
     """商品を登録する。"""
     return await client.request_object("/apis", "POST", data)

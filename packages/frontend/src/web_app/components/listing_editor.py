@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from actions.definition_preview import DefinitionEditor
 from actions.listing_editor import register
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
@@ -74,7 +75,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     """商品情報と環境別の利用条件を入力する欄を表示する。"""
     item = asset or {}
     t.p(
-        "出品する環境ごとに公開HTTPS URLを入力するか、割り当て済みの接続先を選びます。API名と説明はファイルから取り込めます。",
+        "出品する環境ごとに公開HTTPS URLを入力するか、割り当て済みの接続先を選びます。OpenAPI 3.0・3.1・3.2の定義ファイルからAPI名と説明を取り込めます。",
         classes="muted",
     )
 
@@ -169,23 +170,33 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             text=item.get("base_path", ""),
             placeholder="/inventory/v1",
         )
-        with t.label(classes="field"):
-            t.span("OpenAPIファイル（JSON）")
-            t.input(
-                id="spec-file",
-                type="file",
-                accept=".json,application/json",
-                classes="form-control",
-                required=input_rule("spec-file"),
-            )
-        field(
-            "またはOpenAPI定義を貼り付け（JSON）",
-            "spec",
-            textarea=True,
-            text=json.dumps(item.get("spec", SAMPLE), ensure_ascii=False, indent=2)
-            if asset or ctx["config"]["demo"]
-            else "",
-        )
+        definition = DefinitionEditor()
+        with t.div(id="definition-editor"):
+            with t.label(classes="field"):
+                t.span("OpenAPIファイル（YAML・JSON、500KB以内）")
+                t.input(
+                    id="spec-file",
+                    type="file",
+                    accept=".yaml,.yml,.json",
+                    required=input_rule("spec-file"),
+                    classes="form-control",
+                    aria_describedby="spec-status",
+                    on_change=definition.changed,
+                )
+            with t.label(classes="field"):
+                t.span("OpenAPI定義（貼り付け・修正）")
+                t.textarea(
+                    json.dumps(item.get("spec", SAMPLE), ensure_ascii=False, indent=2)
+                    if asset or ctx["config"]["demo"]
+                    else "",
+                    id="spec",
+                    required=input_rule("spec"),
+                    classes="form-control",
+                    aria_describedby="spec-status",
+                    on_input=definition.changed,
+                    on_change=definition.changed,
+                )
+            t.p(id="spec-status", role="status", aria_live="polite")
         if asset:
             if asset.get("publication_stage"):
                 t.p(
@@ -199,8 +210,8 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 "仕様や接続先を変えると全環境の利用権と申請を終了します。利用条件のみの変更では、変更した環境で再申請が必要です。"
             )
         with t.div(classes="btn-grouping"):
-            btn("変更を保存" if asset else "下書きを保存", register)
-            btn("保存して公開申請", register, True, primary=True)
+            btn("変更を保存" if asset else "下書きを保存", register, False, definition)
+            btn("保存して公開申請", register, True, definition, primary=True)
 
 
 def editor() -> None:
