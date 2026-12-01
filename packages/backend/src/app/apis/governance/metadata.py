@@ -6,10 +6,11 @@ from typing import Annotated
 from app.apis.governance.directory import audit
 from app.apis.governance.members import require_admin
 from app.core.metadata import BUILTIN_FIELDS
+from app.core.product_tags import DICTIONARY_KEY, tag_dictionary
 from app.dependencies import DB, User
 from app.schemas import outputs
 from app.schemas.errors import domain_errors
-from app.schemas.metadata import MetadataSettings
+from app.schemas.metadata import AssetTagDictionary, MetadataSettings
 from fastapi import APIRouter, HTTPException, Path, Request
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
@@ -60,3 +61,25 @@ def save_field(
         db.rollback()
         raise HTTPException(409, "項目設定が変更されました。再読み込みしてください") from exc
     return fields[key]
+
+
+#: 商品の公開時に使う分類タグと代表語を設定する
+@router.put(
+    "/workspace/product-tags", response_model=AssetTagDictionary, responses=domain_errors(403, 409)
+)
+def save_asset_tags(data: AssetTagDictionary, request: Request, actor: User, db: DB):
+    require_admin(actor)
+    row = db.get(DirectoryTree, DICTIONARY_KEY)
+    if data.revision != (row.revision if row else 0):
+        raise HTTPException(409, "商品タグの定義が変更されました。再読み込みしてください")
+    if row is None:
+        row = DirectoryTree(id=DICTIONARY_KEY)
+        db.add(row)
+    row.units = json.dumps(data.definitions, ensure_ascii=False)
+    audit(db, actor, request, "product-tags.save", "", "商品タグの分類辞書を更新")
+    try:
+        db.commit()
+    except (IntegrityError, StaleDataError) as exc:
+        db.rollback()
+        raise HTTPException(409, "商品タグの定義が変更されました。再読み込みしてください") from exc
+    return tag_dictionary(db)

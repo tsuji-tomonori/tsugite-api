@@ -613,6 +613,55 @@
 
 </details>
 
+<a id="assettagdictionary"></a>
+
+## 商品の自動分類に使うメタデータ（AssetTagDictionary）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 編集対象の版番号 | revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
+| タグ名とその説明・代表語の対応 | definitions | 必須 | オブジェクト、最大項目数 `64` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "definitions": {
+      "maxProperties": 64,
+      "patternProperties": {
+        "^[^,、，\\r\\n]+$": {
+          "maxLength": 300,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]+$",
+          "type": "string"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 40,
+        "minLength": 1
+      },
+      "title": "タグ名とその説明・代表語の対応",
+      "type": "object"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "編集対象の版番号",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "definitions"
+  ],
+  "title": "商品の自動分類に使うメタデータ",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="audit"></a>
 
 ## 監査履歴の明細（Audit）
@@ -6271,6 +6320,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 管理者が編集できる商品タグの分類辞書 | product_tags | 任意 | [商品の自動分類に使うメタデータ（AssetTagDictionary）](#assettagdictionary) |
 | 設定可能なメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](#metadatafield) |
 | 全体管理者か | admin | 必須 | 真偽値 |
 | 部署・プロジェクトの一覧 | units | 必須 | 配列 / [部署・プロジェクトの登録情報（Unit）](#unit) |
@@ -6316,6 +6366,10 @@
       },
       "title": "自分が所属する組織",
       "type": "array"
+    },
+    "product_tags": {
+      "$ref": "#/components/schemas/AssetTagDictionary",
+      "title": "管理者が編集できる商品タグの分類辞書"
     },
     "titles": {
       "items": {
