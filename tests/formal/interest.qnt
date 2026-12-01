@@ -8,7 +8,7 @@ module interest {
     mode' = rule, leader' = led,
     allowed' = (rule == "members" or (rule == "leaders" and led))
   }
-  action init = configure("off", false)
+  action init = all { mode' = "off", leader' = false, allowed' = false }
   action step = {
     nondet rule = Set("off", "members", "leaders").oneOf()
     nondet led = Bool.oneOf()

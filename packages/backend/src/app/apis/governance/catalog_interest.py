@@ -16,7 +16,7 @@ from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import case, distinct, func, select
-from tsugite_db.models import Asset, CatalogActivity, Member
+from tsugite_db.models import Asset, CatalogActivity
 
 router = APIRouter()
 PAGE_SIZE = 25
@@ -24,16 +24,22 @@ PAGE_SIZE = 25
 
 def population(db, tree, unit):
     if not unit and not local_demo():
-        deleted = set(db.scalars(select(Member.subject).where(Member.deleted.is_(True))))
         #: 利用者・グループの管理（Cognitoユーザープール） / 登録人数を全ページから集計
         users = boto3.client("cognito-idp").get_paginator("list_users")
-        return sum(
-            1
-            for page in users.paginate(UserPoolId=pool())
-            for user in page["Users"]
-            if user.get("Enabled", True)
-            and any(a["Name"] == "sub" and a["Value"] not in deleted for a in user["Attributes"])
-        )
+        total = 0
+        for page in users.paginate(UserPoolId=pool()):
+            subjects = {
+                attr["Value"]
+                for user in page["Users"]
+                if user.get("Enabled", True)
+                for attr in user["Attributes"]
+                if attr["Name"] == "sub"
+            }
+            accounts = directory_accounts(db, subjects)
+            total += sum(
+                1 for subject in subjects if subject not in accounts or not accounts[subject].deleted
+            )
+        return total
     people, rows = roster(db, current_groups=True)
     if not unit:
         return len(people)
