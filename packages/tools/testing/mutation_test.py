@@ -60,6 +60,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
     ),
     Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
+    ),
+    Mutation(
         "definition-preview",
         "古いファイルの検証結果で新しい入力を上書きする",
         "packages/frontend/src/web_app/actions/definition_preview.py",
