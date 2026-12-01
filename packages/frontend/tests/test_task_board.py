@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from types import ModuleType
+from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -132,7 +133,7 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     view = portal_module("components.task_board")
     view.ctx["me"] = {"admin": False, "subject": "me"}
     base = dict(id="item", name="在庫", publication_stage="provider", revision=3)
-    board = dict(
+    board: dict[str, Any] = dict(
         grants=[],
         unanswered=[],
         answered=[],

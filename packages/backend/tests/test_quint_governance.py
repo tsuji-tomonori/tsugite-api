@@ -50,6 +50,8 @@ def test_private_inquiry_history(states, portal, monkeypatch):
     original = Session.get
     for step in states:
         op = step["operation"]
+        if op == "init":
+            assert portal.put(f"/api/inquiries/{key}/confirmation", headers=user).status_code == 404
         if op == "beginReply":
             with Session(engine()) as reader:
                 pending = reader.get_one(Inquiry, key.hex)

@@ -57,6 +57,22 @@ def test_project_task_assignment(states, portal):
                 assert set(subjects[n] for n in tokens) <= candidates
                 assert subjects["applicant"] not in candidates
                 assert portal.get(assignment, headers=user, params=params).status_code == 403
+                missing = {**params, "key": "unknown"}
+                assert portal.get(assignment, headers=tokens["first"], params=missing).status_code == 404
+                assert (
+                    portal.put(
+                        assignment, headers=tokens["first"], json={**missing, "subject": None}
+                    ).status_code
+                    == 404
+                )
+                assert (
+                    portal.get(
+                        assignment,
+                        headers=tokens["first"],
+                        params={**params, "revision": card["revision"] + 1},
+                    ).status_code
+                    == 409
+                )
             elif op == "assign":
                 if step["stale"]:
                     params["revision"] -= 1
