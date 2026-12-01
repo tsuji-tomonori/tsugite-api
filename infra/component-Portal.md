@@ -32,12 +32,17 @@
 | --- | --- | --- |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-CDKBucketDeployment512MiB-ServiceRole` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-AlertFilter` |
 | `Architectures[0]` | 機能が支える指示セットのアーキテクチャ。 | `arm64` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
 | `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `a12efc822af4855efaddc35cac5d42dfa7a132ded579c17dbca95a4a89d0db43.zip` |
 | `Environment.Variables.AWS_CA_BUNDLE` | 環境変数キー値のペア。 | `/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `index.handler` |
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Portal-WebFiles-AwsCliLayer}` |
+| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
+| `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
+| `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `512` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB-ServiceRole.Arn}` |
 | `Runtime` | 関数のランタイムの識別子。 | `python3.13` |

@@ -10,13 +10,15 @@
 | --- | --- |
 | [`TsugiteApi-Database`](#r-database) | `AWS::DSQL::Cluster` |
 | [`TsugiteApi-Database-Migration`](#r-migrationc13a4580) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f3240124c4c9ab2e7b1d1fc4691b0708cb20) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Database-Migration-AlertFilter`](#r-databasemigrationalertfilterb7920a8d) | `AWS::Logs::SubscriptionFilter` |
+| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f32450aecae78d155ff8c4377c2d6906b534) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Database-Migration-ServiceRole`](#r-migrationserviceroled1a96261) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`](#r-migrationserviceroledefaultpolicyadf9dcd5) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Database-Migration-migration`](#r-databasemigrationmigration0da171fd) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Database-MigrationLogs`](#r-migrationlogs670d4322) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Database-Schema`](#r-schema) | `AWS::CloudFormation::CustomResource` |
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent`](#r-schemaproviderframeworkonevent33cc9cf6) | `AWS::Lambda::Function` |
+| [`TsugiteApi-Database-SchemaProvider-framework-onEvent-AlertFilter`](#r-databaseschemaproviderframeworkoneventalertfilterbe37b58d) | `AWS::Logs::SubscriptionFilter` |
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole`](#r-schemaproviderframeworkoneventservicerole112b01e5) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy`](#r-schemaproviderframeworkoneventserviceroledefaultpolicyb5a9a421) | `AWS::IAM::Policy` |
 
@@ -57,16 +59,20 @@
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Migration-AlertFilter` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `cb1acfffea8068e542476ff2d96b0e52e8d02b4df12e8580f4002e8da42f999d.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `23918bd5cfb9f0860416f4301eadee7b021e0571bb587c56143982b709652e04.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `admin` |
 | `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `app.migrate.handler` |
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
+| `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
 | `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Database-MigrationLogs}` |
+| `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
 | `MemorySize` | 実行時に関数に利用可能なメモリの量。 | `768` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Database-Migration-ServiceRole.Arn}` |
 | `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
@@ -81,7 +87,33 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Database-Migration` |
 
-<a id="r-databasemigrationcurrentversiondda7f3240124c4c9ab2e7b1d1fc4691b0708cb20"></a>
+<a id="r-databasemigrationalertfilterb7920a8d"></a>
+
+## `TsugiteApi-Database-Migration-AlertFilter`
+
+リソースタイプ　`AWS::Logs::SubscriptionFilter`
+
+用途　Lambdaの障害イベントだけを配信ストリームに転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-LogsWriter-DefaultPolicy` |
+| `DestinationArn` | 目的地のAmazonリソース名(ARN)。 | `${GetAtt:TsugiteApi-Ops-Stream.Arn}` |
+| `FilterPattern` | 転送先 AWS リソースに配信されるものを制限するフィルタリング式。 | <code>{ ($.status &gt;= 500 &amp;&amp; $.status &lt; 600) &#124;&#124; (($.status NOT EXISTS &#124;&#124; $.status IS NULL) &amp;&amp; ($.level = "ERROR" &#124;&#124; $.level = "CRITICAL" &#124;&#124; $.level = "FATAL" &#124;&#124; $.errorType = "&#42;")) &#124;&#124; ($.record.status = "error" &#124;&#124; $.record.status = "failure" &#124;&#124; $.record.status = "timeout") }</code> |
+| `LogGroupName` | サブスクリプションフィルタを関連付けるロググループ。 | `${Ref:TsugiteApi-Database-MigrationLogs}` |
+| `RoleArn` | CWL 権限を付与する IAM の役割の ARN は、対象のログイベントを宛先ストリームに配信します。 | `${GetAtt:TsugiteApi-Ops-LogsWriter.Arn}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-databasemigrationcurrentversiondda7f32450aecae78d155ff8c4377c2d6906b534"></a>
 
 ## `TsugiteApi-Database-Migration-CurrentVersion`
 
@@ -94,7 +126,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F3240124c4c9ab2e7b1d1fc4691b0708cb20Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F32450aecae78d155ff8c4377c2d6906b534Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -226,32 +258,36 @@
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Chat-Decision-CurrentVersion` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-Decision-decision` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Chat-Decision` |
-| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionDependencies` |
-| `DependsOn[4]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionLogs` |
-| `DependsOn[5]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` |
-| `DependsOn[6]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole` |
-| `DependsOn[7]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionWeights` |
-| `DependsOn[8]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-CurrentVersion` |
-| `DependsOn[9]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-generate` |
-| `DependsOn[10]` | 先に作成するリソース | `TsugiteApi-Chat-Generate` |
-| `DependsOn[11]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateLogs` |
-| `DependsOn[12]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` |
-| `DependsOn[13]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole` |
-| `DependsOn[14]` | 先に作成するリソース | `TsugiteApi-Chat-Jobs` |
-| `DependsOn[15]` | 先に作成するリソース | `TsugiteApi-Chat-SdkDependencies` |
-| `DependsOn[16]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-CurrentVersion` |
-| `DependsOn[17]` | 先に作成するリソース | `TsugiteApi-Chat-Tool` |
-| `DependsOn[18]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-tool` |
-| `DependsOn[19]` | 先に作成するリソース | `TsugiteApi-Chat-ToolLogs` |
-| `DependsOn[20]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole-DefaultPolicy` |
-| `DependsOn[21]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole` |
-| `DependsOn[22]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig` |
-| `DependsOn[23]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker` |
-| `DependsOn[24]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-CurrentVersion` |
-| `DependsOn[25]` | 先に作成するリソース | `TsugiteApi-Chat-Worker` |
-| `DependsOn[26]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerLogs` |
-| `DependsOn[27]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
-| `DependsOn[28]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
+| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Chat-Decision-AlertFilter` |
+| `DependsOn[4]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionDependencies` |
+| `DependsOn[5]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionLogs` |
+| `DependsOn[6]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole-DefaultPolicy` |
+| `DependsOn[7]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole` |
+| `DependsOn[8]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionWeights` |
+| `DependsOn[9]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-CurrentVersion` |
+| `DependsOn[10]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-generate` |
+| `DependsOn[11]` | 先に作成するリソース | `TsugiteApi-Chat-Generate` |
+| `DependsOn[12]` | 先に作成するリソース | `TsugiteApi-Chat-Generate-AlertFilter` |
+| `DependsOn[13]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateLogs` |
+| `DependsOn[14]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole-DefaultPolicy` |
+| `DependsOn[15]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole` |
+| `DependsOn[16]` | 先に作成するリソース | `TsugiteApi-Chat-Jobs` |
+| `DependsOn[17]` | 先に作成するリソース | `TsugiteApi-Chat-SdkDependencies` |
+| `DependsOn[18]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-CurrentVersion` |
+| `DependsOn[19]` | 先に作成するリソース | `TsugiteApi-Chat-Tool` |
+| `DependsOn[20]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-AlertFilter` |
+| `DependsOn[21]` | 先に作成するリソース | `TsugiteApi-Chat-Tool-tool` |
+| `DependsOn[22]` | 先に作成するリソース | `TsugiteApi-Chat-ToolLogs` |
+| `DependsOn[23]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole-DefaultPolicy` |
+| `DependsOn[24]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole` |
+| `DependsOn[25]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig` |
+| `DependsOn[26]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-chat-worker` |
+| `DependsOn[27]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-CurrentVersion` |
+| `DependsOn[28]` | 先に作成するリソース | `TsugiteApi-Chat-Worker` |
+| `DependsOn[29]` | 先に作成するリソース | `TsugiteApi-Chat-Worker-AlertFilter` |
+| `DependsOn[30]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerLogs` |
+| `DependsOn[31]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
+| `DependsOn[32]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
 | `CatalogSample.digest` | AWS公開仕様に説明なし | `05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6` |
 | `CatalogSample.id` | AWS公開仕様に説明なし | `a4f3861065a34e548e7b6998e9651858` |
 | `CatalogSample.name` | AWS公開仕様に説明なし | `配送追跡（配備サンプル）` |
@@ -282,15 +318,18 @@
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-AlertFilter` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
 | `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `5c9fd00ba20b9f0f8161f2bd2ccae0f9c29df2b76d34155b8bf281abc354adc8.zip` |
 | `Description` | 関数の説明。 | `AWS CDK resource provider framework - onEvent (TsugiteApi/Database/SchemaProvider)` |
 | `Environment.Variables.USER_ON_EVENT_FUNCTION_ARN` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Database-Migration-migration}` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `framework.onEvent` |
-| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `FATAL` |
+| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `ERROR` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
+| `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole.Arn}` |
 | `Runtime` | 関数のランタイムの識別子。 | `nodejs24.x` |
 | `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `900` |
@@ -303,6 +342,32 @@
 | `Component` | `Database` |
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Database-SchemaProvider-framework-onEvent` |
+
+<a id="r-databaseschemaproviderframeworkoneventalertfilterbe37b58d"></a>
+
+## `TsugiteApi-Database-SchemaProvider-framework-onEvent-AlertFilter`
+
+リソースタイプ　`AWS::Logs::SubscriptionFilter`
+
+用途　Lambdaの障害イベントだけを配信ストリームに転送する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-SchemaProvider-framework-onEvent-ServiceRole` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-LogsWriter-DefaultPolicy` |
+| `DestinationArn` | 目的地のAmazonリソース名(ARN)。 | `${GetAtt:TsugiteApi-Ops-Stream.Arn}` |
+| `FilterPattern` | 転送先 AWS リソースに配信されるものを制限するフィルタリング式。 | <code>{ ($.status &gt;= 500 &amp;&amp; $.status &lt; 600) &#124;&#124; (($.status NOT EXISTS &#124;&#124; $.status IS NULL) &amp;&amp; ($.level = "ERROR" &#124;&#124; $.level = "CRITICAL" &#124;&#124; $.level = "FATAL" &#124;&#124; $.errorType = "&#42;")) &#124;&#124; ($.record.status = "error" &#124;&#124; $.record.status = "failure" &#124;&#124; $.record.status = "timeout") }</code> |
+| `LogGroupName` | サブスクリプションフィルタを関連付けるロググループ。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
+| `RoleArn` | CWL 権限を付与する IAM の役割の ARN は、対象のログイベントを宛先ストリームに配信します。 | `${GetAtt:TsugiteApi-Ops-LogsWriter.Arn}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-schemaproviderframeworkoneventservicerole112b01e5"></a>
 
