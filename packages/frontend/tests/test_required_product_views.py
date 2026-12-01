@@ -240,8 +240,8 @@ def test_listing_form_preserves_provider_settings(
     assert control(doc, "input", "name").getAttribute("value") == product["name"]
     assert "stock-api" in visible(doc)
     assert not any(e.getAttribute("id") == "api-slug" for e in doc.getElementsByTagName("input"))
-    assert choices(control(doc, "select", "sandbox")) == ["", "stock-test"]
-    assert choices(control(doc, "select", "production")) == ["", "stock-live"]
+    assert choices(control(doc, "select", "sandbox")) == ["", ":public-url", "stock-test"]
+    assert choices(control(doc, "select", "production")) == ["", ":public-url", "stock-live"]
     assert visible(control(doc, "textarea", "offer-sandbox-terms")) == "倉庫内でのみ利用できます"
     assert "department_provider" in choices(control(doc, "select", "offer-sandbox-route"))
 

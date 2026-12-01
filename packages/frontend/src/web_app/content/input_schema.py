@@ -30,6 +30,7 @@ MANDATORY = {
     "key-name",
     "key-project",
     "key-scope",
+    "listing-owner",
     "login-code",
     "login-email",
     "login-password",
@@ -73,6 +74,7 @@ MANDATORY = {
 CONDITIONAL = {
     "application-answer",
     "approval-identifier",
+    "public-base-url",
     "review-comparison",
     "trial-body",
     "trial-media",

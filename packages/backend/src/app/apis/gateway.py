@@ -15,6 +15,7 @@ from app.core.workspace import (
     allowed_audience,
     attribute,
     private_project,
+    resolve_target,
     retired_units,
     stopped,
     workspace_targets,
@@ -172,8 +173,8 @@ async def invoke(
         }
         check_operation(db, asset, actor, request.method + " " + request.state.operation, project)
         target_name = asset_object(asset, "targets").get(environment)
-        binding = workspace_targets(db).get(target_name) if isinstance(target_name, str) else None
-        if not binding or (binding.owner, binding.environment) != (asset.owner, environment):
+        binding = resolve_target(workspace_targets(db), target_name, asset.owner, environment)
+        if not binding:
             raise OperationalRepair(
                 "invalid_target_binding",
                 "対象APIのassets.targetsと配備済み接続先の所有者・環境を照合し、正しい接続設定を復元する。対象環境で呼び出しを確認する。",
