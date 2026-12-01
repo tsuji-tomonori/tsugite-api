@@ -6,7 +6,7 @@ GET `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:52](../../../packages/backend/src/app/apis/inquiries.py#L52)
+共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:54](../../../packages/backend/src/app/apis/inquiries.py#L54)
 
 ## 入力
 
@@ -40,6 +40,8 @@ GET `/api/inquiries`
 | 問い合わせ本文 | [].question | 必須 | 文字列 |
 | 回答本文 | [].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | [].at | 必須 | 文字列、形式 `"date-time"` |
+| 回答後に利用者の確認を待っているか | [].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
+| 閲覧者本人の問い合わせか | [].own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | [].answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 
 ### 403 application/json の項目
@@ -87,7 +89,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:66](../../../packages/backend/src/app/apis/inquiries.py#L66) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_page:68](../../../packages/backend/src/app/apis/inquiries.py#L68) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

@@ -3,8 +3,9 @@
 from app.core.offers import can_review
 from app.core.publication import reviewable
 from app.core.review_flow import node_states
+from app.core.task_assignment import access_tasks
 from app.dependencies import DB, User
-from app.schemas.catalog import Right
+from app.schemas.catalog import Right, TaskStage
 from fastapi import APIRouter
 from sqlalchemy import select
 from sqlalchemy.orm import defer
@@ -55,6 +56,9 @@ def requests(
                 else row.application,
                 "reviewable": reviewable(row.application, actor, asset.owner)
                 if incoming and row.status == "pending" and row.application.get("flow")
+                else [],
+                "tasks": [TaskStage(**task) for task in access_tasks(row, actor, asset.owner)]
+                if incoming and row.status == "pending"
                 else [],
                 "asset_name": asset.name,
                 "decision_reason": (row.decision_note or (reason if not row.applicant else None))

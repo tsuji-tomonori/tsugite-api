@@ -6,7 +6,7 @@ GET `/api/publication-requests`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `publication_requests_api_publication_requests_get` · [publication_requests:150](../../../packages/backend/src/app/apis/catalog/publish.py#L150)
+共通 · `publication_requests_api_publication_requests_get` · [publication_requests:151](../../../packages/backend/src/app/apis/catalog/publish.py#L151)
 
 ## 入力
 
@@ -44,6 +44,12 @@ GET `/api/publication-requests`
 | 現在の承認段階（1始まり） | [].publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | [].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | [].revision | 必須 | 整数 |
+| 現在の審査段階ごとの宛先と担当者 | [].tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
+| 段階番号 | [].tasks[].node | 必須 | 整数 |
+| 承認先の指定 | [].tasks[].reviewer | 必須 | 文字列 |
+| 担当者を設定できるプロジェクト | [].tasks[].project | 必須 | 文字列 |
+| 指名された所属者の識別子 | [].tasks[].subject | 任意 | 文字列 または 空値 |
+| 指名された所属者の表示名 | [].tasks[].label | 任意 | 文字列、既定値 `""` |
 | 公開審査中の各段階の担当と状態 | [].publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | [].reviewable | 任意 | 配列 / 整数 |
 
@@ -77,7 +83,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [publication_requests:152](../../../packages/backend/src/app/apis/catalog/publish.py#L152) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [publication_requests:153](../../../packages/backend/src/app/apis/catalog/publish.py#L153) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -112,6 +118,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.publication.reviewer`
 - `app.core.review_flow.node_states`
 - `app.core.review_flow.pending_nodes`
+- `app.core.task_assignment.publication_position`
+- `app.core.task_assignment.publication_tasks`
+- `app.core.task_assignment.task_stages`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

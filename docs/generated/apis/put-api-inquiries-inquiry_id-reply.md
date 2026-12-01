@@ -6,7 +6,7 @@ PUT `/api/inquiries/{inquiry_id}/reply`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `reply_to_inquiry_api_inquiries__inquiry_id__reply_put` · [reply_to_inquiry:112](../../../packages/backend/src/app/apis/inquiries.py#L112)
+共通 · `reply_to_inquiry_api_inquiries__inquiry_id__reply_put` · [reply_to_inquiry:114](../../../packages/backend/src/app/apis/inquiries.py#L114)
 
 ## 入力
 
@@ -50,6 +50,8 @@ PUT `/api/inquiries/{inquiry_id}/reply`
 | 問い合わせ本文 | question | 必須 | 文字列 |
 | 回答本文 | answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | at | 必須 | 文字列、形式 `"date-time"` |
+| 回答後に利用者の確認を待っているか | awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
+| 閲覧者本人の問い合わせか | own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 
 ### 403 application/json の項目
@@ -110,9 +112,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [reply_to_inquiry:122](../../../packages/backend/src/app/apis/inquiries.py#L122) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答本文を設定 | answer に代入 | [reply_to_inquiry:133](../../../packages/backend/src/app/apis/inquiries.py#L133) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答日時を設定 | answered_at に代入 | [reply_to_inquiry:133](../../../packages/backend/src/app/apis/inquiries.py#L133) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [reply_to_inquiry:124](../../../packages/backend/src/app/apis/inquiries.py#L124) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答本文を設定 | answer に代入 | [reply_to_inquiry:135](../../../packages/backend/src/app/apis/inquiries.py#L135) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 管理者の回答日時を設定 | answered_at に代入 | [reply_to_inquiry:135](../../../packages/backend/src/app/apis/inquiries.py#L135) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 回答後に利用者の確認を待っているかを設定 | awaiting_confirmation に代入 | [reply_to_inquiry:136](../../../packages/backend/src/app/apis/inquiries.py#L136) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

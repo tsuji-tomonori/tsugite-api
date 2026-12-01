@@ -22,14 +22,14 @@ RESOURCE_IDS = frozenset(
 """.split()
 )
 NUMBERS = frozenset(
-    "limit offset page revision status open_offset answered_offset minutes maximum".split()
+    "limit offset page node revision status open_offset answered_offset minutes maximum".split()
 )
 FLAGS = frozenset("incoming published suspended answered inventory".split())
 DATES = frozenset("start end until business_date on_or_after".split())
 CHOICES = {
     "scope": {"personal", "audit"},
     "environment": {"sandbox", "staging", "production"},
-    "kind": {"api", "organization", "unit"},
+    "kind": {"api", "organization", "unit", "access", "publication"},
 }
 PRIVATE = frozenset({"q", "username", "tag", "cursor", "persona", "tail", "action"})
 REVIEWED = RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE

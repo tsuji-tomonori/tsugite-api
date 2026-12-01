@@ -11,9 +11,9 @@ module task_reviews {
   var tab: int
   var status: int
   pure val actors = Set("alice", "bob")
-  pure val kinds = Set("approve", "auto", "notify")
+  pure val kinds = Set("approve", "auto", "notify", "step.approve")
   pure def key(actor, kind) = (actor, kind)
-  pure def personal(rows, actor) = rows.intersect(Set(key(actor, "approve"), key(actor, "publication")))
+  pure def personal(rows, actor) = rows.intersect(Set(key(actor, "approve"), key(actor, "step.approve"), key(actor, "publication")))
   action board(op, i, code, saved, count, versions) = all {
     operation' = op, tab' = i, status' = code, published' = saved, audits' = count, seen' = versions
   }
@@ -48,6 +48,8 @@ module task_reviews {
     and published == recorded.contains(key("bob", "publication"))
   run personalReviewsTest = init.then(record("alice","approve")).then(record("bob","auto"))
     .then(record("bob","notify")).then(view("bob")).then(record("bob","approve")).then(view("alice"))
+  run intermediateTest = init.then(record("alice","step.approve")).then(record("alice","approve"))
+    .expect(visible == Set(key("alice","step.approve"), key("alice","approve")))
   run concurrentTabsTest = init.then(openCard(0)).then(openCard(1)).then(decide(0,true))
     .expect(status == 409 and not(published) and audits == 0).then(decide(0,false))
     .then(decide(1,false)).expect(status == 409).then(decide(0,false)).then(view("bob"))

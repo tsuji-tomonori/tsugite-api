@@ -282,6 +282,8 @@ def test_trace_fields_and_parameter_privacy(record_property):
     assert run(False, context)["user_id"] is None and run(False, context)["trace_id"] == "req"
     fields = {
         "key": "asset-1",
+        "node": "3",
+        "kind": "publication",
         "limit": "50",
         "q": "secret",
         "job_id": "tsc_secret",
@@ -290,6 +292,8 @@ def test_trace_fields_and_parameter_privacy(record_property):
     }
     assert parameters(fields.items(), fields) == {
         "key": "asset-1",
+        "node": "3",
+        "kind": "publication",
         "limit": "50",
         "q": "[redacted]",
         "job_id": "[redacted]",

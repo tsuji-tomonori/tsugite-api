@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Callable
 from types import ModuleType
+from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -125,3 +126,40 @@ def test_conflict_refresh_and_retry(
     with pytest.raises(actions.client.ResponseError, match="通信失敗"):
         asyncio.run(actions.process_card(board, update))
     assert actions.ctx["board"] is board
+
+
+def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> None:
+    """全件・自分の担当・指定プロジェクトで個人宛てと他人宛ての段階を区別する。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": False, "subject": "me"}
+    base = dict(id="item", name="在庫", publication_stage="provider", revision=3)
+    board: dict[str, Any] = dict(
+        grants=[],
+        unanswered=[],
+        answered=[],
+        reviews=[],
+        offsets={},
+        publications=[
+            {
+                **base,
+                "tasks": [
+                    dict(node=0, reviewer="provider", project="all", subject="peer", label="同僚"),
+                    dict(node=1, reviewer="person/me", project=""),
+                    dict(node=2, reviewer="member/supply", project="supply", subject="me", label="本人"),
+                ],
+            }
+        ],
+    )
+    view.ctx["board"] = board
+
+    def cards(scope: str) -> list[str]:
+        board["scope"] = scope
+        return [el.toxml() for el in render(view.task_board)[1].getElementsByTagName("article")]
+
+    all_rows = cards("all")
+    assert len(all_rows) == 3
+    assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
+    (peer,) = cards("project/all")
+    assert "同僚" in peer and "担当者を変更" in peer and "この段階を承認" not in peer
+    (mine,) = cards("project/supply")
+    assert "自分の担当" in mine and "この段階を承認" in mine
