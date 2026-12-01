@@ -2281,6 +2281,50 @@
       "pending": false
     }
   ],
+  "publictargets.destinationTest": [
+    {
+      "forwarded": false,
+      "operation": "init",
+      "outcome": "idle",
+      "phase": "empty",
+      "publicAddress": false
+    },
+    {
+      "forwarded": false,
+      "operation": "invalidUrl",
+      "outcome": "invalid",
+      "phase": "empty",
+      "publicAddress": false
+    },
+    {
+      "forwarded": false,
+      "operation": "register",
+      "outcome": "created",
+      "phase": "draft",
+      "publicAddress": false
+    },
+    {
+      "forwarded": false,
+      "operation": "publish",
+      "outcome": "allowed",
+      "phase": "published",
+      "publicAddress": true
+    },
+    {
+      "forwarded": true,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "phase": "published",
+      "publicAddress": true
+    },
+    {
+      "forwarded": false,
+      "operation": "invoke",
+      "outcome": "unreachable",
+      "phase": "published",
+      "publicAddress": false
+    }
+  ],
   "quota.notifyTest": [
     {
       "admitted": 0,

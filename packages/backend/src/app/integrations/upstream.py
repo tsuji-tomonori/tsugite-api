@@ -3,13 +3,16 @@
 import base64
 import json
 import os
+import socket
 import ssl
 from functools import lru_cache
+from ipaddress import ip_address
 from urllib.parse import quote, urlencode
 
 import boto3
 import httpx
 from app.core.config import Target
+from app.core.public_url import PublicTarget, public_ip
 from botocore.auth import SigV4Auth
 from botocore.awsrequest import AWSRequest
 from botocore.config import Config
@@ -60,6 +63,18 @@ def sign_gateway_request(request: httpx.Request) -> httpx.Request:
     return request
 
 
+def pin_public_request(request: httpx.Request) -> httpx.Request:
+    """公開IPだけに接続し、TLSの証明書とHostには元のホスト名を使う。"""
+    hostname = request.url.raw_host.decode("ascii")
+    records = socket.getaddrinfo(hostname, request.url.port or 443, type=socket.SOCK_STREAM)
+    addresses = [ip_address(str(record[4][0])) for record in records]
+    if not addresses or not all(public_ip(address) for address in addresses):
+        raise ValueError("公開IPアドレスに解決できない接続先です")
+    request.extensions["sni_hostname"] = hostname
+    request.url = request.url.copy_with(host=str(addresses[0]))
+    return request
+
+
 def probe(target: Target) -> None:
     """Check connectivity before advertising a target. Never invoke its business operation."""
     try:
@@ -69,7 +84,9 @@ def probe(target: Target) -> None:
         elif target.kind == "https":
             with https_client(4) as client:
                 headers = auth_headers(target)
-                if target.sign_gateway:
+                if isinstance(target, PublicTarget):
+                    reply = client.head(target.address, auth=pin_public_request)
+                elif target.sign_gateway:
                     reply = client.head(target.address, headers=headers, auth=sign_gateway_request)
                 else:
                     reply = client.head(target.address, headers=headers)
@@ -104,7 +121,12 @@ def dispatch(target: Target, method: str, path: str, query: str, body: bytes, he
         ).encode()
         return response(200, payload, "application/json")
     if target.kind == "https":
-        headers = {**headers, **auth_headers(target)}
+        if isinstance(target, PublicTarget):
+            headers = {"content-type": headers.get("content-type", "application/json")}
+            auth = pin_public_request
+        else:
+            headers = {**headers, **auth_headers(target)}
+            auth = sign_gateway_request if target.sign_gateway else None
         url = target.address.rstrip("/") + path
         with https_client(12) as client:
             with client.stream(
@@ -113,7 +135,7 @@ def dispatch(target: Target, method: str, path: str, query: str, body: bytes, he
                 params=query,
                 headers=headers,
                 content=body,
-                auth=sign_gateway_request if target.sign_gateway else None,
+                auth=auth,
             ) as r:
                 data = bytearray()
                 for chunk in r.iter_bytes():

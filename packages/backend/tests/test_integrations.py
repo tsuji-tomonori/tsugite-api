@@ -142,3 +142,31 @@ def test_signing_rejects_untrusted_gateway(monkeypatch):
             sign_gateway=True,
             address="https://outside.example/sandbox",
         )
+
+
+def test_public_url_validation():
+    """公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。"""
+    import pytest
+    from app.core.public_url import validate_public_url
+
+    for url in ("https://public.example.org/v1", "https://1.1.1.1", "https://[2606:4700:4700::1111]"):
+        validate_public_url(url)
+    for url in (
+        "https://user@public.example.org",
+        "https://public.example.org/?key=secret",
+        "https://public.example.org/#fragment",
+        "https://public.example.org:99999",
+        "https://public.example.org:0",
+        "https://localhost",
+        "https://name.internal",
+        "https://127.0.0.1",
+        "https://169.254.169.254",
+        "https://224.0.0.1",
+        "https://[::1]",
+        "https://[64:ff9b::1]",
+        "https://[2002:0a00::1]",
+        "https://[2606:4700:4700::1111]extra",
+        "https://public.example.org/a b",
+    ):
+        with pytest.raises(ValueError, match=".+"):
+            validate_public_url(url)

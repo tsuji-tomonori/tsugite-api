@@ -885,3 +885,28 @@ def test_registration_errors_identify_correct_control(
         with pytest.raises(action.client.FieldError) as error:
             asyncio.run(action.register())
         assert set(error.value.fields) == {"spec-file"}
+
+
+def test_public_url_without_assigned_target(
+    portal_module: Module, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。"""
+    action = portal_module("actions.listing_editor")
+    action.ctx.update(me={"owners": ["supply", "sales"], "targets": {}})
+    inputs.update(
+        {"api-slug": "orders", "spec": '{"info":{"title":"注文"}}', "production": ":public-url"}
+    )
+    for control, patch in (("listing-owner", {}), ("url-production", {"listing-owner": "sales"})):
+        inputs.update(patch)
+        with pytest.raises(action.client.FieldError) as error:
+            asyncio.run(action.register())
+        assert set(error.value.fields) == {control}
+    inputs["url-production"] = "https://api.example.org/v1"
+    save = AsyncMock(return_value={"id": "orders", "published": False})
+    monkeypatch.setattr(action.products_api, "create_asset", save)
+    monkeypatch.setattr(action, "go", AsyncMock())
+    asyncio.run(action.register())
+    assert save.await_args is not None
+    data = save.await_args.args[0]
+    assert data["owner"] == "sales" and data["targets"] == {"production": inputs["url-production"]}
+    assert set(data["offers"]) == {"production"}

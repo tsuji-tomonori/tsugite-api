@@ -74,7 +74,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     """商品情報と環境別の利用条件を入力する欄を表示する。"""
     item = asset or {}
     t.p(
-        "出品する環境の接続先とOpenAPI 3.0 / 3.1のJSONを選びます。API名と説明はファイルから取り込めます。",
+        "出品する環境ごとに公開HTTPS URLを入力するか、割り当て済みの接続先を選びます。API名と説明はファイルから取り込めます。",
         classes="muted",
     )
 
@@ -82,7 +82,11 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         ctx["editor_dirty"] = True
 
     def change_target(event: Any) -> None:
-        document.getElementById("conditions-" + str(event.target.id)).hidden = not event.target.value
+        env = str(event.target.id)
+        document.getElementById("conditions-" + env).hidden = not event.target.value
+        public = event.target.value == product_views.PUBLIC_URL
+        document.getElementById("url-field-" + env).hidden = not public
+        document.getElementById("url-" + env).required = input_rule("public-base-url", public)
 
     with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
         listing_identity(item)
@@ -111,8 +115,17 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         with t.datalist(id="responsible-people"):
             for person in ctx.get("policy_directory", {}).get("users", []):
                 t.option(person.get("full_name") or person["username"], value=person["username"])
+        owners = ctx["me"].get("owners", [])
+        if not asset and len(owners) > 1:
+            field(
+                "提供プロジェクト",
+                "listing-owner",
+                options=[("", "選択してください")] + [(o, o) for o in owners],
+            )
         for env in product_views.ENV:
-            opts = [("", "指定しない")] + [
+            binding = item.get("bindings", {}).get(env, "")
+            public = binding.startswith("https://")
+            opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
                 (k, k + " · " + v["owner"])
                 for k, v in ctx["me"]["targets"].items()
                 if v["environment"] == env
@@ -121,11 +134,21 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 LABEL[env] + "の接続先",
                 env,
                 options=opts,
-                text=item.get("bindings", {}).get(env, ""),
+                text=product_views.PUBLIC_URL if public else binding,
                 on_change=change_target,
                 rule="offer-target",
             )
-            with t.div(id="conditions-" + env, hidden=not item.get("bindings", {}).get(env)):
+            with t.div(id="url-field-" + env, hidden=not public):
+                field(
+                    LABEL[env] + "の公開ベースURL",
+                    "url-" + env,
+                    rule="public-base-url",
+                    declared=public,
+                    text=binding if public else "",
+                    placeholder="https://api.example.com/v1",
+                )
+                t.small("認証不要の外部APIを指定できます。このURLの後ろにOpenAPIの操作パスが付きます。")
+            with t.div(id="conditions-" + env, hidden=not binding):
                 product_views.offer_editor(
                     env,
                     item.get("offers", {}).get(env, {}),
