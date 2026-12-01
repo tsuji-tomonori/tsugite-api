@@ -443,9 +443,25 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     page.reload()
                     expect(page.get_by_label("parcel（path）")).to_have_value("JP18")
                     expect(page.get_by_label("送信するリクエスト本文")).to_have_value('{"packages":2}')
-                    page.get_by_role("button", name="固定する", exact=True).click()
-                    expect(page.get_by_role("button", name="固定を外す")).to_be_visible()
-                    capture(page, "request-resume", "履歴から復元した入力と固定した配送見積API")
+                    recent = page.get_by_role("region", name="最近使ったAPI")
+                    favorite = page.get_by_role("region", name="お気に入りのAPI")
+                    page.get_by_role("button", name="お気に入りに追加").click()
+                    page.reload()
+                    expect(favorite.get_by_role("link", name="配送見積API")).to_be_visible()
+                    expect(recent.get_by_role("button")).to_have_count(0)
+                    for width in (390, 1280):
+                        page.set_viewport_size({"width": width, "height": 1000})
+                        history_link = recent.get_by_role("link", name="実行履歴を開く")
+                        product_link = recent.get_by_role("link", name="配送見積API")
+                        gap = recent.evaluate(
+                            "(el, [a, b]) => b.getBoundingClientRect().top - a.getBoundingClientRect().bottom",
+                            [history_link.element_handle(), product_link.element_handle()],
+                        )
+                        assert gap >= 8
+                    capture(page, "request-resume", "お気に入りと最近使ったAPIから配送見積を開ける")
+                    page.get_by_role("button", name="お気に入りから外す").click()
+                    expect(favorite).to_have_count(0)
+                    expect(recent.get_by_role("link", name="配送見積API")).to_be_visible()
 
                     endpoint = (
                         portal + "/api/invoke/delivery-estimate/sandbox/finance/parcels/JP19/estimate"
