@@ -154,6 +154,11 @@ def build():
             sample_bundle / "sample_api",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
+        shutil.copytree(
+            ROOT / "packages/backend/src/tsugite_logging",
+            sample_bundle / "tsugite_logging",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
         if sample.exists():
             shutil.rmtree(sample)
         sample_bundle.rename(sample)
@@ -194,7 +199,12 @@ def build():
     if auth.exists():
         shutil.rmtree(auth)
     shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
-    for shared in ("app", "tsugite_db"):
+    shutil.copytree(
+        ROOT / "packages/backend/src/tsugite_logging",
+        dest / "tsugite_logging",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    for shared in ("app", "tsugite_db", "tsugite_logging"):
         shutil.copytree(dest / shared, auth / shared)
     bundle(dest, dest.parent / "backend", "app/main.py")
     bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")

@@ -8,7 +8,7 @@ PURPOSES = {
     "Ops-Delivery": "配信ストリームに一時保管を許可する",
     "Ops-Stream": "CloudWatch Logsから抽出した障害をまとめる",
     "Ops-LogsWriter": "ログサービスに障害の転送を許可する",
-    "Ops-FunctionLogs": "専用グループのない関数のログを記録する",
+    "Ops-FunctionLogs": "全関数の構造化ログを集約する",
     "Ops-Publisher": "運用通知にバッチの読み取りとSNS配信を許可する",
     "Ops-Trigger": "バッチ到着時に運用通知を起動する",
     "Ops-Notify": "ログストリームのURLとエラー全文をSNSへ転送する",

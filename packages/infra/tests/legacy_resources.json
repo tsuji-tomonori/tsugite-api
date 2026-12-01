@@ -7,7 +7,6 @@
   "Database": [
     "Database",
     "MigrationC13A4580",
-    "MigrationLogs670D4322",
     "MigrationServiceRoleD1A96261",
     "MigrationServiceRoleDefaultPolicyADF9DCD5",
     "Schema",
@@ -53,9 +52,7 @@
   ],
   "Runtime": [
     "Access9901B1FF",
-    "AccessLogs8B620ECA",
     "ApiF70053CD",
-    "ApiLogs3D05D88B",
     "OriginKey10CF34FB",
     "RuntimeRoleDefaultPolicy31263C89",
     "RuntimeRoleFD8790A4"

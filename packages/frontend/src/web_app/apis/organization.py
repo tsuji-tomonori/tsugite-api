@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from urllib.parse import quote, urlencode
+from urllib.parse import quote
 
 from apis import client
 
@@ -23,11 +23,9 @@ async def add_member(data: dict[str, Any]) -> dict[str, Any]:
     return await client.request_object("/members", "POST", data)
 
 
-async def remove_member(subject: str, username: str) -> None:
+async def remove_member(subject: str) -> None:
     """対象者のログインを停止する。"""
-    await client.api(
-        "/members/" + quote(subject, safe="") + "?" + urlencode({"username": username}), "DELETE"
-    )
+    await client.api("/members/" + quote(subject, safe=""), "DELETE")
 
 
 async def save_affiliation(data: dict[str, Any]) -> None:

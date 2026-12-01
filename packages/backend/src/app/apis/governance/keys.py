@@ -203,5 +203,6 @@ def invoker(
     if not credentials:
         raise HTTPException(401)
     actor = invocation_actor(db, credentials.credentials, request.headers)
+    request.state.trace_id = actor.trace_id
     request.state.actor_id = actor.subject
     return actor

@@ -28,7 +28,7 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     assert functions and filters
     assert all(f["LoggingConfig"]["LogFormat"] == "JSON" for f in functions)
     groups = {f["LoggingConfig"]["LogGroup"]["Ref"] for f in functions}
-    assert len(filters) == len(groups)
+    assert len(filters) == len(groups) == 1
     assert {f["LogGroupName"]["Ref"] for f in filters} == groups
     for f in filters:
         assert f["DestinationArn"] == {"Fn::GetAtt": [stream, "Arn"]}

@@ -11,6 +11,7 @@ from app.core.auth import Actor, check_member
 from app.core.workspace import ancestry, populate, private_project, stopped, units
 from fastapi import HTTPException
 from tsugite_db.models import PortalKey
+from tsugite_logging import bind_identity
 
 _local_signer = secrets.token_bytes(64)
 ISSUER = "tsugite-portal"
@@ -91,6 +92,7 @@ def resolve(db, token):
         check_member(db, actor)
     if not may_use(key, actor) or stopped(db, actor, key.project):
         raise HTTPException(403, "この認証情報を利用できません")
+    bind_identity(claims.get("origin_jti") or claims["jti"], actor.subject)
     return replace(
         actor,
         key_id=key.id,
@@ -98,4 +100,5 @@ def resolve(db, token):
         issued=claims["iat"],
         expires=claims["exp"],
         generation=key.revision,
+        trace_id=claims.get("origin_jti") or claims["jti"],
     )

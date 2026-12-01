@@ -52,7 +52,10 @@ class UpstreamBindings(Construct):
                     handler="sample_api.main.handler",
                     code=fn.Code.from_asset(str(ROOT / "build/sample-api")),
                     memory_size=256,
-                    environment={"SAMPLE_GATEWAY_PREFIX": "/" + environment},
+                    environment={
+                        "SAMPLE_GATEWAY_PREFIX": "/" + environment,
+                        "PORTAL_RUNTIME_ROLE": role.role_arn,
+                    },
                     timeout=Duration.seconds(10),
                 )
                 integration = integrations.HttpLambdaIntegration(

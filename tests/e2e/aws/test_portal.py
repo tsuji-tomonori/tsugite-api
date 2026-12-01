@@ -6,6 +6,7 @@ import secrets
 from contextlib import ExitStack, contextmanager, nullcontext
 from datetime import datetime
 from functools import partial
+from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from time import time
@@ -295,6 +296,11 @@ def test_approved_calls_reach_upstream(
         assert api.post(decide, headers=owner, json=revoke).status_code == 200
         assert api.get(path, headers=invoker).status_code == 403
         log_rows = http_access_records(tmp_path / "access.log")
+        session_token = tokens["machine" if identity == "machine" else "user"]
+        claims = jwt.decode(session_token, options={"verify_signature": False})
+        trace_id = (
+            claims.get("origin_jti") or claims.get("jti") or sha256(session_token.encode()).hexdigest()
+        )
         for response in (rejected, call):
             matches = [row for row in log_rows if row["request_id"] == response.headers["x-request-id"]]
             assert len(matches) == 1
@@ -303,7 +309,30 @@ def test_approved_calls_reach_upstream(
             assert matches[0]["operation"] == ("/items" if response.is_success else None)
             assert matches[0]["level"] == ("INFO" if response.is_success else "WARN")
             assert matches[0]["source"] == "api"
-            assert set(matches[0]) == {
+            record = matches[0]
+            assert record["trace_id"] == trace_id
+            assert record["user_id"] == ("batch" if identity == "machine" else user_id)
+            assert record["timestamp"] == record["at"]
+            assert record["resource"] == "invoke" and record["query_params"] == {}
+            assert record["path_params"] == {
+                "key": key,
+                "environment": environment,
+                "project": "finance",
+                "tail": "[redacted]",
+            }
+            if response.is_success:
+                assert record["upstream_path_params"] == record["upstream_query_params"] == {}
+                outcome_fields = {"upstream_path_params", "upstream_query_params"}
+            else:
+                assert record["errorType"] and record["stackTrace"]
+                outcome_fields = {"errorType", "stackTrace"}
+            assert set(record) == outcome_fields | {
+                "trace_id",
+                "user_id",
+                "timestamp",
+                "resource",
+                "path_params",
+                "query_params",
                 "event",
                 "at",
                 "route",
