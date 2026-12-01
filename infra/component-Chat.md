@@ -9,26 +9,26 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Chat-Decision`](#r-chatdecision5371bbb2) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Decision-CurrentVersion`](#r-chatdecisioncurrentversion07af862fc8cec74e90b3b2c92d99e111a7c2f082) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Decision-CurrentVersion`](#r-chatdecisioncurrentversion07af862feebac1184a55e237bfba6dc86c9fabeb) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Decision-decision`](#r-chatdecisiondecision6ec4d701) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-DecisionDependencies`](#r-chatdecisiondependencies749f360c) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Chat-DecisionRole`](#r-chatdecisionrole0e801db4) | `AWS::IAM::Role` |
 | [`TsugiteApi-Chat-DecisionRole-DefaultPolicy`](#r-chatdecisionroledefaultpolicy18aa4fed) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Chat-DecisionWeights`](#r-chatdecisionweightsd4c5004b) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Chat-Generate`](#r-chatgeneratea82a2061) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Generate-CurrentVersion`](#r-chatgeneratecurrentversion56c6f4d984a2f7fa42ca9f1cd7deab4098934753) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Generate-CurrentVersion`](#r-chatgeneratecurrentversion56c6f4d97bbdd901a5add1815d988e93863f7733) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Generate-generate`](#r-chatgenerategenerateb0de9051) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-GenerateRole`](#r-chatgeneraterole68bf8276) | `AWS::IAM::Role` |
 | [`TsugiteApi-Chat-GenerateRole-DefaultPolicy`](#r-chatgenerateroledefaultpolicy2c2238fa) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Chat-Jobs`](#r-chatjobs8d34933e) | `AWS::DynamoDB::Table` |
 | [`TsugiteApi-Chat-SdkDependencies`](#r-chatsdkdependencies5a6bb05f) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Chat-Tool`](#r-chattool7cafc729) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Tool-CurrentVersion`](#r-chattoolcurrentversion497223039353d3a366bb4727069d6eb0a1efba46) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Tool-CurrentVersion`](#r-chattoolcurrentversion49722303932c91ef37d11660f8071e794b0790d6) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Tool-tool`](#r-chattooltool87d5efac) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-ToolRole`](#r-chattoolrole91ab8291) | `AWS::IAM::Role` |
 | [`TsugiteApi-Chat-ToolRole-DefaultPolicy`](#r-chattoolroledefaultpolicy0a394e2c) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Chat-Worker`](#r-chatworker936aca13) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b2784226e7e79017b3510d270822434ef4) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b25bd6415eed196c927ad5329204ab5315) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Worker-chat-worker`](#r-chatworkerchatworkerdc92333d) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig`](#r-chatworkerchatworkereventinvokeconfig5524288a) | `AWS::Lambda::EventInvokeConfig` |
 | [`TsugiteApi-Chat-WorkerRole`](#r-chatworkerrole318bb11d) | `AWS::IAM::Role` |
@@ -50,7 +50,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-DecisionRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `24cbc261fa4454ba37b4ec22a889a1d6ba06ba2729074d602db6f8a99c1244c4.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `4e66b4ba9dad65677a4bbd58b814736c57d8a54a305f57bf7f4727d32ea8341f.zip` |
 | `Environment.Variables.MODEL_ID` | 環境変数キー値のペア。 | `onnx-community/ruri-v3-30m-ONNX@1b41a27` |
 | `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `decision` |
 | `Environment.Variables.TOKENIZERS_PARALLELISM` | 環境変数キー値のペア。 | `false` |
@@ -76,7 +76,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Chat-Decision` |
 
-<a id="r-chatdecisioncurrentversion07af862fc8cec74e90b3b2c92d99e111a7c2f082"></a>
+<a id="r-chatdecisioncurrentversion07af862feebac1184a55e237bfba6dc86c9fabeb"></a>
 
 ## `TsugiteApi-Chat-Decision-CurrentVersion`
 
@@ -89,7 +89,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatDecisionCurrentVersion07AF862Fc8cec74e90b3b2c92d99e111a7c2f082Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatDecisionCurrentVersion07AF862Feebac1184a55e237bfba6dc86c9fabebCommit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Decision}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -235,7 +235,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-GenerateRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `b080c3b4f9bf06dcb3b1d2112e1449cb5aa100dd3ed5b48b31063868e00d7b66.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `8b82fe682a200bbca51d2c434faab0eecf0c6ee2e28de6182ebe0da9681a34d3.zip` |
 | `Environment.Variables.MODEL_BUCKET` | 環境変数キー値のペア。 | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` |
 | `Environment.Variables.MODEL_ID` | 環境変数キー値のペア。 | `tensorblock/Qwen2.5-0.5B-Instruct-Ja-SFT-GGUF@d610240` |
 | `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `generate` |
@@ -261,7 +261,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Chat-Generate` |
 
-<a id="r-chatgeneratecurrentversion56c6f4d984a2f7fa42ca9f1cd7deab4098934753"></a>
+<a id="r-chatgeneratecurrentversion56c6f4d97bbdd901a5add1815d988e93863f7733"></a>
 
 ## `TsugiteApi-Chat-Generate-CurrentVersion`
 
@@ -274,7 +274,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatGenerateCurrentVersion56C6F4D984a2f7fa42ca9f1cd7deab4098934753Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatGenerateCurrentVersion56C6F4D97bbdd901a5add1815d988e93863f7733Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Generate}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -431,7 +431,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-ToolRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `0fe423e753282da277a6e5c2d78c1f639117c1d4a6c13712869f3a851fd49d07.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `d70b89fc7611b94b10492b6d64e988338d1b9187e1d9f9ddff4d07cacf1b93ed.zip` |
 | `Environment.Variables.MODEL_BUCKET` | 環境変数キー値のペア。 | `cdk-hnb659fds-assets-${Ref:AWS::AccountId}-${Ref:AWS::Region}` |
 | `Environment.Variables.MODEL_ID` | 環境変数キー値のペア。 | `Qwen/Qwen2.5-0.5B-Instruct-GGUF@9217f5d` |
 | `Environment.Variables.MODEL_ROLE` | 環境変数キー値のペア。 | `tool` |
@@ -457,7 +457,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Chat-Tool` |
 
-<a id="r-chattoolcurrentversion497223039353d3a366bb4727069d6eb0a1efba46"></a>
+<a id="r-chattoolcurrentversion49722303932c91ef37d11660f8071e794b0790d6"></a>
 
 ## `TsugiteApi-Chat-Tool-CurrentVersion`
 
@@ -470,7 +470,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatToolCurrentVersion497223039353d3a366bb4727069d6eb0a1efba46Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatToolCurrentVersion49722303932c91ef37d11660f8071e794b0790d6Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Tool}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -573,7 +573,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `edf539bed5aa9d8a1b7ce603c3c2310cd472d944371a3de5f7a57a9157bf33b8.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `bfba63f82be79b35ed8f8197cb2a7624bdf64c88f4194e62e8ce710a0f47cba1.zip` |
 | `Environment.Variables.CHAT_DECISION` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Decision-decision}` |
 | `Environment.Variables.CHAT_GENERATE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Generate-generate}` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
@@ -600,7 +600,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Chat-Worker` |
 
-<a id="r-chatworkercurrentversioncff833b2784226e7e79017b3510d270822434ef4"></a>
+<a id="r-chatworkercurrentversioncff833b25bd6415eed196c927ad5329204ab5315"></a>
 
 ## `TsugiteApi-Chat-Worker-CurrentVersion`
 
@@ -613,7 +613,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatWorkerCurrentVersionCFF833B2784226e7e79017b3510d270822434ef4Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatWorkerCurrentVersionCFF833B25bd6415eed196c927ad5329204ab5315Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Worker}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
