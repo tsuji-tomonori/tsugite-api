@@ -6,7 +6,7 @@ GET `/api/workspace`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `workspace_api_workspace_get` · [workspace:90](../../../packages/backend/src/app/apis/governance/directory.py#L90)
+共通 · `workspace_api_workspace_get` · [workspace:91](../../../packages/backend/src/app/apis/governance/directory.py#L91)
 
 ## 入力
 
@@ -31,6 +31,9 @@ GET `/api/workspace`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 管理者が編集できる商品タグの分類辞書 | product_tags | 任意 | [商品の自動分類に使うメタデータ（AssetTagDictionary）](../db/schemas.md#assettagdictionary) |
+| 編集対象の版番号 | product_tags.revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
+| タグ名とその説明・代表語の対応 | product_tags.definitions | 必須 | オブジェクト、最大項目数 `64` |
 | 設定可能なメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](../db/schemas.md#metadatafield) |
 | メタデータのキー | metadata_fields[].key | 必須 | 文字列 |
 | 項目の表示名 | metadata_fields[].label | 必須 | 文字列 |
@@ -93,19 +96,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:288](../../../packages/backend/src/app/apis/governance/directory.py#L288) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:46](../../../packages/backend/src/app/apis/governance/directory.py#L46) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/governance/directory.py#L290) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:47](../../../packages/backend/src/app/apis/governance/directory.py#L47) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [metadata_fields:16](../../../packages/backend/src/app/core/metadata.py#L16) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:32](../../../packages/backend/src/app/core/product_tags.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/governance/directory.py#L290) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:40](../../../packages/backend/src/app/apis/governance/directory.py#L40) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:51](../../../packages/backend/src/app/apis/governance/directory.py#L51) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:56](../../../packages/backend/src/app/apis/governance/directory.py#L56) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:72](../../../packages/backend/src/app/apis/governance/directory.py#L72) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/governance/directory.py#L292) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:41](../../../packages/backend/src/app/apis/governance/directory.py#L41) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:52](../../../packages/backend/src/app/apis/governance/directory.py#L52) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:57](../../../packages/backend/src/app/apis/governance/directory.py#L57) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:73](../../../packages/backend/src/app/apis/governance/directory.py#L73) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -114,7 +118,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:279](../../../packages/backend/src/app/apis/governance/directory.py#L279) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/governance/directory.py#L281) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
@@ -137,6 +141,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.member_profiles.directory_fields`
 - `app.core.member_profiles.directory_profiles`
 - `app.core.metadata.metadata_fields`
+- `app.core.product_tags.tag_dictionary`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

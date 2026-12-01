@@ -16,7 +16,18 @@
 
 > 実装検証 test_catalog_tag_selection test_publish_and_apply_from_product_page — 表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。
 
+<!-- AC-02 -->
+提供者がタグを入力しなかった商品は、最終承認時に商品名・説明・OpenAPIと分類辞書の説明を照合して複数のタグを付ける。該当がなければ空欄にする。自動タグは再公開時に再分類し、手動指定は保持する。管理者は属性一覧でタグ名と代表語を版管理し、公開済み商品の検索結果は次の公開まで維持する。
+
+> Quint producttags.classifyTest — 最終承認・辞書更新・再公開・手動修正を経たタグと検索件数をAPIで照合する。
+
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search`
+- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
+- 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
+- 公開操作 `portal/save_asset_tags_api_workspace_product_tags_put` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
+
 
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `tag-filter.png`
@@ -47,3 +58,4 @@ OpenAPIの操作タグを商品分類に流用すると、提供者が商品を�
 - 2026-11-29 商品タグの取得関数名を統一し、カタログの両方の検索操作で同じ絞り込みを確認する。
 - 2026-11-29 商品登録から公開・利用申請に進む受入試験で、必須を明示したAPI識別名の入力欄を指定する。
 - 2026-12-01 商品を検索するチャットの受入試験で、受付時の認証セッションが検索ワーカーに引き継がれることを照合する。
+- 2026-12-01 分類辞書を管理し、公開時に商品内容から複数の業務タグを付けられるようにした。
