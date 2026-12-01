@@ -89,7 +89,7 @@ def asset_tag_editor(dictionary: dict[str, Any]) -> None:
             placeholder="配送｜配達 送り状 shipment delivery",
         )
         t.p("公開時に商品名・説明・OpenAPIと照合します。変更は次の公開から適用されます。")
-        btn("分類辞書を保存", save, primary=True)
+        btn("分類辞書を保存", save, intent="execute")
 
 
 def field_editor() -> None:
@@ -163,5 +163,5 @@ def field_editor() -> None:
         )
         t.p("リーダーには、担当するグループとその配下のメンバーが所属している値が見えます。")
         with t.div(classes="btn-grouping"):
-            btn("保存", save, primary=True)
+            btn("保存", save, intent="execute")
             link("キャンセル", "metadata", button=True)

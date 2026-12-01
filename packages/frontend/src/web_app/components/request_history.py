@@ -20,7 +20,7 @@ def shortcuts() -> None:
             if key and key in assets:
                 with t.div(classes="btn-grouping"):
                     t.a(assets[key], href="#/console/" + key)
-                    btn("固定を外す" if key in pins else "固定する", toggle_pin, key)
+                    btn("固定を外す" if key in pins else "固定する", toggle_pin, key, intent="execute")
         if not any(key in assets for key in [*pins, *recent]):
             t.p("実行したAPIがここに表示されます。")
         t.a("実行履歴を開く", href="#/console-history")

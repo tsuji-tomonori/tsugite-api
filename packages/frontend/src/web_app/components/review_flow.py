@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import quote
 
 from apis import client
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -307,6 +308,6 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
                     label,
                     type="button",
                     id=prefix + "-" + key,
-                    classes="btn",
+                    classes=button_classes("view"),
                     disabled=(len(nodes) == 1 if key == "remove" else len(nodes) >= 32),
                 )

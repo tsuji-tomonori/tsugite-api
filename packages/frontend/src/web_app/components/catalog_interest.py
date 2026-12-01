@@ -57,7 +57,7 @@ def interest_view() -> None:
             options=[("1", "今日（UTC）"), ("7", "直近7日"), ("30", "直近30日"), ("90", "直近90日")],
             text=days,
         )
-        btn("条件を適用", apply_filters, primary=True)
+        btn("条件を適用", apply_filters, intent="view")
         t.p(f"登録ユーザー {report['registered']} 人　アクティブユーザー {report['active']} 人")
         t.p(
             "アクティブユーザーは期間中にポータルを開いた人です。プロジェクトを選ぶと、そのプロジェクトが提供する商品の利用状況を表示します。"
@@ -81,13 +81,14 @@ def interest_view() -> None:
                                 offset,
                                 product["id"],
                                 product["name"],
+                                intent="view",
                             )
                         for key in ("views", "visitors", "searches"):
                             t.td(str(product[key]))
         if offset:
-            btn("前の商品", refresh, scope, days, offset - 25)
+            btn("前の商品", refresh, scope, days, offset - 25, intent="view")
         if report["more_products"]:
-            btn("次の商品", refresh, scope, days, offset + 25)
+            btn("次の商品", refresh, scope, days, offset + 25, intent="view")
     if asset:
         with t.section(classes="box"):
             t.h2(name + "の閲覧・検索履歴")
@@ -102,6 +103,26 @@ def interest_view() -> None:
                         t.td("詳細閲覧" if row["kind"] == "view" else "チャット検索")
                         t.td(row["question"] or "—")
             if detail_offset:
-                btn("前の履歴", refresh, scope, days, offset, asset, name, detail_offset - 25)
+                btn(
+                    "前の履歴",
+                    refresh,
+                    scope,
+                    days,
+                    offset,
+                    asset,
+                    name,
+                    detail_offset - 25,
+                    intent="view",
+                )
             if report["more_history"]:
-                btn("次の履歴", refresh, scope, days, offset, asset, name, detail_offset + 25)
+                btn(
+                    "次の履歴",
+                    refresh,
+                    scope,
+                    days,
+                    offset,
+                    asset,
+                    name,
+                    detail_offset + 25,
+                    intent="view",
+                )

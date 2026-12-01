@@ -14,15 +14,26 @@ def test_busy_icon_follows_button_color(request) -> None:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         page = browser.new_page()
         page.set_content(
-            '<button class="btn">検索</button><button class="btn btn-primary">保存</button>'
+            '<button class="btn btn-view">検索</button><button class="btn btn-execute">保存</button>'
+            '<button class="btn btn-danger">削除</button>'
         )
         page.add_style_tag(path=ROOT / "packages/frontend/public/ui.css")
         for mode, forced in (("light", "none"), ("dark", "none"), ("light", "active")):
             page.evaluate("mode => document.documentElement.style.colorScheme = mode", mode)
             page.emulate_media(forced_colors=forced)
-            for name in ("検索", "保存"):
+            for name in ("検索", "保存", "削除"):
                 button = page.get_by_role("button", name=name, exact=True)
+                background = button.evaluate("el => getComputedStyle(el).backgroundColor")
+                if forced == "none":
+                    if name == "検索":
+                        expected = "rgb(255, 255, 255)" if mode == "light" else "rgb(25, 24, 22)"
+                    else:
+                        expected = "rgb(37, 36, 32)" if mode == "light" else "rgb(239, 238, 235)"
+                    assert background == expected
+                    if name == "削除":
+                        assert button.evaluate("el => getComputedStyle(el).borderStyle") == "double"
                 button.evaluate("el => el.setAttribute('aria-busy', 'true')")
+                assert button.evaluate("el => getComputedStyle(el).backgroundColor") == background
                 assert button.evaluate("""el => {
                     const icon = getComputedStyle(el, '::after');
                     return icon.content === '""' && icon.maskImage !== 'none'
