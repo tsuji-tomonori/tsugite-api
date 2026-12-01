@@ -6,7 +6,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decide` · [decide:32](../../../packages/backend/src/app/apis/catalog/decide.py#L32)
+共通 · `decide` · [decide:33](../../../packages/backend/src/app/apis/catalog/decide.py#L33)
 
 ## 入力
 
@@ -52,6 +52,12 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
+| 段階番号 | tasks[].node | 必須 | 整数 |
+| 承認先の指定 | tasks[].reviewer | 必須 | 文字列 |
+| 担当者を設定できるプロジェクト | tasks[].project | 必須 | 文字列 |
+| 指名された所属者の識別子 | tasks[].subject | 任意 | 文字列 または 空値 |
+| 指名された所属者の表示名 | tasks[].label | 任意 | 文字列、既定値 `""` |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 | 利用申請・利用権の識別子 | id | 必須 | 文字列 |
 | カタログ掲載APIの識別子 | asset_id | 必須 | 文字列 |
@@ -145,13 +151,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:47](../../../packages/backend/src/app/apis/catalog/decide.py#L47) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:89](../../../packages/backend/src/app/apis/catalog/decide.py#L89) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:93](../../../packages/backend/src/app/apis/catalog/decide.py#L93) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:94](../../../packages/backend/src/app/apis/catalog/decide.py#L94) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:96](../../../packages/backend/src/app/apis/catalog/decide.py#L96) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:97](../../../packages/backend/src/app/apis/catalog/decide.py#L97) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:98](../../../packages/backend/src/app/apis/catalog/decide.py#L98) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:48](../../../packages/backend/src/app/apis/catalog/decide.py#L48) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:91](../../../packages/backend/src/app/apis/catalog/decide.py#L91) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:95](../../../packages/backend/src/app/apis/catalog/decide.py#L95) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:96](../../../packages/backend/src/app/apis/catalog/decide.py#L96) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:100](../../../packages/backend/src/app/apis/catalog/decide.py#L100) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:101](../../../packages/backend/src/app/apis/catalog/decide.py#L101) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:102](../../../packages/backend/src/app/apis/catalog/decide.py#L102) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
@@ -190,6 +196,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.review_flow.node_states`
 - `app.core.review_flow.pending_nodes`
 - `app.core.review_flow.select_node`
+- `app.core.task_assignment.require_assignee`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.delegated`

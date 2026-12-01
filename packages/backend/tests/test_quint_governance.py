@@ -50,6 +50,8 @@ def test_private_inquiry_history(states, portal, monkeypatch):
     original = Session.get
     for step in states:
         op = step["operation"]
+        if op == "init":
+            assert portal.put(f"/api/inquiries/{key}/confirmation", headers=user).status_code == 404
         if op == "beginReply":
             with Session(engine()) as reader:
                 pending = reader.get_one(Inquiry, key.hex)
@@ -67,6 +69,10 @@ def test_private_inquiry_history(states, portal, monkeypatch):
                 resp = portal.put(
                     f"/api/inquiries/{key}/reply", headers=admin, json={"answer": step["requested"]}
                 )
+        elif op in {"confirm", "otherConfirm"}:
+            resp = portal.put(
+                f"/api/inquiries/{key}/confirmation", headers=user if op == "confirm" else other
+            )
         elif op == "submit":
             resp = portal.post(
                 "/api/inquiries", headers=user, json={"inquiry_id": str(key), "question": "状態確認"}
@@ -85,6 +91,8 @@ def test_private_inquiry_history(states, portal, monkeypatch):
         if rows:
             assert rows[0]["inquiry_id"] == key.hex
             assert (rows[0]["answer"] or "") == step["answer"]
+            assert rows[0]["awaiting_confirmation"] == bool(step["answer"] and not step["confirmed"])
+            assert rows[0]["own"]
         board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
         assert board["unanswered"] == [row for row in rows if row["answer"] is None]
         assert board["answered"] == [row for row in rows if row["answer"] is not None]

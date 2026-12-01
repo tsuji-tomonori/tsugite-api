@@ -79,3 +79,5 @@ def test_personal_review_history(states, portal):
             ("admin " if pair["#tup"][1] == "publication" else "") + "/".join(pair["#tup"])
             for pair in state["visible"]["#set"]
         )
+        for row in rows:
+            assert row["final"] == (row["action"] != "step.approve")

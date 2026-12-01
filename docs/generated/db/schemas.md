@@ -1481,6 +1481,7 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
@@ -1725,6 +1726,13 @@
         "type": "string"
       },
       "title": "商品を分類するタグ",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/components/schemas/TaskStage"
+      },
+      "title": "現在の審査段階ごとの宛先と担当者",
       "type": "array"
     }
   },
@@ -2088,6 +2096,8 @@
 | 問い合わせ本文 | question | 必須 | 文字列 |
 | 回答本文 | answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | at | 必須 | 文字列、形式 `"date-time"` |
+| 回答後に利用者の確認を待っているか | awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
+| 閲覧者本人の問い合わせか | own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 
 <details><summary>JSON Schema</summary>
@@ -2123,9 +2133,19 @@
       "title": "問い合わせ受付日時",
       "type": "string"
     },
+    "awaiting_confirmation": {
+      "default": false,
+      "title": "回答後に利用者の確認を待っているか",
+      "type": "boolean"
+    },
     "inquiry_id": {
       "title": "問い合わせの識別子",
       "type": "string"
+    },
+    "own": {
+      "default": false,
+      "title": "閲覧者本人の問い合わせか",
+      "type": "boolean"
     },
     "question": {
       "title": "問い合わせ本文",
@@ -5194,6 +5214,7 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 
@@ -5316,6 +5337,13 @@
         "type": "string"
       },
       "title": "商品を分類するタグ",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/components/schemas/TaskStage"
+      },
+      "title": "現在の審査段階ごとの宛先と担当者",
       "type": "array"
     }
   },
@@ -5478,6 +5506,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
 | 利用申請・利用権の識別子 | id | 必須 | 文字列 |
 | カタログ掲載APIの識別子 | asset_id | 必須 | 文字列 |
@@ -5599,6 +5628,13 @@
         }
       ],
       "title": "対象利用者の識別子"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/components/schemas/TaskStage"
+      },
+      "title": "現在の審査段階ごとの宛先と担当者",
+      "type": "array"
     }
   },
   "required": [
@@ -5816,12 +5852,83 @@
 
 </details>
 
+<a id="taskassignment"></a>
+
+## 審査段階の担当変更（TaskAssignment）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 申請の種類 | kind | 必須 | 文字列、指定値 利用審査（`access`）、公開審査（`publication`） |
+| 申請の識別子 | key | 必須 | 文字列、最小文字数 `1`、最大文字数 `180` |
+| 段階番号 | node | 必須 | 整数、最小値 `0.0` |
+| 申請の版 | revision | 必須 | 整数、最小値 `1.0` |
+| 新しい担当者（解除時は空値） | subject | 必須 | 文字列、最大文字数 `180` または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "maxLength": 180,
+      "minLength": 1,
+      "title": "申請の識別子",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "access",
+        "publication"
+      ],
+      "title": "申請の種類",
+      "type": "string"
+    },
+    "node": {
+      "exclusiveMaximum": 32.0,
+      "minimum": 0.0,
+      "title": "段階番号",
+      "type": "integer"
+    },
+    "revision": {
+      "minimum": 1.0,
+      "title": "申請の版",
+      "type": "integer"
+    },
+    "subject": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "新しい担当者（解除時は空値）"
+    }
+  },
+  "required": [
+    "kind",
+    "key",
+    "node",
+    "revision",
+    "subject"
+  ],
+  "title": "審査段階の担当変更",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="taskreview"></a>
 
 ## 自分が判断を終えた承認依頼（TaskReview）
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| この判断が申請全体を終了したか | final | 任意 | 真偽値、既定値 `true` |
 | 判断時刻 | at | 必須 | 文字列、形式 `"date-time"` |
 | 対象商品の名称 | name | 必須 | 文字列 |
 | 審査の種類と結果 | action | 必須 | 文字列 |
@@ -5851,6 +5958,11 @@
       "title": "対象環境",
       "type": "string"
     },
+    "final": {
+      "default": true,
+      "title": "この判断が申請全体を終了したか",
+      "type": "boolean"
+    },
     "name": {
       "title": "対象商品の名称",
       "type": "string"
@@ -5869,6 +5981,64 @@
     "environment"
   ],
   "title": "自分が判断を終えた承認依頼",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="taskstage"></a>
+
+## 審査段階の宛先と実務担当（TaskStage）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 段階番号 | node | 必須 | 整数 |
+| 承認先の指定 | reviewer | 必須 | 文字列 |
+| 担当者を設定できるプロジェクト | project | 必須 | 文字列 |
+| 指名された所属者の識別子 | subject | 任意 | 文字列 または 空値 |
+| 指名された所属者の表示名 | label | 任意 | 文字列、既定値 `""` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "label": {
+      "default": "",
+      "title": "指名された所属者の表示名",
+      "type": "string"
+    },
+    "node": {
+      "title": "段階番号",
+      "type": "integer"
+    },
+    "project": {
+      "title": "担当者を設定できるプロジェクト",
+      "type": "string"
+    },
+    "reviewer": {
+      "title": "承認先の指定",
+      "type": "string"
+    },
+    "subject": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "指名された所属者の識別子"
+    }
+  },
+  "required": [
+    "node",
+    "reviewer",
+    "project"
+  ],
+  "title": "審査段階の宛先と実務担当",
   "type": "object"
 }
 ```

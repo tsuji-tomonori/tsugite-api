@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    field_serializer,
     field_validator,
     model_validator,
 )
@@ -235,8 +236,46 @@ class CatalogPage(BaseModel):
     total: int
 
 
+#: 審査段階の宛先と実務担当
+class TaskStage(BaseModel):
+    #: 段階番号
+    node: int
+    #: 承認先の指定
+    reviewer: str
+    #: 担当者を設定できるプロジェクト
+    project: str
+    #: 指名された所属者の識別子
+    subject: str | None = None
+    #: 指名された所属者の表示名
+    label: str = ""
+
+
+TaskKind = Literal[
+    #: 利用審査
+    "access",
+    #: 公開審査
+    "publication",
+]
+
+
+#: 審査段階の担当変更
+class TaskAssignment(Input):
+    #: 申請の種類
+    kind: TaskKind
+    #: 申請の識別子
+    key: str = Field(min_length=1, max_length=180)
+    #: 段階番号
+    node: int = Field(ge=0, lt=32)
+    #: 申請の版
+    revision: int = Field(ge=1)
+    #: 新しい担当者（解除時は空値）
+    subject: str | None = Field(max_length=180)
+
+
 #: 閲覧者が審査できる公開申請
 class ReviewListing(Listing):
+    #: 現在の審査段階ごとの宛先と担当者
+    tasks: list[TaskStage] = Field(default_factory=list[TaskStage])
     #: 公開審査中の各段階の担当と状態
     publication_nodes: list[dict[str, str]] = Field(default_factory=list[dict[str, str]])
     #: 現在の利用者が判断できる段階番号
@@ -322,6 +361,8 @@ class Decision(Input):
 
 #: API利用申請と審査状態
 class Right(BaseModel):
+    #: 現在の審査段階ごとの宛先と担当者
+    tasks: list[TaskStage] = Field(default_factory=list[TaskStage])
     model_config = ConfigDict(from_attributes=True)
     #: 現在の利用者が判断できる段階番号
     reviewable: list[int] = Field(default_factory=list[int])
@@ -364,6 +405,10 @@ class Right(BaseModel):
     ]
     #: 更新時の競合検出に使う版番号
     revision: int
+
+    @field_serializer("application")
+    def public_application(self, evidence: dict[str, Any]) -> dict[str, Any]:
+        return {key: value for key, value in evidence.items() if key != "assignments"}
 
 
 #: 監査履歴の明細

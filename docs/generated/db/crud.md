@@ -54,6 +54,7 @@
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | R | C/R | — | — | — | — | — | R | — |
+| 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | R | — | — | — | — | — | C | — | — | R | R/U | — | — | — | — | — | R | — |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | R | — | — | — | — | — | C | — | — | R | R/U | — | — | — | — | — | R | — |
 | タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | R | R | — | C | C | — | C | — | R | — |
@@ -87,6 +88,8 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | R | R | — | — | — | — | R | R | — | — | R | — | — | — | — | — | — | R | — |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R/U | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | — | R | — |
+| 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | R | — | — | — | — | R | — | — | — | R | — | — | — | — | — | R | R | — |
+| 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | R | — | — | — | — | R | C | — | — | R | — | — | — | — | — | R | R | — |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | R | — | — | — | — | R | R | — | — | R | — | — | — | — | — | — | R | — |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
@@ -145,6 +148,7 @@
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | — | — | — | R |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | — | — | — | R |
+| 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | — | — | — | R |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | — | — | — | R |
 | タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
@@ -178,6 +182,8 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
+| 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
+| 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | R | — | — | — | R |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | — | — | — | R |
