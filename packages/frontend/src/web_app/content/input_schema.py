@@ -5,7 +5,6 @@ MANDATORY = {
     "alert-minutes",
     "alert-target",
     "alert-threshold",
-    "api-slug",
     "application-field-name",
     "approval-target",
     "catalog-page",
@@ -29,6 +28,7 @@ MANDATORY = {
     "interest-days",
     "interest-scope",
     "listing-owner",
+    "listing-targets",
     "login-code",
     "login-email",
     "login-password",
@@ -42,6 +42,7 @@ MANDATORY = {
     "metadata-key",
     "metadata-label",
     "metadata-scope",
+    "name",
     "notify-body",
     "notify-project",
     "notify-target",
@@ -65,12 +66,14 @@ MANDATORY = {
     "review-node",
     "review-operator",
     "review-who",
+    "spec",
     "terms-consent",
     "trial-binding",
     "unit-destination",
 }
 
 CONDITIONAL = {
+    "api-slug",
     "application-answer",
     "approval-identifier",
     "public-base-url",
