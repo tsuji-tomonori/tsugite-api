@@ -57,6 +57,25 @@ Route = Literal[
 ]
 
 
+#: 商品編集画面から検証する定義
+class DefinitionSource(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    #: YAMLまたはJSONの本文
+    source: str = Field(max_length=500_000)
+    #: JSONファイルとして選択されたか
+    json_file: bool = False
+
+
+#: 検証済みの商品定義
+class DefinitionPreview(BaseModel):
+    #: 商品に登録できる定義
+    spec: dict[str, Any]
+    #: 編集用のYAML本文
+    yaml_text: str
+    #: JSONから変換したか
+    converted: bool
+
+
 #: 利用申請の追加質問
 class ApplicationField(Input):
     #: 申請画面の質問名

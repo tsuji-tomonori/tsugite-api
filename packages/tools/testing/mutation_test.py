@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "definition-preview",
+        "古いファイルの検証結果で新しい入力を上書きする",
+        "packages/frontend/src/web_app/actions/definition_preview.py",
+        "result = await products.preview_definition(source, json_file)\n            if revision != self.revision or not field.isConnected:",
+        "result = await products.preview_definition(source, json_file)\n            if not field.isConnected:",
+        "packages/frontend/tests/test_definition_editor.py::test_definition_editor_uses_latest_input",
+    ),
+    Mutation(
+        "definition-preview",
+        "構文だけでスキーマ違反の定義を受理する",
+        "packages/backend/src/app/core/spec_validation.py",
+        "        check_schema(spec)",
+        "        pass",
+        "packages/backend/tests/test_definition_preview.py::test_definition_preview",
+    ),
+    Mutation(
         "session-logs",
         "セッションの代わりに更新ごとのトークン識別子を優先する",
         "packages/backend/src/tsugite_logging/__init__.py",

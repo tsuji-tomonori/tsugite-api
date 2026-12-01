@@ -1329,6 +1329,83 @@
 
 </details>
 
+<a id="definitionpreview"></a>
+
+## 検証済みの商品定義（DefinitionPreview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 商品に登録できる定義 | spec | 必須 | オブジェクト |
+| 編集用のYAML本文 | yaml_text | 必須 | 文字列 |
+| JSONから変換したか | converted | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "converted": {
+      "title": "JSONから変換したか",
+      "type": "boolean"
+    },
+    "spec": {
+      "additionalProperties": true,
+      "title": "商品に登録できる定義",
+      "type": "object"
+    },
+    "yaml_text": {
+      "title": "編集用のYAML本文",
+      "type": "string"
+    }
+  },
+  "required": [
+    "spec",
+    "yaml_text",
+    "converted"
+  ],
+  "title": "検証済みの商品定義",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="definitionsource"></a>
+
+## 商品編集画面から検証する定義（DefinitionSource）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| YAMLまたはJSONの本文 | source | 必須 | 文字列、最大文字数 `500000` |
+| JSONファイルとして選択されたか | json_file | 任意 | 真偽値、既定値 `false` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "json_file": {
+      "default": false,
+      "title": "JSONファイルとして選択されたか",
+      "type": "boolean"
+    },
+    "source": {
+      "maxLength": 500000,
+      "title": "YAMLまたはJSONの本文",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source"
+  ],
+  "title": "商品編集画面から検証する定義",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="deleted"></a>
 
 ## 削除結果（Deleted）

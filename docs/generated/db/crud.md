@@ -49,6 +49,7 @@
 | ポータルから短期アクセストークンを取得する<br>[POST `/api/credentials/{key_id}/token`](../apis/post-api-credentials-key_id-token.md) | R | R | — | — | R | — | — | C | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 利用者のログイン情報を選択した認証情報の短期トークンに交換する<br>[POST `/api/credentials/{key_id}/token-exchange`](../apis/post-api-credentials-key_id-token-exchange.md) | R | R | — | — | R | — | — | C | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | ダッシュボードの件数を集計する<br>[GET `/api/dashboard`](../apis/get-api-dashboard.md) | R | R | — | — | — | — | R | — | — | — | R | — | R | R | — | R | — | R | — |
+| 商品に掲載するOpenAPI定義を検証する<br>[POST `/api/definition-preview`](../apis/post-api-definition-preview.md) | — | R | — | — | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | デモ利用者としてログインする<br>[POST `/api/demo/{persona}`](../apis/post-api-demo-persona.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | R | — |
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
@@ -142,6 +143,7 @@
 | ポータルから短期アクセストークンを取得する<br>[POST `/api/credentials/{key_id}/token`](../apis/post-api-credentials-key_id-token.md) | — | — | — | — | R |
 | 利用者のログイン情報を選択した認証情報の短期トークンに交換する<br>[POST `/api/credentials/{key_id}/token-exchange`](../apis/post-api-credentials-key_id-token-exchange.md) | — | — | — | — | R |
 | ダッシュボードの件数を集計する<br>[GET `/api/dashboard`](../apis/get-api-dashboard.md) | — | — | — | — | R |
+| 商品に掲載するOpenAPI定義を検証する<br>[POST `/api/definition-preview`](../apis/post-api-definition-preview.md) | — | — | — | — | R |
 | デモ利用者としてログインする<br>[POST `/api/demo/{persona}`](../apis/post-api-demo-persona.md) | — | — | — | — | — |
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | — | — | — | R |
