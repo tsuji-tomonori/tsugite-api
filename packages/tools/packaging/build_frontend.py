@@ -10,6 +10,7 @@ from importlib.metadata import distribution
 from importlib.util import find_spec
 from pathlib import Path
 from typing import IO, Any
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from tinycss2 import parse_component_value_list
 from tinycss2.ast import (
@@ -158,23 +159,32 @@ def build() -> None:
                         with archive_file(tar, member) as stream:
                             shutil.copyfileobj(stream, file)
     files = {}
-    for package in ("puepy", "segno", "mistune"):
+    for package in ("puepy", "segno"):
         spec = find_spec(package)
         if spec is None or spec.origin is None:
             raise RuntimeError(f"{package}のインストール先が見つかりません")
         vendor = DIST / "vendor" / package
         vendor.mkdir(parents=True, exist_ok=True)
-        package_root = Path(spec.origin).parent
-        for src in sorted(package_root.rglob("*.py")):
-            relative = src.relative_to(package_root)
-            dest = vendor / relative
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(src, dest)
-            files[f"/vendor/{package}/{relative}"] = f"./{package}/{relative}"
+        for src in sorted(Path(spec.origin).parent.glob("*.py")):
+            shutil.copy(src, vendor / src.name)
+            files[f"/vendor/{package}/{src.name}"] = f"./{package}/{src.name}"
         wheel = distribution(package)
         for package_file in wheel.files or ():
             if package_file.name.upper() == "LICENSE":
                 shutil.copy(str(wheel.locate_file(package_file)), vendor / "LICENSE")
+    markdown = distribution("mistune")
+    with ZipFile(DIST / "vendor/mistune.zip", "w") as bundle:
+        for member in sorted(markdown.files or ()):
+            if member.parts[0] == "mistune" and member.suffix == ".py":
+                target = member.relative_to("mistune").as_posix()
+            elif member.name == "LICENSE":
+                target = "LICENSE"
+            else:
+                continue
+            bundle.writestr(
+                ZipInfo(target), Path(markdown.locate_file(member)).read_bytes(), ZIP_DEFLATED
+            )
+    files["/vendor/mistune.zip"] = "./mistune/*"
     files.update(copy_app_modules(source, DIST))
     shutil.copy(ROOT / "packages/backend/src/app/core/log_record.py", DIST / "log_record.py")
     files["/log_record.py"] = "./log_record.py"

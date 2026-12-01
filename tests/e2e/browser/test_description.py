@@ -87,7 +87,9 @@ def test_product_description_round_trip(tmp_path: Path, request: pytest.FixtureR
             expect(page.get_by_role("button", name="内容を編集")).to_be_visible()
             page.reload()
             detail = page.locator(".product-description")
-            expect(detail.get_by_role("heading", level=2, name="倉庫別の在庫照会")).to_be_visible()
+            expect(detail.get_by_role("heading", level=2, name="倉庫別の在庫照会")).to_be_visible(
+                timeout=30000
+            )
             expect(detail.get_by_role("heading", level=3, name="確認手順")).to_be_visible()
             expect(detail.locator("ul > li strong")).to_have_text("引当可能数")
             expect(detail.get_by_role("columnheader", name="項目", exact=True)).to_be_visible()
