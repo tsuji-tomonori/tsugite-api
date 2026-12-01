@@ -207,3 +207,19 @@ def related_affiliations(tree, rows, leads, relations):
         if row["unit_id"] in tree
         and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
     }
+
+
+def resolve_target(bindings, name, owner, environment):
+    from app.core.public_url import PublicTarget
+
+    if not isinstance(name, str):
+        return None
+    if name.startswith("https://"):
+        try:
+            return PublicTarget(owner=owner, environment=environment, kind="https", address=name)
+        except ValueError:
+            return None
+    target = bindings.get(name)
+    if target and (target.owner, target.environment) == (owner, environment):
+        return target
+    return None
