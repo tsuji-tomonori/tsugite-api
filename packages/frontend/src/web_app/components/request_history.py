@@ -9,21 +9,40 @@ from runtime.request_history import records, toggle_pin
 from components.controls import btn
 
 
+def asset_links(keys: list[str], assets: dict[str, str]) -> None:
+    """商品名からAPIクライアントを開く一覧を描画する。"""
+    with t.ul(classes="shortcut-list"):
+        for key in keys:
+            with t.li():
+                t.a(assets[key], href="#/console/" + key)
+
+
+def favorite_control(asset_id: str) -> None:
+    """選択中の商品をこの端末のお気に入りに追加・解除する。"""
+    saved = any(r.get("asset") == asset_id for r in records("pins"))
+    with t.div(classes="favorite-control"):
+        btn(
+            "お気に入りから外す" if saved else "お気に入りに追加", toggle_pin, asset_id, intent="execute"
+        )
+
+
 def shortcuts() -> None:
-    """固定した商品と最近実行した商品を利用権に照合して表示する。"""
+    """お気に入りと直近の実行を、現在利用できる商品に絞って表示する。"""
     assets = {r["asset_id"]: r["asset_name"] for r in ctx.get("console_rights", [])}
-    pins = [r.get("asset") for r in records("pins")]
-    recent = list(dict.fromkeys(r.get("asset") for r in records("calls")))
-    with t.section(classes="box"):
-        t.h2("最近使ったAPI")
-        for key in dict.fromkeys([*pins, *recent]):
-            if key and key in assets:
-                with t.div(classes="btn-grouping"):
-                    t.a(assets[key], href="#/console/" + key)
-                    btn("固定を外す" if key in pins else "固定する", toggle_pin, key, intent="execute")
-        if not any(key in assets for key in [*pins, *recent]):
+    favorites = [r["asset"] for r in records("pins") if r.get("asset") in assets]
+    recent = list(dict.fromkeys(r["asset"] for r in records("calls") if r.get("asset") in assets))
+    if favorites:
+        with t.section(classes="box", aria_labelledby="favorite-apis"):
+            t.h2("お気に入りのAPI", id="favorite-apis")
+            asset_links(favorites, assets)
+    with t.section(classes="box", aria_labelledby="recent-apis"):
+        with t.div(classes="shortcut-heading"):
+            t.h2("最近使ったAPI", id="recent-apis")
+            t.a("実行履歴を開く", href="#/console-history")
+        if recent:
+            asset_links(recent, assets)
+        else:
             t.p("実行したAPIがここに表示されます。")
-        t.a("実行履歴を開く", href="#/console-history")
 
 
 def history_view() -> None:
