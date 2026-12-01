@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from apis import client
+from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx
@@ -34,13 +35,23 @@ def field_row(spec: dict[str, Any]) -> None:
                 classes="form-control field-name",
                 value=spec.get("label", ""),
                 placeholder="テスト実施ID",
+                required=input_rule("application-field-name"),
             )
         with t.label(classes="scope-choice"):
-            t.input(type="checkbox", classes="field-required", checked=spec.get("required", True))
+            t.input(
+                type="checkbox",
+                classes="field-required",
+                checked=spec.get("required", True),
+                required=input_rule("application-required-toggle"),
+            )
             t.span("入力必須")
         with t.label(classes="field"):
             t.span("受理する値（任意・1行に1件）")
-            t.textarea("\n".join(spec.get("allowed_values", [])), classes="form-control field-values")
+            t.textarea(
+                "\n".join(spec.get("allowed_values", [])),
+                classes="form-control field-values",
+                required=input_rule("application-values"),
+            )
         t.button("項目を削除", type="button", classes="btn", data_remove="yes")
 
 
@@ -59,6 +70,7 @@ def review_node_field(row: dict[str, Any], publication: bool) -> None:
             options=[
                 (str(i), f"{i + 1}. " + step_label(nodes[i]["reviewer"])) for i in row["reviewable"]
             ],
+            rule="review-node",
         )
 
 
@@ -147,7 +159,7 @@ def step_row(step: str, units: list[dict[str, Any]]) -> None:
     with t.div(classes="approval-step"):
         with t.label(classes="field"):
             t.span("承認先")
-            with t.select(classes="form-select"):
+            with t.select(classes="form-select", required=input_rule("approval-target")):
                 choices = dict(approval_options())
                 choices.update(
                     {
@@ -164,8 +176,21 @@ def step_row(step: str, units: list[dict[str, Any]]) -> None:
                 t.option("組織IDでリーダーを指定", value="unit/")
         with t.label(classes="field step-identifier"):
             t.span("承認先のユーザー名または組織ID")
-            t.input(classes="form-control", type="text")
+            t.input(
+                classes="form-control",
+                type="text",
+                required=input_rule("approval-identifier", step in ("person/", "unit/")),
+            )
         t.button("段階を削除", type="button", classes="btn", data_remove="step")
+
+
+def change_step_target(event: Any) -> None:
+    """複製された承認行でも、個別の宛先を選んだときだけ識別子を必須にする。"""
+    target = event.target
+    if str(target.tagName).lower() == "select" and (row := target.closest(".approval-step")):
+        row.querySelector("input").required = input_rule(
+            "approval-identifier", str(target.value) in ("person/", "unit/")
+        )
 
 
 def selected_step(element: Any) -> str:
@@ -195,8 +220,20 @@ def offer_editor(
     prefix = "offer-" + env
     with t.details(classes="offer-editor"):
         t.summary(ENV[env] + "の利用・承認条件")
-        field("利用の説明", prefix + "-instructions", textarea=True, text=rule.get("instructions", ""))
-        field("同意を必須にする利用規約", prefix + "-terms", textarea=True, text=rule.get("terms", ""))
+        field(
+            "利用の説明",
+            prefix + "-instructions",
+            textarea=True,
+            text=rule.get("instructions", ""),
+            rule="offer-instructions",
+        )
+        field(
+            "同意を必須にする利用規約",
+            prefix + "-terms",
+            textarea=True,
+            text=rule.get("terms", ""),
+            rule="offer-terms",
+        )
 
         def switch_flow(event: Any) -> None:
             document.getElementById(prefix + "-visual").hidden = str(event.target.value) != "flow"
@@ -207,6 +244,7 @@ def offer_editor(
             options=list(ROUTES.items()),
             on_change=switch_flow,
             text=rule.get("route", "legacy" if existing or env != "production" else "provider"),
+            rule="offer-route",
         )
 
         with t.div(id=prefix + "-visual", hidden=rule.get("route") != "flow"):
@@ -229,7 +267,7 @@ def offer_editor(
                 template = document.getElementById(prefix + "-template").firstElementChild
                 document.getElementById(prefix + "-fields").appendChild(template.cloneNode(True))
 
-        with t.div(on_click=manage):
+        with t.div(on_click=manage, on_change=change_step_target):
             with t.details(open=rule.get("route") == "custom"):
                 t.summary("カスタム承認の順番")
                 t.p("「承認者と順番を指定」を選び、承認先を順に追加してください。")
@@ -296,10 +334,14 @@ def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], fi
             t.h3("利用規約")
             t.p(rule["terms"], classes="terms-text")
             with t.label(classes="scope-choice"):
-                t.input(id="agree-" + env, type="checkbox", required=True)
+                t.input(id="agree-" + env, type="checkbox", required=input_rule("terms-consent"))
                 t.span(ENV[env] + "の利用規約に同意する（必須）")
         for i, item in enumerate(rule.get("fields", [])):
-            field(item["label"], f"answer-{env}-{i}", required=item["required"])
+            field(
+                item["label"],
+                f"answer-{env}-{i}",
+                required=input_rule("application-answer", bool(item["required"])),
+            )
 
 
 def application_form(asset: dict[str, Any], field: Callable[..., None], environment: str = "") -> None:
@@ -314,7 +356,12 @@ def application_form(asset: dict[str, Any], field: Callable[..., None], environm
 
     with t.label(classes="field"):
         t.span("環境（必須）")
-        with t.select(id="environment", classes="form-select", required=True, on_change=select_env):
+        with t.select(
+            id="environment",
+            classes="form-select",
+            required=input_rule("environment"),
+            on_change=select_env,
+        ):
             for env in envs:
                 t.option(ENV[env], value=env, selected=env == selected)
     for env in envs:

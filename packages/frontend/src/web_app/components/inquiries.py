@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from actions.inquiries import change_scope, inquiry_page, reply_inquiry, submit_inquiry
+from content.input_rules import input_rule
 from puepy import t
 from runtime.portal_ui import action, ctx
 
@@ -24,6 +25,7 @@ def inquiries() -> None:
                 aria_label="問い合わせの表示対象",
                 classes="form-select",
                 on_change=action(change_scope),
+                required=input_rule("inquiry-scope"),
             ):
                 t.option("自分の分", value="mine", selected=not admin_view)
                 t.option("運営あて", value="incoming", selected=admin_view)
@@ -55,6 +57,7 @@ def inquiries() -> None:
                                         classes="form-control",
                                         minlength=2,
                                         maxlength=2000,
+                                        required=input_rule("inquiry-reply"),
                                     )
                                 btn("回答を送信", reply_inquiry, key, primary=True)
                         else:

@@ -557,6 +557,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "必須入力の記号をラベル末尾に移す",
+        "packages/frontend/public/ui.css",
+        "span:first-of-type::before",
+        "span:first-of-type::after",
+        "tests/e2e/browser/test_input_labels.py::test_required_label_colors",
+    ),
+    Mutation(
+        "frontend",
         "待機アイコンをボタンの文字色から固定色に戻す",
         "packages/frontend/public/ui.css",
         "background-color: currentColor;",
