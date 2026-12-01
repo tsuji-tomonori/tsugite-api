@@ -661,6 +661,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "画面候補をAPIの応答前に開けなくする",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if screens:\n            panel.hidden = False",
+        "if screens:\n            panel.hidden = True",
+        "packages/frontend/tests/test_header_search.py::test_screen_shortcuts",
+    ),
+    Mutation(
+        "frontend",
         "閉じた通知を再描画で復活させる",
         "packages/frontend/src/web_app/runtime/portal_shell.py",
         'ctx.update(message="", error=False)',
