@@ -1,4 +1,4 @@
-"""ヘッダーの入力中にAPIとマニュアルの候補を表示する。"""
+"""ヘッダーの入力中に画面とAPIとマニュアルの候補を表示する。"""
 
 from __future__ import annotations
 
@@ -8,21 +8,33 @@ from typing import Any
 
 from apis import products
 from apis.client import ResponseError
-from content.guide_search import search
+from content.guide_search import normalize, search
 from content.input_rules import input_rule
 from js import document
 from puepy import t
 from runtime.portal_ui import action
 
-LABEL = "API・マニュアルを検索"
+LABEL = "画面・API・マニュアルを検索"
 LIMIT = 4
 
 
 class Suggestions:
     """この検索欄で最後に入力した語句の候補だけを表示する。"""
 
-    def __init__(self) -> None:
+    def __init__(self, screens: list[tuple[str, str, str]]) -> None:
+        self.screens = screens
         self.revision = 0
+
+    def matching_screens(self, query: str) -> list[tuple[str, str]]:
+        """メニューにある画面名と表示名を完全一致、前方一致、部分一致の順に探す。"""
+        term = normalize(query)
+        matches = []
+        for path, title, menu_label in self.screens:
+            names = [normalize(name) for name in (title, menu_label) if name]
+            if any(term in name for name in names):
+                rank = (term not in names, not any(name.startswith(term) for name in names))
+                matches.append((rank, title, path))
+        return [(title, path) for _, title, path in sorted(matches, key=lambda item: item[0])[:LIMIT]]
 
     def close(self, form: Any) -> None:
         """保留中の検索を無効にして候補を閉じる。"""
@@ -44,6 +56,12 @@ class Suggestions:
         await asyncio.sleep(0.25)
         if revision != self.revision or not field.isConnected:
             return
+        panel = field.form.querySelector(".search-suggestions")
+        screens = self.matching_screens(query)
+        for title, path in screens:
+            self.link(panel, "画面", title, "#/" + path)
+        if screens:
+            panel.hidden = False
         guides = search(query)[:LIMIT]
         message = ""
         try:
@@ -54,12 +72,11 @@ class Suggestions:
             message = "API候補を取得できませんでした。"
         if revision != self.revision or not field.isConnected:
             return
-        panel = field.form.querySelector(".search-suggestions")
         for row in rows:
             self.link(panel, "API", row["name"], "#/api/" + row["id"])
         for guide in guides:
             self.link(panel, "マニュアル", guide.title, "#/guide/" + guide.id)
-        if not rows and not guides and not message:
+        if not screens and not rows and not guides and not message:
             message = "候補が見つかりませんでした。"
         if message:
             status = document.createElement("div")
@@ -105,9 +122,9 @@ class Suggestions:
             targets[(index + (1 if event.key == "ArrowDown" else -1)) % len(targets)].focus()
 
 
-def header_search(submit: Callable[[], Awaitable[None]]) -> None:
+def header_search(submit: Callable[[], Awaitable[None]], screens: list[tuple[str, str, str]]) -> None:
     """ヘッダーに横断検索欄を描画する。"""
-    suggestions = Suggestions()
+    suggestions = Suggestions(screens)
     with t.form(
         classes="global-search",
         role="search",
