@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
+import yaml
 from playwright.sync_api import Locator, Route, expect, sync_playwright
 
 from tests.support.catalog import headers, publish_asset
@@ -95,6 +96,7 @@ def delivery_spec() -> dict[str, Any]:
             "parameters": {
                 "ParcelId": {
                     "name": "parcel",
+                    "examples": {"delivery": {"value": "JP17"}},
                     "in": "path",
                     "required": True,
                     "schema": {"type": "string"},
@@ -112,13 +114,17 @@ def delivery_spec() -> dict[str, Any]:
                         {
                             "in": "query",
                             "name": "details",
+                            "example": ["price", "arrival"],
                             "schema": {"type": "array", "items": {"type": "string"}},
                         }
                     ],
                     "requestBody": {
                         "required": True,
                         "content": {
-                            "application/json": {"schema": {"$ref": "#/components/schemas/Packages"}}
+                            "application/json": {
+                                "schema": {"$ref": "#/components/schemas/Packages"},
+                                "example": {"packages": 3},
+                            }
                         },
                     },
                     "responses": {
@@ -271,9 +277,9 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     docs = page.get_by_role("heading", name="API Docs", exact=True).locator("..")
                     with page.expect_download() as spec_file:
                         page.get_by_role("button", name="OpenAPI定義をダウンロード").click()
-                    assert (
-                        json.loads(spec_file.value.path().read_text(encoding="utf8")) == delivery_spec()
-                    )
+                    assert spec_file.value.suggested_filename.endswith(".openapi.yaml")
+                    source = spec_file.value.path().read_text(encoding="utf8")
+                    assert source.startswith("openapi:") and yaml.safe_load(source) == delivery_spec()
                     expect(page.get_by_label("利用目的")).to_have_count(0)
                     # 画面幅の変更に伴うスクロールの影響を避け、両方の座標を同時に読む。
                     check_layout = """stacked => {
@@ -338,9 +344,11 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     docs.get_by_label("利用する認証情報と環境").select_option(
                         label="配送の検証（個人） · finance · 検証 · 短期Bearer"
                     )
-                    docs.get_by_label("parcel（path）").fill("JP17")
-                    docs.get_by_label("details（query）").fill('["price","arrival"]')
-                    docs.get_by_label("送信するリクエスト本文").fill('{"packages":3}')
+                    inputs = docs.get_by_role("button", name="入力例を使用", exact=True)
+                    inputs.nth(0).click()
+                    inputs.nth(1).click()
+                    docs.get_by_role("button", name="本文の入力例を使用").click()
+                    expect(docs.get_by_label("parcel（path）")).to_have_value("JP17")
                     run = docs.get_by_role("button", name="認証して実行")
                     held: list[Route] = []
                     page.route("**/token-exchange", lambda route: held.append(route))
@@ -360,7 +368,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     cmd = docs.locator('[id$="-curl"]')
                     expect(cmd).to_contain_text(invocation.value.url)
                     expect(cmd).to_contain_text("${ACCESS_TOKEN}")
-                    expect(cmd).to_contain_text('{"packages":3}')
+                    expect(cmd).to_contain_text('"packages": 3')
                     assert "tst_" not in cmd.inner_text()
                     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
                     docs.get_by_role("button", name="コマンドをコピー").click()

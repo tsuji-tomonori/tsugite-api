@@ -148,8 +148,8 @@ def test_run_packaged_migration_on_postgresql(aws, migration_archive, tmp_path):
                 check=True,
                 timeout=120,
             )
-            key = f"specs/{sample['id']}/{sample['digest']}.json"
+            key = f"specs/{sample['id']}/{sample['digest']}.yaml"
             stored = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
-            assert stored == (package_dir / "catalog-sample.json").read_bytes()
+            assert stored == (package_dir / "catalog-sample.yaml").read_bytes()
         finally:
             subprocess.run([*control, "-m", "fast", "stop"], check=True, timeout=25)

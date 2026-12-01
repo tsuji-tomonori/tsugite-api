@@ -5,6 +5,7 @@ import json
 import os
 
 import boto3
+from app.core.spec_yaml import dump_spec
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException
 
@@ -14,17 +15,16 @@ def canonical(value):
 
 
 def archive_spec(asset_id, spec):
-    body = canonical(spec)
-    digest = hashlib.sha256(body).hexdigest()
+    digest = hashlib.sha256(canonical(spec)).hexdigest()
     bucket = os.getenv("SPEC_BUCKET")
     if bucket:
         try:
             #: API仕様文書の保管（Amazon S3） / API仕様文書を保存
             boto3.client("s3").put_object(
                 Bucket=bucket,
-                Key=f"specs/{asset_id}/{digest}.json",
-                ContentType="application/json",
-                Body=body,
+                Key=f"specs/{asset_id}/{digest}.yaml",
+                ContentType="application/yaml",
+                Body=dump_spec(spec, sort_keys=True).encode(),
                 IfNoneMatch="*",
             )
         except ClientError as exc:

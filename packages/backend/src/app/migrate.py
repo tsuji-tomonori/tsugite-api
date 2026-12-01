@@ -15,6 +15,7 @@ from tsugite_logging import lambda_entry
 
 from app.core.diagnostics import emit
 from app.core.releases import record_release
+from app.core.spec_yaml import load_spec
 
 
 @lambda_entry
@@ -74,14 +75,15 @@ def migrate(event):
             conn.exec_driver_sql("GRANT SELECT ON assets, asset_routes TO tsugite_chat")
     if sample := event["ResourceProperties"].get("CatalogSample"):
         with Session(engine()) as db, db.begin():
-            install_catalog_sample(db, sample, root / "catalog-sample.json", event["RequestId"])
+            install_catalog_sample(db, sample, root / "catalog-sample.yaml", event["RequestId"])
     return result
 
 
 def install_catalog_sample(db, sample, spec_path, request_id):
     if db.get(Asset, sample["id"]) is not None:
         return
-    spec = json.loads(spec_path.read_bytes())
+    yaml_text = spec_path.read_text(encoding="utf-8")
+    spec = load_spec(yaml_text)
     row = Asset(
         id=sample["id"],
         name=sample["name"],
@@ -89,7 +91,7 @@ def install_catalog_sample(db, sample, spec_path, request_id):
         owner="supply",
         route=AssetRoute(slug=sample["slug"]),
         base_path="/" + sample["product"],
-        spec=json.dumps(spec, ensure_ascii=False),
+        spec=yaml_text,
         targets=json.dumps({"sandbox": sample["target"]}),
         published=True,
     )

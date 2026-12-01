@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Meter Id
+        example: M03
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 85
           title: Maximum
         description: 消費電力量（kWh）の上限
+        example: 85
       responses:
         '200':
           description: Successful Response

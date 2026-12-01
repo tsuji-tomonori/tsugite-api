@@ -114,6 +114,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.openapi.path_items`
+- `app.core.spec_examples.check_examples`
+- `app.core.spec_examples.input_examples`
+- `app.core.spec_examples.resolved`
+- `app.core.spec_examples.validate_input`
 - `app.core.spec_validation.check_references`
 - `app.core.spec_validation.check_schema`
 - `app.core.spec_validation.document_validator`
@@ -121,6 +126,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.spec_validation.pointer`
 - `app.core.spec_validation.schema_failure`
 - `app.core.spec_validation.validate_definition`
+- `app.core.spec_yaml.dump_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

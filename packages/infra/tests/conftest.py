@@ -34,7 +34,7 @@ def cdk_test_assets(tmp_path, monkeypatch):
     copyfile(
         stack.ROOT / "deploy/config/catalog-sample.toml", root / "deploy/config/catalog-sample.toml"
     )
-    (root / "build/lambda/catalog-sample.json").write_bytes(b"{}")
+    (root / "build/lambda/catalog-sample.yaml").write_bytes(b"{}")
     (root / "packages/model/src").mkdir(parents=True)
     copyfile(
         chat.ROOT / "packages/model/src/manifest.json",

@@ -8,11 +8,18 @@ from sample_api.schemas.common import Health, InternalServerError
 
 
 class AssetAPI(FastAPI):
+    path_example: str
+
     def openapi(self):
         document = super().openapi()
         for item in document["paths"].values():
             for op in item.values():
                 params = op.get("parameters", [])
+                for param in params:
+                    if param["in"] == "path":
+                        param["example"] = self.path_example
+                    elif "default" in param["schema"]:
+                        param["example"] = param["schema"]["default"]
                 # 制約のない文字列のパス引数は必ずSQLiteの検索に進む。
                 if (
                     params
@@ -39,6 +46,8 @@ def create_asset_app(db: SampleDatabase, title: str, description: str) -> FastAP
         version="1.0.0",
         responses={500: {"model": InternalServerError, "description": "サーバー内部のエラー"}},
     )
+
+    app.path_example = db.rows[0][0]
 
     @app.exception_handler(Exception)
     async def internal_error(request, exc):

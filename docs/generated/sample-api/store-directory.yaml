@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Store Code
+        example: GF01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 32
           title: Maximum
         description: 座席数の上限
+        example: 32
       responses:
         '200':
           description: Successful Response

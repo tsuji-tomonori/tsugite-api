@@ -60,7 +60,7 @@ def test_catalog_sample_is_installed_once(portal, tmp_path):
     import tomllib
     from pathlib import Path
 
-    from app.integrations.spec_archive import canonical
+    from app.core.spec_yaml import dump_spec
     from sample_api.apis.parcel_tracking import app
     from sqlalchemy import func, select
     from sqlalchemy.orm import Session
@@ -71,8 +71,8 @@ def test_catalog_sample_is_installed_once(portal, tmp_path):
 
     sample = tomllib.loads(Path("deploy/config/catalog-sample.toml").read_text())
     sample["target"] = "stock-sandbox"
-    spec_path = tmp_path / "catalog-sample.json"
-    spec_path.write_bytes(canonical(app.openapi()))
+    spec_path = tmp_path / "catalog-sample.yaml"
+    spec_path.write_bytes(dump_spec(app.openapi()).encode())
     existing = (
         portal.post("/api/apis", headers=headers(portal, "provider"), json=FORM)
         .raise_for_status()

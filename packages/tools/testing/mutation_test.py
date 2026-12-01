@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "definition-storage",
+        "不適合な入力例でも商品を保存する",
+        "packages/backend/src/app/core/spec_validation.py",
+        "        check_examples(spec)",
+        "        pass",
+        "packages/backend/tests/test_quint_definition.py::test_definition_save",
+    ),
+    Mutation(
+        "definition-storage",
+        "登録した仕様をJSONで保存する",
+        "packages/backend/src/app/core/spec_validation.py",
+        "        yaml_text = dump_spec(spec)",
+        "        yaml_text = json.dumps(spec)",
+        "packages/backend/tests/test_quint_definition.py::test_definition_save",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",

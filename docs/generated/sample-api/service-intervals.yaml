@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Plan Id
+        example: M01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 12
           title: Maximum
         description: 交換までの運転時間の上限
+        example: 12
       responses:
         '200':
           description: Successful Response
