@@ -639,8 +639,8 @@ MUTATIONS = (
         "publication",
         "接続を確認する前に最終承認の記録を確定する",
         "packages/backend/src/app/apis/catalog/publish.py",
-        "            probe(bindings[name])",
-        "            db.commit()\n            probe(bindings[name])",
+        "            probe(target)",
+        "            db.commit()\n            probe(target)",
         "packages/backend/tests/test_quint_publication.py::test_publication_review[publication.retryTest]",
     ),
     Mutation(
