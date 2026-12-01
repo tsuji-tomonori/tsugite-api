@@ -354,3 +354,58 @@ def test_schema_block_preserves_json_tokens(portal_module: Callable[[str], Modul
         ("json-boolean", "false"),
         ("json-null", "null"),
     ]
+
+
+def test_tag_picker_respects_input_and_policy(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。"""
+    picker = portal_module("components.tag_picker")
+    entry = SimpleNamespace(value="棚卸", focus=Mock())
+    suggestions: list[Any] = []
+    selected: list[Any] = []
+    nodes = {
+        "catalog-tags": entry,
+        "tag-suggestions": SimpleNamespace(
+            replaceChildren=suggestions.clear, appendChild=suggestions.append
+        ),
+        "selected-tags": SimpleNamespace(appendChild=selected.append),
+        "tag-status": SimpleNamespace(textContent=""),
+    }
+    monkeypatch.setattr(
+        picker,
+        "document",
+        SimpleNamespace(
+            getElementById=nodes.__getitem__,
+            createElement=lambda _: SimpleNamespace(setAttribute=Mock(), tagName="BUTTON"),
+        ),
+    )
+    monkeypatch.setattr(picker, "value", lambda key: entry.value)
+    monkeypatch.setattr(picker, "selected_tags", lambda: [tag.value for tag in selected])
+    policy = {"definitions": {"在庫": "棚卸 stock", "物流": "配送"}, "allow_custom": False}
+    page, _ = render(picker.tag_picker, [], policy)
+    listeners = {
+        (tag.attrs.get("id"), event): callback
+        for tag in page.refs.values()
+        for _, event, callback in tag._added_event_listeners
+    }
+    listeners["catalog-tags", "input"](Mock())
+    assert [button.value for button in suggestions] == ["在庫"]
+    key = SimpleNamespace(key="Enter", keyCode=229, isComposing=True, preventDefault=Mock())
+    listeners["catalog-tags", "keydown"](key)
+    key.preventDefault.assert_not_called()
+    listeners["tag-suggestions", "click"](SimpleNamespace(target=suggestions[0]))
+    assert not suggestions and entry.value == ""
+    assert [button.value for button in selected] == ["在庫"]
+    key.keyCode, key.isComposing = 13, False
+    for text in ("在庫", "未登録"):
+        entry.value = text
+        listeners["catalog-tags", "keydown"](key)
+    assert entry.value == "未登録" and "辞書" in nodes["tag-status"].textContent
+    assert [button.value for button in selected] == ["在庫"]
+    selected[0].remove = selected.clear
+    listeners["selected-tags", "click"](SimpleNamespace(target=selected[0]))
+    assert not selected
+    for text in ("在" * 41, ",".join(map(str, range(21)))):
+        with pytest.raises(picker.client.FieldError, match="40文字"):
+            picker.merged_tags(text, {"allow_custom": True}, [])
