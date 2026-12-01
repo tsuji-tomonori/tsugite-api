@@ -133,6 +133,14 @@ def test_verified_session_logs_survive_refresh(portal, signer, monkeypatch, reco
                 {k: entry[k] for k in ("resource", "status", "trace_id", "user_id", "request_id")}
             ),
         )
+    for method, path, options, status in (
+        ("GET", "/api/config", {}, 200),
+        ("POST", "/api/chat", {"content": "{", "headers": {"Content-Type": "application/json"}}, 422),
+    ):
+        options.setdefault("headers", {})["Authorization"] = "Bearer " + signer(origin_jti="one")
+        assert portal.request(method, path, **options).status_code == status
+        entry = json.loads(sink.handle.call_args.args[0].getMessage())
+        assert (entry["trace_id"], entry["user_id"]) == ("one", "user-id")
     token = signer(origin_jti="unverified", token_use="id")
     assert portal.get("/api/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     entry = json.loads(sink.handle.call_args.args[0].getMessage())

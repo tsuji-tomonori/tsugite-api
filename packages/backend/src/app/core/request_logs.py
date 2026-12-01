@@ -4,6 +4,7 @@ import os
 import secrets
 from uuid import uuid4
 
+from app.core.auth import identify
 from app.core.diagnostics import OperationalRepair, emit
 from fastapi import Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
@@ -11,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.routing import Match
 from tsugite_logging import parameters, resource_id
@@ -57,10 +59,26 @@ def install_request_logs(app):
             ):
                 fields["asset_id"] = resource_id(params.get("key"))
             fields.update(getattr(request.state, "diagnostics", {}))
+            actor_id = getattr(request.state, "actor_id", None)
+            trace_id = getattr(request.state, "trace_id", None)
+            if (
+                actor_id is None
+                and fields.get("reason") != "origin_denied"
+                and result.status_code != 401
+            ):
+                scheme, _, token = request.headers.get("authorization", "").partition(" ")
+                if scheme.lower() == "bearer" and token.startswith("eyJ") and token.count(".") == 2:
+                    try:
+                        actor = await run_in_threadpool(identify, token)
+                    except Exception:
+                        # 任意の認証情報を照合できなくても、元の応答を返す。
+                        pass
+                    else:
+                        actor_id, trace_id = actor.subject, actor.trace_id
             emit(
                 "http.access",
                 source="api",
-                trace_id=getattr(request.state, "trace_id", None),
+                trace_id=trace_id,
                 resource=getattr(endpoint, "name", None) or "unmatched",
                 path_params=parameters(params.items(), params),
                 query_params=parameters(
@@ -73,7 +91,7 @@ def install_request_logs(app):
                 route=route,
                 operation=getattr(request.state, "operation", None),
                 screen=request.headers.get("x-tsugite-screen"),
-                actor_id=getattr(request.state, "actor_id", None),
+                actor_id=actor_id,
                 target_subject_id=getattr(
                     request.state, "target_subject_id", resource_id(params.get("subject"))
                 ),
