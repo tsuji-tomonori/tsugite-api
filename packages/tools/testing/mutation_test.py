@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "現在地と目的別リンクを二段に折り返す",
+        "packages/frontend/public/ui.css",
+        ".console-tools > * { flex: none; }",
+        ".console-tools { flex-wrap: wrap; }",
+        "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+    ),
+    Mutation(
         "table-spacing",
         "共通の表の上下余白を取り除く",
         "packages/frontend/src/web_app/components/list_layout.css",
