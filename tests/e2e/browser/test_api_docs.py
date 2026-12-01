@@ -143,12 +143,14 @@ def assert_action_rows(panel: Locator) -> None:
         panel.get_by_role("checkbox", name="パラメータと本文もこの端末の履歴に保存").locator(".."),
         panel.get_by_role("button", name="認証して実行"),
     )
-    bounds = panel.bounding_box()
-    assert bounds
+    # 幅変更後にブラウザーがスクロールを補正しても、全要素を同じ座標系で比較する。
+    bounds, *boxes = panel.evaluate(
+        "(panel, controls) => [panel, ...controls].map(el => el.getBoundingClientRect().toJSON())",
+        [control.element_handle() for control in controls],
+    )
     bottom = left = None
-    for control in controls:
-        box = control.bounding_box()
-        assert box and box["width"] > 0 and box["height"] > 0
+    for control, box in zip(controls, boxes, strict=True):
+        assert box["width"] > 0 and box["height"] > 0
         assert bounds["x"] <= box["x"] and box["x"] + box["width"] <= bounds["x"] + bounds["width"] + 1
         if bottom is not None and left is not None:
             assert box["y"] > bottom, f"{control} が前の行と重なっています"
