@@ -35,7 +35,7 @@
 | [`TsugiteApi-Chat-ToolRole-DefaultPolicy`](#r-chattoolroledefaultpolicy0a394e2c) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Chat-Worker`](#r-chatworker936aca13) | `AWS::Lambda::Function` |
 | [`TsugiteApi-Chat-Worker-AlertFilter`](#r-chatworkeralertfilter1ab152e1) | `AWS::Logs::SubscriptionFilter` |
-| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b220d500327b5e6adb147b7979a8617966) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Worker-CurrentVersion`](#r-chatworkercurrentversioncff833b248359e70604817d8df2ac55e40fe46be) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Worker-chat-worker`](#r-chatworkerchatworkerdc92333d) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-Worker-chat-worker-EventInvokeConfig`](#r-chatworkerchatworkereventinvokeconfig5524288a) | `AWS::Lambda::EventInvokeConfig` |
 | [`TsugiteApi-Chat-WorkerLogs`](#r-chatworkerlogsbc291e87) | `AWS::Logs::LogGroup` |
@@ -731,7 +731,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `199bcd76043803195dace79cbd8abf7780ec66b3cf79a50cf5e75331bb4a2582.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `186f2f3e98f692fffaa359060971bc0540a431cd5333eb29bbc559d4d38e2f79.zip` |
 | `Environment.Variables.CHAT_DECISION` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Decision-decision}` |
 | `Environment.Variables.CHAT_GENERATE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Generate-generate}` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
@@ -784,7 +784,7 @@
 | --- | --- |
 | — | タグなし |
 
-<a id="r-chatworkercurrentversioncff833b220d500327b5e6adb147b7979a8617966"></a>
+<a id="r-chatworkercurrentversioncff833b248359e70604817d8df2ac55e40fe46be"></a>
 
 ## `TsugiteApi-Chat-Worker-CurrentVersion`
 
@@ -797,7 +797,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatWorkerCurrentVersionCFF833B220d500327b5e6adb147b7979a8617966Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatWorkerCurrentVersionCFF833B248359e70604817d8df2ac55e40fe46beCommit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Worker}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
