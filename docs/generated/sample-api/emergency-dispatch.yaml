@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Dispatch Id
+        example: D01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 20
           title: Maximum
         description: 到着予定分数の上限
+        example: 20
       responses:
         '200':
           description: Successful Response

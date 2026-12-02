@@ -49,6 +49,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OrderRequest'
+            examples:
+              order:
+                value:
+                  units: 7
         required: true
       responses:
         '200':
@@ -80,6 +84,7 @@ paths:
         schema:
           type: string
           title: Order Id
+        example: PO-17
       responses:
         '200':
           description: Successful Response

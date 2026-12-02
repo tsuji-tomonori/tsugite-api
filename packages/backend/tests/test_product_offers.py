@@ -96,7 +96,7 @@ def test_publication_history_and_archive_failures(portal, monkeypatch):
         failing = True
 
         def put_object(self, *, Bucket, Key, Body, IfNoneMatch, ContentType):
-            assert Bucket == "private-test" and IfNoneMatch == "*" and ContentType == "application/json"
+            assert Bucket == "private-test" and IfNoneMatch == "*" and ContentType == "application/yaml"
             if self.failing or Key in objects:
                 raise ClientError(
                     {"Error": {"Code": "AccessDenied" if self.failing else "PreconditionFailed"}},

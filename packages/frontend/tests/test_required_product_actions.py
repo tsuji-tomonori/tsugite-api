@@ -621,28 +621,30 @@ def test_cancel_confirmation_leaves_publication_and_grants(
     api.assert_not_awaited()
 
 
-def test_download_preserves_original_openapi_json(
+def test_download_preserves_original_openapi_yaml(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """OpenAPI原本をダウンロードすると商品名の付いたJSONファイルに登録済みの仕様全体を保存する。"""
+    """OpenAPI原本をダウンロードすると商品名の付いたYAMLファイルに登録済みの仕様全体を保存する。"""
     import js
 
     detail = portal_module("components.listing_detail")
     chunks: list[str] = []
     array = SimpleNamespace(push=chunks.append)
     blob = object()
+    monkeypatch.setattr(js.window, "Object", SimpleNamespace(new=SimpleNamespace), raising=False)
     monkeypatch.setattr(js.window, "Array", SimpleNamespace(new=lambda: array), raising=False)
-    monkeypatch.setattr(js.window, "Blob", SimpleNamespace(new=lambda content: blob), raising=False)
+    monkeypatch.setattr(
+        js.window,
+        "Blob",
+        SimpleNamespace(new=lambda content, opts: blob if opts.type == "application/yaml" else None),
+        raising=False,
+    )
     save = Mock()
     monkeypatch.setattr(detail, "save_blob", save)
-    spec = {
-        "openapi": "3.1.0",
-        "info": {"title": "棚卸", "version": "1.0"},
-        "paths": {"/stock": {"get": {"responses": {"200": {"description": "受理"}}}}},
-    }
-    detail.download_spec({"id": "stock", "name": "棚卸", "spec": spec})
-    save.assert_called_once_with(blob, "棚卸.openapi.json")
-    assert json.loads("".join(chunks)) == spec
+    yaml_text = "openapi: 3.1.0\ninfo: {title: 棚卸, version: '1.0'}\n"
+    detail.download_spec({"id": "stock", "name": "棚卸", "yaml_text": yaml_text})
+    save.assert_called_once_with(blob, "棚卸.openapi.yaml")
+    assert "".join(chunks) == yaml_text
 
 
 def test_manual_click_prevents_duplicate_during_send(

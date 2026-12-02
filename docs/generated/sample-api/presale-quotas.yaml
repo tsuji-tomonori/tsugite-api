@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Presale Id
+        example: P01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 4
           title: Maximum
         description: 予約可能数の上限
+        example: 4
       responses:
         '200':
           description: Successful Response

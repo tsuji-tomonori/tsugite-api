@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Refill Id
+        example: F01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 6
           title: Maximum
         description: 補充予定数の上限
+        example: 6
       responses:
         '200':
           description: Successful Response
