@@ -273,7 +273,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（242項目）
+### バックエンド（243項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -319,6 +319,7 @@
 | 60日後もシステム資格で再発行でき、古いアクセストークン・従来キーは失効する | — | [test_persistent_system_and_legacy_expiry](../../../packages/backend/tests/test_credential_lifecycle.py#L93) |
 | 本人の認証情報との交換だけを許可し、失効・他人の認証情報・ログイン単独の実行を拒否する。 | — | [test_interactive_exchange_requires_registered_credential](../../../packages/backend/tests/test_credential_lifecycle.py#L133) |
 | 対応する各版のJSONをYAMLに変換し、構文・必須属性・型・参照のエラー箇所を返す。 | — | [test_definition_preview](../../../packages/backend/tests/test_definition_preview.py#L11) |
+| 旧形式・新形式の保存行を同じ商品として読み出し、編集・保存用のYAMLを返す。 | — | [test_detail_reads_both_storage_formats](../../../packages/backend/tests/test_definition_preview.py#L52) |
 | 権限を毎回照合し、取消後は同じトークンでも拒否する | — | [test_gateway_authorizer_rechecks_each_invocation](../../../packages/backend/tests/test_gateway_event.py#L8) |
 | スタック削除イベントでDBを削除しない | — | [test_stack_deletion_preserves_database](../../../packages/backend/tests/test_gateway_event.py#L67) |
 | API Gateway用の認可関数で、本人キー・別ユーザー・失効の判定を確認する | — | [test_gateway_scoped_key_authorizer](../../../packages/backend/tests/test_gateway_event.py#L74) |
@@ -755,8 +756,8 @@
 | 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L739) |
 | 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L797) |
 | 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L819) |
-| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L883) |
-| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L913) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L882) |
+| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L912) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |

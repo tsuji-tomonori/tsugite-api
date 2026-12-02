@@ -284,6 +284,8 @@ class ReviewListing(Listing):
 
 #: カタログ掲載APIの詳細
 class Detail(ReviewListing):
+    #: 編集・保存用のOpenAPI定義のYAML本文
+    yaml_text: str
     #: 提供者に表示する環境・状態別の利用権と申請の件数
     access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     #: 提供者に示す申請時点の承認順、または次回申請の予定順

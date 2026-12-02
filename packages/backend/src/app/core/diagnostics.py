@@ -5,7 +5,9 @@ import logging
 from datetime import UTC, datetime
 from time import monotonic
 
+import yaml
 from app.core.log_record import INVOKE_ROUTE, log_record
+from app.core.spec_yaml import load_spec
 from fastapi import HTTPException
 from tsugite_logging import enrich
 
@@ -95,13 +97,13 @@ class OperationalRepair(HTTPException):
 def asset_object(asset, column):
     """Decode an object stored in the catalog, preserving the row needed for a patch."""
     try:
-        value = json.loads(getattr(asset, column))
+        value = load_spec(asset.spec) if column == "spec" else json.loads(getattr(asset, column))
         if not isinstance(value, dict):
             raise ValueError("expected object")
         return value
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, yaml.YAMLError) as exc:
         raise OperationalRepair(
             "invalid_asset_" + column,
-            f"assets.id がログの asset_id と一致する行を特定し、{column} を登録元の正しいJSONオブジェクトと照合して復元する。修正後に同じAPIを再確認する。",
+            f"assets.id がログの asset_id と一致する行を特定し、{column} を登録元の正しいオブジェクトと照合して復元する。修正後に同じAPIを再確認する。",
             asset_id=asset.id,
         ) from exc
