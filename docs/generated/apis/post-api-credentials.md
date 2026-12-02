@@ -6,7 +6,7 @@ POST `/api/credentials`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `issue_api_credentials_post` · [issue:107](../../../packages/backend/src/app/apis/governance/credentials.py#L107)
+共通 · `issue_api_credentials_post` · [issue:108](../../../packages/backend/src/app/apis/governance/credentials.py#L108)
 
 ## 入力
 
@@ -131,17 +131,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:298](../../../packages/backend/src/app/apis/governance/directory.py#L298) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:47](../../../packages/backend/src/app/apis/governance/directory.py#L47) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:157](../../../packages/backend/src/app/apis/governance/credentials.py#L157) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:132](../../../packages/backend/src/app/apis/governance/credentials.py#L132) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:158](../../../packages/backend/src/app/apis/governance/credentials.py#L158) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:133](../../../packages/backend/src/app/apis/governance/credentials.py#L133) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:75](../../../packages/backend/src/app/apis/governance/keys.py#L75) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:70](../../../packages/backend/src/app/apis/governance/credentials.py#L70) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:58](../../../packages/backend/src/app/apis/governance/credentials.py#L58) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:59](../../../packages/backend/src/app/apis/governance/credentials.py#L59) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:72](../../../packages/backend/src/app/apis/governance/credentials.py#L72) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:72](../../../packages/backend/src/app/apis/governance/credentials.py#L72) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:72](../../../packages/backend/src/app/apis/governance/credentials.py#L72) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:72](../../../packages/backend/src/app/apis/governance/credentials.py#L72) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:72](../../../packages/backend/src/app/apis/governance/credentials.py#L72) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -187,6 +187,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.listing`
 - `app.core.config.local_demo`

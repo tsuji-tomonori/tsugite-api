@@ -606,8 +606,16 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
             if operation == "InitiateAuth":
                 route.fulfill(json={"ChallengeName": "SOFTWARE_TOKEN_MFA", "Session": "pending"})
             else:
-                route.fulfill(json={"AuthenticationResult": {"AccessToken": token}})
+                route.fulfill(json={"AuthenticationResult": {"RefreshToken": "fixture-refresh"}})
 
+        context.route(
+            "**/api/auth/session",
+            lambda route: (
+                route.fulfill(json={"access_token": token})
+                if route.request.method == "POST"
+                else route.continue_()
+            ),
+        )
         context.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("member")
@@ -665,7 +673,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
             "InitiateAuth": {"ChallengeName": "MFA_SETUP", "Session": "start"},
             "AssociateSoftwareToken": {"Session": "setup", "SecretCode": secret},
             "VerifySoftwareToken": {"Session": "verified", "Status": "SUCCESS"},
-            "RespondToAuthChallenge": {"AuthenticationResult": {"AccessToken": token}},
+            "RespondToAuthChallenge": {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         }
 
         def identity(route: Route) -> None:
@@ -673,6 +681,14 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
             operations.append(operation)
             route.fulfill(json=responses[operation])
 
+        page.route(
+            "**/api/auth/session",
+            lambda route: (
+                route.fulfill(json={"access_token": token})
+                if route.request.method == "POST"
+                else route.continue_()
+            ),
+        )
         page.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("qr+demo@example.test")

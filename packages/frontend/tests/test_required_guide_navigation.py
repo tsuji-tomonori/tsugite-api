@@ -237,11 +237,12 @@ def test_login_challenge_continues_the_same_user_pool_session(
 ) -> None:
     """追加確認の回答は最初のログインと同じユーザープールと継続セッションに送り、成功後にログインする。"""
     auth = portal_module("apis.portal_auth")
+    monkeypatch.setattr(auth.client, "open_browser_session", AsyncMock(return_value="example-access"))
     flow = auth.PortalLogin(CONFIG)
     request = AsyncMock(
         side_effect=[
             {"ChallengeName": challenge, "Session": "example-challenge-session"},
-            {"AuthenticationResult": {"AccessToken": "example-access"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     monkeypatch.setattr(auth, "request", request)
@@ -461,6 +462,7 @@ def test_totp_enrollment_can_retry_a_mistyped_code(
 ) -> None:
     """認証アプリの初回登録でコードを間違えても、同じ登録画面で新しいコードを確認してログインできる。"""
     auth = portal_module("apis.portal_auth")
+    monkeypatch.setattr(auth.client, "open_browser_session", AsyncMock(return_value="example-access"))
     flow = auth.PortalLogin(CONFIG)
     request = AsyncMock(
         side_effect=[
@@ -468,7 +470,7 @@ def test_totp_enrollment_can_retry_a_mistyped_code(
             {"SecretCode": "EXAMPLE", "Session": "registration"},
             {"Status": "ERROR", "Session": "registration"},
             {"Status": "SUCCESS", "Session": "verified"},
-            {"AuthenticationResult": {"AccessToken": "example-access"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     monkeypatch.setattr(auth, "request", request)

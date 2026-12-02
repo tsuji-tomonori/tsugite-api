@@ -119,6 +119,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.inquiries.result`
 - `app.apis.inquiries.submit_inquiry`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -127,6 +128,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.workspace.ancestry`

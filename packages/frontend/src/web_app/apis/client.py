@@ -186,6 +186,21 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
     return value
 
 
+async def open_browser_session(refresh: str) -> str:
+    """ログイン直後の更新資格で、画面用のCookieとアクセストークンを受け取る。"""
+    result = await pyfetch(
+        prefix + "/auth/session",
+        method="POST",
+        headers={"Authorization": "Refresh " + refresh},
+        credentials="same-origin",
+        redirect="error",
+    )
+    if not result.ok:
+        raise InputError("ログインをやり直してください")
+    token: str = (await result.json())["access_token"]
+    return token
+
+
 async def callback(cfg: dict[str, Any]) -> None:
     """認可コードをアクセストークンと交換する。"""
     params = parse_qs(str(window.location.search).lstrip("?"))
@@ -215,7 +230,7 @@ async def callback(cfg: dict[str, Any]) -> None:
     )
     if not result.ok:
         raise ValueError("ログインをやり直してください")
-    store.setItem("access", (await result.json())["access_token"])
+    store.setItem("access", await open_browser_session((await result.json())["refresh_token"]))
 
 
 async def request_object(path: str, *args: Any) -> dict[str, Any]:

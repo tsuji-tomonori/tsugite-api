@@ -102,7 +102,11 @@ def test_portal_origin_with_valid_access_token(portal, signer, monkeypatch, dire
     """署名が有効な同じ利用者トークンで、正規入口の本人照会は成功し、直接の本人照会は403になる。"""
     monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "portal-api")
     monkeypatch.setenv("ORIGIN_SECRET", "fixture-origin")
-    token = {"Authorization": "Bearer " + signer()}
+    from app.core.browser_session import COOKIE, binding
+
+    monkeypatch.setenv("TOKEN_SIGNING_KEY", "fixture-binding-key")
+    access = signer()
+    token = {"Authorization": "Bearer " + access, "Cookie": COOKIE + "=" + binding(access)}
     allowed = portal.get("/api/me", headers={**token, "x-tsugite-origin": "fixture-origin"})
     assert allowed.status_code == 200 and allowed.json()["subject"] == "user-id"
     denied = portal.get("/api/me", headers={**token, **direct_headers})
@@ -145,3 +149,68 @@ def test_verified_session_logs_survive_refresh(portal, signer, monkeypatch, reco
     assert portal.get("/api/me", headers={"Authorization": "Bearer " + token}).status_code == 401
     entry = json.loads(sink.handle.call_args.args[0].getMessage())
     assert entry["user_id"] is None and entry["trace_id"] == entry["request_id"]
+
+
+def test_browser_session_lifecycle(portal, signer, monkeypatch, record_property):
+    """更新資格で画面セッションを開き、本人照会・更新・発行・交換で同じブラウザーの証明を要求する。"""
+    from unittest.mock import Mock
+
+    from app.apis.governance import browser_session as api
+    from app.core.browser_session import COOKIE
+
+    monkeypatch.setenv("TSUGITE_DEMO", "0")
+    monkeypatch.setattr(api, "settings", lambda: {"portal_client": "ui"})
+    session = Mock()
+    access = signer(jti="verified")
+    session.initiate_auth.return_value = {"AuthenticationResult": {"AccessToken": access}}
+    monkeypatch.setattr(api.boto3, "client", lambda name: session)
+    opened = portal.post("/api/auth/session", headers={"Authorization": "Refresh fixture-refresh"})
+    assert opened.status_code == 200
+    session.initiate_auth.assert_called_once_with(
+        ClientId="ui", AuthFlow="REFRESH_TOKEN_AUTH", AuthParameters={"REFRESH_TOKEN": "fixture-refresh"}
+    )
+    assert opened.json() == {"access_token": access}
+    cookie = opened.headers["set-cookie"]
+    assert all(value in cookie for value in ("HttpOnly", "Secure", "SameSite=strict", "Path=/"))
+    assert "Domain=" not in cookie and "no-store" in opened.headers["cache-control"]
+    token = {"Authorization": "Bearer " + access}
+    authorized = dict(token, Cookie=COOKIE + "=" + opened.cookies[COOKIE])
+    assert portal.get("/api/me", headers=authorized).status_code == 200
+    assert portal.get("/api/me", headers=token).status_code == 401
+    assert (
+        portal.get(
+            "/api/me", headers=dict(authorized, Authorization="Bearer " + signer(jti="other"))
+        ).status_code
+        == 401
+    )
+    assert (
+        portal.patch(
+            "/api/me/profile", headers=token, json={"revision": 1, "display_name": "利用者"}
+        ).status_code
+        == 401
+    )
+    assert (
+        portal.post(
+            "/api/credentials",
+            headers=token,
+            json={"project": "finance", "name": "試験", "kind": "personal", "mode": "bearer"},
+        ).status_code
+        == 401
+    )
+    exchange = portal.post(
+        "/api/credentials/example/token-exchange",
+        data={
+            "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+            "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+            "subject_token": access,
+        },
+    )
+    assert exchange.status_code == 401 and exchange.json()["error"] == "invalid_grant"
+    assert portal.post("/api/auth/session", headers=token).status_code == 401
+    session.initiate_auth.assert_called_once()
+    closed = portal.delete("/api/auth/session")
+    assert closed.is_success and "Max-Age=0" in closed.headers["set-cookie"]
+    record_property(
+        "measurement",
+        "正規の本人照会200、Cookieなしの本人照会・プロフィール更新・認証情報発行・交換401、別セッション401、終了時Cookie失効",
+    )

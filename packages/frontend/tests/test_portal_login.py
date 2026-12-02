@@ -16,9 +16,13 @@ def login(module: ModuleType) -> Any:
     return module.PortalLogin({"client_id": "web", "identity_endpoint": "https://identity.example"})
 
 
-def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -> None:
+def test_invitation_and_totp_setup(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """初回パスワードの変更から認証アプリ登録まで、各応答のセッションを次の処理に渡す。"""
-    flow = login(portal_module("apis.portal_auth"))
+    module = portal_module("apis.portal_auth")
+    monkeypatch.setattr(module.client, "open_browser_session", AsyncMock(return_value="access"))
+    flow = login(module)
     flow.call = AsyncMock(
         side_effect=[
             {
@@ -29,7 +33,7 @@ def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -
             {"ChallengeName": "MFA_SETUP", "Session": "setup"},
             {"SecretCode": "MANUALKEY", "Session": "associated"},
             {"Status": "SUCCESS", "Session": "verified"},
-            {"AuthenticationResult": {"AccessToken": "access", "IdToken": "id"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     assert asyncio.run(flow.submit(username=" invited ", password=" temporary ")) is None
@@ -64,15 +68,18 @@ def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -
     assert (flow.step, flow.secret, flow.session) == ("signin", None, None)
 
 
-def test_returning_user_retries_mfa(portal_module: Callable[[str], ModuleType]) -> None:
+def test_returning_user_retries_mfa(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """登録済みの利用者は確認コードを間違えても同じ画面で再入力できる。"""
     module = portal_module("apis.portal_auth")
+    monkeypatch.setattr(module.client, "open_browser_session", AsyncMock(return_value="ok"))
     flow = login(module)
     flow.call = AsyncMock(
         side_effect=[
             {"ChallengeName": "SOFTWARE_TOKEN_MFA", "Session": "pending"},
             module.LoginError("CodeMismatchException"),
-            {"AuthenticationResult": {"AccessToken": "ok"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     assert asyncio.run(flow.submit(username="member", password="password")) is None
