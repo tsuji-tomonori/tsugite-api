@@ -16,7 +16,7 @@ from app.core.publication import (
 )
 from app.core.releases import record_release
 from app.core.review_flow import pending_nodes, select_node, start_flow
-from app.core.task_assignment import publication_position, publication_tasks, require_assignee
+from app.core.task_assignment import publication_position, publication_tasks, require_assignee, review_id
 from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
@@ -25,7 +25,7 @@ from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import defer
-from tsugite_db.models import Asset, DirectoryTree
+from tsugite_db.models import Asset, DirectoryTree, now
 
 router = APIRouter()
 
@@ -91,6 +91,7 @@ def publish(
             {
                 **state,
                 "applicant": actor.subject,
+                "submitted_at": now().isoformat(),
                 "steps": steps,
                 "remaining": steps,
                 "departments": sorted(actor.departments),
@@ -149,7 +150,11 @@ def configure_publication_policy(data: PublicationPolicy, request: Request, acto
 #: 自分が現在審査できる公開申請を一覧する
 @router.get("/publication-requests", response_model=list[ReviewListing])
 def publication_requests(actor: User, db: DB):
-    rows = db.scalars(
+    return visible_publications(actor, db)
+
+
+def visible_publications(actor, db, key=None):
+    query = (
         select(Asset)
         .options(defer(Asset.spec))
         .where(Asset.publication_request.is_not(None), Asset.removed_at.is_(None))
@@ -158,9 +163,9 @@ def publication_requests(actor: User, db: DB):
         ReviewListing(
             **listing(asset).model_dump(),
             **review_progress(state := json.loads(asset.publication_request), actor, asset.owner),
-            tasks=publication_tasks(state, actor, asset.owner),
+            tasks=publication_tasks(asset.id, state, actor, asset.owner),
         )
-        for asset in rows
+        for asset in db.scalars(query.where(Asset.id == key) if key is not None else query)
         if asset.publication_request and reviewer(asset, actor)
     ]
 
@@ -204,6 +209,7 @@ def decide_publication(
         "publication.approve" if data.approved else "publication.reject",
         a.owner,
         detail=stage + " " + data.reason,
+        event_id=review_id(a.id, pending, index),
     )
     if data.approved and pending["remaining"]:
         a.publication_request = json.dumps(pending, ensure_ascii=False)

@@ -585,21 +585,30 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     waiting = page.get_by_role("region", name="利用者確認待ち")
     waiting.get_by_role("button", name=re.compile(question)).click()
     expect(detail).to_contain_text("本日から利用できます")
+    shared_url = page.url
+    assert shared_url.endswith("/#/tasks/INQ-" + inquiry_id)
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    detail.get_by_role("button", name="タスクキー・件名・リンクをコピー").click()
+    expect(page.get_by_text("✓ タスクキー・件名・リンクをコピーしました", exact=True)).to_be_visible()
+    assert (
+        page.evaluate("navigator.clipboard.readText()") == f"[INQ-{inquiry_id}] {question}\n{shared_url}"
+    )
     expect(detail.get_by_role("button", name="回答を確認して完了")).to_have_count(0)
     browser = page.context.browser
     assert browser
     reader = browser.new_page()
     try:
-        open_portal(api, reader, "利用チーム")
-        reader.goto(str(api.base_url) + "/#/tasks")
-        reader.get_by_role("region", name="利用者確認待ち").get_by_role(
-            "button", name=re.compile(question)
-        ).click()
+        reader.goto(shared_url)
+        reader.get_by_role("button", name="利用チーム", exact=True).click()
+        expect(reader.get_by_role("region", name="タスク詳細")).to_contain_text(question)
+        reader.reload()
         reader.get_by_role("button", name="回答を確認して完了").click()
         expect(reader.get_by_role("region", name="完了", exact=True)).to_contain_text(question)
     finally:
         reader.close()
     page.reload()
+    expect(detail).to_contain_text(question)
+    detail.get_by_role("link", name="タスクボードに戻る").click()
     expect(done).to_contain_text("公開承認依頼", timeout=30000)
     expect(done).to_contain_text(question)
     expect(pending.get_by_role("article")).to_have_count(0)

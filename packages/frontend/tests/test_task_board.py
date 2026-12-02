@@ -291,13 +291,15 @@ def test_task_detail_history(
     button = document.getElementById.return_value
     button.getBoundingClientRect.return_value.top = 175
     detail = Mock()
-    asyncio.run(actions.open_ticket("inquiry-1", detail, 3))
-    window.history.pushState.assert_called_once_with("ticket-inquiry-1", "", window.location.hash)
+    path = "#/tasks/INQ-1"
+    asyncio.run(actions.open_ticket("inquiry-1", path, "質問", detail, 3))
+    window.history.pushState.assert_called_once_with("ticket-inquiry-1", "", path)
     asyncio.run(actions.select_task())
     window.history.back.assert_called_once_with()
 
     async def traverse() -> None:
         window.history.state = None
+        window.location.hash = "#/tasks"
         button.getBoundingClientRect.return_value.top = 190
         assert screen.restore_history()
         await asyncio.sleep(0)
@@ -313,6 +315,7 @@ def test_task_detail_history(
                 f"カードのスクロール補正 {window.scrollBy.call_args.args[1]}px",
             )
         )
+        window.location.hash = path
         window.history.state = "ticket-inquiry-1"
         assert screen.restore_history()
         assert board["selected"] == (detail, (3,))
@@ -329,6 +332,8 @@ def test_conflict_notice_on_return(
     actions.ctx["board"] = board
     window = Mock()
     window.history.state = None
+    window.location.hash = "#/tasks"
+    actions.ctx["loaded_hash"] = "#/tasks"
     monkeypatch.setattr(actions, "window", window)
     document = Mock()
     document.getElementById.return_value = None
@@ -353,3 +358,42 @@ def test_conflict_notice_on_return(
         window.scrollTo.assert_called_with(0, 300)
 
     asyncio.run(retry())
+
+
+def test_shared_task_clipboard(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """共有文面にはキーと件名と絶対URLを入れ、拒否されたときは手動コピーを案内する。"""
+    actions = portal_module("actions.task_board")
+    window = Mock()
+    monkeypatch.setattr(actions, "window", window)
+    window.location.origin, window.location.pathname = "https://portal.example", "/"
+    write = AsyncMock()
+    window.navigator.clipboard.writeText = write
+    path = actions.task_path("REV-abc", "access/a/b")
+    asyncio.run(actions.copy_task(path, "棚卸申請"))
+    write.assert_awaited_once_with(f"[REV-abc] 棚卸申請\nhttps://portal.example/{path}")
+    write.side_effect = PermissionError
+    with pytest.raises(actions.client.InputError, match="コピーできませんでした"):
+        asyncio.run(actions.copy_task(path, "棚卸申請"))
+
+
+def test_shared_task_refresh(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """直接開くたびに一件を再取得し、閲覧できなくなったタスクの表示とコピー操作を消す。"""
+    actions = portal_module("actions.task_board")
+    view = portal_module("components.task_board")
+    actions.ctx["me"] = {"admin": False}
+    row = {"inquiry_id": "abc", "question": "開始日", "own": True, "answer": None}
+    lookup = AsyncMock(return_value=row)
+    monkeypatch.setattr(actions.messages, "shared_task", lookup)
+    asyncio.run(actions.load_ticket("tasks/INQ-abc"))
+    assert "開始日" in render(view.task_detail_page)[1].toxml()
+    lookup.side_effect = actions.client.ResponseError("見つかりません", status=404)
+    asyncio.run(actions.load_ticket("tasks/INQ-abc"))
+    html = render(view.task_detail_page)[1].toxml()
+    assert "閲覧権限" in html and "開始日" not in html and "リンクをコピー" not in html
+    lookup.side_effect = actions.client.ResponseError("通信失敗")
+    with pytest.raises(actions.client.ResponseError, match="通信失敗"):
+        asyncio.run(actions.load_ticket("tasks/INQ-abc"))

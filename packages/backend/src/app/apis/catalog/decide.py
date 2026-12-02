@@ -7,7 +7,7 @@ from app.core.catalog import NEXT, event, record, right_id
 from app.core.offers import can_review
 from app.core.publication import reviewable
 from app.core.review_flow import pending_nodes, select_node
-from app.core.task_assignment import require_assignee
+from app.core.task_assignment import require_assignee, review_id
 from app.dependencies import DB, User
 from app.schemas.catalog import Decision, Right
 from app.schemas.errors import domain_errors
@@ -65,6 +65,7 @@ def decide(
     if row.status != previous or row.revision != data.revision:
         raise HTTPException(409, "申請状態が変わりました。再読み込みしてください")
     audit_action = data.action
+    task_id = None
     if row.stage and data.action in ("approve", "reject"):
         evidence = row.application
         node = None
@@ -74,7 +75,9 @@ def decide(
             stage = evidence["flow"][node]["reviewer"]
             if data.action == "approve":
                 evidence["completed"].append(node)
-        require_assignee(evidence, node if node is not None else len(evidence["decisions"]), actor)
+        index = node if node is not None else len(evidence["decisions"])
+        task_id = review_id(row.id, evidence, index)
+        require_assignee(evidence, index, actor)
         evidence["decisions"].append(
             {
                 "at": now().isoformat(),
@@ -100,10 +103,11 @@ def decide(
         row.submission = json.dumps(evidence, ensure_ascii=False)
     else:
         if data.action in {"approve", "reject"}:
+            task_id = review_id(row.id, row.application, 0)
             require_assignee(row.application, 0, actor)
         row.stage = None
     row.status = following
     row.decision_note = data.reason
-    event(db, request, actor, asset, audit_action, project, environment, data.reason)
+    event(db, request, actor, asset, audit_action, project, environment, data.reason, event_id=task_id)
     db.commit()
     return row

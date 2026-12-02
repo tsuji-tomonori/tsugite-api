@@ -333,6 +333,14 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "閲覧可能な共有問い合わせも対象外にする",
+        "packages/backend/src/app/apis/tasks.py",
+        "visible_inquiries(actor, actor.admin)",
+        "visible_inquiries(actor, actor.admin).where(False)",
+        "packages/backend/tests/test_task_links.py::test_shared_task_visibility",
+    ),
+    Mutation(
+        "task-board",
         "指名されていない所属者の審査を許可する",
         "packages/backend/src/app/core/task_assignment.py",
         'if selected and selected["subject"] != actor.subject:',
