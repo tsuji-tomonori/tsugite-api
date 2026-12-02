@@ -92,6 +92,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | R | R | — | — | — | — | R | R | — | — | — | R | — | — | — | — | — | — | R | — |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R/U | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R/U | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
+| 入力中の商品情報から登録前にタグ候補を取得する<br>[POST `/api/tag-preview`](../apis/post-api-tag-preview.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | R | R | — |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | R | — | — | — | — | R | R | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -190,6 +191,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R | — | — | — | R |
+| 入力中の商品情報から登録前にタグ候補を取得する<br>[POST `/api/tag-preview`](../apis/post-api-tag-preview.md) | — | — | — | — | R |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |

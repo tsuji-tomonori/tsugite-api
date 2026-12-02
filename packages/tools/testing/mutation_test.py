@@ -84,6 +84,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
     ),
     Mutation(
+        "tag-preview",
+        "プレビューから入力中の用途と説明を除外する",
+        "packages/backend/src/app/apis/catalog/register.py",
+        "classify(data.name, data.summary, spec, tag_dictionary(db).definitions)",
+        'classify(data.name, "", spec, tag_dictionary(db).definitions)',
+        "packages/backend/tests/test_catalog_tags.py::test_tag_preview",
+    ),
+    Mutation(
         "definition-storage",
         "不適合な入力例でも商品を保存する",
         "packages/backend/src/app/core/spec_validation.py",

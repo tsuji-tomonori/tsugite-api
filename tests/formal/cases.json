@@ -2143,6 +2143,105 @@
       "phase": "live"
     }
   ],
+  "producttags.previewTest": [
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "init",
+      "phase": "draft"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "preview",
+      "phase": "draft"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "submit",
+      "phase": "pending"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "approve",
+      "phase": "live"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "configure",
+      "phase": "live"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "preview",
+      "phase": "live"
+    }
+  ],
   "producttags.restrictTest": [
     {
       "allowCustom": true,

@@ -65,10 +65,9 @@ def fit(definitions):
     return weights, prototypes, whole_terms
 
 
-def asset_texts(asset):
-    spec = asset_object(asset, "spec")
-    yield asset.name
-    yield asset.summary
+def asset_texts(name, summary, spec):
+    yield name
+    yield summary
     info = spec.get("info", {})
     yield info.get("title", "")
     yield info.get("description", "")
@@ -86,10 +85,10 @@ def asset_texts(asset):
                 )
 
 
-def classify(asset, definitions):
+def classify(name, summary, spec, definitions):
     weights, prototypes, whole_terms = fit(tuple(sorted(definitions.items())))
     scores: dict[str, float] = {}
-    for text in asset_texts(asset):
+    for text in asset_texts(name, summary, spec):
         features = terms(normalize(text)) & weights.keys()
         if not features:
             continue
@@ -107,6 +106,8 @@ def classify(asset, definitions):
 def classify_publication(db, asset):
     if not asset.auto_classified and asset_tags(asset):
         return
-    labels = classify(asset, tag_dictionary(db).definitions)
+    labels = classify(
+        asset.name, asset.summary, asset_object(asset, "spec"), tag_dictionary(db).definitions
+    )
     asset.tags = json.dumps(labels, ensure_ascii=False)
     asset.auto_classified = True

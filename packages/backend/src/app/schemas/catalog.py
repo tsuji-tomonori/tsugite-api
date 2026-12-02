@@ -66,6 +66,22 @@ class DefinitionSource(BaseModel):
     json_file: bool = False
 
 
+#: 保存前に分類したい商品情報
+class TagPreviewSource(DefinitionSource):
+    #: 任意のOpenAPI本文
+    source: str = Field(default="", max_length=500_000)
+    #: 入力中のAPI名
+    name: str = Field(default="", max_length=120)
+    #: 入力中の用途・説明
+    summary: str = Field(default="", max_length=1000)
+
+
+#: 分類辞書に一致したタグ候補
+class TagPreview(BaseModel):
+    #: 関連度の高い順に並べた商品タグ
+    tags: list[AssetTag]
+
+
 #: 検証済みの商品定義
 class DefinitionPreview(BaseModel):
     #: 商品に登録できる定義
