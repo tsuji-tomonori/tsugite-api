@@ -123,7 +123,9 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
         for guide in GUIDES
     ],
 )
-def test_guide_walkthrough(guide_portal: tuple[str, Browser], guide: Guide) -> None:
+def test_guide_walkthrough(
+    guide_portal: tuple[str, Browser], guide: Guide, request: pytest.FixtureRequest
+) -> None:
     """担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。"""
     url, browser = guide_portal
     persona = {"利用者": "利用チーム", "提供者": "提供チーム", "管理者": "管理者"}[guide.role]
@@ -152,6 +154,7 @@ def test_guide_walkthrough(guide_portal: tuple[str, Browser], guide: Guide) -> N
                 expect(control).to_have_css("outline-style", "solid")
                 expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
         expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
+        capture_image(request.node, f"guide/{guide.id}", article, "walkthrough", guide.title)
         entry = article.get_by_role("button", name=re.compile(r"^「.+」を開く$"))
         title = entry.inner_text().removeprefix("「").removesuffix("」を開く")
         entry.click()
