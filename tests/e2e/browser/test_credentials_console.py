@@ -41,7 +41,9 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
         result_labels = {"bearer": "試用トークン", "app": "棚卸アプリ", "system": "夜間集計"}
         with browser_evidence(request.node, "credentials", page, page) as capture:
             page.goto(url)
-            page.get_by_role("button", name="利用チーム", exact=True).click()
+            with page.expect_response(lambda response: response.url == url + "/api/me") as me:
+                page.get_by_role("button", name="利用チーム", exact=True).click()
+            assert me.value.ok
             navigate(page, "プロジェクト")
             page.get_by_role("link", name="finance", exact=True).click()
             unit = page.locator(".box").filter(has=page.get_by_role("heading", name="利用設定"))
