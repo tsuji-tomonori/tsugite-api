@@ -364,7 +364,7 @@ def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
     replay.write_text("<testsuite/>")
     with pytest.raises(SystemExit) as result:
         runpy.run_path(requirement_evidence.__file__, run_name="__main__")
-    assert result.value.code == 0
+    assert result.value.code == 1
     page = (tmp_path / "evidence/items/画面.md").read_text()
     assert "部分実行" in page and "確認した応答は200" in page and "対象外" in page
     monkeypatch.setattr(sys, "argv", ["evidence", "--replay", str(replay)])
@@ -437,3 +437,8 @@ def test_http_capture_pairs_each_response_with_its_request():
     assert "-X GET" in second[0] and "limit=2" in second[0] and "/api/requests" in second[0]
     assert "ACCESS_TOKEN" in first[0] and "ENCODED_QUERY_VALUE" in second[0]
     assert "secret-" not in str(item.user_properties)
+
+
+def test_complete_gate_rejects_excluded_suite(tmp_path):
+    """必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。"""
+    assert not render({"配備条件": [CHECK]}, {}, [], tmp_path, tmp_path, [], require_all=True)

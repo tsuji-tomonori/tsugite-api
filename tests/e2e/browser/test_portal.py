@@ -98,7 +98,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
 
 
 def test_header_search_suggestions(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """入力中のAPIと手順の候補を開き、候補を選ばず検索しても関連記事を読める。"""
+    """入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。"""
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
@@ -111,8 +111,19 @@ def test_header_search_suggestions(demo_url: str, request: pytest.FixtureRequest
         page = browser.new_page()
         page.goto(demo_url)
         page.get_by_role("button", name="利用チーム", exact=True).click()
-        field = page.get_by_label("API・マニュアルを検索")
+        field = page.get_by_label("画面・API・マニュアルを検索")
         panel = page.locator("#global-suggestions")
+        field.fill("アクセスログ")
+        shortcut = panel.get_by_role("link", name="画面 アクセスログ")
+        expect(shortcut).to_be_visible()
+        field.press("ArrowDown")
+        expect(shortcut).to_be_focused()
+        capture_image(
+            request.node, "header-search", page, "screen-shortcut", "画面名でアクセスログを選択"
+        )
+        shortcut.press("Enter")
+        expect(page).to_have_url(demo_url.rstrip("/") + "/#/logs")
+        expect(panel).to_be_hidden()
         field.fill("両替")
         asset = panel.locator('a[href^="#/api/"]').first
         expect(asset).to_contain_text("為替")
@@ -329,16 +340,19 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             link = page.locator(".asset-title").first
             expect(link).to_be_visible()
             page.locator("summary").filter(has_text="検索条件").click()
-            primary = page.get_by_role("button", name="検索", exact=True)
+            search = page.get_by_role("button", name="検索", exact=True)
+            logout = page.get_by_role("button", name="ログアウト", exact=True)
             mode = page.get_by_label("表示モード")
             for theme, link_color in (("light", "rgb(37, 36, 32)"), ("dark", "rgb(239, 238, 235)")):
                 mode.select_option(theme)
                 expect(link).to_have_css("color", link_color)
-                expect(primary).to_have_css("background-color", link_color)
+                expect(logout).to_have_css("background-color", link_color)
+                surface = "rgb(255, 255, 255)" if theme == "light" else "rgb(25, 24, 22)"
+                expect(search).to_have_css("background-color", surface)
                 expect(page.locator("body")).to_have_css(
                     "background-color", "rgb(249, 249, 249)" if theme == "light" else "rgb(16, 15, 14)"
                 )
-                expect(primary).to_have_css("border-radius", "4px")
+                expect(search).to_have_css("border-radius", "4px")
                 expect(page.locator(".result-table").first).to_have_css("border-radius", "4px")
                 expect(page.locator(".form-select").first).to_have_css("border-radius", "4px")
                 readings = [
@@ -346,7 +360,8 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     for label, item in (
                         ("本文", page.locator(".description").first),
                         ("リンク", link),
-                        ("主要操作", primary),
+                        ("確定操作", logout),
+                        ("検索", search),
                         ("入力", page.locator("#filter-env")),
                         ("現在地", page.locator(".nav-item.active")),
                     )
@@ -370,19 +385,25 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             page.reload()
             expect(mode).to_have_value("dark")
             navigate(page, "提供するAPI")
-            page.get_by_role("button", name="APIを登録").click()
-            page.get_by_label("API名（必須）", exact=True).fill("入力中のAPI")
+            registration = page.get_by_role("button", name="APIを登録")
+            expect(registration).to_have_css("background-color", "rgb(25, 24, 22)")
+            registration.click()
+            for name in ("下書きを保存", "保存して公開申請"):
+                expect(page.get_by_role("button", name=name, exact=True)).to_have_css(
+                    "background-color", "rgb(239, 238, 235)"
+                )
+            page.get_by_label("API名", exact=True).fill("入力中のAPI")
             mode.select_option("light")
-            expect(page.get_by_label("API名（必須）", exact=True)).to_have_value("入力中のAPI")
-            page.get_by_label("API・マニュアルを検索").fill("配送")
+            expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
+            page.get_by_label("画面・API・マニュアルを検索").fill("配送")
             page.once("dialog", lambda dialog: dialog.dismiss())
             with page.expect_event("dialog"):
-                page.get_by_label("API・マニュアルを検索").press("Enter")
+                page.get_by_label("画面・API・マニュアルを検索").press("Enter")
             expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-            expect(page.get_by_label("API名（必須）", exact=True)).to_have_value("入力中のAPI")
+            expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
             page.once("dialog", lambda dialog: dialog.accept())
             with page.expect_event("dialog"):
-                page.get_by_label("API・マニュアルを検索").press("Enter")
+                page.get_by_label("画面・API・マニュアルを検索").press("Enter")
             expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
             expect(page.locator(".result-table tbody tr")).to_have_count(1)
             expect(link).to_contain_text("配送")
@@ -534,7 +555,7 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             navigate(provider, "提供するAPI")
             provider.get_by_role("link", name="在庫", exact=True).click()
             provider.get_by_role("button", name="内容を編集").click()
-            provider.get_by_label("API名（必須）", exact=True).fill("棚卸・在庫照会")
+            provider.get_by_label("API名", exact=True).fill("棚卸・在庫照会")
             provider.get_by_role("button", name="変更を保存").click()
             expect(provider.get_by_role("heading", name="棚卸・在庫照会")).to_be_visible()
             capture(provider, "renamed", "名称を変更した商品")
@@ -585,8 +606,16 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
             if operation == "InitiateAuth":
                 route.fulfill(json={"ChallengeName": "SOFTWARE_TOKEN_MFA", "Session": "pending"})
             else:
-                route.fulfill(json={"AuthenticationResult": {"AccessToken": token}})
+                route.fulfill(json={"AuthenticationResult": {"RefreshToken": "fixture-refresh"}})
 
+        context.route(
+            "**/api/auth/session",
+            lambda route: (
+                route.fulfill(json={"access_token": token})
+                if route.request.method == "POST"
+                else route.continue_()
+            ),
+        )
         context.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("member")
@@ -609,7 +638,7 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         )
         assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
         second.get_by_role("button", name="ナビゲーション", exact=True).click()
-        expect(second.get_by_label("API・マニュアルを検索")).to_be_visible()
+        expect(second.get_by_label("画面・API・マニュアルを検索")).to_be_visible()
         second.get_by_role("button", name="ログアウト").click()
         expect(second.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
         expect(page.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
@@ -644,7 +673,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
             "InitiateAuth": {"ChallengeName": "MFA_SETUP", "Session": "start"},
             "AssociateSoftwareToken": {"Session": "setup", "SecretCode": secret},
             "VerifySoftwareToken": {"Session": "verified", "Status": "SUCCESS"},
-            "RespondToAuthChallenge": {"AuthenticationResult": {"AccessToken": token}},
+            "RespondToAuthChallenge": {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         }
 
         def identity(route: Route) -> None:
@@ -652,6 +681,14 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
             operations.append(operation)
             route.fulfill(json=responses[operation])
 
+        page.route(
+            "**/api/auth/session",
+            lambda route: (
+                route.fulfill(json={"access_token": token})
+                if route.request.method == "POST"
+                else route.continue_()
+            ),
+        )
         page.route("**/identity", identity)
         page.goto(demo_url + "/#/catalog")
         page.get_by_label("ユーザー名", exact=True).fill("qr+demo@example.test")
@@ -671,7 +708,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
         disclosure.click()
         expect(key).to_be_visible()
         copy.click()
-        expect(page.get_by_text("設定コードをコピーしました。")).to_be_visible()
+        expect(page.get_by_text("✓ 設定コードをコピーしました。", exact=True)).to_be_visible()
         assert page.evaluate("navigator.clipboard.readText()") == secret
         disclosure.click()
         expect(key).to_be_hidden()

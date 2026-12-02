@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from apis import access, client, messages, products
+from js import document
 from runtime.portal_ui import ctx, value
 
 
@@ -20,10 +21,20 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         access.request_list(True),
         products.publication_requests(),
         messages.inquiry_board(
-            incoming, offsets.get("open", 0), offsets.get("answered", 0), offsets.get("history", 0)
+            incoming,
+            offsets.get("open", 0),
+            offsets.get("answered", 0),
+            offsets.get("history", 0),
+            offsets.get("awaiting", 0),
+            offsets.get("completed", 0),
         ),
         messages.task_reviews(offsets.get("review", 0)),
     )
+    if "awaiting_count" in inquiries:
+        last = max(0, inquiries["awaiting_count"] - 1) // 20 * 20
+        if offsets.get("awaiting", 0) > last:
+            await fetch_board({**offsets, "awaiting": last})
+            return
     ctx["board"] = {
         "scope": (ctx.get("board") or {}).get("scope", "all"),
         "offsets": offsets,
@@ -84,3 +95,26 @@ async def confirm_answer(key: str) -> None:
 async def change_review_scope() -> None:
     """閲覧中の審査を選択した宛先に絞る。"""
     ctx["board"]["scope"] = value("review-scope")
+
+
+async def select_task(detail: Callable[..., None] | None = None, *args: Any, key: str = "") -> None:
+    """表示中のページと絞り込みを維持して一覧と詳細を切り替える。"""
+    board = ctx["board"]
+    if detail is None:
+        board.pop("selected", None)
+        if target := board.pop("return_to", ""):
+            asyncio.get_running_loop().call_soon(focus_ticket, target)
+    else:
+        board["selected"] = (detail, args)
+        board["return_to"] = key
+
+
+def focus_ticket(key: str) -> None:
+    """一覧の再描画後に元のカードへフォーカスを戻す。"""
+    if button := document.getElementById("ticket-" + key):
+        button.focus()
+
+
+async def open_ticket(key: str, detail: Callable[..., None], *args: Any) -> None:
+    """一覧で選択したカードを記憶して詳細へ進む。"""
+    await select_task(detail, *args, key=key)

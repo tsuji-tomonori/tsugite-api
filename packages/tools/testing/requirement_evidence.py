@@ -242,6 +242,7 @@ def render(
     errors: list[str],
     *,
     portal_only: bool = False,
+    require_all: bool = False,
     replay: dict[str, list[ElementTree.Element]] | None = None,
 ) -> bool:
     output.mkdir(parents=True, exist_ok=True)
@@ -385,6 +386,7 @@ def render(
             failed = True
         elif "対象外" in statuses:
             verdict = "部分実行" if "成功" in statuses else "対象外"
+            failed |= require_all
         else:
             verdict = "合格"
         verdicts[verdict] += 1
@@ -501,6 +503,7 @@ def main() -> int:
             errors + report_errors,
             portal_only=portal_only,
             replay=replay,
+            require_all=True,
         )
     )
 

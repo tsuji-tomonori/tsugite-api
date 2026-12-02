@@ -10,7 +10,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
-from tests.support.portal_server import serve_portal
+from tests.support.portal_server import ROOT, serve_portal
 from tests.support.screenshots import capture_image
 
 
@@ -45,10 +45,13 @@ def assert_button_markers(page: Page) -> None:
 def assert_action_spacing(page: Page) -> None:
     """各操作のクリック領域の間隔を、折り返しや入れ子の配置も含めて実測する。"""
     actions = page.locator(
-        'button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label'
+        """button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label,
+        .content .resource-table, .content .table-scroll, .content table"""
     )
     violations = actions.evaluate_all("""elements => {
-        const controls = elements.filter(el => el.checkVisibility({visibilityProperty: true}));
+        const tableBox = el => el.matches('.resource-table, .table-scroll, table');
+        const controls = elements.filter(el => el.checkVisibility({visibilityProperty: true}) &&
+            !(el.matches('table') && el.parentElement.closest('.resource-table, .table-scroll')));
         const label = el => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 24) || el.id;
         const boxes = controls.flatMap(el => [...el.getClientRects()]
             .filter(r => r.width && r.height).map(r => ({el, r}))).sort((a, b) => a.r.top - b.r.top);
@@ -62,7 +65,9 @@ def assert_action_spacing(page: Page) -> None:
                     a.el.control === b.el || b.el.control === a.el) continue;
                 const dx = Math.max(a.r.left - b.r.right, b.r.left - a.r.right);
                 const gap = Math.max(dx, dy);
-                let minimum = 4;
+                const table = tableBox(a.el) || tableBox(b.el);
+                if (table && (!a.el.closest('.content') || !b.el.closest('.content'))) continue;
+                let minimum = table ? 8 : 4;
                 if (a.el.matches('.btn') && b.el.matches('.btn')) minimum = 16;
                 if (a.el.parentElement === b.el.parentElement) {
                     if (a.el.parentElement.matches('.time-chart')) minimum = 0;
@@ -76,6 +81,62 @@ def assert_action_spacing(page: Page) -> None:
         return violations;
     }""")
     assert not violations, (page.url, page.viewport_size, violations)
+
+
+def assert_header_row(page: Page) -> None:
+    """現在地、表示中のリンク、メニューボタンが同じ一行に収まることを確認する。"""
+    bounds = page.locator(".console-tools").evaluate("""bar => {
+        const rects = [...bar.querySelectorAll('button, a, .crumb strong, .crumb span')]
+            .filter(el => el.getClientRects().length)
+            .flatMap(el => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return [...range.getClientRects()];
+            }).filter(rect => rect.height && rect.width);
+        return [Math.max(...rects.map(r => r.top)), Math.min(...rects.map(r => r.bottom))];
+    }""")
+    assert bounds[0] < bounds[1], (page.url, page.viewport_size, bounds)
+
+
+def test_project_header_scroll(request: pytest.FixtureRequest) -> None:
+    """プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。"""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.set_content("""
+            <div class="console-tools">
+              <button class="menu-button" aria-label="ナビゲーション"><span class="menu-icon"></span></button>
+              <div class="crumb"><a href="#home">継手API</a><span>›</span><a href="#projects">プロジェクト</a>
+                <span>›</span><strong>プロジェクトの詳細</strong></div>
+              <nav class="section-links"><a href="#logs">監査履歴</a><a href="#units">部署</a>
+                <a href="#projects">プロジェクト</a><a href="#members">所属一覧</a></nav>
+              <a class="guide-shortcut" href="#guide">使い方ガイド</a>
+            </div>
+        """)
+        frontend = ROOT / "packages/frontend"
+        page.add_style_tag(path=frontend / "public/ui.css")
+        page.add_style_tag(path=frontend / "src/web_app/pages/guide/guide.css")
+        page.add_script_tag(path=frontend / "public/portal-ux.js")
+        bar = page.locator(".console-tools")
+        for width in (320, 420, 768, 1024, 1440):
+            page.set_viewport_size({"width": width, "height": 800})
+            assert_header_row(page)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if width in (320, 1440):
+                assert bar.evaluate("el => el.scrollWidth > el.clientWidth") == (width == 320)
+        page.set_viewport_size({"width": 320, "height": 800})
+        page.get_by_role("button").focus()
+        for link in bar.get_by_role("link").all():
+            page.keyboard.press("Tab")
+            expect(link).to_be_focused()
+            expect(link).to_be_in_viewport(ratio=1)
+        assert bar.evaluate("el => el.scrollLeft > 0")
+        capture_image(
+            request.node, "layout", bar, "project-header-scroll", "横スクロールでヘッダーの末尾を表示"
+        )
+        page.keyboard.press("Enter")
+        expect(page).to_have_url("about:blank#guide")
+        browser.close()
 
 
 def assert_layout(page: Page) -> None:
@@ -95,6 +156,7 @@ def assert_layout(page: Page) -> None:
         }""",
             timeout=5000,
         )
+    assert_header_row(page)
     assert_button_markers(page)
     assert_action_spacing(page)
     page.locator("details").evaluate_all("nodes => nodes.forEach(node => node.open = true)")
@@ -147,7 +209,15 @@ def inspect_screen(page: Page, case: pytest.Item, role: str, label: str) -> None
         )
         page.set_viewport_size({"width": width, "height": 900})
         try:
+            if role == "consumer" and label == "APIキー":
+                expect(
+                    page.get_by_role("table", name="APIキー一覧").get_by_text("余白検証用", exact=True)
+                ).to_be_visible()
             assert_layout(page)
+            if role == "consumer" and label == "APIキー":
+                capture_image(
+                    case, "layout", page, f"api-key-table-{width}", f"APIキー一覧・画面幅{width}px"
+                )
             if role == "consumer" and label == "自分の申請":
                 row = (
                     page.get_by_role("row")
@@ -203,6 +273,25 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
         ).raise_for_status()
         with httpx.Client(base_url=url, trust_env=False) as portal:
             approved(portal, headers(portal, "provider"), headers(portal, "consumer"))
+        consumer = {
+            "Authorization": "Bearer "
+            + api.post("demo/consumer").raise_for_status().json()["access_token"]
+        }
+        api.post(
+            "credentials",
+            headers=consumer,
+            json={
+                "name": "余白検証用",
+                "mode": "bearer",
+                "kind": "personal",
+                "project": "finance",
+            },
+        ).raise_for_status()
+        api.post(
+            "keys",
+            headers=consumer,
+            json={"name": "旧方式の余白検証用", "kind": "personal", "project": "finance"},
+        ).raise_for_status()
         roles = ["consumer", "provider", "admin", "auditor"]
         for unit in ("planning", "finance"):
             email = unit + "@example.org"
@@ -260,3 +349,33 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                     inspect_details(page, label, request.node, role)
                 page.close()
             browser.close()
+
+
+def test_table_action_clearance(request: pytest.FixtureRequest) -> None:
+    """表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。"""
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.set_content("""<main class="content"><button>前</button>
+            <section class="resource-table"><table><tr><td><button>行内</button></td></tr></table></section>
+            <details><summary>後</summary></details></main>""")
+        css = (
+            Path(__file__).resolve().parents[3]
+            / "packages/frontend/src/web_app/components/list_layout.css"
+        )
+        page.add_style_tag(path=css)
+        assert_action_spacing(page)
+        capture_image(
+            request.node,
+            "layout",
+            page.locator("main"),
+            "table-clearance",
+            "表の前後に8pxの余白を設けた境界検証用の画面",
+        )
+        for before, after in ((7, 8), (8, -4)):
+            page.locator("section").evaluate(
+                "(el, m) => el.style.marginBlock = m", f"{before}px {after}px"
+            )
+            with pytest.raises(AssertionError, match="前|後"):
+                assert_action_spacing(page)
+        browser.close()

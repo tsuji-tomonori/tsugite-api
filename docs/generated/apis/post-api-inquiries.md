@@ -6,7 +6,7 @@ POST `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:31](../../../packages/backend/src/app/apis/inquiries.py#L31)
+共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:38](../../../packages/backend/src/app/apis/inquiries.py#L38)
 
 ## 入力
 
@@ -103,9 +103,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:39](../../../packages/backend/src/app/apis/inquiries.py#L39) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:36](../../../packages/backend/src/app/apis/inquiries.py#L36) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:44](../../../packages/backend/src/app/apis/inquiries.py#L44) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:46](../../../packages/backend/src/app/apis/inquiries.py#L46) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:43](../../../packages/backend/src/app/apis/inquiries.py#L43) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:51](../../../packages/backend/src/app/apis/inquiries.py#L51) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -119,6 +119,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.inquiries.result`
 - `app.apis.inquiries.submit_inquiry`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -127,6 +128,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.workspace.ancestry`

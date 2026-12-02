@@ -41,28 +41,30 @@ def test_task_board_scopes_and_pages(
     monkeypatch.setattr(actions.messages, "task_reviews", AsyncMock(return_value=[]))
     asyncio.run(actions.load_board("tasks"))
     request_list.assert_awaited_once_with(True)
-    inquiries.assert_awaited_once_with(False, 0, 0, 0)
+    inquiries.assert_awaited_once_with(False, 0, 0, 0, 0, 0)
     dom = render(view.task_board)[1]
     lanes = {el.getAttribute("aria-label"): el for el in dom.getElementsByTagName("section")}
     assert len(lanes["要対応"].getElementsByTagName("article")) == 1
     assert "利用承認依頼" in lanes["要対応"].toxml()
-    assert "開始日" in lanes["回答待ち"].toxml() and not lanes["回答待ち"].getElementsByTagName("button")
-    assert "月末です" in lanes["完了"].toxml()
+    assert "開始日" in lanes["回答待ち"].toxml() and not lanes["回答待ち"].getElementsByTagName(
+        "textarea"
+    )
+    assert "終了日" in lanes["完了"].toxml() and "月末です" not in lanes["完了"].toxml()
     ctx["me"]["admin"] = True
     asyncio.run(actions.board_page("open", 20))
-    inquiries.assert_awaited_with(True, 20, 0, 0)
+    inquiries.assert_awaited_with(True, 20, 0, 0, 0, 0)
     dom = render(view.task_board)[1]
     assert "回答待ち" not in [
         el.getAttribute("aria-label") for el in dom.getElementsByTagName("section")
     ]
-    assert all(label in dom.toxml() for label in ("回答を送信", "前へ", "次へ"))
+    assert all(label in dom.toxml() for label in ("問い合わせ", "前へ", "次へ"))
 
 
 def test_drop_submits_only_current_card(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。"""
-    view = portal_module("components.task_board")
+    view = portal_module("components.task_detail")
     document, event = Mock(), Mock()
     monkeypatch.setattr(view, "document", document)
     event.currentTarget.id = "access-right"
@@ -160,6 +162,112 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     assert len(all_rows) == 3
     assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
     (peer,) = cards("project/all")
-    assert "同僚" in peer and "担当者を変更" in peer and "この段階を承認" not in peer
-    (mine,) = cards("project/supply")
-    assert "自分の担当" in mine and "この段階を承認" in mine
+    assert "担当者を変更" not in peer and "同僚" not in peer
+    assert len(cards("project/supply")) == 1
+    row = board["publications"][0]
+    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][0]))
+    detail = render(view.task_board)[1].toxml()
+    assert "同僚" in detail and "担当者を変更" in detail and "この段階を承認" not in detail
+    asyncio.run(view.select_task())
+    assert board["scope"] == "project/supply" and "selected" not in board
+    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][2]))
+    detail = render(view.task_board)[1].toxml()
+    assert "自分の担当" in detail and "この段階を承認" in detail
+
+
+def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> None:
+    """商品名が同じ利用申請でもカードの申請元・環境・受付番号を開く前に読み分けられる。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": False, "known_project_labels": {"sales": "営業部"}}
+    base = dict(asset_name="在庫", project="sales", environment="sandbox")
+    view.ctx["board"] = dict(
+        grants=[dict(base, id="984d1cc0"), dict(base, id="902ebe40", environment="production")],
+        unanswered=[],
+        awaiting=[],
+        completed=[],
+        awaiting_count=0,
+        reviews=[],
+        offsets={},
+        publications=[],
+    )
+    cards = render(view.task_board)[1].getElementsByTagName("article")
+    assert len(cards) == 2
+    for card, expected in zip(
+        cards,
+        ("営業部 ／ 検証 ／ 受付番号 984d1cc0", "営業部 ／ 本番 ／ 受付番号 902ebe40"),
+        strict=True,
+    ):
+        assert expected in card.toxml() and "在庫" in card.toxml()
+
+
+def test_empty_board_and_intermediate_history(portal_module: Callable[[str], ModuleType]) -> None:
+    """未読み込み時に復旧操作を示し、無効な絞り込みでも途中判断と旧履歴を表示する。"""
+    view = portal_module("components.task_board")
+    view.ctx.pop("board", None)
+    assert "再読み込み" in render(view.task_board)[1].toxml()
+
+    view.ctx["me"] = {"admin": False, "subject": "me"}
+    view.ctx["board"] = dict(
+        scope="project/removed",
+        grants=[],
+        publications=[],
+        unanswered=[],
+        awaiting=[],
+        completed=[],
+        awaiting_count=0,
+        reviews=[{"action": "access.approve", "name": "在庫", "final": False}],
+        history=[{}] * 21,
+        offsets={},
+    )
+    html = render(view.task_board)[1].toxml()
+    assert "途中段階の判断履歴" in html
+    assert "問い合わせ　1ページ" in html and "次へ" in html
+
+
+def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> None:
+    """確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": False, "subject": "me"}
+    inquiry = {
+        "inquiry_id": "waiting",
+        "question": "利用開始日",
+        "answer": "本日です",
+        "awaiting_confirmation": True,
+    }
+    completed = {
+        "inquiry_id": "completed",
+        "question": "利用終了日",
+        "answer": "月末です",
+        "awaiting_confirmation": False,
+    }
+    review = {
+        "at": "2026-12-01T00:00:00+00:00",
+        "name": "在庫",
+        "action": "publication.approve",
+        "detail": "仕様を確認",
+        "project": "supply",
+        "environment": "sandbox",
+    }
+    view.ctx["board"] = {
+        "scope": "project/unknown",
+        "offsets": {"history": 20},
+        "grants": [],
+        "publications": [],
+        "unanswered": [],
+        "answered": [inquiry, completed],
+        "reviews": [{**review, "final": True}, {**review, "final": False}],
+        "history": [completed] * 21,
+    }
+
+    dom = render(view.task_board)[1].toxml()
+
+    assert all(
+        label in dom
+        for label in (
+            "利用者確認待ち",
+            "利用終了日",
+            "途中段階の判断履歴",
+            "前へ",
+            "次へ",
+        )
+    )

@@ -102,7 +102,7 @@ def limit_view(
         ctx.pop("credential_limit", None)
 
     if state.get("endpoint") != endpoint or state.get("owner") != me:
-        btn("アクセストークンの上限を設定", open_limit)
+        btn("アクセストークンの上限を設定", open_limit, intent="view")
         return
     decision = state["data"]
     upper = decision["inherited_minutes"]
@@ -118,8 +118,8 @@ def limit_view(
         required=input_rule("inherited-token-limit"),
     )
     with t.div(classes="btn-grouping"):
-        btn("有効期限の上限を保存", save, primary=True)
-        btn("設定を閉じる", close)
+        btn("有効期限の上限を保存", save, intent="execute")
+        btn("設定を閉じる", close, intent="view")
 
 
 def checked(identifier: str) -> bool:
@@ -237,7 +237,7 @@ def render_form(
             if not people:
                 raise client.InputError("利用者を1人以上選んでください")
         if not val("cred-name"):
-            raise client.InputError("認証情報の名前を入力してください")
+            raise client.InputError("APIキーの名前を入力してください")
         result = await access_api.issue(
             {
                 "name": val("cred-name"),
@@ -254,10 +254,10 @@ def render_form(
         remember(ctx, result, mode)
         ctx.pop("credential_options", None)
         await reload()
-        ctx["message"] = "認証情報を発行しました"
+        ctx["message"] = "APIキーを発行しました"
 
     t.h3("認証方式と利用条件")
-    field("認証情報の名前", "cred-name", placeholder="例　棚卸アプリ")
+    field("APIキーの名前", "cred-name", placeholder="例　棚卸アプリ")
     choose("認証方式", "cred-mode", modes.items(), sync, required=input_rule("cred-mode"))
     notes = {
         "bearer": "発行したトークンをBearerとしてすぐに使えます。有効期間中は値を持つ人が呼び出せます。",
@@ -267,7 +267,7 @@ def render_form(
     for code in modes:
         t.p(notes[code], id="cred-note-" + code, classes="muted", hidden=code != "bearer")
     choose(
-        "認証情報の所有者",
+        "APIキーの所有者",
         "cred-kind",
         [("personal", "本人")] if personal else [("personal", "本人"), ("shared", "プロジェクト")],
         sync,
@@ -343,7 +343,7 @@ def render_form(
         "更新開始は発行からの経過時間です。指定時間を過ぎて次に取得すると、新しいトークンが発行されます。",
         classes="muted",
     )
-    btn("認証情報を発行", issue, primary=True)
+    btn("APIキーを発行", issue, intent="execute")
 
 
 def remember(ctx: dict[str, Any], result: dict[str, Any], mode: str) -> None:
@@ -378,11 +378,11 @@ def credentials_view(
             await window.navigator.clipboard.writeText(value)
         except Exception as exc:
             raise client.InputError("表示されている値を選択して手動でコピーしてください。") from exc
-        ctx["message"] = "コピーしました"
+        ctx["message"] = "✓ コピーしました"
 
     if secret.get("mode") and secret.get("subject") == owner:
         with t.section(classes="box"):
-            t.h2("発行した認証情報")
+            t.h2("発行したAPIキー")
             if secret.get("client_id"):
                 t.p(
                     "クライアントID　" + secret["client_id"],
@@ -393,7 +393,7 @@ def credentials_view(
                 if secret.get(k):
                     t.h3(label)
                     t.code(secret[k], classes="code", id="credential-value-" + k)
-                    btn(label + "をコピー", copy, secret[k])
+                    btn(label + "をコピー", copy, secret[k], intent="execute")
             if secret.get("token") and isinstance(secret.get("expires_in"), int):
                 t.p(
                     f"取得時点の残り有効時間　{secret['expires_in'] // 60}分{secret['expires_in'] % 60}秒"
@@ -403,7 +403,7 @@ def credentials_view(
                         f"次回更新まで　{secret['refresh_after'] // 60}分{secret['refresh_after'] % 60}秒"
                     )
             t.p("この表示を閉じる前に、必要な値を保管してください。")
-            btn("秘密の表示を閉じる", clear)
+            btn("秘密の表示を閉じる", clear, intent="view")
     named = dict(projects)
     opts = ctx.get("credential_options", {})
     loaded = opts.get("owner") == owner and opts.get("project") in named
@@ -414,24 +414,27 @@ def credentials_view(
         ctx["credential_options"] = {"owner": owner, "project": selected, "data": response}
         ctx.pop("issued_key", None)
 
-    modern = [r for r in ctx.get("keys", []) if r.get("mode") in MODES]
+    rows = ctx.get("keys", [])
+    t.p(
+        "新しく発行したAPIキーは失効まで使えます。呼び出しには有効期限のあるアクセストークンを使い、期限に合わせて再取得してください。"
+    )
     with t.div(classes="list-tools"):
-        if modern:
-            t.h2("認証情報一覧")
+        t.h2("APIキー一覧")
         if projects:
-            with disclosure("認証情報を作成", expanded=loaded):
+            with disclosure("APIキーを作成", expanded=loaded):
                 field(
                     "発行先プロジェクト",
                     "credential-project",
                     options=projects,
                     text=opts["project"] if loaded else "",
                 )
-                btn("発行条件を確認", prepare)
+                btn("発行条件を確認", prepare, intent="view")
                 if loaded:
                     t.p("発行先　" + named[opts["project"]], classes="muted")
                     render_form(ctx, opts["project"], opts["data"], field, btn, reload)
 
-    if not modern:
+    if not rows:
+        t.p("表示できるAPIキーはありません。", classes="empty")
         return
     directory = ctx["workspace"]
     names = {a["id"]: a["name"] for a in ctx.get("key_assets", [])}
@@ -452,15 +455,16 @@ def credentials_view(
             await access_api.delete_key(row["id"])
             ctx.pop("issued_key", None)
             await reload()
-            ctx["message"] = "認証情報を失効しました"
+            ctx["message"] = "APIキーを失効しました"
 
     users = {u["subject"]: person_label(u) for u in directory.get("users", [])}
-    with result_table("認証情報一覧", ("名前", "認証方式・所有者・状態", "有効期限・利用範囲", "操作")):
-        for row in modern:
+    with result_table("APIキー一覧", ("名前", "認証方式・所有者・状態", "有効期限・利用範囲", "操作")):
+        for row in rows:
+            mode = row.get("mode") or "legacy"
             with t.tr():
                 t.th(row["name"], scope="row")
                 t.td(
-                    MODES[row["mode"]]
+                    MODES.get(mode, "固定キー（旧方式）")
                     + " · "
                     + named.get(row["project"], row["project"])
                     + " · "
@@ -469,9 +473,13 @@ def credentials_view(
                     + ("失効済み" if row["revoked"] else "有効")
                 )
                 with t.td():
-                    t.p(
-                        f"トークン有効期限 {row['ttl_minutes']}分　更新開始 {row['refresh_minutes']}分後"
-                    )
+                    if mode == "legacy":
+                        t.p("発行から最長60分（更新不可）")
+                        t.small("キーID　" + row["id"], classes="mono")
+                    else:
+                        t.p(
+                            f"トークン有効期限 {row['ttl_minutes']}分　更新開始 {row['refresh_minutes']}分後"
+                        )
                     for asset in row["api_ids"]:
                         ops = row.get("operations", {}).get(asset)
                         scope = (
@@ -480,7 +488,7 @@ def credentials_view(
                         t.p(names.get(asset, asset) + "　" + scope)
                     if not row["api_ids"]:
                         t.p("利用を承認されたすべてのAPI")
-                    if row["mode"] in ("system", "app"):
+                    if mode in ("system", "app"):
                         t.p("クライアントID　" + (row.get("client_id") or row["id"]), classes="mono")
                     if row.get("users"):
                         t.p("利用者　" + "、".join(users.get(s, s) for s in row["users"]))
@@ -493,55 +501,65 @@ def credentials_view(
                     )
                     if not row["revoked"]:
                         with t.details():
-                            t.summary("トークンの取得と呼び出し方")
-                            if row["mode"] == "bearer":
-                                t.p(
-                                    "取得・更新ボタンでトークンを取得できます。外部から更新する場合は、本人のログイントークンをヘッダーに指定します。"
-                                )
+                            if mode == "legacy":
+                                t.summary("外部からの呼び出し方")
                                 t.pre(
-                                    f"POST {client.prefix}/credentials/{row['id']}/token\nAuthorization: Bearer <ログイントークン>",
+                                    "Authorization: Bearer <共有キー>"
+                                    if row["kind"] == "shared"
+                                    else "Authorization: Bearer <本人のアクセストークン>\nX-API-Key: <本人専用キー>",
                                     classes="code",
                                 )
                             else:
-                                t.p("アプリまたはジョブのサーバーからトークン発行先に送信します。")
-                                request_headers = "Content-Type: application/json"
-                                if row["mode"] == "app":
-                                    request_headers += (
-                                        "\nAuthorization: Bearer <利用者のログイントークン>"
+                                t.summary("トークンの取得と呼び出し方")
+                                if row["mode"] == "bearer":
+                                    t.p(
+                                        "取得・更新ボタンでトークンを取得できます。外部から更新する場合は、本人のログイントークンをヘッダーに指定します。"
                                     )
-                                payload = {
-                                    "client_id": row.get("client_id") or row["id"],
-                                    "client_secret": "<保管したクライアントシークレット>",
-                                }
-                                t.pre(
-                                    f"POST {client.prefix}/auth/token\n{request_headers}\n\n"
-                                    + json.dumps(payload, ensure_ascii=False, indent=2),
-                                    classes="code",
-                                )
-                            t.p("APIを呼び出す際は、取得したアクセストークンを指定します。")
-                            t.pre("Authorization: Bearer <アクセストークン>", classes="code")
+                                    t.pre(
+                                        f"POST {client.prefix}/credentials/{row['id']}/token\nAuthorization: Bearer <ログイントークン>",
+                                        classes="code",
+                                    )
+                                else:
+                                    t.p("アプリまたはジョブのサーバーからトークン発行先に送信します。")
+                                    request_headers = "Content-Type: application/json"
+                                    if mode == "app":
+                                        request_headers += (
+                                            "\nAuthorization: Bearer <利用者のログイントークン>"
+                                        )
+                                    payload = {
+                                        "client_id": row.get("client_id") or row["id"],
+                                        "client_secret": "<保管したクライアントシークレット>",
+                                    }
+                                    t.pre(
+                                        f"POST {client.prefix}/auth/token\n{request_headers}\n\n"
+                                        + json.dumps(payload, ensure_ascii=False, indent=2),
+                                        classes="code",
+                                    )
+                                t.p("APIを呼び出す際は、取得したアクセストークンを指定します。")
+                                t.pre("Authorization: Bearer <アクセストークン>", classes="code")
                         with t.div(classes="btn-grouping"):
                             if (
                                 (
                                     row["project"] in ctx["me"]["projects"]
                                     or row["project"] == ctx["me"].get("personal_project")
                                 )
+                                and mode in MODES
                                 and (row["kind"] == "shared" or row["creator"] == owner)
                                 and (not row.get("users") or owner in row["users"])
                                 and (
-                                    row["mode"] != "system"
+                                    mode != "system"
                                     or directory["admin"]
                                     or row["project"] in directory["leads"]
                                 )
                             ):
-                                btn("アクセストークンを取得・更新", obtain, row)
+                                btn("アクセストークンを取得・更新", obtain, row, intent="execute")
                             leader = directory["admin"] or row["project"] in directory["leads"]
                             creator_can_rotate = (
-                                row["mode"] == "app"
+                                mode == "app"
                                 and row["creator"] == owner
                                 and (not row.get("users") or owner in row["users"])
                             )
-                            if row["mode"] in ("app", "system") and (leader or creator_can_rotate):
-                                btn("シークレットを更新", rotate, row, danger=True)
+                            if mode in ("app", "system") and (leader or creator_can_rotate):
+                                btn("シークレットを更新", rotate, row, intent="danger")
                             if manager:
-                                btn("認証情報を失効", revoke, row, danger=True)
+                                btn("APIキーを失効", revoke, row, intent="danger")

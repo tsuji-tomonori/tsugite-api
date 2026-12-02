@@ -28,6 +28,62 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "backend",
+        "従来キーの画面選択でセッション照合を省く",
+        "packages/backend/src/app/apis/governance/keys.py",
+        "        require_binding(request, credentials.credentials)",
+        "        pass",
+        "packages/backend/tests/test_auth.py::test_browser_selected_legacy_key",
+    ),
+    Mutation(
+        "frontend",
+        "本人の管理者権限を剥奪した後も管理画面に残す",
+        "packages/frontend/src/web_app/actions/members.py",
+        '    if not grant and row["subject"] == ctx["me"]["subject"]:',
+        "    if False:",
+        "packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor",
+    ),
+    Mutation(
+        "backend",
+        "画面操作でブラウザーセッションの照合を省く",
+        "packages/backend/src/app/core/auth.py",
+        "        require_binding(request, credentials.credentials)",
+        "        pass",
+        "packages/backend/tests/test_auth.py::test_browser_session_lifecycle",
+    ),
+    Mutation(
+        "frontend",
+        "現在地と目的別リンクを二段に折り返す",
+        "packages/frontend/public/ui.css",
+        ".console-tools > * { flex: none; }",
+        ".console-tools { flex-wrap: wrap; }",
+        "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+    ),
+    Mutation(
+        "table-spacing",
+        "共通の表の上下余白を取り除く",
+        "packages/frontend/src/web_app/components/list_layout.css",
+        ".resource-table, .table-scroll { margin-block: 8px; }",
+        ".resource-table, .table-scroll { margin-block: 0; }",
+        "tests/architecture/frontend/test_frontend_screens.py::test_table_containers_provide_shared_block_spacing",
+    ),
+    Mutation(
+        "table-spacing",
+        "表と操作の最小余白を通常の操作同士と同じ値に下げる",
+        "tests/e2e/browser/test_layout.py",
+        "let minimum = table ? 8 : 4;",
+        "let minimum = 4;",
+        "tests/e2e/browser/test_layout.py::test_table_action_clearance",
+    ),
+    Mutation(
+        "managed-grants",
+        "所属するだけでプロジェクトの利用権を取り消せる",
+        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "actor.leads & ancestry(tree, [key])",
+        "(actor.leads | actor.projects) & ancestry(tree, [key])",
+        "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
+    ),
+    Mutation(
         "tag-preview",
         "プレビューから入力中の用途と説明を除外する",
         "packages/backend/src/app/apis/catalog/register.py",
@@ -50,6 +106,14 @@ MUTATIONS = (
         "allowed = key in actor.leads",
         "allowed = key in actor.projects",
         "packages/backend/tests/test_quint_interest.py::test_product_interest",
+    ),
+    Mutation(
+        "product-description",
+        "表の見出しを通常のセルに変える",
+        "packages/frontend/src/web_app/components/product_description.py",
+        'tag = "th" if attrs["head"] else "td"',
+        'tag = "td"',
+        "packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes",
     ),
     Mutation(
         "definition-preview",
@@ -253,6 +317,22 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "確認待ちの取得に完了列のページ位置を使う",
+        "packages/backend/src/app/apis/inquiries.py",
+        "offset(awaiting_offset or 0)",
+        "offset(completed_offset or 0)",
+        "packages/backend/tests/test_required_messages.py::test_confirmation_pages",
+    ),
+    Mutation(
+        "task-board",
+        "概要を選んでも詳細を開かない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'board["selected"] = (detail, args)',
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
+    ),
+    Mutation(
+        "task-board",
         "競合時に古いカードの再取得を省く",
         "packages/frontend/src/web_app/actions/task_board.py",
         "await fetch_board(offsets)",
@@ -314,6 +394,14 @@ MUTATIONS = (
         "settings[kind].add(key)",
         'if kind != "secrets": settings[kind].add(key)',
         "tests/architecture/core/test_document_sources.py::test_published_entrypoints_match_sources",
+    ),
+    Mutation(
+        "frontend",
+        "標準項目を任意項目と表示する",
+        "packages/frontend/src/web_app/components/metadata.py",
+        't.span("標準項目", classes="metadata-badge")',
+        't.span("任意項目", classes="metadata-badge")',
+        "packages/frontend/tests/test_required_people_metadata.py::test_metadata_field_directory",
     ),
     Mutation(
         "frontend",
@@ -541,6 +629,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "最近使った商品の並び順を逆にする",
+        "packages/frontend/src/web_app/components/request_history.py",
+        "asset_links(recent, assets)",
+        "asset_links(recent[::-1], assets)",
+        "packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links",
+    ),
+    Mutation(
+        "frontend",
         "履歴を別の利用者にも表示する",
         "packages/frontend/src/web_app/runtime/request_history.py",
         'return "tsugite:" + str(ctx["me"]["subject"]) + ":" + kind',
@@ -629,6 +725,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "curlのコピー完了からチェックマークを取り除く",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        'notice.textContent = "✓ コピーしました"',
+        'notice.textContent = "コピーしました"',
+        "packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl",
+    ),
+    Mutation(
+        "frontend",
         "履歴保存をインラインに戻して実行ボタンと同じ行に流す",
         "packages/frontend/src/web_app/pages/api_detail/listing_detail.css",
         ".operation-console .scope-choice {\n  display: flex;",
@@ -637,11 +741,19 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "編集画面だけAPI名の必須指定を外す",
+        "packages/frontend/src/web_app/components/listing_editor.py",
+        'field("API名", "name", text=item.get("name", ""))',
+        'field("API名", "name", text=item.get("name", ""), required=not bool(item))',
+        "packages/frontend/tests/test_input_labels.py::test_editor_required_labels[edit/stock]",
+    ),
+    Mutation(
+        "frontend",
         "必須入力の記号をラベル末尾に移す",
         "packages/frontend/public/ui.css",
         "span:first-of-type::before",
         "span:first-of-type::after",
-        "tests/e2e/browser/test_input_labels.py::test_required_label_colors",
+        "tests/e2e/browser/test_rendered_input_labels.py::test_required_label_colors",
     ),
     Mutation(
         "frontend",
@@ -650,6 +762,14 @@ MUTATIONS = (
         "background-color: currentColor;",
         "background-color: gold;",
         "tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color",
+    ),
+    Mutation(
+        "frontend",
+        "画面候補をAPIの応答前に開けなくする",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "if screens:\n            panel.hidden = False",
+        "if screens:\n            panel.hidden = True",
+        "packages/frontend/tests/test_header_search.py::test_screen_shortcuts",
     ),
     Mutation(
         "frontend",
@@ -829,6 +949,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "編集画面を開くボタンを確定操作の配色にする",
+        "packages/frontend/src/web_app/components/listing_detail.py",
+        'go, "edit/" + a["id"], intent="view"',
+        'go, "edit/" + a["id"], intent="execute"',
+        "packages/frontend/tests/test_components.py::test_publication_button_intents",
+    ),
+    Mutation(
+        "frontend",
         "一覧で氏名を表示名に置き換える",
         "packages/frontend/src/web_app/components/member_identity.py",
         'name = person.get("full_name")',
@@ -896,11 +1024,11 @@ MUTATIONS = (
         "frontend",
         "利用状況に業務メニューを表示する",
         "packages/frontend/src/web_app/components/dashboard.py",
-        '        btn("利用状況を再読み込み", load)',
-        '        btn("利用状況を再読み込み", load)\n'
+        '        btn("利用状況を再読み込み", load, intent="view")',
+        '        btn("利用状況を再読み込み", load, intent="view")\n'
         '    with t.div(classes="box"):\n'
         '        t.h2("業務メニュー")\n'
-        '        btn("APIを探す", go, "catalog", primary=True)',
+        '        btn("APIを探す", go, "catalog", intent="view")',
         "packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure",
     ),
     Mutation(

@@ -7,6 +7,7 @@ from typing import Any
 
 from actions.definition_preview import DefinitionEditor
 from apis import client, products
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -44,7 +45,7 @@ def tag_picker(
         el = document.createElement("button")
         el.type = "button"
         el.value = name
-        el.className = "btn btn-outline-secondary tag-chip"
+        el.className = button_classes("view") + " tag-chip"
         el.textContent = name + " ×" if remove else name
         el.setAttribute("aria-label", name + ("を削除" if remove else "を選択"))
         document.getElementById(group).appendChild(el)
@@ -151,11 +152,11 @@ def tag_picker(
             t.button(
                 "タグを追加",
                 type="button",
-                classes="btn btn-outline-secondary",
+                classes=button_classes("view"),
                 on_click=lambda event: add(value("catalog-tags")),
             )
             if editor is not None:
-                btn("入力内容からタグを自動入力", generate, editor)
+                btn("入力内容からタグを自動入力", generate, editor, intent="view")
         t.div(
             id="tag-suggestions",
             classes="btn-grouping",
@@ -176,6 +177,6 @@ def tag_picker(
                     type="button",
                     value=name,
                     aria_label=name + "を削除",
-                    classes="btn btn-outline-secondary tag-chip",
+                    classes=button_classes("view") + " tag-chip",
                 )
         t.small(id="tag-status", role="status")

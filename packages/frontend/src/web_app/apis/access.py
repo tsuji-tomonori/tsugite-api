@@ -43,11 +43,6 @@ async def key_assets() -> list[dict[str, Any]]:
     return await client.request_rows("/key-assets")
 
 
-async def create_key(data: dict[str, Any]) -> dict[str, Any]:
-    """キーを作成する。"""
-    return await client.request_object("/keys", "POST", data)
-
-
 async def delete_key(key: str) -> None:
     """キーを削除する。"""
     await client.api("/keys/" + quote(key, safe=""), "DELETE")
@@ -81,3 +76,8 @@ async def limits(endpoint: str) -> dict[str, Any]:
 async def save_limits(endpoint: str, data: dict[str, Any]) -> None:
     """有効期限の上限を保存する。"""
     await client.api(endpoint, "PUT", data)
+
+
+async def managed_grants() -> list[dict[str, Any]]:
+    """取り消せる利用権の一覧を取得する。"""
+    return await client.request_rows("/managed-grants")

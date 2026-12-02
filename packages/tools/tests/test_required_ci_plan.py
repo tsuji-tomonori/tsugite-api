@@ -48,6 +48,11 @@ def project(tmp_path, monkeypatch):
         (directory / "tests" / f"test_{name}.py").write_text(
             f"from packages.{name}.sample import number\n\ndef test_number():\n    assert number() == 7\n"
         )
+    items = tmp_path / "docs/requirements/items"
+    items.mkdir(parents=True)
+    (items / "画面.md").write_text(
+        "- 受入テスト `packages/frontend/tests/test_frontend.py::test_number`\n"
+    )
     for support in [
         "packages/tools/packaging/build_frontend.py",
         "tests/e2e/browser/conftest.py",
@@ -69,9 +74,9 @@ def project(tmp_path, monkeypatch):
     [
         pytest.param(
             ".github/pull_request_template.md",
-            [],
+            ["packages/frontend/tests"],
             id="template",
-            marks=pytest.mark.case_detail("PRテンプレートのみでは単体テストを起動しない"),
+            marks=pytest.mark.case_detail("PRテンプレートのみでも要件に指定した受入層を実行する"),
         ),
         pytest.param(
             "packages/frontend/tests/test_screen.py",
@@ -349,8 +354,8 @@ def test_changed_consumer_plan_keeps_each_required_check(tmp_path, changed, chec
         assert plan["suites"] == configured
 
 
-def test_document_only_plan_copies_verified_aggregate(project, monkeypatch):
-    """文書だけを変更した場合、検証済みの全体計測を保存し、追加のテストを要求しない。"""
+def test_document_only_plan_remeasures_acceptance_suite(project, monkeypatch):
+    """文書だけを変更した場合も検証済みの計測と今回の受入結果を区別する。"""
     base = git(project, "rev-parse", "HEAD")
     (project / "README.md").write_text("# 仕様\n")
     git(project, "add", "README.md")
@@ -364,8 +369,8 @@ def test_document_only_plan_copies_verified_aggregate(project, monkeypatch):
     ci_scope.plan(base)
     out = project / "artifacts"
     plan = json.loads((out / "ci-plan.json").read_text())
-    assert plan["reuse_xml"] and not plan["suites"]
-    assert (out / "coverage.xml").read_text() == xml
+    assert not plan["reuse_xml"] and plan["suites"] == ["packages/frontend/tests"]
+    assert not (out / "coverage.xml").exists()
 
 
 def test_quality_document_links_selected_commit_and_live_policy(project, monkeypatch):
@@ -471,7 +476,7 @@ def test_plan_preserves_untouched_suite_cache(project):
 )
 def test_independent_lambda_package_job_matches_changed_suite(project, chosen):
     """一方のLambdaの単体テストだけを更新すると、そのパッケージをCIの行列と計画に含める。"""
-    suites = ["packages/agent/tests", "packages/model/tests"]
+    suites = ["packages/agent/tests", "packages/model/tests", "packages/frontend/tests"]
     (project / "pyproject.toml").write_text(
         f"[tool.pytest.ini_options]\ntestpaths = {json.dumps(suites)}\n"
     )
@@ -491,7 +496,7 @@ def test_independent_lambda_package_job_matches_changed_suite(project, chosen):
     ci_scope.plan(base)
     plan = json.loads((project / "artifacts/ci-plan.json").read_text())
     outputs = dict(line.split("=", 1) for line in (project / "outputs").read_text().splitlines())
-    assert plan["suites"] == [suite]
+    assert set(plan["suites"]) == {suite, "packages/frontend/tests"}
     assert plan["packages"] == json.loads(outputs["packages"]) == [chosen]
 
 
