@@ -50,9 +50,10 @@ OPERATIONS = {
         "organization": (1, 2, 3, 4),
         "suspend": (1, 2, 3),
     },
-    "test_requirement_flows.py::test_access_log_detail_and_support": {"logs": (1, 2, 3)},
+    "test_requirement_flows.py::test_access_log_calendar_period": {"logs": (1,)},
+    "test_requirement_flows.py::test_access_log_detail_and_support": {"logs": (3,)},
     "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3)},
-    "test_requirement_flows.py::test_auditor_cross_checks_exports": {"audit": (1, 2, 3)},
+    "test_requirement_flows.py::test_auditor_cross_checks_exports": {"logs": (2,), "audit": (1, 2, 3)},
 }
 
 

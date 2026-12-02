@@ -487,6 +487,7 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     for action in ("invoke.start", "invoke.end"):
         expect(history.get_by_role("row").filter(has_text=action)).to_contain_text(trace)
     capture(history, "trace-audit", f"業務操作履歴　{trace} の呼び出し開始と終了")
+    page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("操作", exact=True).select_option("invoke.end")
     page.get_by_role("button", name="絞り込む").click()
     expect(history.get_by_role("row").filter(has_text="invoke.start")).to_have_count(0)
