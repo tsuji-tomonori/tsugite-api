@@ -61,14 +61,8 @@ def test_lost_response(tmp_path):
         card = page.get_by_role("region", name="タスク詳細")
         other_tab = context.new_page()
         other_tab.goto(page.url)
-        other_card = (
-            other_tab.get_by_role("region", name="要対応", exact=True)
-            .get_by_role("article")
-            .filter(has_text="公開承認依頼")
-        )
-        expect(other_card).to_be_visible(timeout=30000)
-        other_card.get_by_role("button").click()
         other_card = other_tab.get_by_role("region", name="タスク詳細")
+        expect(other_card.get_by_label("判断理由")).to_be_visible(timeout=30000)
         reason = "切断前の判断"
         card.get_by_label("判断理由").fill(reason)
         replies = []

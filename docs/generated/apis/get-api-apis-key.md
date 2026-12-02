@@ -49,6 +49,7 @@ GET `/api/apis/{key}`
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
+| チャットで共有できる段階固有のタスク識別子 | tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | tasks[].node | 必須 | 整数 |
 | 承認先の指定 | tasks[].reviewer | 必須 | 文字列 |
 | 担当者を設定できるプロジェクト | tasks[].project | 必須 | 文字列 |
@@ -141,7 +142,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:37](../../../packages/backend/src/app/apis/catalog/detail.py#L37) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:99](../../../packages/backend/src/app/apis/catalog/detail.py#L99) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:66](../../../packages/backend/src/app/apis/catalog/detail.py#L66) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:81](../../../packages/backend/src/app/apis/catalog/detail.py#L81) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |

@@ -6,7 +6,7 @@ GET `/api/publication-requests`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `publication_requests_api_publication_requests_get` · [publication_requests:151](../../../packages/backend/src/app/apis/catalog/publish.py#L151)
+共通 · `publication_requests_api_publication_requests_get` · [publication_requests:152](../../../packages/backend/src/app/apis/catalog/publish.py#L152)
 
 ## 入力
 
@@ -45,6 +45,7 @@ GET `/api/publication-requests`
 | カタログで公開中か | [].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | [].revision | 必須 | 整数 |
 | 現在の審査段階ごとの宛先と担当者 | [].tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
+| チャットで共有できる段階固有のタスク識別子 | [].tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | [].tasks[].node | 必須 | 整数 |
 | 承認先の指定 | [].tasks[].reviewer | 必須 | 文字列 |
 | 担当者を設定できるプロジェクト | [].tasks[].project | 必須 | 文字列 |
@@ -83,7 +84,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [publication_requests:153](../../../packages/backend/src/app/apis/catalog/publish.py#L153) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_publications:158](../../../packages/backend/src/app/apis/catalog/publish.py#L158) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -99,6 +100,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.catalog.publish.publication_requests`
+- `app.apis.catalog.publish.visible_publications`
 - `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
@@ -124,6 +126,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.spec_yaml.load_spec`
 - `app.core.task_assignment.publication_position`
 - `app.core.task_assignment.publication_tasks`
+- `app.core.task_assignment.review_id`
 - `app.core.task_assignment.task_stages`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

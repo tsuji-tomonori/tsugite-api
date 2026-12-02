@@ -53,6 +53,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
+| チャットで共有できる段階固有のタスク識別子 | tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | tasks[].node | 必須 | 整数 |
 | 承認先の指定 | tasks[].reviewer | 必須 | 文字列 |
 | 担当者を設定できるプロジェクト | tasks[].project | 必須 | 文字列 |
@@ -154,19 +155,19 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:49](../../../packages/backend/src/app/apis/catalog/decide.py#L49) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/catalog/managed_grants.py#L44) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [managed_grants:44](../../../packages/backend/src/app/apis/catalog/managed_grants.py#L44) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:95](../../../packages/backend/src/app/apis/catalog/decide.py#L95) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:99](../../../packages/backend/src/app/apis/catalog/decide.py#L99) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:100](../../../packages/backend/src/app/apis/catalog/decide.py#L100) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:104](../../../packages/backend/src/app/apis/catalog/decide.py#L104) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:105](../../../packages/backend/src/app/apis/catalog/decide.py#L105) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:106](../../../packages/backend/src/app/apis/catalog/decide.py#L106) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:98](../../../packages/backend/src/app/apis/catalog/decide.py#L98) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:102](../../../packages/backend/src/app/apis/catalog/decide.py#L102) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:103](../../../packages/backend/src/app/apis/catalog/decide.py#L103) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:108](../../../packages/backend/src/app/apis/catalog/decide.py#L108) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:109](../../../packages/backend/src/app/apis/catalog/decide.py#L109) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:110](../../../packages/backend/src/app/apis/catalog/decide.py#L110) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:298](../../../packages/backend/src/app/apis/governance/directory.py#L298) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:47](../../../packages/backend/src/app/apis/governance/directory.py#L47) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/catalog/managed_grants.py#L44) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [managed_grants:44](../../../packages/backend/src/app/apis/catalog/managed_grants.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -216,6 +217,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.review_flow.pending_nodes`
 - `app.core.review_flow.select_node`
 - `app.core.task_assignment.require_assignee`
+- `app.core.task_assignment.review_id`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.delegated`
