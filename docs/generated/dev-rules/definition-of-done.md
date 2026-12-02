@@ -822,7 +822,7 @@
 | 未読み込み時に復旧操作を示し、無効な絞り込みでも途中判断と旧履歴を表示する。 | — | [test_empty_board_and_intermediate_history](../../../packages/frontend/tests/test_task_board.py#L204) |
 | 確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。 | — | [test_board_history_tickets](../../../packages/frontend/tests/test_task_board.py#L228) |
 | 戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。 | — | [test_task_detail_history](../../../packages/frontend/tests/test_task_board.py#L277) |
-| 競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。 | — | [test_conflict_notice_on_return](../../../packages/frontend/tests/test_task_board.py#L314) |
+| 競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。 | — | [test_conflict_notice_on_return](../../../packages/frontend/tests/test_task_board.py#L323) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |

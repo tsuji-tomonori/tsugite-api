@@ -275,7 +275,9 @@ def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> No
 
 
 def test_task_detail_history(
-    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
 ) -> None:
     """戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。"""
     actions = portal_module("actions.task_board")
@@ -304,6 +306,13 @@ def test_task_detail_history(
         document.getElementById.assert_called_with("ticket-inquiry-1")
         button.focus.assert_called_once_with()
         window.scrollBy.assert_called_once_with(0, 15)
+        request.node.user_properties.append(
+            (
+                "observation",
+                f"復元した絞り込み {board['scope']}、列の開始位置 {board['offsets']}、"
+                f"カードのスクロール補正 {window.scrollBy.call_args.args[1]}px",
+            )
+        )
         window.history.state = "ticket-inquiry-1"
         assert screen.restore_history()
         assert board["selected"] == (detail, (3,))
