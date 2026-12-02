@@ -363,14 +363,14 @@ def test_template_plan_includes_canonical_acceptance(tmp_path, monkeypatch):
 
 
 def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monkeypatch):
-    """並列ジョブで取得した両パッケージのJUnitとカバレッジを再実行せず全体に合算する。"""
+    """独立ジョブで取得したパッケージのJUnitとカバレッジを再実行せず全体に合算する。"""
     import json
 
     monkeypatch.chdir(tmp_path)
     ci.PARTS.mkdir(parents=True)
-    suites = [ci.AGENT, ci.MODEL, ci.BACKEND, ci.DATABASE, ci.SAMPLE_API]
+    suites = [ci.AGENT, ci.MODEL, ci.BACKEND, ci.DATABASE, ci.SAMPLE_API, ci.TOOLS]
     packages = [Path(suite).parent.name for suite in suites if suite in ci.parallel_packages()]
-    assert packages == ["agent", "model", "database", "sample_api"]
+    assert packages == ["agent", "model", "backend", "database", "sample_api"]
     (ci.ARTIFACTS / "ci-plan.json").write_text(json.dumps({"packages": packages, "suites": suites}))
     for suite in suites:
         name = ci.part_name(suite)
@@ -382,7 +382,7 @@ def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monke
     monkeypatch.setattr(ci.subprocess, "run", lambda args, check: commands.append(args))
     monkeypatch.setattr(ci, "write_coverage_report", lambda path: None)
     ci.run_suites()
-    assert remaining == [ci.BACKEND]
+    assert remaining == [ci.TOOLS]
     assert commands[0][-len(suites) :] == [str(ci.PARTS / ci.part_name(suite)) for suite in suites]
     report = ci.ElementTree.parse(ci.ARTIFACTS / "junit.xml")
     assert [row.attrib["name"] for row in report.iter("testsuite")] == suites

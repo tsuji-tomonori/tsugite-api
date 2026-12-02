@@ -222,3 +222,35 @@ def test_browser_shards_are_required_before_acceptance():
     assert merge < labels < acceptance
     assert steps[merge]["if"] == steps[labels]["if"] == "needs.browser.result == 'success'"
     assert not steps[merge].get("continue-on-error", False)
+
+
+def test_native_cache_and_backend_parallelism_keep_required_checks():
+    """コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。"""
+    jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
+    emulator = jobs["emulator"]["steps"]
+    restore = next(
+        i for i, step in enumerate(emulator) if step.get("uses", "").startswith("actions/cache@")
+    )
+    synth = next(
+        i
+        for i, step in enumerate(emulator)
+        if step.get("run") == "task setup synth browser:install emulator:install"
+    )
+    assert restore < synth
+    assert emulator[restore]["with"]["path"] == "${{ runner.temp }}/tsugite-ccache/"
+    assert "hashFiles(" in emulator[restore]["with"]["key"]
+    assert "restore-keys" not in emulator[restore]["with"]
+    assert "if" not in emulator[synth]
+    assert any(step.get("run") == "task test:aws" for step in emulator[synth + 1 :])
+    assert ci.BACKEND in ci.parallel_packages()
+    package = next(
+        step for step in jobs["package"]["steps"] if "ci_coverage_parts" in step.get("run", "")
+    )
+    assert 'if [[ "$PACKAGE" == backend ]]; then' in package["run"]
+    assert (
+        "uv run --locked --all-packages python packages/tools/packaging/build_frontend.py" in package["run"]
+    )
+    assert (
+        "uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts" in package["run"]
+    )
+    assert "package" in jobs["test"]["needs"]

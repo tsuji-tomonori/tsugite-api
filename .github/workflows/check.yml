@@ -292,7 +292,13 @@ jobs:
       - name: パッケージの単体テストを実行
         env:
           PACKAGE: ${{ matrix.package }}
-        run: uv run --locked --package "tsugite-$PACKAGE" --group dev python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+        run: |
+          if [[ "$PACKAGE" == backend ]]; then
+            uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
+            uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+          else
+            uv run --locked --package "tsugite-$PACKAGE" --group dev python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+          fi
       #: 生のテスト証跡にも認証値を残さない。
       - name: テスト成果物の認証情報をマスク
         id: mask_test_artifacts
@@ -376,10 +382,18 @@ jobs:
           node-version: "22"
       # 実行準備
       - run: uv tool install go-task-bin==3.54.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/tsugite-ccache/
+          key: tsugite-native-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/tools/packaging/build_chat.py', 'packages/tools/ci/setup_ccache.sh', 'packages/model/src/manifest.json', 'uv.lock') }}
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
       # 実行準備
       - run: bash packages/tools/ci/setup_ccache.sh
       # 実行準備
       - run: task setup synth browser:install emulator:install
+      # 実行準備
+      - run: ccache --show-stats >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verify-compiler-cache

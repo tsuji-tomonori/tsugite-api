@@ -81,13 +81,14 @@ def test_missing_or_duplicate_junit_is_rejected(tmp_path):
     path = source / "verify-browser-0" / shards.JUNIT
     tree = ElementTree.parse(path)
     tree.getroot().remove(tree.getroot()[0])
-    tree.write(path)
-    with pytest.raises(ValueError, match="JUnitに欠落"):
-        shards.merge_shards(source, tmp_path / "missing", 2, COMMIT)
     tree.getroot().append(tree.getroot()[0])
     tree.write(path)
     with pytest.raises(ValueError, match="JUnitに欠落"):
         shards.merge_shards(source, tmp_path / "duplicate", 2, COMMIT)
+    tree.getroot().remove(tree.getroot()[0])
+    tree.write(path)
+    with pytest.raises(ValueError, match="JUnitに欠落"):
+        shards.merge_shards(source, tmp_path / "missing", 2, COMMIT)
 
 
 def test_missing_or_foreign_shard_is_rejected(tmp_path):
@@ -139,3 +140,47 @@ def test_run_shard_uses_same_coverage_runner(monkeypatch):
     run.assert_called_once_with(
         [shards.BROWSER], pytest_args=["-p", "packages.tools.ci.ci_browser_shards"]
     )
+
+
+def test_cli_rejects_invalid_shards_and_dispatches(tmp_path, monkeypatch):
+    """不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。"""
+    import sys
+
+    commit = Mock(return_value=COMMIT + "\n")
+    run = Mock()
+    merge = Mock()
+    monkeypatch.setattr(shards.subprocess, "check_output", commit)
+    monkeypatch.setattr(shards, "run_shard", run)
+    monkeypatch.setattr(shards, "merge_shards", merge)
+    for args in (["--count", "0", "--index", "0"], ["--count", "2", "--index", "2"]):
+        monkeypatch.setattr(sys, "argv", ["shards", *args])
+        with pytest.raises(SystemExit) as result:
+            shards.main()
+        assert result.value.code == 2
+    commit.assert_not_called()
+    monkeypatch.setattr(sys, "argv", ["shards", "--count", "2", "--index", "1"])
+    shards.main()
+    run.assert_called_once_with(1, 2, COMMIT)
+    monkeypatch.setattr(sys, "argv", ["shards", "--count", "2", "--merge", str(tmp_path)])
+    shards.main()
+    merge.assert_called_once_with(tmp_path, shards.ARTIFACTS, 2, COMMIT)
+
+
+def test_manifest_metadata_and_unidentified_junit_are_rejected(tmp_path):
+    """誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。"""
+    source = tmp_path / "source"
+    sample_shards(source)
+    folder = source / "verify-browser-0"
+    path = folder / shards.MANIFEST
+    original = json.loads(path.read_text())
+    for key, invalid in (("index", 1), ("count", 3), ("nodes", NODES + NODES)):
+        path.write_text(json.dumps({**original, key: invalid}))
+        with pytest.raises(ValueError, match="コミットまたは収集結果"):
+            shards.merge_shards(source, tmp_path / key, 2, COMMIT)
+    path.write_text(json.dumps(original))
+    report = folder / shards.JUNIT
+    tree = ElementTree.parse(report)
+    ElementTree.SubElement(tree.getroot(), "testcase", name="unidentified")
+    tree.write(report)
+    with pytest.raises(ValueError, match="未識別"):
+        shards.merge_shards(source, tmp_path / "unidentified", 2, COMMIT)
