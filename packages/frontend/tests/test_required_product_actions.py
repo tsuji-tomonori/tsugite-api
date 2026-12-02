@@ -831,7 +831,6 @@ def test_save_confirms_only_affected_environments(
         {
             "name": "在庫",
             "spec": json.dumps(spec),
-            "name": "在庫",
             "base-path": "/v1",
             "sandbox": "test",
             "production": "live",
