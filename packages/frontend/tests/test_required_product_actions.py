@@ -554,7 +554,12 @@ def test_upload_updates_existing_listing_with_openapi_metadata(
     )
     js.window.location.hash = "#/edit/stock-id"
     inputs.update(
-        {"production": "live", "offer-production-route": "provider", "release-note": "公開版を更新"}
+        {
+            "name": "倉庫の在庫",
+            "production": "live",
+            "offer-production-route": "provider",
+            "release-note": "公開版を更新",
+        }
     )
     example = {
         "openapi": "3.1.0",
@@ -822,6 +827,7 @@ def test_save_confirms_only_affected_environments(
     inputs.update(
         {
             "spec": json.dumps(spec),
+            "name": "在庫",
             "base-path": "/v1",
             "sandbox": "test",
             "production": "live",
@@ -907,7 +913,12 @@ def test_public_url_without_assigned_target(
     action = portal_module("actions.listing_editor")
     action.ctx.update(me={"owners": ["supply", "sales"], "targets": {}})
     inputs.update(
-        {"api-slug": "orders", "spec": '{"info":{"title":"注文"}}', "production": ":public-url"}
+        {
+            "api-slug": "orders",
+            "name": "注文",
+            "spec": '{"info":{"title":"注文"}}',
+            "production": ":public-url",
+        }
     )
     for control, patch in (("listing-owner", {}), ("url-production", {"listing-owner": "sales"})):
         inputs.update(patch)

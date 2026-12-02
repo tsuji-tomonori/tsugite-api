@@ -68,7 +68,7 @@ def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
                         if data["admin"]:
                             with t.td(), t.div(classes="membership-actions"):
                                 link("所属を編集", url(root, "member", key, subject), button=True)
-                                btn("所属を解除", remove, row, danger=True)
+                                btn("所属を解除", remove, row, intent="danger")
 
 
 def affiliation_editor(
@@ -130,7 +130,11 @@ def affiliation_editor(
             )
             if "next" not in draft or draft["next"]:
                 with t.div(classes="field-actions"):
-                    btn("ユーザーをさらに読み込む" if draft else "登録ユーザーを読み込む", more)
+                    btn(
+                        "ユーザーをさらに読み込む" if draft else "登録ユーザーを読み込む",
+                        more,
+                        intent="view",
+                    )
         else:
             t.p("ユーザー　" + names.get(subject, person_label(row)))
         field(
@@ -146,5 +150,5 @@ def affiliation_editor(
             text=draft.get("role", "yes" if row.get("leader") else "no"),
         )
         with t.div(classes="btn-grouping"):
-            btn("所属を保存", save, primary=True)
+            btn("所属を保存", save, intent="execute")
             link("キャンセル", detail, button=True)

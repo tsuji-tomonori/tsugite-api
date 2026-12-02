@@ -365,6 +365,9 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     assert (dist / "vendor/puepy/LICENSE").stat().st_size > 0
     assert config["files"]["/vendor/segno/encoder.py"] == "./segno/encoder.py"
     assert (dist / "vendor/segno/LICENSE").stat().st_size > 0
+    assert config["files"]["/vendor/mistune.zip"] == "./mistune/*"
+    with ZipFile(dist / "vendor/mistune.zip") as markdown:
+        assert {"__init__.py", "plugins/table.py", "LICENSE"} <= set(markdown.namelist())
     build_frontend.build()
     assert fetch.call_count == len(entries)
 

@@ -413,6 +413,26 @@ class Right(BaseModel):
         return {key: value for key, value in evidence.items() if key != "assignments"}
 
 
+#: 管理画面で取り消せる承認済みの利用権
+class ManagedGrant(BaseModel):
+    #: 利用権の識別子
+    id: str
+    #: 更新時の競合検出に使う版番号
+    revision: int
+    #: APIの商品名
+    asset_name: str
+    #: 利用プロジェクトの識別子
+    project: str
+    #: 利用プロジェクトの名称
+    project_name: str
+    #: 提供環境
+    environment: Env
+    #: 個人利用権を持つ利用者の識別子
+    subject: str | None
+    #: 個人利用権を持つ利用者の表示名
+    holder_name: str | None
+
+
 #: 監査履歴の明細
 class Audit(BaseModel):
     model_config = ConfigDict(from_attributes=True)

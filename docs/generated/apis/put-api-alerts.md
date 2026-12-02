@@ -98,7 +98,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 指定されたカラムの値を更新 | setattr による属性更新 | [save_rule:45](../../../packages/backend/src/app/apis/governance/alerts.py#L45) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の呼び出し件数を設定 | calls に代入 | [save_rule:46](../../../packages/backend/src/app/apis/governance/alerts.py#L46) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の番号を設定 | window に代入 | [save_rule:46](../../../packages/backend/src/app/apis/governance/alerts.py#L46) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -115,6 +115,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.governance.alerts.save_rule`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -123,6 +124,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.catalog.event`
 - `app.core.catalog.record`
 - `app.core.catalog.right_id`

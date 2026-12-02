@@ -6,6 +6,7 @@ from typing import Any
 
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import window
@@ -17,6 +18,7 @@ from runtime.portal_ui import ctx
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field
 from components.page_heading import page_heading
+from components.product_description import asset_description
 
 
 def policy_form(
@@ -85,7 +87,7 @@ def policy_form(
         t.p(
             "部署は子孫部署を含みます。申請者の部署または役職が一致すれば自動承認し、それ以外は提供者か委任先のリーダーが判断します。"
         )
-        btn("公開・承認条件を保存", save_policy, asset, primary=True)
+        btn("公開・承認条件を保存", save_policy, asset, intent="execute")
 
 
 def download_spec(asset: dict[str, Any]) -> None:
@@ -106,11 +108,10 @@ def publication_actions(a: dict[str, Any]) -> None:
             else ("公開申請を取り下げる" if a.get("publication_stage") else "公開申請する"),
             publication,
             a,
-            primary=not a["published"],
-            danger=bool(a["published"] or a.get("publication_stage")),
+            intent="danger" if a["published"] or a.get("publication_stage") else "execute",
         )
-        btn("内容を編集", go, "edit/" + a["id"])
-        btn("APIを削除", delete_listing, a, danger=True)
+        btn("内容を編集", go, "edit/" + a["id"], intent="view")
+        btn("APIを削除", delete_listing, a, intent="danger")
 
 
 def detail_page() -> None:
@@ -120,7 +121,8 @@ def detail_page() -> None:
         page_heading("APIの詳細")
         t.p("APIを読み込み中…")
         return
-    page_heading(a["name"], a["summary"])
+    page_heading(a["name"])
+    asset_description(a["summary"])
     if a.get("tags"):
         t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
@@ -128,7 +130,7 @@ def detail_page() -> None:
             "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
             change_suspension,
             a,
-            danger=not a["suspended"],
+            intent="danger" if not a["suspended"] else "execute",
         )
     t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
     t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
@@ -142,8 +144,8 @@ def detail_page() -> None:
             "publication-reason",
             required=input_rule("publication-reason"),
         )
-        btn("公開申請を承認", review_publication, a, True, primary=True)
-        btn("公開申請を却下", review_publication, a, False, danger=True)
+        btn("公開申請を承認", review_publication, a, True, intent="execute")
+        btn("公開申請を却下", review_publication, a, False, intent="danger")
     if a["owner"] in ctx["me"]["owners"]:
         product_views.publication_progress(a)
         publication_actions(a)
@@ -156,11 +158,11 @@ def detail_page() -> None:
         operation_views.provider_view(a, ctx, field, btn, load)
     with t.div(classes="btn-grouping docs-actions"):
         if a["published"]:
-            t.a("利用申請へ進む", href="#/apply/" + a["id"], classes="btn btn-primary")
+            t.a("利用申請へ進む", href="#/apply/" + a["id"], classes=button_classes("view"))
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",
-            classes="btn",
+            classes=button_classes("execute"),
             on_click=lambda event: download_spec(a),
         )
     for row in ctx.get("rights", []):

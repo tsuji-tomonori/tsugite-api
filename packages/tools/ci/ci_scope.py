@@ -216,8 +216,9 @@ def lock_projects(previous, current):
     return affected_projects or {"uv.lock"}
 
 
-def select(paths, suites, cached):
+def select(paths, suites, cached, *, acceptance=()):
     flags = set().union(*(affected(path, suites) for path in paths))
+    flags.update(acceptance)
     with Path(__file__).resolve().parents[3].joinpath("pyproject.toml").open("rb") as file:
         roots = tomllib.load(file)["tool"]["coverage"]["run"]["source"]
     measured_changes = {
@@ -354,6 +355,19 @@ def missing_parts(result, suites, cached):
     ]
 
 
+def acceptance_plan(paths, suites, cached):
+    """差分検査に全要件の受入層を加え、同じ先端で証跡を取得する。"""
+    from packages.tools.testing.requirement_evidence import AWS, catalog
+
+    items, errors = catalog(Path.cwd(), [*suites, AWS])
+    if errors:
+        raise ValueError("\n".join(errors))
+    required = {
+        "aws" if check.suite == AWS else check.suite for checks in items.values() for check in checks
+    }
+    return select(paths, suites, cached, acceptance=required)
+
+
 def inspect_base(base):
     merge_base, paths, suites, cached = scope_inputs(base)
     if not any("full" in affected(path, suites) for path in paths):
@@ -362,7 +376,7 @@ def inspect_base(base):
             os.environ["GITHUB_REPOSITORY"], os.environ["BASE_BRANCH"], merge_base, cached
         )
     cached = coverage_cache(cached)
-    result = select(paths, suites, cached)
+    result = acceptance_plan(paths, suites, cached)
     write_outputs({"missing": missing_parts(result, suites, cached)})
 
 
@@ -415,7 +429,7 @@ def measure_missing_base_parts(base, missing):
 def plan(base):
     merge_base, paths, suites, cached = scope_inputs(base)
     cached = coverage_cache(cached)
-    result = select(paths, suites, cached)
+    result = acceptance_plan(paths, suites, cached)
     PARTS.mkdir(parents=True, exist_ok=True)
     (ARTIFACTS / POLICY_FILE).write_text(coverage_policy() + "\n")
     for suite in suites:

@@ -129,10 +129,10 @@ class PortalLogin:
         else:
             raise LoginError("UnknownChallenge")
 
-        token: str | None = result.get("AuthenticationResult", {}).get("AccessToken")
-        if token:
+        refresh: str | None = result.get("AuthenticationResult", {}).get("RefreshToken")
+        if refresh:
             self.reset()
-            return token
+            return await client.open_browser_session(refresh)
         challenge = result.get("ChallengeName")
         session = result.get("Session")
         if not session or challenge not in {"NEW_PASSWORD_REQUIRED", "MFA_SETUP", "SOFTWARE_TOKEN_MFA"}:

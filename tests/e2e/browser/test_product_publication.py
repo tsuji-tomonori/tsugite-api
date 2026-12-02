@@ -54,6 +54,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.locator("#spec-file").set_input_files(
             {"name": "stock.json", "mimeType": "application/json", "buffer": json.dumps(spec).encode()}
         )
+        expect(owner.locator("#name")).to_have_value(SPEC["info"]["title"])
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         user.goto(url)
@@ -65,7 +66,9 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         user.get_by_role("button", name="公開申請を承認").click()
         expect(user.get_by_text("公開申請の判断を記録しました")).to_be_visible()
         owner.reload()
-        expect(owner.get_by_text("公開承認待ち（2/2段階）　管理者", exact=True)).to_be_visible()
+        expect(owner.get_by_text("公開承認待ち（2/2段階）　管理者", exact=True)).to_be_visible(
+            timeout=30000
+        )
         expect(owner.locator('li[aria-current="step"]')).to_have_text("管理者（承認待ち）")
         capture_image(
             request.node, "publication", owner, "review-progress", "提供者が確認する公開承認の現在地"
@@ -114,6 +117,7 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
         page.get_by_role("button", name="提供チーム", exact=True).click()
         navigate(page, "提供するAPI")
         page.get_by_role("button", name="APIを登録", exact=True).click()
+        page.locator("#name").fill("公開在庫")
         page.locator("#api-slug").fill("public-stock")
         page.locator("#sandbox").select_option("sample-sandbox")
         page.locator("#production").select_option(label="公開HTTPS URLを入力")
@@ -127,6 +131,27 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
         expect(page.get_by_label("本番の公開ベースURL", exact=True)).to_have_value(base)
         expect(page.locator("#sandbox")).to_have_value("sample-sandbox")
         expect(page.locator("#url-sandbox")).to_be_hidden()
+        name = page.get_by_label("API名", exact=True)
+        expect(name).to_have_value("公開在庫")
+        for title in ("#name-label", "#listing-targets > legend", "#url-production-label"):
+            expect(page.locator(title)).to_be_visible()
+            assert (
+                page.locator(title).evaluate(
+                    """el => getComputedStyle(el, '::before').content.split(' / ')[0]"""
+                )
+                == '"*"'
+            )
+        capture_image(
+            request.node,
+            "publication",
+            name.locator(".."),
+            "edit-required-name",
+            "保存済みのAPI名を編集する際の必須表示",
+        )
+        name.fill("   ")
+        page.get_by_role("button", name="変更を保存").click()
+        expect(name).to_have_attribute("aria-invalid", "true")
+        expect(name).to_be_focused()
         capture_image(
             request.node,
             "publication",

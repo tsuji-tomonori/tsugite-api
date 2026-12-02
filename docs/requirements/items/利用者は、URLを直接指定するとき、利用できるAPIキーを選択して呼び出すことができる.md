@@ -23,6 +23,8 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_legacy_key_uses_id`
@@ -39,3 +41,6 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 - 2026-11-30 仕様から引き継いだ操作・環境と履歴からの入力復元をブラウザーで検証する。
 - 2026-12-01 共通の受入テストで、API詳細から呼び出す前に本文入力例・履歴保存・実行の配置を確認するようにした。
 - 2026-12-01 共通の実行画面で入力例を転記して送信した場合の認証と応答を確認する。
+- 2026-12-02 共通の受入テストで、実行履歴から戻った際のお気に入り操作と商品リンクの間隔を確認する。
+- 2026-12-02 共通の実行画面を使う受入テストで、curlコピーの完了表示と業務操作履歴ボタンとの間隔を確認する。
+- 2026-12-02 画面でキーIDを選択する場合の同一オリジンCookieと、外部利用の互換性を検証する。

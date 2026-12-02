@@ -24,6 +24,25 @@ from tests.support.catalog_journey import catalog_journey
 from tests.support.portal_server import ROOT, serve_portal
 
 
+def login_headers(url, refresh):
+    response = httpx.post(
+        url + "/api/auth/session", headers={"Authorization": "Refresh " + refresh}, trust_env=False
+    )
+    response.raise_for_status()
+    access = response.json()["access_token"]
+    cookie = response.cookies["__Host-tsugite-session"]
+    return {"Authorization": "Bearer " + access, "Cookie": "__Host-tsugite-session=" + cookie}
+
+
+class PortalTokens(dict):
+    def __init__(self, identities):
+        self.identities = identities
+        super().__init__((name, headers["Authorization"][7:]) for name, headers in identities.items())
+
+    def headers(self, name):
+        return self.identities[name]
+
+
 def http_access_records(path):
     lines = path.read_text().splitlines()
     records = (json.loads(line) for line in lines if line.lstrip().startswith("{"))
@@ -53,7 +72,7 @@ def cognito_users(aws):
             ClientId=client,
             AuthParameters={"USERNAME": name, "PASSWORD": password},
         )
-        tokens[name] = result["AuthenticationResult"]["AccessToken"]
+        tokens[name] = result["AuthenticationResult"]["RefreshToken"]
     yield (
         {
             "issuer": os.environ["AWS_ENDPOINT_URL"] + "/" + pool,
@@ -139,8 +158,25 @@ def live_portal(aws, resources, tmp_path, identity, binding=None, ca=None):
             ),
             "DATABASE_URL": "sqlite:///" + str(tmp_path / "catalog.db"),
         }
+        if identity == "machine":
+            env["TOKEN_SIGNING_KEY"] = secrets.token_hex(32)
         with (tmp_path / "access.log").open("w") as log, serve_portal(env, log=log) as url:
-            yield url, tokens
+            if identity == "machine":
+                import hmac
+
+                identities = {
+                    name: {"Authorization": "Bearer " + token} for name, token in tokens.items()
+                }
+                for name in ("owner", "user", "administrator"):
+                    value = hmac.digest(
+                        env["TOKEN_SIGNING_KEY"].encode(),
+                        b"portal-session\0" + tokens[name].encode(),
+                        "sha256",
+                    ).hex()
+                    identities[name]["Cookie"] = "__Host-tsugite-session=" + value
+            else:
+                identities = {name: login_headers(url, refresh) for name, refresh in tokens.items()}
+            yield url, PortalTokens(identities)
 
 
 @scenario(
@@ -149,11 +185,15 @@ def live_portal(aws, resources, tmp_path, identity, binding=None, ca=None):
 def test_cognito_browser(aws, resources, tmp_path, request):
     """Cognitoで識別した2人が画面で承認し、在庫照会・取消・監査まで進める"""
     with live_portal(aws, resources, tmp_path, "cognito-browser") as (url, tokens):
-        response = httpx.get(
-            url + "/api/me", headers={"Authorization": "Bearer " + tokens["user"]}, trust_env=False
-        )
+        response = httpx.get(url + "/api/me", headers=tokens.headers("user"), trust_env=False)
         response.raise_for_status()
-        catalog_journey(url, request.node, tokens, response.json()["subject"])
+        catalog_journey(
+            url,
+            request.node,
+            tokens,
+            response.json()["subject"],
+            {name: headers["Cookie"].partition("=")[2] for name, headers in tokens.identities.items()},
+        )
 
 
 @pytest.mark.parametrize(
@@ -210,7 +250,7 @@ def test_approved_calls_reach_upstream(
     ):
 
         def headers(who):
-            return {"Authorization": "Bearer " + tokens[who]}
+            return tokens.headers(who)
 
         owner, user = headers("owner"), headers("user")
         invoker = headers("machine") if identity == "machine" else user
@@ -235,7 +275,7 @@ def test_approved_calls_reach_upstream(
         assert result.status_code == 201, result.text
         key = result.json()["id"]
         asset = "apis/" + key
-        result = publish_asset(api, asset, owner, {"Authorization": "Bearer " + tokens["administrator"]})
+        result = publish_asset(api, asset, owner, tokens.headers("administrator"))
         assert result.status_code == 200, result.text
         form = {"project": "finance", "environment": environment, "reason": "棚卸し"}
         result = api.post(asset + "/requests", headers=user, json=form)
@@ -391,13 +431,13 @@ def test_marketplace_contracts(aws, resources, tmp_path, request):
         live_portal(aws, resources, tmp_path, "catalog-six", binding, ca) as (url, tokens),
         httpx.Client(base_url=url + "/api/", trust_env=False) as api,
     ):
-        owner, user = ({"Authorization": "Bearer " + tokens[k]} for k in ("owner", "user"))
+        owner, user = (tokens.headers(k) for k in ("owner", "user"))
         call_headers = invocation_headers(api, user, endpoint="credentials")
         for product, answer in zip(CATALOG[:6], expected, strict=True):
             data = {**offer(product), "base_path": "/v1"}
             asset = api.post("apis", headers=owner, json=data).raise_for_status().json()["id"]
             publish_asset(
-                api, f"apis/{asset}", owner, {"Authorization": "Bearer " + tokens["administrator"]}
+                api, f"apis/{asset}", owner, tokens.headers("administrator")
             ).raise_for_status()
             env = product["environment"]
             form = {"project": "finance", "environment": env, "reason": "月次集計"}
@@ -417,7 +457,7 @@ def test_marketplace_contracts(aws, resources, tmp_path, request):
             events = (
                 api.get(
                     "audit",
-                    headers={"Authorization": "Bearer " + tokens["administrator"]},
+                    headers=tokens.headers("administrator"),
                     params={"asset_id": asset},
                 )
                 .raise_for_status()
@@ -455,14 +495,14 @@ def test_upstream_unavailable(aws, resources, tmp_path, request):
                 live_portal(aws, resources, tmp_path, "upstream-stop", binding, ca)
             )
             api = stack.enter_context(httpx.Client(base_url=url + "/api/", trust_env=False))
-            owner, user = ({"Authorization": "Bearer " + tokens[k]} for k in ("owner", "user"))
+            owner, user = (tokens.headers(k) for k in ("owner", "user"))
             asset = (
                 api.post("apis", headers=owner, json={**offer(CATALOG[0]), "base_path": "/v1"})
                 .raise_for_status()
                 .json()["id"]
             )
             publish_asset(
-                api, f"apis/{asset}", owner, {"Authorization": "Bearer " + tokens["administrator"]}
+                api, f"apis/{asset}", owner, tokens.headers("administrator")
             ).raise_for_status()
             right = (
                 api.post(
@@ -517,7 +557,7 @@ def test_upstream_unavailable(aws, resources, tmp_path, request):
 def test_cognito_member_lifecycle(aws, resources, tmp_path):
     """AWS Emulatorで氏名付き招待と本人編集を行い、Cognitoの識別子とトークンが継続して使える。"""
     with live_portal(aws, resources, tmp_path, "directory") as (url, tokens):
-        admin = {"Authorization": "Bearer " + tokens["administrator"]}
+        admin = tokens.headers("administrator")
         claims = jwt.decode(tokens["user"], options={"verify_signature": False})
         pool = claims["iss"].split("/")[-1]
         idp = aws.client("cognito-idp")
@@ -561,8 +601,8 @@ def test_cognito_member_lifecycle(aws, resources, tmp_path):
                 AuthFlow="USER_PASSWORD_AUTH",
                 ClientId=claims["client_id"],
                 AuthParameters={"USERNAME": username, "PASSWORD": password},
-            )["AuthenticationResult"]["AccessToken"]
-            user = {"Authorization": "Bearer " + token}
+            )["AuthenticationResult"]["RefreshToken"]
+            user = login_headers(url, token)
             assert api.get("me", headers=user).json()["projects"] == ["finance"]
             profile = api.get("me/profile", headers=user).raise_for_status().json()
             assert (profile["subject"], profile["revision"]) == (member["subject"], 1)

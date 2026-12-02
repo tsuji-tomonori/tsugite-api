@@ -81,24 +81,26 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
 
 
 def test_authenticated_origin_boundary(signed_in_consumer) -> None:
-    """同じBearerで本人情報を取得すると、CloudFrontは本人を返し、API Gatewayは入口で拒否する。"""
-    _, me = signed_in_consumer
+    """認証済み画面の本人照会が成功し、Cookieのない照会と直接の入口を拒否する。"""
+    page, me = signed_in_consumer
+    assert me.status == 200
+    cookies = [cookie for cookie in page.context.cookies() if cookie["name"] == "__Host-tsugite-session"]
+    assert len(cookies) == 1
+    assert cookies[0]["secure"] and cookies[0]["httpOnly"] and cookies[0]["sameSite"] == "Strict"
+    status = page.evaluate("""async () => {
+        const response = await fetch("/api/me", {
+            credentials: "omit",
+            headers: {Authorization: "Bearer " + window.portalSession.getItem("access")}
+        });
+        return response.status;
+    }""")
+    assert status == 401
     gateway = gateway_origin(os.environ["E2E_GATEWAY_ENDPOINT"])
     authorization = me.request.header_value("authorization")
-    if (
-        not authorization
-        or not authorization.startswith("Bearer ")
-        or not authorization.removeprefix("Bearer ").strip()
-    ):
-        pytest.fail("本人情報のリクエストにアクセストークンがありません", pytrace=False)
-
-    # Cookieやオリジン検証用ヘッダーを引き継がず、両経路に同じBearerだけを送る。
-    headers = {"Authorization": authorization}
-    with httpx.Client(timeout=45, follow_redirects=False, headers=headers) as client:
-        public = client.get(me.url)
-        assert public.status_code == 200 and public.headers.get("x-amz-cf-id")
-        assert is_test_consumer(public.json(), os.environ["E2E_SUBJECT"])
-        direct = client.get(gateway + "/api/me")
+    if not authorization or not authorization.startswith("Bearer "):
+        pytest.fail("本人照会に利用者の認証情報がありません", pytrace=False)
+    with httpx.Client(timeout=45, follow_redirects=False) as client:
+        direct = client.get(gateway + "/api/me", headers={"Authorization": authorization})
         assert direct.status_code == 403
         if direct.json() != {"detail": "入口を確認してください"}:
             pytest.fail("403の理由が入口拒否と一致しません", pytrace=False)
@@ -114,17 +116,19 @@ def test_consumer_inquiry_board(signed_in_consumer) -> None:
     assert response.status == 200 and response.header_value("x-amz-cf-id")
     board = response.json()
     seen = set()
-    for field in ("unanswered", "answered"):
+    assert board["awaiting_count"] >= len(board["awaiting"])
+    for field in ("unanswered", "awaiting", "completed"):
         rows = board[field]
         assert len(rows) <= 21
         for row in rows:
             assert (row["answer"] is None) == (field == "unanswered")
+            assert row["awaiting_confirmation"] == (field == "awaiting")
             assert row["inquiry_id"] not in seen
             seen.add(row["inquiry_id"])
     for name, rows in (
         ("回答待ち", board["unanswered"][:20]),
-        ("利用者確認待ち", [row for row in board["answered"][:20] if row["awaiting_confirmation"]]),
-        ("完了", [row for row in board["answered"][:20] if not row["awaiting_confirmation"]]),
+        ("利用者確認待ち", board["awaiting"][:20]),
+        ("完了", board["completed"][:20]),
     ):
         lane = page.get_by_role("region", name=name, exact=True)
         expect(lane).to_be_visible()

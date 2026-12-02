@@ -256,6 +256,7 @@ def test_manual_legacy_key_uses_id(
     with pytest.raises(manual.client.InputError, match="ログイン"):
         asyncio.run(manual.apply_key(url, origin, opts, key))
     asyncio.run(manual.apply_key(url, origin, opts, key))
+    assert opts["credentials"] == "same-origin"
     assert opts["headers"] == {
         "Authorization": "Bearer session",
         "X-Tsugite-Key-Id": "selected",

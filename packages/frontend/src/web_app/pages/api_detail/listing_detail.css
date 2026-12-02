@@ -46,3 +46,10 @@
 .approval-step:not(:has(option[value="person/"]:checked, option[value="unit/"]:checked)) .step-identifier {
     display: none;
 }
+
+.product-description { min-width: 0; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; }
+.product-description table { width: auto; border-collapse: collapse; }
+.product-description th, .product-description td { border: 1px solid var(--line); padding: .4rem .75rem; }
+.product-description pre { white-space: pre-wrap; }
+.description-preview { margin-block: .5rem 1rem; }
+#summary { min-height: 8rem; resize: vertical; }

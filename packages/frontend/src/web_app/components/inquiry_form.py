@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from puepy import t
 
@@ -36,6 +37,6 @@ def inquiry_form(
         t.button(
             "問い合わせを送信",
             type="submit",
-            classes="btn btn-primary",
+            classes=button_classes("execute"),
             disabled=state.get("sending", False),
         )

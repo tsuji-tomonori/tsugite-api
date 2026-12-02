@@ -7,7 +7,7 @@ import json
 from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
 from typing import Any
-from unittest.mock import AsyncMock, call
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 
@@ -16,9 +16,13 @@ def login(module: ModuleType) -> Any:
     return module.PortalLogin({"client_id": "web", "identity_endpoint": "https://identity.example"})
 
 
-def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -> None:
+def test_invitation_and_totp_setup(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """初回パスワードの変更から認証アプリ登録まで、各応答のセッションを次の処理に渡す。"""
-    flow = login(portal_module("apis.portal_auth"))
+    module = portal_module("apis.portal_auth")
+    monkeypatch.setattr(module.client, "open_browser_session", AsyncMock(return_value="access"))
+    flow = login(module)
     flow.call = AsyncMock(
         side_effect=[
             {
@@ -29,7 +33,7 @@ def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -
             {"ChallengeName": "MFA_SETUP", "Session": "setup"},
             {"SecretCode": "MANUALKEY", "Session": "associated"},
             {"Status": "SUCCESS", "Session": "verified"},
-            {"AuthenticationResult": {"AccessToken": "access", "IdToken": "id"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     assert asyncio.run(flow.submit(username=" invited ", password=" temporary ")) is None
@@ -64,15 +68,18 @@ def test_invitation_and_totp_setup(portal_module: Callable[[str], ModuleType]) -
     assert (flow.step, flow.secret, flow.session) == ("signin", None, None)
 
 
-def test_returning_user_retries_mfa(portal_module: Callable[[str], ModuleType]) -> None:
+def test_returning_user_retries_mfa(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """登録済みの利用者は確認コードを間違えても同じ画面で再入力できる。"""
     module = portal_module("apis.portal_auth")
+    monkeypatch.setattr(module.client, "open_browser_session", AsyncMock(return_value="ok"))
     flow = login(module)
     flow.call = AsyncMock(
         side_effect=[
             {"ChallengeName": "SOFTWARE_TOKEN_MFA", "Session": "pending"},
             module.LoginError("CodeMismatchException"),
-            {"AuthenticationResult": {"AccessToken": "ok"}},
+            {"AuthenticationResult": {"RefreshToken": "fixture-refresh"}},
         ]
     )
     assert asyncio.run(flow.submit(username="member", password="password")) is None
@@ -130,3 +137,105 @@ def test_credentials_sent_to_identity_service(
     assert kwargs["method"] == "POST" and kwargs["redirect"] == "error"
     assert kwargs["headers"]["X-Amz-Target"] == "AWSCognitoIdentityProviderService.InitiateAuth"
     assert json.loads(kwargs["body"])["AuthParameters"]["PASSWORD"] == " test "
+
+
+@pytest.mark.parametrize(
+    ("state", "verifier", "refresh", "bound", "success"),
+    [
+        pytest.param(
+            "current",
+            "proof",
+            "fixture",
+            True,
+            True,
+            id="signed-in",
+            marks=pytest.mark.case_detail(
+                "認可コードを交換しCookieと対になる画面トークンだけを保存する。"
+            ),
+        ),
+        pytest.param(
+            "old",
+            "proof",
+            "fixture",
+            True,
+            False,
+            id="state",
+            marks=pytest.mark.case_detail("別のログイン試行のstateを拒否する。"),
+        ),
+        pytest.param(
+            "current",
+            "",
+            "fixture",
+            True,
+            False,
+            id="verifier",
+            marks=pytest.mark.case_detail("PKCEの検証値を失った場合は交換しない。"),
+        ),
+        pytest.param(
+            "current",
+            "proof",
+            "",
+            True,
+            False,
+            id="missing-refresh",
+            marks=pytest.mark.case_detail("更新資格のない応答から画面セッションを作らない。"),
+        ),
+        pytest.param(
+            "current",
+            "proof",
+            "fixture",
+            False,
+            False,
+            id="denied",
+            marks=pytest.mark.case_detail("画面セッションの発行が拒否されたらログインを成立させない。"),
+        ),
+    ],
+)
+def test_pkce_browser_session(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    state: str,
+    verifier: str,
+    refresh: str,
+    bound: bool,
+    success: bool,
+) -> None:
+    """PKCEのstateと検証値を一度だけ使い、画面セッションの発行に成功した場合だけログインを保存する。"""
+    client = portal_module("apis.client")
+    store = Mock()
+    store.getItem.side_effect = {"oauth_state": state, "pkce": verifier}.get
+    window = Mock()
+    window.location.search = "?code=fixture-code&state=current"
+    window.location.pathname = "/"
+    window.location.origin = "https://portal.example"
+    fetch = AsyncMock(
+        side_effect=[
+            SimpleNamespace(
+                ok=True,
+                json=AsyncMock(return_value={"refresh_token": refresh, "access_token": "upstream"}),
+            ),
+            SimpleNamespace(ok=bound, json=AsyncMock(return_value={"access_token": "bound-access"})),
+        ]
+    )
+    monkeypatch.setattr(client, "window", window)
+    monkeypatch.setattr(client, "pyfetch", fetch)
+    monkeypatch.setattr(client, "store", store)
+    callback = client.callback({"client_id": "portal", "domain": "https://id.example"})
+    if success:
+        asyncio.run(callback)
+        store.setItem.assert_called_once_with("access", "bound-access")
+    else:
+        with pytest.raises(client.InputError):
+            asyncio.run(callback)
+        store.setItem.assert_not_called()
+    assert store.removeItem.call_args_list == [call("oauth_state"), call("pkce")]
+    if state != "current" or not verifier:
+        fetch.assert_not_awaited()
+    elif refresh:
+        assert fetch.await_args == call(
+            "/api/auth/session",
+            method="POST",
+            headers={"Authorization": "Refresh fixture"},
+            credentials="same-origin",
+            redirect="error",
+        )

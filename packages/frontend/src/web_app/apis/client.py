@@ -186,6 +186,21 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
     return value
 
 
+async def open_browser_session(refresh: str) -> str:
+    """ログイン直後の更新資格で、画面用のCookieとアクセストークンを受け取る。"""
+    result = await pyfetch(
+        prefix + "/auth/session",
+        method="POST",
+        headers={"Authorization": "Refresh " + refresh},
+        credentials="same-origin",
+        redirect="error",
+    )
+    if not result.ok:
+        raise InputError("ログインをやり直してください")
+    token: str = (await result.json())["access_token"]
+    return token
+
+
 async def callback(cfg: dict[str, Any]) -> None:
     """認可コードをアクセストークンと交換する。"""
     params = parse_qs(str(window.location.search).lstrip("?"))
@@ -196,7 +211,7 @@ async def callback(cfg: dict[str, Any]) -> None:
     verifier = store.getItem("pkce")
     store.removeItem("oauth_state")
     store.removeItem("pkce")
-    if not state or params.get("state") != [str(state)] or "code" not in params:
+    if not state or not verifier or params.get("state") != [str(state)] or "code" not in params:
         raise InputError("ログインをやり直してください")
     payload = urlencode(
         {
@@ -215,7 +230,10 @@ async def callback(cfg: dict[str, Any]) -> None:
     )
     if not result.ok:
         raise ValueError("ログインをやり直してください")
-    store.setItem("access", (await result.json())["access_token"])
+    refresh = (await result.json()).get("refresh_token")
+    if not refresh:
+        raise InputError("ログインをやり直してください")
+    store.setItem("access", await open_browser_session(refresh))
 
 
 async def request_object(path: str, *args: Any) -> dict[str, Any]:

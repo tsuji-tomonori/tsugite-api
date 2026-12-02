@@ -44,7 +44,7 @@ def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
                 "利用を再開" if unit["stopped"] else "利用を停止",
                 toggle,
                 unit,
-                danger=not unit["stopped"],
+                intent="danger" if not unit["stopped"] else "execute",
             )
             credential_views.limit_view(state, field, btn, load, kind="units", identifier=unit["id"])
 
@@ -119,7 +119,7 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
     data = ctx.get("workspace")
     if data is None:
         t.p("一覧を取得できませんでした。")
-        btn("再読み込み", load)
+        btn("再読み込み", load, intent="view")
         return
     if not label:
         t.p("メタデータ項目が見つかりません。")
@@ -165,5 +165,4 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
 def list_heading(root: str) -> None:
     """組織一覧に見出しを付ける。"""
     page_heading(kind_label(root)[1] + "一覧")
-    t.span("使用中のデータパーツ", classes="metadata-badge")
     view()
