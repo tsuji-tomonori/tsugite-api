@@ -6,6 +6,7 @@ from threading import Barrier
 from unittest.mock import Mock
 
 import pytest
+import yaml
 from app.core import chat_jobs as jobs
 from app.core.auth import Actor
 from botocore.exceptions import ClientError
@@ -229,5 +230,9 @@ def test_registration_retry(portal, monkeypatch):
     item = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
     assert counts() == expected(trace[-1])
     (key,) = objects
-    assert key.split("/")[1] == item["id"] and json.loads(objects[key]) == FORM["spec"]
+    assert (
+        key.split("/")[1] == item["id"]
+        and key.endswith(".yaml")
+        and yaml.safe_load(objects[key]) == FORM["spec"]
+    )
     assert s3.put_object.call_count == 2

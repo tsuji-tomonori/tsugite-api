@@ -166,11 +166,13 @@ def build():
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    from app.integrations.spec_archive import canonical
+    from app.core.spec_yaml import dump_spec
     from sample_api.main import PRODUCTS
 
     sample_config = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
-    (dest / "catalog-sample.json").write_bytes(canonical(PRODUCTS[sample_config["product"]].openapi()))
+    (dest / "catalog-sample.yaml").write_bytes(
+        dump_spec(PRODUCTS[sample_config["product"]].openapi(), sort_keys=True).encode()
+    )
     shutil.copytree(
         ROOT / "packages/backend/src/app", dest / "app", ignore=shutil.ignore_patterns("__pycache__")
     )
@@ -213,7 +215,7 @@ def build():
         dest,
         dest.parent / "migration",
         "app/migrate.py",
-        [Path("alembic.ini"), Path("catalog-sample.json"), *migration_files],
+        [Path("alembic.ini"), Path("catalog-sample.yaml"), *migration_files],
     )
     bundle(auth, dest.parent / "authorizer", "api_auth/authorizer.py")
     for path in dest.rglob("__pycache__"):

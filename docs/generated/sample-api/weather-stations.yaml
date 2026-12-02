@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Station Id
+        example: WX01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 18
           title: Maximum
         description: 降水量（mm）の上限
+        example: 18
       responses:
         '200':
           description: Successful Response

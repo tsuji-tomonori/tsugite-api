@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Accession
+        example: A01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 1880
           title: Maximum
         description: 制作年の上限
+        example: 1880
       responses:
         '200':
           description: Successful Response

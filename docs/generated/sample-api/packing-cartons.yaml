@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Carton Code
+        example: C01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 3
           title: Maximum
         description: 耐荷重キログラムの上限
+        example: 3
       responses:
         '200':
           description: Successful Response

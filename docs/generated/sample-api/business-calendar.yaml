@@ -54,6 +54,7 @@ paths:
           format: date
           default: '2026-11-24'
           title: On Or After
+        example: '2026-11-24'
       responses:
         '200':
           description: Successful Response
@@ -90,6 +91,7 @@ paths:
         schema:
           type: string
           title: Business Date
+        example: '2026-11-24'
       responses:
         '200':
           description: Successful Response

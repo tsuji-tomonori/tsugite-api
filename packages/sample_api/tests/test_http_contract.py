@@ -28,13 +28,16 @@ def test_product_http_contract(slug, monkeypatch):
     paths = contract.document["paths"]
     base = "/" + slug
     with TestClient(app, raise_server_exceptions=False) as client:
-        collection = next(path for path in paths if "{" in path).rsplit("/", 1)[0]
-        rows = client.get(base + collection).raise_for_status().json()
-        row = (rows["items"] if isinstance(rows, dict) else rows)[0]
         for path, methods in paths.items():
             for method, operation in methods.items():
-                url = base + path.format(**row)
-                args = {"json": {"units": 7}} if "requestBody" in operation else {}
+                params = operation.get("parameters", [])
+                url = base + path.format(
+                    **{p["name"]: p["example"] for p in params if p["in"] == "path"}
+                )
+                args = {"params": {p["name"]: p["example"] for p in params if p["in"] == "query"}}
+                if "requestBody" in operation:
+                    media = operation["requestBody"]["content"]["application/json"]
+                    args["json"] = next(iter(media["examples"].values()))["value"]
                 response = client.request(method, url, **args)
                 assert response.status_code == 200, (slug, method, path)
                 contract.check(path, method, response)

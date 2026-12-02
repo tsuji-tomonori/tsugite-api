@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 import boto3
 import pytest
+import yaml
 from botocore.exceptions import ClientError
 
 from packages.tools.packaging import build_backend, build_chat, build_frontend
@@ -106,7 +107,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     package = out / "lambda"
     from sample_api.apis.parcel_tracking import app
 
-    assert json.loads((package / "catalog-sample.json").read_bytes()) == app.openapi()
+    assert yaml.safe_load((package / "catalog-sample.yaml").read_bytes()) == app.openapi()
     for name in (
         "app/main.py",
         "alembic.ini",

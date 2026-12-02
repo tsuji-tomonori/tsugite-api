@@ -49,6 +49,7 @@ paths:
         schema:
           type: string
           title: Sku
+        example: TS-01
       responses:
         '200':
           description: Successful Response
@@ -102,6 +103,7 @@ paths:
           default: 12
           title: Maximum
         description: 在庫数の上限
+        example: 12
       responses:
         '200':
           description: Successful Response
