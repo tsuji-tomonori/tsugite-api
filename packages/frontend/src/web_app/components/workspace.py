@@ -62,6 +62,11 @@ class UnitView:
     managed: bool
 
 
+def monitor_link(root: str, identifier: str) -> None:
+    """対象のモニタリングを開くリンクを表示する。"""
+    directory.link("モニタリング", directory.url(root, "monitor", identifier), button=True)
+
+
 def detail_panel(target: UnitView) -> None:
     """所属メンバーと管理者向けの操作を表示する。"""
     root, unit = target.root, target.unit
@@ -73,7 +78,7 @@ def detail_panel(target: UnitView) -> None:
                 kind_label(root)[1] + "を編集", directory.url(root, "edit", unit["id"]), button=True
             )
         if target.managed:
-            directory.link("モニタリング", directory.url(root, "monitor", unit["id"]), button=True)
+            monitor_link(root, unit["id"])
     members_view(root, unit, target.data)
     if target.managed:
         usage_settings(unit, ctx)

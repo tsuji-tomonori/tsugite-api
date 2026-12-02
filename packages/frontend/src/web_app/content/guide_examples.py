@@ -26,7 +26,21 @@ ASSET = {
         "openapi": "3.0.3",
         "info": {"title": "在庫照会", "version": "1.0"},
         "paths": {
-            "/items": {"get": {"summary": "在庫一覧", "responses": {"200": {"description": "在庫一覧"}}}}
+            "/items": {
+                "get": {
+                    "summary": "在庫一覧",
+                    "parameters": [
+                        {
+                            "name": "sku",
+                            "in": "query",
+                            "required": True,
+                            "schema": {"type": "string"},
+                            "example": "TS-01",
+                        }
+                    ],
+                    "responses": {"200": {"description": "在庫一覧"}},
+                }
+            }
         },
     },
 }
@@ -48,7 +62,7 @@ REQUEST = {
         ],
     },
 }
-KEY = {
+CREDENTIAL = {
     "id": "sample-credential",
     "name": "棚卸し用",
     "kind": "personal",
@@ -60,6 +74,7 @@ KEY = {
     "ttl_minutes": 60,
     "refresh_minutes": 45,
 }
+EDITOR = {"me": {**USER, "targets": {}}, "config": {"demo": True}, "policy_directory": {"units": []}}
 OPTIONS = {"assets": [], "members": [], "max_minutes": 60, "may_manage": True}
 POLICY = {
     "visibility": "restricted",

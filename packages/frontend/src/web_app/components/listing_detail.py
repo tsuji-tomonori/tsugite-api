@@ -114,6 +114,19 @@ def publication_actions(a: dict[str, Any]) -> None:
         btn("APIを削除", delete_listing, a, intent="danger")
 
 
+def docs_actions(a: dict[str, Any]) -> None:
+    """利用申請と定義の取得を案内する。"""
+    with t.div(classes="btn-grouping docs-actions"):
+        if a["published"]:
+            t.a("利用申請へ進む", href="#/apply/" + a["id"], classes=button_classes("view"))
+        t.button(
+            "OpenAPI定義をダウンロード（YAML）",
+            type="button",
+            classes=button_classes("execute"),
+            on_click=lambda event: download_spec(a),
+        )
+
+
 def detail_page() -> None:
     """商品情報・仕様・操作権限を組み立てる。"""
     a = ctx["detail"]
@@ -156,15 +169,7 @@ def detail_page() -> None:
             fields=ctx["policy_directory"].get("metadata_fields", []),
         )
         operation_views.provider_view(a, ctx, field, btn, load)
-    with t.div(classes="btn-grouping docs-actions"):
-        if a["published"]:
-            t.a("利用申請へ進む", href="#/apply/" + a["id"], classes=button_classes("view"))
-        t.button(
-            "OpenAPI定義をダウンロード（YAML）",
-            type="button",
-            classes=button_classes("execute"),
-            on_click=lambda event: download_spec(a),
-        )
+    docs_actions(a)
     for row in ctx.get("rights", []):
         with t.div(classes="grant-status"):
             if row.get("subject"):

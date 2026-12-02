@@ -11,7 +11,10 @@ SCREENS = (
         "届いた申請",
         inbox,
         load_requests,
-        examples={"review": lambda: rights_page(True, [example.REQUEST])},
+        examples={
+            "review": lambda: rights_page(True, [example.REQUEST]),
+            "review-approved": lambda: rights_page(True, [{**example.REQUEST, "status": "approved"}]),
+        },
         group="APIを提供する",
         order=20,
         description="利用目的と環境を確認し、チームに届いた申請を判断します。",

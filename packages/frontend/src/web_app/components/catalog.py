@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from actions.catalog import clear_search, jump_page, search, turn_page
 from content.button_style import button_classes
 from content.guide_search import search as search_guides
@@ -18,10 +20,14 @@ from components.product_views import publication_status
 
 def cards() -> None:
     """商品一覧と検索・ページ移動を表示する。"""
+    catalog_results(ctx, inventory=route() == "inventory")
+
+
+def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
+    """検索条件と該当するAPIを表示する。"""
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
-    inventory = route() == "inventory"
     with t.div(classes="list-tools"):
         with t.div(classes="list-count"):
             t.h2(f"API一覧（{count}件）")

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from content.access_log_display import local_time
 from puepy import t
 from routing.portal_navigation import load
@@ -25,7 +27,11 @@ def metrics_view() -> None:
         t.p("メトリクスを取得できませんでした。")
         btn("メトリクスを再読み込み", load, intent="view")
         return
-    key = ctx["filters"]["measure"]
+    metrics_result(data, ctx["filters"]["measure"])
+
+
+def metrics_result(data: dict[str, Any], key: str) -> None:
+    """対象期間の集計とログへの入口を表示する。"""
     pts = data["points"]
     with t.section(classes="box"):
         t.h2(MEASURES[key])

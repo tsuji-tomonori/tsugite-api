@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "手順に対応する操作対象の赤枠を取り除く",
+        "packages/frontend/src/web_app/components/guide_preview.py",
+        'node.attrs["data-guide-target"] = matched',
+        'node.attrs["data-guide-other"] = matched',
+        "packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps",
+    ),
+    Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
         "packages/backend/src/app/apis/catalog/register.py",
@@ -1116,7 +1124,7 @@ MUTATIONS = (
     Mutation(
         "frontend",
         "ガイドの画面例を操作可能にする",
-        "packages/frontend/src/web_app/components/guide_views.py",
+        "packages/frontend/src/web_app/components/guide_preview.py",
         'classes="guide-preview", inert=True',
         'classes="guide-preview", inert=False',
         "packages/frontend/tests/test_components.py::test_each_guide_renders_inert_example",

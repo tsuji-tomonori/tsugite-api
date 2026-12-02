@@ -6,6 +6,12 @@ from components.controls import btn
 from routing.portal_navigation import go
 from routing.screen_registry import Screen
 
+
+def register_link() -> None:
+    """提供APIの一覧から新規登録に進むボタンを表示する。"""
+    btn("APIを登録", go, "register", intent="view")
+
+
 SCREENS = (
     Screen(
         "inventory",
@@ -15,6 +21,7 @@ SCREENS = (
         group="APIを提供する",
         order=10,
         visible=lambda user: bool(user["owners"]),
-        heading_action=lambda: btn("APIを登録", go, "register", intent="view"),
+        heading_action=register_link,
+        examples={"register-link": register_link},
     ),
 )

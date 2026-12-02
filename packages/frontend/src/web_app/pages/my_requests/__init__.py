@@ -11,7 +11,10 @@ SCREENS = (
         "自分の申請",
         personal_requests,
         load_requests,
-        examples={"status": lambda: rights_page(False, [example.REQUEST])},
+        examples={
+            "status": lambda: rights_page(False, [example.REQUEST]),
+            "approved": lambda: rights_page(False, [{**example.REQUEST, "status": "approved"}]),
+        },
         group="タスク",
         order=20,
         description="利用申請のステータスと承認経路を確認できます。",
