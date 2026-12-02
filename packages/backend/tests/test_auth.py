@@ -214,3 +214,37 @@ def test_browser_session_lifecycle(portal, signer, monkeypatch, record_property)
         "measurement",
         "正規の本人照会200、Cookieなしの本人照会・プロフィール更新・認証情報発行・交換401、別セッション401、終了時Cookie失効",
     )
+
+
+@pytest.mark.parametrize(
+    ("error", "status"),
+    [
+        pytest.param(
+            "NotAuthorizedException",
+            401,
+            id="expired",
+            marks=pytest.mark.case_detail("失効した更新資格を拒否する。"),
+        ),
+        pytest.param(
+            "TooManyRequestsException",
+            503,
+            id="unavailable",
+            marks=pytest.mark.case_detail("認証サービスの利用制限を一時障害として返す。"),
+        ),
+    ],
+)
+def test_refresh_denial_never_opens_session(portal, monkeypatch, error, status):
+    """更新資格の失効または認証サービスの障害時にはCookieもアクセストークンも発行しない。"""
+    from unittest.mock import Mock
+
+    from app.apis.governance import browser_session as api
+    from botocore.exceptions import ClientError
+
+    monkeypatch.setenv("TSUGITE_DEMO", "0")
+    monkeypatch.setattr(api, "settings", lambda: {"portal_client": "ui"})
+    idp = Mock()
+    idp.initiate_auth.side_effect = ClientError({"Error": {"Code": error}}, "InitiateAuth")
+    monkeypatch.setattr(api.boto3, "client", lambda service: idp)
+    result = portal.post("/api/auth/session", headers={"Authorization": "Refresh fixture-refresh"})
+    assert result.status_code == status and set(result.json()) == {"detail"}
+    assert "set-cookie" not in result.headers and result.headers["cache-control"] == "no-store"

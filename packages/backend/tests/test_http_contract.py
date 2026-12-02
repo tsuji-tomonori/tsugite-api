@@ -15,9 +15,10 @@ def test_backend_contract_responses(portal, monkeypatch):
     document = app.openapi()
     identity = headers(portal, "admin")
     routes = {
-        r.path_format: r
+        (r.path_format, method.lower()): r
         for r in iter_route_contexts(app.routes)
         if isinstance(r.original_route, APIRoute)
+        for method in r.methods
     }
     for path, methods in document["paths"].items():
         for method, operation in methods.items():
@@ -41,8 +42,11 @@ def test_backend_contract_responses(portal, monkeypatch):
                 raise RuntimeError("テスト用の内部障害")
 
             with monkeypatch.context() as patch:
-                if path in {"/api/config", "/api/health"}:
-                    patch.setattr(routes[path].dependant, "call", unavailable)
+                route = routes[path, method]
+                if not route.dependant.dependencies:
+                    patch.setattr(
+                        route.dependant, "call", Mock(side_effect=RuntimeError("テスト用の内部障害"))
+                    )
                 else:
                     patch.setitem(app.dependency_overrides, session, unavailable)
                 result = portal.request(method, url, headers=identity)

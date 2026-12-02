@@ -273,7 +273,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（239項目）
+### バックエンド（240項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -282,6 +282,7 @@
 | 署名が有効な同じ利用者トークンで、正規入口の本人照会は成功し、直接の本人照会は403になる。 | 入口ヘッダーがない場合は403<br>入口ヘッダーが一致しない場合は403 | [test_portal_origin_with_valid_access_token](../../../packages/backend/tests/test_auth.py#L101) |
 | 更新前後の署名済みJWTで同じセッションを記録し、別ログイン・無効なJWT・外部ヘッダーと区別する。 | — | [test_verified_session_logs_survive_refresh](../../../packages/backend/tests/test_auth.py#L116) |
 | 更新資格で画面セッションを開き、本人照会・更新・発行・交換で同じブラウザーの証明を要求する。 | — | [test_browser_session_lifecycle](../../../packages/backend/tests/test_auth.py#L154) |
+| 更新資格の失効または認証サービスの障害時にはCookieもアクセストークンも発行しない。 | 失効した更新資格を拒否する。<br>認証サービスの利用制限を一時障害として返す。 | [test_refresh_denial_never_opens_session](../../../packages/backend/tests/test_auth.py#L236) |
 | API識別名が必須かつ一意で、登録後に変更や再利用ができない。 | — | [test_api_slug_is_unique_and_fixed](../../../packages/backend/tests/test_catalog.py#L11) |
 | 既存商品に識別名を加えても利用権が残り、識別名と従来のUUIDで同じAPIを呼べる。 | — | [test_existing_api_keeps_grants_when_named](../../../packages/backend/tests/test_catalog.py#L37) |
 | 承認した環境だけで呼び出せ、取消後の拒否を監査できる | — | [test_lifecycle](../../../packages/backend/tests/test_catalog.py#L74) |
@@ -326,12 +327,12 @@
 | 同じ時刻の251件を複数ページに分けて全件取得し、重複・欠落と時差を確認する | — | [test_log_download_pages](../../../packages/backend/tests/test_governance.py#L215) |
 | 管理者が同時刻の501件をカーソル非対応のDBで集計しても、失敗や二重計上が起きない。 | — | [test_admin_metrics_across_pages](../../../packages/backend/tests/test_governance.py#L264) |
 | 公開操作ごとに認証・入力検査・内部障害を再現し、契約のステータスと本文を返す。 | — | [test_backend_contract_responses](../../../packages/backend/tests/test_http_contract.py#L12) |
-| カタログ検索中に内部障害が起きるとリクエストIDと共通エラーコードを受け取れる。 | — | [test_catalog_search_failure](../../../packages/backend/tests/test_http_contract.py#L53) |
-| 稼働状態とログイン設定を取得し、登録済みの商品を管理者が停止できる。 | — | [test_health_config_and_suspension](../../../packages/backend/tests/test_http_contract.py#L64) |
-| 公開仕様から生成した検索条件でカタログを取得し、検索結果の本文を検査できる。 | — | [test_generated_catalog_search](../../../packages/backend/tests/test_http_contract.py#L82) |
-| 存在しない商品・申請を指定したときは、利用申請・承認・キー発行で404を返す。 | — | [test_missing_grants_and_catalog_entries](../../../packages/backend/tests/test_http_contract.py#L98) |
-| 更新前の版番号または登録時の接続設定が無効になった場合は409を返す。 | — | [test_catalog_publication_conflicts](../../../packages/backend/tests/test_http_contract.py#L125) |
-| チャット受付の送信制限で429を、ワーカーに接続できないときは503を返す。 | — | [test_chat_worker_failure_responses](../../../packages/backend/tests/test_http_contract.py#L139) |
+| カタログ検索中に内部障害が起きるとリクエストIDと共通エラーコードを受け取れる。 | — | [test_catalog_search_failure](../../../packages/backend/tests/test_http_contract.py#L57) |
+| 稼働状態とログイン設定を取得し、登録済みの商品を管理者が停止できる。 | — | [test_health_config_and_suspension](../../../packages/backend/tests/test_http_contract.py#L68) |
+| 公開仕様から生成した検索条件でカタログを取得し、検索結果の本文を検査できる。 | — | [test_generated_catalog_search](../../../packages/backend/tests/test_http_contract.py#L86) |
+| 存在しない商品・申請を指定したときは、利用申請・承認・キー発行で404を返す。 | — | [test_missing_grants_and_catalog_entries](../../../packages/backend/tests/test_http_contract.py#L102) |
+| 更新前の版番号または登録時の接続設定が無効になった場合は409を返す。 | — | [test_catalog_publication_conflicts](../../../packages/backend/tests/test_http_contract.py#L129) |
+| チャット受付の送信制限で429を、ワーカーに接続できないときは503を返す。 | — | [test_chat_worker_failure_responses](../../../packages/backend/tests/test_http_contract.py#L143) |
 | 接続確認の後、呼び出し情報をLambdaへ渡して応答を返す | — | [test_lambda_adapter](../../../packages/backend/tests/test_integrations.py#L13) |
 | クエリと認証情報を保持してHTTPSの接続先に転送する | — | [test_https_adapter](../../../packages/backend/tests/test_integrations.py#L40) |
 | 接続確認に失敗したAPIは下書きのまま残る | — | [test_failed_probe_keeps_draft](../../../packages/backend/tests/test_integrations.py#L73) |
@@ -517,7 +518,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（285項目）
+### フロントエンド（286項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -571,6 +572,7 @@
 | 登録済みの利用者は確認コードを間違えても同じ画面で再入力できる。 | — | [test_returning_user_retries_mfa](../../../packages/frontend/tests/test_portal_login.py#L71) |
 | 再設定コードを受け取った利用者は新しいパスワードを設定してログイン画面に戻れる。 | — | [test_reset_returns_to_signin](../../../packages/frontend/tests/test_portal_login.py#L96) |
 | パスワードは認証サービスへのPOST本文だけで送信し、エラーは日本語で表示する。 | — | [test_credentials_sent_to_identity_service](../../../packages/frontend/tests/test_portal_login.py#L117) |
+| PKCEのstateと検証値を一度だけ使い、画面セッションの発行に成功した場合だけログインを保存する。 | 認可コードを交換しCookieと対になる画面トークンだけを保存する。<br>別のログイン試行のstateを拒否する。<br>PKCEの検証値を失った場合は交換しない。<br>更新資格のない応答から画面セッションを作らない。<br>画面セッションの発行が拒否されたらログインを成立させない。 | [test_pkce_browser_session](../../../packages/frontend/tests/test_portal_login.py#L194) |
 | 複数の検証エラーを元の欄と制約値に対応させ、認証情報は保持する。 | — | [test_validation_response_preserves_fields](../../../packages/frontend/tests/test_portal_usability.py#L13) |
 | 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L43) |
 | 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L72) |

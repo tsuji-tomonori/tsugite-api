@@ -3,6 +3,7 @@
 import os
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
@@ -64,13 +65,24 @@ def submit_application(page: Page) -> None:
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true", timeout=30000)
 
 
+def restore_cognito_session(page: Page, url: str, token: str) -> None:
+    """本人照会の成功と認証済み画面の描画を確認してから操作を始める。"""
+    page.evaluate("(token) => window.portalSession.setItem('access', token)", token)
+    with page.expect_response(url + "/api/me") as me:
+        page.reload()
+    assert me.value.status == 200
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_be_visible()
+
+
 def restore_cookie(page, url, value):
     page.context.add_cookies(
         [
             {
                 "name": "__Host-tsugite-session",
                 "value": value,
-                "url": url + "/",
+                "domain": urlsplit(url).hostname,
+                "path": "/",
                 "secure": True,
                 "httpOnly": True,
                 "sameSite": "Strict",
@@ -86,8 +98,7 @@ def approve_in_browser(browser, owner, url, title, tokens=None, cookies=None):
         restore_cookie(admin, url, cookies["administrator"])
     admin.goto(url)
     if tokens:
-        admin.evaluate("(token) => sessionStorage.setItem('access', token)", tokens["administrator"])
-        admin.reload()
+        restore_cognito_session(admin, url, tokens["administrator"])
     else:
         admin.get_by_role("button", name="管理者", exact=True).click()
     navigate(admin, "届いた申請")
@@ -132,8 +143,7 @@ def catalog_journey(
                 for page, identity in ((provider, "owner"), (consumer, "user")):
                     if cookies:
                         restore_cookie(page, url, cookies[identity])
-                    page.evaluate("(token) => sessionStorage.setItem('access', token)", tokens[identity])
-                    page.reload()
+                    restore_cognito_session(page, url, tokens[identity])
             else:
                 provider.get_by_role("button", name="提供チーム", exact=True).click()
             navigate(provider, "提供するAPI")

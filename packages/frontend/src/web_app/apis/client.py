@@ -211,7 +211,7 @@ async def callback(cfg: dict[str, Any]) -> None:
     verifier = store.getItem("pkce")
     store.removeItem("oauth_state")
     store.removeItem("pkce")
-    if not state or params.get("state") != [str(state)] or "code" not in params:
+    if not state or not verifier or params.get("state") != [str(state)] or "code" not in params:
         raise InputError("ログインをやり直してください")
     payload = urlencode(
         {
@@ -230,7 +230,10 @@ async def callback(cfg: dict[str, Any]) -> None:
     )
     if not result.ok:
         raise ValueError("ログインをやり直してください")
-    store.setItem("access", await open_browser_session((await result.json())["refresh_token"]))
+    refresh = (await result.json()).get("refresh_token")
+    if not refresh:
+        raise InputError("ログインをやり直してください")
+    store.setItem("access", await open_browser_session(refresh))
 
 
 async def request_object(path: str, *args: Any) -> dict[str, Any]:
