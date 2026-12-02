@@ -132,9 +132,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:203](../../../packages/backend/src/app/apis/catalog/publish.py#L203) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:215](../../../packages/backend/src/app/apis/catalog/publish.py#L215) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:225](../../../packages/backend/src/app/apis/catalog/publish.py#L225) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:205](../../../packages/backend/src/app/apis/catalog/publish.py#L205) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:217](../../../packages/backend/src/app/apis/catalog/publish.py#L217) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:227](../../../packages/backend/src/app/apis/catalog/publish.py#L227) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:112](../../../packages/backend/src/app/core/product_tags.py#L112) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:113](../../../packages/backend/src/app/core/product_tags.py#L113) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |

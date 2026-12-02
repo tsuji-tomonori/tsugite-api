@@ -192,11 +192,13 @@ def decide_publication(
     pending = json.loads(a.publication_request)
     if pending.get("flow"):
         index = select_node(reviewable(pending, actor, a.owner), data.node)
+        task_id = review_id(a.id, pending, index)
         stage = pending["flow"][index]["reviewer"]
         pending["completed"].append(index)
         pending["remaining"] = [pending["flow"][i]["reviewer"] for i in pending_nodes(pending)]
     else:
         index = publication_position(pending)
+        task_id = review_id(a.id, pending, index)
         stage = pending["remaining"].pop(0)
     require_assignee(pending, index, actor)
     pending.get("assignments", {}).pop(str(index), None)
@@ -209,7 +211,7 @@ def decide_publication(
         "publication.approve" if data.approved else "publication.reject",
         a.owner,
         detail=stage + " " + data.reason,
-        event_id=review_id(a.id, pending, index),
+        event_id=task_id,
     )
     if data.approved and pending["remaining"]:
         a.publication_request = json.dumps(pending, ensure_ascii=False)

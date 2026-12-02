@@ -1,5 +1,7 @@
 """共有タスクの申請回、段階、受信者ごとの閲覧範囲を検証する。"""
 
+import pytest
+
 from tests.support.catalog import FORM, headers, publish_asset
 
 
@@ -19,7 +21,16 @@ def test_shared_task_visibility(portal):
     assert hidden.json()["detail"] == missing.json()["detail"]
 
 
-def test_shared_review_lifecycle(portal):
+@pytest.mark.parametrize(
+    "personal",
+    [
+        pytest.param(
+            False, id="project", marks=pytest.mark.case_detail("プロジェクトの申請を再提出する。")
+        ),
+        pytest.param(True, id="personal", marks=pytest.mark.case_detail("個人の申請を再提出する。")),
+    ],
+)
+def test_shared_review_lifecycle(portal, personal):
     """再申請の同じ段階を別キーで開き、以前のリンクでは本人が確定した判断だけを表示する。"""
     owner, admin, user = (headers(portal, role) for role in ("provider", "admin", "consumer"))
     asset = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
@@ -42,11 +53,13 @@ def test_shared_review_lifecycle(portal):
         "差し戻し" in portal.get(path, params=source, headers=admin).raise_for_status().json()["detail"]
     )
     assert portal.get(path, params=source, headers=owner).status_code == 404
+    assert portal.get(url, headers=owner).raise_for_status().json()["published"]
+    application = {"environment": "sandbox", "project": "finance", "personal": personal}
     grant = (
         portal.post(
             url + "/requests",
             headers=user,
-            json={"environment": "sandbox", "project": "finance", "reason": "照会"},
+            json={**application, "reason": "照会"},
         )
         .raise_for_status()
         .json()
@@ -65,7 +78,7 @@ def test_shared_review_lifecycle(portal):
     portal.post(
         url + "/requests",
         headers=user,
-        json={"environment": "sandbox", "project": "finance", "reason": "再提出"},
+        json={**application, "reason": "再提出"},
     ).raise_for_status()
     (again,) = portal.get("/api/requests?incoming=true", headers=owner).raise_for_status().json()
     assert again["tasks"][0]["task_id"] != key

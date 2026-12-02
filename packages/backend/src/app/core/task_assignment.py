@@ -8,6 +8,8 @@ from fastapi import HTTPException
 
 def review_id(key, state, node):
     """再申請と並列段階を区別し、確定時の監査にも同じ識別子を使う。"""
+    if "remaining" in state and not state.get("flow"):
+        node = -len(state["remaining"])
     generation = state.get("submitted_at", "")
     return uuid5(NAMESPACE_URL, f"tsugite/task/{key}/{generation}/{node}").hex
 
