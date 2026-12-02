@@ -96,8 +96,11 @@ def test_authenticated_origin_boundary(signed_in_consumer) -> None:
     }""")
     assert status == 401
     gateway = gateway_origin(os.environ["E2E_GATEWAY_ENDPOINT"])
+    authorization = me.request.header_value("authorization")
+    if not authorization or not authorization.startswith("Bearer "):
+        pytest.fail("本人照会に利用者の認証情報がありません", pytrace=False)
     with httpx.Client(timeout=45, follow_redirects=False) as client:
-        direct = client.get(gateway + "/api/me")
+        direct = client.get(gateway + "/api/me", headers={"Authorization": authorization})
         assert direct.status_code == 403
         if direct.json() != {"detail": "入口を確認してください"}:
             pytest.fail("403の理由が入口拒否と一致しません", pytrace=False)

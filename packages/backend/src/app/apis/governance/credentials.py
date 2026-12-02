@@ -202,7 +202,7 @@ TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
         },
     },
     openapi_extra={
-        "x-design-auth": "フォームのsubject_tokenにログイン済み利用者のアクセストークンを指定し、本人が利用可能な認証情報に交換します。",
+        "x-design-auth": "ログイン時に発行したブラウザーCookieと、フォームのsubject_tokenに指定した同じ画面用アクセストークンを照合して交換します。",
         "requestBody": {
             "required": True,
             "content": {

@@ -116,7 +116,7 @@ def test_documents_command_rejects_malformed_requirements(project, monkeypatch):
             None,
             False,
             "対象外",
-            0,
+            1,
             "skipped",
             id="outside",
             marks=pytest.mark.case_detail("実行計画にない層は対象外とする"),

@@ -335,8 +335,8 @@ def test_main_remeasures_missing_parts_and_all_nightly(tmp_path, monkeypatch):
     assert outputs == {"suites": [ci.AGENT, ci.MODEL], "reused": False}
 
 
-def test_template_plan_never_bootstraps_coverage(tmp_path, monkeypatch):
-    """PRテンプレートだけの差分はキャッシュがなくても準備やテストを起動せず、空の計測を公開しない。"""
+def test_template_plan_includes_canonical_acceptance(tmp_path, monkeypatch):
+    """テンプレートだけの差分でも正本が指定する受入層を実行し、AWS試験を限定しない。"""
     import json
 
     cached = tmp_path / "cache"
@@ -348,13 +348,18 @@ def test_template_plan_never_bootstraps_coverage(tmp_path, monkeypatch):
         ci, "scope_inputs", lambda _: ("abc", [".github/pull_request_template.md"], SUITES, cached)
     )
     monkeypatch.setattr(ci, "download_merged_coverage", lambda *args: False)
+    from packages.tools.testing import requirement_evidence as evidence
+
+    checks = [evidence.Check("a", suite, "") for suite in (ci.FRONTEND, evidence.AWS)]
+    monkeypatch.setattr(evidence, "catalog", lambda root, suites: ({"要件": checks}, []))
     ci.inspect_base("abc")
     ci.plan("abc")
     result = json.loads((ci.ARTIFACTS / "ci-plan.json").read_text())
-    assert result["documents"] and not result["suites"]
-    assert not any(result[key] for key in ("setup", "coverage", "chromium", "aws", "synth"))
+    assert result["documents"] and result["suites"] == [ci.FRONTEND]
+    assert all(result[key] for key in ("setup", "coverage", "chromium", "aws", "synth"))
+    assert not result["aws_portal_only"]
     lines = (tmp_path / "outputs").read_text().splitlines()
-    assert "missing=[]" in lines and "coverage_base=abc" in lines
+    assert any(line.startswith("missing=") for line in lines) and "coverage_base=abc" in lines
 
 
 def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monkeypatch):

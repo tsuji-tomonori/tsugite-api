@@ -42,7 +42,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 認証情報の発行時に選べる対象と上限を取得する | [GET `/api/credentials/options`](get-api-credentials-options.md) | 共通 | options_api_credentials_options_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | クライアントシークレットを再発行する | [POST `/api/credentials/{key_id}/rotate`](post-api-credentials-key_id-rotate.md) | 共通 | rotate_api_credentials__key_id__rotate_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ポータルから短期アクセストークンを取得する | [POST `/api/credentials/{key_id}/token`](post-api-credentials-key_id-token.md) | 共通 | portal_token_api_credentials__key_id__token_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
-| 利用者のログイン情報を選択した認証情報の短期トークンに交換する | [POST `/api/credentials/{key_id}/token-exchange`](post-api-credentials-key_id-token-exchange.md) | 共通 | oauth_exchange_api_credentials__key_id__token_exchange_post | フォームのsubject_tokenにログイン済み利用者のアクセストークンを指定し、本人が利用可能な認証情報に交換します。 |
+| 利用者のログイン情報を選択した認証情報の短期トークンに交換する | [POST `/api/credentials/{key_id}/token-exchange`](post-api-credentials-key_id-token-exchange.md) | 共通 | oauth_exchange_api_credentials__key_id__token_exchange_post | ログイン時に発行したブラウザーCookieと、フォームのsubject_tokenに指定した同じ画面用アクセストークンを照合して交換します。 |
 | ダッシュボードの件数を集計する | [GET `/api/dashboard`](get-api-dashboard.md) | 共通 | dashboard_api_dashboard_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 商品に掲載するOpenAPI定義を検証する | [POST `/api/definition-preview`](post-api-definition-preview.md) | 共通 | previewDefinition | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | デモ利用者としてログインする | [POST `/api/demo/{persona}`](post-api-demo-persona.md) | デモ限定 | local_login_api_demo__persona__post | 認証不要 |
