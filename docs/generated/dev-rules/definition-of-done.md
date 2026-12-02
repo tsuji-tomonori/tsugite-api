@@ -275,7 +275,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（244項目）
+### バックエンド（245項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -320,6 +320,7 @@
 | 60日後もシステム資格で再発行でき、古いアクセストークン・従来キーは失効する | — | [test_persistent_system_and_legacy_expiry](../../../packages/backend/tests/test_credential_lifecycle.py#L93) |
 | 本人の認証情報との交換だけを許可し、失効・他人の認証情報・ログイン単独の実行を拒否する。 | — | [test_interactive_exchange_requires_registered_credential](../../../packages/backend/tests/test_credential_lifecycle.py#L133) |
 | 対応する各版のJSONをYAMLに変換し、構文・必須属性・型・参照のエラー箇所を返す。 | — | [test_definition_preview](../../../packages/backend/tests/test_definition_preview.py#L11) |
+| 旧形式・新形式の保存行を同じ商品として読み出し、編集・保存用のYAMLを返す。 | — | [test_detail_reads_both_storage_formats](../../../packages/backend/tests/test_definition_preview.py#L52) |
 | 権限を毎回照合し、取消後は同じトークンでも拒否する | — | [test_gateway_authorizer_rechecks_each_invocation](../../../packages/backend/tests/test_gateway_event.py#L8) |
 | スタック削除イベントでDBを削除しない | — | [test_stack_deletion_preserves_database](../../../packages/backend/tests/test_gateway_event.py#L67) |
 | API Gateway用の認可関数で、本人キー・別ユーザー・失効の判定を確認する | — | [test_gateway_scoped_key_authorizer](../../../packages/backend/tests/test_gateway_event.py#L74) |

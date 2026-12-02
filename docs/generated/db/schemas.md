@@ -1612,6 +1612,7 @@
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
+| 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
@@ -1862,6 +1863,10 @@
       },
       "title": "現在の審査段階ごとの宛先と担当者",
       "type": "array"
+    },
+    "yaml_text": {
+      "title": "編集・保存用のOpenAPI定義のYAML本文",
+      "type": "string"
     }
   },
   "required": [
@@ -1872,6 +1877,7 @@
     "environments",
     "published",
     "revision",
+    "yaml_text",
     "spec"
   ],
   "title": "カタログ掲載APIの詳細",
