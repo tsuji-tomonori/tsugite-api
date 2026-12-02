@@ -77,6 +77,8 @@ async def process_card(
         updated = ctx.get("board")
         if updated is not None and updated is not board and "anchor" in board:
             updated.update(scope=board.get("scope", "all"), anchor=board["anchor"])
+            if ctx["message"]:
+                updated["return_notice"] = (ctx["message"], ctx["error"])
             window.history.back()
 
 
@@ -137,6 +139,8 @@ def restore_board_history() -> bool:
         window.scrollTo(0, 0)
     elif not window.history.state:
         board.pop("selected", None)
+        if notice := board.pop("return_notice", None):
+            ctx["message"], ctx["error"] = notice
         asyncio.get_running_loop().call_soon(focus_ticket, key, top, scroll)
     else:
         return False

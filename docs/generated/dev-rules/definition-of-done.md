@@ -358,9 +358,9 @@
 | 招待時の所属が名簿に残っても、現在のグループから外れたプロジェクトは返さない | — | [test_workspace_honors_current_groups](../../../packages/backend/tests/test_org_access.py#L218) |
 | 部署に所属する利用者のうち、担当リーダーだけが管理対象のプロジェクトも参照できる | — | [test_workspace_department_lead_projects](../../../packages/backend/tests/test_org_access.py#L240) |
 | 同じ所属でも本人の履歴を分離し、配下の監査・絞り込み・出力と権限解除を検証する。 | — | [test_access_log_scopes](../../../packages/backend/tests/test_org_access.py#L252) |
-| 利用権と審査中申請を別環境に置き、プレビューの件数が保存時の終了範囲と一致する。 | — | [test_preview_listing_change](../../../packages/backend/tests/test_preflight.py#L13) |
-| 共有スキーマの必須化と操作の削除が該当操作に表示され、再帰参照は終了する。 | — | [test_required_body_reference](../../../packages/backend/tests/test_preflight.py#L49) |
-| 分岐と自己承認除外を実申請に照合し、試行が商品・利用申請・業務監査を書き換えないことを確認する。 | — | [test_trial_review_flow](../../../packages/backend/tests/test_preflight.py#L70) |
+| 利用権と審査中申請を別環境に置き、プレビューの件数が保存時の終了範囲と一致する。 | — | [test_preview_listing_change](../../../packages/backend/tests/test_preflight.py#L15) |
+| 共有スキーマの必須化と操作の削除が該当操作に表示され、再帰参照は終了する。 | — | [test_required_body_reference](../../../packages/backend/tests/test_preflight.py#L57) |
+| 分岐と自己承認除外を実申請に照合し、試行が商品・利用申請・業務監査を書き換えないことを確認する。 | — | [test_trial_review_flow](../../../packages/backend/tests/test_preflight.py#L78) |
 | 環境別の承認条件を守り、複数の承認を指定の順序で行う | — | [test_three_environments_and_ordered_reviews](../../../packages/backend/tests/test_product_offers.py#L9) |
 | 公開仕様の履歴を保持し、保管に失敗した公開を確定しない | — | [test_publication_history_and_archive_failures](../../../packages/backend/tests/test_product_offers.py#L86) |
 | 同じ内部参照を使う複数のOpenAPIパスで操作を解決できる | — | [test_internal_path_item_reference_is_invokable](../../../packages/backend/tests/test_product_offers.py#L142) |
@@ -524,7 +524,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（299項目）
+### フロントエンド（300項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -822,6 +822,7 @@
 | 未読み込み時に復旧操作を示し、無効な絞り込みでも途中判断と旧履歴を表示する。 | — | [test_empty_board_and_intermediate_history](../../../packages/frontend/tests/test_task_board.py#L204) |
 | 確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。 | — | [test_board_history_tickets](../../../packages/frontend/tests/test_task_board.py#L228) |
 | 戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。 | — | [test_task_detail_history](../../../packages/frontend/tests/test_task_board.py#L277) |
+| 競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。 | — | [test_conflict_notice_on_return](../../../packages/frontend/tests/test_task_board.py#L314) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |

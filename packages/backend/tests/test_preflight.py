@@ -1,8 +1,10 @@
 """掲載内容と未保存の承認フローの試行を実際の更新・申請と照合する。"""
 
 from copy import deepcopy
+from unittest.mock import Mock
 
 from app.core.change_preview import definition_changes
+from botocore.exceptions import BotoCoreError
 from sqlalchemy import func, select
 from tsugite_db.models import Access, Asset, Event
 from tsugite_db.session import engine
@@ -23,6 +25,12 @@ def test_preview_listing_change(portal):
     path = url + "/change-preview"
     params = {"revision": rev}
     data = {**FORM, "offers": {"production": {"route": "provider"}}}
+    assert (
+        portal.post(
+            "/api/apis/missing/change-preview", headers=owner, params=params, json=data
+        ).status_code
+        == 404
+    )
     assert portal.post(path, headers=user, params=params, json=data).status_code == 403
     assert portal.post(path, headers=owner, params={"revision": rev + 1}, json=data).status_code == 409
     before = portal.post(path, headers=owner, params=params, json=data).raise_for_status().json()
@@ -67,7 +75,7 @@ def test_required_body_reference():
     assert diff["warnings"] == ["GET /items の削除", "POST /items の必須入力追加：application/json.sku"]
 
 
-def test_trial_review_flow(portal):
+def test_trial_review_flow(portal, monkeypatch):
     """分岐と自己承認除外を実申請に照合し、試行が商品・利用申請・業務監査を書き換えないことを確認する。"""
     admin, owner = headers(portal, "admin"), headers(portal, "provider")
     nodes = [
@@ -114,3 +122,8 @@ def test_trial_review_flow(portal):
         .json()
     )
     assert provider_trial[1] == {"state": "ready", "recipients": [], "undisclosed": 1}
+    monkeypatch.setattr(
+        "app.apis.catalog.flow_trial.federated_members", Mock(side_effect=BotoCoreError())
+    )
+    failed = portal.post(path, headers=admin, json=scenario)
+    assert failed.status_code == 503 and "承認候補の所属" in failed.json()["detail"]

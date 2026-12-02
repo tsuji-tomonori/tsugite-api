@@ -6,7 +6,7 @@ POST `/api/review-flow-trial`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `trialReviewFlow` · [trial_review_flow:28](../../../packages/backend/src/app/apis/catalog/flow_trial.py#L28)
+共通 · `trialReviewFlow` · [trial_review_flow:29](../../../packages/backend/src/app/apis/catalog/flow_trial.py#L29)
 
 ## 入力
 

@@ -13,6 +13,7 @@ from app.dependencies import DB, User
 from app.schemas.catalog import FlowTrial
 from app.schemas.errors import domain_errors
 from app.schemas.outputs import TrialStage
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
@@ -51,7 +52,10 @@ def trial_review_flow(data: FlowTrial, actor: User, db: DB):
     )
     accounts, rows = roster(db, current_groups=not local_demo())
     admins = portal_admins(db) if any(n.reviewer == "admin" for n in data.flow) else set()
-    rows.extend(federated_members(db, tree, None, rows))
+    try:
+        rows.extend(federated_members(db, tree, None, rows))
+    except (BotoCoreError, ClientError) as exc:
+        raise HTTPException(503, "承認候補の所属を確認できませんでした") from exc
     projects, leads = defaultdict(set), defaultdict(set)
     for row in rows:
         subject, unit = row["subject"], row["unit_id"]

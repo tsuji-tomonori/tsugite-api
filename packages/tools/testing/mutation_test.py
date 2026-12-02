@@ -325,6 +325,14 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "競合後の履歴復帰で更新結果の通知を破棄する",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'ctx["message"], ctx["error"] = notice',
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_conflict_notice_on_return",
+    ),
+    Mutation(
+        "task-board",
         "復帰時にカードの画面内位置を補正しない",
         "packages/frontend/src/web_app/actions/task_board.py",
         "window.scrollBy(0, button.getBoundingClientRect().top - top)",

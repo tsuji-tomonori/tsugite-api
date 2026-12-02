@@ -309,3 +309,38 @@ def test_task_detail_history(
         assert board["selected"] == (detail, (3,))
 
     asyncio.run(traverse())
+
+
+def test_conflict_notice_on_return(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。"""
+    actions = portal_module("actions.task_board")
+    board = {"offsets": {"completed": 20}, "scope": "mine", "anchor": ("grant", 25, 300)}
+    actions.ctx["board"] = board
+    window = Mock()
+    window.history.state = None
+    monkeypatch.setattr(actions, "window", window)
+    document = Mock()
+    document.getElementById.return_value = None
+    monkeypatch.setattr(actions, "document", document)
+
+    async def refresh(offsets: dict[str, int]) -> None:
+        actions.ctx["board"] = {"offsets": offsets}
+
+    async def retry() -> None:
+        monkeypatch.setattr(actions, "fetch_board", refresh)
+        conflict = actions.client.ResponseError("競合", status=409)
+        await actions.process_card(board, AsyncMock(side_effect=conflict))
+        window.history.back.assert_called_once_with()
+        for expected in ("競合　最新のタスクを表示しました。", ""):
+            actions.ctx.update(message="", error=False)
+            assert actions.restore_board_history()
+            await asyncio.sleep(0)
+            assert actions.ctx["message"] == expected
+            assert actions.ctx["error"] == bool(expected)
+        assert actions.ctx["board"]["scope"] == "mine"
+        assert actions.ctx["board"]["offsets"] == {"completed": 20}
+        window.scrollTo.assert_called_with(0, 300)
+
+    asyncio.run(retry())
