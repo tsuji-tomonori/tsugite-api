@@ -84,6 +84,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
     ),
     Mutation(
+        "product-tags",
+        "管理者が禁止した未登録タグを保存する",
+        "packages/backend/src/app/core/product_tags.py",
+        "if unknown and not policy.allow_custom:",
+        "if False:",
+        "packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search",
+    ),
+    Mutation(
         "catalog-interest",
         "一般のプロジェクトメンバーにも検索明細を公開する",
         "packages/backend/src/app/core/catalog_activity.py",

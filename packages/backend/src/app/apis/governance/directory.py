@@ -131,7 +131,7 @@ def workspace(actor: User, db: DB):
         subject: directory_fields(profiles.get(subject), accounts.get(subject)) for subject in people_ids
     }
     return {
-        **({"product_tags": tag_dictionary(db).model_dump()} if actor.admin else {}),
+        **({"product_tags": tag_dictionary(db).model_dump()} if actor.admin or actor.owners else {}),
         "admin": actor.admin,
         "metadata_fields": list(fields_by_key.values()),
         "units": visible_units,
