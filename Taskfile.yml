@@ -49,11 +49,13 @@ tasks:
       - '{{.RUN}} mypy'
       - '{{.RUN}} mypy --config-file packages/frontend/pyproject.toml'
       - '{{.RUN}} mypy --config-file packages/tools/pyproject.toml'
+      - task: types:compare-decision
+        vars: {CLI_ARGS: '--require-detection'}
   types:compare-decision:
-    desc: 判定モデルに同じ型ミスを入れてPyrightとtyの診断を比較する
+    desc: 判定モデルの型ミスをPyright・ty・mypyで比較する
     cmds:
       - uv sync --locked --project {{.DECISION}} --group type-comparison
-      - '{{.RUN}} python -m packages.tools.testing.compare_decision_types'
+      - '{{.RUN}} python -m packages.tools.testing.compare_decision_types {{.CLI_ARGS}}'
   docs:
     desc: API・インフラの設計書と開発完了の定義を更新
     cmds:

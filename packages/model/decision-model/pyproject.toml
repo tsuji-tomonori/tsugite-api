@@ -11,6 +11,8 @@ members = []
 include = ["../src/decision.py"]
 extraPaths = ["../src", "../../backend/src/app/core"]
 pythonVersion = "3.14"
+stubPath = "typings"
+reportMissingImports = "error"
 venvPath = "."
 venv = ".venv"
 
@@ -18,4 +20,14 @@ venv = ".venv"
 type-comparison = ["ty>=1,<2"]
 
 [tool.ty.environment]
-extra-paths = ["../src", "../../backend/src/app/core"]
+python-version = "3.14"
+python = ".venv"
+extra-paths = ["typings", "../src", "../../backend/src/app/core"]
+
+[tool.mypy]
+python_version = "3.14"
+mypy_path = "$MYPY_CONFIG_FILE_DIR/typings,$MYPY_CONFIG_FILE_DIR/../src,$MYPY_CONFIG_FILE_DIR/../../backend/src/app/core"
+check_untyped_defs = true
+follow_imports = "silent"
+follow_untyped_imports = true
+show_error_codes = true

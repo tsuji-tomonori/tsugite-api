@@ -1845,6 +1845,14 @@ MUTATIONS = (
         'git clone --quiet --local "$source" "$work"\nexit 0',
         "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
     ),
+    Mutation(
+        "decision-types",
+        "診断が出た行を照合しない",
+        "packages/tools/testing/compare_decision_types.py",
+        "line in lines",
+        "True",
+        "packages/tools/tests/test_compare_decision_types.py::test_relevant_diagnostic_requires_rule_and_line",
+    ),
 )
 
 
