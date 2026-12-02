@@ -71,7 +71,7 @@ def restore_cognito_session(page: Page, url: str, token: str) -> None:
         page.reload()
     assert me.value.status == 200
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-    expect(page.get_by_role("button", name="ログアウト", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_be_visible()
 
 
 def approve_in_browser(browser, owner, url, title, tokens=None):
