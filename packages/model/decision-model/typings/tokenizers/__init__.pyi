@@ -1,16 +1,19 @@
 """tokenizers 0.22.2の判定モデルが利用する公開APIの型を補完する（実行時には配布しない）。"""
 
+from collections.abc import Sequence
 from typing import Literal
 
 type TextInput = str | list[str] | tuple[str, str]
 type PretokenizedInput = list[str] | tuple[str, ...]
 type EncodeInput = TextInput | tuple[PretokenizedInput, PretokenizedInput] | list[PretokenizedInput]
 
+
 class Encoding:
     @property
     def ids(self) -> list[int]: ...
     @property
     def attention_mask(self) -> list[int]: ...
+
 
 class Tokenizer:
     @staticmethod
@@ -32,5 +35,5 @@ class Tokenizer:
         pad_to_multiple_of: int | None = None,
     ) -> None: ...
     def encode_batch(
-        self, input: list[EncodeInput], is_pretokenized: bool = False, add_special_tokens: bool = True
+        self, input: Sequence[EncodeInput], is_pretokenized: bool = False, add_special_tokens: bool = True
     ) -> list[Encoding]: ...

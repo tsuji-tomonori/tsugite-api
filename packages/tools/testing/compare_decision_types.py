@@ -23,13 +23,16 @@ CASES = {
     "return_type": ("def load():", "def load() -> str:"),
 }
 TOKENIZER_CASES = ("tokenizer_argument", "encoding_attribute", "tokenizer_attribute")
-PROBE = """from tokenizers import Tokenizer
+PROBE = """from typing import assert_type
+from tokenizers import Encoding, Tokenizer
 
 
 def probe(path: str, texts: list[str]) -> list[list[int]]:
     tokenizer = Tokenizer.from_file(path)
+    assert_type(tokenizer, Tokenizer)
     tokenizer.enable_truncation(max_length=192)
     content = tokenizer.encode_batch(texts)
+    assert_type(content, list[Encoding])
     return [item.attention_mask for item in content]
 """
 DECISION_RUN = ["uv", "run", "--locked", "--project", PROJECT, "--group", "type-comparison"]
