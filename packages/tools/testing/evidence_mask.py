@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 MASK = "[REDACTED]"
 _TOKEN = re.compile(
     r"(?<![\w-])(?:key-[0-9a-fA-F]{32}|tsu_[\w-]{32}\.[\w-]{48}|tsc_[\w-]{64}"
-    r"|eyJ[\w-]+\.[\w-]+\.[\w-]+|(?:AKIA|ASIA)[A-Z0-9]{16}"
+    r"|__Host-tsugite-session=[0-9a-f]{64}|eyJ[\w-]+\.[\w-]+\.[\w-]+|(?:AKIA|ASIA)[A-Z0-9]{16}"
     r"|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})(?![\w-])"
 )
 _PEM = re.compile(r"-----BEGIN ([A-Z ]*PRIVATE KEY)-----.*?-----END \1-----", re.DOTALL)
@@ -25,7 +25,7 @@ _HTML_VALUE = re.compile(
     re.IGNORECASE,
 )
 _HEADER = re.compile(r"(?im)^([ \t]*(?:Authorization|X-API-Key|Cookie|Set-Cookie):[ \t]*)[^\r\n]+")
-_AUTH_VALUE = re.compile(r"(?i)(\b(?:Bearer|Basic)[ \t]+)[a-z0-9._~+/=-]{12,}")
+_AUTH_VALUE = re.compile(r"(?i)(\b(?:Bearer|Basic|Refresh)[ \t]+)[a-z0-9._~+/=-]{12,}")
 
 
 def mask_text(text: str) -> str:

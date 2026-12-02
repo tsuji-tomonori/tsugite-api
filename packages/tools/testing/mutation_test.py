@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "backend",
+        "画面操作でブラウザーセッションの照合を省く",
+        "packages/backend/src/app/core/auth.py",
+        "        require_binding(request, credentials.credentials)",
+        "        pass",
+        "packages/backend/tests/test_auth.py::test_browser_session_lifecycle",
+    ),
+    Mutation(
         "frontend",
         "現在地と目的別リンクを二段に折り返す",
         "packages/frontend/public/ui.css",

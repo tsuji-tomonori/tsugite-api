@@ -3,6 +3,7 @@
 import os
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
@@ -74,9 +75,27 @@ def restore_cognito_session(page: Page, url: str, token: str) -> None:
     expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_be_visible()
 
 
-def approve_in_browser(browser, owner, url, title, tokens=None):
+def restore_cookie(page, url, value):
+    page.context.add_cookies(
+        [
+            {
+                "name": "__Host-tsugite-session",
+                "value": value,
+                "domain": urlsplit(url).hostname,
+                "path": "/",
+                "secure": True,
+                "httpOnly": True,
+                "sameSite": "Strict",
+            }
+        ]
+    )
+
+
+def approve_in_browser(browser, owner, url, title, tokens=None, cookies=None):
     expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
     admin = browser.new_page()
+    if cookies:
+        restore_cookie(admin, url, cookies["administrator"])
     admin.goto(url)
     if tokens:
         restore_cognito_session(admin, url, tokens["administrator"])
@@ -92,7 +111,11 @@ def approve_in_browser(browser, owner, url, title, tokens=None):
 
 
 def catalog_journey(
-    url: str, case: pytest.Item, tokens: dict[str, str] | None = None, consumer_subject: str = "consumer"
+    url: str,
+    case: pytest.Item,
+    tokens: dict[str, str] | None = None,
+    consumer_subject: str = "consumer",
+    cookies: dict[str, str] | None = None,
 ) -> None:
     with sync_playwright() as playwright, ExitStack() as evidence:
         browser = playwright.chromium.launch(
@@ -118,6 +141,8 @@ def catalog_journey(
         with given("提供チームがOpenAPIと接続先を登録して公開する"):
             if tokens:
                 for page, identity in ((provider, "owner"), (consumer, "user")):
+                    if cookies:
+                        restore_cookie(page, url, cookies[identity])
                     restore_cognito_session(page, url, tokens[identity])
             else:
                 provider.get_by_role("button", name="提供チーム", exact=True).click()
@@ -135,7 +160,7 @@ def catalog_journey(
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             capture(provider, "draft", "提供者が保存した公開前の下書き")
             provider.get_by_role("button", name="公開申請する").click()
-            approve_in_browser(browser, provider, url, "棚卸API", tokens)
+            approve_in_browser(browser, provider, url, "棚卸API", tokens, cookies)
             expect(provider.get_by_role("button", name="掲載を取り下げる")).to_be_visible(timeout=30000)
             capture(provider, "01-published", "提供者が公開した棚卸APIとOpenAPIの操作仕様")
         with when("利用チームが検索して申請し、提供チームが承認する"):

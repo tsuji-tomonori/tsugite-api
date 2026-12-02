@@ -36,6 +36,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | C/R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | R | — | — | — | — | — | R | — | — | — | R | — | R | R | — | — | — | R | — |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -132,6 +134,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | — | — | — | — | R |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | 要確認 | — | — | — | R |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | — | — | — | — | R |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | R | — | — | — | R |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | — | — | — | R |

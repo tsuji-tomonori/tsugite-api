@@ -44,21 +44,17 @@ def test_client_tokens_reach_https(aws, resources, tmp_path, request):
         live_portal(aws, resources, tmp_path, "client-token-exchange", binding, ca) as (url, tokens),
         httpx.Client(base_url=url + "/api/", trust_env=False) as api,
     ):
-        owner = {"Authorization": "Bearer " + tokens["owner"]}
-        user = {"Authorization": "Bearer " + tokens["user"]}
-        peer = {"Authorization": "Bearer " + another_finance_user(aws, tokens["user"])}
+        owner = tokens.headers("owner")
+        user = tokens.headers("user")
+        peer = another_finance_user(aws, url, tokens["user"])
         subject = api.get("me", headers=user).raise_for_status().json()["subject"]
         api.put(
             "workspace/memberships",
-            headers={"Authorization": "Bearer " + tokens["administrator"]},
+            headers=tokens.headers("administrator"),
             json={"subject": subject, "unit_id": "finance", "title": "棚卸担当", "leader": True},
         ).raise_for_status()
-        asset, base = stock_and_orders(
-            api, owner, user, {"Authorization": "Bearer " + tokens["administrator"]}
-        )
-        _, rates = subscribe(
-            api, CATALOG[2], owner, user, {"Authorization": "Bearer " + tokens["administrator"]}
-        )
+        asset, base = stock_and_orders(api, owner, user, tokens.headers("administrator"))
+        _, rates = subscribe(api, CATALOG[2], owner, user, tokens.headers("administrator"))
         credentials = {}
         credential_ids = {}
         issued_tokens = {}
@@ -86,7 +82,7 @@ def test_client_tokens_reach_https(aws, resources, tmp_path, request):
             creds = {"client_id": credential["client_id"], "client_secret": credential["client_secret"]}
             credentials[mode] = creds
             credential_ids[mode] = credential["id"]
-            headers = user if mode == "app" else {}
+            headers = {"Authorization": user["Authorization"]} if mode == "app" else {}
             if mode == "app":
                 for other_identity in ({}, peer):
                     assert api.post("auth/token", headers=other_identity, json=creds).status_code in {

@@ -81,24 +81,26 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
 
 
 def test_authenticated_origin_boundary(signed_in_consumer) -> None:
-    """同じBearerで本人情報を取得すると、CloudFrontは本人を返し、API Gatewayは入口で拒否する。"""
-    _, me = signed_in_consumer
+    """認証済み画面の本人照会が成功し、Cookieのない照会と直接の入口を拒否する。"""
+    page, me = signed_in_consumer
+    assert me.status == 200
+    cookies = [cookie for cookie in page.context.cookies() if cookie["name"] == "__Host-tsugite-session"]
+    assert len(cookies) == 1
+    assert cookies[0]["secure"] and cookies[0]["httpOnly"] and cookies[0]["sameSite"] == "Strict"
+    status = page.evaluate("""async () => {
+        const response = await fetch("/api/me", {
+            credentials: "omit",
+            headers: {Authorization: "Bearer " + window.portalSession.getItem("access")}
+        });
+        return response.status;
+    }""")
+    assert status == 401
     gateway = gateway_origin(os.environ["E2E_GATEWAY_ENDPOINT"])
     authorization = me.request.header_value("authorization")
-    if (
-        not authorization
-        or not authorization.startswith("Bearer ")
-        or not authorization.removeprefix("Bearer ").strip()
-    ):
-        pytest.fail("本人情報のリクエストにアクセストークンがありません", pytrace=False)
-
-    # Cookieやオリジン検証用ヘッダーを引き継がず、両経路に同じBearerだけを送る。
-    headers = {"Authorization": authorization}
-    with httpx.Client(timeout=45, follow_redirects=False, headers=headers) as client:
-        public = client.get(me.url)
-        assert public.status_code == 200 and public.headers.get("x-amz-cf-id")
-        assert is_test_consumer(public.json(), os.environ["E2E_SUBJECT"])
-        direct = client.get(gateway + "/api/me")
+    if not authorization or not authorization.startswith("Bearer "):
+        pytest.fail("本人照会に利用者の認証情報がありません", pytrace=False)
+    with httpx.Client(timeout=45, follow_redirects=False) as client:
+        direct = client.get(gateway + "/api/me", headers={"Authorization": authorization})
         assert direct.status_code == 403
         if direct.json() != {"detail": "入口を確認してください"}:
             pytest.fail("403の理由が入口拒否と一致しません", pytrace=False)

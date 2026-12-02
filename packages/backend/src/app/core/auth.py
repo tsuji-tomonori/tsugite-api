@@ -160,6 +160,10 @@ def current(
     if credentials is None:
         raise HTTPException(401, "ログインしてください")
     actor = identify_session(db, credentials.credentials)
+    if not actor.machine:
+        from app.core.browser_session import require_binding
+
+        require_binding(request, credentials.credentials)
     request.state.trace_id = actor.trace_id
     request.state.actor_id = actor.subject
     check_member(db, actor)
