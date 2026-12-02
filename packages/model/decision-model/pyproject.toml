@@ -13,3 +13,9 @@ extraPaths = ["../src", "../../backend/src/app/core"]
 pythonVersion = "3.14"
 venvPath = "."
 venv = ".venv"
+
+[dependency-groups]
+type-comparison = ["ty>=1,<2"]
+
+[tool.ty.environment]
+extra-paths = ["../src", "../../backend/src/app/core"]
