@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "manual-e2e",
+        "業務操作の追試がスキップされても成功に数える",
+        "tests/architecture/frontend/test_guide_coverage.py",
+        '("skipped", "failure", "error")',
+        '("failure", "error")',
+        "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
+    ),
+    Mutation(
         "frontend",
         "手順に対応する操作対象の赤枠を取り除く",
         "packages/frontend/src/web_app/components/guide_preview.py",

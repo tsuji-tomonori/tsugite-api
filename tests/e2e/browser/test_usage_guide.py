@@ -1,11 +1,14 @@
 """役割と検索語で使い方を絞り込み、記事から対象画面を開く操作と読み取り専用の部品プレビューを検証する。"""
 
 import os
+import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Browser, expect, sync_playwright
 
+from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
@@ -28,10 +31,20 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             start = page.locator(".guide-start section").filter(
                 has=page.get_by_role("heading", name=role, exact=True)
             )
-            start.get_by_role("link").first.click()
-            onward = page.get_by_role("link", name="次の手順へ", exact=False)
-            onward.click()
-            expect(page.get_by_text("2/", exact=False).first).to_be_visible()
+            goal, path = QUICK_STARTS[role]
+            links = start.get_by_role("link")
+            expect(links).to_have_text([BY_ID[key].title for key in path])
+            links.first.click()
+            for number, key in enumerate(path, 1):
+                expect(page).to_have_url(url + "/#/guide/" + key)
+                expect(
+                    page.get_by_text(
+                        f"{role}のクイックスタート　{number}/{len(path)}　{goal}", exact=True
+                    )
+                ).to_be_visible()
+                if number < len(path):
+                    page.get_by_role("link", name="次の手順へ", exact=False).click()
+            expect(page.get_by_text(f"{role}のクイックスタートはここまでです。")).to_be_visible()
             page.get_by_role("link", name="使い方ガイドの一覧に戻る").click()
             page.locator("summary").filter(has_text="検索条件").click()
             user_input = page.get_by_role("searchbox", name="何をしたいですか？")
@@ -77,7 +90,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             page.get_by_role("button", name="条件をクリア").click()
             expect(user_input).to_be_focused()
             cards = page.locator("#guide-grid tr:visible a")
-            expect(cards).to_have_count(20)
+            expect(cards).to_have_count(len(GUIDES))
             if role == "利用者":
                 page.locator('#guide-grid [href="#/guide/member"]').click()
                 expect(page.get_by_role("button", name="「ユーザー管理」を開く")).to_have_count(0)
@@ -87,3 +100,61 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             expect(page.get_by_role("heading", name=target, exact=True).first).to_be_visible()
             page.close()
         browser.close()
+
+
+@pytest.fixture(scope="module")
+def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, Browser]]:
+    database = tmp_path_factory.mktemp("manual") / "guide.db"
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{database}"}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        yield url, browser
+        browser.close()
+
+
+@pytest.mark.parametrize(
+    "guide",
+    [
+        pytest.param(
+            guide,
+            id=guide.id,
+            marks=pytest.mark.case_detail(f"「{guide.title}」の手順と操作先を確認する。"),
+        )
+        for guide in GUIDES
+    ],
+)
+def test_guide_walkthrough(guide_portal: tuple[str, Browser], guide: Guide) -> None:
+    """担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。"""
+    url, browser = guide_portal
+    persona = {"利用者": "利用チーム", "提供者": "提供チーム", "管理者": "管理者"}[guide.role]
+    with browser.new_context() as context:
+        page = context.new_page()
+        page.goto(url)
+        page.get_by_role("button", name=persona, exact=True).click()
+        page.locator(".guide-shortcut").click()
+        page.locator("#guide-grid").get_by_role("link", name=guide.title, exact=True).click()
+        expect(page.get_by_role("heading", name=guide.title, exact=True)).to_be_visible()
+        article = page.locator(".guide-article")
+        expect(article.get_by_text(guide.prerequisite, exact=True)).to_be_visible()
+        steps = article.locator(":scope > ol > li")
+        expect(steps).to_have_count(len(guide.walkthrough))
+        for number, step in enumerate(guide.walkthrough, 1):
+            item = steps.nth(number - 1)
+            expect(item.locator(":scope > p")).to_have_text(step.instruction)
+            expect(item.locator("figcaption")).to_have_text(
+                f"手順{number}　{step.location}（赤枠の箇所）"
+            )
+            preview = item.locator("figure .guide-preview")
+            assert preview.evaluate("el => el.inert")
+            for target in step.targets:
+                control = preview.locator(f'[data-guide-target="{target}"]').first
+                expect(control).to_be_visible()
+                expect(control).to_have_css("outline-style", "solid")
+                expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
+        expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
+        entry = article.get_by_role("button", name=re.compile(r"^「.+」を開く$"))
+        title = entry.inner_text().removeprefix("「").removesuffix("」を開く")
+        entry.click()
+        expect(page).to_have_url(url + "/#/" + guide.start)
+        heading = title + "一覧" if guide.start in {"departments", "projects"} else title
+        expect(page.get_by_role("heading", name=heading, exact=True).first).to_be_visible()
