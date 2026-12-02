@@ -126,14 +126,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [key_assets:67](../../../packages/backend/src/app/apis/governance/keys.py#L67) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [key_assets:68](../../../packages/backend/src/app/apis/governance/keys.py#L68) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:298](../../../packages/backend/src/app/apis/governance/directory.py#L298) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:47](../../../packages/backend/src/app/apis/governance/directory.py#L47) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:158](../../../packages/backend/src/app/apis/governance/credentials.py#L158) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:133](../../../packages/backend/src/app/apis/governance/credentials.py#L133) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:75](../../../packages/backend/src/app/apis/governance/keys.py#L75) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:76](../../../packages/backend/src/app/apis/governance/keys.py#L76) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:71](../../../packages/backend/src/app/apis/governance/credentials.py#L71) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:59](../../../packages/backend/src/app/apis/governance/credentials.py#L59) |

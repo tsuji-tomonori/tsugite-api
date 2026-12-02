@@ -273,7 +273,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（240項目）
+### バックエンド（241項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -283,6 +283,7 @@
 | 更新前後の署名済みJWTで同じセッションを記録し、別ログイン・無効なJWT・外部ヘッダーと区別する。 | — | [test_verified_session_logs_survive_refresh](../../../packages/backend/tests/test_auth.py#L116) |
 | 更新資格で画面セッションを開き、本人照会・更新・発行・交換で同じブラウザーの証明を要求する。 | — | [test_browser_session_lifecycle](../../../packages/backend/tests/test_auth.py#L154) |
 | 更新資格の失効または認証サービスの障害時にはCookieもアクセストークンも発行しない。 | 失効した更新資格を拒否する。<br>認証サービスの利用制限を一時障害として返す。 | [test_refresh_denial_never_opens_session](../../../packages/backend/tests/test_auth.py#L236) |
+| 同じ承認済みの従来キーについて、画面のID指定と外部クライアントの秘密値を検証する。 | — | [test_browser_selected_legacy_key](../../../packages/backend/tests/test_auth.py#L253) |
 | API識別名が必須かつ一意で、登録後に変更や再利用ができない。 | — | [test_api_slug_is_unique_and_fixed](../../../packages/backend/tests/test_catalog.py#L11) |
 | 既存商品に識別名を加えても利用権が残り、識別名と従来のUUIDで同じAPIを呼べる。 | — | [test_existing_api_keeps_grants_when_named](../../../packages/backend/tests/test_catalog.py#L37) |
 | 承認した環境だけで呼び出せ、取消後の拒否を監査できる | — | [test_lifecycle](../../../packages/backend/tests/test_catalog.py#L74) |
@@ -518,7 +519,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（286項目）
+### フロントエンド（298項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -568,6 +569,18 @@
 | 同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。 | — | [test_managed_grant_rows](../../../packages/frontend/tests/test_managed_grants.py#L13) |
 | 管理者と提供者の通知先には登録された名称を表示し、送信には識別子を使う。 | — | [test_notification_recipient_dropdown_uses_display_names](../../../packages/frontend/tests/test_notification_recipients.py#L11) |
 | JSON Pointerを解決し、同名のパス共通パラメーターを操作側で上書きする | — | [test_operation_overrides_path_parameter_and_resolves_pointer](../../../packages/frontend/tests/test_openapi_fields.py#L9) |
+| 管理権限の変更を取り消せ、本人の剥奪時はカタログへ、他人の変更時は最新の一覧に戻る。 | — | [test_admin_role_changes_respect_confirmation_and_actor](../../../packages/frontend/tests/test_portal_access_boundaries.py#L13) |
+| 招待対象のメールアドレスと氏名を順に要求し、入力不足の招待を送信しない。 | — | [test_incomplete_invitation_is_never_submitted](../../../packages/frontend/tests/test_portal_access_boundaries.py#L43) |
+| 利用目的を必須にし、個人用ワークスペースの権限をプロジェクト共有で申請できない。 | — | [test_personal_grant_cannot_be_requested_for_whole_project](../../../packages/frontend/tests/test_portal_access_boundaries.py#L60) |
+| 理由なし・却下取消では送信せず、確定時に現在の承認段階と版を添えて詳細を更新する。 | — | [test_publication_review_only_submits_confirmed_stage](../../../packages/frontend/tests/test_portal_access_boundaries.py#L80) |
+| パスワード再設定が必要なら再設定画面へ進み、認証アプリ確認後の通信失敗ではコードを再使用しない。 | — | [test_login_recovers_after_password_reset_and_mfa_completion_failure](../../../packages/frontend/tests/test_portal_access_boundaries.py#L105) |
+| 編集破棄を取り消すとログインを保持し、確定時はCookie終了後にホスト型ログアウトへ遷移する。 | — | [test_logout_cancellation_and_hosted_signout](../../../packages/frontend/tests/test_portal_access_boundaries.py#L140) |
+| 承認済み商品がない場合、停止中の場合、許可された操作がない場合、選択が失効した場合に実行欄を出さない。 | — | [test_console_hides_execution_for_ineligible_operations](../../../packages/frontend/tests/test_portal_access_boundaries.py#L167) |
+| 共有先に本人が含まれるキーだけを候補にし、同じ環境の承認が重複しても一件だけ表示する。 | — | [test_binding_list_filters_users_and_deduplicates_grants](../../../packages/frontend/tests/test_portal_access_boundaries.py#L197) |
+| 同じ商品の別環境や失効済みの権限を履歴から除き、承認中の商品と手入力の履歴を復元できる。 | — | [test_history_rechecks_current_project_and_environment](../../../packages/frontend/tests/test_portal_access_boundaries.py#L216) |
+| 消えたキーを選んだ場合は送信を止め、履歴の同意に応じクエリと本文だけを保存し、長い応答の表示を制限する。 | — | [test_manual_key_and_request_history_consent](../../../packages/frontend/tests/test_portal_access_boundaries.py#L264) |
+| 配列パスを展開し、送信対象外のヘッダーと省略可能な値を除外し、未定義や非対応のパスを送信前に拒否する。 | — | [test_openapi_execution_keeps_declared_parameter_shape](../../../packages/frontend/tests/test_portal_access_boundaries.py#L315) |
+| 有効な応答スキーマだけを表示し、真偽形式では無制限と禁止を区別する。 | — | [test_openapi_response_media_skips_empty_definitions](../../../packages/frontend/tests/test_portal_access_boundaries.py#L332) |
 | 初回パスワードの変更から認証アプリ登録まで、各応答のセッションを次の処理に渡す。 | — | [test_invitation_and_totp_setup](../../../packages/frontend/tests/test_portal_login.py#L19) |
 | 登録済みの利用者は確認コードを間違えても同じ画面で再入力できる。 | — | [test_returning_user_retries_mfa](../../../packages/frontend/tests/test_portal_login.py#L71) |
 | 再設定コードを受け取った利用者は新しいパスワードを設定してログイン画面に戻れる。 | — | [test_reset_returns_to_signin](../../../packages/frontend/tests/test_portal_login.py#L96) |
