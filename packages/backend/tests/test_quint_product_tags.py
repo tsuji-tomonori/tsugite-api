@@ -47,6 +47,25 @@ def test_publication_tag_search(states, portal):
                 headers=admin,
                 json={"revision": 0, "definitions": {"荷物": "送り状 配送"}},
             ).raise_for_status()
+        elif op == "restrict":
+            settings = portal.get("/api/workspace", headers=admin).json()["product_tags"]
+            settings["allow_custom"] = False
+            portal.put("/api/workspace/product-tags", headers=admin, json=settings).raise_for_status()
+            policy = portal.get("/api/workspace", headers=owner).json()["product_tags"]
+            assert policy["allow_custom"] == state["allowCustom"]
+        elif op == "refuse":
+            body = {**form, "tags": ["手動", "未登録"]}
+            assert (
+                portal.post("/api/apis", headers=owner, json={**body, "slug": "other"}).status_code
+                == 422
+            )
+            assert (
+                portal.put(
+                    url, headers=owner, params={"revision": row["revision"]}, json=body
+                ).status_code
+                == 422
+            )
+            row = portal.get(url, headers=owner).raise_for_status().json()
         elif op == "edit":
             row = (
                 portal.put(

@@ -33,6 +33,7 @@ GET `/api/workspace`
 | --- | --- | --- | --- |
 | 管理者が編集できる商品タグの分類辞書 | product_tags | 任意 | [商品の自動分類に使うメタデータ（AssetTagDictionary）](../db/schemas.md#assettagdictionary) |
 | 編集対象の版番号 | product_tags.revision | 任意 | 整数、最小値 `0.0`、既定値 `0` |
+| 提供者が辞書にない商品タグを追加できるか | product_tags.allow_custom | 任意 | 真偽値、既定値 `true` |
 | タグ名とその説明・代表語の対応 | product_tags.definitions | 必須 | オブジェクト、最大項目数 `64` |
 | 設定可能なメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](../db/schemas.md#metadatafield) |
 | メタデータのキー | metadata_fields[].key | 必須 | 文字列 |
@@ -102,7 +103,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [metadata_fields:16](../../../packages/backend/src/app/core/metadata.py#L16) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:32](../../../packages/backend/src/app/core/product_tags.py#L32) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |

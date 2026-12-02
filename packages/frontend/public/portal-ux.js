@@ -106,7 +106,7 @@
   function capture() {
     const focused = document.activeElement;
     const editor = document.querySelector("[data-editor]");
-    const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"]'),
+    const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"], #selected-tags'),
       group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
     return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
       tag: focused.tagName, groups, sections: editor ? Array.from(editor.querySelectorAll("details[id][open]"), el => el.id) : [], flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>

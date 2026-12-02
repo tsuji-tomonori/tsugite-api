@@ -6,7 +6,7 @@ POST `/api/apis/{key}/change-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewListingChange` · [preview_change:110](../../../packages/backend/src/app/apis/catalog/register.py#L110)
+共通 · `previewListingChange` · [preview_change:112](../../../packages/backend/src/app/apis/catalog/register.py#L112)
 
 ## 入力
 
@@ -132,10 +132,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:129](../../../packages/backend/src/app/apis/catalog/register.py#L129) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:132](../../../packages/backend/src/app/apis/catalog/register.py#L132) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
@@ -166,6 +167,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
+- `app.core.catalog.asset_tags`
 - `app.core.catalog.record`
 - `app.core.change_preview.definition_changes`
 - `app.core.change_preview.edit_scope`
@@ -178,6 +180,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.offers.configured`
 - `app.core.openapi.path_items`
+- `app.core.product_tags.tag_dictionary`
+- `app.core.product_tags.validate_manual_tags`
 - `app.core.publication.resolve_person`
 - `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`

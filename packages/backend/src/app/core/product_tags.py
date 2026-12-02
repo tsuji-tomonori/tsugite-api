@@ -10,6 +10,7 @@ from app.core.catalog_rank import CONCEPTS, METHODS, WORDS, normalize, terms
 from app.core.diagnostics import asset_object
 from app.core.openapi import path_items
 from app.schemas.metadata import AssetTagDictionary
+from fastapi import HTTPException
 from tsugite_db.models import DirectoryTree
 
 DICTIONARY_KEY = "product-tags"
@@ -32,7 +33,21 @@ def tag_dictionary(db):
     row = db.get(DirectoryTree, DICTIONARY_KEY)
     if row is None:
         return AssetTagDictionary(definitions=DEFAULT_DEFINITIONS)
-    return AssetTagDictionary(definitions=json.loads(row.units), revision=row.revision)
+    stored = json.loads(row.units)
+    if not isinstance(stored.get("definitions"), dict):
+        stored = {"definitions": stored}
+    return AssetTagDictionary(**stored, revision=row.revision)
+
+
+def validate_manual_tags(db, tags, previous=()):
+    added = set(tags).difference(previous)
+    if added:
+        policy = tag_dictionary(db)
+        unknown = added.difference(policy.definitions)
+        if unknown and not policy.allow_custom:
+            raise HTTPException(
+                422, "辞書に登録されたタグを選んでください：" + "、".join(sorted(unknown))
+            )
 
 
 @lru_cache(maxsize=8)

@@ -277,6 +277,10 @@ def test_product_tag_dictionary_editor(portal_module: Module, monkeypatch: pytes
     saved = AsyncMock(return_value={"revision": 3, "definitions": {"在庫": "棚卸"}})
     monkeypatch.setattr(api, "save_asset_tags", saved)
     assert "配送｜荷物" in content(render(screen.view)[1])
-    monkeypatch.setattr(view, "value", lambda name: " 在庫｜ 棚卸 \n\n")
+    monkeypatch.setattr(
+        view, "value", lambda name: "restrict" if name == "product-tag-policy" else " 在庫｜ 棚卸 \n\n"
+    )
     buttons.click("分類辞書を保存")
-    saved.assert_awaited_once_with({"revision": 2, "definitions": {"在庫": "棚卸"}})
+    saved.assert_awaited_once_with(
+        {"revision": 2, "definitions": {"在庫": "棚卸"}, "allow_custom": False}
+    )

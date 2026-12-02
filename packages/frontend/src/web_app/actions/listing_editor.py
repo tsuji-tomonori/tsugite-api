@@ -9,6 +9,7 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
+from components.tag_picker import merged_tags
 from js import document, window
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
@@ -51,6 +52,17 @@ async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
             if owner and owner != assigned:
                 errors[env] = "同じ提供プロジェクトの接続先を指定してください"
             owner = owner or assigned
+    if not owner:
+        errors["listing-owner"] = "提供プロジェクトを選んでください"
+    tags = []
+    try:
+        tags = merged_tags(
+            value("catalog-tags"),
+            ctx.get("policy_directory", {}).get("product_tags", {}),
+            ctx["detail"].get("tags", []) if editing else [],
+        )
+    except client.FieldError as exc:
+        errors.update(exc.fields)
     spec = {}
     try:
         spec = await (editor or DefinitionEditor()).definition()
@@ -69,11 +81,7 @@ async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
         raise client.FieldError(errors)
     info = spec["info"]
     data = {
-        "tags": [
-            tag.strip()
-            for tag in value("catalog-tags").replace("、", ",").replace("，", ",").split(",")
-            if tag.strip()
-        ],
+        "tags": tags,
         "release_note": value("release-note"),
         "offers": selected,
         "base_path": value("base-path"),

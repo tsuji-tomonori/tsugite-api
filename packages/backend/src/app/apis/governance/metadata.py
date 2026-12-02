@@ -75,7 +75,10 @@ def save_asset_tags(data: AssetTagDictionary, request: Request, actor: User, db:
     if row is None:
         row = DirectoryTree(id=DICTIONARY_KEY)
         db.add(row)
-    row.units = json.dumps(data.definitions, ensure_ascii=False)
+    policy = data.model_dump(exclude={"revision"})
+    if row.revision and "allow_custom" not in data.model_fields_set:
+        policy["allow_custom"] = tag_dictionary(db).allow_custom
+    row.units = json.dumps(policy, ensure_ascii=False)
     audit(db, actor, request, "product-tags.save", "", "商品タグの分類辞書を更新")
     try:
         db.commit()

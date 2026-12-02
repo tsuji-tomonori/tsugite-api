@@ -17,6 +17,7 @@ from components import product_views
 from components.controls import btn, field
 from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
+from components.tag_picker import tag_picker
 
 SAMPLE = {
     "openapi": "3.0.3",
@@ -74,20 +75,14 @@ def listing_identity(item: dict[str, Any]) -> None:
     with t.details(classes="description-preview"):
         t.summary("説明のプレビュー")
         preview = t.description_preview(source=source)
-    field(
-        "タグ（複数はカンマ区切り）",
-        "catalog-tags",
-        text="、".join(item.get("tags", [])),
-        placeholder="在庫、物流",
-    )
-    t.small("空欄にすると公開時に自動分類します。手動タグは1件40文字まで、最大20件です。")
+    tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}))
 
 
 def inventory_form(asset: dict[str, Any] | None = None) -> None:
     """商品情報と環境別の利用条件を入力する欄を表示する。"""
     item = asset or {}
     t.p(
-        "出品する環境ごとに公開HTTPS URLを入力するか、割り当て済みの接続先を選びます。OpenAPI 3.0・3.1・3.2の定義ファイルからAPI名と説明を取り込めます。",
+        "出品する環境ごとに公開HTTPS URLを入力するか、割り当て済みの接続先を選びます。OpenAPI 3.0・3.1・3.2の定義ファイルから説明を取り込めます。",
         classes="muted",
     )
 
