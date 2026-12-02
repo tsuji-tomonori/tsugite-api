@@ -31,6 +31,8 @@ class Screen:
     menu_paths: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None
     examples: dict[str, Callable[[], None]] = field(default_factory=dict)
 
+    restore_history: Callable[[], bool] | None = None
+
     def page_title(self) -> str:
         """現在の画面名を返す。"""
         return self.title() if callable(self.title) else self.title

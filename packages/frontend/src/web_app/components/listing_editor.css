@@ -1,0 +1,3 @@
+/* 定義の検証を開始しても、直下の設定や操作の位置を保つ。 */
+#spec-status { min-block-size: 1lh; }
+#listing-impact { overflow-wrap: anywhere; }

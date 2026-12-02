@@ -27,6 +27,7 @@
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | R | C | — | R | R | — | — | — | — | — | R | R | R |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R/U | R | — | — | — | R | R/U | C | — | — | — | R | — | — | — | — | — | — | R | C/R |
+| 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する<br>[POST `/api/apis/{key}/change-preview`](../apis/post-api-apis-key-change-preview.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | — | — | — | R | R | — | — | — | — | — | R | R | — |
 | APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | R | — | — | — | — | R | C | — | — | C/R/U | R | — | — | — | — | — | R | R | — |
 | APIの公開範囲と申請の承認条件を確認する<br>[GET `/api/apis/{key}/policy`](../apis/get-api-apis-key-policy.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -92,6 +93,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | R | R | — | — | — | — | R | R | — | — | — | R | — | — | — | — | — | — | R | — |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R/U | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R/U | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
+| 未保存の承認フローを実際の段階・担当判定で試行する<br>[POST `/api/review-flow-trial`](../apis/post-api-review-flow-trial.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 入力中の商品情報から登録前にタグ候補を取得する<br>[POST `/api/tag-preview`](../apis/post-api-tag-preview.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | R | R | — |
@@ -126,6 +128,7 @@
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | — | — | — | — | R |
 | APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | — | — | — | — | R |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R | — | C | — | R |
+| 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する<br>[POST `/api/apis/{key}/change-preview`](../apis/post-api-apis-key-change-preview.md) | R | — | — | — | R |
 | APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | — | — | — | R |
 | APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | — | — | — | R |
 | APIの公開範囲と申請の承認条件を確認する<br>[GET `/api/apis/{key}/policy`](../apis/get-api-apis-key-policy.md) | — | — | — | — | R |
@@ -191,6 +194,7 @@
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R | — | — | — | R |
 | 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R | — | — | — | R |
+| 未保存の承認フローを実際の段階・担当判定で試行する<br>[POST `/api/review-flow-trial`](../apis/post-api-review-flow-trial.md) | R | — | — | — | R |
 | 入力中の商品情報から登録前にタグ候補を取得する<br>[POST `/api/tag-preview`](../apis/post-api-tag-preview.md) | — | — | — | — | R |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |

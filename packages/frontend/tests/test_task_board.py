@@ -197,7 +197,8 @@ def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> 
         ("営業部 ／ 検証 ／ 受付番号 984d1cc0", "営業部 ／ 本番 ／ 受付番号 902ebe40"),
         strict=True,
     ):
-        assert expected in card.toxml() and "在庫" in card.toxml()
+        html = card.toxml()
+        assert html.index("申請元 " + expected) < html.index("在庫")
 
 
 def test_empty_board_and_intermediate_history(portal_module: Callable[[str], ModuleType]) -> None:
@@ -271,3 +272,84 @@ def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> No
             "次へ",
         )
     )
+
+
+def test_task_detail_history(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+) -> None:
+    """戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。"""
+    actions = portal_module("actions.task_board")
+    screen = portal_module("routing.screen_registry").resolve("tasks")
+    board = {"offsets": {"completed": 20}, "scope": "mine"}
+    actions.ctx["board"] = board
+    window, document = Mock(), Mock()
+    monkeypatch.setattr(actions, "window", window)
+    monkeypatch.setattr(actions, "document", document)
+    window.scrollY = 640
+    button = document.getElementById.return_value
+    button.getBoundingClientRect.return_value.top = 175
+    detail = Mock()
+    asyncio.run(actions.open_ticket("inquiry-1", detail, 3))
+    window.history.pushState.assert_called_once_with("ticket-inquiry-1", "", window.location.hash)
+    asyncio.run(actions.select_task())
+    window.history.back.assert_called_once_with()
+
+    async def traverse() -> None:
+        window.history.state = None
+        button.getBoundingClientRect.return_value.top = 190
+        assert screen.restore_history()
+        await asyncio.sleep(0)
+        assert "selected" not in board
+        assert board["scope"] == "mine" and board["offsets"] == {"completed": 20}
+        document.getElementById.assert_called_with("ticket-inquiry-1")
+        button.focus.assert_called_once_with()
+        window.scrollBy.assert_called_once_with(0, 15)
+        request.node.user_properties.append(
+            (
+                "observation",
+                f"復元した絞り込み {board['scope']}、列の開始位置 {board['offsets']}、"
+                f"カードのスクロール補正 {window.scrollBy.call_args.args[1]}px",
+            )
+        )
+        window.history.state = "ticket-inquiry-1"
+        assert screen.restore_history()
+        assert board["selected"] == (detail, (3,))
+
+    asyncio.run(traverse())
+
+
+def test_conflict_notice_on_return(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。"""
+    actions = portal_module("actions.task_board")
+    board = {"offsets": {"completed": 20}, "scope": "mine", "anchor": ("grant", 25, 300)}
+    actions.ctx["board"] = board
+    window = Mock()
+    window.history.state = None
+    monkeypatch.setattr(actions, "window", window)
+    document = Mock()
+    document.getElementById.return_value = None
+    monkeypatch.setattr(actions, "document", document)
+
+    async def refresh(offsets: dict[str, int]) -> None:
+        actions.ctx["board"] = {"offsets": offsets}
+
+    async def retry() -> None:
+        monkeypatch.setattr(actions, "fetch_board", refresh)
+        conflict = actions.client.ResponseError("競合", status=409)
+        await actions.process_card(board, AsyncMock(side_effect=conflict))
+        window.history.back.assert_called_once_with()
+        for expected in ("競合　最新のタスクを表示しました。", ""):
+            actions.ctx.update(message="", error=False)
+            assert actions.restore_board_history()
+            await asyncio.sleep(0)
+            assert actions.ctx["message"] == expected
+            assert actions.ctx["error"] == bool(expected)
+        assert actions.ctx["board"]["scope"] == "mine"
+        assert actions.ctx["board"]["offsets"] == {"completed": 20}
+        window.scrollTo.assert_called_with(0, 300)
+
+    asyncio.run(retry())

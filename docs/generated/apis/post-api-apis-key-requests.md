@@ -200,6 +200,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.offers.configured`
 - `app.core.offers.submission`
+- `app.core.review_flow.initial_state`
 - `app.core.review_flow.node_states`
 - `app.core.review_flow.pending_nodes`
 - `app.core.review_flow.start_flow`

@@ -151,6 +151,7 @@ def catalog_journey(
             provider.locator("#name").fill("棚卸API")
             provider.get_by_label("API識別名（必須）", exact=True).fill("stock-lookup")
             provider.get_by_label("用途・説明").fill("倉庫の在庫を照会する")
+            provider.locator("#connection-summary").click()
             provider.get_by_label("検証の接続先").select_option("sample-sandbox")
             provider.get_by_label("本番の接続先", exact=True).select_option("sample-production")
             provider.get_by_label("OpenAPIファイル").set_input_files(

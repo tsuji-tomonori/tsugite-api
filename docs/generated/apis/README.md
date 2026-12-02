@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-90操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+92操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -19,6 +19,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | APIをカタログから削除する（論理削除） | [DELETE `/api/apis/{key}`](delete-api-apis-key.md) | 共通 | delete_api_apis__key__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの詳細と公開仕様を取得する | [GET `/api/apis/{key}`](get-api-apis-key.md) | 共通 | detail | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの登録内容を更新する | [PUT `/api/apis/{key}`](put-api-apis-key.md) | 共通 | edit_api_apis__key__put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する | [POST `/api/apis/{key}/change-preview`](post-api-apis-key-change-preview.md) | 共通 | previewListingChange | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの利用者別操作権限を確認する | [GET `/api/apis/{key}/operation-policy`](get-api-apis-key-operation-policy.md) | 共通 | get_operations_api_apis__key__operation_policy_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの利用者別操作権限を設定する | [PUT `/api/apis/{key}/operation-policy`](put-api-apis-key-operation-policy.md) | 共通 | set_operations_api_apis__key__operation_policy_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | APIの公開範囲と申請の承認条件を確認する | [GET `/api/apis/{key}/policy`](get-api-apis-key-policy.md) | 共通 | read_api_apis__key__policy_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -84,6 +85,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | APIの利用申請を一覧する | [GET `/api/requests`](get-api-requests.md) | 共通 | requests | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | プロジェクトの利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) | 共通 | decide | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 個人の利用申請を承認・却下・取り下げ・取消する | [POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) | 共通 | decidePersonal | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 未保存の承認フローを実際の段階・担当判定で試行する | [POST `/api/review-flow-trial`](post-api-review-flow-trial.md) | 共通 | trialReviewFlow | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 入力中の商品情報から登録前にタグ候補を取得する | [POST `/api/tag-preview`](post-api-tag-preview.md) | 共通 | previewTags | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 審査段階の担当候補を取得する | [GET `/api/task-assignment`](get-api-task-assignment.md) | 共通 | taskCandidates | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 審査段階のプロジェクト担当者を設定または解除する | [PUT `/api/task-assignment`](put-api-task-assignment.md) | 共通 | setTaskAssignee | 認証ヘッダー（Authorization: Bearer <資格情報>） |

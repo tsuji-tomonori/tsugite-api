@@ -9,12 +9,14 @@ from html import escape
 from typing import Any
 from urllib.parse import quote
 
-from apis import client
+from apis import client, products
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, value
+
+from components.controls import btn, field
 
 Node = dict[str, Any]
 Point = tuple[float, float]
@@ -143,6 +145,8 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
     def refresh() -> None:
         node = nodes[selected]
         root = control("flow")
+        if result := control("trial-result"):
+            result.textContent = ""
         root.setAttribute("data-selected", str(selected))
         root.setAttribute("data-flow", json.dumps(nodes, ensure_ascii=False))
         control("diagram").src = diagram(nodes, names, selected)
@@ -311,3 +315,97 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
                     classes=button_classes("view"),
                     disabled=(len(nodes) == 1 if key == "remove" else len(nodes) >= 32),
                 )
+
+    flow_trial(prefix, names)
+
+
+def flow_trial(prefix: str, names: dict[str, str]) -> None:
+    """申請者・所属・環境を仮定し、編集している経路の担当者を確認する。"""
+    directory = ctx.get("policy_directory", {})
+    me = ctx.get("me") or {}
+    publication = prefix == "publication"
+    people = {u["subject"]: u.get("full_name") or u["username"] for u in directory.get("users", [])}
+    if me.get("subject"):
+        people.setdefault(me["subject"], me["subject"])
+    projects = [(u["id"], u["name"]) for u in directory.get("units", []) if u["kind"] == "project"]
+    departments = [(u["id"], u["name"]) for u in directory.get("units", []) if u["kind"] == "department"]
+    root = prefix + "-trial-"
+
+    def scenario() -> dict[str, Any]:
+        owner = (
+            value(root + "owner")
+            if publication
+            else (
+                (ctx.get("detail") or {}).get("owner")
+                if not document.getElementById("listing-owner")
+                else value("listing-owner")
+            )
+            or next(iter(me.get("owners", [])), "")
+        )
+        return {
+            "flow": read_flow(prefix),
+            "publication": publication,
+            "owner": owner,
+            "applicant": value(root + "applicant"),
+            "department": value(root + "department"),
+            "project": owner if publication else value(root + "project"),
+            "environment": value(root + "env"),
+        }
+
+    async def run_trial() -> None:
+        data = scenario()
+        panel = document.getElementById(root + "result")
+        result = await products.trial_flow(data)
+        if panel.isConnected and scenario() == data:
+            lines = []
+            for i, (node, stage) in enumerate(zip(data["flow"], result, strict=True), 1):
+                when = node.get("when")
+                reason = (
+                    (
+                        FIELDS[when["field"]]
+                        + (" ＝ " if when.get("matches", True) else " ≠ ")
+                        + when["value"]
+                    )
+                    if when
+                    else "条件指定なし"
+                )
+                parents = "・".join(str(n + 1) for n in node["after"])
+                if parents:
+                    reason += "、先行段階 " + parents
+                who = list(stage["recipients"])
+                if stage["undisclosed"]:
+                    who.append(f"閲覧範囲外の候補 {stage['undisclosed']}人")
+                if stage["state"] != "skipped" and not who:
+                    who.append("担当者がいません")
+                label = names.get(node["reviewer"], node["reviewer"])
+                lines.append(f"{i}. {label}（{STATUS[stage['state']]}） {reason}　" + "、".join(who))
+            if all(stage["state"] == "skipped" for stage in result):
+                lines.append("該当段階がなく、この条件では申請できません。")
+            panel.textContent = "\n".join(lines)
+        ctx["keep_form"] = True
+
+    def clear_result(event: Any) -> None:
+        document.getElementById(root + "result").textContent = ""
+
+    with t.details(data_flow_trial="true", on_input=clear_result):
+        t.summary("この承認フローを試す")
+        field("申請者", root + "applicant", options=list(people.items()), rule="review-who")
+        if publication:
+            field("提供プロジェクト", root + "owner", options=projects, rule="project")
+        else:
+            field("申請元プロジェクト", root + "project", options=projects, rule="project")
+        field(
+            "想定する所属部署",
+            root + "department",
+            options=[("", "所属なし"), *departments],
+            rule="review-attribute",
+        )
+        field(
+            "対象環境",
+            root + "env",
+            options=[("sandbox", "検証"), ("staging", "準本番"), ("production", "本番")],
+            text=prefix.removeprefix("offer-"),
+            rule="environment",
+        )
+        btn("経路と担当者を確認", run_trial, intent="view")
+        t.p(id=root + "result", classes="terms-text", role="status")

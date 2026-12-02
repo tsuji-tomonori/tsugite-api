@@ -3,7 +3,7 @@
 from fastapi import HTTPException
 
 
-def start_flow(nodes, environment, project, departments):
+def initial_state(nodes, environment, project, departments):
     attributes = {"environment": environment, "project": {project}, "department": departments}
     skipped = []
     for index, node in enumerate(nodes):
@@ -12,9 +12,14 @@ def start_flow(nodes, environment, project, departments):
             (condition["value"] in attributes[condition["field"]]) != condition["matches"]
         ):
             skipped.append(index)
-    if len(skipped) == len(nodes):
-        raise HTTPException(422, "この申請に該当する承認段階がありません")
     return {"flow": nodes, "skipped": skipped, "completed": []}
+
+
+def start_flow(nodes, environment, project, departments):
+    state = initial_state(nodes, environment, project, departments)
+    if len(state["skipped"]) == len(nodes):
+        raise HTTPException(422, "この申請に該当する承認段階がありません")
+    return state
 
 
 def node_states(state):

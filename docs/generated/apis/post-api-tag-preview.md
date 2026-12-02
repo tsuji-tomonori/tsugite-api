@@ -6,7 +6,7 @@ POST `/api/tag-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewTags` · [preview_tags:82](../../../packages/backend/src/app/apis/catalog/register.py#L82)
+共通 · `previewTags` · [preview_tags:81](../../../packages/backend/src/app/apis/catalog/register.py#L81)
 
 ## 入力
 

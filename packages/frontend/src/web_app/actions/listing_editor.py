@@ -10,7 +10,7 @@ from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
 from components.tag_picker import merged_tags
-from js import window
+from js import document, window
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
 
@@ -18,26 +18,21 @@ from actions.definition_preview import DefinitionEditor
 from actions.listing_data import publication
 
 
-async def register(publish_now: bool = False, editor: DefinitionEditor | None = None) -> None:
-    """フォームの入力を商品として保存する。"""
-    name = value("name")
-    if not name:
-        raise client.FieldError({"name": "API名を入力してください"})
+async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
+    """保存と事前確認に共通する入力を読み、修正が必要な欄をまとめる。"""
     editing = route().startswith("edit/")
-    slug = ctx["detail"].get("slug") if editing else None
-    if not slug:
-        slug = value("api-slug").strip()
-    if not editing and not slug:
-        raise client.FieldError({"api-slug": "API識別名を入力してください"})
-    if not editing and (len(slug) > 63 or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug)):
-        raise client.FieldError(
-            {
-                "api-slug": "API識別名は63文字以内で、先頭を半角英小文字にし、英小文字・数字・単語間のハイフンで入力してください。"
-            }
-        )
+    slug = (ctx["detail"].get("slug") if editing else "") or value("api-slug").strip()
+    errors = {}
+    if not editing:
+        if not slug:
+            errors["api-slug"] = "API識別名を入力してください"
+        elif len(slug) > 63 or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug):
+            errors["api-slug"] = (
+                "API識別名は63文字以内で、半角英小文字で始め、英小文字・数字・単語間のハイフンで入力してください。"
+            )
     chosen = {env: value(env) for env in product_views.ENV if value(env)}
     if not chosen:
-        raise client.FieldError({"sandbox": "接続先を一つ以上選んでください"})
+        errors["sandbox"] = "接続先を一つ以上選んでください"
     owners = ctx["me"].get("owners", [])
     owner = owners[0] if len(owners) == 1 else ""
     if editing:
@@ -45,33 +40,46 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
     elif len(owners) > 1:
         owner = value("listing-owner")
         if not owner:
-            raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
+            errors["listing-owner"] = "提供プロジェクトを選んでください"
     for env, target in chosen.items():
         if target == product_views.PUBLIC_URL:
             url = value("url-" + env).strip()
             if not url.startswith("https://") or len(url) <= 8:
-                raise client.FieldError(
-                    {"url-" + env: "https:// で始まる公開ベースURLを入力してください"}
-                )
+                errors["url-" + env] = "https:// で始まる公開ベースURLを入力してください"
             chosen[env] = url
         else:
             assigned = ctx["me"]["targets"][target]["owner"]
             if owner and owner != assigned:
-                raise client.FieldError({env: "同じ提供プロジェクトの接続先を指定してください"})
-            owner = assigned
+                errors[env] = "同じ提供プロジェクトの接続先を指定してください"
+            owner = owner or assigned
     if not owner:
-        raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
-    tags = merged_tags(
-        value("catalog-tags"),
-        ctx.get("policy_directory", {}).get("product_tags", {}),
-        ctx["detail"].get("tags", []) if editing else [],
-    )
-    spec = await (editor or DefinitionEditor()).definition()
+        errors["listing-owner"] = "提供プロジェクトを選んでください"
+    tags = []
+    try:
+        tags = merged_tags(
+            value("catalog-tags"),
+            ctx.get("policy_directory", {}).get("product_tags", {}),
+            ctx["detail"].get("tags", []) if editing else [],
+        )
+    except client.FieldError as exc:
+        errors.update(exc.fields)
+    spec = {}
+    try:
+        spec = await (editor or DefinitionEditor()).definition()
+    except client.FieldError as exc:
+        errors.update(exc.fields)
     name = value("name").strip()
     if not name:
-        raise client.FieldError({"name": "API名を入力してください"})
+        errors["name"] = "API名を入力してください"
+    selected = {}
+    for env in chosen:
+        try:
+            selected[env] = product_views.read_offer(env, value)
+        except client.InputError as exc:
+            errors["offer-" + env + "-route"] = str(exc)
+    if errors:
+        raise client.FieldError(errors)
     info = spec["info"]
-    selected = {env: product_views.read_offer(env, value) for env in chosen}
     data = {
         "tags": tags,
         "release_note": value("release-note"),
@@ -88,42 +96,59 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
         data["responsible"] = responsible
     elif editing:
         data["responsible"] = None
+    return data
+
+
+def impact_lines(result: dict[str, Any]) -> list[str]:
+    """環境別の終了件数と仕様上の注意点を表示順に並べる。"""
+    lines = [
+        f"{label}　終了する利用権 {counts['approved']}件・審査中の申請 {counts['pending']}件"
+        for env, label in product_views.ENV.items()
+        if (counts := result["environments"].get(env)) is not None
+    ]
+    for key, label in (
+        ("warnings", "既存呼び出しへの注意"),
+        ("added", "追加"),
+        ("removed", "削除"),
+        ("changed", "変更"),
+    ):
+        lines.extend(label + "：" + entry for entry in result[key])
+    if not result["definition_changed"]:
+        lines.append("OpenAPI定義に変更はありません。")
+    else:
+        lines.append(
+            "操作の削除と必須入力の追加を自動確認しました。型や制約を含むその他の変更は定義を確認してください。"
+        )
+    return lines
+
+
+async def show_impact(editor: DefinitionEditor) -> None:
+    """編集中の版から最新の影響を取得し、入力欄を維持して表示する。"""
+    panel = document.getElementById("listing-impact")
+    revision = panel.dataset.generation
+    data = await listing_input(editor)
+    row = ctx["detail"]
+    result = await products_api.change_preview(row["id"], row["revision"], data)
+    if panel.isConnected and panel.dataset.generation == revision:
+        panel.textContent = "\n".join(impact_lines(result))
+    ctx["keep_form"] = True
+
+
+async def register(publish_now: bool = False, editor: DefinitionEditor | None = None) -> None:
+    """フォームの入力を商品として保存する。"""
+    editing = route().startswith("edit/")
+    data = await listing_input(editor)
     if editing:
         row = ctx["detail"]
         if "spec" in row:
-            previous = row.get("offers", {})
-            structural = (
-                row["spec"] != spec
-                or row.get("bindings", {}) != data["targets"]
-                or (row.get("base_path") or "") != data["base_path"]
-            )
-            defaults: dict[str, Any] = {
-                "flow": None,
-                "route": "legacy",
-                "terms": "",
-                "instructions": "",
-                "steps": [],
-                "fields": [],
-            }
-            changed = {
-                env
-                for env in previous.keys() | selected.keys()
-                if any(
-                    previous.get(env, {}).get(key, default) != selected.get(env, {}).get(key, default)
-                    for key, default in defaults.items()
-                )
-            }
-            if structural or changed or row.get("publication_stage"):
-                current = await products_api.asset(row["id"])
-                counts = current["access_counts"]
-                affected = [states for env, states in counts.items() if structural or env in changed]
-                approved = sum(states.get("approved", 0) for states in affected)
-                pending = sum(states.get("pending", 0) for states in affected)
-                scope = "全環境" if structural else "利用条件を変更した環境"
-                message = f"{scope}で利用権{approved}件と利用申請{pending}件が終了します。"
+            result = await products_api.change_preview(row["id"], row["revision"], data)
+            if any(any(counts.values()) for counts in result["environments"].values()) or row.get(
+                "publication_stage"
+            ):
+                lines = impact_lines(result)
                 if row.get("publication_stage"):
-                    message += "現在の公開申請も終了します。"
-                if not window.confirm(message + "保存しますか？"):
+                    lines.append("現在の公開申請も終了します。")
+                if not window.confirm("\n".join([*lines, "保存しますか？"])):
                     ctx["keep_form"] = True
                     return
         asset = await products_api.update_asset(row["id"], row["revision"], data)

@@ -23,6 +23,17 @@
   function fields(trigger, encoded) {
     let first;
     const region = trigger.closest("tr, form, .box") || document;
+    const summary = region.querySelector("#listing-errors");
+    const list = document.createElement("ul");
+    function focusField(input) {
+      for (let parent = input.parentElement; parent; parent = parent.parentElement)
+        if (parent.tagName === "DETAILS") parent.open = true;
+      input.focus();
+    }
+    if (summary) {
+      byId("action-feedback")?.remove();
+      for (const old of region.querySelectorAll("[aria-invalid=true]")) clearField(old);
+    }
     for (const [path, text] of Object.entries(JSON.parse(encoded))) {
       const [key, env, child] = path.split(".");
       const ids = [path, aliases[key], key.replaceAll("_", "-"), key,
@@ -30,7 +41,12 @@
       const candidates = Array.from(region.querySelectorAll("input, textarea, select"));
       const input = ids.map(id => id && byId(id)).find(el => el && region.contains(el))
         || candidates.find(el => el.id.endsWith("-" + key));
-      if (!input || !input.id) continue;
+      const item = document.createElement("li");
+      if (summary) list.append(item);
+      if (!input || !input.id) {
+        item.textContent = text;
+        continue;
+      }
       const id = input.id + "-error";
       const note = byId(id) || document.createElement("small");
       note.id = id;
@@ -41,21 +57,31 @@
       input.setAttribute("aria-invalid", "true");
       const described = (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
       input.setAttribute("aria-describedby", [...new Set([...described, id])].join(" "));
+      if (summary) {
+        const link = document.createElement("a");
+        link.href = "#" + input.id;
+        link.textContent = title + "：" + note.textContent;
+        link.addEventListener("click", event => { event.preventDefault(); focusField(input); });
+        item.dataset.control = input.id;
+        item.append(link);
+      }
       first ||= input;
     }
-    if (first) {
-      for (let parent = first.parentElement; parent; parent = parent.parentElement)
-        if (parent.tagName === "DETAILS") parent.open = true;
-      first.focus();
-    }
+    if (summary) {
+      const heading = document.createElement("h2");
+      heading.textContent = "入力内容を確認してください";
+      summary.className = "notice error";
+      summary.replaceChildren(heading, list);
+      summary.hidden = false;
+      summary.focus();
+    } else if (first) focusField(first);
   }
   document.addEventListener("focusin", event => {
     if (event.target.matches(".console-tools :focus-visible")) {
       event.target.scrollIntoView({block: "nearest", inline: "nearest"});
     }
   });
-  document.addEventListener("input", event => {
-    const input = event.target;
+  function clearField(input) {
     if (input.getAttribute("aria-invalid") === "true") {
       byId(input.id + "-error")?.remove();
       input.removeAttribute("aria-invalid");
@@ -63,6 +89,16 @@
       if (other.length) input.setAttribute("aria-describedby", other.join(" "));
       else input.removeAttribute("aria-describedby");
     }
+  }
+  document.addEventListener("input", event => {
+    const input = event.target;
+    clearField(input);
+    const summary = byId("listing-errors");
+    if (!summary || summary.hidden) return;
+    for (const item of summary.querySelectorAll("li[data-control]")) {
+      if (item.dataset.control === input.id) item.remove();
+    }
+    if (!summary.querySelector("li")) summary.hidden = true;
   });
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
@@ -73,7 +109,7 @@
     const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"], #selected-tags'),
       group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
     return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
-      tag: focused.tagName, groups, flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>
+      tag: focused.tagName, groups, sections: editor ? Array.from(editor.querySelectorAll("details[id][open]"), el => el.id) : [], flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>
         ({id:el.id, flow:el.dataset.flow, selected:el.dataset.selected || "0"})) : [], values: editor ? controls(editor).map(el =>
         ({id:el.id, value:el.value, checked:el.checked, files:el.files})) : []};
   }
@@ -89,6 +125,7 @@
     if (draft) {
       const editor = document.querySelector("[data-editor]");
       if (!editor) return;
+      for (const id of snapshot.sections || []) if (byId(id)) byId(id).open = true;
       for (const [id, children] of snapshot.groups) byId(id)?.replaceChildren(...children);
       controls(editor).forEach((el, index) => {
         const saved = snapshot.values[index];

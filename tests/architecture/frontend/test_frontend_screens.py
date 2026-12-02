@@ -159,6 +159,26 @@ def test_all_screen_layouts_measure_spacing_before_and_after_expansion():
     assert "assert_action_spacing(page)" in calls("test_table_action_clearance")
 
 
+def test_task_cards_use_shared_history_action():
+    """一覧にある全タスクカードが、表示位置を記憶する共通の詳細操作を経由する。"""
+    root = ROOT / "packages/frontend/src/web_app"
+    cards = []
+    for path in project_files(root, ".py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(node, ast.Call):
+                continue
+            attrs = {kw.arg: kw.value for kw in node.keywords}
+            classes = attrs.get("classes")
+            if isinstance(classes, ast.Constant) and "task-ticket" in str(classes.value).split():
+                cards.append((path, attrs))
+    assert cards
+    for path, attrs in cards:
+        handler = attrs.get("on_click")
+        assert isinstance(handler, ast.Call) and ast.unparse(handler.func) == "action", path
+        assert [ast.unparse(arg) for arg in handler.args[:2]] == ["open_ticket", "key"], path
+        assert ast.unparse(attrs["id"]) == "'ticket-' + key", path
+
+
 def test_table_containers_provide_shared_block_spacing():
     """共通の一覧表とスクロール表の上下に、通常のスタイルで最低8pxを確保する。"""
     sheet = ROOT / "packages/frontend/src/web_app/components/list_layout.css"
