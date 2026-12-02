@@ -12,7 +12,7 @@
 | [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a6c57172c71d330b08426853384d2ed41) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bd1cfd5a8b9ee0fb91e12d64e3c640eea) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b01dd94f329e98c41e4173be69ffe8551) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Runtime-OriginKey`](#r-originkey10cf34fb) | `AWS::SecretsManager::Secret` |
@@ -129,7 +129,7 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `8aefb0cdd4af7516f559c2179d3b6a13dff3327414d0dd3d6a75c014878c264a.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `dbad828c0d31cf9a836272e2bd0d0e3a0c48c23877b61828a72ce4ddefed4648.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
@@ -158,7 +158,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapicurrentversion898cca4bd1cfd5a8b9ee0fb91e12d64e3c640eea"></a>
+<a id="r-runtimeapicurrentversion898cca4b01dd94f329e98c41e4173be69ffe8551"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -172,7 +172,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bd1cfd5a8b9ee0fb91e12d64e3c640eeaCommit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B01dd94f329e98c41e4173be69ffe8551Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 

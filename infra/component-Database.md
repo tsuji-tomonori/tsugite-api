@@ -10,7 +10,7 @@
 | --- | --- |
 | [`TsugiteApi-Database`](#r-database) | `AWS::DSQL::Cluster` |
 | [`TsugiteApi-Database-Migration`](#r-migrationc13a4580) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f324d386b9938e6cbeef17f418a177a32e3c) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f324cdee04761ca502bf27e3923053f2d6f6) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Database-Migration-ServiceRole`](#r-migrationserviceroled1a96261) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`](#r-migrationserviceroledefaultpolicyadf9dcd5) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Database-Migration-migration`](#r-databasemigrationmigration0da171fd) | `AWS::Lambda::Alias` |
@@ -60,7 +60,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `218884e51daa6a743673e9bcfe9058940c49eb3931daa4b54a9989272115f926.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `de23b2bf55e2c007ad3c5d43a3f85d6eef495a2f2990c920e58b67a93eb5b03f.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `admin` |
 | `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
@@ -84,7 +84,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Database-Migration` |
 
-<a id="r-databasemigrationcurrentversiondda7f324d386b9938e6cbeef17f418a177a32e3c"></a>
+<a id="r-databasemigrationcurrentversiondda7f324cdee04761ca502bf27e3923053f2d6f6"></a>
 
 ## `TsugiteApi-Database-Migration-CurrentVersion`
 
@@ -97,7 +97,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F324d386b9938e6cbeef17f418a177a32e3cCommit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F324cdee04761ca502bf27e3923053f2d6f6Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -155,7 +155,7 @@
 | `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Database.ResourceArn}` |
 | `PolicyDocument.Statement[2].Action` | ポリシー文書。 | `s3:PutObject` |
 | `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/a4f3861065a34e548e7b6998e9651858/05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6.json` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-Specifications.Arn}/specs/a4f3861065a34e548e7b6998e9651858/db89485a927d84421afade6b641237af99b4a63f3dc5f6ebd441bd2d2f6156c4.yaml` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `MigrationServiceRoleDefaultPolicyADF9DCD5` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Database-Migration-ServiceRole}` |
@@ -226,14 +226,14 @@
 | `DependsOn[22]` | 先に作成するリソース | `TsugiteApi-Chat-Worker` |
 | `DependsOn[23]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole-DefaultPolicy` |
 | `DependsOn[24]` | 先に作成するリソース | `TsugiteApi-Chat-WorkerRole` |
-| `CatalogSample.digest` | AWS公開仕様に説明なし | `05b50e517ec4b073be4fc30ccc89d728ad4cafc94bc694fcaad4031e4b9b59c6` |
+| `CatalogSample.digest` | AWS公開仕様に説明なし | `db89485a927d84421afade6b641237af99b4a63f3dc5f6ebd441bd2d2f6156c4` |
 | `CatalogSample.id` | AWS公開仕様に説明なし | `a4f3861065a34e548e7b6998e9651858` |
 | `CatalogSample.name` | AWS公開仕様に説明なし | `配送追跡（配備サンプル）` |
 | `CatalogSample.product` | AWS公開仕様に説明なし | `parcel-tracking` |
 | `CatalogSample.slug` | AWS公開仕様に説明なし | `tsugite-sample-parcel` |
 | `CatalogSample.target` | AWS公開仕様に説明なし | `stock-sandbox` |
 | `ChatRoleArn` | AWS公開仕様に説明なし | `${GetAtt:TsugiteApi-Chat-WorkerRole.Arn}` |
-| `Revision` | AWS公開仕様に説明なし | `68bcf107ce4a44d38ca0a8df7fe7c6d1eaa0a5600961a6bbfb6c2831c912745b` |
+| `Revision` | AWS公開仕様に説明なし | `7cb2c98b4e7d1095ca0bfbb48e9f8b0b7b070dcde0ebae9640979c38a315ff8f` |
 | `RuntimeRoleArn` | AWS公開仕様に説明なし | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
 | `ServiceToken` | Amazon トピック ARN や Lambda 関数 ARN などのサービストークン。 | `${GetAtt:TsugiteApi-Database-SchemaProvider-framework-onEvent.Arn}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
