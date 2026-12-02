@@ -12,6 +12,7 @@ from app.apis.governance.keys import key_assets, metadata
 from app.core import credential_policy as policy
 from app.core.access_token import encode, machine_actor, may_use
 from app.core.auth import check_member, identify_session
+from app.core.browser_session import require_binding
 from app.core.workspace import populate, private_project, stopped, units
 from app.dependencies import DB, User
 from app.schemas import outputs
@@ -201,7 +202,7 @@ TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
         },
     },
     openapi_extra={
-        "x-design-auth": "フォームのsubject_tokenにログイン済み利用者のアクセストークンを指定し、本人が利用可能な認証情報に交換します。",
+        "x-design-auth": "ログイン時に発行したブラウザーCookieと、フォームのsubject_tokenに指定した同じ画面用アクセストークンを照合して交換します。",
         "requestBody": {
             "required": True,
             "content": {
@@ -275,6 +276,7 @@ async def oauth_exchange(
     ):
         return error("invalid_request", "利用者のアクセストークンが必要です")
     try:
+        require_binding(request, form["subject_token"])
         actor = populate(db, identify_session(db, form["subject_token"]))
         request.state.trace_id = actor.trace_id
         request.state.actor_id = actor.subject

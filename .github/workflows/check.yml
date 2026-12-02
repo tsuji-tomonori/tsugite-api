@@ -343,6 +343,8 @@ jobs:
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。
       - run: uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser
+      #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
+      - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml
       #: 生のテスト証跡にも認証値を残さない。
       - name: テスト成果物の認証情報をマスク
         id: mask_test_artifacts

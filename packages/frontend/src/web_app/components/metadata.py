@@ -18,17 +18,18 @@ BUILTIN_ROUTES = {"department": "departments", "project": "projects"}
 
 
 def field_list() -> None:
-    """項目とデータパーツの利用状態を表示する。"""
+    """項目の種類と値の公開範囲を表示する。"""
     data = ctx.get("workspace")
     if not data:
         return
     labels = {item["key"]: item["label"] for item in data["metadata_fields"]}
     with t.section(classes="box"):
         if data["admin"]:
-            link("項目を追加", "metadata/create", button=True)
+            with t.div(classes="directory-toolbar"):
+                link("項目を追加", "metadata/create", button=True)
         with t.div(classes="resource-table"), t.table(aria_label="メタデータ項目"):
             with t.thead(), t.tr():
-                for label in ("項目", "キー", "データパーツ", "値の公開範囲"):
+                for label in ("項目", "キー", "項目の種類", "値の公開範囲"):
                     t.th(label, scope="col")
                 if data["admin"]:
                     t.th("設定", scope="col")
@@ -41,7 +42,7 @@ def field_list() -> None:
                         t.td(key)
                         with t.td():
                             if item["builtin"]:
-                                t.span("使用中", classes="metadata-badge")
+                                t.span("標準項目", classes="metadata-badge")
                             else:
                                 t.span("任意項目")
                         scope = "全利用者" if item["public_values"] else "所属者・管理者"
@@ -89,7 +90,7 @@ def asset_tag_editor(dictionary: dict[str, Any]) -> None:
             placeholder="配送｜配達 送り状 shipment delivery",
         )
         t.p("公開時に商品名・説明・OpenAPIと照合します。変更は次の公開から適用されます。")
-        btn("分類辞書を保存", save, primary=True)
+        btn("分類辞書を保存", save, intent="execute")
 
 
 def field_editor() -> None:
@@ -163,5 +164,5 @@ def field_editor() -> None:
         )
         t.p("リーダーには、担当するグループとその配下のメンバーが所属している値が見えます。")
         with t.div(classes="btn-grouping"):
-            btn("保存", save, primary=True)
+            btn("保存", save, intent="execute")
             link("キャンセル", "metadata", button=True)

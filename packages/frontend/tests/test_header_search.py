@@ -10,7 +10,7 @@ from test_required_guide import PortalModule
 def test_superseded_suggestions(portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch) -> None:
     """検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。"""
     header = portal_module("components.header_search")
-    view = header.Suggestions()
+    view = header.Suggestions([])
     field = Mock(isConnected=True)
     panel = field.form.querySelector.return_value
 
@@ -34,7 +34,7 @@ def test_suggestions_show_ranked_links_and_handle_failure(
 ) -> None:
     """両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。"""
     header = portal_module("components.header_search")
-    view = header.Suggestions()
+    view = header.Suggestions([])
     field = Mock(isConnected=True)
     panel = field.form.querySelector.return_value
     document = Mock()
@@ -63,12 +63,51 @@ def test_suggestions_show_ranked_links_and_handle_failure(
     assert panel.appendChild.call_args.args[0].textContent == "候補が見つかりませんでした。"
 
 
+def test_screen_shortcuts(portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch) -> None:
+    """権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。"""
+    header = portal_module("components.header_search")
+    registry = portal_module("routing.screen_registry")
+    user = {
+        "admin": False,
+        "owners": [],
+        "metadata_fields": [{"key": "cost", "label": "費用区分", "builtin": False}],
+    }
+    view = header.Suggestions(registry.menu_shortcuts(registry.menu(user)))
+    assert view.matching_screens("ユーザー管理") == []
+    assert header.Suggestions(
+        registry.menu_shortcuts(registry.menu({**user, "admin": True}))
+    ).matching_screens("ユーザー管理") == [("ユーザー管理", "members")]
+    assert view.matching_screens("費用") == [("費用区分", "attributes/cost")]
+    assert view.matching_screens("対応待ち") == [("タスクボード", "tasks")]
+    titles = ["旧API", "API一覧", "API", "最新API", "全API"]
+    ranked = header.Suggestions([(str(n), title, "") for n, title in enumerate(titles)])
+    assert ranked.matching_screens("api") == [
+        ("API", "2"),
+        ("API一覧", "1"),
+        ("旧API", "0"),
+        ("最新API", "3"),
+    ]
+    field = Mock(isConnected=True)
+    panel = field.form.querySelector.return_value
+    link = Mock()
+    monkeypatch.setattr(view, "link", link)
+    monkeypatch.setattr(header.asyncio, "sleep", AsyncMock())
+
+    async def respond(params: dict[str, object]) -> dict[str, object]:
+        assert panel.hidden is False
+        assert link.call_args_list[0] == call(panel, "画面", "APIキー", "#/keys")
+        return {"items": []}
+
+    monkeypatch.setattr(header.products, "catalog", respond)
+    asyncio.run(view.update(field, "ａｐｉキー", 0))
+
+
 def test_typing_and_keyboard_navigation(
     portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。"""
     header = portal_module("components.header_search")
-    view = header.Suggestions()
+    view = header.Suggestions([])
     form, field, panel, link = Mock(), Mock(), Mock(), Mock()
     field.form = form
     form.querySelector.side_effect = {"input": field, ".search-suggestions": panel}.get

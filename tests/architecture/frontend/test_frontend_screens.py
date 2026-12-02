@@ -3,6 +3,8 @@
 import ast
 from pathlib import Path
 
+import tinycss2
+
 from ..core.case_text import KANA
 from ..core.project import ROOT, project_files
 from .frontend_screens import screen_violations
@@ -138,3 +140,64 @@ def description_errors(path: Path, source: str) -> list[str]:
                             f"{path}:{function.lineno}: 公開関数の責務を日本語で記載してください"
                         )
     return errors
+
+
+def test_all_screen_layouts_measure_spacing_before_and_after_expansion():
+    """全画面の巡回が、折りたたみの展開前後に操作と表の余白を実測することを保証する。"""
+    source = ast.parse((ROOT / "tests/e2e/browser/test_layout.py").read_text())
+    functions = {f.name: f for f in source.body if isinstance(f, ast.FunctionDef)}
+
+    def calls(name):
+        return [ast.unparse(node) for node in ast.walk(functions[name]) if isinstance(node, ast.Call)]
+
+    assert "inspect_screen(page, request.node, role, label)" in calls("test_role_screen_layout")
+    assert "assert_layout(page)" in calls("inspect_screen")
+    steps = [ast.unparse(step) for step in functions["assert_layout"].body]
+    expand = next(i for i, step in enumerate(steps) if "node.open = true" in step)
+    assert "assert_action_spacing(page)" in steps[:expand]
+    assert "assert_action_spacing(page)" in steps[expand + 1 :]
+    assert "assert_action_spacing(page)" in calls("test_table_action_clearance")
+
+
+def test_table_containers_provide_shared_block_spacing():
+    """共通の一覧表とスクロール表の上下に、通常のスタイルで最低8pxを確保する。"""
+    sheet = ROOT / "packages/frontend/src/web_app/components/list_layout.css"
+    margins = {}
+    for rule in tinycss2.parse_stylesheet(sheet.read_text(), skip_comments=True, skip_whitespace=True):
+        if rule.type != "qualified-rule":
+            continue
+        selectors = {s.strip() for s in tinycss2.serialize(rule.prelude).split(",")}
+        for declaration in tinycss2.parse_declaration_list(rule.content):
+            if declaration.type != "declaration" or declaration.lower_name != "margin-block":
+                continue
+            values = [v for v in declaration.value if v.type != "whitespace"]
+            for selector in selectors & {".resource-table", ".table-scroll"}:
+                assert 1 <= len(values) <= 2
+                assert all(v.type == "dimension" and v.lower_unit == "px" for v in values)
+                margins[selector] = min(v.value for v in values)
+    assert set(margins) == {".resource-table", ".table-scroll"}
+    assert min(margins.values()) >= 8, margins
+
+
+def test_portal_buttons_declare_their_intent():
+    """共通ボタンの配色を直書きした画面や、画面移動に実行用の配色を割り当てた箇所を検出する。"""
+    root = ROOT / "packages/frontend/src/web_app"
+    errors = []
+    for path in project_files(root, ".py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if (
+                    "btn" in node.value.split()
+                    and path.relative_to(root).as_posix() != "content/button_style.py"
+                ):
+                    errors.append(f"{path}:{node.lineno} ボタンの配色は共通関数で指定してください")
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "btn":
+                intent = next((k.value for k in node.keywords if k.arg == "intent"), None)
+                navigate = (
+                    len(node.args) > 1 and isinstance(node.args[1], ast.Name) and node.args[1].id == "go"
+                )
+                if intent is None or (
+                    navigate and not (isinstance(intent, ast.Constant) and intent.value == "view")
+                ):
+                    errors.append(f"{path}:{node.lineno} 操作に対応する役割を指定してください")
+    assert not errors, "\n".join(errors)

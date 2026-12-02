@@ -36,7 +36,13 @@ async def logout() -> None:
     config = ctx["config"]
     ctx.clear()
     ctx.update(deepcopy(INITIAL_STATE), config=config)
-    await go("home")
+    if not config["demo"]:
+        try:
+            await client.api("/auth/session", "DELETE")
+        finally:
+            await go("home")
+    else:
+        await go("home")
     if not config["demo"] and not portal_login:
         window.location.assign(
             ctx["config"]["domain"]

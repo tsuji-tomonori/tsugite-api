@@ -85,16 +85,16 @@ def enter(portal_module: Module, monkeypatch: pytest.MonkeyPatch, path: str, tre
 def test_metadata_field_directory(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch, admin: bool
 ) -> None:
-    """部署とプロジェクトは使用中のデータパーツ、任意項目は公開設定付きで一覧できる。"""
+    """部署とプロジェクトは標準項目、任意項目は公開設定付きで一覧できる。"""
     tree = metadata_directory(admin=admin)
     screen = enter(portal_module, monkeypatch, "metadata", tree)
     dom = render(screen.view)[1]
     for label in ("部署", "プロジェクト"):
-        assert "使用中" in content(row_with(dom, label))
+        assert "標準項目" in content(row_with(dom, label))
     for label, audience in (("所属会社", "所属者"), ("雇用区分", "全利用者")):
         row = row_with(dom, label)
         assert audience in content(row)
-        assert "使用中" not in content(row)
+        assert "標準項目" not in content(row)
     create = [a for a in dom.getElementsByTagName("a") if "項目を追加" in content(a)]
     assert bool(create) == admin
 

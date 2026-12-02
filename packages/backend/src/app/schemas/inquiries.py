@@ -45,3 +45,15 @@ class InquiryBoard(BaseModel):
     unanswered: list[InquiryRecord]
     #: 回答済みの問い合わせ
     answered: list[InquiryRecord]
+
+
+#: 同じ時点で取得した状態別の問い合わせ
+class InquiryBoardLanes(BaseModel):
+    #: 未回答の問い合わせ
+    unanswered: list[InquiryRecord]
+    #: 確認待ちの問い合わせ
+    awaiting: list[InquiryRecord]
+    #: 確認を終えた問い合わせ
+    completed: list[InquiryRecord]
+    #: 閲覧範囲内の確認待ち総件数
+    awaiting_count: int

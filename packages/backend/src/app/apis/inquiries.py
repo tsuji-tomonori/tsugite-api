@@ -5,10 +5,17 @@ from uuid import UUID
 from app.apis.governance.directory import audit
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
-from app.schemas.inquiries import InquiryBoard, InquiryRecord, InquiryReply, InquirySubmission
+from app.schemas.inquiries import (
+    InquiryBoard,
+    InquiryBoardLanes,
+    InquiryRecord,
+    InquiryReply,
+    InquirySubmission,
+)
 from fastapi import APIRouter, HTTPException, Query, Request
-from sqlalchemy import func, select, union_all
+from sqlalchemy import func, select, true, union_all
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import aliased
 from tsugite_db.models import Inquiry, now
 
 router = APIRouter()
@@ -64,24 +71,29 @@ def get_inquiries(
     return [result(row, actor) for row in db.scalars(inquiry_page(actor, incoming, answered, offset))]
 
 
-def inquiry_page(actor, incoming, answered, offset):
+def visible_inquiries(actor, incoming):
     query = select(Inquiry)
     if incoming:
         if not actor.admin:
             raise HTTPException(403)
     else:
         query = query.where(Inquiry.subject == actor.subject)
+    return query
+
+
+def inquiry_page(actor, incoming, answered, offset):
+    query = visible_inquiries(actor, incoming)
     if answered is not None:
         query = query.where(Inquiry.answer.is_not(None) if answered else Inquiry.answer.is_(None))
     order = Inquiry.answered_at if answered else Inquiry.at
     return query.order_by(order.desc(), Inquiry.id.desc()).offset(offset).limit(21)
 
 
-#: タスクボードの未回答列と回答済み列を同時に取得する
+#: タスクボードの問い合わせを状態別に同時取得する
 @router.get(
     "/inquiry-board",
     responses=domain_errors(403),
-    response_model=InquiryBoard,
+    response_model=InquiryBoardLanes | InquiryBoard,
     operation_id="inquiryBoard",
 )
 def inquiry_board(
@@ -93,8 +105,40 @@ def inquiry_board(
     open_offset: int = Query(0, ge=0),
     #: 回答済み列で読み飛ばす件数
     answered_offset: int = Query(0, ge=0),
+    #: 確認待ち列で読み飛ばす件数。指定すると状態別の三列を返す
+    awaiting_offset: int | None = Query(None, ge=0),
+    #: 完了列で読み飛ばす件数
+    completed_offset: int | None = Query(None, ge=0),
 ):
     pending = inquiry_page(actor, incoming, False, open_offset).subquery()
+    if awaiting_offset is not None or completed_offset is not None:
+        answered = visible_inquiries(actor, incoming).where(Inquiry.answer.is_not(None))
+        waiting = answered.where(Inquiry.awaiting_confirmation.is_(True))
+        completed = answered.where(Inquiry.awaiting_confirmation.is_not(True))
+        count = waiting.with_only_columns(func.count(Inquiry.id).label("total")).subquery()
+        order = (Inquiry.answered_at.desc(), Inquiry.id.desc())
+        pages = union_all(
+            select(pending),
+            select(waiting.order_by(*order).offset(awaiting_offset or 0).limit(21).subquery()),
+            select(completed.order_by(*order).offset(completed_offset or 0).limit(21).subquery()),
+        ).subquery()
+        item = aliased(Inquiry, pages)
+        snapshot = (
+            select(count.c.total, item)
+            .select_from(count.outerjoin(pages, true()))
+            .order_by(func.coalesce(item.answered_at, item.at).desc(), item.id.desc())
+        )
+        board = InquiryBoardLanes(unanswered=[], awaiting=[], completed=[], awaiting_count=0)
+        for total, row in db.execute(snapshot):
+            board.awaiting_count = total
+            if row is not None:
+                lane = (
+                    board.unanswered
+                    if row.answer is None
+                    else (board.awaiting if row.awaiting_confirmation else board.completed)
+                )
+                lane.append(result(row, actor))
+        return board
     done = inquiry_page(actor, incoming, True, answered_offset).subquery()
     pages = union_all(select(pending), select(done)).subquery()
     ordered = select(pages).order_by(
