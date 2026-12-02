@@ -33,3 +33,5 @@
 .guide-preview .result-table { overflow: visible; }
 .guide-preview table { min-width: 0; }
 .guide-preview .btn-grouping { flex-wrap: wrap; }
+.guide-preview details + details { margin-block-start: var(--action-gap); }
+.guide-preview details[open] > summary:not(:last-child) { margin-block-end: var(--action-gap); }
