@@ -530,7 +530,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（302項目）
+### フロントエンド（303項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -709,14 +709,15 @@
 | 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L343) |
 | 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L368) |
 | 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L390) |
-| ログの詳細は共通のリクエストIDと主体・対象、時刻、処理時間、結果を確認できる。 | 正常な記録に開始・応答時刻とHTTP 200を示す<br>接続先が利用できなかった記録にHTTP 503と理由を示す | [test_access_log_detail](../../../packages/frontend/tests/test_required_people_logs.py#L50) |
-| 詳細画面で選択中の実行について質問すると、その記録に基づく答えを読める。 | 処理時間を聞くと選んだ呼び出しのミリ秒数がわかる<br>実行者を聞くと選んだ呼び出しの主体がわかる | [test_question_about_selected_log](../../../packages/frontend/tests/test_required_people_logs.py#L89) |
-| 一覧から詳細への経路はリクエストIDと個人・監査の範囲を保つ。 | 本人のアクセスログから対象リクエストの詳細へ進める<br>部署リーダーの監査範囲を保って対象リクエストの詳細へ進める | [test_detail_links_preserve_audit_scope](../../../packages/frontend/tests/test_required_people_logs.py#L113) |
-| アクセスログ一覧の検索条件は閉じた状態で、結果表には記録と詳細へのリンクを表示する。 | — | [test_access_log_table_initial_disclosure](../../../packages/frontend/tests/test_required_people_logs.py#L126) |
-| 詳細で応答と実行者を確認し、選んだリクエストIDを付けて問い合わせを始められる。 | — | [test_open_log_detail_and_support](../../../packages/frontend/tests/test_required_people_logs.py#L149) |
-| 本人と監査担当のログは20件ずつ表示し、次ページにも同じ閲覧範囲を適用する。 | 本人の一覧を20件で区切り次ページに進める<br>監査範囲を保ったまま20件目から先の記録を取得する | [test_log_pagination_scope](../../../packages/frontend/tests/test_required_people_logs.py#L184) |
-| 業務監査で指定したリクエストIDと操作を一覧取得とJSON Lines保存の両方に使用する。 | — | [test_audit_filter_and_download](../../../packages/frontend/tests/test_required_people_logs.py#L215) |
-| 部署リーダーが監査履歴の行を開くと、部署と監査範囲を付けて照会し、詳細に対象リクエストを表示する。 | — | [test_department_audit_detail_scope](../../../packages/frontend/tests/test_required_people_logs.py#L259) |
+| 監査ログの全項目をページ上に置き、参照先をリンク、相談と照合をボタンで示す。 | — | [test_log_detail_navigation_and_actions](../../../packages/frontend/tests/test_required_people_logs.py#L33) |
+| ログの詳細は共通のリクエストIDと主体・対象、時刻、処理時間、結果を確認できる。 | 正常な記録に開始・応答時刻とHTTP 200を示す<br>接続先が利用できなかった記録にHTTP 503と理由を示す | [test_access_log_detail](../../../packages/frontend/tests/test_required_people_logs.py#L72) |
+| 詳細画面で選択中の実行について質問すると、その記録に基づく答えを読める。 | 処理時間を聞くと選んだ呼び出しのミリ秒数がわかる<br>実行者を聞くと選んだ呼び出しの主体がわかる | [test_question_about_selected_log](../../../packages/frontend/tests/test_required_people_logs.py#L111) |
+| 一覧から詳細への経路はリクエストIDと個人・監査の範囲を保つ。 | 本人のアクセスログから対象リクエストの詳細へ進める<br>部署リーダーの監査範囲を保って対象リクエストの詳細へ進める | [test_detail_links_preserve_audit_scope](../../../packages/frontend/tests/test_required_people_logs.py#L135) |
+| アクセスログ一覧の検索条件は閉じた状態で、結果表には記録と詳細へのリンクを表示する。 | — | [test_access_log_table_initial_disclosure](../../../packages/frontend/tests/test_required_people_logs.py#L148) |
+| 詳細で応答と実行者を確認し、選んだリクエストIDを付けて問い合わせを始められる。 | — | [test_open_log_detail_and_support](../../../packages/frontend/tests/test_required_people_logs.py#L171) |
+| 本人と監査担当のログは20件ずつ表示し、次ページにも同じ閲覧範囲を適用する。 | 本人の一覧を20件で区切り次ページに進める<br>監査範囲を保ったまま20件目から先の記録を取得する | [test_log_pagination_scope](../../../packages/frontend/tests/test_required_people_logs.py#L206) |
+| 業務監査で指定したリクエストIDと操作を一覧取得とJSON Lines保存の両方に使用する。 | — | [test_audit_filter_and_download](../../../packages/frontend/tests/test_required_people_logs.py#L237) |
+| 部署リーダーが監査履歴の行を開くと、部署と監査範囲を付けて照会し、詳細に対象リクエストを表示する。 | — | [test_department_audit_detail_scope](../../../packages/frontend/tests/test_required_people_logs.py#L281) |
 | 部署とプロジェクトは標準項目、任意項目は公開設定付きで一覧できる。 | 管理者には属性の追加と任意項目の編集操作が表示される<br>利用者には閲覧できる項目と値の公開範囲が表示される | [test_metadata_field_directory](../../../packages/frontend/tests/test_required_people_metadata.py#L85) |
 | 雇用区分から同じ項目の値だけを一覧し、対象グループの詳細を開ける。 | — | [test_attribute_navigation_and_values](../../../packages/frontend/tests/test_required_people_metadata.py#L102) |
 | 属性項目の保存はキーと表示名、値名の公開範囲を組織APIに渡して一覧に戻れる。 | 新しい分類キーと名称を登録して値の名称を全員に公開する<br>既存の分類キーを保ち表示名と値名の公開範囲を変更する | [test_save_attribute_definition](../../../packages/frontend/tests/test_required_people_metadata.py#L143) |
@@ -917,15 +918,15 @@
 | 部署リーダーの判断が済むまで提供者は承認できず、最終承認後に呼び出しが成功する。 | — | [test_ordered_review](../../../tests/e2e/browser/test_requirement_flows.py#L183) |
 | 拒否を記録した対象APIを管理者が一時停止し、許可済みの呼び出しだけを対象別に止められる。 | — | [test_admin_stops_target_after_denial](../../../tests/e2e/browser/test_requirement_flows.py#L249) |
 | 利用者が2ページ目の1件を開き、同じリクエストIDで質問と問い合わせを送れる。 | — | [test_access_log_detail_and_support](../../../tests/e2e/browser/test_requirement_flows.py#L292) |
-| 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L348) |
-| 部署リーダーが配下の別人の呼び出しを監査し、リーダー解除後は詳細を再表示できない。 | — | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L394) |
-| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L434) |
-| 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L476) |
-| 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L502) |
-| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L537) |
-| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L609) |
-| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L679) |
-| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L735) |
+| 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L351) |
+| 部署リーダーが配下の別人の呼び出しを監査し、リーダー解除後は詳細を再表示できない。 | — | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L397) |
+| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L437) |
+| 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L483) |
+| 申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L509) |
+| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L544) |
+| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L616) |
+| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L686) |
+| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L742) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L13) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L13) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L29) |

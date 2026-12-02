@@ -30,6 +30,28 @@ def log_record(*, status: int = 200, error_code: str | None = None) -> Record:
     }
 
 
+def test_log_detail_navigation_and_actions(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """監査ログの全項目をページ上に置き、参照先をリンク、相談と照合をボタンで示す。"""
+    logs = portal_module("components.logs")
+    path = "audit-logs/trace-441"
+    monkeypatch.setattr(logs, "route", lambda: path)
+    logs.ctx.update(me={"admin": True}, log_detail=(path, log_record(), "", ""))
+    _, dom = render(logs.detail_view)
+    table = dom.getElementsByTagName("table")[0]
+    assert "table-scroll" not in table.parentNode.getAttribute("class").split()
+    assert {content(el): el.getAttribute("href") for el in dom.getElementsByTagName("a")} == {
+        "監査履歴一覧へ戻る": "#/audit-logs",
+        "対象APIを開く": "#/api/inventory",
+    }
+    assert [content(el) for el in dom.getElementsByTagName("button")] == [
+        "このIDで問い合わせる",
+        "このIDでチャットに質問",
+        "業務操作履歴で照合",
+    ]
+
+
 @pytest.mark.parametrize(
     ("status", "reason"),
     [

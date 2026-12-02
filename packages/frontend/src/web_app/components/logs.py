@@ -92,11 +92,12 @@ def detail_view() -> None:
     path, row, unit, view = detail
     key = row["request_id"]
     if view in ("inquiry", "chat"):
-        t.a("アクセスログの詳細へ戻る", href="#/" + detail_path(key, unit, audit=audit))
+        label = "監査履歴の詳細へ戻る" if audit else "アクセスログの詳細へ戻る"
+        t.a(label, href="#/" + detail_path(key, unit, audit=audit))
         chat_views.home(ctx, render, log=row, path=path, inquiry_only=view == "inquiry")
         return
     t.a(back, href=listing)
-    with t.div(classes="box table-scroll log-detail"):
+    with t.div(classes="box log-detail"):
         with t.table(aria_label="呼び出しの詳細"):
             with t.tbody():
                 for label, data in detail_fields(row):
@@ -105,8 +106,8 @@ def detail_view() -> None:
                         t.td(data)
     with t.div(classes="btn-grouping log-links"):
         for label, target in (("このIDで問い合わせる", "inquiry"), ("このIDでチャットに質問", "chat")):
-            t.a(label, href="#/" + detail_path(key, unit, target, audit=audit))
+            btn(label, go, detail_path(key, unit, target, audit=audit), intent="view")
         if ctx["me"]["admin"]:
-            btn("対象APIを開く", go, "api/" + row["asset_id"], intent="view")
+            t.a("対象APIを開く", href="#/api/" + row["asset_id"])
         if can_audit(ctx["me"]):
             btn("業務操作履歴で照合", trace_lookup, key, intent="view")

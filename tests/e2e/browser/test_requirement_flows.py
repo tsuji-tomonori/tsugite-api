@@ -17,7 +17,7 @@ from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
-from tests.support.list_layout import visible_table_ratio
+from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
 
 PortalSession = tuple[httpx.Client, Page, Callable[[Page | Locator, str, str], None]]
@@ -275,7 +275,7 @@ def test_admin_stops_target_after_denial(portal_session: PortalSession) -> None:
     expect(page.get_by_text("条件に一致するアクセスログはありません。")).to_be_visible()
     navigate(page, "監査履歴")
     page.get_by_role("row").filter(has_text=denied.headers["x-request-id"]).click()
-    page.get_by_role("button", name="対象APIを開く").click()
+    page.get_by_role("link", name="対象APIを開く").click()
     stop = page.get_by_role("button", name=re.compile(r"API.*一時停止|全アクセス.*停止"))
     expect(stop).to_be_visible()
     page.on("dialog", lambda dialog: dialog.accept())
@@ -328,14 +328,17 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
     expect(detail).not_to_contain_text(ids[1])
     expect(detail).to_contain_text("成功（HTTP 200）")
     page.reload()
-    expect(detail).to_contain_text("呼び出し開始")
-    capture(page, "log-detail", "選択した1件の時刻・結果・識別子")
-    page.get_by_role("link", name="このIDでチャットに質問").click()
+    expect(detail).to_contain_text("呼び出し開始", timeout=30_000)
+    for width in (1366, 390, 320):
+        page.set_viewport_size({"width": width, "height": 640})
+        assert_table_fits_page(detail)
+    capture(page.locator("html"), "log-detail", "アクセスログ詳細の全項目と操作")
+    page.get_by_role("button", name="このIDでチャットに質問").click()
     page.get_by_label("質問", exact=True).fill("処理に何ミリ秒かかった？")
     page.get_by_role("button", name="送信", exact=True).click()
     expect(page.get_by_role("log")).to_contain_text(" ms")
     page.get_by_role("link", name="アクセスログの詳細へ戻る").click()
-    page.get_by_role("link", name="このIDで問い合わせる").click()
+    page.get_by_role("button", name="このIDで問い合わせる").click()
     page.get_by_label("問い合わせ内容").fill("この呼び出しを確認してください")
     page.get_by_role("button", name="問い合わせを送信").click()
     expect(page.get_by_role("status")).to_contain_text("受付番号")
@@ -456,7 +459,11 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     detail = page.get_by_role("table", name="呼び出しの詳細")
     for value in (trace, "consumer", "HTTP 200"):
         expect(detail).to_contain_text(value)
-    capture(detail, "trace-access-detail", f"アクセスログ詳細　{trace}・consumer・HTTP 200")
+    assert_table_fits_page(detail)
+    capture(page.locator("html"), "trace-access-detail", f"監査履歴詳細　{trace}・consumer・HTTP 200")
+    page.get_by_role("button", name="このIDで問い合わせる").click()
+    page.get_by_role("link", name="監査履歴の詳細へ戻る").click()
+    expect(detail).to_contain_text(trace)
     page.get_by_role("button", name="業務操作履歴で照合").click()
     page.locator("summary").filter(has_text="検索条件").click()
     expect(page.get_by_label("リクエストID", exact=True)).to_have_value(trace)

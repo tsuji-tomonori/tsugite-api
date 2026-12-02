@@ -92,7 +92,14 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             leader.get_by_label("承認・却下理由").fill("対象環境を再確認してください")
             capture(leader, "delegate", "提供者から委任された企画部リーダーが、個人申請と利用目的を確認")
             leader.once("dialog", lambda dialog: dialog.accept())
-            leader.get_by_role("button", name="却下", exact=True).click()
+            with leader.expect_response(
+                lambda response: (
+                    response.request.method == "POST"
+                    and response.url == f"{url}/api/requests/{row['id']}"
+                )
+            ) as decision:
+                leader.get_by_role("button", name="却下", exact=True).click()
+            assert decision.value.ok
             expect(leader.get_by_text("申請状態を更新しました")).to_be_visible()
             assert api.get(f"/api/invoke/{asset}/sandbox/finance/items", headers=user).status_code == 403
             api.put(
