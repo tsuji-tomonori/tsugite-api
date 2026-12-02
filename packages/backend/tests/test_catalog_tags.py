@@ -77,7 +77,7 @@ def test_classification_metadata(portal):
     url = "/api/workspace/product-tags"
     settings = portal.get("/api/workspace", headers=admin).raise_for_status().json()["product_tags"]
     assert "在庫" in settings["definitions"] and settings["revision"] == 0
-    assert "product_tags" not in portal.get("/api/workspace", headers=user).json()
+    assert portal.get("/api/workspace", headers=user).json()["product_tags"] == settings
     assert portal.put(url, headers=user, json=settings).status_code == 403
     assert portal.put(url, headers=admin, json=settings).raise_for_status().json()["revision"] == 1
     assert portal.put(url, headers=admin, json=settings).status_code == 409
@@ -160,3 +160,41 @@ def test_default_dictionary_on_sample_products():
         tags = classify(asset, DEFAULT_DEFINITIONS)
         assert label in tags, (slug, tags)
         assert ("営業日" in tags) == (slug == "business-calendar")
+
+
+def test_tag_policy_keeps_existing_labels(portal):
+    """辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。"""
+    admin, owner = headers(portal, "admin"), headers(portal, "provider")
+    item = (
+        portal.post("/api/apis", headers=owner, json={**FORM, "tags": ["既存"]})
+        .raise_for_status()
+        .json()
+    )
+    policy = {"definitions": {"在庫": "棚卸"}, "allow_custom": False}
+    settings = (
+        portal.put("/api/workspace/product-tags", headers=admin, json=policy).raise_for_status().json()
+    )
+    settings.pop("allow_custom")
+    assert (
+        not portal.put("/api/workspace/product-tags", headers=admin, json=settings)
+        .raise_for_status()
+        .json()["allow_custom"]
+    )
+    edited = (
+        portal.put(
+            "/api/apis/" + item["id"],
+            headers=owner,
+            params={"revision": item["revision"]},
+            json={**FORM, "tags": ["既存", "在庫"]},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert edited["tags"] == ["既存", "在庫"]
+    for slug, tags in (("known", ["在庫"]), ("automatic", [])):
+        assert (
+            portal.post(
+                "/api/apis", headers=owner, json={**FORM, "slug": slug, "tags": tags}
+            ).status_code
+            == 201
+        )

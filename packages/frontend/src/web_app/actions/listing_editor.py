@@ -9,6 +9,7 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
+from components.tag_picker import merged_tags
 from js import window
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
@@ -19,6 +20,9 @@ from actions.listing_data import publication
 
 async def register(publish_now: bool = False, editor: DefinitionEditor | None = None) -> None:
     """フォームの入力を商品として保存する。"""
+    name = value("name")
+    if not name:
+        raise client.FieldError({"name": "API名を入力してください"})
     editing = route().startswith("edit/")
     slug = ctx["detail"].get("slug") if editing else None
     if not slug:
@@ -57,6 +61,11 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
             owner = assigned
     if not owner:
         raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
+    tags = merged_tags(
+        value("catalog-tags"),
+        ctx.get("policy_directory", {}).get("product_tags", {}),
+        ctx["detail"].get("tags", []) if editing else [],
+    )
     spec = await (editor or DefinitionEditor()).definition()
     name = value("name").strip()
     if not name:
@@ -64,11 +73,7 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
     info = spec["info"]
     selected = {env: product_views.read_offer(env, value) for env in chosen}
     data = {
-        "tags": [
-            tag.strip()
-            for tag in value("catalog-tags").replace("、", ",").replace("，", ",").split(",")
-            if tag.strip()
-        ],
+        "tags": tags,
         "release_note": value("release-note"),
         "offers": selected,
         "base_path": value("base-path"),

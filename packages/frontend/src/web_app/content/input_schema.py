@@ -57,6 +57,7 @@ MANDATORY = {
     "period-date",
     "period-time",
     "policy-visibility",
+    "product-tag-policy",
     "profile-full-name",
     "project",
     "publication-mode",

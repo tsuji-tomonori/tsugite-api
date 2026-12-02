@@ -22,6 +22,8 @@ class MetadataSettings(Input):
 class AssetTagDictionary(Input):
     #: 編集対象の版番号
     revision: int = Field(default=0, ge=0)
+    #: 提供者が辞書にない商品タグを追加できるか
+    allow_custom: bool = True
     #: タグ名とその説明・代表語の対応
     definitions: dict[
         AssetTag, Annotated[str, StringConstraints(min_length=1, max_length=300, pattern=r"^[^\r\n]+$")]
