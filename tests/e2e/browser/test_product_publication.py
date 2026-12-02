@@ -50,6 +50,17 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(owner.get_by_role("button", name="棚卸を削除")).to_have_count(0)
         tags.fill("棚卸")
         owner.get_by_role("button", name="タグを追加").click()
+        generate = owner.get_by_role("button", name="入力内容からタグを自動入力")
+        generate.click()
+        expect(owner.get_by_role("button", name="在庫を削除")).to_have_count(1)
+        expect(owner.get_by_role("button", name="棚卸を削除")).to_be_visible()
+        generate.click()
+        expect(owner.locator("#tag-status")).to_have_text("一致するタグはすべて入力済みです。")
+        capture_image(
+            request.node, "publication", owner, "tag-preview", "登録前に自動入力したタグと手入力のタグ"
+        )
+        owner.get_by_role("button", name="在庫を削除").click()
+        expect(owner.get_by_role("button", name="在庫を削除")).to_have_count(0)
         for name in ("sandbox", "staging", "production"):
             owner.locator("#" + name).select_option("sample-" + name)
         prod = owner.locator(".offer-editor").last

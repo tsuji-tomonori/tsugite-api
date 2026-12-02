@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Train Id
+        example: T12
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 0
           title: Maximum
         description: 遅延時間（分）の上限
+        example: 0
       responses:
         '200':
           description: Successful Response

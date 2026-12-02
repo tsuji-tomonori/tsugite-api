@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from actions.definition_preview import DefinitionEditor
@@ -19,36 +18,36 @@ from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
 from components.tag_picker import tag_picker
 
-SAMPLE = {
-    "openapi": "3.0.3",
-    "info": {"title": "在庫照会", "version": "1.0.0"},
-    "paths": {
-        "/items": {
-            "get": {"summary": "在庫一覧を取得", "responses": {"200": {"description": "在庫一覧"}}}
-        },
-        "/items/{sku}": {
-            "get": {
-                "summary": "商品コードで在庫を取得",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "sku",
-                        "required": True,
-                        "schema": {"type": "string"},
-                        "example": "TS-01",
-                    }
-                ],
-                "responses": {
-                    "200": {"description": "該当商品の在庫"},
-                    "404": {"description": "商品が見つかりません"},
-                },
-            }
-        },
-    },
-}
+SAMPLE = """openapi: 3.0.3
+info:
+  title: 在庫照会
+  version: 1.0.0
+paths:
+  /items:
+    get:
+      summary: 在庫一覧を取得
+      responses:
+        '200':
+          description: 在庫一覧
+  /items/{sku}:
+    get:
+      summary: 商品コードで在庫を取得
+      parameters:
+      - in: path
+        name: sku
+        required: true
+        schema:
+          type: string
+        example: TS-01
+      responses:
+        '200':
+          description: 該当商品の在庫
+        '404':
+          description: 商品が見つかりません
+"""
 
 
-def listing_identity(item: dict[str, Any]) -> None:
+def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None = None) -> None:
     """商品識別子と基本情報の欄を表示する。"""
     field("API名", "name", text=item.get("name", ""))
     if item.get("slug"):
@@ -75,7 +74,7 @@ def listing_identity(item: dict[str, Any]) -> None:
     with t.details(classes="description-preview"):
         t.summary("説明のプレビュー")
         preview = t.description_preview(source=source)
-    tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}))
+    tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}), definition)
 
 
 def inventory_form(asset: dict[str, Any] | None = None) -> None:
@@ -97,7 +96,8 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
         document.getElementById("url-" + env).required = input_rule("public-base-url", public)
 
     with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
-        listing_identity(item)
+        definition = DefinitionEditor()
+        listing_identity(item, definition)
         policy = ctx.get("publication_policy", {})
         if policy.get("guidelines"):
             t.h3("提供ガイドライン")
@@ -181,7 +181,6 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             text=item.get("base_path", ""),
             placeholder="/inventory/v1",
         )
-        definition = DefinitionEditor()
         with t.div(id="definition-editor"):
             with t.label(classes="field"):
                 t.span("OpenAPIファイル（YAML・JSON、500KB以内）")
@@ -197,9 +196,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             with t.label(classes="field"):
                 t.span("OpenAPI定義（貼り付け・修正）")
                 t.textarea(
-                    json.dumps(item.get("spec", SAMPLE), ensure_ascii=False, indent=2)
-                    if asset or ctx["config"]["demo"]
-                    else "",
+                    item.get("yaml_text", SAMPLE if ctx["config"]["demo"] else ""),
                     id="spec",
                     required=input_rule("spec"),
                     classes="form-control",
@@ -207,6 +204,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                     on_input=definition.changed,
                     on_change=definition.changed,
                 )
+            t.small("パス・クエリの各入力と本文の各形式に、呼び出しに使える入力例を指定してください。")
             t.p(id="spec-status", role="status", aria_live="polite")
         if asset:
             if asset.get("publication_stage"):

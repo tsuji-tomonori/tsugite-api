@@ -6,7 +6,7 @@ POST `/api/definition-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewDefinition` · [preview_definition:63](../../../packages/backend/src/app/apis/catalog/register.py#L63)
+共通 · `previewDefinition` · [preview_definition:72](../../../packages/backend/src/app/apis/catalog/register.py#L72)
 
 ## 入力
 
@@ -117,6 +117,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.browser_session.require_binding`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.openapi.path_items`
+- `app.core.spec_examples.check_examples`
+- `app.core.spec_examples.input_examples`
+- `app.core.spec_examples.resolved`
+- `app.core.spec_examples.validate_input`
 - `app.core.spec_validation.check_references`
 - `app.core.spec_validation.check_schema`
 - `app.core.spec_validation.document_validator`

@@ -1,5 +1,7 @@
 """分類辞書と商品タグの変更を公開・検索APIで再生する。"""
 
+import json
+
 import pytest
 
 from tests.support.catalog import FORM, headers
@@ -41,6 +43,19 @@ def test_publication_tag_search(states, portal):
                 .raise_for_status()
                 .json()
             )
+        elif op == "preview":
+            expected = set(state["dictionary"]["#set"])
+            payload = {
+                "name": form["name"],
+                "summary": form["summary"],
+                "source": json.dumps(form["spec"]),
+            }
+            result = (
+                portal.post("/api/tag-preview", headers=owner, json=payload).raise_for_status().json()
+            )
+            assert set(result["tags"]) == expected
+            saved = portal.get(url, headers=owner).raise_for_status().json()
+            assert saved["revision"] == row["revision"] and saved["tags"] == row["tags"]
         elif op == "configure":
             portal.put(
                 "/api/workspace/product-tags",

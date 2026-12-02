@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Currency
+        example: JPY
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 1
           title: Maximum
         description: 円換算レートの上限
+        example: 1
       responses:
         '200':
           description: Successful Response

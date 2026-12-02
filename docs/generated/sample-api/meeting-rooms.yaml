@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Room Id
+        example: R101
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 8
           title: Maximum
         description: 定員の上限
+        example: 8
       responses:
         '200':
           description: Successful Response

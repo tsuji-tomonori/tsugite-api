@@ -52,6 +52,7 @@ paths:
         schema:
           type: string
           title: Inspection Id
+        example: I01
       responses:
         '200':
           description: Successful Response
@@ -105,6 +106,7 @@ paths:
           default: 0
           title: Maximum
         description: 不良数の上限
+        example: 0
       responses:
         '200':
           description: Successful Response

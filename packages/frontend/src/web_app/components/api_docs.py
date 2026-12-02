@@ -271,9 +271,8 @@ def option_list(
 def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, entered: str = "") -> None:
     """パラメーターの入力欄を表示する。"""
     schema = resolve(spec, param.get("schema", {}))
-    sample = param.get("example")
-    if sample is None and isinstance(schema, dict):
-        sample = schema.get("example", schema.get("default"))
+    field = next(iter(param["content"].values())) if param.get("content") else param
+    sample = explicit_example(spec, field, schema.get("default") if isinstance(schema, dict) else None)
     with t.label(classes="field"):
         required = input_rule("trial-param", bool(param.get("required")), path=param["in"] == "path")
         t.span(param["name"] + "（" + param["in"] + "）" + ("（必須）" if required else "（任意）"))
@@ -286,14 +285,14 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, en
                 t.option("選択してください", value="")
                 for val in schema["enum"]:
                     t.option(stringify(val), value=stringify(val), selected=stringify(val) == entered)
-            return
-        t.input(
-            id=element_id,
-            value=entered,
-            classes="form-control",
-            required=required,
-            placeholder=stringify(sample) if sample is not None else type_name(spec, schema),
-        )
+        else:
+            t.input(
+                id=element_id,
+                value=entered,
+                classes="form-control",
+                required=required,
+                placeholder=stringify(sample) if sample is not None else type_name(spec, schema),
+            )
 
     if sample is not None:
 
@@ -320,14 +319,30 @@ def curl_command(url: str, options: dict[str, Any]) -> str:
     )
 
 
-def body_example(spec: dict[str, Any], media: dict[str, Any]) -> Any:
-    """明示した入力例を優先し、例がない場合は型に合う本文を組み立てる。"""
+def explicit_example(spec: dict[str, Any], media: dict[str, Any], fallback: Any) -> Any:
+    """入力項目または参照先スキーマから明示された入力例を選ぶ。"""
     if "example" in media:
         return media["example"]
     for entry in media.get("examples", {}).values():
         resolved = resolve(spec, entry)
         if isinstance(resolved, dict) and "value" in resolved:
             return resolved["value"]
+
+    schema = resolve(spec, media.get("schema", {}))
+    if isinstance(schema, dict):
+        if "example" in schema:
+            return schema["example"]
+        if schema.get("examples"):
+            return schema["examples"][0]
+    return fallback
+
+
+def body_example(spec: dict[str, Any], media: dict[str, Any]) -> Any:
+    """過去に登録した例のない本文に限りスキーマから値を組み立てる。"""
+    missing = object()
+    value = explicit_example(spec, media, missing)
+    if value is not missing:
+        return value
 
     def sample(node: Any, depth: int) -> Any:
         schema = resolve(spec, node)

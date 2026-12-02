@@ -536,6 +536,38 @@
       "userAllows": true
     }
   ],
+  "definition.saveTest": [
+    {
+      "accepted": false,
+      "example": "",
+      "source": "",
+      "stored": ""
+    },
+    {
+      "accepted": false,
+      "example": "missing",
+      "source": "json",
+      "stored": ""
+    },
+    {
+      "accepted": true,
+      "example": "valid",
+      "source": "json",
+      "stored": "yaml"
+    },
+    {
+      "accepted": false,
+      "example": "invalid",
+      "source": "yaml",
+      "stored": "yaml"
+    },
+    {
+      "accepted": true,
+      "example": "valid",
+      "source": "yaml",
+      "stored": "yaml"
+    }
+  ],
   "directory.transferTest": [
     {
       "operation": "init",
@@ -2108,6 +2140,105 @@
       },
       "manual": true,
       "op": "approve",
+      "phase": "live"
+    }
+  ],
+  "producttags.previewTest": [
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "init",
+      "phase": "draft"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "preview",
+      "phase": "draft"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": []
+      },
+      "manual": false,
+      "op": "submit",
+      "phase": "pending"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "approve",
+      "phase": "live"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "configure",
+      "phase": "live"
+    },
+    {
+      "allowCustom": true,
+      "dictionary": {
+        "#set": [
+          "荷物"
+        ]
+      },
+      "labels": {
+        "#set": [
+          "在庫",
+          "配送"
+        ]
+      },
+      "manual": false,
+      "op": "preview",
       "phase": "live"
     }
   ],

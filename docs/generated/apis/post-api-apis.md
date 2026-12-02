@@ -6,7 +6,7 @@ POST `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `register` · [register:77](../../../packages/backend/src/app/apis/catalog/register.py#L77)
+共通 · `register` · [register:97](../../../packages/backend/src/app/apis/catalog/register.py#L97)
 
 ## 入力
 
@@ -137,8 +137,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:31](../../../packages/backend/src/app/apis/catalog/register.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:97](../../../packages/backend/src/app/apis/catalog/register.py#L97) |
+| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:40](../../../packages/backend/src/app/apis/catalog/register.py#L40) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:117](../../../packages/backend/src/app/apis/catalog/register.py#L117) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
@@ -181,17 +181,23 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.settings`
 - `app.core.config.targets`
 - `app.core.diagnostics.asset_object`
+- `app.core.openapi.path_items`
 - `app.core.product_tags.tag_dictionary`
 - `app.core.product_tags.validate_manual_tags`
 - `app.core.publication.resolve_person`
 - `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`
+- `app.core.spec_examples.check_examples`
+- `app.core.spec_examples.input_examples`
+- `app.core.spec_examples.resolved`
+- `app.core.spec_examples.validate_input`
 - `app.core.spec_validation.check_references`
 - `app.core.spec_validation.check_schema`
 - `app.core.spec_validation.document_validator`
 - `app.core.spec_validation.pointer`
 - `app.core.spec_validation.schema_failure`
 - `app.core.spec_validation.validate_definition`
+- `app.core.spec_yaml.dump_spec`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

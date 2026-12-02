@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from actions.listing_data import publication, review_publication
@@ -94,8 +93,10 @@ def policy_form(
 def download_spec(asset: dict[str, Any]) -> None:
     """商品のOpenAPI定義を保存する。"""
     parts = window.Array.new()
-    parts.push(json.dumps(asset["spec"], ensure_ascii=False, indent=2))
-    save_blob(window.Blob.new(parts), asset["name"] + ".openapi.json")
+    parts.push(asset["yaml_text"])
+    options = window.Object.new()
+    options.type = "application/yaml"
+    save_blob(window.Blob.new(parts, options), asset["name"] + ".openapi.yaml")
 
 
 def publication_actions(a: dict[str, Any]) -> None:
@@ -159,7 +160,7 @@ def detail_page() -> None:
         if a["published"]:
             t.a("利用申請へ進む", href="#/apply/" + a["id"], classes=button_classes("view"))
         t.button(
-            "OpenAPI定義をダウンロード（JSON）",
+            "OpenAPI定義をダウンロード（YAML）",
             type="button",
             classes=button_classes("execute"),
             on_click=lambda event: download_spec(a),
