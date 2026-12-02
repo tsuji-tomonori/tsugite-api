@@ -254,6 +254,8 @@ class CatalogPage(BaseModel):
 
 #: 審査段階の宛先と実務担当
 class TaskStage(BaseModel):
+    #: チャットで共有できる段階固有のタスク識別子
+    task_id: str = ""
     #: 段階番号
     node: int
     #: 承認先の指定

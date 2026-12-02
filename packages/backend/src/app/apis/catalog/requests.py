@@ -24,6 +24,10 @@ def requests(
     #: 対象APIの識別子
     asset_id: str = "",
 ):
+    return visible_requests(actor, db, incoming, asset_id)
+
+
+def visible_requests(actor, db, incoming, asset_id="", key=None):
     last_decision = (
         select(Event.detail)
         .where(
@@ -46,6 +50,8 @@ def requests(
     elif not actor.leads:
         stmt = stmt.where(Asset.owner.in_(actor.owners) | (Access.status == "pending"))
     stmt = stmt.options(defer(Asset.spec))
+    if key is not None:
+        stmt = stmt.where(Access.id == key)
     if asset_id:
         stmt = stmt.where(Access.asset_id == asset_id)
     return [

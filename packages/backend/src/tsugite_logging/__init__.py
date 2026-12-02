@@ -15,7 +15,7 @@ _context: ContextVar[dict] = ContextVar("lambda_context")
 
 RESOURCE_IDS = frozenset(
     """
-    key key_id project principal subject inquiry_id unit unit_id asset_id job_id request_id
+    task_key key key_id project principal subject inquiry_id unit unit_id asset_id job_id request_id
     accession bundle_code carton_code count_id currency dispatch_id hold_id inspection_id listing_id
     loan_id meter_id order_id parcel plan_id presale_id refill_id return_id room_id sku station_id
     store_code train_id wave_id
@@ -33,7 +33,7 @@ CHOICES = {
     "environment": {"sandbox", "staging", "production"},
     "kind": {"api", "organization", "unit", "access", "publication"},
 }
-PRIVATE = frozenset({"q", "username", "tag", "cursor", "persona", "tail", "action"})
+PRIVATE = frozenset({"q", "username", "tag", "cursor", "source", "persona", "tail", "action"})
 REVIEWED = RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE
 
 
