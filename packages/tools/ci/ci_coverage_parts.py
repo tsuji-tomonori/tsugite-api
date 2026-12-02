@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 ARTIFACTS = Path("artifacts")
@@ -14,7 +15,7 @@ def part_name(suite):
     return suite.replace("/", "-") + ".sqlite"
 
 
-def run_parts(suites, *, pytest_args=()):
+def run_parts(suites, *, pytest_args: Sequence[str] = ()):
     from coverage import CoverageData
 
     PARTS.mkdir(parents=True, exist_ok=True)

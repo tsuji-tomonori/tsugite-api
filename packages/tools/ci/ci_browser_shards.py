@@ -121,7 +121,9 @@ def merge_shards(source: Path, destination: Path, count: int, commit: str):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, target)
     combined.write()
-    executed = sorted(Path(name).as_posix() for name in combined.measured_files() if combined.lines(name))
+    executed = sorted(
+        Path(name).as_posix() for name in combined.measured_files() if combined.lines(name)
+    )
     coverage_path.with_suffix(".json").write_text(json.dumps(executed) + "\n")
     ElementTree.ElementTree(reports).write(destination / JUNIT, encoding="utf-8")
 
