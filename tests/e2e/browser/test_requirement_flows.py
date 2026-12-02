@@ -16,7 +16,7 @@ from playwright.sync_api import Locator, Page, expect, sync_playwright
 from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.catalog_journey import approve_in_browser, browser_evidence, navigate
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
 
@@ -144,7 +144,9 @@ def test_release_history(portal_session: PortalSession) -> None:
     assert browser is not None
     editor = browser.new_page()
     open_portal(api, editor, "提供チーム")
-    editor.goto(str(api.base_url).rstrip("/") + "/#/edit/" + first["id"])
+    navigate(editor, "提供するAPI")
+    editor.get_by_role("link", name="在庫", exact=True).click()
+    editor.get_by_role("button", name="内容を編集").click()
     editor.locator("#spec").fill(json.dumps(update["spec"]))
     editor.get_by_role("button", name="変更の影響を確認").click()
     expect(editor.locator("#listing-impact")).to_contain_text("追加：GET /health")
@@ -153,14 +155,16 @@ def test_release_history(portal_session: PortalSession) -> None:
     capture(editor, "change-impact", "保存前の環境別影響件数とOpenAPI差分")
     editor.locator("#release-note").fill("稼働状況を追加")
     expect(editor.locator("#listing-impact")).to_be_empty()
+    editor.get_by_role("button", name="変更の影響を確認").click()
+    expect(editor.locator("#listing-impact")).to_contain_text("追加：GET /health")
+    editor.get_by_role("button", name="変更を保存").click()
+    expect(
+        editor.get_by_text("下書きを保存しました。仕様を確認して公開してください。", exact=True)
+    ).to_be_visible()
+    editor.get_by_role("button", name="公開申請する").click()
+    approve_in_browser(browser, editor, str(api.base_url).rstrip("/"), "在庫")
+    expect(editor.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
     editor.close()
-    api.put(
-        url,
-        headers=owner,
-        params={"revision": first["revision"]},
-        json={**update, "release_note": "稼働状況を追加"},
-    ).raise_for_status()
-    publish_asset(api, url, owner).raise_for_status()
     open_portal(api, page, "利用チーム")
     navigate(page, "APIカタログ")
     page.get_by_role("link", name="在庫", exact=True).click()
@@ -244,6 +248,11 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200
     capture(page, "approved", "部署リーダーに続いて提供者が最終承認した申請")
+    page.get_by_label("取消理由").fill("利用を終了")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="権限を取り消す").click()
+    expect(page.get_by_text("判断理由　利用を終了")).to_be_visible()
+    assert api.get(path, headers=call).status_code == 403
 
 
 def test_admin_stops_target_after_denial(portal_session: PortalSession) -> None:
@@ -478,6 +487,11 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     for action in ("invoke.start", "invoke.end"):
         expect(history.get_by_role("row").filter(has_text=action)).to_contain_text(trace)
     capture(history, "trace-audit", f"業務操作履歴　{trace} の呼び出し開始と終了")
+    page.locator("summary").filter(has_text="検索条件").click()
+    page.get_by_label("操作", exact=True).select_option("invoke.end")
+    page.get_by_role("button", name="絞り込む").click()
+    expect(history.get_by_role("row").filter(has_text="invoke.start")).to_have_count(0)
+    expect(history.get_by_role("row").filter(has_text="invoke.end")).to_contain_text(trace)
 
 
 def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None:

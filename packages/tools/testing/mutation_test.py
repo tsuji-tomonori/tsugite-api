@@ -28,12 +28,12 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
-        "decision-types",
-        "診断が出た行を照合しない",
-        "packages/tools/testing/compare_decision_types.py",
-        "line in lines",
-        "True",
-        "packages/tools/tests/test_compare_decision_types.py::test_relevant_diagnostic_requires_rule_and_line",
+        "manual-e2e",
+        "業務操作の追試がスキップされても成功に数える",
+        "tests/architecture/frontend/test_guide_coverage.py",
+        '("skipped", "failure", "error")',
+        '("failure", "error")',
+        "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
     ),
     Mutation(
         "frontend",
@@ -1844,6 +1844,14 @@ MUTATIONS = (
         'mkdir -- "$work"',
         'git clone --quiet --local "$source" "$work"\nexit 0',
         "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
+    ),
+    Mutation(
+        "decision-types",
+        "診断が出た行を照合しない",
+        "packages/tools/testing/compare_decision_types.py",
+        "line in lines",
+        "True",
+        "packages/tools/tests/test_compare_decision_types.py::test_relevant_diagnostic_requires_rule_and_line",
     ),
 )
 
