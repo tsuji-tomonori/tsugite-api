@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "ci-scope",
+        "ブラウザー分割のJUnit欠落を合格扱いにする",
+        "packages/tools/ci/ci_browser_shards.py",
+        "if junit_nodes(report.getroot()) != Counter(selected):",
+        "if False:",
+        "packages/tools/tests/test_ci_browser_shards.py::test_missing_or_duplicate_junit_is_rejected",
+    ),
+    Mutation(
         "frontend",
         "手順に対応する操作対象の赤枠を取り除く",
         "packages/frontend/src/web_app/components/guide_preview.py",

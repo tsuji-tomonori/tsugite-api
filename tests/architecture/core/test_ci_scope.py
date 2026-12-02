@@ -202,3 +202,23 @@ def test_release_policy_workflows():
     ):
         assert merge.index(required) < merge.index('echo "merged=true"')
     assert "deployed-e2e" in deploy["jobs"]["notify"]["needs"]
+
+
+def test_browser_shards_are_required_before_acceptance():
+    """ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。"""
+    jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
+    browser = jobs["browser"]
+    assert browser["strategy"]["matrix"]["shard"] == [0, 1]
+    assert browser["strategy"]["fail-fast"] is False
+    assert "browser" in jobs["test"]["needs"]
+    steps = jobs["test"]["steps"]
+    merge = next(
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 2 --merge" in step.get("run", "")
+    )
+    labels = next(i for i, step in enumerate(steps) if "--browser-report" in step.get("run", ""))
+    acceptance = next(
+        i for i, step in enumerate(steps) if "requirement_evidence --plan" in step.get("run", "")
+    )
+    assert merge < labels < acceptance
+    assert steps[merge]["if"] == steps[labels]["if"] == "needs.browser.result == 'success'"
+    assert not steps[merge].get("continue-on-error", False)

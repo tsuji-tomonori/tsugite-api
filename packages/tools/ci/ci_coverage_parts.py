@@ -14,7 +14,7 @@ def part_name(suite):
     return suite.replace("/", "-") + ".sqlite"
 
 
-def run_parts(suites):
+def run_parts(suites, *, pytest_args=()):
     from coverage import CoverageData
 
     PARTS.mkdir(parents=True, exist_ok=True)
@@ -34,6 +34,7 @@ def run_parts(suites):
             f"--junitxml={junit}",
             f"--given-md={prefix}.md",
             f"--given-html={prefix}.html",
+            *pytest_args,
         ]
         result = subprocess.run(command, env={**os.environ, "COVERAGE_FILE": str(part.resolve())})
         if result.returncode:
