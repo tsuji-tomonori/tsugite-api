@@ -98,6 +98,7 @@
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | R | R | — |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | R | — | — | — | — | R | R | — | — | — | R | — | — | — | — | — | — | R | — |
+| 共有キーから閲覧可能なタスクの詳細を取得する<br>[GET `/api/tasks/{task_key}`](../apis/get-api-tasks-task_key.md) | R | R | — | — | — | — | R | R | — | — | — | R | R | — | — | — | — | — | R | — |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | — | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | — | C | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -199,6 +200,7 @@
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |
+| 共有キーから閲覧可能なタスクの詳細を取得する<br>[GET `/api/tasks/{task_key}`](../apis/get-api-tasks-task_key.md) | — | — | — | — | R |
 | 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | R | — | — | — | R |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | — | — | — | R |
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | R | — | — | — | R |

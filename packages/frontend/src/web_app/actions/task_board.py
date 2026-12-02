@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
+from urllib.parse import quote, unquote
 
 from apis import access, client, messages, products
 from js import document, window
@@ -12,6 +13,45 @@ from runtime.portal_ui import ctx, value
 async def load_board(_page: str) -> None:
     """閲覧者に許可された申請と問い合わせを一緒に取得する。"""
     await fetch_board(ctx.get("active_board_offsets", {}))
+
+
+def task_path(key: str, source: str = "") -> str:
+    """審査中の申請だけ検索先を添えて詳細URLを作る。"""
+    return "#/tasks/" + key + ("/" + quote(source, safe="/") if source else "")
+
+
+async def load_ticket(page: str) -> None:
+    """直接開いたタスクを現在の閲覧権限で取得する。"""
+    if "active_board_offsets" in ctx:
+        await load_board("tasks")
+        return
+    key, _, source_path = page.removeprefix("tasks/").partition("/")
+    source = unquote(source_path)
+    board: dict[str, Any] = {"offsets": {}}
+    ctx["board"] = board
+    if not key:
+        return
+    try:
+        row = await messages.shared_task(key, source)
+    except client.ResponseError as exc:
+        if exc.status != 404:
+            raise
+    else:
+        board["remote_task"] = (key, row)
+        board["share_path"] = task_path(key, source)
+
+
+async def copy_task(path: str, summary: str) -> None:
+    """チャットへ貼り付けるタスクキー・件名・絶対URLをコピーする。"""
+    key = path.removeprefix("#/tasks/").partition("/")[0]
+    url = str(window.location.origin) + str(window.location.pathname) + path
+    try:
+        await window.navigator.clipboard.writeText(f"[{key}] {summary}\n{url}")
+    except Exception as exc:
+        raise client.InputError(
+            "コピーできませんでした。タスクキーと件名、アドレス欄のURLを選択してコピーしてください。"
+        ) from exc
+    ctx["message"] = "✓ タスクキー・件名・リンクをコピーしました"
 
 
 async def fetch_board(offsets: dict[str, int]) -> None:
@@ -76,10 +116,17 @@ async def process_card(
         ctx.pop("active_board_offsets", None)
         updated = ctx.get("board")
         if updated is not None and updated is not board and "anchor" in board:
-            updated.update(scope=board.get("scope", "all"), anchor=board["anchor"])
+            updated.update(
+                scope=board.get("scope", "all"),
+                anchor=board["anchor"],
+                share_path=board.get("share_path", "#/tasks"),
+            )
             if ctx["message"]:
                 updated["return_notice"] = (ctx["message"], ctx["error"])
             window.history.back()
+        elif updated is not None and updated is not board and "remote_task" in board:
+            window.history.replaceState(None, "", "#/tasks")
+            ctx["loaded_hash"] = "#/tasks"
 
 
 async def choose_assignee(params: dict[str, Any], field_id: str) -> None:
@@ -134,26 +181,32 @@ def restore_board_history() -> bool:
     if not board or not (anchor := board.get("anchor")):
         return False
     key, top, scroll = anchor
-    if window.history.state == "ticket-" + key and "last_detail" in board:
+    target = str(window.location.hash)
+    path = board.get("share_path", "#/tasks")
+    if target == path and window.history.state == "ticket-" + key and "last_detail" in board:
         board["selected"] = board["last_detail"]
         window.scrollTo(0, 0)
-    elif not window.history.state:
+    elif target == "#/tasks" and ctx.get("loaded_hash") == path and not window.history.state:
         board.pop("selected", None)
         if notice := board.pop("return_notice", None):
             ctx["message"], ctx["error"] = notice
         asyncio.get_running_loop().call_soon(focus_ticket, key, top, scroll)
     else:
         return False
+    ctx["loaded_hash"] = target
     return True
 
 
-async def open_ticket(key: str, detail: Callable[..., None], *args: Any) -> None:
+async def open_ticket(
+    key: str, path: str, summary: str, detail: Callable[..., None], *args: Any
+) -> None:
     """元のカードの高さと履歴を記録して詳細へ進む。"""
     board = ctx["board"]
     button = document.getElementById("ticket-" + key)
     board["anchor"] = (key, button.getBoundingClientRect().top, window.scrollY)
     await select_task(detail, *args)
-    board["last_detail"] = board["selected"]
+    board.update(last_detail=board["selected"], share_path=path, summary=summary)
     window.history.replaceState(None, "", window.location.hash)
-    window.history.pushState("ticket-" + key, "", window.location.hash)
+    window.history.pushState("ticket-" + key, "", path)
+    ctx["loaded_hash"] = path
     window.scrollTo(0, 0)

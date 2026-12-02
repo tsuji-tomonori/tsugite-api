@@ -26,7 +26,7 @@ def target(db, actor, kind, key, node, revision):
         if not asset.publication_request or not reviewer(asset, actor):
             raise HTTPException(403)
         state = json.loads(asset.publication_request)
-        stages = publication_tasks(state, actor, asset.owner)
+        stages = publication_tasks(asset.id, state, actor, asset.owner)
         applicant = state["applicant"]
     else:
         row = db.get(Access, key)

@@ -3,7 +3,14 @@
 from collections.abc import Callable
 from typing import Any
 
-from actions.task_board import board_page, change_review_scope, open_ticket, select_task
+from actions.task_board import (
+    board_page,
+    change_review_scope,
+    copy_task,
+    open_ticket,
+    select_task,
+    task_path,
+)
 from content.portal_labels import LABEL
 from puepy import t
 from routing.portal_navigation import load
@@ -15,7 +22,13 @@ from components.task_detail import history_detail, inquiry_detail, review_detail
 
 
 def ticket(
-    key: str, kind: str, summary: str, detail: Callable[..., None], *args: Any, context: str = ""
+    key: str,
+    kind: str,
+    summary: str,
+    detail: Callable[..., None],
+    *args: Any,
+    path: str = "#/tasks",
+    context: str = "",
 ) -> None:
     """種別と概要をひとつのボタンにまとめ、キーボードでも詳細を開けるようにする。"""
     with t.article(classes="task-card", id=key):
@@ -23,7 +36,7 @@ def ticket(
             type="button",
             classes="task-ticket",
             id="ticket-" + key,
-            on_click=action(open_ticket, key, detail, *args),
+            on_click=action(open_ticket, key, path, summary, detail, *args),
         ):
             t.span(kind, classes="task-kind")
             if context:
@@ -34,7 +47,13 @@ def ticket(
 def inquiry_ticket(row: dict[str, Any], actionable: bool) -> None:
     """受付番号に対応する質問の概要を表示する。"""
     ticket(
-        "inquiry-" + row["inquiry_id"], "問い合わせ", row["question"], inquiry_detail, row, actionable
+        "inquiry-" + row["inquiry_id"],
+        "問い合わせ",
+        row["question"],
+        inquiry_detail,
+        row,
+        actionable,
+        path=task_path("INQ-" + row["inquiry_id"]),
     )
 
 
@@ -50,6 +69,42 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
                 btn("次へ", board_page, source, offset + 20, intent="view")
 
 
+def task_detail_page() -> None:
+    """共有リンクまたは一覧から開いた一件のタスクを描画する。"""
+    board = ctx.get("board") or {}
+    with t.section(classes="task-detail", aria_label="タスク詳細"):
+        if "anchor" in board or "selected" in board:
+            btn("タスクボードに戻る", select_task, intent="view")
+        else:
+            t.a("タスクボードに戻る", href="#/tasks")
+        detail: Callable[..., None]
+        args: tuple[Any, ...]
+        if remote := board.get("remote_task"):
+            key, row = remote
+            if "inquiry_id" in row:
+                summary = row["question"]
+                detail, args = inquiry_detail, (row, ctx["me"]["admin"] and row["answer"] is None)
+            elif "action" in row:
+                summary = row["name"]
+                detail, args = history_detail, (row,)
+            else:
+                publication = "asset_name" not in row
+                summary = row["name"] if publication else row["asset_name"]
+                stage = next(s for s in row["tasks"] if "REV-" + s["task_id"] == key)
+                detail, args = review_detail, (row, publication, stage)
+        elif selected := board.get("selected"):
+            detail, args = selected
+            summary = board.get("summary", "")
+        else:
+            t.p("タスクが見つからないか、閲覧権限がありません。")
+            return
+        path = board.get("share_path", "#/tasks")
+        if path != "#/tasks":
+            t.small("タスクキー　" + path.removeprefix("#/tasks/").partition("/")[0])
+            btn("タスクキー・件名・リンクをコピー", copy_task, path, summary, intent="view")
+        detail(*args)
+
+
 def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
@@ -57,11 +112,8 @@ def task_board() -> None:
     if board is None:
         btn("再読み込み", load, intent="view")
         return
-    if selected := board.get("selected"):
-        detail, args = selected
-        with t.section(classes="task-detail", aria_label="タスク詳細"):
-            btn("タスクボードに戻る", select_task, intent="view")
-            detail(*args)
+    if board.get("selected"):
+        task_detail_page()
         return
     t.a("通知一覧に戻る", href="#/notifications")
     admin = ctx["me"]["admin"]
@@ -118,6 +170,9 @@ def task_board() -> None:
                         row,
                         publication,
                         stage,
+                        path=task_path("REV-" + stage["task_id"], kind + "/" + row["id"])
+                        if stage.get("task_id")
+                        else "#/tasks",
                         context=(
                             f"受付番号 {row['id'][:8]}"
                             if publication
@@ -151,11 +206,12 @@ def task_board() -> None:
             for index, row in enumerate(reviews):
                 if row.get("final", True):
                     ticket(
-                        f"review-{index}",
+                        f"review-{row.get('id', index)}",
                         review_kind(row["action"].startswith("publication.")),
                         row["name"],
                         history_detail,
                         row,
+                        path=task_path("REV-" + row["id"]) if row.get("id") else "#/tasks",
                     )
             if not any(row.get("final", True) for row in reviews) and not completed:
                 t.p("完了したタスクはありません。", classes="muted")
@@ -165,11 +221,12 @@ def task_board() -> None:
             t.h2("途中段階の判断履歴")
             for index, row in enumerate(intermediates):
                 ticket(
-                    f"step-{index}",
+                    f"step-{row.get('id', index)}",
                     review_kind(row["action"].startswith("publication.")),
                     row["name"],
                     history_detail,
                     row,
+                    path=task_path("REV-" + row["id"]) if row.get("id") else "#/tasks",
                 )
     if "history" in board:
         pager("問い合わせ", "history", board["history"])
