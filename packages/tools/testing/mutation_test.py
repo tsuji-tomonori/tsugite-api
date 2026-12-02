@@ -29,6 +29,22 @@ class Mutation:
 MUTATIONS = (
     Mutation(
         "backend",
+        "従来キーの画面選択でセッション照合を省く",
+        "packages/backend/src/app/apis/governance/keys.py",
+        "        require_binding(request, credentials.credentials)",
+        "        pass",
+        "packages/backend/tests/test_auth.py::test_browser_selected_legacy_key",
+    ),
+    Mutation(
+        "frontend",
+        "本人の管理者権限を剥奪した後も管理画面に残す",
+        "packages/frontend/src/web_app/actions/members.py",
+        '    if not grant and row["subject"] == ctx["me"]["subject"]:',
+        "    if False:",
+        "packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor",
+    ),
+    Mutation(
+        "backend",
         "画面操作でブラウザーセッションの照合を省く",
         "packages/backend/src/app/core/auth.py",
         "        require_binding(request, credentials.credentials)",

@@ -11,6 +11,7 @@ from app.apis.governance.directory import audit, manages
 from app.core import credential_policy
 from app.core.access_token import resolve
 from app.core.auth import Actor, bearer, check_member, identify_session
+from app.core.browser_session import require_binding
 from app.core.catalog import record
 from app.core.workspace import allowed_audience, ancestry, populate, private_project, units
 from app.dependencies import DB, User
@@ -202,6 +203,8 @@ def invoker(
 ) -> Actor:
     if not credentials:
         raise HTTPException(401)
+    if request.headers.get("x-tsugite-key-id"):
+        require_binding(request, credentials.credentials)
     actor = invocation_actor(db, credentials.credentials, request.headers)
     request.state.trace_id = actor.trace_id
     request.state.actor_id = actor.subject

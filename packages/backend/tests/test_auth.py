@@ -248,3 +248,38 @@ def test_refresh_denial_never_opens_session(portal, monkeypatch, error, status):
     result = portal.post("/api/auth/session", headers={"Authorization": "Refresh fixture-refresh"})
     assert result.status_code == status and set(result.json()) == {"detail"}
     assert "set-cookie" not in result.headers and result.headers["cache-control"] == "no-store"
+
+
+def test_browser_selected_legacy_key(portal, request, monkeypatch, record_property):
+    """同じ承認済みの従来キーについて、画面のID指定と外部クライアントの秘密値を検証する。"""
+    from app.core.browser_session import COOKIE, binding
+
+    from tests.support.catalog import approved, headers
+
+    owner, user = headers(portal, "provider"), headers(portal, "consumer")
+    _, _, path = approved(portal, owner, user)
+    key = (
+        portal.post(
+            "/api/keys",
+            headers=user,
+            json={"project": "finance", "name": "本人用", "kind": "personal", "api_ids": []},
+        )
+        .raise_for_status()
+        .json()
+    )
+    from app.core import workspace
+
+    bindings = workspace.targets()
+    monkeypatch.setattr(workspace, "targets", lambda: bindings)
+    sign = request.getfixturevalue("signer")
+    access = sign(sub="consumer")
+    monkeypatch.setenv("TSUGITE_DEMO", "0")
+    token = {"Authorization": "Bearer " + access}
+    selected = {**token, "X-Tsugite-Key-Id": key["id"]}
+    allowed = portal.get(path, headers={**selected, "Cookie": COOKIE + "=" + binding(access)})
+    denied = portal.get(path, headers=selected)
+    external = portal.get(path, headers={**token, "X-API-Key": key["secret"]})
+    assert (allowed.status_code, denied.status_code, external.status_code) == (200, 401, 200)
+    record_property(
+        "observation", "画面キーIDと同一セッション200、Cookieなし401、外部の本人限定キーと本人認証200"
+    )

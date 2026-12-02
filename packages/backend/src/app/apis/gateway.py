@@ -89,7 +89,7 @@ def authorize(db, asset, project, environment, actor):
     include_in_schema=False,
     openapi_extra={
         "x-design-proxy": True,
-        "description": "転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は本人のトークンとX-Tsugite-Key-Idを渡します。",
+        "description": "転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は同一ブラウザーのセッションCookie、本人のトークンとX-Tsugite-Key-Idを渡します。",
         "parameters": [
             {
                 "in": "header",

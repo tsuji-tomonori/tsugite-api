@@ -6,7 +6,7 @@ DELETE `/api/keys/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `revoke_api_keys__key__delete` · [revoke:126](../../../packages/backend/src/app/apis/governance/keys.py#L126)
+共通 · `revoke_api_keys__key__delete` · [revoke:127](../../../packages/backend/src/app/apis/governance/keys.py#L127)
 
 ## 入力
 
@@ -72,8 +72,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [revoke:133](../../../packages/backend/src/app/apis/governance/keys.py#L133) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | U | 認証情報が失効済みかを設定 | revoked に代入 | [revoke:140](../../../packages/backend/src/app/apis/governance/keys.py#L140) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [revoke:134](../../../packages/backend/src/app/apis/governance/keys.py#L134) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | U | 認証情報が失効済みかを設定 | revoked に代入 | [revoke:141](../../../packages/backend/src/app/apis/governance/keys.py#L141) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
