@@ -90,7 +90,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_rights:189](../../../packages/backend/src/app/apis/catalog/register.py#L189) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:190](../../../packages/backend/src/app/apis/catalog/register.py#L190) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:210](../../../packages/backend/src/app/apis/catalog/register.py#L210) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [delete:211](../../../packages/backend/src/app/apis/catalog/register.py#L211) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
@@ -110,6 +110,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.catalog.register.close_rights`
 - `app.apis.catalog.register.delete`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -118,6 +119,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.catalog.event`
 - `app.core.catalog.record`
 - `app.core.config.local_demo`

@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-86操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+89操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -28,6 +28,8 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 特定の環境でのAPI利用を申請する | [POST `/api/apis/{key}/requests`](post-api-apis-key-requests.md) | 共通 | apply | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する | [PUT `/api/apis/{key}/suspension`](put-api-apis-key-suspension.md) | 共通 | set_suspension | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監査履歴を検索する | [GET `/api/audit`](get-api-audit.md) | 共通 | audit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| ブラウザーの画面用セッションを終了する | [DELETE `/api/auth/session`](delete-api-auth-session.md) | 共通 | close_browser_session_api_auth_session_delete | 認証不要 |
+| ログインしたブラウザーに画面用セッションを発行する | [POST `/api/auth/session`](post-api-auth-session.md) | 共通 | open_browser_session_api_auth_session_post | ログイン直後の更新トークンをAuthorizationのRefresh方式で送信する。 |
 | クライアント認証情報をアクセストークンに交換する | [POST `/api/auth/token`](post-api-auth-token.md) | 共通 | exchange_api_auth_token_post | ボディのclient_id・client_secretが必須。appでは本人のAuthorization: Bearerが必須。systemではAuthorizationを送信すると400。 |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する | [GET `/api/catalog-interest`](get-api-catalog-interest.md) | 共通 | catalog_interest_api_catalog_interest_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | カタログのAPIをページ単位で取得する | [GET `/api/catalog-page`](get-api-catalog-page.md) | 共通 | catalogPage | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -40,7 +42,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 認証情報の発行時に選べる対象と上限を取得する | [GET `/api/credentials/options`](get-api-credentials-options.md) | 共通 | options_api_credentials_options_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | クライアントシークレットを再発行する | [POST `/api/credentials/{key_id}/rotate`](post-api-credentials-key_id-rotate.md) | 共通 | rotate_api_credentials__key_id__rotate_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ポータルから短期アクセストークンを取得する | [POST `/api/credentials/{key_id}/token`](post-api-credentials-key_id-token.md) | 共通 | portal_token_api_credentials__key_id__token_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
-| 利用者のログイン情報を選択した認証情報の短期トークンに交換する | [POST `/api/credentials/{key_id}/token-exchange`](post-api-credentials-key_id-token-exchange.md) | 共通 | oauth_exchange_api_credentials__key_id__token_exchange_post | フォームのsubject_tokenにログイン済み利用者のアクセストークンを指定し、本人が利用可能な認証情報に交換します。 |
+| 利用者のログイン情報を選択した認証情報の短期トークンに交換する | [POST `/api/credentials/{key_id}/token-exchange`](post-api-credentials-key_id-token-exchange.md) | 共通 | oauth_exchange_api_credentials__key_id__token_exchange_post | ログイン時に発行したブラウザーCookieと、フォームのsubject_tokenに指定した同じ画面用アクセストークンを照合して交換します。 |
 | ダッシュボードの件数を集計する | [GET `/api/dashboard`](get-api-dashboard.md) | 共通 | dashboard_api_dashboard_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 商品に掲載するOpenAPI定義を検証する | [POST `/api/definition-preview`](post-api-definition-preview.md) | 共通 | previewDefinition | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | デモ利用者としてログインする | [POST `/api/demo/{persona}`](post-api-demo-persona.md) | デモ限定 | local_login_api_demo__persona__post | 認証不要 |
@@ -49,7 +51,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 運営への問い合わせを送信する | [POST `/api/inquiries`](post-api-inquiries.md) | 共通 | submit_inquiry_api_inquiries_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 問い合わせ本人が回答を確認して完了する | [PUT `/api/inquiries/{inquiry_id}/confirmation`](put-api-inquiries-inquiry_id-confirmation.md) | 共通 | confirmInquiry | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 問い合わせに回答する | [PUT `/api/inquiries/{inquiry_id}/reply`](put-api-inquiries-inquiry_id-reply.md) | 共通 | reply_to_inquiry_api_inquiries__inquiry_id__reply_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
-| タスクボードの未回答列と回答済み列を同時に取得する | [GET `/api/inquiry-board`](get-api-inquiry-board.md) | 共通 | inquiryBoard | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| タスクボードの問い合わせを状態別に同時取得する | [GET `/api/inquiry-board`](get-api-inquiry-board.md) | 共通 | inquiryBoard | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにDELETEリクエストを転送する | [DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](delete-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにGETリクエストを転送する | [GET `/api/invoke/{key}/{environment}/{project}/{tail}`](get-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 接続先APIにPATCHリクエストを転送する | [PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](patch-api-invoke-key-environment-project-tail.md) | 転送用（公開スキーマ外） | invoke_api_invoke__key___environment___project___tail__patch | 認証ヘッダー（Authorization: Bearer <資格情報>） |
@@ -59,6 +61,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 発行済みの認証情報を一覧する | [GET `/api/keys`](get-api-keys.md) | 共通 | list_keys_api_keys_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 従来方式のAPIキーを発行する | [POST `/api/keys`](post-api-keys.md) | 共通 | issue_api_keys_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 認証情報を失効させる | [DELETE `/api/keys/{key}`](delete-api-keys-key.md) | 共通 | revoke_api_keys__key__delete | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する | [GET `/api/managed-grants`](get-api-managed-grants.md) | 共通 | managedGrants | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監視対象に指定できるAPIの利用先を一覧する | [GET `/api/management-targets`](get-api-management-targets.md) | 共通 | management_targets_api_management_targets_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ログイン中の利用者の所属と権限を確認する | [GET `/api/me`](get-api-me.md) | 共通 | me | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 本人の利用者プロフィールを取得する | [GET `/api/me/profile`](get-api-me-profile.md) | 共通 | my_profile_api_me_profile_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |

@@ -9,11 +9,11 @@ import jwt
 
 from packages.tools.demo.seed_marketplace import CATALOG, offer
 from tests.e2e.aws.https_stock import https_stock
-from tests.e2e.aws.test_portal import live_portal
+from tests.e2e.aws.test_portal import live_portal, login_headers
 from tests.support.catalog import publish_asset
 
 
-def another_finance_user(aws, first_token):
+def another_finance_user(aws, url, first_token):
     # The live portal verifies this independently issued access token via JWKS.
     identity = jwt.decode(first_token, options={"verify_signature": False})
     idp = aws.client("cognito-idp")
@@ -23,11 +23,12 @@ def another_finance_user(aws, first_token):
     idp.admin_create_user(UserPoolId=pool, Username=name, MessageAction="SUPPRESS")
     idp.admin_set_user_password(UserPoolId=pool, Username=name, Password=password, Permanent=True)
     idp.admin_add_user_to_group(UserPoolId=pool, Username=name, GroupName="use-finance")
-    return idp.initiate_auth(
+    refresh = idp.initiate_auth(
         AuthFlow="USER_PASSWORD_AUTH",
         ClientId=identity["client_id"],
         AuthParameters={"USERNAME": name, "PASSWORD": password},
-    )["AuthenticationResult"]["AccessToken"]
+    )["AuthenticationResult"]["RefreshToken"]
+    return login_headers(url, refresh)
 
 
 def subscribe(api, product, provider, consumer, administrator):
@@ -65,19 +66,17 @@ def test_scoped_keys_reach_https(aws, resources, tmp_path, request):
         live_portal(aws, resources, tmp_path, "scoped-api-keys", binding, ca) as (url, tokens),
         httpx.Client(base_url=url + "/api/", trust_env=False) as api,
     ):
-        provider = {"Authorization": "Bearer " + tokens["owner"]}
-        consumer = {"Authorization": "Bearer " + tokens["user"]}
-        peer = {"Authorization": "Bearer " + another_finance_user(aws, tokens["user"])}
+        provider = tokens.headers("owner")
+        consumer = tokens.headers("user")
+        peer = another_finance_user(aws, url, tokens["user"])
         subject = api.get("me", headers=consumer).raise_for_status().json()["subject"]
         peer_identity = api.get("me", headers=peer).raise_for_status().json()
         assert peer_identity["projects"] == ["finance"] and peer_identity["subject"] != subject
 
         stock, read_stock = subscribe(
-            api, CATALOG[0], provider, consumer, {"Authorization": "Bearer " + tokens["administrator"]}
+            api, CATALOG[0], provider, consumer, tokens.headers("administrator")
         )
-        _, read_rates = subscribe(
-            api, CATALOG[2], provider, consumer, {"Authorization": "Bearer " + tokens["administrator"]}
-        )
+        _, read_rates = subscribe(api, CATALOG[2], provider, consumer, tokens.headers("administrator"))
         issued = {}
         for kind in ("shared", "personal"):
             issued[kind] = (
@@ -94,7 +93,7 @@ def test_scoped_keys_reach_https(aws, resources, tmp_path, request):
                 .raise_for_status()
                 .json()
             )
-        admin = {"Authorization": "Bearer " + tokens["administrator"]}
+        admin = tokens.headers("administrator")
         shared = {"Authorization": "Bearer " + issued["shared"]["secret"]}
         personal = {**consumer, "X-API-Key": issued["personal"]["secret"]}
 

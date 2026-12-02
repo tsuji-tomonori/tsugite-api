@@ -9,6 +9,9 @@ from typing import Any
 import pytest
 from test_components import elements, render
 
+from tests.formal.input_labels import EDITORS
+from tests.support.editor_labels import editor_view
+
 CASES = Path(__file__).resolve().parents[3] / "tests/formal/input_labels.json"
 
 
@@ -62,3 +65,37 @@ def test_openapi_parameter_requirement(portal_module: Callable[[str], ModuleType
             assert control.hasAttribute("required") is wanted
             label = control.parentNode.firstChild
             assert label.tagName == "span" and label.firstChild.data.startswith("code")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        pytest.param(
+            path, id=path, marks=pytest.mark.case_detail(f"{path} の保存に必要な項目を確認する")
+        )
+        for path in EDITORS
+    ],
+)
+def test_editor_required_labels(portal_module: Callable[[str], ModuleType], path: str) -> None:
+    """登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。"""
+    doc = render(editor_view(portal_module, path))[1]
+    dom = elements(doc)
+    actual = set()
+    for key, control in dom.items():
+        if control.tagName == "fieldset":
+            if control.firstChild.getAttribute("data-required") == "true":
+                assert control.firstChild.tagName == "legend"
+                actual.add(key)
+        elif control.hasAttribute("required"):
+            title = control.parentNode.firstChild
+            assert control.parentNode.tagName == "label" and title.tagName == "span", (path, key)
+            assert title.firstChild.data.strip(), (path, key)
+            if key.startswith("ppauto-"):
+                owner = control.parentNode
+                while owner.getAttribute("id").startswith("ppauto-"):
+                    owner = owner.parentNode
+                key = owner.getAttribute("id") + "/" + title.firstChild.data
+            actual.add(key)
+    assert actual == set(EDITORS[path])
+    if path == "edit/legacy":
+        assert "api-slug" in dom and not dom["api-slug"].hasAttribute("required")

@@ -96,7 +96,17 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 }
 .mode-label { color: var(--secondary); }
 .mast :focus-visible { outline-color: var(--focus); }
-.console-tools { border-bottom: 1px solid var(--line); min-height: 44px; padding: 4px 20px; gap: 18px; }
+.console-tools {
+  border-bottom: 1px solid var(--line);
+  min-height: 44px;
+  padding: 4px 20px;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-padding-inline: 8px;
+  white-space: nowrap;
+}
+.console-tools > * { flex: none; }
+.console-tools :focus-visible { outline-offset: -2px; }
 .menu-button {
   color: var(--ink); background: transparent; border: 0; border-radius: 50%; width: 44px; height: 44px;
   display: grid; place-content: center;
@@ -105,7 +115,6 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .menu-icon { width: 15px; height: 12px; border-block: 2px solid currentColor; display: grid; align-items: center; }
 .menu-icon::after { content: ""; border-top: 2px solid currentColor; }
 .crumb { gap: 12px; color: var(--secondary); }
-.crumb a { white-space: nowrap; }
 .crumb a, .asset-title { text-decoration: underline; text-decoration-color: var(--field-edge); text-underline-offset: 0.2em; font-weight: 600; }
 .crumb a:hover, .asset-title:hover { text-decoration: underline; }
 
@@ -136,6 +145,7 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .field > span { margin-bottom: 8px; }
 .scope-choice { display: block; margin-block: var(--action-gap); }
 label.compact-row { margin-block: 8px; }
+fieldset > legend[data-required="true"]::before,
 label:has(> :is(input, select, textarea)[required]) > span:first-of-type::before {
   content: "*" / "";
   color: light-dark(#b42318, #ff928a);
@@ -216,7 +226,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
   .global-search { order: 5; width: 100%; margin: 0 0 4px; }
   .mode-label, .product { display: none; }
   .project { padding-left: 6px; max-width: 23vw; }
-  .console-tools { padding-inline: 12px; }
+  .console-tools { padding-inline: 12px; gap: 8px; }
   .workspace, .workspace[data-nav="closed"] { display: block; }
   .rail { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 20px; }
   .content { padding: 16px 16px 40px; }
@@ -229,21 +239,6 @@ textarea.form-control { min-height: 76px; resize: vertical; }
   .results-head, .audit-top { flex-wrap: wrap; }
   .card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; }
 }
-@media (max-width: 30rem) {
-  .console-tools { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; }
-  .console-tools:has(.guide-shortcut) .crumb { grid-column: 1 / -1; grid-row: 2; padding: 4px 0 8px; }
-  .console-tools .guide-shortcut { grid-column: 2; grid-row: 1; padding-block: 8px; }
-}
-
-@media (max-width: 400px) {
-  .console-tools { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 8px; }
-  .console-tools .crumb, .console-tools:has(.guide-shortcut) .crumb {
-    grid-column: 2; grid-row: 1; min-width: 0; padding: 0; gap: 6px;
-  }
-  .crumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .console-tools .guide-shortcut { grid-column: 3; }
-}
-
 /* 高さが限られるときは、画面名の上余白を保ち、下の間隔を詰める。 */
 @media (max-height: 800px) {
   .page-heading { margin-bottom: 8px; }
@@ -276,12 +271,11 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 
 .btn[hidden] { display: none; }
 
-.section-links { display: flex; flex-wrap: wrap; gap: 4px; }
+.section-links { display: flex; gap: 4px; }
 .section-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 8px; }
 .section-links a[aria-current="page"] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--ink); }
 
 @media (max-width: 780px) {
-  .console-tools .section-links { order: 4; grid-column: 1 / -1; }
   #app:has(.workspace[data-nav="closed"]) .console-tools[data-section="closed"] .section-links { display: none; }
 }
 

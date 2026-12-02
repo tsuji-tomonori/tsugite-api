@@ -831,6 +831,7 @@ def test_save_confirms_only_affected_environments(
         {
             "name": "在庫",
             "spec": json.dumps(spec),
+            "name": "在庫",
             "base-path": "/v1",
             "sandbox": "test",
             "production": "live",
@@ -917,8 +918,8 @@ def test_public_url_without_assigned_target(
     action.ctx.update(me={"owners": ["supply", "sales"], "targets": {}})
     inputs.update(
         {
-            "name": "注文",
             "api-slug": "orders",
+            "name": "注文",
             "spec": '{"info":{"title":"注文"}}',
             "production": ":public-url",
         }

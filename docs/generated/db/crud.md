@@ -36,6 +36,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | C/R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | R | — | — | — | — | — | R | — | — | — | R | — | R | R | — | — | — | R | — |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -57,7 +59,7 @@
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | — | R | C/R | — | — | — | — | — | R | — |
 | 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | R | — | — | — | — | — | C | — | — | — | R | R/U | — | — | — | — | — | R | — |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | R | — | — | — | — | — | C | — | — | — | R | R/U | — | — | — | — | — | R | — |
-| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
+| タスクボードの問い合わせを状態別に同時取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
@@ -67,6 +69,7 @@
 | 発行済みの認証情報を一覧する<br>[GET `/api/keys`](../apis/get-api-keys.md) | — | R | — | — | R | — | — | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | R | R | — | — | C | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | R | — | — | R/U | — | — | C | — | — | — | R | — | — | — | — | — | — | R | — |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
 | ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | R | — | — | — | — | — | — | C | — | — | R | — | — | — | — | — | — | R | — |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | R | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — | R | R | — |
@@ -131,6 +134,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | — | — | — | — | R |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | 要確認 | — | — | — | R |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | — | — | — | — | R |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | R | — | — | — | R |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | — | — | — | R |
@@ -152,7 +157,7 @@
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | — | — | — | R |
 | 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | — | — | — | R |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | — | — | — | R |
-| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
+| タスクボードの問い合わせを状態別に同時取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
@@ -162,6 +167,7 @@
 | 発行済みの認証情報を一覧する<br>[GET `/api/keys`](../apis/get-api-keys.md) | — | — | — | — | R |
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | — | — | — | — | R |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | — | — | — | R |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | R | — | — | — | R |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | — | — | — | — | R |
 | ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | — | — | — | R |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | — | — | — | R |
@@ -182,8 +188,8 @@
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | R | — | — | — | R |
 | 自分が現在審査できる公開申請を一覧する<br>[GET `/api/publication-requests`](../apis/get-api-publication-requests.md) | — | — | — | — | R |
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
-| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
-| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
+| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R | — | — | — | R |
+| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R | — | — | — | R |
 | 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
 | 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |

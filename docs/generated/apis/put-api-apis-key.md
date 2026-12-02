@@ -145,7 +145,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_rights:190](../../../packages/backend/src/app/apis/catalog/register.py#L190) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:31](../../../packages/backend/src/app/apis/catalog/register.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:29](../../../packages/backend/src/app/core/catalog.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [edit:124](../../../packages/backend/src/app/apis/catalog/register.py#L124) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）を設定 | responsible に代入 | [edit:126](../../../packages/backend/src/app/apis/catalog/register.py#L126) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:127](../../../packages/backend/src/app/apis/catalog/register.py#L127) |
@@ -187,6 +187,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.catalog.register.close_rights`
 - `app.apis.catalog.register.edit`
 - `app.apis.catalog.register.validated_spec`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -195,6 +196,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.event`
 - `app.core.catalog.listing`

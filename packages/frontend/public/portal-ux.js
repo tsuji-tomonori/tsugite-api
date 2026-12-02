@@ -49,6 +49,11 @@
       first.focus();
     }
   }
+  document.addEventListener("focusin", event => {
+    if (event.target.matches(".console-tools :focus-visible")) {
+      event.target.scrollIntoView({block: "nearest", inline: "nearest"});
+    }
+  });
   document.addEventListener("input", event => {
     const input = event.target;
     if (input.getAttribute("aria-invalid") === "true") {

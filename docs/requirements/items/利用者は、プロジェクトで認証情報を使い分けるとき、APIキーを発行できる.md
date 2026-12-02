@@ -17,7 +17,17 @@
 > Quint entitlement.principalTest — 本人に限定した権利は別人・共有キー・システムから使えない。
 > 実装検証 test_workspace_key_console test_scoped_keys_reach_https test_legacy_credential_inventory_and_independent_revocation — 旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。
 
+<!-- AC-02 -->
+ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。
+
+> 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `keys.png`
 - 受入テスト `tests/e2e/aws/test_scoped_keys.py::test_scoped_keys_reach_https`
@@ -33,3 +43,6 @@
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 停止・範囲外・キー失効が重なる場合の判定を検査する。
+- 2026-12-02 AC-02 旧方式の発行フォームを廃止し、キーの一覧と発行窓口を一本化した。
+- 2026-12-02 AC-02 失効の確定・取消条件を要件証跡の観測結果として記録する。
+- 2026-12-02 Cognitoの更新資格で開いた画面セッションを使い、既存の利用権と業務操作を検証する。

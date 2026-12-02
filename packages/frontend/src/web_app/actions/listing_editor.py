@@ -67,6 +67,9 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
         ctx["detail"].get("tags", []) if editing else [],
     )
     spec = await (editor or DefinitionEditor()).definition()
+    name = value("name").strip()
+    if not name:
+        raise client.FieldError({"name": "API名を入力してください"})
     info = spec["info"]
     selected = {env: product_views.read_offer(env, value) for env in chosen}
     data = {
