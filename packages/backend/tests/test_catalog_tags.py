@@ -1,5 +1,7 @@
 """カタログのタグ登録と、閲覧範囲内での完全一致検索を確認する。"""
 
+import yaml
+
 from tests.support.catalog import FORM, approved, headers, publish_asset
 
 
@@ -96,9 +98,6 @@ def test_classification_metadata(portal):
 
 def test_classifier_input_fields():
     """商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。"""
-    import json
-    from types import SimpleNamespace
-
     from app.core.product_tags import classify
 
     spec = {
@@ -106,7 +105,6 @@ def test_classifier_input_fields():
         "paths": {"/v1": {"$ref": "#/components/pathItems/one"}},
         "components": {"pathItems": {"one": {"get": {"operationId": "quoteCurrency"}}}},
     }
-    asset = SimpleNamespace(name="従業員", summary="棚卸", spec=json.dumps(spec))
     definitions = {
         "人事": "従業員",
         "在庫": "棚卸",
@@ -114,15 +112,12 @@ def test_classifier_input_fields():
         "為替": "currency",
         "請求": "売掛",
     }
-    assert set(classify(asset, definitions)) == {"人事", "在庫", "顧客", "為替"}
-    assert classify(asset, {"配送": "配達"}) == []
+    assert set(classify("従業員", "棚卸", spec, definitions)) == {"人事", "在庫", "顧客", "為替"}
+    assert classify("従業員", "棚卸", spec, {"配送": "配達"}) == []
 
 
 def test_default_dictionary_on_sample_products():
     """既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。"""
-    import json
-    from types import SimpleNamespace
-
     from app.core.product_tags import DEFAULT_DEFINITIONS, classify
     from sample_api.main import PRODUCTS
 
@@ -154,10 +149,7 @@ def test_default_dictionary_on_sample_products():
     }
     for slug, label in expected.items():
         spec = PRODUCTS[slug].openapi()
-        asset = SimpleNamespace(
-            name=spec["info"]["title"], summary=spec["info"]["description"], spec=json.dumps(spec)
-        )
-        tags = classify(asset, DEFAULT_DEFINITIONS)
+        tags = classify(spec["info"]["title"], spec["info"]["description"], spec, DEFAULT_DEFINITIONS)
         assert label in tags, (slug, tags)
         assert ("営業日" in tags) == (slug == "business-calendar")
 
@@ -198,3 +190,20 @@ def test_tag_policy_keeps_existing_labels(portal):
             ).status_code
             == 201
         )
+
+
+def test_tag_preview(portal):
+    """未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。"""
+    owner = headers(portal, "provider")
+    url = "/api/tag-preview"
+    for body in (
+        {"name": "在庫"},
+        {"summary": "棚卸"},
+        {"source": yaml.safe_dump(FORM["spec"], allow_unicode=True)},
+    ):
+        assert "在庫" in portal.post(url, headers=owner, json=body).raise_for_status().json()["tags"]
+    for body in ({}, {"name": "zzzzzz"}):
+        assert portal.post(url, headers=owner, json=body).raise_for_status().json() == {"tags": []}
+    assert portal.post(url, headers=owner, json={"source": "["}).status_code == 422
+    assert portal.post(url, headers=headers(portal, "auditor"), json={}).status_code == 403
+    assert portal.get("/api/apis", headers=owner).raise_for_status().json() == []

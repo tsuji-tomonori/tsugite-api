@@ -23,10 +23,13 @@ module producttags {
     dictionary' = dictionary, allowCustom' = false, op' = "restrict" }
   action refuse = all { phase == "draft", not(allowCustom), phase' = phase,
     labels' = labels, manual' = manual, dictionary' = dictionary, allowCustom' = false, op' = "refuse" }
-  action step = any { submit, approve, withdraw, configure, edit, restrict, refuse }
+  action preview = all { phase' = phase, labels' = labels, manual' = manual,
+    dictionary' = dictionary, allowCustom' = allowCustom, op' = "preview" }
+  action step = any { preview, submit, approve, withdraw, configure, edit, restrict, refuse }
   /// 手動指定は公開しても保持し、自動分類の確定時にはその時点の候補だけが付く。
   val safe = (manual implies labels == Set("手動")) and
     ((op == "approve" and not(manual)) implies labels == dictionary)
+  run previewTest = init.then(preview).then(submit).then(approve).then(configure).then(preview)
   run restrictTest = init.then(edit).then(restrict).then(refuse)
   run classifyTest = init.then(submit).then(approve).then(configure).then(withdraw).then(submit)
     .then(approve).then(withdraw).then(edit).then(submit).then(approve)

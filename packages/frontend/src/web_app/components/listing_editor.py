@@ -47,7 +47,7 @@ paths:
 """
 
 
-def listing_identity(item: dict[str, Any]) -> None:
+def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None = None) -> None:
     """商品識別子と基本情報の欄を表示する。"""
     field("API名", "name", text=item.get("name", ""))
     if item.get("slug"):
@@ -74,7 +74,7 @@ def listing_identity(item: dict[str, Any]) -> None:
     with t.details(classes="description-preview"):
         t.summary("説明のプレビュー")
         preview = t.description_preview(source=source)
-    tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}))
+    tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}), definition)
 
 
 def inventory_form(asset: dict[str, Any] | None = None) -> None:
@@ -107,7 +107,8 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
 
     with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
         t.section(id="listing-errors", tabindex="-1", hidden=True, aria_label="入力エラー")
-        listing_identity(item)
+        definition = DefinitionEditor()
+        listing_identity(item, definition)
         with t.label(classes="field"):
             t.span("公開責任者（空欄の場合は提供プロジェクト）")
             t.input(
@@ -128,7 +129,6 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 "listing-owner",
                 options=[("", "選択してください")] + [(o, o) for o in owners],
             )
-        definition = DefinitionEditor()
         with t.div(id="definition-editor"):
             with t.label(classes="field"):
                 t.span("OpenAPIファイル（YAML・JSON、500KB以内）")

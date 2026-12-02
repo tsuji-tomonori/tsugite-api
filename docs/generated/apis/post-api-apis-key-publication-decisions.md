@@ -135,8 +135,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:198](../../../packages/backend/src/app/apis/catalog/publish.py#L198) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:209](../../../packages/backend/src/app/apis/catalog/publish.py#L209) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:219](../../../packages/backend/src/app/apis/catalog/publish.py#L219) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:111](../../../packages/backend/src/app/core/product_tags.py#L111) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:112](../../../packages/backend/src/app/core/product_tags.py#L112) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:112](../../../packages/backend/src/app/core/product_tags.py#L112) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:113](../../../packages/backend/src/app/core/product_tags.py#L113) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |

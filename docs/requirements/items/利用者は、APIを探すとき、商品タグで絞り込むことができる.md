@@ -27,7 +27,17 @@
 > Quint producttags.restrictTest — 制限を有効にした後の追加拒否と既存商品のタグを照合する。
 > 実装検証 test_publish_and_apply_from_product_page — 表示のみ：代表語による候補とタグの個別追加・削除を確認する。
 
+<!-- AC-04 -->
+提供者は登録・編集の途中で「入力内容からタグを自動入力」を押すと、入力済みのAPI名・用途と説明・OpenAPIから公開時と同じ辞書・規則で分類したタグを確認できる。既存のタグと入力途中の語を保持し、未選択の候補だけを上限まで追加する。提供者は保存前に不要な候補を削除でき、ボタン操作だけでは商品を保存しない。
+
+> Quint producttags.previewTest — 下書きと公開済み商品で現時点の辞書を使って候補を取得しても、保存済みの版とタグを維持する。
+
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
+- 公開操作 `portal/previewTags` → `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `tag-preview.png`
+
 
 - 受入テスト `packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
@@ -70,3 +80,4 @@ OpenAPIの操作タグを商品分類に流用すると、提供者が商品を�
 - 2026-12-01 非同期の商品検索から元の質問を集計できることを検証し、受付とワーカーの版間互換性を維持する。
 - 2026-12-02 商品公開の受入テストでは、定義ファイルのタイトルが必須のAPI名欄に反映されたことを確認して公開申請する。
 - 2026-12-02 分類辞書で入力候補を案内し、管理者が商品の新しい手動タグを制限できるようにした。
+- 2026-12-02 商品を登録する前に分類結果を確認し、タグを調整できるようにした。

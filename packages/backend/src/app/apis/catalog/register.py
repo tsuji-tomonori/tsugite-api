@@ -6,7 +6,7 @@ from uuid import NAMESPACE_URL, uuid5
 from app.core.catalog import asset_tags, event, listing, record
 from app.core.change_preview import definition_changes, edit_scope
 from app.core.diagnostics import asset_object
-from app.core.product_tags import validate_manual_tags
+from app.core.product_tags import classify, tag_dictionary, validate_manual_tags
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
@@ -14,7 +14,15 @@ from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
 from app.schemas import outputs
-from app.schemas.catalog import DefinitionPreview, DefinitionSource, Listing, NewListing, Register
+from app.schemas.catalog import (
+    DefinitionPreview,
+    DefinitionSource,
+    Listing,
+    NewListing,
+    Register,
+    TagPreview,
+    TagPreviewSource,
+)
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
@@ -64,6 +72,17 @@ def preview_definition(data: DefinitionSource, actor: User):
     if not actor.owners:
         raise HTTPException(403, "提供プロジェクトの権限が必要です")
     return parse_source(data.source, data.json_file)
+
+
+#: 入力中の商品情報から登録前にタグ候補を取得する
+@router.post(
+    "/tag-preview", response_model=TagPreview, responses=domain_errors(403), operation_id="previewTags"
+)
+def preview_tags(data: TagPreviewSource, actor: User, db: DB):
+    if not actor.owners:
+        raise HTTPException(403, "提供プロジェクトの権限が必要です")
+    spec = parse_source(data.source, data.json_file)["spec"] if data.source.strip() else {}
+    return {"tags": classify(data.name, data.summary, spec, tag_dictionary(db).definitions)}
 
 
 #: APIをカタログに登録する

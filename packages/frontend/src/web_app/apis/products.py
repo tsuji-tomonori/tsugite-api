@@ -65,6 +65,16 @@ async def preview_definition(source: str, json_file: bool) -> dict[str, Any]:
     )
 
 
+async def preview_tags(name: str, summary: str, source: str, json_file: bool) -> list[str]:
+    """未保存の商品内容に一致するタグを取得する。"""
+    result = await client.request_object(
+        "/tag-preview",
+        "POST",
+        {"name": name, "summary": summary, "source": source, "json_file": json_file},
+    )
+    return list(result["tags"])
+
+
 async def create_asset(data: dict[str, Any]) -> dict[str, Any]:
     """商品を登録する。"""
     return await client.request_object("/apis", "POST", data)

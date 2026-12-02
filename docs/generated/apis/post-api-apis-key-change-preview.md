@@ -6,7 +6,7 @@ POST `/api/apis/{key}/change-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewListingChange` · [preview_change:112](../../../packages/backend/src/app/apis/catalog/register.py#L112)
+共通 · `previewListingChange` · [preview_change:131](../../../packages/backend/src/app/apis/catalog/register.py#L131)
 
 ## 入力
 
@@ -132,7 +132,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:132](../../../packages/backend/src/app/apis/catalog/register.py#L132) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:151](../../../packages/backend/src/app/apis/catalog/register.py#L151) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
