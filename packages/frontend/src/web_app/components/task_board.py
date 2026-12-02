@@ -100,7 +100,7 @@ def task_detail_page() -> None:
             return
         path = board.get("share_path", "#/tasks")
         if path != "#/tasks":
-            t.small("タスクキー　" + path.removeprefix("#/tasks/").partition("?")[0])
+            t.small("タスクキー　" + path.removeprefix("#/tasks/").partition("/")[0])
             btn("タスクキー・件名・リンクをコピー", copy_task, path, summary, intent="view")
         detail(*args)
 

@@ -571,6 +571,20 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     capture(page, "pending-tasks", "種別と概要だけで見渡せる要対応のチケット")
     approval.get_by_role("button").press("Enter")
     expect(detail).to_contain_text("管理者")
+    review_url = page.url
+    assert re.search(
+        r"#/tasks/REV-[0-9a-f]{32}/publication/" + re.escape(asset["id"]) + r"$", review_url
+    )
+    browser = page.context.browser
+    assert browser
+    recipient = browser.new_page()
+    try:
+        recipient.goto(review_url)
+        recipient.get_by_role("button", name="利用チーム", exact=True).click()
+        expect(recipient.get_by_text("タスクが見つからないか、閲覧権限がありません。")).to_be_visible()
+        expect(recipient.get_by_role("button", name="タスクキー・件名・リンクをコピー")).to_have_count(0)
+    finally:
+        recipient.close()
     detail.get_by_role("button", name="この段階を承認").click()
     expect(detail.get_by_label("判断理由")).to_be_focused()
     detail.get_by_label("判断理由").fill("仕様と接続先を確認")
@@ -594,8 +608,6 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
         page.evaluate("navigator.clipboard.readText()") == f"[INQ-{inquiry_id}] {question}\n{shared_url}"
     )
     expect(detail.get_by_role("button", name="回答を確認して完了")).to_have_count(0)
-    browser = page.context.browser
-    assert browser
     reader = browser.new_page()
     try:
         reader.goto(shared_url)

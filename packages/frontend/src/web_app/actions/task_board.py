@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import quote, unquote
 
 from apis import access, client, messages, products
 from js import document, window
@@ -17,7 +17,7 @@ async def load_board(_page: str) -> None:
 
 def task_path(key: str, source: str = "") -> str:
     """審査中の申請だけ検索先を添えて詳細URLを作る。"""
-    return "#/tasks/" + key + ("?" + urlencode({"source": source}) if source else "")
+    return "#/tasks/" + key + ("/" + quote(source, safe="/") if source else "")
 
 
 async def load_ticket(page: str) -> None:
@@ -25,11 +25,11 @@ async def load_ticket(page: str) -> None:
     if "active_board_offsets" in ctx:
         await load_board("tasks")
         return
-    key, _, query = page.removeprefix("tasks/").partition("?")
-    source = parse_qs(query).get("source", [""])[0]
+    key, _, source_path = page.removeprefix("tasks/").partition("/")
+    source = unquote(source_path)
     board: dict[str, Any] = {"offsets": {}}
     ctx["board"] = board
-    if not key or "/" in key:
+    if not key:
         return
     try:
         row = await messages.shared_task(key, source)
@@ -43,7 +43,7 @@ async def load_ticket(page: str) -> None:
 
 async def copy_task(path: str, summary: str) -> None:
     """チャットへ貼り付けるタスクキー・件名・絶対URLをコピーする。"""
-    key = path.removeprefix("#/tasks/").partition("?")[0]
+    key = path.removeprefix("#/tasks/").partition("/")[0]
     url = str(window.location.origin) + str(window.location.pathname) + path
     try:
         await window.navigator.clipboard.writeText(f"[{key}] {summary}\n{url}")

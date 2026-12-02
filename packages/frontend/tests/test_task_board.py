@@ -371,6 +371,7 @@ def test_shared_task_clipboard(
     write = AsyncMock()
     window.navigator.clipboard.writeText = write
     path = actions.task_path("REV-abc", "access/a/b")
+    assert path == "#/tasks/REV-abc/access/a/b"
     asyncio.run(actions.copy_task(path, "棚卸申請"))
     write.assert_awaited_once_with(f"[REV-abc] 棚卸申請\nhttps://portal.example/{path}")
     write.side_effect = PermissionError
