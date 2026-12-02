@@ -979,8 +979,8 @@
 | 正常コードを変更せず、一時コピーの変更行を記録して重複する置換元を拒否する。 | — | [test_mutate_requires_unique_anchor](../../../packages/tools/tests/test_compare_decision_types.py#L12) |
 | 期待する行と診断種別が一致する場合だけ検出済みとして数える。 | Pyrightの引数型違反<br>tyの引数型違反<br>mypyの引数型違反 | [test_relevant_diagnostic_requires_rule_and_line](../../../packages/tools/tests/test_compare_decision_types.py#L32) |
 | チェッカーが全ファイルを成功扱いしても、変異を見逃したらゲートを失敗させる。 | — | [test_regression_fails_on_missing_diagnostic](../../../packages/tools/tests/test_compare_decision_types.py#L39) |
-| 各検査器の実際の出力形式を読み、対象ファイル・行・規則が一致した診断だけを数える。 | JSONのゼロ起点の行と規則名を照合する<br>GitLab形式の行と規則名を照合する<br>注記を除き、エラー行と角括弧内の規則名を照合する | [test_diagnostic_output_counts_only_matching_file_and_rule](../../../packages/tools/tests/test_compare_decision_types.py#L62) |
-| 配布元と補完後を同一環境で比較し、配布元用設定から補完スタブだけを除く。 | — | [test_upstream_uses_same_interpreter_without_local_stubs](../../../packages/tools/tests/test_compare_decision_types.py#L99) |
+| 各検査器の実際の出力形式を読み、対象ファイル・行・規則が一致した診断だけを数える。 | JSONのゼロ起点の行と規則名を照合する<br>GitLab形式の行と規則名を照合する<br>JSON Linesの注記を除き、エラー行と規則名を照合する | [test_diagnostic_output_counts_only_matching_file_and_rule](../../../packages/tools/tests/test_compare_decision_types.py#L62) |
+| 配布元と補完後を同一環境で比較し、配布元用設定から補完スタブだけを除く。 | — | [test_upstream_uses_same_interpreter_without_local_stubs](../../../packages/tools/tests/test_compare_decision_types.py#L111) |
 | 検査の直前の説明と実行条件を対応付け、シェル文字列内の偽コメントを無視する。 | — | [test_workflow_comments_follow_steps](../../../packages/tools/tests/test_completion.py#L10) |
 | ブランチの下限・低下幅を合成し、非同期テストとクラスの説明を定義行から取得する。 | — | [test_rule_changes_and_test_edits_reach_document](../../../packages/tools/tests/test_completion.py#L30) |
 | 旧方式で測った成果物は比較元に階層付き画面がなく計測器の他の部分が一致するときだけ使う。 | — | [test_flat_baseline_requires_equivalent_file_selection](../../../packages/tools/tests/test_coverage_baseline.py#L8) |

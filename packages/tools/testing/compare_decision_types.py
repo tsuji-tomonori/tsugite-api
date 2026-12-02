@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import re
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -135,10 +134,8 @@ def commands(directory: Path, upstream: bool) -> dict[str, list[str]]:
             "--python-executable",
             interpreter,
             "--no-incremental",
-            "--no-error-summary",
-            "--no-pretty",
-            "--no-color-output",
-            "--show-error-codes",
+            "--output",
+            "json",
         ],
     }
 
@@ -166,11 +163,11 @@ def diagnostics(
             )
     else:
         for row in run.stdout.splitlines():
-            match = re.match(r"^(.+?):(\d+): error: (.+)$", row)
-            if match:
-                reports[Path(match[1]).resolve()].append((int(match[2]), match[3]))
-            elif row and ": note:" not in row:
-                raise RuntimeError(f"mypyの未解析出力: {row}")
+            item = json.loads(row)
+            if item["severity"] == "error":
+                reports[Path(item["file"]).resolve()].append(
+                    (item["line"], f"{item['code']}: {item['message']}")
+                )
     if run.returncode and not any(reports.values()):
         raise RuntimeError(f"{checker} の検査環境を確認してください")
     return reports
@@ -200,21 +197,18 @@ def relevant(checker: str, name: str, messages: list[tuple[int, str]], lines: se
             "return_type": ("invalid-explicit-return",),
         },
         "mypy": {
-            "path": ("[operator]",),
-            "tokenizer_argument": ("[arg-type]",),
-            "encoding_attribute": ("[attr-defined]",),
-            "tokenizer_attribute": ("[attr-defined]",),
-            "cache_argument": ("[arg-type]",),
-            "session_attribute": ("[attr-defined]",),
-            "optional": ("[union-attr]",),
-            "return_type": ("[return-value]",),
+            "path": ("operator",),
+            "tokenizer_argument": ("arg-type",),
+            "encoding_attribute": ("attr-defined",),
+            "tokenizer_attribute": ("attr-defined",),
+            "cache_argument": ("arg-type",),
+            "session_attribute": ("attr-defined",),
+            "optional": ("union-attr",),
+            "return_type": ("return-value",),
         },
     }
     return any(
-        line in lines
-        and (message.split()[-1] if checker == "mypy" else message.partition(":")[0])
-        in rules[checker][name]
-        for line, message in messages
+        line in lines and message.partition(":")[0] in rules[checker][name] for line, message in messages
     )
 
 

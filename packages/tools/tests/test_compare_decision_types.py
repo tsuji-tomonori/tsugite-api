@@ -26,7 +26,7 @@ def test_mutate_requires_unique_anchor(tmp_path):
             "Pyright", "reportArgumentType", marks=pytest.mark.case_detail("Pyrightの引数型違反")
         ),
         pytest.param("ty", "invalid-argument-type", marks=pytest.mark.case_detail("tyの引数型違反")),
-        pytest.param("mypy", "[arg-type]", marks=pytest.mark.case_detail("mypyの引数型違反")),
+        pytest.param("mypy", "arg-type", marks=pytest.mark.case_detail("mypyの引数型違反")),
     ],
 )
 def test_relevant_diagnostic_requires_rule_and_line(checker, rule):
@@ -55,7 +55,7 @@ def test_regression_fails_on_missing_diagnostic(monkeypatch):
         pytest.param("Pyright", marks=pytest.mark.case_detail("JSONのゼロ起点の行と規則名を照合する")),
         pytest.param("ty", marks=pytest.mark.case_detail("GitLab形式の行と規則名を照合する")),
         pytest.param(
-            "mypy", marks=pytest.mark.case_detail("注記を除き、エラー行と角括弧内の規則名を照合する")
+            "mypy", marks=pytest.mark.case_detail("JSON Linesの注記を除き、エラー行と規則名を照合する")
         ),
     ],
 )
@@ -84,13 +84,25 @@ def test_diagnostic_output_counts_only_matching_file_and_rule(tmp_path, monkeypa
     outputs = {
         "Pyright": json.dumps(pyright),
         "ty": json.dumps(ty),
-        "mypy": f"{target}:7: error: no member [attr-defined]\n{target}:7: note: member hint",
+        "mypy": "\n".join(
+            json.dumps(
+                {
+                    "file": str(target),
+                    "line": 7,
+                    "severity": severity,
+                    "code": "attr-defined",
+                    "message": "no member",
+                }
+            )
+            for severity in ("error", "note")
+        ),
     }
     monkeypatch.setattr(
         comparison.subprocess, "run", lambda *a, **kw: CompletedProcess(a, 1, outputs[checker])
     )
     reports = comparison.diagnostics(checker, [], [target, other])
     assert reports[other] == []
+    assert len(reports[target]) == 1
     assert comparison.relevant(checker, "encoding_attribute", reports[target], {7})
     assert not comparison.relevant(checker, "encoding_attribute", reports[target], {8})
     assert not comparison.relevant(checker, "path", reports[target], {7})
