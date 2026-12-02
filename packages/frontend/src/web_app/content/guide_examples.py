@@ -26,7 +26,21 @@ ASSET = {
         "openapi": "3.0.3",
         "info": {"title": "在庫照会", "version": "1.0"},
         "paths": {
-            "/items": {"get": {"summary": "在庫一覧", "responses": {"200": {"description": "在庫一覧"}}}}
+            "/items": {
+                "get": {
+                    "summary": "在庫一覧",
+                    "parameters": [
+                        {
+                            "name": "sku",
+                            "in": "query",
+                            "required": True,
+                            "schema": {"type": "string"},
+                            "example": "TS-01",
+                        }
+                    ],
+                    "responses": {"200": {"description": "在庫一覧"}},
+                }
+            }
         },
     },
 }
