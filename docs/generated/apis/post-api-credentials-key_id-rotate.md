@@ -6,7 +6,7 @@ POST `/api/credentials/{key_id}/rotate`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `rotate_api_credentials__key_id__rotate_post` · [rotate:339](../../../packages/backend/src/app/apis/governance/credentials.py#L339)
+共通 · `rotate_api_credentials__key_id__rotate_post` · [rotate:341](../../../packages/backend/src/app/apis/governance/credentials.py#L341)
 
 ## 入力
 
@@ -73,8 +73,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [rotate:348](../../../packages/backend/src/app/apis/governance/credentials.py#L348) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | U | 秘密値を照合するためのハッシュ値を設定 | digest に代入 | [secret_for:29](../../../packages/backend/src/app/apis/governance/credentials.py#L29) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [rotate:350](../../../packages/backend/src/app/apis/governance/credentials.py#L350) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | U | 秘密値を照合するためのハッシュ値を設定 | digest に代入 | [secret_for:30](../../../packages/backend/src/app/apis/governance/credentials.py#L30) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -95,6 +95,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.directory.audit`
 - `app.apis.governance.directory.manages`
 - `app.core.access_token.may_use`
+- `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -103,6 +104,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.workspace.ancestry`

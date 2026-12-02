@@ -131,7 +131,7 @@ def approved_view() -> None:
         ]
     if not options and not trial:
         t.p("この操作を実行できる認証情報がありません。")
-        t.a("認証情報を作成・管理する", href="#/keys")
+        t.a("APIキーを作成・管理する", href="#/keys")
         return
     if op.get("description"):
         t.p(op["description"])

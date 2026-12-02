@@ -165,5 +165,4 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
 def list_heading(root: str) -> None:
     """組織一覧に見出しを付ける。"""
     page_heading(kind_label(root)[1] + "一覧")
-    t.span("使用中のデータパーツ", classes="metadata-badge")
     view()

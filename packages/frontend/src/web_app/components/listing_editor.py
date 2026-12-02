@@ -15,6 +15,7 @@ from runtime.portal_ui import ctx, route
 
 from components import product_views
 from components.controls import btn, field
+from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
 
 SAMPLE = {
@@ -56,12 +57,23 @@ def listing_identity(item: dict[str, Any]) -> None:
             "API識別名",
             "api-slug",
             placeholder="stock-lookup",
-            required=input_rule("api-slug"),
+            required=input_rule("api-slug", not bool(item)),
         )
         t.small(
             "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
         )
-    field("用途・説明", "summary", text=item.get("summary", ""))
+    source = item.get("summary", "")
+    preview: DescriptionPreview
+
+    def update_preview(event: Any) -> None:
+        preview.state["text"] = str(event.target.value)
+
+    with t.div(on_input=update_preview):
+        field("用途・説明", "summary", textarea=True, text=source)
+    t.small("Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（1,000文字まで）。")
+    with t.details(classes="description-preview"):
+        t.summary("説明のプレビュー")
+        preview = t.description_preview(source=source)
     field(
         "タグ（複数はカンマ区切り）",
         "catalog-tags",
@@ -123,40 +135,44 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 "listing-owner",
                 options=[("", "選択してください")] + [(o, o) for o in owners],
             )
-        for env in product_views.ENV:
-            binding = item.get("bindings", {}).get(env, "")
-            public = binding.startswith("https://")
-            opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
-                (k, k + " · " + v["owner"])
-                for k, v in ctx["me"]["targets"].items()
-                if v["environment"] == env
-            ]
-            field(
-                LABEL[env] + "の接続先",
-                env,
-                options=opts,
-                text=product_views.PUBLIC_URL if public else binding,
-                on_change=change_target,
-                rule="offer-target",
-            )
-            with t.div(id="url-field-" + env, hidden=not public):
+        with t.fieldset(id="listing-targets"):
+            t.legend("接続先（1環境以上必須）", data_required=str(input_rule("listing-targets")).lower())
+            for env in product_views.ENV:
+                binding = item.get("bindings", {}).get(env, "")
+                public = binding.startswith("https://")
+                opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
+                    (k, k + " · " + v["owner"])
+                    for k, v in ctx["me"]["targets"].items()
+                    if v["environment"] == env
+                ]
                 field(
-                    LABEL[env] + "の公開ベースURL",
-                    "url-" + env,
-                    rule="public-base-url",
-                    declared=public,
-                    text=binding if public else "",
-                    placeholder="https://api.example.com/v1",
-                )
-                t.small("認証不要の外部APIを指定できます。このURLの後ろにOpenAPIの操作パスが付きます。")
-            with t.div(id="conditions-" + env, hidden=not binding):
-                product_views.offer_editor(
+                    LABEL[env] + "の接続先",
                     env,
-                    item.get("offers", {}).get(env, {}),
-                    field,
-                    bool(asset),
-                    ctx["policy_directory"]["units"],
+                    options=opts,
+                    text=product_views.PUBLIC_URL if public else binding,
+                    on_change=change_target,
+                    rule="offer-target",
                 )
+                with t.div(id="url-field-" + env, hidden=not public):
+                    field(
+                        LABEL[env] + "の公開ベースURL",
+                        "url-" + env,
+                        rule="public-base-url",
+                        declared=public,
+                        text=binding if public else "",
+                        placeholder="https://api.example.com/v1",
+                    )
+                    t.small(
+                        "認証不要の外部APIを指定できます。このURLの後ろにOpenAPIの操作パスが付きます。"
+                    )
+                with t.div(id="conditions-" + env, hidden=not binding):
+                    product_views.offer_editor(
+                        env,
+                        item.get("offers", {}).get(env, {}),
+                        field,
+                        bool(asset),
+                        ctx["policy_directory"]["units"],
+                    )
         field(
             "この版の変更内容",
             "release-note",

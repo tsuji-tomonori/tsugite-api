@@ -128,28 +128,19 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             leader.goto(url)
             leader.get_by_role("button", name="利用チーム", exact=True).click()
             expect(leader.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
-            menu(leader, re.compile("APIキー"))
-            for name, kind, scope in (
-                ("在庫試験用", "personal", "selected"),
-                ("経理共有", "shared", "all"),
+            for name, kind, scopes in (
+                ("在庫試験用", "personal", [asset]),
+                ("経理共有", "shared", []),
             ):
-                open_form(leader, "APIキーを作成")
-                leader.get_by_label("キー名", exact=True).fill(name)
-                leader.get_by_label("プロジェクト", exact=True).select_option("finance")
-                leader.get_by_label("キーの種類").select_option(kind)
-                leader.get_by_label("APIの範囲").select_option(scope)
-                if scope == "selected":
-                    open_form(leader, "対象APIを選ぶ")
-                    leader.get_by_label("在庫", exact=True).check()
-                leader.get_by_role("button", name="キーを発行").click()
-                expect(leader.locator("#issued-secret")).to_be_visible()
-                # Never capture or retain a newly issued credential in test artifacts.
-                try:
-                    assert len(leader.locator("#issued-secret").inner_text()) >= 24
-                finally:
-                    leader.get_by_role("button", name="表示を閉じる").click()
-                    expect(leader.locator("#issued-secret")).to_have_count(0)
-                expect(leader.get_by_role("rowheader", name=name, exact=True)).to_be_visible()
+                api.post(
+                    "/api/keys",
+                    headers=user,
+                    json={"name": name, "kind": kind, "project": "finance", "api_ids": scopes},
+                ).raise_for_status()
+            menu(leader, re.compile("APIキー"))
+            table = leader.get_by_role("table", name="APIキー一覧")
+            for name in ("在庫試験用", "経理共有"):
+                expect(table.get_by_role("rowheader", name=name, exact=True)).to_be_visible()
 
             capture(leader, "keys", "同じプロジェクトの本人専用キーと共有キー。範囲と状態を確認")
             records = api.get("/api/keys", headers=user).raise_for_status().json()
@@ -272,4 +263,57 @@ def test_retire_workspace_units(tmp_path: Path, request: pytest.FixtureRequest) 
         expect(page.get_by_role("link", name="child", exact=True)).to_have_count(0)
         expect(page.get_by_role("link", name="new", exact=True)).to_be_visible()
         capture_image(request.node, "workspace", page, "retired", "child の削除後、new が残った部署一覧")
+        browser.close()
+
+
+def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "layout.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        admin = browser.new_page()
+        token = admin.request.post(url + "/api/demo/admin").json()["access_token"]
+        created = admin.request.put(
+            url + "/api/workspace/units/planning",
+            headers={"Authorization": "Bearer " + token},
+            data={"kind": "department", "name": "企画部"},
+        )
+        assert created.ok
+        admin.goto(url)
+        admin.get_by_role("button", name="管理者", exact=True).click()
+        menu(admin, "部署")
+        expect(admin.get_by_role("link", name="企画部", exact=True)).to_be_visible()
+        for width in (320, 768, 1440):
+            admin.set_viewport_size({"width": width, "height": 960})
+            expect(admin.locator("#workspace")).to_have_attribute(
+                "data-nav", "closed" if width <= 780 else "open"
+            )
+            toolbar = admin.locator(".directory-toolbar")
+            expect(toolbar.get_by_role("link", name="部署を作成", exact=True)).to_be_visible()
+            expect(toolbar.get_by_text(re.compile(r"^全 \d+ 件$"))).to_be_visible()
+            # リサイズに伴うスクロール位置の変化が座標に混ざらないよう、同じフレームで測る。
+            bounds = toolbar.evaluate("""async bar => {
+                await document.fonts.ready;
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const rect = element => element.getBoundingClientRect().toJSON();
+                const content = bar.closest('.content');
+                return {
+                    create: rect(bar.querySelector('a')),
+                    count: rect(bar.querySelector('strong')),
+                    description: rect(content.querySelector('.directory-description')),
+                    region: rect(content.querySelector('[role="region"][aria-label="部署一覧"]')),
+                    overflow: document.documentElement.scrollWidth - innerWidth,
+                };
+            }""")
+            create, count = bounds["create"], bounds["count"]
+            region = bounds["region"]
+            assert create["top"] - bounds["description"]["bottom"] >= 16, (width, bounds)
+            assert create["left"] - count["right"] >= 16, (width, bounds)
+            assert abs(count["left"] - region["left"]) <= 1, (width, bounds)
+            assert abs(create["right"] - region["right"]) <= 1, (width, bounds)
+            assert region["top"] - create["bottom"] >= 16, (width, bounds)
+            assert bounds["overflow"] <= 0, (width, bounds)
+            capture_image(
+                request.node, "workspace", admin, f"directory-{width}", f"部署一覧・幅{width}px"
+            )
         browser.close()

@@ -23,7 +23,7 @@ def test_metadata_assignment_console(tmp_path, request):
         admin.get_by_role("button", name="管理者", exact=True).click()
         navigate(admin, "属性一覧")
         fields = admin.get_by_role("table", name="メタデータ項目")
-        expect(fields.get_by_text("使用中", exact=True)).to_have_count(2)
+        expect(fields.get_by_text("標準項目", exact=True)).to_have_count(2)
         admin.get_by_role("link", name="項目を追加").click()
         admin.get_by_label("項目名").fill("雇用区分")
         admin.get_by_label("キー", exact=False).fill("employment")

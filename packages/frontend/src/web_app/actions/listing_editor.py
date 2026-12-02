@@ -58,6 +58,9 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
     if not owner:
         raise client.FieldError({"listing-owner": "提供プロジェクトを選んでください"})
     spec = await (editor or DefinitionEditor()).definition()
+    name = value("name").strip()
+    if not name:
+        raise client.FieldError({"name": "API名を入力してください"})
     info = spec["info"]
     selected = {env: product_views.read_offer(env, value) for env in chosen}
     data = {
@@ -69,7 +72,7 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
         "release_note": value("release-note"),
         "offers": selected,
         "base_path": value("base-path"),
-        "name": value("name") or info.get("title", ""),
+        "name": name,
         "slug": slug or None,
         "summary": value("summary") or info.get("description") or info.get("title", ""),
         "owner": owner,

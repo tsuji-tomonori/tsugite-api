@@ -8,7 +8,7 @@ PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`
 
 転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__patch` · [invoke:112](../../../packages/backend/src/app/apis/gateway.py#L112)
 
-転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は本人のトークンとX-Tsugite-Key-Idを渡します。
+転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は同一ブラウザーのセッションCookie、本人のトークンとX-Tsugite-Key-Idを渡します。
 
 ## 入力
 
@@ -85,7 +85,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:85](../../../packages/backend/src/app/apis/governance/alerts.py#L85) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:91](../../../packages/backend/src/app/apis/governance/alerts.py#L91) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:65](../../../packages/backend/src/app/apis/gateway.py#L65) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:168](../../../packages/backend/src/app/apis/governance/keys.py#L168) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:169](../../../packages/backend/src/app/apis/governance/keys.py#L169) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:53](../../../packages/backend/src/app/apis/gateway.py#L53) |
@@ -131,6 +131,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.identify`
 - `app.core.auth.identify_session`
 - `app.core.auth.keyset`
+- `app.core.browser_session.binding`
+- `app.core.browser_session.require_binding`
 - `app.core.catalog.event`
 - `app.core.catalog.record`
 - `app.core.catalog.right_id`

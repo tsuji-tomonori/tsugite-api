@@ -32,6 +32,11 @@ def test_old_screen(tmp_path):
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
             page = browser.new_page()
             card = open_board(page, origin)
+            expect(card).to_be_visible(timeout=30000)
+            ticket_layout = card.locator(".task-ticket").count() == 1
+            if ticket_layout:
+                card.get_by_role("button").click()
+                card = page.get_by_role("region", name="タスク詳細")
             card.get_by_label("判断理由").fill("画面から承認")
             with (
                 serve_portal(env, **server) as target,
@@ -54,9 +59,11 @@ def test_old_screen(tmp_path):
 
                 page.route("**/api/**", forward)
                 card.get_by_role("button", name="この段階を承認").click()
-                expect(page.get_by_role("region", name="完了", exact=True)).to_contain_text(
-                    "画面から承認"
-                )
+                done = page.get_by_role("region", name="完了", exact=True)
+                if ticket_layout:
+                    done.get_by_role("button").click()
+                    done = page.get_by_role("region", name="タスク詳細")
+                expect(done).to_contain_text("画面から承認")
                 assert forwarded == [200]
                 assert len(history(current, asset, admin)) == trace[-1]["history"]
             browser.close()

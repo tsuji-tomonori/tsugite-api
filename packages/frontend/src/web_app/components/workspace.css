@@ -1,4 +1,14 @@
 /* 部署とプロジェクトの一覧・詳細の配置を定義する。 */
+.page-heading:has(+ .directory-description) { margin-bottom: 4px; }
+.directory-description { margin: 0 0 var(--section-space); color: var(--secondary); }
+.directory-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--action-gap);
+  margin-bottom: var(--action-gap);
+}
+.directory-toolbar > .btn { margin-inline-start: auto; max-width: 100%; }
 .resource-heading { margin-block: 24px 16px; }
 .resource-heading .mono { display: block; margin-top: 8px; color: var(--secondary); }
 .resource-table { overflow-x: auto; }

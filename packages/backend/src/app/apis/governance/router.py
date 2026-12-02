@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from . import (
     admin_roles,
     alerts,
+    browser_session,
     catalog_interest,
     credential_settings,
     credentials,
@@ -23,6 +24,7 @@ router = APIRouter()
 for feature in (
     admin_roles,
     alerts,
+    browser_session,
     catalog_interest,
     credential_settings,
     credentials,

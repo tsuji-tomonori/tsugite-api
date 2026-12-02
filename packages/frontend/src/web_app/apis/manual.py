@@ -92,6 +92,7 @@ async def apply_key(url: str, origin: str, options: dict[str, Any], key: dict[st
         if not access:
             raise client.InputError("ログインし直してください")
         headers.update(client.screen_headers(), Authorization="Bearer " + str(access))
+        options["credentials"] = "same-origin"
         headers["X-Tsugite-Key-Id"] = key["id"]
     else:
         headers.update(await credential_headers(key))

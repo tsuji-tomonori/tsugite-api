@@ -36,6 +36,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | C/R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | R | — | — | — | — | — | R | — | — | — | R | — | R | R | — | — | — | R | — |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — |
@@ -57,7 +59,7 @@
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | R | — | — | — | — | — | — | — | — | — | R | C/R | — | — | — | — | — | R | — |
 | 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | R | — | — | — | — | — | C | — | — | — | R | R/U | — | — | — | — | — | R | — |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | R | — | — | — | — | — | C | — | — | — | R | R/U | — | — | — | — | — | R | — |
-| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
+| タスクボードの問い合わせを状態別に同時取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | R | — | — | — | — | — | — | — | — | — | R | R | — | — | — | — | — | R | — |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | R | R | — | R/U | R | R | R | C | — | — | R | R | — | C | C | — | C | — | R | — |
@@ -132,6 +134,8 @@
 | 特定の環境でのAPI利用を申請する<br>[POST `/api/apis/{key}/requests`](../apis/post-api-apis-key-requests.md) | — | — | — | — | R |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
+| ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | 要確認 | — | — | — | R |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | — | — | — | — | R |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | R | — | — | — | R |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | — | — | — | R |
@@ -153,7 +157,7 @@
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | — | — | — | R |
 | 問い合わせ本人が回答を確認して完了する<br>[PUT `/api/inquiries/{inquiry_id}/confirmation`](../apis/put-api-inquiries-inquiry_id-confirmation.md) | — | — | — | — | R |
 | 問い合わせに回答する<br>[PUT `/api/inquiries/{inquiry_id}/reply`](../apis/put-api-inquiries-inquiry_id-reply.md) | — | — | — | — | R |
-| タスクボードの未回答列と回答済み列を同時に取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
+| タスクボードの問い合わせを状態別に同時取得する<br>[GET `/api/inquiry-board`](../apis/get-api-inquiry-board.md) | — | — | — | — | R |
 | 接続先APIにDELETEリクエストを転送する<br>[DELETE `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/delete-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにGETリクエストを転送する<br>[GET `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/get-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |
 | 接続先APIにPATCHリクエストを転送する<br>[PATCH `/api/invoke/{key}/{environment}/{project}/{tail}`](../apis/patch-api-invoke-key-environment-project-tail.md) | — | 実行 | — | R | R |

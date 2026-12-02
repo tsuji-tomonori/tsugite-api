@@ -79,8 +79,14 @@ def list_view(
     number = max(1, min(pages, number))
     start = (number - 1) * PAGE_SIZE
     own = set(data["my_units"])
-    with t.div(classes="list-tools"):
-        t.strong(f"{len(rows)} 件")
+    description = {
+        "departments": "部署名を選ぶと、所属メンバーを確認できます。親部署は一覧に表示されます。",
+        "projects": "プロジェクト名を選ぶと、所属メンバーを確認できます。",
+    }.get(root)
+    if description:
+        t.p(description, classes="directory-description")
+    with t.div(classes="directory-toolbar"):
+        t.strong(f"全 {len(rows)} 件")
         if data["admin"]:
             link("値を追加" if custom else label + "を作成", root + "/create", button=True)
     if not rows:
