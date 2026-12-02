@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from mangum import Mangum
 from tsugite_logging import lambda_entry
 
-from app.apis import catalog, chat, gateway, inquiries
+from app.apis import catalog, chat, gateway, inquiries, tasks
 from app.apis.governance import router as governance
 from app.core.auth import demo_token
 from app.core.config import local_demo, settings
@@ -71,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(catalog.router, prefix="/api")
     app.include_router(chat.router, prefix="/api")
     app.include_router(inquiries.router, prefix="/api")
+    app.include_router(tasks.router, prefix="/api")
     app.include_router(gateway.router, prefix="/api")
     static = Path(os.getenv("FRONTEND_DIST", "packages/frontend/dist"))
     if static.is_dir() and not os.getenv("AWS_LAMBDA_FUNCTION_NAME"):

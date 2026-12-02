@@ -38,7 +38,7 @@ async def history_changed() -> None:
     if ctx.get("loaded_hash") != str(window.location.hash) and not can_leave():
         window.history.pushState(None, "", ctx["loaded_hash"])
         return
-    if ctx.get("me") and ctx.get("loaded_hash") == str(window.location.hash):
+    if ctx.get("me"):
         screen = resolve(route())
         if screen and screen.restore_history and screen.restore_history():
             return

@@ -146,6 +146,10 @@ def task_reviews(
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
 ):
+    return db.execute(personal_reviews(actor).offset(offset).limit(21)).mappings().all()
+
+
+def personal_reviews(actor):
     submitted = aliased(Event)
     automatic = exists().where(
         submitted.action == "apply",
@@ -159,8 +163,9 @@ def task_reviews(
         submitted.request_id == Event.request_id,
     )
     final = (Event.action != "step.approve") & ((Event.action != "publication.approve") | released)
-    query = (
+    return (
         select(
+            Event.id,
             Event.at,
             Asset.name,
             Event.action,
@@ -178,7 +183,4 @@ def task_reviews(
             ~((Event.action == "approve") & automatic),
         )
         .order_by(Event.at.desc(), Event.id.desc())
-        .offset(offset)
-        .limit(21)
     )
-    return db.execute(query).mappings().all()

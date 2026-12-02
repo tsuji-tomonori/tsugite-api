@@ -36,6 +36,14 @@ MUTATIONS = (
         "packages/tools/tests/test_ci_browser_shards.py::test_missing_or_duplicate_junit_is_rejected",
     ),
     Mutation(
+        "manual-e2e",
+        "業務操作の追試がスキップされても成功に数える",
+        "tests/architecture/frontend/test_guide_coverage.py",
+        '("skipped", "failure", "error")',
+        '("failure", "error")',
+        "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
+    ),
+    Mutation(
         "frontend",
         "手順に対応する操作対象の赤枠を取り除く",
         "packages/frontend/src/web_app/components/guide_preview.py",
@@ -338,6 +346,14 @@ MUTATIONS = (
         'with t.div(classes="btn-grouping"):\n                            btn("APIを開く"',
         'with t.div():\n                            btn("APIを開く"',
         "packages/frontend/tests/test_required_product_views.py::test_approved_request_links_to_client",
+    ),
+    Mutation(
+        "task-board",
+        "閲覧可能な共有問い合わせも対象外にする",
+        "packages/backend/src/app/apis/tasks.py",
+        "visible_inquiries(actor, actor.admin)",
+        "visible_inquiries(actor, actor.admin).where(False)",
+        "packages/backend/tests/test_task_links.py::test_shared_task_visibility",
     ),
     Mutation(
         "task-board",
@@ -1836,6 +1852,14 @@ MUTATIONS = (
         'mkdir -- "$work"',
         'git clone --quiet --local "$source" "$work"\nexit 0',
         "packages/tools/tests/test_git_hook_fixture.py::test_independent_history[shallow]",
+    ),
+    Mutation(
+        "decision-types",
+        "診断が出た行を照合しない",
+        "packages/tools/testing/compare_decision_types.py",
+        "line in lines",
+        "True",
+        "packages/tools/tests/test_compare_decision_types.py::test_relevant_diagnostic_requires_rule_and_line",
     ),
 )
 

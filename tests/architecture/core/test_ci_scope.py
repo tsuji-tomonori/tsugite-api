@@ -219,7 +219,13 @@ def test_browser_shards_are_required_before_acceptance():
     acceptance = next(
         i for i, step in enumerate(steps) if "requirement_evidence --plan" in step.get("run", "")
     )
-    assert merge < labels < acceptance
+    guide = next(
+        i
+        for i, step in enumerate(steps)
+        if "test_guide_coverage artifacts/tests-e2e-browser.xml" in step.get("run", "")
+    )
+    assert merge < labels < guide < acceptance
+    assert steps[guide]["if"] == steps[merge]["if"]
     assert steps[merge]["if"] == steps[labels]["if"] == "needs.browser.result == 'success'"
     assert not steps[merge].get("continue-on-error", False)
 
