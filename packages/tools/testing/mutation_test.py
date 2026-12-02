@@ -1124,7 +1124,7 @@ MUTATIONS = (
     Mutation(
         "frontend",
         "ガイドの画面例を操作可能にする",
-        "packages/frontend/src/web_app/components/guide_views.py",
+        "packages/frontend/src/web_app/components/guide_preview.py",
         'classes="guide-preview", inert=True',
         'classes="guide-preview", inert=False',
         "packages/frontend/tests/test_components.py::test_each_guide_renders_inert_example",

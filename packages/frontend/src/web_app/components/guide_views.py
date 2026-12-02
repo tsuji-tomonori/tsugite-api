@@ -61,8 +61,9 @@ def index(ctx: dict[str, Any]) -> None:
                     t.h3(audience)
                     t.p(goal)
                     with t.ol():
-                        for article_id in path:
+                        for article_id, instruction in path.items():
                             with t.li():
+                                t.p(instruction)
                                 t.a(BY_ID[article_id].title, href="#/guide/" + article_id)
 
     results = search(query, role)
@@ -139,7 +140,8 @@ def article(
         t.p("指定された手順が見つかりません。")
         return
     t.p("・".join(audiences(g)) + "向け", classes="muted")
-    goal, path = QUICK_STARTS[g.role]
+    goal, route_steps = QUICK_STARTS[g.role]
+    path = tuple(route_steps)
     if key in path:
         position = path.index(key)
         t.p(f"{g.role}のクイックスタート　{position + 1}/{len(path)}　{goal}")
