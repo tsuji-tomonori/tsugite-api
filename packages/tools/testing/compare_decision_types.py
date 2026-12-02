@@ -178,7 +178,7 @@ def diagnostics(
 
 def relevant(checker: str, name: str, messages: list[tuple[int, str]], lines: set[int]) -> bool:
     # 検査環境のエラーや別の行の診断は変異の検出に数えない。
-    rules = {
+    rules: dict[str, dict[str, tuple[str, ...]]] = {
         "Pyright": {
             "path": ("reportOperatorIssue",),
             "tokenizer_argument": ("reportArgumentType",),
@@ -249,8 +249,8 @@ def compare(require_detection: bool = False, upstream: bool = False) -> None:
             print(f"{checker} ({'配布元スタブ' if upstream else '補完スタブ'})")
             if reports[probe] or (checker != "mypy" and reports[SOURCE.resolve()]):
                 failures.append(f"{checker}: 正常コードに診断があります")
-            actual = set()
-            probes = set()
+            actual: set[str] = set()
+            probes: set[str] = set()
             for path, messages in reports.items():
                 print(f"  {path.stem}: {messages or '診断なし'}")
                 if path not in cases:
