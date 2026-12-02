@@ -114,17 +114,19 @@ def test_consumer_inquiry_board(signed_in_consumer) -> None:
     assert response.status == 200 and response.header_value("x-amz-cf-id")
     board = response.json()
     seen = set()
-    for field in ("unanswered", "answered"):
+    assert board["awaiting_count"] >= len(board["awaiting"])
+    for field in ("unanswered", "awaiting", "completed"):
         rows = board[field]
         assert len(rows) <= 21
         for row in rows:
             assert (row["answer"] is None) == (field == "unanswered")
+            assert row["awaiting_confirmation"] == (field == "awaiting")
             assert row["inquiry_id"] not in seen
             seen.add(row["inquiry_id"])
     for name, rows in (
         ("回答待ち", board["unanswered"][:20]),
-        ("利用者確認待ち", [row for row in board["answered"][:20] if row["awaiting_confirmation"]]),
-        ("完了", [row for row in board["answered"][:20] if not row["awaiting_confirmation"]]),
+        ("利用者確認待ち", board["awaiting"][:20]),
+        ("完了", board["completed"][:20]),
     ):
         lane = page.get_by_role("region", name=name, exact=True)
         expect(lane).to_be_visible()

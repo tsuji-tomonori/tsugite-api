@@ -22,13 +22,20 @@ async def inquiries(params: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 async def inquiry_board(
-    incoming: bool, open_offset: int, answered_offset: int, history_offset: int
+    incoming: bool,
+    open_offset: int,
+    answered_offset: int,
+    history_offset: int,
+    awaiting_offset: int = 0,
+    completed_offset: int = 0,
 ) -> dict[str, Any]:
     """同じ時点の未回答と回答済みのページを取得する。"""
     params = {
         "incoming": str(incoming).lower(),
         "open_offset": open_offset,
         "answered_offset": answered_offset,
+        "awaiting_offset": awaiting_offset,
+        "completed_offset": completed_offset,
     }
     try:
         return await client.request_object("/inquiry-board?" + urlencode(params))

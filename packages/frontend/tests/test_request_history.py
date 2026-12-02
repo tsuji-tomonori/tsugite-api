@@ -50,6 +50,12 @@ def test_recent_and_favorite_links(portal_module: Callable[[str], Any]) -> None:
         "#/console/a",
     ]
     assert not recent.getElementsByTagName("button")
+    data.pop("tsugite:alice:calls")
+    _, dom = render(view.shortcuts)
+    favorite, recent = dom.getElementsByTagName("section")
+    assert [a.getAttribute("href") for a in favorite.getElementsByTagName("a")] == ["#/console/old"]
+    assert [a.getAttribute("href") for a in recent.getElementsByTagName("a")] == ["#/console-history"]
+    assert "実行したAPIがここに表示されます。" in recent.toxml()
     data.clear()
     _, dom = render(view.shortcuts)
     assert len(dom.getElementsByTagName("section")) == 1

@@ -138,7 +138,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             request_status(row)
             request_progress(row)
             t.p(row["reason"], classes="chat-text")
-            t.a("申請の詳細", href="#/inbox")
+            t.small("受付番号 " + key)
         if actionable:
             reason = "reason-" + card_id
             node = stage.get("node") if row.get("reviewable") else None

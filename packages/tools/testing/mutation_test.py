@@ -277,6 +277,14 @@ MUTATIONS = (
     ),
     Mutation(
         "task-board",
+        "確認待ちの取得に完了列のページ位置を使う",
+        "packages/backend/src/app/apis/inquiries.py",
+        "offset(awaiting_offset or 0)",
+        "offset(completed_offset or 0)",
+        "packages/backend/tests/test_required_messages.py::test_confirmation_pages",
+    ),
+    Mutation(
+        "task-board",
         "概要を選んでも詳細を開かない",
         "packages/frontend/src/web_app/actions/task_board.py",
         'board["selected"] = (detail, args)',
