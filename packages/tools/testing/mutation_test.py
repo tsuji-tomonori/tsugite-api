@@ -28,6 +28,14 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "decision-types",
+        "診断が出た行を照合しない",
+        "packages/tools/testing/compare_decision_types.py",
+        "line in lines",
+        "True",
+        "packages/tools/tests/test_compare_decision_types.py::test_relevant_diagnostic_requires_rule_and_line",
+    ),
+    Mutation(
         "frontend",
         "手順に対応する操作対象の赤枠を取り除く",
         "packages/frontend/src/web_app/components/guide_preview.py",

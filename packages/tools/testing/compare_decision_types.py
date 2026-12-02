@@ -192,12 +192,12 @@ def relevant(checker: str, name: str, messages: list[tuple[int, str]], lines: se
         "ty": {
             "path": ("unsupported-operator",),
             "tokenizer_argument": ("invalid-argument-type", "no-matching-overload"),
-            "encoding_attribute": ("unresolved-attribute",),
-            "tokenizer_attribute": ("unresolved-attribute",),
+            "encoding_attribute": ("missing-attribute",),
+            "tokenizer_attribute": ("missing-attribute",),
             "cache_argument": ("invalid-argument-type", "no-matching-overload"),
-            "session_attribute": ("unresolved-attribute",),
-            "optional": ("unresolved-attribute", "possibly-missing-attribute"),
-            "return_type": ("invalid-return-type",),
+            "session_attribute": ("missing-attribute",),
+            "optional": ("missing-attribute", "possibly-missing-attribute"),
+            "return_type": ("invalid-explicit-return",),
         },
         "mypy": {
             "path": ("[operator]",),
@@ -211,7 +211,9 @@ def relevant(checker: str, name: str, messages: list[tuple[int, str]], lines: se
         },
     }
     return any(
-        line in lines and any(code in message for code in rules[checker][name])
+        line in lines
+        and (message.split()[-1] if checker == "mypy" else message.partition(":")[0])
+        in rules[checker][name]
         for line, message in messages
     )
 
@@ -247,6 +249,8 @@ def compare(require_detection: bool = False, upstream: bool = False) -> None:
             print(f"{checker} ({'配布元スタブ' if upstream else '補完スタブ'})")
             if reports[probe] or (checker != "mypy" and reports[SOURCE.resolve()]):
                 failures.append(f"{checker}: 正常コードに診断があります")
+            actual = set()
+            probes = set()
             for path, messages in reports.items():
                 print(f"  {path.stem}: {messages or '診断なし'}")
                 if path not in cases:
@@ -254,12 +258,20 @@ def compare(require_detection: bool = False, upstream: bool = False) -> None:
                 name, lines = cases[path]
                 detected = relevant(checker, name, messages, lines)
                 print(f"    対象診断: {'検出' if detected else '未検出'}")
-                # mypyは未注釈のload()を越える型伝播が保証されないため最小コードをゲートとする。
-                required = path.name.startswith("probe_") or (
-                    checker == "Pyright" or (checker == "ty" and name != "optional")
+                is_probe = path.name.startswith("probe_")
+                if detected:
+                    (probes if is_probe else actual).add(name)
+                # tyとmypyは未注釈のload()とcacheを越える型伝播に制約がある。
+                required = (
+                    is_probe
+                    or checker == "Pyright"
+                    or name not in {"encoding_attribute", "tokenizer_attribute", "optional"}
                 )
                 if required and not detected:
                     failures.append(f"{checker}: {path.stem} の対象診断なし")
+            print(
+                f"  検出件数: 実コード {len(actual)}/{len(CASES)}、最小コード {len(probes)}/{len(TOKENIZER_CASES)}"
+            )
     if require_detection and failures:
         raise RuntimeError("\n".join(failures))
 
