@@ -536,6 +536,38 @@
       "userAllows": true
     }
   ],
+  "definition.saveTest": [
+    {
+      "accepted": false,
+      "example": "",
+      "source": "",
+      "stored": ""
+    },
+    {
+      "accepted": false,
+      "example": "missing",
+      "source": "json",
+      "stored": ""
+    },
+    {
+      "accepted": true,
+      "example": "valid",
+      "source": "json",
+      "stored": "yaml"
+    },
+    {
+      "accepted": false,
+      "example": "invalid",
+      "source": "yaml",
+      "stored": "yaml"
+    },
+    {
+      "accepted": true,
+      "example": "valid",
+      "source": "yaml",
+      "stored": "yaml"
+    }
+  ],
   "directory.transferTest": [
     {
       "operation": "init",

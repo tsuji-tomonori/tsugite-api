@@ -38,7 +38,7 @@ class CatalogDatabase(Construct):
         )
         if sample:
             migration.add_environment("SPEC_BUCKET", specifications.bucket_name)
-            key = f"specs/{sample['id']}/{sample['digest']}.json"
+            key = f"specs/{sample['id']}/{sample['digest']}.yaml"
             migration.add_to_role_policy(
                 iam.PolicyStatement(
                     actions=["s3:PutObject"], resources=[specifications.arn_for_objects(key)]

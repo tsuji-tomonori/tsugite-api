@@ -1,5 +1,9 @@
 """発注受付のHTTPエンドポイントと見本データを定義する。"""
 
+from typing import Annotated
+
+from fastapi import Body
+
 from sample_api.core.application import create_asset_app
 from sample_api.core.database import SampleDatabase
 from sample_api.schemas.common import MissingRecord
@@ -23,7 +27,9 @@ def list_orders() -> list[PurchaseOrder]:
 
 
 @app.post("/orders", summary="見本の仕入先で発注結果を試算")
-def preview_order(request: OrderRequest) -> PurchaseOrder:
+def preview_order(
+    request: Annotated[OrderRequest, Body(openapi_examples={"order": {"value": {"units": 7}}})],
+) -> PurchaseOrder:
     return db.one(
         PurchaseOrder,
         "SELECT order_id, supplier, ? AS units FROM records ORDER BY order_id LIMIT 1",

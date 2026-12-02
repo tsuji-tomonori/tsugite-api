@@ -6,6 +6,7 @@ import re
 import tomllib
 from pathlib import Path
 
+import yaml
 from aws_cdk import CfnOutput, Stack
 from aws_cdk import aws_lambda as fn
 from constructs import Construct
@@ -64,7 +65,12 @@ class CatalogStack(Stack):
             sample = tomllib.loads((ROOT / "deploy/config/catalog-sample.toml").read_text())
             sample["target"] = sample_target("sandbox")
             sample["digest"] = hashlib.sha256(
-                (ROOT / "build/lambda/catalog-sample.json").read_bytes()
+                json.dumps(
+                    yaml.safe_load((ROOT / "build/lambda/catalog-sample.yaml").read_bytes()),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
             ).hexdigest()
         schema = database.install_schema(
             runtime.role,

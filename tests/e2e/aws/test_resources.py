@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+import yaml
+
 
 def test_deployed_resources(aws, resources):
     """構築したS3・API Gateway・Lambdaのタグを取得し、在庫APIが商品を返す"""
@@ -107,9 +109,10 @@ def test_openapi_archive_versions(aws, resources, monkeypatch):
     monkeypatch.setenv("SPEC_BUCKET", bucket)
     digest = archive_spec("warehouse", SPEC)
     assert archive_spec("warehouse", SPEC) == digest
-    key = f"specs/warehouse/{digest}.json"
+    key = f"specs/warehouse/{digest}.yaml"
     s3 = aws.client("s3")
-    assert json.load(s3.get_object(Bucket=bucket, Key=key)["Body"]) == SPEC
+    stored = s3.get_object(Bucket=bucket, Key=key)
+    assert stored["ContentType"] == "application/yaml" and yaml.safe_load(stored["Body"].read()) == SPEC
     assert len(s3.list_object_versions(Bucket=bucket, Prefix=key)["Versions"]) == 1
 
 

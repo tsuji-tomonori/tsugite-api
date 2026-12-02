@@ -125,6 +125,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.product_tags.classify`
 - `app.core.product_tags.fit`
 - `app.core.product_tags.tag_dictionary`
+- `app.core.spec_examples.check_examples`
+- `app.core.spec_examples.input_examples`
+- `app.core.spec_examples.resolved`
+- `app.core.spec_examples.validate_input`
 - `app.core.spec_validation.check_references`
 - `app.core.spec_validation.check_schema`
 - `app.core.spec_validation.document_validator`

@@ -7,6 +7,7 @@ from typing import cast
 from urllib.parse import unquote
 
 import yaml
+from app.core.spec_examples import check_examples
 from app.core.spec_yaml import DefinitionLoader, dump_spec
 from fastapi import HTTPException
 from jsonschema.exceptions import ValidationError
@@ -45,10 +46,10 @@ def parse_source(source, json_file=False):
             raise HTTPException(
                 422, "定義の先頭にopenapi、info、pathsを持つオブジェクトを指定してください。"
             )
-        validate_definition(spec)
+        yaml_text = validate_definition(spec)
         return {
             "spec": spec,
-            "yaml_text": dump_spec(spec) if converted else source,
+            "yaml_text": yaml_text if converted else source,
             "converted": converted,
         }
     except yaml.MarkedYAMLError as exc:
@@ -140,13 +141,11 @@ def check_schema(spec):
 
 def validate_definition(spec):
     try:
-        chunks = []
         length = 0
         for chunk in json.JSONEncoder(ensure_ascii=False, allow_nan=False).iterencode(spec):
             length += len(chunk.encode())
             if length > LIMIT:
                 raise HTTPException(422, SIZE_ERROR)
-            chunks.append(chunk)
         if not str(spec.get("openapi", "")).startswith(("3.0.", "3.1.", "3.2.")):
             raise HTTPException(
                 422, "#/openapi：対応するバージョン（3.0、3.1、3.2）を指定してください。"
@@ -155,10 +154,14 @@ def validate_definition(spec):
             raise HTTPException(422, "#/paths：商品のAPIパスを一つ以上定義してください。")
         check_references(spec, spec)
         check_schema(spec)
+        check_examples(spec)
+        yaml_text = dump_spec(spec)
+        if len(yaml_text.encode()) > LIMIT:
+            raise HTTPException(422, SIZE_ERROR)
     except ValidationError as exc:
         raise schema_failure(exc) from exc
     except HTTPException:
         raise
     except Exception as exc:
         raise HTTPException(422, "OpenAPIの値、内部参照、定義の深さを確認してください。") from exc
-    return "".join(chunks)
+    return yaml_text

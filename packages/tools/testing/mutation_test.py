@@ -92,6 +92,22 @@ MUTATIONS = (
         "packages/backend/tests/test_catalog_tags.py::test_tag_preview",
     ),
     Mutation(
+        "definition-storage",
+        "不適合な入力例でも商品を保存する",
+        "packages/backend/src/app/core/spec_validation.py",
+        "        check_examples(spec)",
+        "        pass",
+        "packages/backend/tests/test_quint_definition.py::test_definition_save",
+    ),
+    Mutation(
+        "definition-storage",
+        "登録した仕様をJSONで保存する",
+        "packages/backend/src/app/core/spec_validation.py",
+        "        yaml_text = dump_spec(spec)",
+        "        yaml_text = json.dumps(spec)",
+        "packages/backend/tests/test_quint_definition.py::test_definition_save",
+    ),
+    Mutation(
         "product-tags",
         "管理者が禁止した未登録タグを保存する",
         "packages/backend/src/app/core/product_tags.py",
