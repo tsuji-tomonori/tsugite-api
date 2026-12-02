@@ -10,14 +10,18 @@ from routing.screen_registry import Screen
 from .data import load_keys
 
 
-def example_list() -> None:
+def example_list(mode: str = "bearer") -> None:
     """ガイドに発行済みのキーを表示する。"""
     credential_views.credentials_view(
-        {"me": example.USER, "workspace": {"admin": False, "leads": []}, "keys": [example.KEY]},
+        {
+            "me": example.USER,
+            "workspace": {"admin": False, "leads": []},
+            "keys": [{**example.CREDENTIAL, "mode": mode}],
+        },
         field,
         btn,
         load,
-        [],
+        example.PROJECTS,
     )
 
 
@@ -35,6 +39,7 @@ SCREENS = (
                 {"me": example.USER}, example.PROJECT["id"], example.OPTIONS, field, btn, load
             ),
             "rotate": example_list,
+            "app-key": lambda: example_list("app"),
         },
     ),
 )

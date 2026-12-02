@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from components.members import invite_form, members_view
+from components.members import invite_form, member_rows, members_view
 from content import guide_examples as example
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
@@ -24,7 +24,13 @@ SCREENS = (
         load_members,
         group="組織・管理",
         order=50,
-        examples={"member": lambda: invite_form([example.PROJECT["id"]], expanded=True)},
+        examples={
+            "member": lambda: invite_form([example.PROJECT["id"]], expanded=True),
+            "registered": lambda: member_rows(
+                [{**example.USER, "username": "reader@example.com", "project": example.PROJECT["name"]}],
+                "admin",
+            ),
+        },
         visible=lambda user: user["admin"],
     ),
 )

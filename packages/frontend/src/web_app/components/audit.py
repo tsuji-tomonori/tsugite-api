@@ -26,6 +26,11 @@ def audit_search(request_id: str, selected_action: str) -> None:
         t.button("絞り込む", type="submit", classes=button_classes("view"))
 
 
+def audit_download_button() -> None:
+    """条件に合う業務操作履歴を保存するボタンを表示する。"""
+    download_button("業務監査をダウンロード", action(download_audit))
+
+
 def audit_view() -> None:
     """検索結果とページ移動を表示する。"""
     with t.div(classes="list-tools"):
@@ -33,7 +38,7 @@ def audit_view() -> None:
             "検索条件", status="絞り込み中" if ctx["audit_id"] or ctx["audit_action"] else ""
         ):
             audit_search(ctx["audit_id"], ctx["audit_action"])
-        download_button("業務監査をダウンロード", action(download_audit))
+        audit_download_button()
     if not ctx["rows"]:
         t.p("条件に一致する記録はありません。", classes="empty")
     else:

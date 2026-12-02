@@ -77,7 +77,7 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
     tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}), definition)
 
 
-def inventory_form(asset: dict[str, Any] | None = None) -> None:
+def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any] = ctx) -> None:
     """商品情報と環境別の利用条件を入力する欄を表示する。"""
     item = asset or {}
     t.p(
@@ -88,7 +88,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     def dirty(event: Any) -> None:
         if event.target.closest("[data-flow-trial]"):
             return
-        ctx["editor_dirty"] = True
+        state["editor_dirty"] = True
         panel = document.getElementById("listing-impact")
         if panel:
             panel.dataset.generation = str(int(panel.dataset.generation) + 1)
@@ -120,9 +120,9 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 required=input_rule("responsible"),
             )
         with t.datalist(id="responsible-people"):
-            for person in ctx.get("policy_directory", {}).get("users", []):
+            for person in state.get("policy_directory", {}).get("users", []):
                 t.option(person.get("full_name") or person["username"], value=person["username"])
-        owners = ctx["me"].get("owners", [])
+        owners = state["me"].get("owners", [])
         if not asset and len(owners) > 1:
             field(
                 "提供プロジェクト",
@@ -144,7 +144,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             with t.label(classes="field"):
                 t.span("OpenAPI定義（貼り付け・修正）")
                 t.textarea(
-                    item.get("yaml_text", SAMPLE if ctx["config"]["demo"] else ""),
+                    item.get("yaml_text", SAMPLE if state["config"]["demo"] else ""),
                     id="spec",
                     required=input_rule("spec"),
                     classes="form-control",
@@ -168,7 +168,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                     public = binding.startswith("https://")
                     opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
                         (k, k + " · " + v["owner"])
-                        for k, v in ctx["me"]["targets"].items()
+                        for k, v in state["me"]["targets"].items()
                         if v["environment"] == env
                     ]
                     field(
@@ -199,7 +199,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             )
         with t.details(id="approval-settings"):
             t.summary("承認条件　" + ("設定済み" if bindings else "未設定"), id="approval-summary")
-            policy = ctx.get("publication_policy", {})
+            policy = state.get("publication_policy", {})
             if policy.get("guidelines"):
                 t.h3("提供ガイドライン")
                 t.p(policy["guidelines"], classes="terms-text")
@@ -219,7 +219,7 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                         item.get("offers", {}).get(env, {}),
                         field,
                         bool(asset),
-                        ctx["policy_directory"]["units"],
+                        state["policy_directory"]["units"],
                     )
         field(
             "この版の変更内容",

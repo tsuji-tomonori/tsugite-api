@@ -17,6 +17,7 @@ SCREENS = (
         parent="catalog",
         own_heading=True,
         examples={
+            "draft": lambda: publication_actions({**example.ASSET, "published": False}),
             "edit": lambda: publication_actions(example.ASSET),
             "visibility": lambda: policy_form(
                 example.ASSET, example.POLICY, [example.PROJECT], expanded=True
@@ -27,7 +28,7 @@ SCREENS = (
             "invoke": lambda: api_docs.view(
                 example.ASSET,
                 [{**example.REQUEST, "status": "approved"}],
-                [example.KEY],
+                [example.CREDENTIAL],
                 subject=example.USER["subject"],
                 personal_project=example.USER["personal_project"],
             ),

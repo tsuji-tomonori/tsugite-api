@@ -24,3 +24,12 @@
   .guide-search { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
   .guide-search .btn { justify-self: start; }
 }
+
+.guide-start { margin-block-end: var(--section-space); }
+.guide-start ol { padding-inline-start: 1.6em; }
+.guide-start li + li { margin-top: .55em; }
+.guide-preview [data-guide-target] { outline: 3px solid #d63232; outline-offset: 2px; }
+.guide-preview { padding: max(12px, var(--section-space)); overflow-wrap: anywhere; }
+.guide-preview .result-table { overflow: visible; }
+.guide-preview table { min-width: 0; }
+.guide-preview .btn-grouping { flex-wrap: wrap; }

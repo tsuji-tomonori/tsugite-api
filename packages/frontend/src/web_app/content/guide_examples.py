@@ -48,7 +48,7 @@ REQUEST = {
         ],
     },
 }
-KEY = {
+CREDENTIAL = {
     "id": "sample-credential",
     "name": "棚卸し用",
     "kind": "personal",
@@ -60,6 +60,7 @@ KEY = {
     "ttl_minutes": 60,
     "refresh_minutes": 45,
 }
+EDITOR = {"me": {**USER, "targets": {}}, "config": {"demo": True}, "policy_directory": {"units": []}}
 OPTIONS = {"assets": [], "members": [], "max_minutes": 60, "may_manage": True}
 POLICY = {
     "visibility": "restricted",

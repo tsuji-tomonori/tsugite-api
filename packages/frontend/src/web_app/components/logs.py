@@ -15,6 +15,11 @@ from components.controls import btn
 from components.list_layout import download_button
 
 
+def request_link(request_id: str, path: str) -> None:
+    """リクエストIDから呼び出しの詳細を開く。"""
+    t.a(request_id, href="#/" + path, classes="mono")
+
+
 def logs_view(scope: str = "personal") -> None:
     """閲覧範囲に応じたアクセスログ一覧を描画する。"""
     if scope == "audit" and not can_audit(ctx["me"]):
@@ -69,7 +74,7 @@ def logs_view(scope: str = "personal") -> None:
                         t.td(local_time(row["at"]), title=row["at"])
                         t.td(row["method"] + " " + (row["operation"] or "未記録"))
                         with t.td():
-                            t.a(row["request_id"], href="#/" + path, classes="mono")
+                            request_link(row["request_id"], path)
                         t.td(f"{row['duration_ms']} ms")
     offset = ctx.get("log_offset", 0)
     with t.nav(classes="pager", aria_label="アクセスログのページ"):

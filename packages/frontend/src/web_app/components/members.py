@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Any
 from urllib.parse import quote
 
 from actions.members import change_admin_role, member_add, member_page, member_remove
@@ -44,11 +45,20 @@ def members_view() -> None:
     data = ctx["members"]
     with t.div(classes="list-tools"):
         invite_form(data["projects"])
+    member_rows(data["items"], ctx["me"]["subject"])
+    if data["next"]:
+        btn("次のユーザー", member_page, data["next"], intent="view")
+    if ctx.get("member_cursor"):
+        btn("先頭に戻る", member_page, "", intent="view")
+
+
+def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
+    """登録ユーザーの所属と操作を表示する。"""
     with result_table(
         "登録ユーザー",
         ("ユーザー名", "氏名", "メールアドレス", "所属プロジェクト", "管理者権限", "操作"),
     ):
-        for row in data["items"]:
+        for row in rows:
             with t.tr():
                 t.th(row["username"], scope="row")
                 full_name_cell(row)
@@ -69,9 +79,5 @@ def members_view() -> None:
                             "member-profile/" + quote(row["subject"], safe=""),
                             intent="view",
                         )
-                    if row["subject"] != ctx["me"]["subject"]:
+                    if row["subject"] != subject:
                         btn("削除", member_remove, row, intent="danger")
-    if data["next"]:
-        btn("次のユーザー", member_page, data["next"], intent="view")
-    if ctx.get("member_cursor"):
-        btn("先頭に戻る", member_page, "", intent="view")

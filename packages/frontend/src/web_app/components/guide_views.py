@@ -6,12 +6,13 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from content.button_style import button_classes
-from content.guide_content import BY_ID, GUIDES, audiences
+from content.guide_content import BY_ID, GUIDES, QUICK_STARTS, audiences
 from content.guide_search import search
 from content.input_rules import input_rule
 from js import document
 from puepy import t
 
+from components.guide_preview import step_preview
 from components.list_layout import disclosure, result_table
 
 ROLES = ("すべて", "利用者", "提供者", "管理者")
@@ -52,10 +53,22 @@ def index(ctx: dict[str, Any]) -> None:
         panel.open = False
         panel.querySelector("summary").focus()
 
+    with t.section(classes="guide-start"):
+        t.h2("役割別クイックスタート")
+        with t.div(classes="guide-grid"):
+            for audience, (goal, path) in QUICK_STARTS.items():
+                with t.section(classes="box"):
+                    t.h3(audience)
+                    t.p(goal)
+                    with t.ol():
+                        for article_id in path:
+                            with t.li():
+                                t.a(BY_ID[article_id].title, href="#/guide/" + article_id)
+
     results = search(query, role)
     with t.div(classes="list-tools"):
         with t.div(classes="list-count"):
-            t.h2("操作手順")
+            t.h2("目的別の個別マニュアル")
             t.span(f"{len(results)}件", id="guide-count", role="status")
             t.button(
                 "条件をクリア",
@@ -126,17 +139,20 @@ def article(
         t.p("指定された手順が見つかりません。")
         return
     t.p("・".join(audiences(g)) + "向け", classes="muted")
+    goal, path = QUICK_STARTS[g.role]
+    if key in path:
+        position = path.index(key)
+        t.p(f"{g.role}のクイックスタート　{position + 1}/{len(path)}　{goal}")
+
     with t.section(classes="box guide-article"):
         t.p(g.prerequisite)
         with t.ol():
-            for step in g.steps:
-                t.li(step)
+            for number, step in enumerate(g.walkthrough, 1):
+                with t.li():
+                    t.p(step.instruction)
+                    step_preview(step, number, examples[step.example])
         t.h2("操作後の確認")
         t.p(g.result)
-        with t.figure():
-            t.figcaption("画面例（閲覧のみ）　" + g.caption)
-            with t.div(classes="guide-preview", inert=True):
-                examples[g.id]()
         allowed = (
             (g.start != "inventory" or user["owners"])
             and (g.start != "inbox" or user["owners"] or user["leads"])
@@ -148,6 +164,14 @@ def article(
         if allowed:
             btn("「" + pages[g.start] + "」を開く", go, g.start, intent="view")
 
+    if key in path:
+        position = path.index(key)
+        if position + 1 < len(path):
+            with t.nav(aria_label="クイックスタートの続き"):
+                following = path[position + 1]
+                t.a("次の手順へ　" + BY_ID[following].title, href="#/guide/" + following)
+        else:
+            t.p(f"{g.role}のクイックスタートはここまでです。")
     next_steps = {
         "apply": ("status",),
         "status": ("credential", "invoke"),

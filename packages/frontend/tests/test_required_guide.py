@@ -101,16 +101,24 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
             examples,
         )
         ordered = dom.getElementsByTagName("ol")[0]
-        assert [visible_text(item) for item in ordered.getElementsByTagName("li")] == list(
-            guide.steps
-        ), guide.id
+        items = [item for item in ordered.childNodes if item.nodeName == "li"]
+        assert len(items) == len(guide.walkthrough), guide.id
+        ids = [el.getAttribute("id") for el in dom.getElementsByTagName("*") if el.hasAttribute("id")]
+        assert len(ids) == len(set(ids)), guide.id
+        for step, item in zip(guide.walkthrough, items, strict=True):
+            instruction, figure = item.childNodes
+            assert visible_text(instruction) == step.instruction
+            assert figure.nodeName == "figure"
+            caption, preview = figure.childNodes
+            assert step.location in visible_text(caption)
+            assert preview.hasAttribute("inert")
+            targets = {
+                el.getAttribute("data-guide-target")
+                for el in preview.getElementsByTagName("*")
+                if el.hasAttribute("data-guide-target")
+            }
+            assert targets == set(step.targets), (guide.id, step.location, targets, step.targets)
         assert guide.result and guide.result in visible_text(dom), guide.id
-        figures = dom.getElementsByTagName("figure")
-        assert len(figures) == 1, guide.id
-        assert any(
-            node.hasAttribute("inert") and node.childNodes
-            for node in figures[0].getElementsByTagName("*")
-        ), guide.id
         assert any(
             guide.start in call.args and titles[guide.start] in call.args[0]
             for call in button.call_args_list
