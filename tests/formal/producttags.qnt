@@ -5,23 +5,29 @@ module producttags {
   var manual: bool
   var labels: Set[str]
   var dictionary: Set[str]
+  var allowCustom: bool
   var op: str
   action init = all { phase' = "draft", manual' = false, labels' = Set(),
-    dictionary' = Set("在庫", "配送"), op' = "init" }
+    dictionary' = Set("在庫", "配送"), allowCustom' = true, op' = "init" }
   action submit = all { phase == "draft", phase' = "pending", labels' = labels,
-    manual' = manual, dictionary' = dictionary, op' = "submit" }
+    manual' = manual, dictionary' = dictionary, allowCustom' = allowCustom, op' = "submit" }
   action approve = all { phase == "pending", phase' = "live", labels' = if (manual) labels else dictionary,
-    manual' = manual, dictionary' = dictionary, op' = "approve" }
+    manual' = manual, dictionary' = dictionary, allowCustom' = allowCustom, op' = "approve" }
   action withdraw = all { phase == "live", phase' = "draft", labels' = labels,
-    manual' = manual, dictionary' = dictionary, op' = "withdraw" }
+    manual' = manual, dictionary' = dictionary, allowCustom' = allowCustom, op' = "withdraw" }
   action configure = all { phase' = phase, labels' = labels, manual' = manual,
-    dictionary' = Set("荷物"), op' = "configure" }
-  action edit = all { phase == "draft", phase' = phase, labels' = Set("手動"),
-    manual' = true, dictionary' = dictionary, op' = "edit" }
-  action step = any { submit, approve, withdraw, configure, edit }
+    dictionary' = Set("荷物"), allowCustom' = allowCustom, op' = "configure" }
+  action edit = all { phase == "draft", allowCustom, phase' = phase, labels' = Set("手動"),
+    manual' = true, dictionary' = dictionary, allowCustom' = allowCustom, op' = "edit" }
+  action restrict = all { phase' = phase, labels' = labels, manual' = manual,
+    dictionary' = dictionary, allowCustom' = false, op' = "restrict" }
+  action refuse = all { phase == "draft", not(allowCustom), phase' = phase,
+    labels' = labels, manual' = manual, dictionary' = dictionary, allowCustom' = false, op' = "refuse" }
+  action step = any { submit, approve, withdraw, configure, edit, restrict, refuse }
   /// 手動指定は公開しても保持し、自動分類の確定時にはその時点の候補だけが付く。
   val safe = (manual implies labels == Set("手動")) and
     ((op == "approve" and not(manual)) implies labels == dictionary)
+  run restrictTest = init.then(edit).then(restrict).then(refuse)
   run classifyTest = init.then(submit).then(approve).then(configure).then(withdraw).then(submit)
     .then(approve).then(withdraw).then(edit).then(submit).then(approve)
 }

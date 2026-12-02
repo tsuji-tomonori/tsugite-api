@@ -13,7 +13,7 @@ module inputlabels {
     "metadata-label", "metadata-scope", "name", "notify-body", "notify-project", "notify-target",
     "notify-title", "offer-route", "op-person", "org-interest", "org-leader", "org-subject", "org-unit-id",
     "org-unit-name", "period-date", "period-time", "policy-visibility", "profile-full-name",
-    "project", "publication-mode", "publication-reason", "reason", "review-focus",
+    "product-tag-policy", "project", "publication-mode", "publication-reason", "reason", "review-focus",
     "review-node", "review-operator", "spec", "review-who", "terms-consent", "trial-binding",
     "unit-destination"
   ]

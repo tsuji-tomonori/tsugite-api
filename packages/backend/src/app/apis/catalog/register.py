@@ -6,6 +6,7 @@ from uuid import NAMESPACE_URL, uuid5
 from app.core.catalog import asset_tags, event, listing, record
 from app.core.diagnostics import asset_object
 from app.core.offers import configured
+from app.core.product_tags import validate_manual_tags
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
@@ -76,6 +77,7 @@ def preview_definition(data: DefinitionSource, actor: User):
 def register(data: NewListing, request: Request, actor: User, db: DB):
     if data.owner not in actor.owners:
         raise HTTPException(403, "提供プロジェクトの権限が必要です")
+    validate_manual_tags(db, data.tags)
     spec = validated_spec(data, db)
     row = Asset(
         id=uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex,
@@ -117,6 +119,7 @@ def edit(
         raise HTTPException(403)
     if row.revision != revision:
         raise HTTPException(409, "別の変更が入りました")
+    validate_manual_tags(db, data.tags, asset_tags(row))
     spec = validated_spec(data, db)
     row.publication_request = None
     if "responsible" in data.model_fields_set and row.responsible != data.responsible:
