@@ -345,6 +345,8 @@ jobs:
       - run: uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser
       #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
       - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml
+      #: 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。
+      - run: python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml
       #: 生のテスト証跡にも認証値を残さない。
       - name: テスト成果物の認証情報をマスク
         id: mask_test_artifacts
