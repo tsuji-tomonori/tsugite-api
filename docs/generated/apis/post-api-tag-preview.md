@@ -132,6 +132,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.spec_validation.pointer`
 - `app.core.spec_validation.schema_failure`
 - `app.core.spec_validation.validate_definition`
+- `app.core.spec_yaml.dump_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
