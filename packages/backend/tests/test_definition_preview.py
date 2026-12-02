@@ -47,3 +47,19 @@ def test_definition_preview(portal):
         ).status_code
         == 403
     )
+
+
+def test_detail_reads_both_storage_formats(portal):
+    """旧形式・新形式の保存行を同じ商品として読み出し、編集・保存用のYAMLを返す。"""
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Asset
+    from tsugite_db.session import engine
+
+    owner = headers(portal, "provider")
+    key = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()["id"]
+    for source in (json.dumps(SPEC), yaml.safe_dump(SPEC, sort_keys=False, allow_unicode=True)):
+        with Session(engine()) as db, db.begin():
+            db.get_one(Asset, key).spec = source
+        detail = portal.get("/api/apis/" + key, headers=owner).raise_for_status().json()
+        assert detail["spec"] == SPEC
+        assert detail["yaml_text"].startswith("openapi:") and yaml.safe_load(detail["yaml_text"]) == SPEC

@@ -6,7 +6,7 @@ GET `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `detail` · [detail:27](../../../packages/backend/src/app/apis/catalog/detail.py#L27)
+共通 · `detail` · [detail:28](../../../packages/backend/src/app/apis/catalog/detail.py#L28)
 
 ## 入力
 
@@ -56,6 +56,7 @@ GET `/api/apis/{key}`
 | 指名された所属者の表示名 | tasks[].label | 任意 | 文字列、既定値 `""` |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
+| 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
@@ -137,20 +138,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:36](../../../packages/backend/src/app/apis/catalog/detail.py#L36) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:98](../../../packages/backend/src/app/apis/catalog/detail.py#L98) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:37](../../../packages/backend/src/app/apis/catalog/detail.py#L37) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:99](../../../packages/backend/src/app/apis/catalog/detail.py#L99) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:30](../../../packages/backend/src/app/core/catalog.py#L30) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:65](../../../packages/backend/src/app/apis/catalog/detail.py#L65) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:80](../../../packages/backend/src/app/apis/catalog/detail.py#L80) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:66](../../../packages/backend/src/app/apis/catalog/detail.py#L66) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:81](../../../packages/backend/src/app/apis/catalog/detail.py#L81) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:53](../../../packages/backend/src/app/apis/catalog/detail.py#L53) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:52](../../../packages/backend/src/app/apis/catalog/detail.py#L52) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:54](../../../packages/backend/src/app/apis/catalog/detail.py#L54) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:53](../../../packages/backend/src/app/apis/catalog/detail.py#L53) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [history:66](../../../packages/backend/src/app/core/releases.py#L66) |
@@ -193,6 +194,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.releases.history`
 - `app.core.review_flow.node_states`
 - `app.core.review_flow.pending_nodes`
+- `app.core.spec_yaml.dump_spec`
+- `app.core.spec_yaml.load_spec`
 - `app.core.workspace.allowed_audience`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

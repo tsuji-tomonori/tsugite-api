@@ -121,6 +121,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.member_profiles.directory_profiles`
 - `app.core.openapi.path_items`
+- `app.core.spec_yaml.load_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
