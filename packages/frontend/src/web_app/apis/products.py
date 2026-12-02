@@ -88,3 +88,16 @@ async def publication_requests() -> list[dict[str, Any]]:
 async def decide_publication(key: str, data: dict[str, Any]) -> None:
     """商品版を指定して公開申請を審査する。"""
     await client.api("/apis/" + quote(key, safe="") + "/publication-decisions", "POST", data)
+
+
+async def change_preview(key: str, revision: int, data: dict[str, Any]) -> dict[str, Any]:
+    """編集中の版に対する保存前の影響を取得する。"""
+    return await client.request_object(
+        "/apis/" + quote(key, safe="") + "/change-preview?revision=" + str(revision), "POST", data
+    )
+
+
+async def trial_flow(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """申請を作成せず、入力中の承認経路を判定する。"""
+    result: list[dict[str, Any]] = await client.api("/review-flow-trial", "POST", data)
+    return result

@@ -197,7 +197,8 @@ def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> 
         ("営業部 ／ 検証 ／ 受付番号 984d1cc0", "営業部 ／ 本番 ／ 受付番号 902ebe40"),
         strict=True,
     ):
-        assert expected in card.toxml() and "在庫" in card.toxml()
+        html = card.toxml()
+        assert html.index("申請元 " + expected) < html.index("在庫")
 
 
 def test_empty_board_and_intermediate_history(portal_module: Callable[[str], ModuleType]) -> None:
@@ -271,3 +272,40 @@ def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> No
             "次へ",
         )
     )
+
+
+def test_task_detail_history(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。"""
+    actions = portal_module("actions.task_board")
+    screen = portal_module("routing.screen_registry").resolve("tasks")
+    board = {"offsets": {"completed": 20}, "scope": "mine"}
+    actions.ctx["board"] = board
+    window, document = Mock(), Mock()
+    monkeypatch.setattr(actions, "window", window)
+    monkeypatch.setattr(actions, "document", document)
+    window.scrollY = 640
+    button = document.getElementById.return_value
+    button.getBoundingClientRect.return_value.top = 175
+    detail = Mock()
+    asyncio.run(actions.open_ticket("inquiry-1", detail, 3))
+    window.history.pushState.assert_called_once_with("ticket-inquiry-1", "", window.location.hash)
+    asyncio.run(actions.select_task())
+    window.history.back.assert_called_once_with()
+
+    async def traverse() -> None:
+        window.history.state = None
+        button.getBoundingClientRect.return_value.top = 190
+        assert screen.restore_history()
+        await asyncio.sleep(0)
+        assert "selected" not in board
+        assert board["scope"] == "mine" and board["offsets"] == {"completed": 20}
+        document.getElementById.assert_called_with("ticket-inquiry-1")
+        button.focus.assert_called_once_with()
+        window.scrollBy.assert_called_once_with(0, 15)
+        window.history.state = "ticket-inquiry-1"
+        assert screen.restore_history()
+        assert board["selected"] == (detail, (3,))
+
+    asyncio.run(traverse())

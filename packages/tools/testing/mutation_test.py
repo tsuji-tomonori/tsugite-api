@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "preflight",
+        "利用条件の変更で他環境の利用権も終了件数に含める",
+        "packages/backend/src/app/apis/catalog/register.py",
+        "if structural or env in changed:",
+        "if True:",
+        "packages/backend/tests/test_preflight.py::test_preview_listing_change",
+    ),
+    Mutation(
+        "preflight",
+        "承認試行で申請本人を候補から除く判定を外す",
+        "packages/backend/src/app/apis/catalog/flow_trial.py",
+        "if s != data.applicant",
+        "if True",
+        "packages/backend/tests/test_preflight.py::test_trial_review_flow",
+    ),
+    Mutation(
         "backend",
         "従来キーの画面選択でセッション照合を省く",
         "packages/backend/src/app/apis/governance/keys.py",
@@ -306,6 +322,14 @@ MUTATIONS = (
         "offset(awaiting_offset or 0)",
         "offset(completed_offset or 0)",
         "packages/backend/tests/test_required_messages.py::test_confirmation_pages",
+    ),
+    Mutation(
+        "task-board",
+        "復帰時にカードの画面内位置を補正しない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        "window.scrollBy(0, button.getBoundingClientRect().top - top)",
+        "pass",
+        "packages/frontend/tests/test_task_board.py::test_task_detail_history",
     ),
     Mutation(
         "task-board",

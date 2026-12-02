@@ -934,6 +934,82 @@
 
 </details>
 
+<a id="changepreview"></a>
+
+## 編集案を保存した場合の影響（ChangePreview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 環境別に終了する利用権と審査中申請の件数 | environments | 必須 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
+| 追加する操作と構成要素 | added | 必須 | 配列 / 文字列 |
+| 削除する操作と構成要素 | removed | 必須 | 配列 / 文字列 |
+| 変更する操作と構成要素 | changed | 必須 | 配列 / 文字列 |
+| 削除操作と追加必須入力 | warnings | 必須 | 配列 / 文字列 |
+| 定義全体の変更有無 | definition_changed | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "added": {
+      "items": {
+        "type": "string"
+      },
+      "title": "追加する操作と構成要素",
+      "type": "array"
+    },
+    "changed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "変更する操作と構成要素",
+      "type": "array"
+    },
+    "definition_changed": {
+      "title": "定義全体の変更有無",
+      "type": "boolean"
+    },
+    "environments": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "title": "環境別に終了する利用権と審査中申請の件数",
+      "type": "object"
+    },
+    "removed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "削除する操作と構成要素",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "削除操作と追加必須入力",
+      "type": "array"
+    }
+  },
+  "required": [
+    "environments",
+    "added",
+    "removed",
+    "changed",
+    "warnings",
+    "definition_changed"
+  ],
+  "title": "編集案を保存した場合の影響",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="chatguide"></a>
 
 ## 操作ガイドの検索結果（ChatGuide）
@@ -1971,6 +2047,88 @@
     "issued_token_type"
   ],
   "title": "OAuthトークン交換の応答",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="flowtrial"></a>
+
+## 未保存のフローに適用する試行条件（FlowTrial）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 試行する承認経路 | flow | 必須 | 配列 / [承認フロー内の一つの段階（ReviewNode）](#reviewnode)、最小要素数 `1`、最大要素数 `32` |
+| 公開申請の設定を試すか | publication | 必須 | 真偽値 |
+| 提供プロジェクト | owner | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 想定する申請者 | applicant | 必須 | 文字列、最小文字数 `1`、最大文字数 `180` |
+| 申請元プロジェクト | project | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 想定する所属部署 | department | 任意 | 文字列、最大文字数 `63`、既定値 `""` |
+| 想定する対象環境 | environment | 必須 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "applicant": {
+      "maxLength": 180,
+      "minLength": 1,
+      "title": "想定する申請者",
+      "type": "string"
+    },
+    "department": {
+      "default": "",
+      "maxLength": 63,
+      "title": "想定する所属部署",
+      "type": "string"
+    },
+    "environment": {
+      "enum": [
+        "sandbox",
+        "staging",
+        "production"
+      ],
+      "title": "想定する対象環境",
+      "type": "string"
+    },
+    "flow": {
+      "items": {
+        "$ref": "#/components/schemas/ReviewNode"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "試行する承認経路",
+      "type": "array"
+    },
+    "owner": {
+      "maxLength": 63,
+      "minLength": 1,
+      "title": "提供プロジェクト",
+      "type": "string"
+    },
+    "project": {
+      "maxLength": 63,
+      "minLength": 1,
+      "title": "申請元プロジェクト",
+      "type": "string"
+    },
+    "publication": {
+      "title": "公開申請の設定を試すか",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "flow",
+    "publication",
+    "owner",
+    "applicant",
+    "project",
+    "environment"
+  ],
+  "title": "未保存のフローに適用する試行条件",
   "type": "object"
 }
 ```
@@ -6517,6 +6675,49 @@
     "destination"
   ],
   "title": "組織の移管先",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="trialstage"></a>
+
+## 試行した段階の対象判定と承認候補（TrialStage）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 申請直後の状態 | state | 必須 | 文字列 |
+| 閲覧できる候補の表示名 | recipients | 必須 | 配列 / 文字列 |
+| 閲覧範囲外の候補者数 | undisclosed | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "recipients": {
+      "items": {
+        "type": "string"
+      },
+      "title": "閲覧できる候補の表示名",
+      "type": "array"
+    },
+    "state": {
+      "title": "申請直後の状態",
+      "type": "string"
+    },
+    "undisclosed": {
+      "title": "閲覧範囲外の候補者数",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "state",
+    "recipients",
+    "undisclosed"
+  ],
+  "title": "試行した段階の対象判定と承認候補",
   "type": "object"
 }
 ```

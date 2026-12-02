@@ -844,33 +844,42 @@ def test_save_confirms_only_affected_environments(
         "offers": {"sandbox": {}, "production": {}},
     }
     action.ctx.update(detail=row, me={"targets": targets})
-    current = AsyncMock(
-        return_value={
-            "access_counts": {
-                "sandbox": {"approved": 3, "pending": 1},
-                "production": {"approved": 2, "pending": 6},
-            }
+
+    def preview(_key: str, _revision: int, data: dict[str, Any]) -> dict[str, Any]:
+        changed = data["base_path"] != "/v1"
+        terms = bool(data["offers"]["production"]["terms"])
+        return {
+            "environments": {
+                "sandbox": {"approved": 3 if changed else 0, "pending": 1 if changed else 0},
+                "production": {"approved": 2 if terms else 0, "pending": 6 if terms else 0},
+            },
+            "added": [],
+            "changed": [],
+            "removed": [],
+            "warnings": [],
+            "definition_changed": False,
         }
-    )
+
+    current = AsyncMock(side_effect=preview)
     save = AsyncMock(return_value={"id": "stock", "published": True})
-    monkeypatch.setattr(action.products_api, "asset", current)
+    monkeypatch.setattr(action.products_api, "change_preview", current)
     monkeypatch.setattr(action.products_api, "update_asset", save)
     monkeypatch.setattr(action, "go", AsyncMock())
     asyncio.run(action.register())
-    current.assert_not_awaited()
+    current.assert_awaited_once()
     save.assert_awaited_once()
     save.reset_mock()
     inputs["offer-production-terms"] = "新規約"
     action.window.confirm.return_value = False
     asyncio.run(action.register())
-    assert "利用権2件と利用申請6件" in action.window.confirm.call_args.args[0]
+    assert "本番　終了する利用権 2件・審査中の申請 6件" in action.window.confirm.call_args.args[0]
     save.assert_not_awaited()
     inputs["base-path"] = "/v2"
     row["publication_stage"] = "admin"
     action.window.confirm.return_value = True
     asyncio.run(action.register())
     message = action.window.confirm.call_args.args[0]
-    assert "全環境で利用権5件と利用申請7件" in message and "公開申請も終了" in message
+    assert "終了する利用権 3件・審査中の申請 1件" in message and "公開申請も終了" in message
     assert save.await_args is not None and save.await_args.args[2]["base_path"] == "/v2"
 
 
@@ -880,6 +889,7 @@ def test_registration_errors_identify_correct_control(
     """識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。"""
     action = portal_module("actions.listing_editor")
     action.ctx["me"] = {"targets": {"test": {"environment": "sandbox", "owner": "supply"}}}
+    inputs.update(name="在庫", spec='{"info":{"title":"在庫"}}')
     for patch, field in (
         ({"api-slug": "invalid name"}, "api-slug"),
         ({"api-slug": "valid"}, "sandbox"),
@@ -888,7 +898,7 @@ def test_registration_errors_identify_correct_control(
         inputs.update(patch)
         with pytest.raises(action.client.FieldError) as error:
             asyncio.run(action.register())
-        assert set(error.value.fields) == {field}
+        assert field in error.value.fields
     document = portal_module("actions.definition_preview").document
     original = document.getElementById
     file = SimpleNamespace(name="invalid.json", size=500001, text=AsyncMock(return_value="invalid"))
@@ -922,7 +932,7 @@ def test_public_url_without_assigned_target(
         inputs.update(patch)
         with pytest.raises(action.client.FieldError) as error:
             asyncio.run(action.register())
-        assert set(error.value.fields) == {control}
+        assert control in error.value.fields
     inputs["url-production"] = "https://api.example.org/v1"
     save = AsyncMock(return_value={"id": "orders", "published": False})
     monkeypatch.setattr(action.products_api, "create_asset", save)

@@ -5,13 +5,13 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from apis import access, client, messages, products
-from js import document
+from js import document, window
 from runtime.portal_ui import ctx, value
 
 
 async def load_board(_page: str) -> None:
     """閲覧者に許可された申請と問い合わせを一緒に取得する。"""
-    await fetch_board({})
+    await fetch_board(ctx.get("active_board_offsets", {}))
 
 
 async def fetch_board(offsets: dict[str, int]) -> None:
@@ -56,6 +56,7 @@ async def process_card(
     """他の担当者の確定や権限変更を受けたら、現在のページで操作できるカードを読み直す。"""
     if ctx.get("board") is not board:
         return
+    ctx["active_board_offsets"] = board["offsets"]
     try:
         await operation(*args)
     except client.ResponseError as exc:
@@ -71,6 +72,12 @@ async def process_card(
             )
         else:
             ctx.update(message=f"{exc}　最新のタスクを表示しました。", error=True)
+    finally:
+        ctx.pop("active_board_offsets", None)
+        updated = ctx.get("board")
+        if updated is not None and updated is not board and "anchor" in board:
+            updated.update(scope=board.get("scope", "all"), anchor=board["anchor"])
+            window.history.back()
 
 
 async def choose_assignee(params: dict[str, Any], field_id: str) -> None:
@@ -97,24 +104,52 @@ async def change_review_scope() -> None:
     ctx["board"]["scope"] = value("review-scope")
 
 
-async def select_task(detail: Callable[..., None] | None = None, *args: Any, key: str = "") -> None:
+async def select_task(detail: Callable[..., None] | None = None, *args: Any) -> None:
     """表示中のページと絞り込みを維持して一覧と詳細を切り替える。"""
     board = ctx["board"]
     if detail is None:
-        board.pop("selected", None)
-        if target := board.pop("return_to", ""):
-            asyncio.get_running_loop().call_soon(focus_ticket, target)
+        if "anchor" in board:
+            ctx["keep_form"] = True
+            window.history.back()
+        else:
+            board.pop("selected", None)
     else:
         board["selected"] = (detail, args)
-        board["return_to"] = key
 
 
-def focus_ticket(key: str) -> None:
-    """一覧の再描画後に元のカードへフォーカスを戻す。"""
+def focus_ticket(key: str, top: float, scroll: float) -> None:
+    """再描画後、カードを開いたときの画面内の位置とフォーカスに戻す。"""
     if button := document.getElementById("ticket-" + key):
         button.focus()
+        window.scrollBy(0, button.getBoundingClientRect().top - top)
+    else:
+        window.scrollTo(0, scroll)
+
+
+def restore_board_history() -> bool:
+    """一覧と詳細間の履歴移動では、取得済みの同じページで選択を復元する。"""
+    board = ctx.get("board")
+    if not board or not (anchor := board.get("anchor")):
+        return False
+    key, top, scroll = anchor
+    if window.history.state == "ticket-" + key and "last_detail" in board:
+        board["selected"] = board["last_detail"]
+        window.scrollTo(0, 0)
+    elif not window.history.state:
+        board.pop("selected", None)
+        asyncio.get_running_loop().call_soon(focus_ticket, key, top, scroll)
+    else:
+        return False
+    return True
 
 
 async def open_ticket(key: str, detail: Callable[..., None], *args: Any) -> None:
-    """一覧で選択したカードを記憶して詳細へ進む。"""
-    await select_task(detail, *args, key=key)
+    """元のカードの高さと履歴を記録して詳細へ進む。"""
+    board = ctx["board"]
+    button = document.getElementById("ticket-" + key)
+    board["anchor"] = (key, button.getBoundingClientRect().top, window.scrollY)
+    await select_task(detail, *args)
+    board["last_detail"] = board["selected"]
+    window.history.replaceState(None, "", window.location.hash)
+    window.history.pushState("ticket-" + key, "", window.location.hash)
+    window.scrollTo(0, 0)

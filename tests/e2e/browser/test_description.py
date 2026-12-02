@@ -71,6 +71,7 @@ def test_product_description_round_trip(tmp_path: Path, request: pytest.FixtureR
         page.get_by_role("button", name="APIを登録", exact=True).click()
         page.locator("#name").fill("倉庫在庫API")
         page.locator("#api-slug").fill("warehouse-stock")
+        page.locator("#connection-summary").click()
         page.locator("#sandbox").select_option("sample-sandbox")
         field = page.get_by_role("textbox", name="用途・説明", exact=True)
         for length, source in ((200, DESCRIPTION_200), (400, DESCRIPTION_400), (1000, DESCRIPTION_1000)):

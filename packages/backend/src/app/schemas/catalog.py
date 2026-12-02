@@ -454,3 +454,21 @@ class Audit(BaseModel):
     detail: str
     #: リクエスト識別子
     request_id: str
+
+
+#: 未保存のフローに適用する試行条件
+class FlowTrial(Input):
+    #: 試行する承認経路
+    flow: ReviewFlow
+    #: 公開申請の設定を試すか
+    publication: bool
+    #: 提供プロジェクト
+    owner: str = Field(min_length=1, max_length=63)
+    #: 想定する申請者
+    applicant: str = Field(min_length=1, max_length=180)
+    #: 申請元プロジェクト
+    project: str = Field(min_length=1, max_length=63)
+    #: 想定する所属部署
+    department: str = Field(default="", max_length=63)
+    #: 想定する対象環境
+    environment: Env

@@ -4,8 +4,8 @@ import json
 from uuid import NAMESPACE_URL, uuid5
 
 from app.core.catalog import asset_tags, event, listing, record
+from app.core.change_preview import definition_changes, edit_scope
 from app.core.diagnostics import asset_object
-from app.core.offers import configured
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
@@ -13,10 +13,10 @@ from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
 from app.schemas import outputs
-from app.schemas.catalog import DefinitionPreview, DefinitionSource, Listing, NewListing, Offer, Register
+from app.schemas.catalog import DefinitionPreview, DefinitionSource, Listing, NewListing, Register
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import func, select
 from tsugite_db.models import Access, Asset, AssetRoute, now
 
 router = APIRouter()
@@ -100,6 +100,41 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
     return listing(row)
 
 
+#: 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する
+@router.post(
+    "/apis/{key}/change-preview",
+    response_model=outputs.ChangePreview,
+    responses=domain_errors(403, 404, 409),
+    operation_id="previewListingChange",
+)
+def preview_change(
+    #: 商品の識別子
+    key: str,
+    #: 編集を始めた版
+    revision: int,
+    data: Register,
+    actor: User,
+    db: DB,
+):
+    row = record(db, key)
+    if row.owner not in actor.owners or data.owner != row.owner:
+        raise HTTPException(403)
+    if revision != row.revision:
+        raise HTTPException(409, "別の変更が入りました。編集画面を開き直してください")
+    validated_spec(data, db)
+    structural, changed, _ = edit_scope(row, data)
+    environments = asset_object(row, "targets").keys() | data.targets.keys()
+    counts = {env: {"approved": 0, "pending": 0} for env in environments}
+    for env, status, total in db.execute(
+        select(Access.environment, Access.status, func.count())
+        .where(Access.asset_id == key, Access.status.in_(("approved", "pending")))
+        .group_by(Access.environment, Access.status)
+    ):
+        if structural or env in changed:
+            counts.setdefault(env, {"approved": 0, "pending": 0})[status] = total
+    return dict(environments=counts, **definition_changes(asset_object(row, "spec"), data.spec))
+
+
 #: APIの登録内容を更新する
 @router.put("/apis/{key}", responses=domain_errors(403, 409, 503), response_model=Listing)
 def edit(
@@ -125,21 +160,7 @@ def edit(
     if data.slug is not None:
         assign_slug(db, row, data.slug)
         db.flush()
-    structural = (asset_object(row, "spec"), asset_object(row, "targets"), row.base_path or "") != (
-        data.spec,
-        data.targets,
-        data.base_path,
-    )
-    previous = configured(row)
-    offers = data.model_dump(exclude_none=True).get("offers")
-    if offers is None:
-        offers = {env: rule for env, rule in previous.items() if env in data.targets}
-    inherited = Offer.model_validate({"route": "legacy"}).model_dump(exclude_none=True)
-    changed = {
-        env
-        for env in previous.keys() | offers.keys()
-        if previous.get(env, inherited) != offers.get(env, inherited)
-    }
+    structural, changed, offers = edit_scope(row, data)
     if row.published and (structural or data.release_note != (row.release_note or "")):
         record_release(db, row)
     if structural:

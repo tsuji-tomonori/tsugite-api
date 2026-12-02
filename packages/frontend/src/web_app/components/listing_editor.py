@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 from actions.definition_preview import DefinitionEditor
-from actions.listing_editor import register
+from actions.listing_editor import register, show_impact
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import document
@@ -92,29 +92,28 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
     )
 
     def dirty(event: Any) -> None:
+        if event.target.closest("[data-flow-trial]"):
+            return
         ctx["editor_dirty"] = True
+        panel = document.getElementById("listing-impact")
+        if panel:
+            panel.dataset.generation = str(int(panel.dataset.generation) + 1)
+            panel.textContent = ""
 
     def change_target(event: Any) -> None:
         env = str(event.target.id)
         document.getElementById("conditions-" + env).hidden = not event.target.value
+        configured = any(document.getElementById(key).value for key in product_views.ENV)
+        status = "設定済み" if configured else "未設定"
+        document.getElementById("connection-summary").textContent = "環境ごとの接続先　" + status
+        document.getElementById("approval-summary").textContent = "承認条件　" + status
         public = event.target.value == product_views.PUBLIC_URL
         document.getElementById("url-field-" + env).hidden = not public
         document.getElementById("url-" + env).required = input_rule("public-base-url", public)
 
     with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
+        t.section(id="listing-errors", tabindex="-1", hidden=True, aria_label="入力エラー")
         listing_identity(item)
-        policy = ctx.get("publication_policy", {})
-        if policy.get("guidelines"):
-            t.h3("提供ガイドライン")
-            t.p(policy["guidelines"], classes="terms-text")
-        if policy.get("flow"):
-            t.h3("公開承認の経路")
-            flow_preview(policy["flow"], dict(product_views.approval_options()))
-        else:
-            t.p(
-                "公開承認の順番　"
-                + " → ".join(product_views.step_label(s) for s in policy.get("steps", ["admin"]))
-            )
         with t.label(classes="field"):
             t.span("公開責任者（空欄の場合は提供プロジェクト）")
             t.input(
@@ -135,57 +134,6 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                 "listing-owner",
                 options=[("", "選択してください")] + [(o, o) for o in owners],
             )
-        with t.fieldset(id="listing-targets"):
-            t.legend("接続先（1環境以上必須）", data_required=str(input_rule("listing-targets")).lower())
-            for env in product_views.ENV:
-                binding = item.get("bindings", {}).get(env, "")
-                public = binding.startswith("https://")
-                opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
-                    (k, k + " · " + v["owner"])
-                    for k, v in ctx["me"]["targets"].items()
-                    if v["environment"] == env
-                ]
-                field(
-                    LABEL[env] + "の接続先",
-                    env,
-                    options=opts,
-                    text=product_views.PUBLIC_URL if public else binding,
-                    on_change=change_target,
-                    rule="offer-target",
-                )
-                with t.div(id="url-field-" + env, hidden=not public):
-                    field(
-                        LABEL[env] + "の公開ベースURL",
-                        "url-" + env,
-                        rule="public-base-url",
-                        declared=public,
-                        text=binding if public else "",
-                        placeholder="https://api.example.com/v1",
-                    )
-                    t.small(
-                        "認証不要の外部APIを指定できます。このURLの後ろにOpenAPIの操作パスが付きます。"
-                    )
-                with t.div(id="conditions-" + env, hidden=not binding):
-                    product_views.offer_editor(
-                        env,
-                        item.get("offers", {}).get(env, {}),
-                        field,
-                        bool(asset),
-                        ctx["policy_directory"]["units"],
-                    )
-        field(
-            "この版の変更内容",
-            "release-note",
-            textarea=True,
-            text=item.get("release_note", ""),
-            placeholder="例：在庫照会に倉庫別の検索を追加",
-        )
-        field(
-            "接続先のベースパス（任意）",
-            "base-path",
-            text=item.get("base_path", ""),
-            placeholder="/inventory/v1",
-        )
         definition = DefinitionEditor()
         with t.div(id="definition-editor"):
             with t.label(classes="field"):
@@ -213,6 +161,80 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
                     on_change=definition.changed,
                 )
             t.p(id="spec-status", role="status", aria_live="polite")
+        bindings = item.get("bindings", {})
+        with t.details(id="connection-settings"):
+            t.summary(
+                "環境ごとの接続先　" + ("設定済み" if bindings else "未設定"), id="connection-summary"
+            )
+            with t.fieldset(id="listing-targets"):
+                t.legend(
+                    "接続先（1環境以上必須）", data_required=str(input_rule("listing-targets")).lower()
+                )
+                for env in product_views.ENV:
+                    binding = item.get("bindings", {}).get(env, "")
+                    public = binding.startswith("https://")
+                    opts = [("", "指定しない"), (product_views.PUBLIC_URL, "公開HTTPS URLを入力")] + [
+                        (k, k + " · " + v["owner"])
+                        for k, v in ctx["me"]["targets"].items()
+                        if v["environment"] == env
+                    ]
+                    field(
+                        LABEL[env] + "の接続先",
+                        env,
+                        options=opts,
+                        text=product_views.PUBLIC_URL if public else binding,
+                        on_change=change_target,
+                        rule="offer-target",
+                    )
+                    with t.div(id="url-field-" + env, hidden=not public):
+                        field(
+                            LABEL[env] + "の公開ベースURL",
+                            "url-" + env,
+                            rule="public-base-url",
+                            declared=public,
+                            text=binding if public else "",
+                            placeholder="https://api.example.com/v1",
+                        )
+                        t.small(
+                            "認証不要の外部APIを指定できます。このURLの後ろにOpenAPIの操作パスが付きます。"
+                        )
+            field(
+                "接続先のベースパス（任意）",
+                "base-path",
+                text=item.get("base_path", ""),
+                placeholder="/inventory/v1",
+            )
+        with t.details(id="approval-settings"):
+            t.summary("承認条件　" + ("設定済み" if bindings else "未設定"), id="approval-summary")
+            policy = ctx.get("publication_policy", {})
+            if policy.get("guidelines"):
+                t.h3("提供ガイドライン")
+                t.p(policy["guidelines"], classes="terms-text")
+            if policy.get("flow"):
+                t.h3("公開承認の経路")
+                flow_preview(policy["flow"], dict(product_views.approval_options()))
+            else:
+                t.p(
+                    "公開承認の順番　"
+                    + " → ".join(product_views.step_label(s) for s in policy.get("steps", ["admin"]))
+                )
+            for env in product_views.ENV:
+                binding = bindings.get(env)
+                with t.div(id="conditions-" + env, hidden=not binding):
+                    product_views.offer_editor(
+                        env,
+                        item.get("offers", {}).get(env, {}),
+                        field,
+                        bool(asset),
+                        ctx["policy_directory"]["units"],
+                    )
+        field(
+            "この版の変更内容",
+            "release-note",
+            textarea=True,
+            text=item.get("release_note", ""),
+            placeholder="例：在庫照会に倉庫別の検索を追加",
+        )
         if asset:
             if asset.get("publication_stage"):
                 t.p(
@@ -225,6 +247,10 @@ def inventory_form(asset: dict[str, Any] | None = None) -> None:
             t.p(
                 "仕様や接続先を変えると全環境の利用権と申請を終了します。利用条件のみの変更では、変更した環境で再申請が必要です。"
             )
+        if asset and asset.get("published"):
+            t.h3("保存前の変更プレビュー")
+            btn("変更の影響を確認", show_impact, definition, intent="view")
+            t.p(id="listing-impact", classes="terms-text", role="status", data_generation="0")
         with t.div(classes="btn-grouping"):
             btn("変更を保存" if asset else "下書きを保存", register, False, definition, intent="execute")
             btn("保存して公開申請", register, True, definition, intent="execute")

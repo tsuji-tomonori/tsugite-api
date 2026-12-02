@@ -26,9 +26,9 @@ def ticket(
             on_click=action(open_ticket, key, detail, *args),
         ):
             t.span(kind, classes="task-kind")
-            t.span(summary, classes="task-summary")
             if context:
-                t.small(context)
+                t.small(context, classes="task-context")
+            t.span(summary, classes="task-summary")
 
 
 def inquiry_ticket(row: dict[str, Any], actionable: bool) -> None:
@@ -121,7 +121,7 @@ def task_board() -> None:
                         context=(
                             f"受付番号 {row['id'][:8]}"
                             if publication
-                            else f"{names.get(row['project'], row['project'])} ／ "
+                            else f"申請元 {names.get(row['project'], row['project'])} ／ "
                             f"{LABEL[row['environment']]} ／ 受付番号 {row['id'][:8]}"
                         ),
                     )

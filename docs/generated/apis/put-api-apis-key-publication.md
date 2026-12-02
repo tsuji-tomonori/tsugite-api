@@ -152,6 +152,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.publication.resolve_person`
 - `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`
+- `app.core.review_flow.initial_state`
 - `app.core.review_flow.start_flow`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

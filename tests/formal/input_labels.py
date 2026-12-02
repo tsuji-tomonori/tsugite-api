@@ -20,7 +20,17 @@ LISTING = (
     *(
         f"offer-{env}-{field}"
         for env in ("sandbox", "staging", "production")
-        for field in ("route", "focus", "who", "operator", "step-template/承認先", "template/申請項目名")
+        for field in (
+            "route",
+            "focus",
+            "who",
+            "operator",
+            "trial-applicant",
+            "trial-project",
+            "trial-env",
+            "step-template/承認先",
+            "template/申請項目名",
+        )
     ),
 )
 EDITORS = {

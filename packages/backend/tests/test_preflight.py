@@ -1,0 +1,116 @@
+"""掲載内容と未保存の承認フローの試行を実際の更新・申請と照合する。"""
+
+from copy import deepcopy
+
+from app.core.change_preview import definition_changes
+from sqlalchemy import func, select
+from tsugite_db.models import Access, Asset, Event
+from tsugite_db.session import engine
+
+from tests.support.catalog import FORM, approved, headers
+
+
+def test_preview_listing_change(portal):
+    """利用権と審査中申請を別環境に置き、プレビューの件数が保存時の終了範囲と一致する。"""
+    owner, user = headers(portal, "provider"), headers(portal, "consumer")
+    _, url, _ = approved(portal, owner, user)
+    portal.post(
+        url + "/requests",
+        headers=user,
+        json={"project": "finance", "environment": "production", "reason": "比較"},
+    ).raise_for_status()
+    rev = portal.get(url, headers=owner).json()["revision"]
+    path = url + "/change-preview"
+    params = {"revision": rev}
+    data = {**FORM, "offers": {"production": {"route": "provider"}}}
+    assert portal.post(path, headers=user, params=params, json=data).status_code == 403
+    assert portal.post(path, headers=owner, params={"revision": rev + 1}, json=data).status_code == 409
+    before = portal.post(path, headers=owner, params=params, json=data).raise_for_status().json()
+    assert before["environments"] == {
+        "production": {"approved": 0, "pending": 1},
+        "sandbox": {"approved": 0, "pending": 0},
+    }
+    assert not before["definition_changed"]
+    updated = deepcopy(data)
+    updated["spec"]["paths"]["/items"]["get"]["parameters"] = [
+        {"in": "query", "name": "sku", "required": True, "schema": {"type": "string"}, "example": "A"}
+    ]
+    impact = portal.post(path, headers=owner, params=params, json=updated).raise_for_status().json()
+    assert impact["environments"]["sandbox"] == {"approved": 1, "pending": 0}
+    assert impact["changed"] == ["GET /items"] and impact["warnings"] == [
+        "GET /items の必須入力追加：query.sku"
+    ]
+    assert portal.get(url, headers=owner).json()["published"]
+    portal.put(url, headers=owner, params=params, json=data).raise_for_status()
+    remaining = portal.get(url, headers=owner).json()["access_counts"]
+    assert remaining == {"sandbox": {"approved": 1}}
+
+
+def test_required_body_reference():
+    """共有スキーマの必須化と操作の削除が該当操作に表示され、再帰参照は終了する。"""
+    old = deepcopy(FORM["spec"])
+    schema = {
+        "type": "object",
+        "properties": {"next": {"$ref": "#/components/schemas/Item"}, "sku": {"type": "string"}},
+    }
+    old["components"] = {"schemas": {"Item": schema}}
+    old["paths"]["/items"]["post"] = {
+        "requestBody": {
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}
+        }
+    }
+    new = deepcopy(old)
+    new["components"]["schemas"]["Item"]["required"] = ["sku"]
+    del new["paths"]["/items"]["get"]
+    diff = definition_changes(old, new)
+    assert diff["removed"] == ["GET /items"]
+    assert diff["warnings"] == ["GET /items の削除", "POST /items の必須入力追加：application/json.sku"]
+
+
+def test_trial_review_flow(portal):
+    """分岐と自己承認除外を実申請に照合し、試行が商品・利用申請・業務監査を書き換えないことを確認する。"""
+    admin, owner = headers(portal, "admin"), headers(portal, "provider")
+    nodes = [
+        {"reviewer": "person/provider", "after": []},
+        {"reviewer": "admin", "after": [], "when": {"field": "environment", "value": "production"}},
+        {"reviewer": "member/supply", "after": [0, 1]},
+    ]
+    scenario = dict(
+        flow=nodes,
+        publication=True,
+        owner="supply",
+        applicant="provider",
+        department="",
+        project="supply",
+        environment="sandbox",
+    )
+    path = "/api/review-flow-trial"
+
+    def counts():
+        with engine().connect() as connection:
+            return [
+                connection.scalar(select(func.count()).select_from(model))
+                for model in (Access, Asset, Event)
+            ]
+
+    before = counts()
+    assert portal.post(path, headers=owner, json=scenario).status_code == 403
+    result = portal.post(path, headers=admin, json=scenario).raise_for_status().json()
+    assert [s["state"] for s in result] == ["ready", "skipped", "waiting"]
+    assert not any(s["recipients"] or s["undisclosed"] for s in result)
+    assert counts() == before
+    scenario["environment"] = "production"
+    trial = portal.post(path, headers=admin, json=scenario).raise_for_status().json()
+    assert trial[1]["state"] == "ready" and trial[1]["recipients"] == ["admin"]
+    portal.put("/api/publication-policy", headers=admin, json={"flow": nodes}).raise_for_status()
+    asset = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
+    url = "/api/apis/" + asset["id"]
+    portal.put(url + "/publication", params={"published": True}, headers=owner).raise_for_status()
+    states = portal.get(url, headers=owner).json()["publication_nodes"]
+    assert [s["state"] for s in states] == [s["state"] for s in trial]
+    provider_trial = (
+        portal.post(path, headers=owner, json={**scenario, "publication": False})
+        .raise_for_status()
+        .json()
+    )
+    assert provider_trial[1] == {"state": "ready", "recipients": [], "undisclosed": 1}
