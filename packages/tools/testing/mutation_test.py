@@ -1581,8 +1581,8 @@ MUTATIONS = (
         "lambda-layer",
         "Layerに依存を配置するディレクトリを誤る",
         "packages/tools/packaging/build_backend.py",
-        'ZipInfo("python/"',
-        'ZipInfo("wrong/"',
+        'ZipInfo("python/" + name, date_time=',
+        'ZipInfo("wrong/" + name, date_time=',
         "packages/tools/tests/test_lambda_layer.py::test_layer_rebuild_is_reproducible",
     ),
     Mutation(
