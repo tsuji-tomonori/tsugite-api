@@ -248,7 +248,7 @@ jobs:
           node-version: "24"
       #: 本番用E2Eを認証情報なしで収集できる。
       - run: uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed
-      #: API・DB設計書と商品仕様の全ファイルを空のディレクトリに再生成し、掲載版と照合する。
+      #: API・DB設計書、商品仕様、暗号技術台帳を空のディレクトリに再生成し、掲載版と照合する。
       - name: 設計書のファイル名と内容を照合
         run: uv run --locked --all-packages pytest -q tests/architecture/tools/test_generated_files.py
       #: 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。
@@ -590,8 +590,8 @@ jobs:
         run: |
           mkdir -p evidence
           cp -r docs/generated/infra evidence/infra
-      #: OpenAPI・テーブル定義・API設計書を生成できる。
-      - run: task contracts docs:api
+      #: OpenAPI・テーブル定義・API設計書・暗号技術台帳を生成できる。
+      - run: task contracts docs:api docs:crypto
         if: steps.scope.outputs.design == 'true'
       #: 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。
       - name: 商品別OpenAPIの生成と差分検査
