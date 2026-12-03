@@ -5,7 +5,7 @@ from typing import Any
 from actions.requests import decide
 from apis import access
 from content.input_rules import input_rule
-from content.portal_labels import LABEL
+from content.portal_labels import LABEL, REVOKE
 from puepy import t
 from runtime.portal_ui import ctx
 
@@ -32,5 +32,5 @@ def grants_view() -> None:
                 t.td(row["project_name"])
                 t.td("個人 · " + row["holder_name"] if row["subject"] else "プロジェクト全体")
                 with t.td():
-                    field("取消理由", "reason-" + row["id"], required=input_rule("decision-reason"))
-                    btn("権限を取り消す", decide, row, "revoke", intent="danger")
+                    field(REVOKE.reason, "reason-" + row["id"], required=input_rule("decision-reason"))
+                    btn(REVOKE.button, decide, row, "revoke", intent="danger")

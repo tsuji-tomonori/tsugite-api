@@ -8,6 +8,7 @@ from functools import partial
 from typing import Any
 
 from content.input_rules import input_rule
+from content.portal_labels import ABSOLUTE_PERIOD
 from js import document
 from puepy import t
 from puepy.core import Component
@@ -108,7 +109,7 @@ def period_choice(filters: dict[str, str]) -> None:
             on_change=_switch_period,
             required=input_rule("f-hours"),
         ):
-            for key, label in (*PERIODS.items(), ("custom", "日時指定（UTC）")):
+            for key, label in (*PERIODS.items(), ("custom", ABSOLUTE_PERIOD)):
                 t.option(label, value=key, selected=key == selected)
 
 
@@ -118,7 +119,7 @@ def absolute_period(filters: dict[str, str]) -> None:
     end = datetime.now(UTC).replace(second=0, microsecond=0)
     start = end - timedelta(hours=int(filters["hours"]))
     with t.fieldset(classes="absolute-period", hidden=not custom, disabled=not custom):
-        t.legend("日時指定（UTC）")
+        t.legend(ABSOLUTE_PERIOD)
         with t.div(classes="period-columns"):
             for key, label, default in (("start", "開始", start), ("end", "終了", end)):
                 instant = (

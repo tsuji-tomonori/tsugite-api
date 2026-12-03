@@ -1,5 +1,7 @@
 """ロール・環境・操作の日本語表示名を定義する。"""
 
+from dataclasses import dataclass
+
 LABEL = {
     "pending": "承認待ち",
     "approved": "利用中",
@@ -47,3 +49,22 @@ ACTIONS = {
     "invoke.denied": "呼び出し拒否",
     "invoke.error": "呼び出しエラー",
 }
+
+
+@dataclass(frozen=True)
+class RequestAction:
+    button: str
+    reason: str
+    confirm: str = ""
+
+
+APPROVE = RequestAction(ACTIONS["approve"], "承認・却下理由")
+REJECT = RequestAction(ACTIONS["reject"], APPROVE.reason, "却下します")
+REVOKE = RequestAction("権限を取り消す", "取消理由", "利用権を取り消します")
+WITHDRAW = RequestAction("申請を取り下げる", "取下げ理由", "取り下げます")
+REQUEST_ACTIONS = {"approve": APPROVE, "reject": REJECT, "revoke": REVOKE, "withdraw": WITHDRAW}
+
+PUBLISHED_SAVED = "掲載内容を保存しました"
+DRAFT_SAVED = "下書きを保存しました。仕様を確認して公開してください。"
+DEVICE_TIME = "端末時刻"
+ABSOLUTE_PERIOD = "日時指定（UTC）"
