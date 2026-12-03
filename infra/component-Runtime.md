@@ -9,12 +9,13 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a0ff1ba2a5ac95674adb2af9772df8f26) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a74aab6381253f010cf7d45bb2e261888) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bc5c39ff0205f5a671a01077e58ead0c8) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bbbac6b20a914ef0af2d21475ea341412) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
+| [`TsugiteApi-Runtime-Logging`](#r-runtimelogging8545714b) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Runtime-OriginKey`](#r-originkey10cf34fb) | `AWS::SecretsManager::Secret` |
 | [`TsugiteApi-Runtime-RuntimeRole`](#r-runtimerolefd8790a4) | `AWS::IAM::Role` |
 | [`TsugiteApi-Runtime-RuntimeRole-DefaultPolicy`](#r-runtimeroledefaultpolicy31263c89) | `AWS::IAM::Policy` |
@@ -39,7 +40,7 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `6ff8fe14ff16264acdff4f12d37d3f5a3c159ab446d7c17d0eaf3250cd9e93da.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `b3d4d69a23dccf1d80051c16c8cad4aacb641155d8494f3855b9b7fe2ea5edc0.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
 | `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
@@ -47,6 +48,7 @@
 | `Environment.Variables.TOKEN_SIGNING_KEY` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `api_auth.authorizer.handler` |
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `Layers[1]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Logging}` |
 | `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
 | `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
@@ -65,7 +67,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Access` |
 
-<a id="r-runtimeaccesscurrentversionbe034e2a0ff1ba2a5ac95674adb2af9772df8f26"></a>
+<a id="r-runtimeaccesscurrentversionbe034e2a74aab6381253f010cf7d45bb2e261888"></a>
 
 ## `TsugiteApi-Runtime-Access-CurrentVersion`
 
@@ -79,7 +81,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A0ff1ba2a5ac95674adb2af9772df8f26Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A74aab6381253f010cf7d45bb2e261888Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -129,7 +131,7 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `0e4de9d21413e2566df8a20a7c55a9eff4e792c3800eea6eebf5c42b68c1148a.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `602352555c619816e1dc0ad27b2dcbab27069f000382e9d7662948b203d9e498.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
@@ -140,6 +142,7 @@
 | `Environment.Variables.TOKEN_SIGNING_KEY` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-TokenSigner}:SecretString:::}}` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `app.main.handler` |
 | `Layers[0]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Dependencies}` |
+| `Layers[1]` | 関数の実行環境に追加する関数レイヤーのリスト。 | `${Ref:TsugiteApi-Runtime-Logging}` |
 | `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
 | `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
@@ -158,7 +161,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapicurrentversion898cca4bc5c39ff0205f5a671a01077e58ead0c8"></a>
+<a id="r-runtimeapicurrentversion898cca4bbbac6b20a914ef0af2d21475ea341412"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -172,7 +175,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bc5c39ff0205f5a671a01077e58ead0c8Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bbbac6b20a914ef0af2d21475ea341412Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -221,6 +224,29 @@
 | `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
 | `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
 | `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `31bcb6f29df3e69b85fe94bce2f958d646657d92f7a617fe69c262945a2fef8e.zip` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-runtimelogging8545714b"></a>
+
+## `TsugiteApi-Runtime-Logging`
+
+リソースタイプ　`AWS::Lambda::LayerVersion`
+
+用途　各アプリケーション関数に共通ログのライブラリを配布する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
+| `CompatibleRuntimes[1]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
+| `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `21ee29887a99c09a6d77d97815c216c170910635018487f47a9dc9ee4126b2ce.zip` |
 
 ### タグ
 
