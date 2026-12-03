@@ -18,6 +18,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 <!-- AC-01 -->
 呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。
 
+> Quint invocationaccess.invocationTest — 承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで転送できる。
 > Quint grants.lifecycleTest — 掲載停止後も既存の利用権を使え、取消以降の転送が止まることを観測する。
 
 <!-- AC-11 -->
@@ -43,6 +44,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
@@ -62,3 +66,4 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-01 利用権の拒否・許可を同一ログインのトレースIDで照合し、商品・環境・プロジェクトと、接続先のパラメータまたは例外情報を検査する。
 - 2026-12-02 Cognitoの更新資格で開いた画面セッションを使い、既存の利用権と業務操作を検証する。
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
+- 2026-12-04 AC-01 認可の要件から生成した同じ判定を単体と結合で再生する。
