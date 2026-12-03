@@ -157,13 +157,21 @@ def test_input_case_execution_is_required():
     assert 'python3 tests/formal/input_labels.py --report "$out/input-labels.xml"' in script
 
     workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())
-    steps = workflow["jobs"]["browser"]["steps"]
-    assert any(
-        step.get("run")
-        == "python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml"
-        and "if" not in step
-        for step in steps
+    job = workflow["jobs"]["test"]
+    assert "browser" in job["needs"]
+    steps = job["steps"]
+    merge = next(
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 2 --merge" in step.get("run", "")
     )
+    labels = next(
+        i
+        for i, step in enumerate(steps)
+        if step.get("run")
+        == "python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml"
+    )
+    assert merge < labels
+    assert steps[merge]["if"] == steps[labels]["if"] == "needs.browser.result == 'success'"
+    assert not steps[labels].get("continue-on-error", False)
 
 
 def test_skipped_editor_evidence_fails(tmp_path):
