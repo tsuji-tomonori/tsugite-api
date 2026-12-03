@@ -22,9 +22,9 @@
 > 実装検証 test_http_log — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
 
 <!-- AC-02 -->
-サーバーの各イベントはCloudWatch Logs、画面内で起きたイベントはブラウザーコンソールに出力する。UTCの発生日時は `at`、発生元は `source`、原因は `reason` を見る。APIの呼び出しは `request_id` で応答ヘッダーの `X-Request-ID` と照合する。画面からのアクセスでは `screen` に画面IDを記録する。
+サーバーの各イベントはCloudWatch Logs、画面内で起きたイベントはブラウザーコンソールに出力する。UTCの発生日時は `at`、発生元は `source`、原因は `reason` を見る。APIの呼び出しは `request_id` で応答ヘッダーの `X-Request-ID` と照合する。画面からのアクセスでは `screen` に画面IDを記録する。共通の型で出力項目・値域を検証し、項目名・和名・内容と列挙値を型から生成する。
 
-> 実装検証 test_http_log test_screen_error_context — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
+> 実装検証 test_http_log test_screen_error_context test_writer_rejects_invalid_records test_log_document_matches_contract — 表示のみ：出力したJSONの項目・形式と、型から生成した項目表の表示を照合する。
 
 <!-- AC-03 -->
 `method` と `route` は呼び出したAPI、`asset_id` はカタログの商品、`operation` は転送先の操作や画面内の処理を示す。`actor_id` は操作した利用者またはシステム、`target_subject_id` は操作対象として特定した利用者を示す。該当しない項目や特定できない項目は null とする。認証ヘッダー、クエリ文字列、リクエスト本文、例外の自由記述は記録しない。
@@ -42,6 +42,9 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 > 実装検証 test_directory_temporarily_unavailable — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
 
 ### 受入テスト
+
+- 受入テスト `packages/logging/tests/test_logging.py::test_writer_rejects_invalid_records`
+- 受入テスト `tests/architecture/logging/test_contract.py::test_log_document_matches_contract`
 
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable`
 
@@ -61,3 +64,4 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-01 バックエンドの予期しない500では、秘密情報を含む例外本文を除き、失敗したファイル・行・関数まで確認する。
 - 2026-12-01 利用者削除の障害ログの受入試験を、対象識別子からログイン名を解決する操作に合わせた。
+- 2026-12-04 AC-02 運用ログの出力と項目定義書を同じ型で照合し、独自形式の追加を検出する。

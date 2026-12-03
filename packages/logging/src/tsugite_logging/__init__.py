@@ -1,6 +1,5 @@
 """各Lambdaで実行単位の識別子と、安全に記録できるリクエスト項目をそろえる。"""
 
-import json
 import logging
 import os
 import re
@@ -10,6 +9,9 @@ from functools import wraps
 from hashlib import sha256
 from traceback import walk_tb
 from uuid import uuid4
+
+from .record import log_record
+from .schema import ServerLogRecord, encode
 
 _context: ContextVar[dict] = ContextVar("lambda_context")
 
@@ -92,16 +94,14 @@ def lambda_entry(handler):
                 "lambda_request_id": request_id,
             }
         )
-        root_handlers = (
-            list(logging.getLogger().handlers) if os.getenv("AWS_LAMBDA_FUNCTION_NAME") else []
-        )
-        for sink in root_handlers:
-            sink.addFilter(dependency_log)
+        root = logging.getLogger()
+        previous = root.handlers
+        if os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            root.handlers = [DependencyHandler()]
         try:
             return handler(event, context)
         finally:
-            for sink in root_handlers:
-                sink.removeFilter(dependency_log)
+            root.handlers = previous
             _context.reset(token)
 
     return invoke
@@ -113,18 +113,22 @@ def bind_identity(trace_id, subject):
         context.update(trace_id=trace_id or context["lambda_request_id"], user_id=resource_id(subject))
 
 
-def dependency_log(record):
-    if record.name == "mangum.http":
-        return False
-    exception = record.exc_info[1] if record.exc_info else None
-    fields = enrich(
-        {"event": "dependency.log", "resource": record.name, "level": record.levelname},
-        exception=exception,
-    )
-    record.msg, record.args, record.exc_info, record.exc_text = record.name, (), None, None
-    for key, value in fields.items():
-        setattr(record, key, value)
-    return True
+class DependencyHandler(logging.Handler):
+    """依存ライブラリの自由記述を除き、同じ出力経路で一度だけ記録する。"""
+
+    def emit(self, record):
+        if record.name == "mangum.http":
+            return
+        entry = log_record("dependency.log", source="dependency")
+        if record.levelno >= logging.CRITICAL:
+            entry["level"] = "CRITICAL"
+        elif record.levelno >= logging.ERROR:
+            entry["level"] = "ERROR"
+        elif record.levelno >= logging.WARNING:
+            entry["level"] = "WARN"
+        write_event(
+            {**entry, "resource": record.name}, exception=record.exc_info[1] if record.exc_info else None
+        )
 
 
 def session_id(claims, token):
@@ -156,4 +160,4 @@ def enrich(record, *, trace_id=None, exception=None):
 
 
 def write_event(record, *, trace_id=None, exception=None):
-    print(json.dumps(enrich(record, trace_id=trace_id, exception=exception), ensure_ascii=False))
+    print(encode(enrich(record, trace_id=trace_id, exception=exception), ServerLogRecord))

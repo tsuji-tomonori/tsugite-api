@@ -9,6 +9,8 @@ from enum import StrEnum
 from functools import cache
 from itertools import groupby
 from pathlib import Path
+from types import UnionType
+from typing import Literal, Union, get_args, get_origin
 from unittest.mock import patch
 
 from app.design_names import declarations, localize
@@ -18,6 +20,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.design_names import design_tables, table_names
 from tsugite_db.source_docs import read_source
+from tsugite_logging.schema import LogRecord, ServerLogRecord, field_definitions
 
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
 
@@ -337,6 +340,50 @@ def source_link(index, func, line):
     return f"[{func.rsplit('.', 1)[-1]}:{line}](../../../{path}#L{line})"
 
 
+def log_field_type(kind):
+    origin, args = get_origin(kind), get_args(kind)
+    if origin is Literal:
+        return "文字列", list(args)
+    if origin in (Union, UnionType):
+        types, values = zip(*(log_field_type(option) for option in args), strict=True)
+        return " または ".join(types), [value for group in values for value in group]
+    if origin is dict:
+        return f"辞書（キーは文字列、値は{log_field_type(args[1])[0]}）", []
+    if origin is list:
+        return f"{log_field_type(args[0])[0]}の配列", []
+    return {str: "文字列", int: "整数", type(None): "null"}[kind], []
+
+
+def log_format():
+    rows = []
+    for name, (kind, label, description) in field_definitions(ServerLogRecord).items():
+        type_name, values = log_field_type(kind)
+        presence = (
+            "全件"
+            if name in LogRecord.__required_keys__
+            else ("サーバー全件" if name in ServerLogRecord.__required_keys__ else "該当時")
+        )
+        rows.append(
+            (
+                f"`{name}`",
+                label,
+                presence,
+                type_name,
+                description,
+                "、".join(f"`{v}`" for v in values) or "—",
+            )
+        )
+    return [
+        "# アプリケーションの運用ログ",
+        "",
+        "1イベントを1行のJSONオブジェクトとして出力します。ブラウザーでは共通項目、サーバーでは共通項目と実行情報を記録します。該当時の項目は省略できます。原因や操作名など実行時に決まる文字列に列挙値はありません。",
+        "",
+        *grid(
+            ["項目名", "和名", "出力条件", "JSONでの型", "記録する内容", "取り得る列挙値（全件）"], rows
+        ),
+    ]
+
+
 def database_design():
     tables = table_names()
     overview, details = [], []
@@ -560,6 +607,7 @@ def generate(out=OUT):
                     "[入出力スキーマ](db/schemas.md) · [SQL・AWSのCRUD表](db/crud.md)",
                     "`task docs:api`",
                 ),
+                ("運用ログ", "[項目と値域](logging.md)", "`task docs:api`"),
                 ("インフラ", "[CDKコンポーネント別の設計書](infra/README.md)", "`task docs:infra`"),
                 ("形式仕様", "[ドメインと不変条件](formal/domains.md)", "`task docs:formal`"),
                 ("開発ルール", "[完了の定義](dev-rules/definition-of-done.md)", "`task docs:quality`"),
@@ -654,6 +702,7 @@ def generate(out=OUT):
         ]
     pages["db/schemas.md"] = lines
     pages["db/database.md"] = database_design()
+    pages["logging.md"] = log_format()
     out = Path(out)
     for dest, lines in pages.items():
         target = out / dest

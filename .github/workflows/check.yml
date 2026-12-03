@@ -590,7 +590,9 @@ jobs:
           mkdir -p evidence
           cp -r docs/generated/infra evidence/infra
       #: OpenAPI・テーブル定義・API設計書を生成できる。
-      - run: task contracts docs:api
+      - run: |
+          task contracts docs:api
+          test -z "$(git status --porcelain -- docs/generated/logging.md)"
         if: steps.scope.outputs.design == 'true'
       #: 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。
       - name: 商品別OpenAPIの生成と差分検査

@@ -1,21 +1,14 @@
 """障害の原因を記録し、運用者が定めた対処手順だけをログに載せる。"""
 
 import json
-import logging
 from datetime import UTC, datetime
 from time import monotonic
 
 import yaml
 from app.core.spec_yaml import load_spec
 from fastapi import HTTPException
-from tsugite_logging import enrich
+from tsugite_logging import write_event
 from tsugite_logging.record import INVOKE_ROUTE, log_record
-
-logger = logging.getLogger("tsugite.access")
-logger.setLevel(logging.INFO)
-if not logger.handlers:
-    logger.addHandler(logging.StreamHandler())
-logger.propagate = False
 
 
 def emit(
@@ -31,15 +24,14 @@ def emit(
     **fields,
 ):
     record = log_record(event, **fields)
-    payload = enrich(record, trace_id=trace_id, exception=exception)
-    payload.update(resource=resource or record["operation"] or event)
+    payload = {**record, "resource": resource or record["operation"] or event}
     if path_params is not None:
         payload.update(path_params=path_params, query_params=query_params or {})
     if upstream_path_params is not None:
         payload.update(
             upstream_path_params=upstream_path_params, upstream_query_params=upstream_query_params
         )
-    logger.log(getattr(logging, record["level"]), json.dumps(payload, ensure_ascii=False))
+    write_event(payload, trace_id=trace_id, exception=exception)
 
 
 class InvocationTimer:
