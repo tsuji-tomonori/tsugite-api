@@ -23,7 +23,7 @@ def direct_outputs(path, source):
             continue
         if (path, node.name) == (LIBRARY / "__init__.py", "write_event"):
             expected = {
-                "print(encode(enrich(record, trace_id=trace_id, exception=exception), ServerLogRecord))"
+                "print(encode(enrich(record, trace_id=trace_id, exception=exception), ServerLogRecord), file=sys.stderr if stderr else None)"
             }
         elif (path, node.name) == (LIBRARY / "record.py", "write_browser_event"):
             expected = {

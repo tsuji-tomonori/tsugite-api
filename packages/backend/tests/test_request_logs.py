@@ -37,7 +37,7 @@ def logged_api(monkeypatch, capsys):
 
 
 def last(sink):
-    return json.loads(sink.readouterr().out)
+    return json.loads(sink.readouterr().err)
 
 
 @pytest.mark.parametrize(

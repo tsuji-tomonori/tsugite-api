@@ -3,6 +3,7 @@
 import logging
 import os
 import re
+import sys
 from contextvars import ContextVar
 from datetime import UTC, date, datetime
 from functools import wraps
@@ -159,5 +160,8 @@ def enrich(record, *, trace_id=None, exception=None):
     return result
 
 
-def write_event(record, *, trace_id=None, exception=None):
-    print(encode(enrich(record, trace_id=trace_id, exception=exception), ServerLogRecord))
+def write_event(record, *, trace_id=None, exception=None, stderr=False):
+    print(
+        encode(enrich(record, trace_id=trace_id, exception=exception), ServerLogRecord),
+        file=sys.stderr if stderr else None,
+    )

@@ -31,7 +31,7 @@ def emit(
         payload.update(
             upstream_path_params=upstream_path_params, upstream_query_params=upstream_query_params
         )
-    write_event(payload, trace_id=trace_id, exception=exception)
+    write_event(payload, trace_id=trace_id, exception=exception, stderr=True)
 
 
 class InvocationTimer:

@@ -123,7 +123,7 @@ def test_verified_session_logs_survive_refresh(portal, signer, capsys, record_pr
             "/api/me", headers={"Authorization": "Bearer " + token, "x-tsugite-trace-id": "forged"}
         )
         assert response.status_code == 200
-        entry = json.loads(capsys.readouterr().out.splitlines()[-1])
+        entry = json.loads(capsys.readouterr().err.splitlines()[-1])
         assert (entry["trace_id"], entry["user_id"]) == (session, "user-id")
         assert token not in str(entry)
         record_property(
@@ -138,11 +138,11 @@ def test_verified_session_logs_survive_refresh(portal, signer, capsys, record_pr
     ):
         options.setdefault("headers", {})["Authorization"] = "Bearer " + signer(origin_jti="one")
         assert portal.request(method, path, **options).status_code == status
-        entry = json.loads(capsys.readouterr().out.splitlines()[-1])
+        entry = json.loads(capsys.readouterr().err.splitlines()[-1])
         assert (entry["trace_id"], entry["user_id"]) == ("one", "user-id")
     token = signer(origin_jti="unverified", token_use="id")
     assert portal.get("/api/me", headers={"Authorization": "Bearer " + token}).status_code == 401
-    entry = json.loads(capsys.readouterr().out.splitlines()[-1])
+    entry = json.loads(capsys.readouterr().err.splitlines()[-1])
     assert entry["user_id"] is None and entry["trace_id"] == entry["request_id"]
 
 

@@ -608,7 +608,7 @@ def test_incomplete_external_invitation_reports_required_recovery(portal, monkey
         },
     )
     assert response.status_code == 503 and response.json()["detail"]
-    items = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    items = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
     recovery = [item for item in items if item.get("level") == "CRITICAL"]
     assert any(item.get("operator_action") for item in recovery)
 
