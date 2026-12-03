@@ -37,8 +37,8 @@ class Check:
 CEDAR_REPLAY_DOMAINS = {"portalaccess", "invocationaccess"}
 
 
-def replay_functions(root: Path):
-    domains = {}
+def replay_functions(root: Path) -> dict[str, tuple[str, ...]]:
+    domains: dict[str, dict[str, str]] = {}
     for path in sorted((root / "packages/backend/tests").glob("test_quint*.py")):
         for fn in ast.parse(path.read_text()).body:
             if not isinstance(fn, ast.FunctionDef):
