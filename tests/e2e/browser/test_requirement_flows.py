@@ -13,6 +13,7 @@ import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
+from tests.e2e.deployed.test_portal import verify_board_snapshot
 from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
 from tests.support.browser_time import expect_tokyo_time
@@ -752,8 +753,27 @@ def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
         ).raise_for_status()
         if i:
             api.put(f"/api/inquiries/{key}/confirmation", headers=user).raise_for_status()
+    page.add_init_script("""(() => {
+        const original = window.fetch.bind(window);
+        let delayHistory = true;
+        let release;
+        const inquiryReceived = new Promise(resolve => { release = resolve; });
+        window.fetch = async (...args) => {
+            const response = await original(...args);
+            const path = new URL(response.url).pathname;
+            if (path === "/api/inquiry-board") release();
+            if (path === "/api/task-reviews" && delayHistory) {
+                delayHistory = false;
+                await inquiryReceived;
+                await new Promise(resolve => setTimeout(resolve, 6500));
+            }
+            return response;
+        };
+    })();""")
     open_portal(api, page, "利用チーム")
-    page.goto(str(api.base_url) + "/#/tasks")
+    with page.expect_response(str(api.base_url) + "/api/inquiry-board?*") as snapshot:
+        page.goto(str(api.base_url) + "/#/tasks")
+    verify_board_snapshot(page, snapshot.value.json())
     waiting = page.get_by_role("region", name="利用者確認待ち", exact=True)
     completed = page.get_by_role("region", name="完了", exact=True)
     original = waiting.get_by_role("button", name=re.compile("質問00"))
