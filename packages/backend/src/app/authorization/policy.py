@@ -14,7 +14,7 @@ SCHEMA = Schema.from_str(
     "entity User { owners: Set<String>, admin: Bool, provider: Bool, leader: Bool, auditor: Bool, interest: Bool };"
     "entity Portal; action "
     + ", ".join(f'"{action}"' for action in BINDINGS)
-    + " appliesTo { principal: User, resource: Portal, context: {owner: String} };"
+    + " appliesTo { principal: User, resource: Portal, context: {owner: String, publication: Bool} };"
 )
 if not validate_policies(POLICY_TEXT, SCHEMA).validation_passed:
     raise ValueError("Cedarポリシーがスキーマに適合しません")
@@ -50,18 +50,20 @@ def principal(actor: Actor, interest: bool = False):
     }
 
 
-def access_request(user, action, owner=""):
+def access_request(user, action, owner="", publication=False):
     return {
         "principal": user["uid"],
         "action": {"type": "Action", "id": action},
         "resource": {"type": "Portal", "id": "catalog"},
-        "context": {"owner": owner},
+        "context": {"owner": owner, "publication": publication},
     }
 
 
-def allowed(actor: Actor, action: str, owner: str = "") -> bool:
-    user = principal(actor)
-    result = is_authorized(access_request(user, action, owner), POLICIES, [user], SCHEMA)
+def allowed(
+    actor: Actor, action: str, owner: str = "", *, publication: bool = False, interest: bool = False
+) -> bool:
+    user = principal(actor, interest)
+    result = is_authorized(access_request(user, action, owner, publication), POLICIES, [user], SCHEMA)
     return result.allowed and not result.diagnostics.errors
 
 

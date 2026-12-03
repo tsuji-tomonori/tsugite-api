@@ -319,7 +319,7 @@
 | 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L157) |
 | 未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。 | — | [test_tag_preview](../../../packages/backend/tests/test_catalog_tags.py#L195) |
 | 画面とAPIが管理権限に従い、他の提供元の商品を変更できない。 | — | [test_portal_policy_boundary](../../../packages/backend/tests/test_cedar_authorization.py#L10) |
-| 新しいAPIに対応する認可定義がなければ起動時に検出する。 | — | [test_unbound_operation_fails_at_startup](../../../packages/backend/tests/test_cedar_authorization.py#L26) |
+| 新しいAPIに対応する認可定義がなければ起動時に検出する。 | — | [test_unbound_operation_fails_at_startup](../../../packages/backend/tests/test_cedar_authorization.py#L30) |
 | チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L17) |
 | 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L35) |
 | ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L44) |

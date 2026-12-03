@@ -142,7 +142,7 @@ MUTATIONS = (
     Mutation(
         "formal",
         "本人限定の利用権を共有キーにも認める",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "not actor.machine and not actor.key_shared:",
         "not actor.machine:",
         "packages/backend/tests/test_quint_policy.py::test_entitlement_policy",
@@ -206,7 +206,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "ポータルのログインだけで転送を許可する",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "if not actor.key_id and not actor.machine:",
         "if False:",
         "packages/backend/tests/test_catalog.py::test_lifecycle",

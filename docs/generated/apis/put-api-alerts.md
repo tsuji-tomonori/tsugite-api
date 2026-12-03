@@ -116,6 +116,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.governance.alerts.save_rule`
 - `app.authorization.boundary.portal_access`
+- `app.authorization.boundary.required_action`
+- `app.authorization.boundary.submitted_scope`
 - `app.authorization.policy.access_request`
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
@@ -133,6 +135,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog.event`
 - `app.core.catalog.record`
 - `app.core.catalog.right_id`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.workspace.ancestry`

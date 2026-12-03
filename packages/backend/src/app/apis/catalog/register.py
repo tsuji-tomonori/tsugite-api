@@ -90,8 +90,6 @@ def preview_tags(data: TagPreviewSource, actor: User, db: DB):
     operation_id="register",
 )
 def register(data: NewListing, request: Request, actor: User, db: DB):
-    if data.owner not in actor.owners:
-        raise HTTPException(403, "提供プロジェクトの権限が必要です")
     validate_manual_tags(db, data.tags)
     spec = validated_spec(data, db)
     row = Asset(

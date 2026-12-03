@@ -138,7 +138,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:39](../../../packages/backend/src/app/apis/catalog/register.py#L39) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:112](../../../packages/backend/src/app/apis/catalog/register.py#L112) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:110](../../../packages/backend/src/app/apis/catalog/register.py#L110) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
@@ -165,6 +165,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.catalog.register.register`
 - `app.apis.catalog.register.validated_spec`
 - `app.authorization.boundary.portal_access`
+- `app.authorization.boundary.required_action`
+- `app.authorization.boundary.submitted_scope`
 - `app.authorization.policy.access_request`
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
@@ -183,6 +185,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog.event`
 - `app.core.catalog.listing`
 - `app.core.catalog.record`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.config.targets`

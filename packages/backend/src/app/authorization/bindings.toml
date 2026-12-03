@@ -32,6 +32,7 @@ screens = [
 ]
 
 [interest]
+apis = ["GET /api/catalog-interest"]
 screens = [
     "catalog-interest",
 ]
@@ -52,7 +53,6 @@ apis = [
     "GET /api/apis",
     "GET /api/apis/{key}",
     "GET /api/audit",
-    "GET /api/catalog-interest",
     "GET /api/catalog-page",
     "GET /api/chat",
     "GET /api/credential-limits/{kind}/{key}",
@@ -79,7 +79,6 @@ apis = [
     "GET /api/workspace",
     "GET /api/workspace/units/{key}/usage",
     "PATCH /api/me/profile",
-    "POST /api/apis",
     "POST /api/apis/{key}/publication-decisions",
     "POST /api/apis/{key}/requests",
     "POST /api/chat",
@@ -91,7 +90,6 @@ apis = [
     "POST /api/notifications",
     "POST /api/requests/{key}/{project}/{environment}",
     "POST /api/requests/{key}/{project}/{environment}/{principal}",
-    "POST /api/review-flow-trial",
     "PUT /api/alerts",
     "PUT /api/credential-limits/{kind}/{key}",
     "PUT /api/inquiries/{inquiry_id}/confirmation",
@@ -160,3 +158,9 @@ apis = [
     "PUT /api/apis/{key}",
     "PUT /api/apis/{key}/publication",
 ]
+
+[register]
+apis = ["POST /api/apis"]
+
+[review_trial]
+apis = ["POST /api/review-flow-trial"]

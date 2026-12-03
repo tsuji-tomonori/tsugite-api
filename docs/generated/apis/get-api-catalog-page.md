@@ -118,6 +118,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.catalog.catalog.catalog_page`
 - `app.apis.catalog.catalog.collection`
 - `app.authorization.boundary.portal_access`
+- `app.authorization.boundary.required_action`
+- `app.authorization.boundary.submitted_scope`
 - `app.authorization.policy.access_request`
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
@@ -135,6 +137,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.listing`
 - `app.core.catalog.record`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.catalog_rank.concept_vector`
 - `app.core.catalog_rank.contains`
 - `app.core.catalog_rank.document`

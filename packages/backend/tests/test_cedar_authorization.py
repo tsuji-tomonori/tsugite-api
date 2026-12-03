@@ -17,6 +17,10 @@ def test_portal_policy_boundary(portal):
         assert ("members" in screens) is permitted
         assert portal.get("/api/members", headers=identity).status_code == (200 if permitted else 403)
     assert portal.get("/api/members").status_code == 401
+    assert (
+        portal.post("/api/apis", headers=provider, json={**FORM, "owner": "finance"}).status_code == 403
+    )
+    assert portal.post("/api/apis", headers=provider, json={}).status_code == 422
     asset = portal.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()
     url = f"/api/apis/{asset['id']}/policy"
     assert portal.get(url, headers=member).status_code == 403
