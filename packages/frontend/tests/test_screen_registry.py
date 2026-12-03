@@ -153,3 +153,29 @@ def test_old_profile_uses_projection_only_for_missing_field(
     assert asyncio.run(session.me())["allowed_screens"] == ["inventory"]
     assert asyncio.run(session.me())["allowed_screens"] == []
     assert "allowed_screens" not in asyncio.run(session.me())
+
+
+def test_history_checks_permission_before_restoring_previous_location(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """履歴の復元は直前のURLと最新の許可を使い、拒否後は保存済みの表示を破棄する。"""
+    nav = portal_module("routing.portal_navigation")
+    previous = "#/tasks/example"
+    user = {**profile(), "allowed_screens": ["tasks"]}
+    nav.ctx.update(me=user, loaded_hash=previous, board={"selected": "example"})
+    nav.window.location = SimpleNamespace(hash="#/tasks")
+    restore = Mock(side_effect=lambda: nav.ctx["loaded_hash"] == previous)
+    screen = portal_module("routing.screen_registry").Screen(
+        "tasks", "タスク", Mock(), AsyncMock(), restore_history=restore, clear_on_load=("board",)
+    )
+    monkeypatch.setattr(nav, "resolve", lambda _: screen)
+    monkeypatch.setattr(
+        nav.session_api, "me", AsyncMock(side_effect=[user, {**user, "allowed_screens": []}])
+    )
+    monkeypatch.setattr(nav.messages_api, "unread", AsyncMock(return_value={"unread": 0}))
+    asyncio.run(nav.history_changed())
+    restore.assert_called_once()
+    assert nav.ctx["board"] == {"selected": "example"}
+    asyncio.run(nav.history_changed())
+    restore.assert_called_once()
+    assert "board" not in nav.ctx

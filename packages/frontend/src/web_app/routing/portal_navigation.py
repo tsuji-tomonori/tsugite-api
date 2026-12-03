@@ -80,10 +80,10 @@ async def load(*, restore_history: bool = False) -> None:
     if not ctx["me"]:
         return
     ctx.pop("section_open", None)
-    ctx["loaded_hash"] = str(window.location.hash)
+    target_hash = str(window.location.hash)
     page = route()
     if page in ("catalog", "inventory"):
-        params = parse_qs(ctx["loaded_hash"].partition("?")[2])
+        params = parse_qs(target_hash.partition("?")[2])
         number = params.get("page", ["1"])[0]
         ctx.update(
             query=params.get("q", [""])[0],
@@ -103,15 +103,21 @@ async def load(*, restore_history: bool = False) -> None:
         if ctx["me"] is previous:
             ctx["me"] = {**previous, "allowed_screens": []}
         raise
-    if page != route() or not ctx["me"]:
+    if str(window.location.hash) != target_hash or not ctx["me"]:
         return
     ctx["me"] = user
     ctx["badge"] = badge["unread"]
+    if (
+        screen
+        and restore_history
+        and screen.visible(user)
+        and screen.restore_history
+        and screen.restore_history()
+    ):
+        return
+    ctx["loaded_hash"] = target_hash
     if screen:
-        visible = screen.visible(user)
-        if visible and restore_history and screen.restore_history and screen.restore_history():
-            return
         for key in screen.clear_on_load:
             ctx.pop(key, None)
-        if visible and screen.load_data:
+        if screen.visible(user) and screen.load_data:
             await screen.load_data(page)
