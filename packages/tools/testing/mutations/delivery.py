@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "deployed-board",
+        "配備後の失敗位置に例外本文を追加する",
+        "tests/e2e/deployed/conftest.py",
+        "{item.path.name}:{entry.lineno + 1}",
+        "{item.path.name}:{entry.lineno + 1} {call.excinfo.value}",
+        "packages/tools/tests/test_deployed_account.py::test_deployed_failure_reports_only_source_location",
+    ),
+    Mutation(
         "table-spacing",
         "表と操作の最小余白を通常の操作同士と同じ値に下げる",
         "tests/e2e/browser/test_layout.py",
