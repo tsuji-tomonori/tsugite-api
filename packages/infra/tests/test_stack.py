@@ -68,7 +68,9 @@ def test_access_boundaries(tmp_path, request):
                                     "Principal": {"AWS": "*"},
                                     "Action": "s3:*",
                                     "Resource": [arn, {"Fn::Join": ["", [arn, "/*"]]}],
-                                    "Condition": {"Bool": {"aws:SecureTransport": "false"}},
+                                    "Condition": Match.exact(
+                                        {"Bool": {"aws:SecureTransport": "false"}}
+                                    ),
                                 }
                             )
                         ]
