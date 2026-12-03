@@ -21,7 +21,15 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 
 > 実装検証 test_all_routes_inputs_outputs_and_cleanup test_database_definitions_link_each_table_model — 開発工程：再生成されるページとテーブル別の仕様へのリンクを照合する。
 
+<!-- AC-03 -->
+暗号技術台帳は認証実装と合成した配信設定から決定的に生成し、照合した公式資料、移行判断、回帰テストを用途ごとに参照できる。各PRで再生成して掲載版を照合し、評価と異なる暗号設定には再照合を求める。
+
+> 実装検証 test_crypto_inventory_matches_published_page test_unreviewed_algorithm_requires_reassessment — 開発工程：再生成結果の一致と未評価の方式変更の拒否を確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
+- 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
 
 - 受入テスト `packages/tools/tests/test_design.py::test_all_routes_inputs_outputs_and_cleanup`
 - 受入テスト `packages/tools/tests/test_design.py::test_crud_matrices_cover_all_routes_and_match_per_api_evidence`
@@ -38,3 +46,4 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 実装と掲載版の差分検査を追加し、各テーブルから形式仕様を参照できるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
+- 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
