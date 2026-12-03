@@ -45,6 +45,14 @@ MUTATIONS = (
     ),
     Mutation(
         "evidence-publisher",
+        "公開リポジトリで制限されるPRイベントに戻す",
+        ".github/workflows/evidence.yml",
+        "  push:",
+        "  pull_request_target:",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
+    ),
+    Mutation(
+        "evidence-publisher",
         "生成した証跡の認証情報を伏せずに保存する",
         "packages/tools/testing/requirement_evidence.py",
         "    mask_tree(output)",
