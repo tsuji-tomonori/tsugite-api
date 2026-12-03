@@ -128,7 +128,7 @@ def test_duplicate_screen_path_is_rejected(
 
 def test_screen_policy_inventory(portal_module: Callable[[str], ModuleType]) -> None:
     """すべての画面がサーバーの認可定義に一度だけ登録される。"""
-    from app.authorization.contract import bindings
+    from packages.backend.src.app.authorization.contract import bindings
 
     targets = bindings("screens")
     registry = portal_module("routing.screen_registry")
