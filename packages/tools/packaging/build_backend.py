@@ -194,6 +194,9 @@ def build():
     shutil.copytree(
         ROOT / "packages/backend/src/app", dest / "app", ignore=shutil.ignore_patterns("__pycache__")
     )
+    from packages.tools.design import cedar
+
+    cedar.generate(cedar.app.openapi(), dest / "app/authorization")
     shutil.copytree(
         ROOT / "packages/database/migrations",
         dest / "migrations",
@@ -226,7 +229,6 @@ def build():
         dest.parent / "backend",
         "app/main.py",
         [
-            Path("app/authorization/bindings.toml"),
             Path("app/authorization/portal.cedar"),
             Path("app/authorization/invocation.cedar"),
         ],

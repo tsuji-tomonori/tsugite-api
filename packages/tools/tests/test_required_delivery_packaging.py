@@ -64,7 +64,6 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/backend/src/app/main.py",
         "packages/backend/src/app/authorization/portal.cedar",
         "packages/backend/src/app/authorization/invocation.cedar",
-        "packages/backend/src/app/authorization/bindings.toml",
         "packages/backend/src/app/migrate.py",
         "packages/backend/src/app/core/chat_jobs.py",
         "packages/database/src/tsugite_db/models.py",
@@ -110,6 +109,8 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     package = out / "lambda"
     from sample_api.apis.parcel_tracking import app
 
+    from packages.tools.design.cedar import OUT
+
     assert yaml.safe_load((package / "catalog-sample.yaml").read_bytes()) == app.openapi()
     for name in (
         "app/main.py",
@@ -121,9 +122,11 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         "packages/frontend/src/web_app/content/portal_labels.py",
     ):
         assert (package / name).read_bytes() == Path(name).name.encode()
-    for name in ("portal.cedar", "invocation.cedar", "bindings.toml"):
-        assert (out / "backend/app/authorization" / name).read_bytes() == name.encode()
-    assert (out / "authorizer/app/authorization/invocation.cedar").read_bytes() == b"invocation.cedar"
+    for name in ("portal.cedar", "invocation.cedar"):
+        assert (out / "backend/app/authorization" / name).read_bytes() == (OUT / name).read_bytes()
+    assert (out / "authorizer/app/authorization/invocation.cedar").read_bytes() == (
+        OUT / "invocation.cedar"
+    ).read_bytes()
     auth = out / "api-auth"
     assert (auth / "api_auth/authorizer.py").read_bytes() == b"authorizer.py"
     assert not any(out.rglob("tsugite_logging"))

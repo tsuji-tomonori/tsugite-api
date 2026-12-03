@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute, iter_route_contexts
 from pydantic import ValidationError
 
+from app.authorization.contract import INVOKE_METHODS, INVOKE_PATH
 from app.authorization.policy import API_ACTIONS, allowed
 from app.core.catalog import record
 from app.core.catalog_activity import interest_scopes
@@ -24,7 +25,6 @@ SESSION_ROUTES = {
     "POST /api/auth/token",
     "POST /api/credentials/{key_id}/token-exchange",
 }
-INVOCATION = "/api/invoke/{key}/{environment}/{project}/{tail:path}"
 
 
 def required_action(request: Request) -> str:
@@ -82,9 +82,7 @@ def bind_routes(app: FastAPI) -> None:
             raise ValueError(f"HTTPメソッドが設定されていません: {route.path}")
         for method in route.methods:
             key = f"{method} {route.path}"
-            if key in SESSION_ROUTES or (
-                route.path == INVOCATION and method in {"GET", "POST", "PUT", "PATCH", "DELETE"}
-            ):
+            if key in SESSION_ROUTES or (route.path == INVOKE_PATH and method in INVOKE_METHODS):
                 if guarded:
                     raise ValueError(f"専用認証の経路にポータル認可が設定されています: {key}")
                 continue

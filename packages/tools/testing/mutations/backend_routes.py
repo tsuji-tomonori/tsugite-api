@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "cedar",
+        "OpenAPIの許可条件をファイル生成時に捨てる",
+        "packages/tools/design/cedar.py",
+        '"staticPolicies": {action: rule}',
+        '"staticPolicies": {action: {**rule, "conditions": []}}',
+        "tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi",
+    ),
+    Mutation(
+        "cedar",
         "管理者の許可を全利用者に広げる",
         "packages/backend/src/app/authorization/portal.cedar",
         "when { principal.admin };",
