@@ -6,6 +6,7 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tomllib
 from importlib.util import resolve_name
 from pathlib import Path
@@ -252,4 +253,5 @@ def build():
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
     build()
