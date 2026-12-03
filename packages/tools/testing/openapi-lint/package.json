@@ -2,7 +2,7 @@
   "name": "tsugite-openapi-checks",
   "private": true,
   "devDependencies": {
-    "@redocly/cli": "2.83.0",
+    "@redocly/cli": "2.84.0",
     "ibm-openapi-validator": "1.38.9"
   }
 }
