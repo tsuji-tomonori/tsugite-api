@@ -6,7 +6,7 @@ PUT `/api/workspace/memberships`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `assign_api_workspace_memberships_put` · [assign:202](../../../packages/backend/src/app/apis/governance/directory.py#L202)
+共通 · `assign_api_workspace_memberships_put` · [assign:201](../../../packages/backend/src/app/apis/governance/directory.py#L201)
 
 ## 入力
 
@@ -105,17 +105,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | C | レコードを追加 | db.add | [assign:214](../../../packages/backend/src/app/apis/governance/directory.py#L214) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [assign:211](../../../packages/backend/src/app/apis/governance/directory.py#L211) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | C | レコードを追加 | db.add | [assign:213](../../../packages/backend/src/app/apis/governance/directory.py#L213) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [assign:210](../../../packages/backend/src/app/apis/governance/directory.py#L210) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属が有効かを設定 | active に代入 | [assign:215](../../../packages/backend/src/app/apis/governance/directory.py#L215) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属先の管理権限があるかを設定 | leader に代入 | [assign:215](../../../packages/backend/src/app/apis/governance/directory.py#L215) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属先での役職名を設定 | title に代入 | [assign:215](../../../packages/backend/src/app/apis/governance/directory.py#L215) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:25](../../../packages/backend/src/app/apis/governance/directory.py#L25) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属が有効かを設定 | active に代入 | [assign:214](../../../packages/backend/src/app/apis/governance/directory.py#L214) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属先の管理権限があるかを設定 | leader に代入 | [assign:214](../../../packages/backend/src/app/apis/governance/directory.py#L214) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | U | 所属先での役職名を設定 | title に代入 | [assign:214](../../../packages/backend/src/app/apis/governance/directory.py#L214) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/governance/directory.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [assign:207](../../../packages/backend/src/app/apis/governance/directory.py#L207) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [assign:206](../../../packages/backend/src/app/apis/governance/directory.py#L206) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

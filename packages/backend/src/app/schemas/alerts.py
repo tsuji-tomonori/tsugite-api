@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import Input
-from app.schemas.catalog import Env
+from app.schemas.catalog.fields import Env
 
 
 #: 呼び出し件数の監視条件

@@ -6,7 +6,7 @@ GET `/api/publication-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:114](../../../packages/backend/src/app/apis/catalog/publish.py#L114)
+共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:115](../../../packages/backend/src/app/apis/catalog/publish.py#L115)
 
 ## 入力
 

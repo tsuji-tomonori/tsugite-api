@@ -17,7 +17,8 @@ from app.core.member_profiles import (
 )
 from app.core.workspace import configured_projects, retired_units, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.common import Deleted
+from app.outputs.members import MemberPage, Person
 from app.schemas.errors import domain_errors
 from app.schemas.members import Invitation
 from botocore.exceptions import BotoCoreError, ClientError
@@ -86,7 +87,7 @@ def portal_admins(db):
 
 
 #: ポータルの利用者を一覧する
-@router.get("/members", responses={**domain_errors(503), 200: {"model": outputs.MemberPage}})
+@router.get("/members", responses={**domain_errors(503), 200: {"model": MemberPage}})
 def list_members(
     actor: User,
     db: DB,
@@ -170,7 +171,7 @@ def undo_invitation(username):
 @router.post(
     "/members",
     status_code=201,
-    responses={**domain_errors(403, 409, 503), 201: {"model": outputs.Person}},
+    responses={**domain_errors(403, 409, 503), 201: {"model": Person}},
 )
 def invite(data: Invitation, request: Request, actor: User, db: DB):
     require_admin(actor)
@@ -231,9 +232,7 @@ def invite(data: Invitation, request: Request, actor: User, db: DB):
 
 
 #: ポータルの利用者を削除する
-@router.delete(
-    "/members/{subject}", responses={**domain_errors(404, 409, 503), 200: {"model": outputs.Deleted}}
-)
+@router.delete("/members/{subject}", responses={**domain_errors(404, 409, 503), 200: {"model": Deleted}})
 def remove_member(
     #: 対象利用者の識別子
     subject: str,

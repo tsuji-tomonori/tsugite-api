@@ -3,7 +3,7 @@
 import json
 
 from app.core.diagnostics import asset_object
-from app.schemas.catalog import Listing
+from app.schemas.catalog.listings import Listing
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from tsugite_db.models import Asset, Event

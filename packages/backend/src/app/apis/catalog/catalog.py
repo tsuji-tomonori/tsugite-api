@@ -4,7 +4,8 @@ from app.core.catalog import asset_tags, listing
 from app.core.catalog_rank import rank_assets
 from app.core.catalog_visibility import visible_collection
 from app.dependencies import DB, User
-from app.schemas.catalog import CatalogPage, Env, Listing
+from app.schemas.catalog.fields import Env
+from app.schemas.catalog.listings import CatalogPage, Listing
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, Query
 

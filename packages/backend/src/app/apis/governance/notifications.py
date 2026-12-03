@@ -4,7 +4,8 @@ from app.apis.governance.members import projects
 from app.core.catalog import event, record
 from app.core.workspace import private_project
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.common import Identifier
+from app.outputs.notifications import Inbox, Read, Unread
 from app.schemas.base import database_time
 from app.schemas.errors import domain_errors
 from app.schemas.notifications import Message, TaskReview
@@ -34,7 +35,7 @@ def unread(db, actor):
 
 
 #: 受信した通知を一覧する
-@router.get("/notifications", responses={200: {"model": outputs.Inbox}})
+@router.get("/notifications", responses={200: {"model": Inbox}})
 def inbox(
     actor: User,
     db: DB,
@@ -66,7 +67,7 @@ def inbox(
 
 
 #: 未読の通知件数を取得する
-@router.get("/notifications/count", responses={200: {"model": outputs.Unread}})
+@router.get("/notifications/count", responses={200: {"model": Unread}})
 def badge(actor: User, db: DB):
     return {"unread": unread(db, actor)}
 
@@ -77,7 +78,7 @@ def badge(actor: User, db: DB):
     status_code=201,
     responses={
         **domain_errors(403),
-        201: {"model": outputs.Identifier, "description": "送信した通知の識別子（id）"},
+        201: {"model": Identifier, "description": "送信した通知の識別子（id）"},
     },
 )
 def send(data: Message, request: Request, actor: User, db: DB):
@@ -118,7 +119,7 @@ def send(data: Message, request: Request, actor: User, db: DB):
 
 
 #: 通知を既読にする
-@router.put("/notifications/{key}/read", responses={**domain_errors(404), 200: {"model": outputs.Read}})
+@router.put("/notifications/{key}/read", responses={**domain_errors(404), 200: {"model": Read}})
 def mark_read(
     #: 既読にする通知の識別子
     key: str,

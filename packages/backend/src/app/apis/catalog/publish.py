@@ -20,7 +20,8 @@ from app.core.task_assignment import publication_position, publication_tasks, re
 from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.upstream import probe
-from app.schemas.catalog import Listing, PublicationDecision, PublicationPolicy, ReviewListing
+from app.schemas.catalog.listings import Listing, ReviewListing
+from app.schemas.catalog.publication import PublicationDecision, PublicationPolicy
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
