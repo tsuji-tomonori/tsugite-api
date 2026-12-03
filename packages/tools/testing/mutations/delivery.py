@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "ci-scope",
+        "ブラウザー分割のJUnit欠落を合格扱いにする",
+        "packages/tools/ci/ci_browser_shards.py",
+        "if junit_nodes(report.getroot()) != Counter(selected):",
+        "if False:",
+        "packages/tools/tests/test_ci_browser_shards.py::test_missing_or_duplicate_junit_is_rejected",
+    ),
+    Mutation(
         "deployed-board",
         "配備後の失敗位置に例外本文を追加する",
         "tests/e2e/deployed/conftest.py",

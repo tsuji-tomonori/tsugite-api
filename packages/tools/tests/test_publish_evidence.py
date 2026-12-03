@@ -191,7 +191,7 @@ def test_artifacts_upload_after_masking() -> None:
     workflow = yaml.safe_load((SCRIPT.parents[3] / ".github/workflows/check.yml").read_text())
     for job, name, guard, directory in (
         ("package", "verify-package-${{ matrix.package }}", "mask_test_artifacts", "artifacts"),
-        ("browser", "verify-browser", "mask_test_artifacts", "artifacts"),
+        ("browser", "verify-browser-${{ matrix.shard }}", "mask_test_artifacts", "artifacts"),
         ("emulator", "verify-emulator", "mask_test_artifacts", "artifacts"),
         ("test", "contracts-and-test-results", "mask_test_artifacts", "artifacts"),
         ("test", "requirement-evidence", "mask_evidence", "evidence"),

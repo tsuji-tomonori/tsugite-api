@@ -292,7 +292,13 @@ jobs:
       - name: パッケージの単体テストを実行
         env:
           PACKAGE: ${{ matrix.package }}
-        run: uv run --locked --package "tsugite-$PACKAGE" --group dev python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+        run: |
+          if [[ "$PACKAGE" == backend ]]; then
+            uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
+            uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+          else
+            uv run --locked --package "tsugite-$PACKAGE" --group dev python -m packages.tools.ci.ci_coverage_parts "packages/$PACKAGE/tests"
+          fi
       #: 生のテスト証跡にも認証値を残さない。
       - name: テスト成果物の認証情報をマスク
         id: mask_test_artifacts
@@ -331,6 +337,10 @@ jobs:
     if: contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -342,11 +352,9 @@ jobs:
       # 実行準備
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。
-      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts tests/e2e/browser
-      #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
-      - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml
-      #: 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。
-      - run: python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml
+      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --index "$SHARD"
+        env:
+          SHARD: ${{ matrix.shard }}
       #: 生のテスト証跡にも認証値を残さない。
       - name: テスト成果物の認証情報をマスク
         id: mask_test_artifacts
@@ -355,7 +363,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
-          name: verify-browser
+          name: verify-browser-${{ matrix.shard }}
           path: artifacts/
           if-no-files-found: error
   emulator:
@@ -374,10 +382,18 @@ jobs:
           node-version: "22"
       # 実行準備
       - run: uv tool install go-task-bin==3.54.0
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/tsugite-ccache/
+          key: tsugite-native-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/tools/packaging/build_chat.py', 'packages/tools/ci/setup_ccache.sh', 'packages/model/src/manifest.json', 'uv.lock') }}
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
       # 実行準備
       - run: bash packages/tools/ci/setup_ccache.sh
       # 実行準備
       - run: task setup synth browser:install emulator:install
+      # 実行準備
+      - run: ccache --show-stats >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verify-compiler-cache
@@ -451,8 +467,17 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.browser.result == 'success'
         with:
-          name: verify-browser
-          path: artifacts
+          pattern: verify-browser-*
+          path: ${{ runner.temp }}/verify-browser
+      #: 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。
+      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --merge "$RUNNER_TEMP/verify-browser"
+        if: needs.browser.result == 'success'
+      #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
+      - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml
+        if: needs.browser.result == 'success'
+      #: 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。
+      - run: python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml
+        if: needs.browser.result == 'success'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.emulator.result == 'success'
         with:
