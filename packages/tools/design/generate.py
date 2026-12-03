@@ -11,6 +11,7 @@ from itertools import groupby
 from pathlib import Path
 from unittest.mock import patch
 
+from app.authorization.contract import EXTENSION
 from app.design_names import declarations, localize
 from app.main import create_app
 from fastapi import APIRouter
@@ -19,6 +20,7 @@ from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.design_names import design_tables, table_names
 from tsugite_db.source_docs import read_source
 
+from .cedar_permissions import permission_page
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
 
 OUT = ROOT / "docs/generated"
@@ -413,6 +415,7 @@ def generate(out=OUT):
     tables = table_names()
     pages = {}
     overview = []
+    permission_routes = {}
     crud = []
     unresolved = []
     services: dict[str, str] = {}
@@ -437,6 +440,7 @@ def generate(out=OUT):
             else "転送用（公開スキーマ外）"
         )
         title = op["summary"]
+        permission_routes[f"{method} {route.path}"] = f"[{title}]({filename})"
         overview.append(
             (title, f"[{operation_label}]({filename})", scope, op["operationId"], security(spec, op))
         )
@@ -543,6 +547,7 @@ def generate(out=OUT):
         pages[dest] = lines
     with patch.dict(os.environ, {"TSUGITE_DEMO": "1", "AWS_LAMBDA_FUNCTION_NAME": ""}):
         schema_url = create_app().openapi_url
+    pages["apis/authorization.md"] = permission_page(spec[EXTENSION], permission_routes)
     pages["README.md"] = [
         "# 自動生成ドキュメント",
         "",
@@ -553,6 +558,7 @@ def generate(out=OUT):
             ["分野", "ドキュメント", "再生成コマンド"],
             [
                 ("API", "[API操作一覧と操作別の実装設計書](apis/README.md)", "`task docs:api`"),
+                ("認可", "[Cedarの権限セットと対象API・画面](apis/authorization.md)", "`task docs:api`"),
                 ("サンプルAPI", "[商品別のOpenAPI YAML](sample-api/)", "`task docs:samples`"),
                 (
                     "DB",
@@ -574,7 +580,7 @@ def generate(out=OUT):
     pages["apis/README.md"] = [
         "# API実装設計書",
         "",
-        f"{len(records)}操作。[SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)",
+        f"{len(records)}操作。[Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)",
         "",
         "FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。",
         "",
