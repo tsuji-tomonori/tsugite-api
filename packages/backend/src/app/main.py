@@ -15,7 +15,8 @@ from app.core.config import local_demo, settings
 from app.core.request_logs import install_request_logs
 from app.dependencies import DB
 from app.design_names import PortalAPI
-from app.schemas import outputs
+from app.outputs.errors import InternalServerError
+from app.outputs.portal import DemoToken, Health, PortalConfig
 from app.schemas.errors import domain_errors
 
 
@@ -25,7 +26,7 @@ def create_app() -> FastAPI:
         version="0.1.0",
         responses={
             **domain_errors(403),
-            500: {"model": outputs.InternalServerError, "description": "サーバー内部のエラー"},
+            500: {"model": InternalServerError, "description": "サーバー内部のエラー"},
         },
         docs_url=None,
         redoc_url=None,
@@ -35,12 +36,12 @@ def create_app() -> FastAPI:
     install_request_logs(app)
 
     #: サービスの稼働状態を確認する
-    @app.get("/api/health", responses={200: {"model": outputs.Health}})
+    @app.get("/api/health", responses={200: {"model": Health}})
     def health():
         return {"status": "ok"}
 
     #: ポータルのログイン設定を取得する
-    @app.get("/api/config", responses={200: {"model": outputs.PortalConfig}})
+    @app.get("/api/config", responses={200: {"model": PortalConfig}})
     def config():
         cfg = settings()
         return {
@@ -52,9 +53,7 @@ def create_app() -> FastAPI:
 
     if local_demo():
         #: デモ利用者としてログインする
-        @app.post(
-            "/api/demo/{persona}", responses={**domain_errors(404), 200: {"model": outputs.DemoToken}}
-        )
+        @app.post("/api/demo/{persona}", responses={**domain_errors(404), 200: {"model": DemoToken}})
         def local_login(
             #: デモでログインする利用者名
             persona: str,

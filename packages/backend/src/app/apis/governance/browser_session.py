@@ -6,7 +6,8 @@ import boto3
 from app.core.auth import identify
 from app.core.browser_session import COOKIE, binding
 from app.core.config import local_demo, settings
-from app.schemas import outputs
+from app.outputs.common import Deleted
+from app.outputs.portal import DemoToken
 from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -17,7 +18,7 @@ router = APIRouter()
 #: ログインしたブラウザーに画面用セッションを発行する
 @router.post(
     "/auth/session",
-    responses={200: {"model": outputs.DemoToken}, **domain_errors(401, 503)},
+    responses={200: {"model": DemoToken}, **domain_errors(401, 503)},
     openapi_extra={
         "x-design-auth": "ログイン直後の更新トークンをAuthorizationのRefresh方式で送信する。"
     },
@@ -65,7 +66,7 @@ def open_browser_session(request: Request, response: Response):
 
 
 #: ブラウザーの画面用セッションを終了する
-@router.delete("/auth/session", responses={200: {"model": outputs.Deleted}})
+@router.delete("/auth/session", responses={200: {"model": Deleted}})
 def close_browser_session(response: Response):
     response.headers["Cache-Control"] = "no-store"
     response.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="strict")

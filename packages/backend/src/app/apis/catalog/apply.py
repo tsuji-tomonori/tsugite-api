@@ -5,7 +5,7 @@ from app.core.diagnostics import asset_object
 from app.core.offers import submission
 from app.core.workspace import allowed_audience, policy, private_project, stopped
 from app.dependencies import DB, User
-from app.schemas.catalog import Apply, Right
+from app.schemas.catalog.access import Apply, Right
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import update

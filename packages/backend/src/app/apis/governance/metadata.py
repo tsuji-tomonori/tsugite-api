@@ -8,7 +8,7 @@ from app.apis.governance.members import require_admin
 from app.core.metadata import BUILTIN_FIELDS
 from app.core.product_tags import DICTIONARY_KEY, tag_dictionary
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.profile import MetadataField
 from app.schemas.errors import domain_errors
 from app.schemas.metadata import AssetTagDictionary, MetadataSettings
 from fastapi import APIRouter, HTTPException, Path, Request
@@ -22,7 +22,7 @@ router = APIRouter()
 #: メタデータ項目の表示名と選択肢の公開範囲を設定する
 @router.put(
     "/workspace/metadata/{key}",
-    responses={**domain_errors(403, 409), 200: {"model": outputs.MetadataField}},
+    responses={**domain_errors(403, 409), 200: {"model": MetadataField}},
 )
 def save_field(
     #: メタデータ項目の識別子

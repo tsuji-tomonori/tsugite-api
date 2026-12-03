@@ -13,16 +13,16 @@ from app.core.spec_validation import parse_source, validate_definition
 from app.core.workspace import resolve_target, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
-from app.schemas import outputs
-from app.schemas.catalog import (
+from app.outputs.common import Deleted
+from app.outputs.preflight import ChangePreview
+from app.schemas.catalog.definition import (
     DefinitionPreview,
     DefinitionSource,
-    Listing,
-    NewListing,
-    Register,
     TagPreview,
     TagPreviewSource,
 )
+from app.schemas.catalog.listings import Listing
+from app.schemas.catalog.registration import NewListing, Register
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
@@ -124,7 +124,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
 #: 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する
 @router.post(
     "/apis/{key}/change-preview",
-    response_model=outputs.ChangePreview,
+    response_model=ChangePreview,
     responses=domain_errors(403, 404, 409),
     operation_id="previewListingChange",
 )
@@ -233,7 +233,7 @@ def close_rights(db, request, actor, row, reason, environments=None):
 
 
 #: APIをカタログから削除する（論理削除）
-@router.delete("/apis/{key}", responses={**domain_errors(409), 200: {"model": outputs.Deleted}})
+@router.delete("/apis/{key}", responses={**domain_errors(409), 200: {"model": Deleted}})
 def delete(
     #: カタログ掲載APIの識別子
     key: str,

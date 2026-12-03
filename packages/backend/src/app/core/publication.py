@@ -7,7 +7,7 @@ from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
 from app.core.review_flow import node_states, pending_nodes
 from app.core.workspace import units
-from app.schemas.catalog import PublicationPolicy
+from app.schemas.catalog.publication import PublicationPolicy
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import HTTPException
 from sqlalchemy import select

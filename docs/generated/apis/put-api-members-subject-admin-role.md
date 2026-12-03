@@ -109,7 +109,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:44](../../../packages/backend/src/app/apis/governance/members.py#L44) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:45](../../../packages/backend/src/app/apis/governance/members.py#L45) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_admins:26](../../../packages/backend/src/app/core/admin_roles.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -124,7 +124,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:75](../../../packages/backend/src/app/apis/governance/members.py#L75) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:76](../../../packages/backend/src/app/apis/governance/members.py#L76) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 識別子で利用者を検索する | list_users | [check_managed_identity:38](../../../packages/backend/src/app/apis/governance/profiles.py#L38) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 対象利用者の有効性を確認する | admin_get_user | [check_managed_identity:43](../../../packages/backend/src/app/apis/governance/profiles.py#L43) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |

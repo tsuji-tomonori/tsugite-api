@@ -5,7 +5,8 @@ from app.apis.catalog.requests import visible_requests
 from app.apis.governance.notifications import personal_reviews
 from app.apis.inquiries import result, visible_inquiries
 from app.dependencies import DB, User
-from app.schemas.catalog import ReviewListing, Right
+from app.schemas.catalog.access import Right
+from app.schemas.catalog.listings import ReviewListing
 from app.schemas.errors import domain_errors
 from app.schemas.inquiries import InquiryRecord
 from app.schemas.notifications import TaskReview

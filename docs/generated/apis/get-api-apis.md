@@ -6,7 +6,7 @@ GET `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalog` · [catalog:20](../../../packages/backend/src/app/apis/catalog/catalog.py#L20)
+共通 · `catalog` · [catalog:21](../../../packages/backend/src/app/apis/catalog/catalog.py#L21)
 
 ## 入力
 

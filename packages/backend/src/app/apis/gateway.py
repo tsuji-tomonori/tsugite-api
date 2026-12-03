@@ -22,7 +22,7 @@ from app.core.workspace import (
 )
 from app.dependencies import DB
 from app.integrations.upstream import MAX_BODY, dispatch
-from app.schemas.catalog import Env
+from app.schemas.catalog.fields import Env
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool

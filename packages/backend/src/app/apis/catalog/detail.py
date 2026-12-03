@@ -12,7 +12,7 @@ from app.core.releases import history
 from app.core.spec_yaml import dump_spec
 from app.core.workspace import allowed_audience
 from app.dependencies import DB, User
-from app.schemas.catalog import Detail
+from app.schemas.catalog.listings import Detail
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select

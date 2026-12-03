@@ -4,7 +4,7 @@ from app.core.catalog_activity import capture, interest_scopes
 from app.core.metadata import metadata_fields
 from app.core.workspace import private_project, project_label, units, workspace_targets
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.profile import Profile
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter
 
@@ -12,7 +12,7 @@ router = APIRouter()
 
 
 #: ログイン中の利用者の所属と権限を確認する
-@router.get("/me", operation_id="me", responses={**domain_errors(403), 200: {"model": outputs.Profile}})
+@router.get("/me", operation_id="me", responses={**domain_errors(403), 200: {"model": Profile}})
 def me(actor: User, db: DB):
     capture(db, actor, "visit")
     tree = units(db) if actor.admin else {}

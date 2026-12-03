@@ -55,7 +55,7 @@ def test_local_mutation_compares_target_before_and_after(monkeypatch, assertion,
 
 def test_catalogue_diff_selects_only_affected_layers():
     """定義だけの差分を層単位で合算し、共通処理や動的定義の変更は全層に戻す。"""
-    runner = "packages/tools/testing/mutation_test.py"
+    catalog = "packages/tools/testing/mutations/infra.py"
     first = 'Mutation("infra", "タグ", "source", "before", "after", "test")'
     second = first.replace("infra", "frontend").replace("タグ", "画面")
     old = f"MUTATIONS = ({first}, {second},)\n"
@@ -71,7 +71,7 @@ def test_catalogue_diff_selects_only_affected_layers():
     ]:
         selected = mutation_test.catalog_changes(old, current)
         assert selected == expected
-        layers = mutation_test.changed_layers({runner, "packages/model/src/inference.py"}, selected)
+        layers = mutation_test.changed_layers({catalog, "packages/model/src/inference.py"}, selected)
         if selected is None:
             assert layers == {entry.layer for entry in mutation_test.MUTATIONS}
         else:
@@ -100,3 +100,41 @@ def test_mutation_layer_selection_tracks_package_and_runner_changes():
     assert mutation_test.changed_layers({".github/workflows/mutation.yml"}) == {
         m.layer for m in mutation_test.MUTATIONS
     }
+
+
+def test_every_mutation_catalog_is_selected():
+    """対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。"""
+    root = mutation_test.ROOT
+    catalogs = {
+        path.relative_to(root).as_posix()
+        for path in (root / "packages/tools/testing/mutations").glob("[!_]*.py")
+    }
+    assert catalogs == mutation_test.CATALOG_PATHS
+    assert mutation_test.changed_layers({"packages/tools/testing/mutation_test.py"}, set()) == {
+        case.layer for case in mutation_test.MUTATIONS
+    }
+
+
+def test_changed_catalog_layers_combines_files(tmp_path, monkeypatch):
+    """複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。"""
+    from subprocess import CompletedProcess
+
+    names = {"a.py", "b.py"}
+    template = 'MUTATIONS = (Mutation("LAYER", "旧名", "src", "a", "b", "test"),)'
+    previous = {name: template.replace("LAYER", name[0]) for name in names}
+    for name, source in previous.items():
+        (tmp_path / name).write_text(source.replace("旧名", "新名"), encoding="utf-8")
+
+    def show(command, *, capture_output):
+        path = command[-1].partition(":")[2]
+        return CompletedProcess(command, int(path not in previous), previous.get(path, "").encode())
+
+    monkeypatch.setattr(mutation_test, "ROOT", tmp_path)
+    monkeypatch.setattr(mutation_test, "CATALOG_PATHS", names)
+    monkeypatch.setattr(mutation_test.subprocess, "run", show)
+    assert mutation_test.changed_catalog_layers("base", names) == {"a", "b"}
+    assert mutation_test.changed_catalog_layers("base", {"README.md"}) == set()
+    (tmp_path / "a.py").write_text("MUTATIONS = make_cases()", encoding="utf-8")
+    assert mutation_test.changed_catalog_layers("base", names) is None
+    del previous["a.py"]
+    assert mutation_test.changed_catalog_layers("base", names) is None

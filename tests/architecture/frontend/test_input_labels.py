@@ -194,7 +194,7 @@ def test_input_model_rejects_bypasses():
 def test_listing_required_fields_match_save_contract():
     """保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。"""
     cases = json.loads(CASES.read_text())
-    from app.schemas.catalog import NewListing, Register
+    from app.schemas.catalog.registration import NewListing, Register
 
     for schema, creating in ((NewListing, True), (Register, False)):
         required = {key for key, field in schema.model_fields.items() if field.is_required()}

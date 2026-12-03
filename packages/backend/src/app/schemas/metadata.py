@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import Field, StringConstraints, field_validator
 
 from app.schemas.base import Input
-from app.schemas.catalog import AssetTag
+from app.schemas.catalog.fields import AssetTag
 
 
 #: 利用者メタデータの項目設定

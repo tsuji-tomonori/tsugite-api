@@ -5,7 +5,8 @@ from app.core.publication import reviewable
 from app.core.review_flow import node_states
 from app.core.task_assignment import access_tasks
 from app.dependencies import DB, User
-from app.schemas.catalog import Right, TaskStage
+from app.schemas.catalog.access import Right
+from app.schemas.catalog.tasks import TaskStage
 from fastapi import APIRouter
 from sqlalchemy import select
 from sqlalchemy.orm import defer

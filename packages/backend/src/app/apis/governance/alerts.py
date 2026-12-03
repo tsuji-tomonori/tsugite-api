@@ -4,7 +4,7 @@ from time import time
 
 from app.core.catalog import event, record, right_id
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.common import Identifier
 from app.schemas.alerts import Rule, RuleResult
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
@@ -19,7 +19,7 @@ router = APIRouter()
     "/alerts",
     responses={
         **domain_errors(403),
-        200: {"model": outputs.Identifier, "description": "保存した監視ルールの識別子（id）"},
+        200: {"model": Identifier, "description": "保存した監視ルールの識別子（id）"},
     },
 )
 def save_rule(data: Rule, request: Request, actor: User, db: DB):

@@ -6,7 +6,7 @@ from app.core.diagnostics import asset_object
 from app.core.offers import configured
 from app.core.openapi import path_items
 from app.core.releases import entries
-from app.schemas.catalog import Offer
+from app.schemas.catalog.offers import Offer
 
 
 def edit_scope(row, data):
