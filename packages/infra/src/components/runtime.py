@@ -5,11 +5,11 @@ from typing import cast
 from aws_cdk import ArnFormat, Stack
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_lambda as fn
-from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_secretsmanager as sm
 from constructs import Construct
 
 from .functions import EVENT_PYTHON, catalog_function
+from .storage import private_bucket
 
 
 class ApiRuntime(Construct):
@@ -84,14 +84,7 @@ class ApiRuntime(Construct):
         self.api = catalog_function(
             self, "Api", "app.main.handler", runtime_env, code, self.dependencies, group, role
         )
-        archive = s3.Bucket(
-            self,
-            "Specifications",
-            versioned=True,
-            enforce_ssl=True,
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-            encryption=s3.BucketEncryption.S3_MANAGED,
-        )
+        archive = private_bucket(self, "Specifications", versioned=True)
         self.specifications = archive
         self.api.add_environment("SPEC_BUCKET", archive.bucket_name)
         role.add_to_policy(

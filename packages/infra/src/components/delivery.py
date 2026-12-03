@@ -3,23 +3,17 @@
 from aws_cdk import Stack
 from aws_cdk import aws_cloudfront as cf
 from aws_cdk import aws_cloudfront_origins as origins
-from aws_cdk import aws_s3 as s3
 from aws_cdk import aws_s3_deployment as deploy
 from constructs import Construct
 
 from .functions import ROOT
+from .storage import private_bucket
 
 
 class PortalDelivery(Construct):
     def __init__(self, scope: Construct, key: str, prefix, api, secret):
         super().__init__(scope, key)
-        bucket = s3.Bucket(
-            self,
-            "Web",
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-            enforce_ssl=True,
-            encryption=s3.BucketEncryption.S3_MANAGED,
-        )
+        bucket = private_bucket(self, "Web")
         static = cf.BehaviorOptions(
             origin=origins.S3BucketOrigin.with_origin_access_control(bucket),
             viewer_protocol_policy=cf.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,

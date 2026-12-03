@@ -41,17 +41,41 @@ def test_access_boundaries(tmp_path, request):
     for handler in ("app.main.handler", "api_auth.authorizer.handler"):
         (runtime,) = (f for f in functions.values() if f["Properties"].get("Handler") == handler)
         assert schema in runtime["DependsOn"]
-    template.has_resource_properties(
-        "AWS::S3::Bucket",
-        {
-            "PublicAccessBlockConfiguration": {
-                "BlockPublicAcls": True,
-                "BlockPublicPolicy": True,
-                "IgnorePublicAcls": True,
-                "RestrictPublicBuckets": True,
-            }
-        },
-    )
+    buckets = template.find_resources("AWS::S3::Bucket")
+    assert buckets
+    for bucket_id, bucket in buckets.items():
+        props = bucket["Properties"]
+        assert props.get("PublicAccessBlockConfiguration") == {
+            "BlockPublicAcls": True,
+            "BlockPublicPolicy": True,
+            "IgnorePublicAcls": True,
+            "RestrictPublicBuckets": True,
+        }, bucket_id
+        assert props["BucketEncryption"]["ServerSideEncryptionConfiguration"] == [
+            {"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}
+        ], bucket_id
+        arn = {"Fn::GetAtt": [bucket_id, "Arn"]}
+        template.has_resource_properties(
+            "AWS::S3::BucketPolicy",
+            {
+                "Bucket": {"Ref": bucket_id},
+                "PolicyDocument": {
+                    "Statement": Match.array_with(
+                        [
+                            Match.object_like(
+                                {
+                                    "Effect": "Deny",
+                                    "Principal": {"AWS": "*"},
+                                    "Action": "s3:*",
+                                    "Resource": [arn, {"Fn::Join": ["", [arn, "/*"]]}],
+                                    "Condition": Match.exact({"Bool": {"aws:SecureTransport": "false"}}),
+                                }
+                            )
+                        ]
+                    )
+                },
+            },
+        )
     template.has_resource_properties(
         "AWS::ApiGatewayV2::Authorizer", {"AuthorizerResultTtlInSeconds": 0}
     )
