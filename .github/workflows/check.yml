@@ -53,7 +53,7 @@ jobs:
           BASE_BRANCH: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
         run: uv run --locked --only-group quality-docs python -m packages.tools.design.completion --artifact
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: definition-of-done
           path: artifacts/definition-of-done.md
@@ -91,7 +91,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python3 -m packages.tools.ci.ci_scope --base "$BASE_SHA"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verify-plan
           path: |
@@ -133,7 +133,7 @@ jobs:
       #: 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。
       - name: 要件とQuintの操作列を照合
         run: bash tests/formal/check.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: formal-verification
@@ -221,7 +221,7 @@ jobs:
         env:
           RECOVERY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: bash tests/recovery/check.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: table-verification
@@ -265,7 +265,7 @@ jobs:
           npm ci --prefix "$lint" --ignore-scripts
           "$lint/node_modules/.bin/lint-openapi" -r "$lint/ibm.cjs" artifacts/http-contracts/backend.json docs/generated/sample-api/*.yaml
           "$lint/node_modules/.bin/redocly" lint --config "$lint/redocly.yaml" artifacts/http-contracts/backend.json docs/generated/sample-api/*.yaml
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:
           name: http-contracts
@@ -304,7 +304,7 @@ jobs:
         id: mask_test_artifacts
         if: ${{ !cancelled() }}
         run: python3 -m packages.tools.testing.evidence_mask artifacts
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-package-${{ matrix.package }}
@@ -360,7 +360,7 @@ jobs:
         id: mask_test_artifacts
         if: ${{ !cancelled() }}
         run: python3 -m packages.tools.testing.evidence_mask artifacts
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-browser-${{ matrix.shard }}
@@ -394,7 +394,7 @@ jobs:
       - run: task setup synth browser:install emulator:install
       # 実行準備
       - run: ccache --show-stats >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: verify-compiler-cache
           path: ${{ runner.temp }}/tsugite-ccache/
@@ -412,7 +412,7 @@ jobs:
         id: mask_test_artifacts
         if: ${{ !cancelled() }}
         run: python3 -m packages.tools.testing.evidence_mask artifacts
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: verify-emulator
@@ -625,7 +625,7 @@ jobs:
       - name: Save coverage for future pull requests
         id: coverage_artifact
         if: steps.scope.outputs.coverage == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: line-coverage
           path: |
@@ -656,7 +656,7 @@ jobs:
         id: mask_evidence
         if: ${{ !cancelled() && hashFiles('evidence/report.md') != '' }}
         run: python3 -m packages.tools.testing.evidence_mask evidence
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && steps.mask_evidence.outcome == 'success' }}
         with:
           name: requirement-evidence
@@ -680,7 +680,7 @@ jobs:
       - name: Build screenshot report
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}
         run: task report
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' }}
         with:
           name: contracts-and-test-results
