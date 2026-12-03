@@ -8,6 +8,7 @@ from apis import access as access_api
 from apis import client, organization, products
 from components.product_views import selected_step
 from components.review_flow import read_flow
+from content.portal_labels import REQUEST_ACTIONS
 from js import document, window
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
@@ -21,9 +22,7 @@ async def decide(
     reason = value(field_id)
     if not reason:
         raise client.FieldError({field_id: "理由を入力してください。"})
-    verb = {"reject": "却下します", "revoke": "利用権を取り消します", "withdraw": "取り下げます"}.get(
-        decision
-    )
+    verb = REQUEST_ACTIONS[decision].confirm
     if verb and not window.confirm(f"{row.get('asset_name') or row.get('asset_id', '')}：{verb}か？"):
         ctx["keep_form"] = True
         return

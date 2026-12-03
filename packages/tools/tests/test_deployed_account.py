@@ -48,3 +48,27 @@ def test_only_expected_consumer() -> None:
     assert not is_test_consumer(profile, "other")
     for key, value in (("admin", True), ("auditor", True), ("owners", ["p"]), ("leads", ["p"])):
         assert not is_test_consumer({**profile, key: value}, "dedicated")
+
+
+def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
+    """認証後試験の失敗で本文やローカル変数を出力せず、失敗した検査の行を識別できる。"""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from tests.e2e.deployed import conftest
+
+    (tmp_path / "conftest.py").write_text(Path(conftest.__file__).read_text())
+    (tmp_path / "test_probe.py").write_text(
+        'def test_probe():\n    raise ValueError("private-fixture-data")\n'
+    )
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    run = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-rN", "--tb=no", "--show-capture=no"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 1
+    assert "test_probe / call / test_probe.py:2" in run.stdout
+    assert "private-fixture-data" not in run.stdout + run.stderr

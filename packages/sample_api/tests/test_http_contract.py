@@ -61,3 +61,20 @@ def test_product_http_contract(slug, monkeypatch):
                     assert response.status_code == 500, (slug, path)
                     failed_db.execute.assert_called_once()
                     contract.check(path, method, response)
+
+
+def test_required_query_has_no_fabricated_example():
+    """既定値のない必須クエリでは入力例を捏造せず、未指定時の422を公開仕様に残す。"""
+    from sample_api.core.application import AssetAPI
+
+    asset = AssetAPI()
+
+    @asset.get("/lookup")
+    def lookup(term: str):
+        return term
+
+    operation = asset.openapi()["paths"]["/lookup"]["get"]
+    (param,) = operation["parameters"]
+    assert param["required"] and "example" not in param
+    assert "422" in operation["responses"]
+    assert TestClient(asset).get("/lookup").status_code == 422

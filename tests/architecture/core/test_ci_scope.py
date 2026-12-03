@@ -254,7 +254,8 @@ def test_native_cache_and_backend_parallelism_keep_required_checks():
     )
     assert 'if [[ "$PACKAGE" == backend ]]; then' in package["run"]
     assert (
-        "uv run --locked --all-packages python packages/tools/packaging/build_frontend.py" in package["run"]
+        "uv run --locked --all-packages python packages/tools/packaging/build_frontend.py"
+        in package["run"]
     )
     assert (
         "uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts" in package["run"]

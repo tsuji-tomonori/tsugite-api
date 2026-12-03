@@ -13,8 +13,10 @@ import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
+from tests.e2e.deployed.test_portal import verify_board_snapshot
 from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
+from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import approve_in_browser, browser_evidence, navigate
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
@@ -32,7 +34,7 @@ def portal_session(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[P
         sync_playwright() as pw,
     ):
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page()
+        page = browser.new_page(timezone_id="Asia/Tokyo")
         with browser_evidence(request.node, request.node.name, page, page) as capture:
             yield api, page, capture
         browser.close()
@@ -164,6 +166,11 @@ def test_release_history(portal_session: PortalSession) -> None:
     editor.get_by_role("button", name="公開申請する").click()
     approve_in_browser(browser, editor, str(api.base_url).rstrip("/"), "在庫")
     expect(editor.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
+    editor.get_by_role("button", name="内容を編集").click()
+    editor.locator("#summary").fill("棚卸しで使う在庫の説明")
+    editor.get_by_role("button", name="変更を保存").click()
+    expect(editor.get_by_text("掲載内容を保存しました", exact=True)).to_be_visible()
+    expect(editor.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
     editor.close()
     open_portal(api, page, "利用チーム")
     navigate(page, "APIカタログ")
@@ -248,7 +255,17 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200
     capture(page, "approved", "部署リーダーに続いて提供者が最終承認した申請")
-    page.get_by_label("取消理由").fill("利用を終了")
+    reason = page.get_by_label("取消理由")
+    revoke = page.get_by_role("button", name="権限を取り消す")
+    revoke.click()
+    expect(reason).to_have_attribute("aria-invalid", "true")
+    reason.fill("利用を終了")
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    with page.expect_event("dialog") as cancelled:
+        revoke.click()
+    assert "利用権を取り消しますか" in cancelled.value.message
+    expect(reason).to_have_value("利用を終了")
+    assert api.get(path, headers=call).status_code == 200
     page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="権限を取り消す").click()
     expect(page.get_by_text("判断理由　利用を終了")).to_be_visible()
@@ -485,7 +502,9 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     assert {r["action"] for r in audit} == {"invoke.start", "invoke.end"}
     history = page.get_by_role("table", name="業務操作履歴一覧")
     for action in ("invoke.start", "invoke.end"):
-        expect(history.get_by_role("row").filter(has_text=action)).to_contain_text(trace)
+        entry = history.get_by_role("row").filter(has_text=action)
+        expect(entry).to_contain_text(trace)
+        expect_tokyo_time(entry.locator("td[title]"))
     capture(history, "trace-audit", f"業務操作履歴　{trace} の呼び出し開始と終了")
     page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("操作", exact=True).select_option("invoke.end")
@@ -734,8 +753,27 @@ def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
         ).raise_for_status()
         if i:
             api.put(f"/api/inquiries/{key}/confirmation", headers=user).raise_for_status()
+    page.add_init_script("""(() => {
+        const original = window.fetch.bind(window);
+        let delayHistory = true;
+        let release;
+        const inquiryReceived = new Promise(resolve => { release = resolve; });
+        window.fetch = async (...args) => {
+            const response = await original(...args);
+            const path = new URL(response.url).pathname;
+            if (path === "/api/inquiry-board") release();
+            if (path === "/api/task-reviews" && delayHistory) {
+                delayHistory = false;
+                await inquiryReceived;
+                await new Promise(resolve => setTimeout(resolve, 6500));
+            }
+            return response;
+        };
+    })();""")
     open_portal(api, page, "利用チーム")
-    page.goto(str(api.base_url) + "/#/tasks")
+    with page.expect_response(str(api.base_url) + "/api/inquiry-board?*") as snapshot:
+        page.goto(str(api.base_url) + "/#/tasks")
+    verify_board_snapshot(page, snapshot.value.json())
     waiting = page.get_by_role("region", name="利用者確認待ち", exact=True)
     completed = page.get_by_role("region", name="完了", exact=True)
     original = waiting.get_by_role("button", name=re.compile("質問00"))
