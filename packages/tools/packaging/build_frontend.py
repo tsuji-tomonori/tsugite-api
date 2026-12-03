@@ -8,6 +8,7 @@ import tomllib
 from hashlib import sha256
 from importlib.metadata import distribution
 from importlib.util import find_spec
+from itertools import product
 from pathlib import Path
 from typing import IO, Any
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -121,6 +122,28 @@ def archive_file(archive: tarfile.TarFile, member: tarfile.TarInfo) -> IO[bytes]
     return source
 
 
+def screen_projection() -> dict[str, list[str]]:
+    """切り戻し時の旧APIが返す利用者属性についてCedarの画面判定を事前計算する。"""
+    from app.authorization.policy import allowed_screens
+    from app.core.auth import Actor
+
+    projection = {}
+    for flags in product((False, True), repeat=5):
+        admin, provider, leader, auditor, interest = flags
+        actor = Actor(
+            subject="projection",
+            projects=frozenset(),
+            owners=frozenset({"project"} if provider else ()),
+            leads=frozenset({"project"} if leader else ()),
+            machine=False,
+            admin=admin,
+            auditor=auditor,
+        )
+        key = "".join("1" if flag else "0" for flag in flags)
+        projection[key] = allowed_screens(actor, interest)
+    return projection
+
+
 def build() -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     if DIST.exists():
@@ -184,6 +207,8 @@ def build() -> None:
             bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
     files["/vendor/mistune.zip"] = "./mistune/*"
     files.update(copy_app_modules(source, DIST))
+    (DIST / "screen_projection.json").write_text(json.dumps(screen_projection()))
+    files["/screen_projection.json"] = "./screen_projection.json"
     (DIST / "pyscript.json").write_text(
         json.dumps({"interpreter": "/vendor/pyodide/pyodide.mjs", "files": files})
     )

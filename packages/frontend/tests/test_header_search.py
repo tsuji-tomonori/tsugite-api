@@ -4,7 +4,7 @@ import asyncio
 from unittest.mock import AsyncMock, Mock, call
 
 import pytest
-from test_required_guide import PortalModule
+from test_required_guide import PortalModule, profile
 
 
 def test_superseded_suggestions(portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -68,14 +68,13 @@ def test_screen_shortcuts(portal_module: PortalModule, monkeypatch: pytest.Monke
     header = portal_module("components.header_search")
     registry = portal_module("routing.screen_registry")
     user = {
-        "admin": False,
-        "owners": [],
+        **profile(),
         "metadata_fields": [{"key": "cost", "label": "費用区分", "builtin": False}],
     }
     view = header.Suggestions(registry.menu_shortcuts(registry.menu(user)))
     assert view.matching_screens("ユーザー管理") == []
     assert header.Suggestions(
-        registry.menu_shortcuts(registry.menu({**user, "admin": True}))
+        registry.menu_shortcuts(registry.menu({**user, **profile(admin=True)}))
     ).matching_screens("ユーザー管理") == [("ユーザー管理", "members")]
     assert view.matching_screens("費用") == [("費用区分", "attributes/cost")]
     assert view.matching_screens("対応待ち") == [("タスクボード", "tasks")]

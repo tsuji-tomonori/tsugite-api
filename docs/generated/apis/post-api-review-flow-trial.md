@@ -96,7 +96,7 @@ POST `/api/review-flow-trial`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 422, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 422, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -106,16 +106,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:293](../../../packages/backend/src/app/apis/governance/directory.py#L293) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/governance/directory.py#L290) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/governance/directory.py#L48) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [metadata_fields:16](../../../packages/backend/src/app/core/metadata.py#L16) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:295](../../../packages/backend/src/app/apis/governance/directory.py#L295) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/governance/directory.py#L292) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:42](../../../packages/backend/src/app/apis/governance/directory.py#L42) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:53](../../../packages/backend/src/app/apis/governance/directory.py#L53) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:58](../../../packages/backend/src/app/apis/governance/directory.py#L58) |
@@ -131,8 +132,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:284](../../../packages/backend/src/app/apis/governance/directory.py#L284) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:76](../../../packages/backend/src/app/apis/governance/members.py#L76) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/governance/directory.py#L281) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:71](../../../packages/backend/src/app/apis/governance/members.py#L71) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 指名した利用者の識別子と有効状態を確認 | get_paginator | [resolve_person:40](../../../packages/backend/src/app/core/publication.py#L40) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
@@ -145,6 +146,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.governance.members.pool`
 - `app.apis.governance.members.portal_admins`
 - `app.apis.governance.members.projects`
+- `app.authorization.boundary.portal_access`
+- `app.authorization.boundary.required_action`
+- `app.authorization.boundary.submitted_scope`
+- `app.authorization.policy.access_request`
+- `app.authorization.policy.allowed`
+- `app.authorization.policy.principal`
 - `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
@@ -156,6 +163,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
+- `app.core.catalog.record`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.member_profiles.directory_accounts`

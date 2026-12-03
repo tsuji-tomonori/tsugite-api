@@ -3,7 +3,7 @@
 import json
 
 import boto3
-from app.apis.governance.members import member_event, pool, require_admin
+from app.apis.governance.members import member_event, pool
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo
 from app.core.member_profiles import NAME_FIELDS, directory_fields
@@ -109,7 +109,6 @@ def managed_profile(
     actor: User,
     db: DB,
 ):
-    require_admin(actor)
     account = existing_account(db, subject)
     check_managed_identity(subject, account)
     return output(subject, db.get(MemberProfile, subject), account)
@@ -128,7 +127,6 @@ def update_managed_profile(
     actor: User,
     db: DB,
 ):
-    require_admin(actor)
     account = existing_account(db, subject)
     check_managed_identity(subject, account)
     return edit(db, request, actor, subject, account, data, "profile.admin_update")

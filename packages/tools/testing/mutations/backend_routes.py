@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "cedar",
+        "管理者の許可を全利用者に広げる",
+        "packages/backend/src/app/authorization/portal.cedar",
+        "when { principal.admin };",
+        "when { true };",
+        "packages/backend/tests/test_cedar_authorization.py::test_portal_policy_boundary",
+    ),
+    Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
         "packages/backend/src/app/apis/catalog/register.py",
@@ -134,7 +142,7 @@ MUTATIONS = (
     Mutation(
         "formal",
         "本人限定の利用権を共有キーにも認める",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "not actor.machine and not actor.key_shared:",
         "not actor.machine:",
         "packages/backend/tests/test_quint_policy.py::test_entitlement_policy",
@@ -198,7 +206,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "ポータルのログインだけで転送を許可する",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "if not actor.key_id and not actor.machine:",
         "if False:",
         "packages/backend/tests/test_catalog.py::test_lifecycle",

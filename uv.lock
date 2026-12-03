@@ -293,6 +293,16 @@ wheels = [
 ]
 
 [[package]]
+name = "cedarpy"
+version = "4.12.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/38/d0faf97857eee89d1825b6d335d319a3d0504c9e763103e9a1dff2840ddb/cedarpy-4.12.2.tar.gz", hash = "sha256:38941ae12f187e00896ce31036d436fc3190fd0f1501daea6265006aea018e4a", size = 3328016, upload-time = "2026-10-14T15:34:09.531Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/21/b1/55e2ba47f0124d82dd248a1fd4bb5ed75dd43ad717cc768ea1e82381fcaf/cedarpy-4.12.2-cp315-cp315-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0626f2c55e3982b89423402fe6d91334ef2a780c2951c81408676e9ea2f21ac4", size = 4907309, upload-time = "2026-10-14T15:33:52.365Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/4c/31a779df13496b41dc4412c93f05aae9caf3f2c9d88e7878b4b4e5b43a1e/cedarpy-4.12.2-cp315-cp315t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:651e25541c43ce1efbf0c58da6af70a312f6138f56e248522365660031202571", size = 4906850, upload-time = "2026-10-14T15:33:53.891Z" },
+]
+
+[[package]]
 name = "certifi"
 version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
@@ -1959,6 +1969,7 @@ source = { editable = "packages/backend" }
 dependencies = [
     { name = "alembic" },
     { name = "boto3" },
+    { name = "cedarpy" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "mangum" },
@@ -1977,6 +1988,7 @@ dependencies = [
 requires-dist = [
     { name = "alembic" },
     { name = "boto3" },
+    { name = "cedarpy", specifier = ">=4.12.2,<5" },
     { name = "fastapi" },
     { name = "httpx" },
     { name = "mangum" },

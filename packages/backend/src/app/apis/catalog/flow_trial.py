@@ -27,10 +27,6 @@ router = APIRouter()
     operation_id="trialReviewFlow",
 )
 def trial_review_flow(data: FlowTrial, actor: User, db: DB):
-    if (data.publication and not actor.admin) or (
-        not data.publication and data.owner not in actor.owners
-    ):
-        raise HTTPException(403)
     directory = workspace(actor, db)
     people = {u["subject"]: u.get("full_name") or u["username"] for u in directory["users"]}
     people.setdefault(actor.subject, actor.subject)

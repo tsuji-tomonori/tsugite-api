@@ -22,8 +22,6 @@ def read(
     db: DB,
 ):
     asset = record(db, key)
-    if asset.owner not in actor.owners:
-        raise HTTPException(403)
     return Policy(**policy(asset))
 
 
@@ -40,8 +38,6 @@ def configure(
     db: DB,
 ):
     asset = record(db, key)
-    if asset.owner not in actor.owners:
-        raise HTTPException(403)
     if revision != asset.revision:
         raise HTTPException(409, "掲載条件が変更されています")
     tree = units(db)

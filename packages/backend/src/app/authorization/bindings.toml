@@ -1,0 +1,166 @@
+[admin]
+apis = [
+    "DELETE /api/members/{subject}",
+    "DELETE /api/workspace/memberships",
+    "DELETE /api/workspace/units/{key}",
+    "GET /api/members",
+    "GET /api/members/{subject}/profile",
+    "PATCH /api/members/{subject}/profile",
+    "POST /api/members",
+    "POST /api/workspace/units/{key}/transfer",
+    "PUT /api/apis/{key}/suspension",
+    "PUT /api/inquiries/{inquiry_id}/reply",
+    "PUT /api/members/{subject}/admin-role",
+    "PUT /api/publication-policy",
+    "PUT /api/workspace/memberships",
+    "PUT /api/workspace/metadata/{key}",
+    "PUT /api/workspace/product-tags",
+    "PUT /api/workspace/units/{key}",
+]
+screens = [
+    "departments/create",
+    "member-profile/",
+    "members",
+    "metadata/",
+    "projects/create",
+]
+
+[audit]
+screens = [
+    "audit-logs",
+    "audit-logs/",
+]
+
+[interest]
+apis = ["GET /api/catalog-interest"]
+screens = [
+    "catalog-interest",
+]
+
+[manage_grants]
+screens = [
+    "managed-grants",
+]
+
+[member]
+apis = [
+    "DELETE /api/keys/{key}",
+    "GET /api/access-logs",
+    "GET /api/access-logs/detail",
+    "GET /api/access-logs/dimensions",
+    "GET /api/access-logs/download",
+    "GET /api/alerts",
+    "GET /api/apis",
+    "GET /api/apis/{key}",
+    "GET /api/audit",
+    "GET /api/catalog-page",
+    "GET /api/chat",
+    "GET /api/credential-limits/{kind}/{key}",
+    "GET /api/credentials/options",
+    "GET /api/dashboard",
+    "GET /api/inquiries",
+    "GET /api/inquiry-board",
+    "GET /api/key-assets",
+    "GET /api/keys",
+    "GET /api/managed-grants",
+    "GET /api/management-targets",
+    "GET /api/me",
+    "GET /api/me/profile",
+    "GET /api/metric-dimensions",
+    "GET /api/metrics",
+    "GET /api/notifications",
+    "GET /api/notifications/count",
+    "GET /api/publication-policy",
+    "GET /api/publication-requests",
+    "GET /api/requests",
+    "GET /api/task-assignment",
+    "GET /api/task-reviews",
+    "GET /api/tasks/{task_key}",
+    "GET /api/workspace",
+    "GET /api/workspace/units/{key}/usage",
+    "PATCH /api/me/profile",
+    "POST /api/apis/{key}/publication-decisions",
+    "POST /api/apis/{key}/requests",
+    "POST /api/chat",
+    "POST /api/credentials",
+    "POST /api/credentials/{key_id}/rotate",
+    "POST /api/credentials/{key_id}/token",
+    "POST /api/inquiries",
+    "POST /api/keys",
+    "POST /api/notifications",
+    "POST /api/requests/{key}/{project}/{environment}",
+    "POST /api/requests/{key}/{project}/{environment}/{principal}",
+    "PUT /api/alerts",
+    "PUT /api/credential-limits/{kind}/{key}",
+    "PUT /api/inquiries/{inquiry_id}/confirmation",
+    "PUT /api/notifications/{key}/read",
+    "PUT /api/task-assignment",
+    "PUT /api/workspace/units/{key}/state",
+]
+screens = [
+    "alerts",
+    "api/",
+    "apply/",
+    "attributes/",
+    "audit",
+    "catalog",
+    "console",
+    "console-history",
+    "console/",
+    "dashboard",
+    "departments",
+    "departments/",
+    "departments/edit/",
+    "departments/member/",
+    "departments/monitor/",
+    "guide",
+    "guide/",
+    "home",
+    "inbox",
+    "inquiries",
+    "keys",
+    "logs",
+    "logs/",
+    "metadata",
+    "metrics",
+    "mine",
+    "notifications",
+    "profile",
+    "projects",
+    "projects/",
+    "projects/edit/",
+    "projects/member/",
+    "projects/monitor/",
+    "tasks",
+    "tasks/",
+    "workspace",
+]
+
+[provider]
+apis = [
+    "POST /api/definition-preview",
+    "POST /api/tag-preview",
+]
+screens = [
+    "edit/",
+    "inventory",
+    "register",
+]
+
+[asset_owner]
+apis = [
+    "PUT /api/apis/{key}/operation-policy",
+    "GET /api/apis/{key}/operation-policy",
+    "PUT /api/apis/{key}/policy",
+    "GET /api/apis/{key}/policy",
+    "DELETE /api/apis/{key}",
+    "POST /api/apis/{key}/change-preview",
+    "PUT /api/apis/{key}",
+    "PUT /api/apis/{key}/publication",
+]
+
+[register]
+apis = ["POST /api/apis"]
+
+[review_trial]
+apis = ["POST /api/review-flow-trial"]

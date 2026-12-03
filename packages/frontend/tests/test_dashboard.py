@@ -35,7 +35,7 @@ def test_dashboard_recovers_from_metrics_failure(
     with patch.object(Application, "mount"), patch.object(asyncio, "ensure_future", lambda c: c.close()):
         portal = runpy.run_path(str(source))
     ctx = portal["ctx"]
-    actor = {"admin": True, "owners": []}
+    actor = {"admin": True, "owners": [], "allowed_screens": ["dashboard"]}
     ctx.update(me=actor, home_metrics={"stale": True})
     metrics_available = False
 

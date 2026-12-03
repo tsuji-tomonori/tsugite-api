@@ -19,3 +19,7 @@ explicit_package_bases = true
 [[tool.mypy.overrides]]
 module = ["tinycss2", "tinycss2.ast"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["app.authorization.policy", "app.core.auth"]
+ignore_missing_imports = true
