@@ -104,6 +104,12 @@ def test_access_boundaries(tmp_path, request):
         },
     )
     (distribution,) = template.find_resources("AWS::CloudFront::Distribution").values()
+    from packages.tools.design.crypto_assessment import CATALOG
+    from packages.tools.design.crypto_inventory import transport
+
+    reviewed = CATALOG["reviewed"]
+    for use, value in transport(template).items():
+        assert value == reviewed[use], use
     config = distribution["Properties"]["DistributionConfig"]
     (behavior,) = [route for route in config["CacheBehaviors"] if route["PathPattern"] == "api/*"]
     (origin,) = [item for item in config["Origins"] if item["Id"] == behavior["TargetOriginId"]]

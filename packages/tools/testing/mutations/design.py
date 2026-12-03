@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "crypto-inventory",
+        "方式が変わっても照合済みの判定を掲載する",
+        "packages/tools/design/crypto_inventory.py",
+        "if facts != reviewed:",
+        "if False:",
+        "packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment",
+    ),
+    Mutation(
         "document-sources",
         "配備環境のシークレットを掲載しない",
         "packages/tools/design/entrypoints.py",

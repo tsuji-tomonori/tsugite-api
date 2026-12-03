@@ -145,7 +145,15 @@ def affected(path, suites):
     if path.startswith("packages/infra/"):
         return (
             {INFRA, TOOLS, "aws", "audit"}
-            if path.endswith(("/pyproject.toml", "/stack.py"))
+            if path.endswith(
+                (
+                    "/pyproject.toml",
+                    "/stack.py",
+                    "/components/delivery.py",
+                    "/components/storage.py",
+                    "/components/functions.py",
+                )
+            )
             else {INFRA, "aws", "audit"}
         )
     if path == "packages/tools/testing/compare_decision_types.py":
