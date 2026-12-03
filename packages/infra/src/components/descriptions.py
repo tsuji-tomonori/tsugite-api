@@ -51,6 +51,7 @@ PURPOSES = {
     "CDKMetadata": "スタックが使用するCDK構成の統計を報告する",
     "Runtime-Access": "商品APIの認証情報と利用権を検査する",
     "Runtime-Api": "ポータルの業務処理と承認済みの商品APIの呼び出しを実行する",
+    "Runtime-Logging": "各アプリケーション関数に共通ログのライブラリを配布する",
     "Runtime-Dependencies": "バックエンド、認可、移行、チャットワーカーの共通依存を配布する",
     "Runtime-OriginKey": "CloudFrontを通ったAPIリクエストを識別するための共有値を保管する",
     "Runtime-RuntimeRole": "ポータルの業務処理に必要なデータと接続先へのアクセスを許可する",

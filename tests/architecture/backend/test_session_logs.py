@@ -29,7 +29,7 @@ def test_backend_logs_use_structured_emitters():
     from tests.architecture.core.project import ROOT
 
     sinks = {"app/core/diagnostics.py": {"logger.log"}, "tsugite_logging/__init__.py": {"print"}}
-    for package in ("backend", "agent", "api-auth", "model", "sample_api", "database"):
+    for package in ("logging", "backend", "agent", "api-auth", "model", "sample_api", "database"):
         source = ROOT / "packages" / package / "src"
         for path in source.rglob("*.py"):
             allowed = sinks.get(path.relative_to(source).as_posix(), set())

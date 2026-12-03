@@ -374,6 +374,7 @@ dependencies = [
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "tokenizers" },
+    { name = "tsugite-logging" },
 ]
 
 [package.dev-dependencies]
@@ -387,10 +388,16 @@ requires-dist = [
     { name = "numpy", specifier = "==2.4.0" },
     { name = "onnxruntime", specifier = "==1.32.0" },
     { name = "tokenizers", specifier = "==0.22.2" },
+    { name = "tsugite-logging", directory = "../../logging" },
 ]
 
 [package.metadata.requires-dev]
 type-comparison = [{ name = "ty", specifier = ">=1,<2" }]
+
+[[package]]
+name = "tsugite-logging"
+version = "0.1.0"
+source = { directory = "../../logging" }
 
 [[package]]
 name = "ty"

@@ -7,6 +7,7 @@ from .project import ROOT
 
 # モデルはエージェントと別のLambdaとして配布するため、長い接頭辞から判定する。
 MODULES = {
+    "tsugite_logging": "共通ログ",
     "model": "モデル",
     "agent": "エージェント",
     "api_auth": "API呼び出し認証",
@@ -19,6 +20,7 @@ MODULES = {
     "tests": "テスト",
 }
 PACKAGE_MODULES = {
+    "logging": "tsugite_logging",
     "agent": "agent",
     "model": "model",
     "api-auth": "api_auth",
@@ -49,15 +51,17 @@ LIBRARIES = {
     "tokenizers": "モデル",
 }
 ALLOWED = {
-    "API呼び出し認証": {"バックエンド", "データベース", "HTTPフレームワーク"},
-    "バックエンド": {"データベース", "エージェント", "HTTPフレームワーク"},
-    "サンプルAPI": {"HTTPフレームワーク"},
+    "共通ログ": set(),
+    "API呼び出し認証": {"共通ログ", "バックエンド", "データベース", "HTTPフレームワーク"},
+    "バックエンド": {"共通ログ", "データベース", "エージェント", "HTTPフレームワーク"},
+    "サンプルAPI": {"共通ログ", "HTTPフレームワーク"},
     "データベース": set(),
-    "フロント": set(),
+    "フロント": {"共通ログ"},
     "インフラ": set(),
-    "モデル": set(),
+    "モデル": {"共通ログ"},
     "エージェント": set(),
     "開発ツール": {
+        "共通ログ",
         "サンプルAPI",
         "HTTPフレームワーク",
         "バックエンド",

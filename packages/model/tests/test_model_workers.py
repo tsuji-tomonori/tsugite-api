@@ -14,7 +14,6 @@ MODELS = ROOT / "packages/model/src"
 
 
 def load_worker(name, monkeypatch, **dependencies):
-    monkeypatch.syspath_prepend(str(ROOT / "packages/backend/src/app/core"))
     for module, replacement in dependencies.items():
         if module == "model_runtime":
             replacement.logged_model.side_effect = lambda handler: handler

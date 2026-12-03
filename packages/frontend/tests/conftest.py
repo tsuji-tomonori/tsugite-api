@@ -17,7 +17,6 @@ def portal_module(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], M
     source = Path(__file__).resolve().parents[1] / "src/web_app"
     previously_loaded = set(sys.modules)
     monkeypatch.syspath_prepend(str(source))
-    monkeypatch.syspath_prepend(str(source.parents[2] / "backend/src/app/core"))
     js = ModuleType("js")
     js.__dict__.update(document=None, window=SimpleNamespace(portalSession={}))
     monkeypatch.setitem(sys.modules, "js", js)

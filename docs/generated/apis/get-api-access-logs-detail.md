@@ -137,8 +137,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.diagnostics.exported_invocation`
-- `app.core.log_record.identifier`
-- `app.core.log_record.log_record`
 - `app.core.log_visibility.led_calls`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
@@ -149,6 +147,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 - `tsugite_logging.bind_identity`
+- `tsugite_logging.record.identifier`
+- `tsugite_logging.record.log_record`
 - `tsugite_logging.resource_id`
 - `tsugite_logging.session_id`
 

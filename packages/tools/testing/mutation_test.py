@@ -182,7 +182,7 @@ MUTATIONS = (
     Mutation(
         "session-logs",
         "セッションの代わりに更新ごとのトークン識別子を優先する",
-        "packages/backend/src/tsugite_logging/__init__.py",
+        "packages/logging/src/tsugite_logging/__init__.py",
         'claims.get("origin_jti") or claims.get("jti")',
         'claims.get("jti") or claims.get("origin_jti")',
         "packages/backend/tests/test_auth.py::test_verified_session_logs_survive_refresh",
@@ -1356,7 +1356,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "データ修正を要する障害を通常のサーバーエラーと記録する",
-        "packages/backend/src/app/core/log_record.py",
+        "packages/logging/src/tsugite_logging/record.py",
         'level = "CRITICAL"',
         'level = "ERROR"',
         "packages/backend/tests/test_request_logs.py::test_http_log",
@@ -1456,6 +1456,14 @@ MUTATIONS = (
         "runtime=EVENT_PYTHON,",
         "runtime=fn.Runtime.PYTHON_3_14,",
         "packages/infra/tests/test_cdk_regression.py::test_sample_functions_use_python_315",
+    ),
+    Mutation(
+        "logging-layer",
+        "サンプルAPIへの共通ログLayerの配布を外す",
+        "packages/infra/src/components/bindings.py",
+        "layers=[logging_layer],",
+        "layers=[],",
+        "packages/infra/tests/test_cdk_regression.py::test_published_versions_follow_only_their_function_inputs",
     ),
     Mutation(
         "model-layer",

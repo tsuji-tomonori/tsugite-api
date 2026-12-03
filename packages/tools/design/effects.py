@@ -110,7 +110,11 @@ class SourceIndex:
             if not isinstance(mapper.local_table, Table):
                 raise TypeError(f"{mapper.class_.__name__} の物理テーブルが特定できません")
             self.models[mapper.class_.__name__] = mapper.local_table.name
-        for root in roots or [ROOT / "packages/backend/src", ROOT / "packages/database/src"]:
+        for root in roots or [
+            ROOT / "packages/backend/src",
+            ROOT / "packages/database/src",
+            ROOT / "packages/logging/src",
+        ]:
             for path in sorted(root.rglob("*.py")):
                 module = ".".join(path.relative_to(root).with_suffix("").parts).removesuffix(".__init__")
                 tree = read_source(path).tree

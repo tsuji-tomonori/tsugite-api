@@ -13,12 +13,12 @@ from app.core.auth import Actor
 from app.core.catalog_visibility import visible_collection
 from app.core.chat_search import ask
 from app.core.diagnostics import OperationalRepair, emit
-from app.core.log_record import SCREENS
 from botocore.config import Config
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
 from tsugite_db.session import engine
 from tsugite_logging import bind_identity, lambda_entry
+from tsugite_logging.record import SCREENS
 
 JOB_SECONDS = 150
 JOB_TTL = 900

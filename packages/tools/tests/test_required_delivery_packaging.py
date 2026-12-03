@@ -64,8 +64,6 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/backend/src/app/main.py",
         "packages/backend/src/app/migrate.py",
         "packages/backend/src/app/core/chat_jobs.py",
-        "packages/backend/src/app/core/log_record.py",
-        "packages/backend/src/tsugite_logging/__init__.py",
         "packages/database/src/tsugite_db/models.py",
         "packages/database/migrations/versions/v007_inquiries.py",
         "packages/database/alembic.ini",
@@ -101,6 +99,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
             put(destination, "example/__init__.py", requirements.stem.encode())
         return subprocess.CompletedProcess(command, 0)
 
+    monkeypatch.setattr(build_backend, "build_logging_layer", lambda _: None)
     monkeypatch.setattr(subprocess, "run", uv)
     build_backend.build()
     out = root / "build"
@@ -119,7 +118,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         assert (package / name).read_bytes() == Path(name).name.encode()
     auth = out / "api-auth"
     assert (auth / "api_auth/authorizer.py").read_bytes() == b"authorizer.py"
-    assert (auth / "app/core/log_record.py").is_file()
+    assert not any(out.rglob("tsugite_logging"))
     assert (auth / "tsugite_db/models.py").is_file()
     assert not (package / "api_auth").exists()
     assert versions == {
@@ -171,7 +170,7 @@ def test_model_package_pins_native_server_and_carries_its_license(distribution_r
     """ビルドは判定資材を専用Layerに収め、生成関数の配布物にはサーバーとそのライセンスを同梱する。"""
     root = distribution_root
     (root / "build").mkdir()
-    for layer in ("decision-model", "model-sdk"):
+    for layer in ("decision-model", "model-sdk", "logging"):
         with ZipFile(root / "build" / f"{layer}-layer.zip", "w") as archive:
             archive.writestr("python/example.py", "")
 
@@ -320,7 +319,6 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     put(frontend, "public/ui.css", b".common {}")
     put(frontend, "src/web_app/app.py", b"# app")
     put(frontend, "src/web_app/portal_pages/stock.py", b"# stock")
-    put(tmp_path, "packages/backend/src/app/core/log_record.py", b"# log")
     put(tmp_path, "deploy/config/http.toml", b'api_prefix = "/internal-api"\n')
     dist = frontend / "dist"
     monkeypatch.setattr(build_frontend, "ROOT", tmp_path)
@@ -363,6 +361,7 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     assert (dist / "vendor/pyscript/core.js").read_bytes() == b"fixture for dist/core.js"
     assert (dist / "vendor/pyodide/pyodide.asm.wasm").is_file()
     assert (dist / "vendor/puepy/LICENSE").stat().st_size > 0
+    assert config["files"]["/vendor/tsugite_logging/record.py"] == "./tsugite_logging/record.py"
     assert config["files"]["/vendor/segno/encoder.py"] == "./segno/encoder.py"
     assert (dist / "vendor/segno/LICENSE").stat().st_size > 0
     assert config["files"]["/vendor/mistune.zip"] == "./mistune/*"

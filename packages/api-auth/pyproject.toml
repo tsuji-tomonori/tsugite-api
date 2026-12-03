@@ -2,7 +2,7 @@
 name = "tsugite-api-auth"
 version = "0.1.0"
 requires-python = ">=3.15,<3.16"
-dependencies = ["fastapi", "sqlalchemy>=2,<3", "tsugite-backend", "tsugite-database"]
+dependencies = ["tsugite-logging", "fastapi", "sqlalchemy>=2,<3", "tsugite-backend", "tsugite-database"]
 
 [build-system]
 requires = ["hatchling"]

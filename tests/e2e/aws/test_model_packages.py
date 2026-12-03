@@ -34,6 +34,8 @@ def test_model_imports_from_deployment_packages(tmp_path, code, layer, handler, 
     layer_dir = tmp_path / "opt"
     with ZipFile(BUILD / f"{layer}-layer.zip") as archive:
         archive.extractall(layer_dir)
+    with ZipFile(BUILD / "logging-layer.zip") as logging:
+        logging.extractall(layer_dir)
     if handler == "decision":
         with ZipFile(BUILD / "decision-weights-layer.zip") as weights:
             weights.extractall(layer_dir)
@@ -46,7 +48,7 @@ code, dependencies, handler = sys.argv[1:]
 sys.path[:0] = [code, dependencies]
 module = importlib.import_module(handler)
 assert Path(module.__file__).parent == Path(code)
-names = ["boto3"]
+names = ["boto3", "tsugite_logging"]
 if handler == "decision":
     names.extend(["numpy", "onnxruntime", "tokenizers"])
     assert module.MODEL_DIR == Path("/opt/models/decision")
@@ -85,6 +87,8 @@ def test_agent_imports_from_worker_deployment_package(tmp_path):
     code = BUILD / "lambda"
     with ZipFile(BUILD / "runtime-layer.zip") as archive:
         archive.extractall(tmp_path)
+    with ZipFile(BUILD / "logging-layer.zip") as logging:
+        logging.extractall(tmp_path)
     script = """
 import sys
 from pathlib import Path
