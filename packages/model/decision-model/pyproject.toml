@@ -2,7 +2,7 @@
 name = "tsugite-decision-model"
 version = "0.1.0"
 requires-python = ">=3.14,<3.15"
-dependencies = ["tsugite-logging", "boto3", "onnxruntime==1.32.0", "numpy==2.4.0", "tokenizers==0.22.2"]
+dependencies = ["tsugite-logging", "boto3", "onnxruntime==1.32.0", "numpy==2.5.5", "tokenizers==0.22.2"]
 
 [tool.uv.sources]
 tsugite-logging = { path = "../../logging" }
