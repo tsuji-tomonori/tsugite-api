@@ -78,7 +78,10 @@ def test_new_screen_is_packaged_loaded_and_rendered(
         denied.generate_children()
     with patch.object(Tag, "document", Document()):
         denied_dom = denied.render()
-    assert "この画面を開く権限がありません" in denied_dom.toxml()
+    alerts = [
+        node for node in denied_dom.getElementsByTagName("div") if node.getAttribute("role") == "alert"
+    ]
+    assert len(alerts) == 1 and "この画面を開く権限がありません" in alerts[0].toxml()
     assert "追加画面" not in denied_dom.toxml()
 
 

@@ -99,7 +99,8 @@ class Portal(Page):
         user, page = ctx["me"], route()
         screen = resolve(page) if user else None
         title = "画面が見つかりません"
-        if screen and not screen.visible(user):
+        denied = screen is not None and not screen.visible(user)
+        if denied:
             screen = None
             title = "この画面を開く権限がありません"
         elif screen:
@@ -208,6 +209,10 @@ class Portal(Page):
                     )
             with t.section(classes="content"):
                 result_banner()
+                if denied:
+                    with t.div(role="alert"):
+                        page_heading(title)
+                    return
                 if not screen:
                     page_heading(title)
                     return
