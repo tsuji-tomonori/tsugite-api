@@ -11,7 +11,8 @@ from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_k
 from app.core.product_tags import tag_dictionary
 from app.core.workspace import ancestry, related_affiliations, retired_units, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.usage import Usage
+from app.outputs.workspace import Removed, Unit, Workspace
 from app.schemas.directory import Membership, State, UnitData
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
@@ -87,7 +88,7 @@ def manages(actor, tree, key):
 
 
 #: 組織の構成と利用者の所属を確認する
-@router.get("/workspace", responses={200: {"model": outputs.Workspace}})
+@router.get("/workspace", responses={200: {"model": Workspace}})
 def workspace(actor: User, db: DB):
     tree = units(db)
     managed = (
@@ -153,9 +154,7 @@ def save_tree(db, tree):
 
 
 #: 部署・プロジェクトを登録または更新する
-@router.put(
-    "/workspace/units/{key}", responses={**domain_errors(403, 409), 200: {"model": outputs.Unit}}
-)
+@router.put("/workspace/units/{key}", responses={**domain_errors(403, 409), 200: {"model": Unit}})
 def unit(
     #: 部署・プロジェクトの識別子
     key: str,
@@ -219,9 +218,7 @@ def assign(data: Membership, request: Request, actor: User, db: DB):
 
 
 #: 利用者の所属を解除する
-@router.delete(
-    "/workspace/memberships", responses={**domain_errors(404), 200: {"model": outputs.Removed}}
-)
+@router.delete("/workspace/memberships", responses={**domain_errors(404), 200: {"model": Removed}})
 def unassign(
     #: 対象利用者の識別子
     subject: str,
@@ -245,9 +242,7 @@ def unassign(
 
 
 #: 部署・プロジェクトの利用を停止または再開する
-@router.put(
-    "/workspace/units/{key}/state", responses={**domain_errors(403), 200: {"model": outputs.Unit}}
-)
+@router.put("/workspace/units/{key}/state", responses={**domain_errors(403), 200: {"model": Unit}})
 def change_state(
     #: 部署・プロジェクトの識別子
     key: str,
@@ -325,9 +320,7 @@ def unit_condition(tree, key):
 
 
 #: 部署・プロジェクトの所属者とAPI利用実績を取得する
-@router.get(
-    "/workspace/units/{key}/usage", responses={**domain_errors(403), 200: {"model": outputs.Usage}}
-)
+@router.get("/workspace/units/{key}/usage", responses={**domain_errors(403), 200: {"model": Usage}})
 def usage(
     #: 部署・プロジェクトの識別子
     key: str,

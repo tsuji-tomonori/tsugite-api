@@ -79,12 +79,12 @@ include = ["packages/logging/src", "packages/infra/src", "packages/tools/ci", "p
 extraPaths = ["packages/sample_api/src", "packages/infra/src", "packages/api-auth/src","packages/agent/src","packages/model/src","packages/backend/src","packages/logging/src","packages/database/src"]
 pythonVersion = "3.15"
 exclude = ["packages/model/src/decision.py", "**/.venv", "**/__pycache__"]
-strict = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog.py", "packages/backend/src/app/schemas/base.py"]
+strict = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog", "packages/backend/src/app/schemas/base.py"]
 
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog.py", "packages/backend/src/app/schemas/base.py"]
+files = ["packages/database/src/tsugite_db/models", "packages/backend/src/app/schemas/catalog", "packages/backend/src/app/schemas/base.py"]
 
 [[tool.uv.index]]
 name = "pypi"

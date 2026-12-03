@@ -6,7 +6,7 @@ GET `/api/access-logs/detail`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `access_log_detail_api_access_logs_detail_get` · [access_log_detail:154](../../../packages/backend/src/app/apis/governance/observability.py#L154)
+共通 · `access_log_detail_api_access_logs_detail_get` · [access_log_detail:155](../../../packages/backend/src/app/apis/governance/observability.py#L155)
 
 ## 入力
 
@@ -104,8 +104,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [access_log_detail:160](../../../packages/backend/src/app/apis/governance/observability.py#L160) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:323](../../../packages/backend/src/app/apis/governance/directory.py#L323) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [access_log_detail:161](../../../packages/backend/src/app/apis/governance/observability.py#L161) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:318](../../../packages/backend/src/app/apis/governance/directory.py#L318) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |

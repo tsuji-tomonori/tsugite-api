@@ -65,7 +65,9 @@ def affected(path, suites):
                     return FULL
                 targets.add("aws" if suite == AWS else suite)
         return targets or FULL
-    if path == "packages/tools/testing/mutation_test.py":
+    if path == "packages/tools/testing/mutation_test.py" or path.startswith(
+        "packages/tools/testing/mutations/"
+    ):
         return {TOOLS}
     if (
         path.startswith(("packages/sample_api/", "docs/generated/sample-api/"))

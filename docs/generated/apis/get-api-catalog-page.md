@@ -6,7 +6,7 @@ GET `/api/catalog-page`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalogPage` · [catalog_page:35](../../../packages/backend/src/app/apis/catalog/catalog.py#L35)
+共通 · `catalogPage` · [catalog_page:36](../../../packages/backend/src/app/apis/catalog/catalog.py#L36)
 
 ## 入力
 

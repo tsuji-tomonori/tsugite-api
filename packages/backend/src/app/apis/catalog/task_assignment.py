@@ -11,9 +11,9 @@ from app.core.publication import reviewer
 from app.core.task_assignment import access_tasks, publication_tasks
 from app.core.workspace import units
 from app.dependencies import DB, User
-from app.schemas.catalog import TaskAssignment, TaskKind, TaskStage
+from app.outputs.members import NamedMember
+from app.schemas.catalog.tasks import TaskAssignment, TaskKind, TaskStage
 from app.schemas.errors import domain_errors
-from app.schemas.outputs import NamedMember
 from fastapi import APIRouter, HTTPException, Query, Request
 from tsugite_db.models import Access, Asset
 

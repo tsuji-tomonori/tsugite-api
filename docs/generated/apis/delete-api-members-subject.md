@@ -6,7 +6,7 @@ DELETE `/api/members/{subject}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `remove_member_api_members__subject__delete` · [remove_member:237](../../../packages/backend/src/app/apis/governance/members.py#L237)
+共通 · `remove_member_api_members__subject__delete` · [remove_member:236](../../../packages/backend/src/app/apis/governance/members.py#L236)
 
 ## 入力
 
@@ -86,7 +86,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:44](../../../packages/backend/src/app/apis/governance/members.py#L44) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:45](../../../packages/backend/src/app/apis/governance/members.py#L45) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_admins:26](../../../packages/backend/src/app/core/admin_roles.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -95,19 +95,19 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [forget_profile:51](../../../packages/backend/src/app/core/member_profiles.py#L51) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [forget_profile:49](../../../packages/backend/src/app/core/member_profiles.py#L49) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [forget_profile:54](../../../packages/backend/src/app/core/member_profiles.py#L54) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [remove_member:273](../../../packages/backend/src/app/apis/governance/members.py#L273) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [remove_member:247](../../../packages/backend/src/app/apis/governance/members.py#L247) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [remove_member:272](../../../packages/backend/src/app/apis/governance/members.py#L272) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [remove_member:246](../../../packages/backend/src/app/apis/governance/members.py#L246) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | U | 削除済みかを設定 | deleted に代入 | [remove_member:279](../../../packages/backend/src/app/apis/governance/members.py#L279) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | U | 削除済みかを設定 | deleted に代入 | [remove_member:278](../../../packages/backend/src/app/apis/governance/members.py#L278) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 利用者を削除 | admin_delete_user | [remove_member:286](../../../packages/backend/src/app/apis/governance/members.py#L286) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の識別子からログイン名を取得 | list_users | [remove_member:257](../../../packages/backend/src/app/apis/governance/members.py#L257) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の登録情報を取得 | admin_get_user | [remove_member:264](../../../packages/backend/src/app/apis/governance/members.py#L264) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 利用者を削除 | admin_delete_user | [remove_member:285](../../../packages/backend/src/app/apis/governance/members.py#L285) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の識別子からログイン名を取得 | list_users | [remove_member:256](../../../packages/backend/src/app/apis/governance/members.py#L256) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の登録情報を取得 | admin_get_user | [remove_member:263](../../../packages/backend/src/app/apis/governance/members.py#L263) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>

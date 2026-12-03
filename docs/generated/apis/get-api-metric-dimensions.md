@@ -6,7 +6,7 @@ GET `/api/metric-dimensions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `dimensions_api_metric_dimensions_get` · [dimensions:373](../../../packages/backend/src/app/apis/governance/observability.py#L373)
+共通 · `dimensions_api_metric_dimensions_get` · [dimensions:372](../../../packages/backend/src/app/apis/governance/observability.py#L372)
 
 ## 入力
 
@@ -67,13 +67,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dimension_rows:362](../../../packages/backend/src/app/apis/governance/observability.py#L362) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dimension_rows:363](../../../packages/backend/src/app/apis/governance/observability.py#L363) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:362](../../../packages/backend/src/app/apis/governance/observability.py#L362) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dimensions:379](../../../packages/backend/src/app/apis/governance/observability.py#L379) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:323](../../../packages/backend/src/app/apis/governance/directory.py#L323) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:363](../../../packages/backend/src/app/apis/governance/observability.py#L363) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dimensions:378](../../../packages/backend/src/app/apis/governance/observability.py#L378) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:318](../../../packages/backend/src/app/apis/governance/directory.py#L318) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

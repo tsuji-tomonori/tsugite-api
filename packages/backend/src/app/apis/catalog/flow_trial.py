@@ -10,9 +10,9 @@ from app.core.publication import assigned, validate_flow
 from app.core.review_flow import initial_state, node_states
 from app.core.workspace import ancestry, units
 from app.dependencies import DB, User
-from app.schemas.catalog import FlowTrial
+from app.outputs.preflight import TrialStage
+from app.schemas.catalog.publication import FlowTrial
 from app.schemas.errors import domain_errors
-from app.schemas.outputs import TrialStage
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException
 

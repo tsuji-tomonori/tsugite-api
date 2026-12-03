@@ -144,7 +144,7 @@ def forbidden_adapter(module, imported):
                 and not module.startswith("web_app.apis.")
             )
         )
-    return module.startswith("app.schemas.") and (
+    return module.startswith(("app.schemas.", "app.outputs.")) and (
         aws or network or persistence or uses("app.apis", "app.integrations")
     )
 

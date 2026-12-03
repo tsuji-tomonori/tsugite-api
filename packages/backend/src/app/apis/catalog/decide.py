@@ -9,7 +9,7 @@ from app.core.publication import reviewable
 from app.core.review_flow import pending_nodes, select_node
 from app.core.task_assignment import require_assignee, review_id
 from app.dependencies import DB, User
-from app.schemas.catalog import Decision, Right
+from app.schemas.catalog.access import Decision, Right
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from tsugite_db.models import Access, now

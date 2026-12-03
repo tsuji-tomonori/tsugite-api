@@ -2,7 +2,7 @@
 
 from http import HTTPStatus
 
-from app.schemas.outputs import ErrorDetail
+from app.outputs.errors import ErrorDetail
 
 
 def domain_errors(*statuses: int) -> dict:
