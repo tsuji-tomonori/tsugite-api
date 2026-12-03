@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from actions.logs import PAGE_SIZE, can_audit, detail_path, download_logs, log_page
 from content.access_log_display import detail_fields, local_time, result_label
+from content.portal_labels import DEVICE_TIME
 from puepy import t
 from routing.audit_navigation import trace_lookup
 from routing.portal_navigation import go, load
@@ -52,7 +53,7 @@ def logs_view(scope: str = "personal") -> None:
                         "対象API",
                         "HTTPステータス",
                         *(("呼び出し主体", "利用プロジェクト") if scope == "audit" else ()),
-                        "記録時刻",
+                        f"記録時刻（{DEVICE_TIME}）",
                         "操作",
                         "リクエストID",
                         "処理時間",

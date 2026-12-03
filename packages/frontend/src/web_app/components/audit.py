@@ -5,7 +5,7 @@ from __future__ import annotations
 from actions.audit import audit_filter, audit_page, download_audit
 from content.access_log_display import local_time
 from content.button_style import button_classes
-from content.portal_labels import ACTIONS, LABEL
+from content.portal_labels import ACTIONS, DEVICE_TIME, LABEL
 from puepy import t
 from runtime.portal_ui import action, ctx
 
@@ -43,7 +43,8 @@ def audit_view() -> None:
         t.p("条件に一致する記録はありません。", classes="empty")
     else:
         with result_table(
-            "業務操作履歴一覧", ("記録時刻", "操作", "実行者", "対象", "詳細", "リクエストID")
+            "業務操作履歴一覧",
+            (f"記録時刻（{DEVICE_TIME}）", "操作", "実行者", "対象", "詳細", "リクエストID"),
         ):
             for row in ctx["rows"][:30]:
                 with t.tr():
