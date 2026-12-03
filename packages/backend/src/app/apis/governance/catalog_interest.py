@@ -11,7 +11,7 @@ from app.core.config import local_demo
 from app.core.member_profiles import directory_accounts, directory_profiles
 from app.core.workspace import ancestry, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.interest import InterestReport
 from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException, Query
@@ -50,7 +50,7 @@ def population(db, tree, unit):
 #: 商品ごとの閲覧人数・回数とチャット検索の質問を確認する
 @router.get(
     "/catalog-interest",
-    responses={**domain_errors(403, 503), 200: {"model": outputs.InterestReport}},
+    responses={**domain_errors(403, 503), 200: {"model": InterestReport}},
 )
 def catalog_interest(
     actor: User,

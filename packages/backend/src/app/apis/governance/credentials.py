@@ -15,7 +15,15 @@ from app.core.auth import check_member, identify_session
 from app.core.browser_session import require_binding
 from app.core.workspace import populate, private_project, stopped, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.errors import ErrorDetail
+from app.outputs.tokens import (
+    ClientCredential,
+    ExchangedToken,
+    IssuedBearer,
+    IssuedClient,
+    Token,
+    TokenExchangeError,
+)
 from app.schemas.credentials import Exchange, Issue
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -103,7 +111,7 @@ def mint(db, key, actor, session_channel):
 @router.post(
     "/credentials",
     status_code=201,
-    responses={**domain_errors(403), 201: {"model": outputs.IssuedBearer | outputs.IssuedClient}},
+    responses={**domain_errors(403), 201: {"model": IssuedBearer | IssuedClient}},
 )
 def issue(data: Issue, actor: User, db: DB, request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
@@ -164,9 +172,7 @@ def issue(data: Issue, actor: User, db: DB, request: Request, response: Response
 
 
 #: ポータルから短期アクセストークンを取得する
-@router.post(
-    "/credentials/{key_id}/token", responses={**domain_errors(401), 200: {"model": outputs.Token}}
-)
+@router.post("/credentials/{key_id}/token", responses={**domain_errors(401), 200: {"model": Token}})
 def portal_token(
     #: 認証情報の識別子
     key_id: str,
@@ -193,11 +199,11 @@ TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
 @router.post(
     "/credentials/{key_id}/token-exchange",
     responses={
-        401: {"model": outputs.TokenExchangeError},
-        403: {"model": outputs.TokenExchangeError | outputs.ErrorDetail},
-        200: {"model": outputs.ExchangedToken},
+        401: {"model": TokenExchangeError},
+        403: {"model": TokenExchangeError | ErrorDetail},
+        200: {"model": ExchangedToken},
         400: {
-            "model": outputs.TokenExchangeError,
+            "model": TokenExchangeError,
             "description": "交換方式が未対応、またはフォームの入力内容が不正です。",
         },
     },
@@ -295,7 +301,7 @@ async def oauth_exchange(
 #: クライアント認証情報をアクセストークンに交換する
 @router.post(
     "/auth/token",
-    responses={**domain_errors(400, 401), 200: {"model": outputs.Token}},
+    responses={**domain_errors(400, 401), 200: {"model": Token}},
     openapi_extra={
         "x-design-auth": "ボディのclient_id・client_secretが必須。appでは本人のAuthorization: Bearerが必須。systemではAuthorizationを送信すると400。"
     },
@@ -336,7 +342,7 @@ def exchange(data: Exchange, db: DB, request: Request, response: Response):
 #: クライアントシークレットを再発行する
 @router.post(
     "/credentials/{key_id}/rotate",
-    responses={**domain_errors(404), 200: {"model": outputs.ClientCredential}},
+    responses={**domain_errors(404), 200: {"model": ClientCredential}},
 )
 def rotate(
     #: 認証情報の識別子

@@ -6,7 +6,8 @@ from typing import Annotated
 
 import pytest
 from app.design_names import PortalAPI, localize
-from app.schemas import outputs
+from app.outputs.usage import Usage
+from app.outputs.workspace import Affiliation
 from fastapi import APIRouter, Depends, FastAPI, Path, Query
 from pydantic import BaseModel
 
@@ -20,7 +21,7 @@ def report_limit(
 
 def report_routes(app):
     #: 部署別に所属と件数を確認する
-    @app.get("/departments/{key}", response_model=list[outputs.Usage])
+    @app.get("/departments/{key}", response_model=list[Usage])
     def department(
         #: 対象部署の識別子
         key: Annotated[str, Path(min_length=1)],
@@ -29,7 +30,7 @@ def report_routes(app):
         return []
 
     #: プロジェクト別に所属と件数を確認する
-    @app.get("/projects/{key}", response_model=dict[str, outputs.Usage])
+    @app.get("/projects/{key}", response_model=dict[str, Usage])
     def project(
         #: 対象プロジェクトの識別子
         key: str,
@@ -221,7 +222,7 @@ def test_openapi_ignores_hidden_routes_and_preserves_model_refs_for_each_mount()
         return {"ok": True}
 
     #: 組織の所属を確認する
-    @reports.get("/members", response_model=list[outputs.Affiliation])
+    @reports.get("/members", response_model=list[Affiliation])
     def members():
         return []
 

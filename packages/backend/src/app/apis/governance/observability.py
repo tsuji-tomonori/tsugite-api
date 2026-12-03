@@ -10,7 +10,8 @@ from app.core.diagnostics import exported_invocation
 from app.core.log_visibility import led_calls
 from app.core.workspace import allowed_audience, private_project, project_label, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.observability import AccessLog as AccessLogOutput
+from app.outputs.observability import AccessLogDetail, Dashboard, Dimension, ManagementTarget, Metrics
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
@@ -124,7 +125,7 @@ def log_data(row):
 
 
 #: API呼び出し履歴を検索する
-@router.get("/access-logs", responses={**domain_errors(403), 200: {"model": list[outputs.AccessLog]}})
+@router.get("/access-logs", responses={**domain_errors(403), 200: {"model": list[AccessLogOutput]}})
 def access_logs(
     condition: LogCondition,
     db: DB,
@@ -149,7 +150,7 @@ def access_logs(
 
 #: リクエスト識別子からAPI呼び出しの詳細を取得する
 @router.get(
-    "/access-logs/detail", responses={**domain_errors(403, 404), 200: {"model": outputs.AccessLogDetail}}
+    "/access-logs/detail", responses={**domain_errors(403, 404), 200: {"model": AccessLogDetail}}
 )
 def access_log_detail(
     condition: LogCondition,
@@ -229,7 +230,7 @@ def download(
 
 
 #: 時間帯別の呼び出し件数と応答時間を集計する
-@router.get("/metrics", responses={**domain_errors(403), 200: {"model": outputs.Metrics}})
+@router.get("/metrics", responses={**domain_errors(403), 200: {"model": Metrics}})
 def metrics(
     actor: User,
     db: DB,
@@ -292,7 +293,7 @@ def metrics(
 
 
 #: ダッシュボードの件数を集計する
-@router.get("/dashboard", responses={**domain_errors(403), 200: {"model": outputs.Dashboard}})
+@router.get("/dashboard", responses={**domain_errors(403), 200: {"model": Dashboard}})
 def dashboard(actor: User, db: DB):
     assets = select(func.count(Asset.id)).where(Asset.removed_at.is_(None))
     rights = (
@@ -334,7 +335,7 @@ def dashboard(actor: User, db: DB):
 
 
 #: 監視対象に指定できるAPIの利用先を一覧する
-@router.get("/management-targets", responses={200: {"model": list[outputs.ManagementTarget]}})
+@router.get("/management-targets", responses={200: {"model": list[ManagementTarget]}})
 def management_targets(actor: User, db: DB):
     stmt = (
         select(Access, Asset.name)
@@ -367,9 +368,7 @@ def dimension_rows(db, stmt):
 
 
 #: 利用統計を絞り込めるAPIとプロジェクトを一覧する
-@router.get(
-    "/metric-dimensions", responses={**domain_errors(403), 200: {"model": list[outputs.Dimension]}}
-)
+@router.get("/metric-dimensions", responses={**domain_errors(403), 200: {"model": list[Dimension]}})
 def dimensions(
     actor: User,
     db: DB,
@@ -380,8 +379,6 @@ def dimensions(
 
 
 #: 閲覧できるアクセスログのAPIと利用プロジェクトを一覧する
-@router.get(
-    "/access-logs/dimensions", responses={**domain_errors(403), 200: {"model": list[outputs.Dimension]}}
-)
+@router.get("/access-logs/dimensions", responses={**domain_errors(403), 200: {"model": list[Dimension]}})
 def log_dimensions(condition: LogCondition, db: DB):
     return dimension_rows(db, select(AccessLog).where(condition))

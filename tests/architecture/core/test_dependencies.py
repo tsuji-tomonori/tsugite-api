@@ -26,6 +26,7 @@ def test_io_adapters_stay_in_their_layer():
         "model/src/decision.py": "from boto3 import client as connect",
         "frontend/src/web_app/pages/chat/view.py": "from pyodide.http import pyfetch as fetch",
         "backend/src/app/schemas/example.py": "from sqlalchemy.orm import Session",
+        "backend/src/app/outputs/example.py": "from app.integrations import upstream",
     }
     for path, statement in rejected.items():
         errors = dependency_violations(Path("packages", path), statement)

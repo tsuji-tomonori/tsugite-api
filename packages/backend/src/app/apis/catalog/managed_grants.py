@@ -5,7 +5,7 @@ from app.core.member_profiles import directory_profiles
 from app.core.metadata import BUILTIN_FIELDS
 from app.core.workspace import ancestry, private_project, units
 from app.dependencies import DB, User
-from app.schemas.catalog import ManagedGrant
+from app.schemas.catalog.access import ManagedGrant
 from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException

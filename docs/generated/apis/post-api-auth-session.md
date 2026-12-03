@@ -6,7 +6,7 @@ POST `/api/auth/session`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `open_browser_session_api_auth_session_post` · [open_browser_session:25](../../../packages/backend/src/app/apis/governance/browser_session.py#L25)
+共通 · `open_browser_session_api_auth_session_post` · [open_browser_session:26](../../../packages/backend/src/app/apis/governance/browser_session.py#L26)
 
 ## 入力
 
@@ -73,7 +73,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | 要確認 | 更新資格を検証してアクセストークンを取得 | initiate_auth | [open_browser_session:33](../../../packages/backend/src/app/apis/governance/browser_session.py#L33) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | 要確認 | 更新資格を検証してアクセストークンを取得 | initiate_auth | [open_browser_session:34](../../../packages/backend/src/app/apis/governance/browser_session.py#L34) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
