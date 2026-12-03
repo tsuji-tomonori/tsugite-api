@@ -6,7 +6,7 @@ POST `/api/apis/{key}/publication-decisions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decide_publication_api_apis__key__publication_decisions_post` · [decide_publication:180](../../../packages/backend/src/app/apis/catalog/publish.py#L180)
+共通 · `decide_publication_api_apis__key__publication_decisions_post` · [decide_publication:174](../../../packages/backend/src/app/apis/catalog/publish.py#L174)
 
 ## 入力
 
@@ -132,9 +132,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:206](../../../packages/backend/src/app/apis/catalog/publish.py#L206) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:218](../../../packages/backend/src/app/apis/catalog/publish.py#L218) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:228](../../../packages/backend/src/app/apis/catalog/publish.py#L228) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:200](../../../packages/backend/src/app/apis/catalog/publish.py#L200) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [decide_publication:212](../../../packages/backend/src/app/apis/catalog/publish.py#L212) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [decide_publication:222](../../../packages/backend/src/app/apis/catalog/publish.py#L222) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [classify_publication:112](../../../packages/backend/src/app/core/product_tags.py#L112) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [classify_publication:113](../../../packages/backend/src/app/core/product_tags.py#L113) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
@@ -159,6 +159,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.catalog.publish.decide_publication`
+- `app.authorization.boundary.portal_access`
+- `app.authorization.policy.access_request`
+- `app.authorization.policy.allowed`
+- `app.authorization.policy.principal`
 - `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`

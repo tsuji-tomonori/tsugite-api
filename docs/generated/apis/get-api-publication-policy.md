@@ -6,7 +6,7 @@ GET `/api/publication-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:115](../../../packages/backend/src/app/apis/catalog/publish.py#L115)
+共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:111](../../../packages/backend/src/app/apis/catalog/publish.py#L111)
 
 ## 入力
 
@@ -61,7 +61,7 @@ GET `/api/publication-policy`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -72,6 +72,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -88,6 +89,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.catalog.publish.read_publication_policy`
+- `app.authorization.boundary.portal_access`
+- `app.authorization.policy.access_request`
+- `app.authorization.policy.allowed`
+- `app.authorization.policy.principal`
 - `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
@@ -99,6 +104,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
+- `app.core.catalog.record`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.publication.publication_policy`

@@ -40,7 +40,8 @@ async def history_changed() -> None:
         return
     if ctx.get("me"):
         screen = resolve(route())
-        if screen and screen.restore_history and screen.restore_history():
+        if screen and screen.restore_history:
+            await load(restore_history=True)
             return
     await load()
 
@@ -74,7 +75,7 @@ async def go(page: str, *, query: str | None = None, show_section: bool = False)
     window.scrollTo(0, 0)
 
 
-async def load() -> None:
+async def load(*, restore_history: bool = False) -> None:
     """現在のURLに対応する画面データを取得する。"""
     if not ctx["me"]:
         return
@@ -93,12 +94,24 @@ async def load() -> None:
             else 1,
         )
     screen = resolve(page)
-    if screen:
-        for key in screen.clear_on_load:
-            ctx.pop(key, None)
     if page != "keys":
         ctx.pop("issued_key", None)
-    ctx["me"], badge = await asyncio.gather(session_api.me(), messages_api.unread())
+    previous = ctx["me"]
+    try:
+        user, badge = await asyncio.gather(session_api.me(), messages_api.unread())
+    except Exception:
+        if ctx["me"] is previous:
+            ctx["me"] = {**previous, "allowed_screens": []}
+        raise
+    if page != route() or not ctx["me"]:
+        return
+    ctx["me"] = user
     ctx["badge"] = badge["unread"]
-    if screen and screen.load_data:
-        await screen.load_data(page)
+    if screen:
+        visible = screen.visible(user)
+        if visible and restore_history and screen.restore_history and screen.restore_history():
+            return
+        for key in screen.clear_on_load:
+            ctx.pop(key, None)
+        if visible and screen.load_data:
+            await screen.load_data(page)

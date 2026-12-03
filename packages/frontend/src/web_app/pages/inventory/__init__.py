@@ -20,7 +20,6 @@ SCREENS = (
         load_catalog,
         group="APIを提供する",
         order=10,
-        visible=lambda user: bool(user["owners"]),
         heading_action=register_link,
         examples={"register-link": register_link},
     ),

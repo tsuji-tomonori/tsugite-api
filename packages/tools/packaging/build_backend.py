@@ -221,7 +221,16 @@ def build():
     shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
     for shared in ("app", "tsugite_db"):
         shutil.copytree(dest / shared, auth / shared)
-    bundle(dest, dest.parent / "backend", "app/main.py")
+    bundle(
+        dest,
+        dest.parent / "backend",
+        "app/main.py",
+        [
+            Path("app/authorization/bindings.toml"),
+            Path("app/authorization/portal.cedar"),
+            Path("app/authorization/invocation.cedar"),
+        ],
+    )
     bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")
     migration_files = [p.relative_to(dest) for p in (dest / "migrations").rglob("*.py")]
     bundle(
@@ -230,7 +239,12 @@ def build():
         "app/migrate.py",
         [Path("alembic.ini"), Path("catalog-sample.yaml"), *migration_files],
     )
-    bundle(auth, dest.parent / "authorizer", "api_auth/authorizer.py")
+    bundle(
+        auth,
+        dest.parent / "authorizer",
+        "api_auth/authorizer.py",
+        [Path("app/authorization/invocation.cedar")],
+    )
     for path in dest.rglob("__pycache__"):
         shutil.rmtree(path)
 

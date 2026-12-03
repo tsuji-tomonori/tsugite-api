@@ -3,8 +3,9 @@
 import os
 import secrets
 
-from app.apis.gateway import authorize, invocation_asset, operation_template
+from app.apis.gateway import invocation_asset, operation_template
 from app.apis.governance.keys import invocation_actor
+from app.authorization.invocation import authorize
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object, emit
 from app.core.workspace import attribute, private_project, retired_units

@@ -69,8 +69,6 @@ def validated_spec(data, db):
     operation_id="previewDefinition",
 )
 def preview_definition(data: DefinitionSource, actor: User):
-    if not actor.owners:
-        raise HTTPException(403, "提供プロジェクトの権限が必要です")
     return parse_source(data.source, data.json_file)
 
 
@@ -79,8 +77,6 @@ def preview_definition(data: DefinitionSource, actor: User):
     "/tag-preview", response_model=TagPreview, responses=domain_errors(403), operation_id="previewTags"
 )
 def preview_tags(data: TagPreviewSource, actor: User, db: DB):
-    if not actor.owners:
-        raise HTTPException(403, "提供プロジェクトの権限が必要です")
     spec = parse_source(data.source, data.json_file)["spec"] if data.source.strip() else {}
     return {"tags": classify(data.name, data.summary, spec, tag_dictionary(db).definitions)}
 
@@ -138,7 +134,7 @@ def preview_change(
     db: DB,
 ):
     row = record(db, key)
-    if row.owner not in actor.owners or data.owner != row.owner:
+    if data.owner != row.owner:
         raise HTTPException(403)
     if revision != row.revision:
         raise HTTPException(409, "別の変更が入りました。編集画面を開き直してください")
@@ -170,7 +166,7 @@ def edit(
     db: DB,
 ):
     row = record(db, key)
-    if row.owner not in actor.owners or data.owner != row.owner:
+    if data.owner != row.owner:
         raise HTTPException(403)
     if row.revision != revision:
         raise HTTPException(409, "別の変更が入りました")
@@ -244,8 +240,6 @@ def delete(
     db: DB,
 ):
     row = record(db, key)
-    if row.owner not in actor.owners:
-        raise HTTPException(403)
     if revision != row.revision:
         raise HTTPException(409)
     row.removed_at = now()

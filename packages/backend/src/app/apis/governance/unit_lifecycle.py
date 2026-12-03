@@ -3,7 +3,6 @@
 import json
 
 from app.apis.governance.directory import audit, roster, save_tree
-from app.apis.governance.members import require_admin
 from app.core.catalog import right_id
 from app.core.workspace import ancestry, configured_projects, project_ids, retired_units, units
 from app.dependencies import DB, User
@@ -156,7 +155,6 @@ def migrate_references(db, source, target):
 
 
 def retire(key, target, request, actor, db):
-    require_admin(actor)
     tree = units(db)
     retired = retired_units(db).copy()
     if key not in tree:

@@ -17,7 +17,7 @@ def test_managed_grant_rows(
     view = portal_module("components.managed_grants")
     access = portal_module("apis.access")
     (screen,) = portal_module("pages.managed_grants").SCREENS
-    assert screen.visible({"leads": ["east"]}) and screen.visible({"owners": ["supply"]})
+    assert screen.visible({"allowed_screens": ["managed-grants"]})
     assert not screen.visible({"projects": ["east"]})
     assert "取り消せる利用権限はありません" in render(view.grants_view)[1].toxml()
     common = {"asset_name": "在庫", "environment": "sandbox", "project_name": "営業"}

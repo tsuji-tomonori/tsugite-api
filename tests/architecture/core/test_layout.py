@@ -29,6 +29,8 @@ packages/frontend/public/*.css packages/frontend/public/*.js packages/frontend/p
 packages/frontend/src/web_app/components/**/*.css packages/frontend/src/web_app/pages/**/*.css packages/frontend/typings/**/*.pyi
 packages/infra/app.py packages/infra/cdk.json packages/infra/src/**/*.py packages/infra/src/components/legacy_ids.json
 packages/infra/tests/cdk_nag_baseline.json packages/infra/tests/cloudformation_snapshot.json packages/infra/tests/legacy_resources.json
+packages/backend/src/app/authorization/bindings.toml packages/backend/src/app/authorization/portal.cedar
+packages/backend/src/app/authorization/invocation.cedar
 packages/tools/testing/mutations/*.py
 packages/tools/ci/*.sh packages/tools/testing/*.sh packages/tools/testing/openapi-lint/ibm.cjs
 packages/tools/testing/openapi-lint/redocly.yaml packages/tools/vendor/git-secrets/git-secrets

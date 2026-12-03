@@ -2,7 +2,7 @@
 
 import json
 
-from app.apis.governance.members import projects, require_admin
+from app.apis.governance.members import projects
 from app.apis.governance.profiles import check_managed_identity
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
@@ -165,7 +165,6 @@ def unit(
 ):
     import re
 
-    require_admin(actor)
     tree = units(db)
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", key) or key.startswith("person-"):
         raise HTTPException(422, "識別子を確認してください")
@@ -200,7 +199,6 @@ def unit(
 )
 def assign(data: Membership, request: Request, actor: User, db: DB):
     request.state.target_subject_id = data.subject
-    require_admin(actor)
     if data.unit_id not in units(db):
         raise HTTPException(404)
     member = db.get(Member, data.subject)
@@ -228,7 +226,6 @@ def unassign(
     actor: User,
     db: DB,
 ):
-    require_admin(actor)
     if unit_id not in units(db):
         raise HTTPException(404)
     row = db.get(Affiliation, (subject, unit_id))

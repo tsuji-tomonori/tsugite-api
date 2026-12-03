@@ -163,8 +163,6 @@ def reply_to_inquiry(
     actor: User,
     db: DB,
 ):
-    if not actor.admin:
-        raise HTTPException(403)
     row = db.get(Inquiry, inquiry_id.hex)
     if row is None:
         raise HTTPException(404)

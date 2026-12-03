@@ -11,6 +11,7 @@ from xml.dom.minidom import Document
 
 import pytest
 from puepy.core import Tag
+from test_required_guide import profile
 
 from packages.tools.packaging.build_frontend import bundle_styles, copy_app_modules
 
@@ -47,7 +48,7 @@ def test_new_screen_is_packaged_loaded_and_rendered(
     package = portal_module("pages")
     monkeypatch.setattr(package, "__path__", [*package.__path__, str(dist / "pages")])
     ui = portal_module("runtime.portal_ui")
-    user = {"admin": False, "owners": [], "leads": [], "projects": ["finance"]}
+    user = {**profile(), "allowed_screens": ["sample"]}
     ui.ctx.update(config={"demo": True}, me=user)
     window = portal_module("js").window
     window.location = SimpleNamespace(hash="#/sample")
@@ -68,11 +69,23 @@ def test_new_screen_is_packaged_loaded_and_rendered(
         for button in dom.getElementsByTagName("a")
     )
 
+    ui.ctx.pop("sample_path")
+    api.side_effect = [{**user, "allowed_screens": []}, {"unread": 0}]
+    asyncio.run(portal_module("routing.portal_navigation").load())
+    assert "sample_path" not in ui.ctx
+    denied = portal_module("runtime.portal_shell").Portal()
+    with denied:
+        denied.generate_children()
+    with patch.object(Tag, "document", Document()):
+        denied_dom = denied.render()
+    assert "この画面を開く権限がありません" in denied_dom.toxml()
+    assert "追加画面" not in denied_dom.toxml()
+
 
 def test_existing_routes_and_role_menus(portal_module: Callable[[str], ModuleType]) -> None:
     """既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。"""
     registry = portal_module("routing.screen_registry")
-    user = {"admin": False, "owners": [], "leads": []}
+    user = profile()
     assert [registry.resolve(path).page_title() for path in ("departments", "projects")] == [
         "部署",
         "プロジェクト",
@@ -85,7 +98,7 @@ def test_existing_routes_and_role_menus(portal_module: Callable[[str], ModuleTyp
     assert [s.path for s in menus["タスク"]] == ["tasks", "mine", "inquiries", "notifications"]
     assert [s.path for s in menus["APIを提供する"]] == ["inbox"]
     assert "members" not in [s.path for s in menus["組織・管理"]]
-    menus = registry.menu({**user, "admin": True, "owners": ["a"]})
+    menus = registry.menu(profile(admin=True, owner=True))
     assert "members" in [s.path for s in menus["組織・管理"]]
     assert [s.path for s in menus["APIを提供する"]] == ["inventory", "inbox"]
     for path in ("api/stock", "edit/stock", "guide/keys"):
@@ -108,3 +121,16 @@ def test_duplicate_screen_path_is_rejected(
     monkeypatch.setattr(package, "__path__", [*package.__path__, str(tmp_path)])
     with pytest.raises(ValueError, match="重複.*catalog"):
         portal_module("routing.screen_registry").screens()
+
+
+def test_screen_policy_inventory(portal_module: Callable[[str], ModuleType]) -> None:
+    """すべての画面がサーバーの認可定義に一度だけ登録される。"""
+    import tomllib
+
+    path = Path(__file__).resolve().parents[2] / "backend/src/app/authorization/bindings.toml"
+    targets = [
+        route for group in tomllib.loads(path.read_text()).values() for route in group.get("screens", [])
+    ]
+    registry = portal_module("routing.screen_registry")
+    assert sorted(targets) == sorted(registry.screens())
+    assert not registry.resolve("members").visible({"admin": True})

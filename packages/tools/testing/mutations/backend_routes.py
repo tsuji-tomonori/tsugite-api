@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "cedar",
+        "管理者の許可を全利用者に広げる",
+        "packages/backend/src/app/authorization/portal.cedar",
+        "when { principal.admin };",
+        "when { true };",
+        "packages/backend/tests/test_cedar_authorization.py::test_portal_policy_boundary",
+    ),
+    Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
         "packages/backend/src/app/apis/catalog/register.py",

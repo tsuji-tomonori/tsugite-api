@@ -21,6 +21,8 @@
 
 - 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png`
 - 受入テスト `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
+- 公開操作 `portal/set_operations_api_apis__key__operation_policy_put` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
+- 公開操作 `portal/get_operations_api_apis__key__operation_policy_get` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 
 ## 却下した方針
@@ -32,3 +34,4 @@
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 シークレット更新後に旧世代による再試行が拒否されることを検査する。
+- 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。
