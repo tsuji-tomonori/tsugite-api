@@ -141,7 +141,7 @@ jobs:
             artifacts/formal/*.log
             artifacts/formal/samples.json
             artifacts/formal/replay.xml
-            artifacts/formal/input-labels.xml
+            artifacts/formal/*-*.xml
             artifacts/formal/coverage.md
             docs/generated/formal/domains.md
             tests/formal/*.qnt

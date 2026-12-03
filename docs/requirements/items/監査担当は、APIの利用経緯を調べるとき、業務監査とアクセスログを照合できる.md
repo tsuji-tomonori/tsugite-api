@@ -17,12 +17,16 @@
 > 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable — 接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。
 
 <!-- AC-02 -->
-管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。
+管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。
 
+> Quint portalaccess.auditTest — 管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。
 > Quint audit.auditLogTest — 監査画面は役割と呼び出し時点の帰属を照合する。
 > 実装検証 test_auditor_cross_checks_exports — 同じリクエストIDに属する実際のログと業務監査を突き合わせる。
 
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 公開操作 `portal/download_api_access_logs_download_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
@@ -53,3 +57,4 @@
 - 2026-12-02 Cognitoの更新資格で開いた画面セッションを使い、既存の利用権と業務操作を検証する。
 - 2026-12-02 監査の照合時に操作で絞り込んだ結果も追試する。
 - 2026-12-03 規則変更なし：業務操作履歴の表示時刻を、元の記録を東京時刻に換算した値と照合する。
+- 2026-12-04 AC-02 認可の要件から生成した同じ判定を単体と結合で再生する。

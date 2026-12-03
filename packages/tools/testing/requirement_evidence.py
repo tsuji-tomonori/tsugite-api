@@ -34,9 +34,12 @@ class Check:
     extra_shots: tuple[str, ...] = ()
 
 
-def replay_functions(root: Path):
-    domains = {}
-    for path in (root / "packages/backend/tests").glob("test_quint*.py"):
+CEDAR_REPLAY_DOMAINS = {"portalaccess", "invocationaccess"}
+
+
+def replay_functions(root: Path) -> dict[str, tuple[str, ...]]:
+    domains: dict[str, dict[str, str]] = {}
+    for path in sorted((root / "packages/backend/tests").glob("test_quint*.py")):
         for fn in ast.parse(path.read_text()).body:
             if not isinstance(fn, ast.FunctionDef):
                 continue
@@ -50,10 +53,15 @@ def replay_functions(root: Path):
                     and source.func.id == "histories"
                 ):
                     domain = ast.literal_eval(source.args[0])
-                    if domain in domains:
+                    level = fn.name.rsplit("_", 1)[-1] if domain in CEDAR_REPLAY_DOMAINS else "default"
+                    levels = domains.setdefault(domain, {})
+                    if level in levels:
                         raise ValueError(f"{domain}: 再生先の重複")
-                    domains[domain] = f"{path.relative_to(root).as_posix()}::{fn.name}"
-    return domains
+                    levels[level] = f"{path.relative_to(root).as_posix()}::{fn.name}"
+    for domain in CEDAR_REPLAY_DOMAINS.intersection(domains):
+        if set(domains[domain]) != {"unit", "integration"}:
+            raise ValueError(f"{domain}: 単体・結合の両方の再生先が必要です")
+    return {domain: tuple(levels.values()) for domain, levels in domains.items()}
 
 
 def catalog(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]], list[str]]:
@@ -70,7 +78,8 @@ def catalog(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]]
                 for ref in line.partition(" — ")[0].split()[2:]:
                     domain = ref.partition(".")[0]
                     if domain in drivers:
-                        replay_ids[drivers[domain]].add(ref)
+                        for driver in drivers[domain]:
+                            replay_ids[driver].add(ref)
                     else:
                         errors.append(f"{item.stem}　再生先がありません　{ref}")
         for line in lines:
