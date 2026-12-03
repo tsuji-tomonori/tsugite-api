@@ -12,8 +12,9 @@
 ## 決めた方針
 
 <!-- AC-01 -->
-**API**を登録する。**下書き**には環境別の接続先と**OpenAPI**を保存する。
+**API**を登録する。**下書き**には環境別の接続先と**OpenAPI**を保存する。登録先の提供プロジェクトに権限を持つ場合だけ登録できる。
 
+> Quint portalaccess.registerTest — 登録先の提供プロジェクトに権限を持つ場合だけ登録できる。
 > Quint products.editTest — 文言変更と構造変更の後の公開状態・付与済みの権利を照合する。
 > 実装検証 test_user_flow — 接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。
 
@@ -34,6 +35,9 @@
 > 実装検証 test_save_public_destination test_create_requires_product_identifier — 表示のみ：必須の表示、入力欄へのフォーカス、保存前のエラーを確認する。
 
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_create_requires_product_identifier`
 
@@ -72,3 +76,4 @@
 - 2026-12-01 AC-03 一般公開APIを出品できるよう、環境別のURL入力と転送時の接続条件を追加した。
 - 2026-12-02 出品・再編集の受入テストで、保存済みAPI名の必須表示と空白の保存エラーを確認する。
 - 2026-12-02 登録画面でAPI名を必須にし、保存前に入力漏れを確認できるようにした。
+- 2026-12-04 AC-01 認可の要件から生成した同じ判定を単体と結合で再生する。

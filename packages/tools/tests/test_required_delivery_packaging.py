@@ -15,6 +15,7 @@ import yaml
 from botocore.exceptions import ClientError
 
 from packages.tools.packaging import build_backend, build_chat, build_frontend
+from tests.support.quint import CASES, decisions
 
 
 def put(root, name, content):
@@ -405,3 +406,23 @@ def test_decision_layer_rejects_each_damaged_input(distribution_root, monkeypatc
     with pytest.raises((RuntimeError, ValueError), match="(?i)hash|checksum|sha256|一致"):
         build_chat.build_decision_weights()
     assert not (distribution_root / "build/decision-weights-layer.zip").exists()
+
+
+def test_projected_screen_permissions():
+    """旧API向け配布物の画面集合が、要件から導いた全権限の組合せと一致する。"""
+    projection = build_frontend.screen_projection()
+    for name, states in CASES.items():
+        if not name.startswith("portalaccess."):
+            continue
+        state = states[-1]
+        screens = set(state["screens"]["#set"])
+        for _, flags, expected in decisions(state):
+            legacy = (
+                "admin" in flags,
+                bool({"targetOwner", "otherOwner"} & flags),
+                "leader" in flags,
+                "auditor" in flags,
+                bool({"admin", "scope"} & flags),
+            )
+            key = "".join("1" if field else "0" for field in legacy)
+            assert set(projection[key]) & screens == (screens if expected else set()), (name, flags)

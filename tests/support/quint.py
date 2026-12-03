@@ -2,7 +2,9 @@
 
 import json
 import os
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -24,14 +26,14 @@ HTTP_STATUS = {
 }
 
 
-def observations(states):
+def observations(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         {**state, "response": HTTP_STATUS[state["outcome"]]} if "outcome" in state else state
         for state in states
     ]
 
 
-def histories(domain):
+def histories(domain: str) -> list[pytest.ParameterSet]:
     cases = dict(CASES)
     if source := os.getenv("QUINT_SAMPLES"):
         cases.update(json.loads(Path(source).read_text(encoding="utf-8")))
@@ -47,3 +49,12 @@ def histories(domain):
     if not selected:
         raise ValueError(f"{domain} の操作列がありません")
     return selected
+
+
+def decisions(state: dict[str, Any]) -> Iterator[tuple[int, set[str], bool]]:
+    """Quintの軸に沿って、許可・拒否の入力を漏れなく展開する。"""
+    weights = dict(state["axes"]["#map"])
+    assert sorted(weights.values()) == [1 << i for i in range(len(weights))]
+    granted = set(state["permitted"]["#set"])
+    for mask in range(1 << len(weights)):
+        yield mask, {name for name, bit in weights.items() if mask & bit}, mask in granted

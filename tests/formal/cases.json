@@ -1713,6 +1713,72 @@
       "mode": "off"
     }
   ],
+  "invocationaccess.invocationTest": [
+    {
+      "axes": {
+        "#map": [
+          [
+            "approved",
+            1
+          ],
+          [
+            "audience",
+            8
+          ],
+          [
+            "member",
+            2
+          ],
+          [
+            "personal",
+            4
+          ],
+          [
+            "stopped",
+            16
+          ]
+        ]
+      },
+      "evaluated": false,
+      "permitted": {
+        "#set": []
+      }
+    },
+    {
+      "axes": {
+        "#map": [
+          [
+            "approved",
+            1
+          ],
+          [
+            "audience",
+            8
+          ],
+          [
+            "member",
+            2
+          ],
+          [
+            "personal",
+            4
+          ],
+          [
+            "stopped",
+            16
+          ]
+        ]
+      },
+      "evaluated": true,
+      "permitted": {
+        "#set": [
+          11,
+          13,
+          15
+        ]
+      }
+    }
+  ],
   "membership.membershipTest": [
     {
       "leader": false,
@@ -1814,6 +1880,1767 @@
         ]
       },
       "sent": true
+    }
+  ],
+  "portalaccess.adminTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "DELETE /api/members/{subject}",
+          "DELETE /api/workspace/memberships",
+          "DELETE /api/workspace/units/{key}",
+          "GET /api/members",
+          "GET /api/members/{subject}/profile",
+          "PATCH /api/members/{subject}/profile",
+          "POST /api/members",
+          "POST /api/workspace/units/{key}/transfer",
+          "PUT /api/apis/{key}/suspension",
+          "PUT /api/inquiries/{inquiry_id}/reply",
+          "PUT /api/members/{subject}/admin-role",
+          "PUT /api/publication-policy",
+          "PUT /api/workspace/memberships",
+          "PUT /api/workspace/metadata/{key}",
+          "PUT /api/workspace/product-tags",
+          "PUT /api/workspace/units/{key}"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "admin",
+      "permitted": {
+        "#set": [
+          1,
+          101,
+          103,
+          105,
+          107,
+          109,
+          11,
+          111,
+          113,
+          115,
+          117,
+          119,
+          121,
+          123,
+          125,
+          127,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          3,
+          31,
+          33,
+          35,
+          37,
+          39,
+          41,
+          43,
+          45,
+          47,
+          49,
+          5,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          7,
+          71,
+          73,
+          75,
+          77,
+          79,
+          81,
+          83,
+          85,
+          87,
+          89,
+          9,
+          91,
+          93,
+          95,
+          97,
+          99
+        ]
+      },
+      "screens": {
+        "#set": [
+          "departments/create",
+          "member-profile/",
+          "members",
+          "metadata/",
+          "projects/create"
+        ]
+      }
+    }
+  ],
+  "portalaccess.assetOwnerTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "DELETE /api/apis/{key}",
+          "GET /api/apis/{key}/operation-policy",
+          "GET /api/apis/{key}/policy",
+          "POST /api/apis/{key}/change-preview",
+          "PUT /api/apis/{key}",
+          "PUT /api/apis/{key}/operation-policy",
+          "PUT /api/apis/{key}/policy",
+          "PUT /api/apis/{key}/publication"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "asset_owner",
+      "permitted": {
+        "#set": [
+          10,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          12,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          8,
+          88,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "screens": {
+        "#set": []
+      }
+    }
+  ],
+  "portalaccess.auditTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "audit",
+      "permitted": {
+        "#set": [
+          1,
+          10,
+          100,
+          101,
+          102,
+          103,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          12,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          17,
+          18,
+          19,
+          2,
+          20,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          3,
+          30,
+          31,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          4,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          49,
+          5,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          57,
+          58,
+          59,
+          6,
+          60,
+          61,
+          62,
+          63,
+          65,
+          66,
+          67,
+          68,
+          69,
+          7,
+          70,
+          71,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          97,
+          98,
+          99
+        ]
+      },
+      "screens": {
+        "#set": [
+          "audit-logs",
+          "audit-logs/"
+        ]
+      }
+    }
+  ],
+  "portalaccess.interestTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "GET /api/catalog-interest"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "interest",
+      "permitted": {
+        "#set": [
+          1,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          3,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          5,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          65,
+          67,
+          69,
+          7,
+          71,
+          73,
+          75,
+          77,
+          79,
+          81,
+          83,
+          85,
+          87,
+          89,
+          9,
+          91,
+          93,
+          95,
+          96,
+          97,
+          98,
+          99
+        ]
+      },
+      "screens": {
+        "#set": [
+          "catalog-interest"
+        ]
+      }
+    }
+  ],
+  "portalaccess.manageGrantsTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "manage_grants",
+      "permitted": {
+        "#set": [
+          10,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          12,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          36,
+          37,
+          38,
+          39,
+          4,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          5,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          6,
+          60,
+          61,
+          62,
+          63,
+          68,
+          69,
+          7,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          8,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "screens": {
+        "#set": [
+          "managed-grants"
+        ]
+      }
+    }
+  ],
+  "portalaccess.memberTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "DELETE /api/keys/{key}",
+          "GET /api/access-logs",
+          "GET /api/access-logs/detail",
+          "GET /api/access-logs/dimensions",
+          "GET /api/access-logs/download",
+          "GET /api/alerts",
+          "GET /api/apis",
+          "GET /api/apis/{key}",
+          "GET /api/audit",
+          "GET /api/catalog-page",
+          "GET /api/chat",
+          "GET /api/credential-limits/{kind}/{key}",
+          "GET /api/credentials/options",
+          "GET /api/dashboard",
+          "GET /api/inquiries",
+          "GET /api/inquiry-board",
+          "GET /api/key-assets",
+          "GET /api/keys",
+          "GET /api/managed-grants",
+          "GET /api/management-targets",
+          "GET /api/me",
+          "GET /api/me/profile",
+          "GET /api/metric-dimensions",
+          "GET /api/metrics",
+          "GET /api/notifications",
+          "GET /api/notifications/count",
+          "GET /api/publication-policy",
+          "GET /api/publication-requests",
+          "GET /api/requests",
+          "GET /api/task-assignment",
+          "GET /api/task-reviews",
+          "GET /api/tasks/{task_key}",
+          "GET /api/workspace",
+          "GET /api/workspace/units/{key}/usage",
+          "PATCH /api/me/profile",
+          "POST /api/apis/{key}/publication-decisions",
+          "POST /api/apis/{key}/requests",
+          "POST /api/chat",
+          "POST /api/credentials",
+          "POST /api/credentials/{key_id}/rotate",
+          "POST /api/credentials/{key_id}/token",
+          "POST /api/inquiries",
+          "POST /api/keys",
+          "POST /api/notifications",
+          "POST /api/requests/{key}/{project}/{environment}",
+          "POST /api/requests/{key}/{project}/{environment}/{principal}",
+          "PUT /api/alerts",
+          "PUT /api/credential-limits/{kind}/{key}",
+          "PUT /api/inquiries/{inquiry_id}/confirmation",
+          "PUT /api/notifications/{key}/read",
+          "PUT /api/task-assignment",
+          "PUT /api/workspace/units/{key}/state"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "member",
+      "permitted": {
+        "#set": [
+          0,
+          1,
+          10,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          12,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          2,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          3,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          4,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          5,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          6,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          7,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          8,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99
+        ]
+      },
+      "screens": {
+        "#set": [
+          "alerts",
+          "api/",
+          "apply/",
+          "attributes/",
+          "audit",
+          "catalog",
+          "console",
+          "console-history",
+          "console/",
+          "dashboard",
+          "departments",
+          "departments/",
+          "departments/edit/",
+          "departments/member/",
+          "departments/monitor/",
+          "guide",
+          "guide/",
+          "home",
+          "inbox",
+          "inquiries",
+          "keys",
+          "logs",
+          "logs/",
+          "metadata",
+          "metrics",
+          "mine",
+          "notifications",
+          "profile",
+          "projects",
+          "projects/",
+          "projects/edit/",
+          "projects/member/",
+          "projects/monitor/",
+          "tasks",
+          "tasks/",
+          "workspace"
+        ]
+      }
+    }
+  ],
+  "portalaccess.providerTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "POST /api/definition-preview",
+          "POST /api/tag-preview"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "provider",
+      "permitted": {
+        "#set": [
+          10,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          12,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          8,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "screens": {
+        "#set": [
+          "edit/",
+          "inventory",
+          "register"
+        ]
+      }
+    }
+  ],
+  "portalaccess.registerTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "POST /api/apis"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "register",
+      "permitted": {
+        "#set": [
+          10,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          11,
+          110,
+          111,
+          12,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          13,
+          14,
+          15,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          8,
+          88,
+          89,
+          9,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      },
+      "screens": {
+        "#set": []
+      }
+    }
+  ],
+  "portalaccess.reviewTrialTest": [
+    {
+      "apis": {
+        "#set": []
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "",
+      "permitted": {
+        "#set": []
+      },
+      "screens": {
+        "#set": []
+      }
+    },
+    {
+      "apis": {
+        "#set": [
+          "POST /api/review-flow-trial"
+        ]
+      },
+      "axes": {
+        "#map": [
+          [
+            "admin",
+            1
+          ],
+          [
+            "auditor",
+            2
+          ],
+          [
+            "leader",
+            4
+          ],
+          [
+            "otherOwner",
+            16
+          ],
+          [
+            "publication",
+            64
+          ],
+          [
+            "scope",
+            32
+          ],
+          [
+            "targetOwner",
+            8
+          ]
+        ]
+      },
+      "operation": "review_trial",
+      "permitted": {
+        "#set": [
+          10,
+          101,
+          103,
+          105,
+          107,
+          109,
+          11,
+          111,
+          113,
+          115,
+          117,
+          119,
+          12,
+          121,
+          123,
+          125,
+          127,
+          13,
+          14,
+          15,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          65,
+          67,
+          69,
+          71,
+          73,
+          75,
+          77,
+          79,
+          8,
+          81,
+          83,
+          85,
+          87,
+          89,
+          9,
+          91,
+          93,
+          95,
+          97,
+          99
+        ]
+      },
+      "screens": {
+        "#set": []
+      }
     }
   ],
   "products.deleteTest": [

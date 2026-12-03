@@ -12,6 +12,22 @@ MUTATIONS = (
         "packages/backend/tests/test_cedar_authorization.py::test_portal_policy_boundary",
     ),
     Mutation(
+        "cedar",
+        "他の提供元の担当者にも商品の変更を許す",
+        "packages/backend/src/app/authorization/portal.cedar",
+        "when { principal.owners.contains(context.owner) };",
+        "when { principal.provider };",
+        "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit[portalaccess.assetOwnerTest]",
+    ),
+    Mutation(
+        "cedar",
+        "商品呼び出しの本人専用プロジェクトを所属必須にする",
+        "packages/backend/src/app/authorization/invocation.cedar",
+        "(context.member || context.personal)",
+        "context.member",
+        "packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration",
+    ),
+    Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
         "packages/backend/src/app/apis/catalog/register.py",

@@ -71,13 +71,10 @@ def test_formal_requirement_coverage():
                 for ref in refs.split():
                     if method == "Quint":
                         assert ref in cases, (path, ref)
-                        assert drivers[ref.split(".")[0]] in nodes, (
-                            path,
-                            ref,
-                            "再生先の受入テストがありません",
-                        )
+                        for driver in drivers[ref.split(".")[0]]:
+                            assert driver in nodes, (path, ref, driver, "再生先の受入テストがありません")
+                            report.append(f"- `{ref}` → `{driver}`　{reason}")
                         used.add(ref)
-                        report.append(f"- `{ref}` → `{drivers[ref.split('.')[0]]}`　{reason}")
                     else:
                         matches = sorted(node for node in nodes if node.endswith("::" + ref))
                         assert matches, (path, ref)
