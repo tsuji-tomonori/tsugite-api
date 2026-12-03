@@ -6,7 +6,7 @@ GET `/api/publication-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:111](../../../packages/backend/src/app/apis/catalog/publish.py#L111)
+共通 · `read_publication_policy_api_publication_policy_get` · [read_publication_policy:111](../../../packages/backend/src/app/apis/provider/publish.py#L111)
 
 ## 入力
 
@@ -88,7 +88,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.catalog.publish.read_publication_policy`
+- `app.apis.provider.publish.read_publication_policy`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

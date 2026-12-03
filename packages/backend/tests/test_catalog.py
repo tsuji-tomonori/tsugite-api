@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from app.apis.gateway import operation_template
+from app.apis.consumer.gateway import operation_template
 from pytest_given import given, scenario, then, when
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset

@@ -6,7 +6,7 @@ GET `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:61](../../../packages/backend/src/app/apis/inquiries.py#L61)
+共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:61](../../../packages/backend/src/app/apis/tasks/inquiries.py#L61)
 
 ## 入力
 
@@ -90,7 +90,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:75](../../../packages/backend/src/app/apis/inquiries.py#L75) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:75](../../../packages/backend/src/app/apis/tasks/inquiries.py#L75) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -102,10 +102,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.inquiries.get_inquiries`
-- `app.apis.inquiries.inquiry_page`
-- `app.apis.inquiries.result`
-- `app.apis.inquiries.visible_inquiries`
+- `app.apis.tasks.inquiries.get_inquiries`
+- `app.apis.tasks.inquiries.inquiry_page`
+- `app.apis.tasks.inquiries.result`
+- `app.apis.tasks.inquiries.visible_inquiries`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

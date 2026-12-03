@@ -22,31 +22,29 @@ def test_new_screen_is_packaged_loaded_and_rendered(
     """独立した画面ファイルを追加すると配布物に入り、URLからデータ取得と描画までできる。"""
     source = tmp_path / "source"
     pages = source / "pages"
-    (pages / "sample").mkdir(parents=True)
-    (pages / "sample/_sample_text.py").write_text('TITLE = "追加画面"', encoding="utf-8")
-    (pages / "sample/__init__.py").write_text(
-        "from ._sample_text import TITLE\n"
+    (pages / "discover").mkdir(parents=True)
+    (pages / "discover/sample.py").write_text(
+        'TITLE = "追加画面"\n'
         "from components.controls import field\n"
         "from runtime.portal_ui import ctx\n"
         "from routing.screen_registry import Screen\n"
         'async def fetch(page):\n    ctx["sample_path"] = page\n'
         'def view():\n    field("読み込み済み " + ctx["sample_path"], "sample")\n'
-        'SCREENS = (Screen("sample", TITLE, view, fetch, group="ヘルプ", order=85),)\n',
+        'SCREENS = (Screen("sample", TITLE, view, fetch, group="APIを探す", order=85),)\n',
         encoding="utf-8",
     )
-    (pages / "sample/sample.css").write_text(".sample { color: green; }")
+    (pages / "discover/sample.css").write_text(".sample { color: green; }")
     dist = tmp_path / "dist"
     files = copy_app_modules(source, dist)
     assert files == {
-        "/pages/sample/__init__.py": "./pages/sample/__init__.py",
-        "/pages/sample/_sample_text.py": "./pages/sample/_sample_text.py",
+        "/pages/discover/sample.py": "./pages/discover/sample.py",
     }
     (dist / "ui.css").write_text(".shared { color: blue; }")
     bundle_styles(source, dist)
     css = (dist / "ui.css").read_text()
     assert css.index(".shared") < css.index(".sample")
-    package = portal_module("pages")
-    monkeypatch.setattr(package, "__path__", [*package.__path__, str(dist / "pages")])
+    package = portal_module("pages.discover")
+    monkeypatch.setattr(package, "__path__", [*package.__path__, str(dist / "pages/discover")])
     ui = portal_module("runtime.portal_ui")
     user = {**profile(), "allowed_screens": ["sample"]}
     ui.ctx.update(config={"demo": True}, me=user)
@@ -85,6 +83,27 @@ def test_new_screen_is_packaged_loaded_and_rendered(
     assert "追加画面" not in denied_dom.toxml()
 
 
+def test_screen_files_match_their_navigation_groups(portal_module: Callable[[str], ModuleType]) -> None:
+    """全画面の置き場所をメニュー分類または親画面の分類と照合する。"""
+    from pkgutil import iter_modules
+
+    groups = portal_module("pages").GROUPS
+    locations = {}
+    for group in groups:
+        package = portal_module(f"pages.{group}")
+        for module in iter_modules(package.__path__):
+            if group == "organization" and module.name == "login":
+                continue
+            (screen,) = portal_module(f"{package.__name__}.{module.name}").SCREENS
+            locations[screen.path] = group
+    for screen in portal_module("routing.screen_registry").screens().values():
+        group = locations[screen.path]
+        if screen.parent:
+            assert group == locations[screen.parent], screen.path
+        else:
+            assert groups[group] == screen.group, screen.path
+
+
 def test_existing_routes_and_role_menus(portal_module: Callable[[str], ModuleType]) -> None:
     """既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。"""
     registry = portal_module("routing.screen_registry")
@@ -115,12 +134,11 @@ def test_duplicate_screen_path_is_rejected(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """別の画面が登録済みのURLを使うと重複したパスを示して失敗する。"""
-    (tmp_path / "duplicate").mkdir()
-    (tmp_path / "duplicate/__init__.py").write_text(
+    (tmp_path / "duplicate.py").write_text(
         'from routing.screen_registry import Screen\nSCREENS = (Screen("catalog", "重複", lambda: None),)\n',
         encoding="utf-8",
     )
-    package = portal_module("pages")
+    package = portal_module("pages.discover")
     monkeypatch.setattr(package, "__path__", [*package.__path__, str(tmp_path)])
     with pytest.raises(ValueError, match="重複.*catalog"):
         portal_module("routing.screen_registry").screens()

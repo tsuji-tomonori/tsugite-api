@@ -90,7 +90,7 @@ def test_metrics_page_loads_organization_filter_and_period(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """集計画面の読込は組織の選択肢を取得し、期間とプロジェクトを保持してAPIの実績を表示用に渡す。"""
-    loader = portal_module("pages.metrics.data")
+    loader = portal_module("pages.organization.metrics")
     reload_options = AsyncMock()
     monkeypatch.setattr(loader, "load_dimensions", reload_options)
     loader.ctx["filters"].update(project="north", unit="accounts", minutes="15")
@@ -269,7 +269,7 @@ def test_dashboard_renders_personal_history_and_role_counts(
     """ダッシュボードに役割別の件数、直近の個人履歴、UTC時間帯の実績を表示する。"""
     from test_required_people_logs import log_record
 
-    loader = portal_module("pages.dashboard.data")
+    loader = portal_module("pages.consumer.dashboard")
     view = portal_module("components.dashboard")
     view.ctx["me"] = member(admin=admin, provider=provider)
     counts = {

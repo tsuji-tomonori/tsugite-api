@@ -6,7 +6,7 @@ GET `/api/members/{subject}/profile`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `managed_profile_api_members__subject__profile_get` · [managed_profile:106](../../../packages/backend/src/app/apis/governance/profiles.py#L106)
+共通 · `managed_profile_api_members__subject__profile_get` · [managed_profile:106](../../../packages/backend/src/app/apis/organization/profiles.py#L106)
 
 ## 入力
 
@@ -80,8 +80,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [managed_profile:114](../../../packages/backend/src/app/apis/governance/profiles.py#L114) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/governance/profiles.py#L22) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [managed_profile:114](../../../packages/backend/src/app/apis/organization/profiles.py#L114) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/organization/profiles.py#L22) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -89,17 +89,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 識別子で利用者を検索する | list_users | [check_managed_identity:38](../../../packages/backend/src/app/apis/governance/profiles.py#L38) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 対象利用者の有効性を確認する | admin_get_user | [check_managed_identity:43](../../../packages/backend/src/app/apis/governance/profiles.py#L43) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 識別子で利用者を検索する | list_users | [check_managed_identity:38](../../../packages/backend/src/app/apis/organization/profiles.py#L38) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 対象利用者の有効性を確認する | admin_get_user | [check_managed_identity:43](../../../packages/backend/src/app/apis/organization/profiles.py#L43) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.members.pool`
-- `app.apis.governance.profiles.check_managed_identity`
-- `app.apis.governance.profiles.existing_account`
-- `app.apis.governance.profiles.managed_profile`
-- `app.apis.governance.profiles.output`
+- `app.apis.organization.members.pool`
+- `app.apis.organization.profiles.check_managed_identity`
+- `app.apis.organization.profiles.existing_account`
+- `app.apis.organization.profiles.managed_profile`
+- `app.apis.organization.profiles.output`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

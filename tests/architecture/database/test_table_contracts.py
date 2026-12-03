@@ -89,8 +89,9 @@ def test_database_scale_gate():
         "packages/database/alembic.ini",
         "tests/support/database_scale.py",
         "tests/support/database_schema.py",
-        "packages/backend/src/app/apis/catalog/audit.py",
-        "packages/backend/src/app/apis/governance/observability.py",
+        "packages/backend/src/app/apis/organization/audit.py",
+        "packages/backend/src/app/apis/consumer/access_logs.py",
+        "packages/backend/src/app/apis/organization/metrics.py",
     ):
         assert path in scope["run"].replace(")", " ").split()
     run = next(step for step in steps if " -m tests.support.database_scale" in step.get("run", ""))

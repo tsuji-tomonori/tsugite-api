@@ -6,7 +6,7 @@ POST `/api/apis/{key}/requests`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `apply` · [apply:25](../../../packages/backend/src/app/apis/catalog/apply.py#L25)
+共通 · `apply` · [apply:25](../../../packages/backend/src/app/apis/discover/apply.py#L25)
 
 ## 入力
 
@@ -152,20 +152,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | C | レコードを追加 | db.add | [apply:48](../../../packages/backend/src/app/apis/catalog/apply.py#L48) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [apply:45](../../../packages/backend/src/app/apis/catalog/apply.py#L45) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [apply:51](../../../packages/backend/src/app/apis/catalog/apply.py#L51) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [apply:51](../../../packages/backend/src/app/apis/catalog/apply.py#L51) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [apply:63](../../../packages/backend/src/app/apis/catalog/apply.py#L63) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 個人申請の対象利用者識別子を設定 | subject に代入 | [apply:64](../../../packages/backend/src/app/apis/catalog/apply.py#L64) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請した利用者の識別子を設定 | applicant に代入 | [apply:65](../../../packages/backend/src/app/apis/catalog/apply.py#L65) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [apply:66](../../../packages/backend/src/app/apis/catalog/apply.py#L66) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の理由を設定 | reason に代入 | [apply:67](../../../packages/backend/src/app/apis/catalog/apply.py#L67) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [apply:78](../../../packages/backend/src/app/apis/catalog/apply.py#L78) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [apply:80](../../../packages/backend/src/app/apis/catalog/apply.py#L80) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | C | レコードを追加 | db.add | [apply:48](../../../packages/backend/src/app/apis/discover/apply.py#L48) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [apply:45](../../../packages/backend/src/app/apis/discover/apply.py#L45) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [apply:51](../../../packages/backend/src/app/apis/discover/apply.py#L51) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [apply:51](../../../packages/backend/src/app/apis/discover/apply.py#L51) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [apply:63](../../../packages/backend/src/app/apis/discover/apply.py#L63) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 個人申請の対象利用者識別子を設定 | subject に代入 | [apply:64](../../../packages/backend/src/app/apis/discover/apply.py#L64) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請した利用者の識別子を設定 | applicant に代入 | [apply:65](../../../packages/backend/src/app/apis/discover/apply.py#L65) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [apply:66](../../../packages/backend/src/app/apis/discover/apply.py#L66) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の理由を設定 | reason に代入 | [apply:67](../../../packages/backend/src/app/apis/discover/apply.py#L67) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [apply:78](../../../packages/backend/src/app/apis/discover/apply.py#L78) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [apply:80](../../../packages/backend/src/app/apis/discover/apply.py#L80) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 更新 | update | [apply:55](../../../packages/backend/src/app/apis/catalog/apply.py#L55) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 更新 | update | [apply:55](../../../packages/backend/src/app/apis/discover/apply.py#L55) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -181,7 +181,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.catalog.apply.apply`
+- `app.apis.discover.apply.apply`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

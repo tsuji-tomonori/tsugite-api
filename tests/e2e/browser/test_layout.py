@@ -115,7 +115,7 @@ def test_project_header_scroll(request: pytest.FixtureRequest) -> None:
         """)
         frontend = ROOT / "packages/frontend"
         page.add_style_tag(path=frontend / "public/ui.css")
-        page.add_style_tag(path=frontend / "src/web_app/pages/guide/guide.css")
+        page.add_style_tag(path=frontend / "src/web_app/pages/discover/guide.css")
         page.add_script_tag(path=frontend / "public/portal-ux.js")
         bar = page.locator(".console-tools")
         for width in (320, 420, 768, 1024, 1440):

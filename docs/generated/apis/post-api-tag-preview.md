@@ -6,7 +6,7 @@ POST `/api/tag-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewTags` · [preview_tags:79](../../../packages/backend/src/app/apis/catalog/register.py#L79)
+共通 · `previewTags` · [preview_tags:79](../../../packages/backend/src/app/apis/provider/register.py#L79)
 
 ## 入力
 
@@ -105,7 +105,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.catalog.register.preview_tags`
+- `app.apis.provider.register.preview_tags`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

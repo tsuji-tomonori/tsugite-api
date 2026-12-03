@@ -256,7 +256,7 @@ def test_read_and_change_notice_page(portal_module: Module, monkeypatch: pytest.
     """未読の通知を既読にすると通知一覧を再取得し、次ページの取得位置を更新できる。"""
     actions = portal_module("actions.notifications")
     service = portal_module("apis.messages")
-    page = portal_module("pages.notifications.data")
+    page = portal_module("pages.tasks.notifications")
     ui = portal_module("runtime.portal_ui")
     ui.ctx.update(me=member(), notice_offset=0)
     read = AsyncMock(return_value={})
@@ -275,7 +275,7 @@ def test_invite_and_show_members(portal_module: Module, monkeypatch: pytest.Monk
     """管理者が招待を確定すると、指定した氏名・表示名・所属で登録し名簿を再取得する。"""
     actions = portal_module("actions.members")
     service = portal_module("apis.organization")
-    page = portal_module("pages.members.data")
+    page = portal_module("pages.organization.members")
     ui = portal_module("runtime.portal_ui")
     ui.ctx.update(me=member(admin=True), member_cursor="")
     invited = person("u-2", "qa", "u2@example.test", "林明", "品質担当")
@@ -392,7 +392,7 @@ def test_audit_history_paginates_filtered_records(
 ) -> None:
     """業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。"""
     actions = portal_module("actions.audit")
-    page = portal_module("pages.operation_history.data")
+    page = portal_module("pages.organization.operation_history")
     api = portal_module("apis.activity")
     views = portal_module("components.audit")
     ui = portal_module("runtime.portal_ui")

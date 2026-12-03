@@ -155,7 +155,7 @@ def test_browser_session_lifecycle(portal, signer, monkeypatch, record_property)
     """更新資格で画面セッションを開き、本人照会・更新・発行・交換で同じブラウザーの証明を要求する。"""
     from unittest.mock import Mock
 
-    from app.apis.governance import browser_session as api
+    from app.apis.organization import browser_session as api
     from app.core.browser_session import COOKIE
 
     monkeypatch.setenv("TSUGITE_DEMO", "0")
@@ -237,7 +237,7 @@ def test_refresh_denial_never_opens_session(portal, monkeypatch, error, status):
     """更新資格の失効または認証サービスの障害時にはCookieもアクセストークンも発行しない。"""
     from unittest.mock import Mock
 
-    from app.apis.governance import browser_session as api
+    from app.apis.organization import browser_session as api
     from botocore.exceptions import ClientError
 
     monkeypatch.setenv("TSUGITE_DEMO", "0")

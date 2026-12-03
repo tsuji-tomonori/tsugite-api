@@ -6,7 +6,7 @@ GET `/api/catalog-interest`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalog_interest_api_catalog_interest_get` · [catalog_interest:55](../../../packages/backend/src/app/apis/governance/catalog_interest.py#L55)
+共通 · `catalog_interest_api_catalog_interest_get` · [catalog_interest:55](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L55)
 
 ## 入力
 
@@ -108,22 +108,22 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/governance/directory.py#L290) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/governance/directory.py#L48) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/organization/directory.py#L290) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [catalog_interest:87](../../../packages/backend/src/app/apis/governance/catalog_interest.py#L87) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [catalog_interest:87](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L87) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:82](../../../packages/backend/src/app/apis/governance/catalog_interest.py#L82) |
-| [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:87](../../../packages/backend/src/app/apis/governance/catalog_interest.py#L87) |
+| [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:82](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L82) |
+| [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:87](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L87) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/governance/directory.py#L292) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:42](../../../packages/backend/src/app/apis/governance/directory.py#L42) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:53](../../../packages/backend/src/app/apis/governance/directory.py#L53) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:58](../../../packages/backend/src/app/apis/governance/directory.py#L58) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:74](../../../packages/backend/src/app/apis/governance/directory.py#L74) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/organization/directory.py#L292) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:42](../../../packages/backend/src/app/apis/organization/directory.py#L42) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:53](../../../packages/backend/src/app/apis/organization/directory.py#L53) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:74](../../../packages/backend/src/app/apis/organization/directory.py#L74) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -132,18 +132,18 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 登録人数を全ページから集計 | get_paginator | [population:28](../../../packages/backend/src/app/apis/governance/catalog_interest.py#L28) |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/governance/directory.py#L281) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 登録人数を全ページから集計 | get_paginator | [population:28](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L28) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/organization/directory.py#L281) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.catalog_interest.catalog_interest`
-- `app.apis.governance.catalog_interest.population`
-- `app.apis.governance.directory.federated_members`
-- `app.apis.governance.directory.roster`
-- `app.apis.governance.members.pool`
-- `app.apis.governance.members.projects`
+- `app.apis.organization.catalog_interest.catalog_interest`
+- `app.apis.organization.catalog_interest.population`
+- `app.apis.organization.directory.federated_members`
+- `app.apis.organization.directory.roster`
+- `app.apis.organization.members.pool`
+- `app.apis.organization.members.projects`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`
