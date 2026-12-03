@@ -392,3 +392,81 @@ def test_git_hook_fixture_scope(tmp_path):
     """フック用リポジトリの生成処理を変えるとフックとツールの回帰テストを選ぶ。"""
     plan = ci.select(["packages/tools/testing/create_git_hook_fixture.sh"], SUITES, tmp_path)
     assert plan["hooks"] and plan["suites"] == [ci.TOOLS] and not plan["full"]
+
+
+def test_shared_build_and_runtime_changes_select_consumers():
+    """計測器、共有ログ、ビルドや検証ツールの変更が必要な消費側の検証を選ぶ。"""
+    cases = {
+        "tests/e2e/browser/conftest.py": ci.FULL,
+        "packages/tools/testing/mutation_test.py": {ci.TOOLS},
+        "packages/tools/design/infra_translate.py": {ci.TOOLS, "infra_design"},
+        "packages/backend/src/tsugite_logging/__init__.py": {
+            ci.API_AUTH,
+            ci.BACKEND,
+            ci.AGENT,
+            ci.MODEL,
+            ci.SAMPLE_API,
+            ci.INFRA,
+            ci.TOOLS,
+            "types",
+            "aws",
+            "aws_portal",
+        },
+        "packages/frontend/pyproject.toml": {ci.FRONTEND, ci.BROWSER, ci.TOOLS, "aws_portal", "types"},
+        "packages/agent/pyproject.toml": {
+            ci.API_AUTH,
+            ci.AGENT,
+            ci.BACKEND,
+            ci.BROWSER,
+            ci.INFRA,
+            ci.TOOLS,
+            "types",
+            "audit",
+            "aws",
+        },
+        "packages/tools/testing/compare_decision_types.py": {ci.TOOLS, "types"},
+        "packages/tools/pyproject.toml": {ci.TOOLS},
+        "tests/e2e/pyproject.toml": {ci.BROWSER, "aws"},
+        "packages/tools/testing/test_report.py": {ci.BROWSER, "aws"},
+    }
+    for path, required in cases.items():
+        assert ci.affected(path, SUITES) == required, path
+
+
+def test_partial_browser_result_blocks_aggregation(tmp_path, monkeypatch):
+    """ブラウザーの失敗は集約前に拒否し、成功した並列スイートのJUnitを一度だけ統合する。"""
+    import json
+    from unittest.mock import Mock
+    from xml.etree import ElementTree
+
+    monkeypatch.chdir(tmp_path)
+    ci.ARTIFACTS.mkdir()
+    (ci.ARTIFACTS / "ci-plan.json").write_text(json.dumps({"suites": [ci.BROWSER], "packages": []}))
+    part = (ci.ARTIFACTS / ci.part_name(ci.BROWSER)).with_suffix(".xml")
+    part.write_text('<testsuite><testcase name="test_board"/></testsuite>')
+    run = Mock()
+    combine = Mock()
+    monkeypatch.setattr(ci, "run_parts", run)
+    monkeypatch.setattr(ci, "combine_coverage", combine)
+    monkeypatch.setenv("BROWSER_JOB_RESULT", "failure")
+    with pytest.raises(ValueError, match="完了していません"):
+        ci.run_suites()
+    combine.assert_not_called()
+    monkeypatch.setenv("BROWSER_JOB_RESULT", "success")
+    ci.run_suites()
+    run.assert_called_once_with([])
+    combine.assert_called_once_with()
+    assert [
+        case.get("name") for case in ElementTree.parse(ci.ARTIFACTS / "junit.xml").iter("testcase")
+    ] == ["test_board"]
+
+
+def test_invalid_acceptance_reference_stops_plan(tmp_path, monkeypatch):
+    """受入テストの参照先が存在しない場合は実行計画を作らない。"""
+    monkeypatch.chdir(tmp_path)
+    items = Path("docs/requirements/items")
+    items.mkdir(parents=True)
+    (items / "未登録.md").write_text("- 受入テスト `packages/tools/tests/test_absent.py::test_case`\n")
+    with pytest.raises(ValueError, match="test_absent"):
+        ci.acceptance_plan([], SUITES, tmp_path)
+    assert ci.missing_parts({"suites": []}, SUITES, tmp_path) == []

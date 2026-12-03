@@ -107,14 +107,18 @@ def test_authenticated_origin_boundary(signed_in_consumer) -> None:
 
 
 def test_consumer_inquiry_board(signed_in_consumer) -> None:
-    """配備済みのボードを開くと本人の二列を一度の応答で取得し、それぞれの受付番号が対応する列に並ぶ。"""
+    """配備済みのボードで本人の問い合わせを一度の応答で取得し、三列の受付番号と順序を照合する。"""
     page, _ = signed_in_consumer
     origin = portal_origin(os.environ["E2E_PORTAL_URL"])
     with page.expect_response(origin + "/api/inquiry-board?*") as snapshot:
         page.goto(origin + "/#/tasks")
     response = snapshot.value
     assert response.status == 200 and response.header_value("x-amz-cf-id")
-    board = response.json()
+    verify_board_snapshot(page, response.json())
+
+
+def verify_board_snapshot(page, board) -> None:
+    """取得したスナップショットと描画された各列の件数・受付順を照合する。"""
     seen = set()
     assert board["awaiting_count"] >= len(board["awaiting"])
     for field in ("unanswered", "awaiting", "completed"):
@@ -125,6 +129,7 @@ def test_consumer_inquiry_board(signed_in_consumer) -> None:
             assert row["awaiting_confirmation"] == (field == "awaiting")
             assert row["inquiry_id"] not in seen
             seen.add(row["inquiry_id"])
+    page.get_by_role("region", name="回答待ち", exact=True).wait_for(timeout=60_000)
     for name, rows in (
         ("回答待ち", board["unanswered"][:20]),
         ("利用者確認待ち", board["awaiting"][:20]),
@@ -133,6 +138,6 @@ def test_consumer_inquiry_board(signed_in_consumer) -> None:
         lane = page.get_by_role("region", name=name, exact=True)
         expect(lane).to_be_visible()
         cards = lane.locator('article[id^="inquiry-"]')
-        expect(cards).to_have_count(len(rows[:20]))
-        for index, row in enumerate(rows[:20]):
+        expect(cards).to_have_count(len(rows))
+        for index, row in enumerate(rows):
             expect(cards.nth(index)).to_have_id("inquiry-" + row["inquiry_id"])
