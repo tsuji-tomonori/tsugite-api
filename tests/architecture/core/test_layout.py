@@ -18,7 +18,7 @@ deploy/README.md deploy/rollback.json deploy/aws/*.yml deploy/config/*.toml docs
 docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-rules.md
 docs/requirements/decisions.md docs/requirements/template.md docs/requirements/terms.json
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
-docs/generated/README.md docs/generated/apis/*.md docs/generated/db/*.md
+docs/generated/README.md docs/generated/apis/*.md docs/generated/db/*.md docs/generated/security/cryptography.md
 docs/generated/formal/domains.md docs/generated/dev-rules/definition-of-done.md
 docs/generated/sample-api/*.yaml docs/generated/infra/README.md
 docs/generated/infra/component-*.md docs/generated/infra/architecture.svg docs/generated/infra/translations.json
@@ -31,7 +31,7 @@ packages/infra/app.py packages/infra/cdk.json packages/infra/src/**/*.py package
 packages/infra/tests/cdk_nag_baseline.json packages/infra/tests/cloudformation_snapshot.json packages/infra/tests/legacy_resources.json
 packages/backend/src/app/authorization/bindings.toml packages/backend/src/app/authorization/portal.cedar
 packages/backend/src/app/authorization/invocation.cedar
-packages/tools/testing/mutations/*.py
+packages/tools/testing/mutations/*.py packages/tools/design/crypto_inventory.toml
 packages/tools/ci/*.sh packages/tools/testing/*.sh packages/tools/testing/openapi-lint/ibm.cjs
 packages/tools/testing/openapi-lint/redocly.yaml packages/tools/vendor/git-secrets/git-secrets
 packages/tools/vendor/git-secrets/LICENSE.txt packages/tools/vendor/git-secrets/NOTICE.txt
