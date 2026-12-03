@@ -159,7 +159,7 @@ def build() -> None:
                         with archive_file(tar, member) as stream:
                             shutil.copyfileobj(stream, file)
     files = {}
-    for package in ("puepy", "segno"):
+    for package in ("puepy", "segno", "tsugite_logging"):
         spec = find_spec(package)
         if spec is None or spec.origin is None:
             raise RuntimeError(f"{package}のインストール先が見つかりません")
@@ -184,8 +184,6 @@ def build() -> None:
             bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
     files["/vendor/mistune.zip"] = "./mistune/*"
     files.update(copy_app_modules(source, DIST))
-    shutil.copy(ROOT / "packages/backend/src/app/core/log_record.py", DIST / "log_record.py")
-    files["/log_record.py"] = "./log_record.py"
     (DIST / "pyscript.json").write_text(
         json.dumps({"interpreter": "/vendor/pyodide/pyodide.mjs", "files": files})
     )

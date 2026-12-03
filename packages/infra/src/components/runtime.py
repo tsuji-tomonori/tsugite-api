@@ -14,7 +14,16 @@ from .functions import EVENT_PYTHON, catalog_function
 
 class ApiRuntime(Construct):
     def __init__(
-        self, scope: Construct, key: str, cluster, param, code, auth_code, dependency_code, group
+        self,
+        scope: Construct,
+        key: str,
+        cluster,
+        param,
+        code,
+        auth_code,
+        dependency_code,
+        logging_code,
+        group,
     ):
         super().__init__(scope, key)
         secret = sm.Secret(
@@ -56,13 +65,20 @@ class ApiRuntime(Construct):
             )
         )
 
-        self.dependencies = fn.LayerVersion(
+        runtime_dependencies = fn.LayerVersion(
             self,
             "Dependencies",
             code=dependency_code,
             compatible_runtimes=[EVENT_PYTHON],
             compatible_architectures=[fn.Architecture.X86_64],
         )
+        self.logging_layer = fn.LayerVersion(
+            self,
+            "Logging",
+            code=logging_code,
+            compatible_runtimes=[fn.Runtime.PYTHON_3_14, EVENT_PYTHON],
+        )
+        self.dependencies = [runtime_dependencies, self.logging_layer]
         self.role = role
         self.origin_secret = secret
         self.api = catalog_function(

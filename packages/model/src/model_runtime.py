@@ -7,8 +7,8 @@ from functools import cache, wraps
 from pathlib import Path
 
 import boto3
-from log_record import log_record
 from tsugite_logging import bind_identity, lambda_entry, write_event
+from tsugite_logging.record import log_record
 
 
 class WeightMismatch(ValueError):

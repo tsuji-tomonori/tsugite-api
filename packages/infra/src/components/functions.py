@@ -18,7 +18,7 @@ def catalog_function(
         runtime=EVENT_PYTHON,
         handler=handler,
         code=code,
-        layers=[dependencies],
+        layers=dependencies,
         environment=env,
         role=execution_role,
         timeout=Duration.seconds(timeout_seconds),

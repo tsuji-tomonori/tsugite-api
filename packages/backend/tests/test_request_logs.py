@@ -211,18 +211,15 @@ def test_model_worker_error_has_request_context(monkeypatch):
 
 
 def test_packaged_model_reports_weight_repair(tmp_path, monkeypatch, capsys):
-    """モデルにも同じJSON形式を同梱し、重み不一致時は復元作業を記録する。"""
+    """モデルが共通のJSON形式を使い、重み不一致時は復元作業を記録する。"""
     import importlib.util
-    from pathlib import Path
 
     from packages.tools.packaging import build_chat
 
     monkeypatch.setattr(build_chat, "BUILD", tmp_path)
     build_chat.stage()
     for package in (tmp_path / "chat-decision", tmp_path / "chat-llm"):
-        assert (package / "log_record.py").read_bytes() == (
-            Path(__file__).resolve().parents[1] / "src/app/core/log_record.py"
-        ).read_bytes()
+        assert not (package / "tsugite_logging").exists()
     package = tmp_path / "chat-decision"
     monkeypatch.syspath_prepend(str(package))
     spec = importlib.util.spec_from_file_location("model_runtime", package / "model_runtime.py")

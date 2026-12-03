@@ -122,6 +122,8 @@ def test_packaged_sample_products(resources, tmp_path):
 
     with ZipFile(resources["sample-package"]) as archive:
         archive.extractall(tmp_path)
+    with ZipFile(resources["logging-package"]) as layer:
+        layer.extractall(tmp_path / "opt")
     events = []
     for product in CATALOG:
         for method, suffix in (("GET", "/health"), (product["method"], product["path"])):

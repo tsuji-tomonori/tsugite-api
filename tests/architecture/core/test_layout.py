@@ -22,7 +22,7 @@ docs/generated/README.md docs/generated/apis/*.md docs/generated/db/*.md
 docs/generated/formal/domains.md docs/generated/dev-rules/definition-of-done.md
 docs/generated/sample-api/*.yaml docs/generated/infra/README.md
 docs/generated/infra/component-*.md docs/generated/infra/architecture.svg docs/generated/infra/translations.json
-packages/backend/src/tsugite_logging/__init__.py packages/agent/src/*.py packages/model/src/*.py packages/model/src/manifest.json
+packages/logging/src/tsugite_logging/py.typed packages/agent/src/*.py packages/model/src/*.py packages/model/src/manifest.json
 packages/model/licenses/*.txt packages/model/decision-model/pyproject.toml packages/model/decision-model/uv.lock packages/model/decision-model/typings/tokenizers/__init__.pyi
 packages/database/alembic.ini packages/database/migrations/env.py packages/database/migrations/versions/v[0-9]*_*.py
 packages/frontend/public/*.css packages/frontend/public/*.js packages/frontend/public/*.svg packages/frontend/public/index.html
@@ -44,7 +44,7 @@ PATTERNS += [
 ]
 PATTERNS += [
     f"packages/{p}/src/{PACKAGE_MODULES[p]}/**/*.py"
-    for p in ("frontend", "database", "backend", "api-auth", "sample_api")
+    for p in ("frontend", "database", "backend", "api-auth", "sample_api", "logging")
 ]
 PATTERNS += [
     f"packages/tools/{area}/*.py"

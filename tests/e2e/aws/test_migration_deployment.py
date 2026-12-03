@@ -16,7 +16,7 @@ from boto3.s3.transfer import TransferConfig
 
 ROOT = Path(__file__).resolve().parents[3]
 LAMBDA_ASSET = ROOT / "build/migration"
-RUNTIME_LAYER = ROOT / "build/runtime-layer.zip"
+LAYERS = [ROOT / "build" / name for name in ("runtime-layer.zip", "logging-layer.zip")]
 WAITER = {"Delay": 1, "MaxAttempts": 60}
 
 
@@ -45,9 +45,10 @@ def test_deploy_migration_lambda(aws, migration_archive):
     part_size = 5 * 1024 * 1024
     transfer = TransferConfig(multipart_threshold=part_size, multipart_chunksize=part_size)
     s3.upload_file(str(migration_archive), bucket, "migration.zip", Config=transfer)
-    s3.upload_file(str(RUNTIME_LAYER), bucket, "runtime-layer.zip", Config=transfer)
-    layer_id = properties["Layers"][0]["Ref"]
-    resources[layer_id]["Properties"]["Content"] = {"S3Bucket": bucket, "S3Key": "runtime-layer.zip"}
+    layer_ids = [ref["Ref"] for ref in properties["Layers"]]
+    for layer_id, archive in zip(layer_ids, LAYERS, strict=True):
+        s3.upload_file(str(archive), bucket, archive.name, Config=transfer)
+        resources[layer_id]["Properties"]["Content"] = {"S3Bucket": bucket, "S3Key": archive.name}
     properties["Code"] = {"S3Bucket": bucket, "S3Key": "migration.zip"}
     properties["Environment"]["Variables"]["DSQL_HOST"] = "127.0.0.1"
     properties["Environment"]["Variables"]["SPEC_BUCKET"] = bucket
@@ -58,7 +59,7 @@ def test_deploy_migration_lambda(aws, migration_archive):
     stack.create_stack(
         StackName=name,
         TemplateBody=json.dumps(
-            {"Resources": {key: resources[key] for key in (role, log_group, layer_id, logical_id)}}
+            {"Resources": {key: resources[key] for key in (role, log_group, *layer_ids, logical_id)}}
         ),
         Capabilities=["CAPABILITY_IAM"],
     )
@@ -68,9 +69,11 @@ def test_deploy_migration_lambda(aws, migration_archive):
     functions = aws.client("lambda")
     functions.get_waiter("function_active_v2").wait(FunctionName=physical_id, WaiterConfig=WAITER)
     configuration = functions.get_function_configuration(FunctionName=physical_id)
-    layer = stack.describe_stack_resource(StackName=name, LogicalResourceId=layer_id)
     assert [item["Arn"] for item in configuration["Layers"]] == [
-        layer["StackResourceDetail"]["PhysicalResourceId"]
+        stack.describe_stack_resource(StackName=name, LogicalResourceId=layer_id)["StackResourceDetail"][
+            "PhysicalResourceId"
+        ]
+        for layer_id in layer_ids
     ]
     with migration_archive.open("rb") as archive:
         checksum = base64.b64encode(hashlib.file_digest(archive, "sha256").digest()).decode("ascii")
@@ -83,7 +86,8 @@ def test_run_packaged_migration_on_postgresql(aws, migration_archive, tmp_path):
     package_dir = tmp_path / "lambda"
     shutil.unpack_archive(migration_archive, package_dir)
     layer_dir = tmp_path / "opt"
-    shutil.unpack_archive(RUNTIME_LAYER, layer_dir)
+    for archive in LAYERS:
+        shutil.unpack_archive(archive, layer_dir)
     template = json.loads((ROOT / "packages/infra/cdk.out/TsugiteApi.template.json").read_text())
     (sample,) = [
         r["Properties"]["CatalogSample"]

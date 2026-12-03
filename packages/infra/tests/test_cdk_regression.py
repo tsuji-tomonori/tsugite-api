@@ -97,7 +97,9 @@ def test_backend_layer_changes_only_with_dependencies(tmp_path):
         assert functions.keys() == handlers
         assert all(props["Runtime"] == "python3.15" for props in functions.values())
         layer_id = functions["app.main.handler"]["Layers"][0]["Ref"]
-        assert all(props["Layers"] == [{"Ref": layer_id}] for props in functions.values())
+        refs = functions["app.main.handler"]["Layers"]
+        assert len(refs) == 2 and refs[0] != refs[1]
+        assert all(props["Layers"] == refs for props in functions.values())
         layer = resources[layer_id]
         assert layer["Type"] == "AWS::Lambda::LayerVersion"
         assert layer["Properties"]["CompatibleRuntimes"] == ["python3.15"]
@@ -132,11 +134,11 @@ def test_model_layer_changes_are_isolated(tmp_path):
             if role:
                 expected_runtime = "python3.14" if role == "decision" else "python3.15"
                 refs = props["Layers"]
-                assert len(refs) == (2 if role == "decision" else 1)
+                assert len(refs) == (3 if role == "decision" else 2)
                 assert ("MODEL_BUCKET" in props["Environment"]["Variables"]) == (role != "decision")
                 codes[role] = props["Code"]
                 layers[role] = []
-                for ref in refs:
+                for ref in refs[:-1]:
                     layer = resources[ref["Ref"]]
                     assert layer["Type"] == "AWS::Lambda::LayerVersion"
                     assert (
@@ -317,8 +319,11 @@ def test_published_versions_follow_only_their_function_inputs(tmp_path, monkeypa
         "Migration",
         "Access",
     }
+    (stack.ROOT / "build/logging-layer.zip").write_bytes(b"updated logging")
+    logging_update = synth("e" * 40, "logging")
+    assert all(logging_update[key] != version for key, version in layered.items())
     request.node.user_properties.append(
-        ("measurement", "全10関数。コミットのみで0件、バックエンド単独で1件、共有Layerで4件を更新")
+        ("measurement", "全10関数。コード単独で1件、実行依存で4件、共通ログLayerで10件を更新")
     )
 
 

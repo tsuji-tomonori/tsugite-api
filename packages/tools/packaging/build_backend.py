@@ -79,6 +79,27 @@ def sync_layer(requirements, archive, python_version="3.15"):
         os.replace(output, archive)
 
 
+def build_logging_layer(build_dir):
+    """uv が生成した純 Python の wheel を共通ログの Layer に格納する。"""
+    with TemporaryDirectory(dir=build_dir) as directory:
+        stage = Path(directory)
+        subprocess.run(
+            ["uv", "build", "--package", "tsugite-logging", "--wheel", "--out-dir", str(stage)],
+            cwd=ROOT,
+            check=True,
+        )
+        (wheel,) = stage.glob("*-py3-none-any.whl")
+        output = stage / "logging-layer.zip"
+        with ZipFile(wheel) as package, ZipFile(output, "w") as layer:
+            for name in sorted(package.namelist()):
+                if not name.endswith("/"):
+                    entry = ZipInfo("python/" + name)
+                    entry.create_system = 3
+                    entry.external_attr = 0o100644 << 16
+                    layer.writestr(entry, package.read(name), ZIP_DEFLATED)
+        output.replace(build_dir / output.name)
+
+
 def build_layers():
     """Export each Lambda's runtime dependencies directly from its lockfile."""
     build_dir = ROOT / "build"
@@ -92,6 +113,8 @@ def build_layers():
                 "--locked",
                 *selection,
                 "--no-emit-workspace",
+                "--no-emit-package",
+                "tsugite-logging",
                 "--no-header",
                 "-o",
                 str(requirements),
@@ -143,7 +166,7 @@ def bundle(source, target, handler, extras=()):
 
 def build():
     build_layers()
-    # The emulator also deploys this self-contained asset, without a Lambda layer.
+    build_logging_layer(ROOT / "build")
     sample = ROOT / "build/sample-api"
     with TemporaryDirectory(dir=sample.parent) as stage:
         with ZipFile(ROOT / "build/sample-api-layer.zip") as dependencies:
@@ -152,11 +175,6 @@ def build():
         shutil.copytree(
             ROOT / "packages/sample_api/src/sample_api",
             sample_bundle / "sample_api",
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-        shutil.copytree(
-            ROOT / "packages/backend/src/tsugite_logging",
-            sample_bundle / "tsugite_logging",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         if sample.exists():
@@ -201,12 +219,7 @@ def build():
     if auth.exists():
         shutil.rmtree(auth)
     shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copytree(
-        ROOT / "packages/backend/src/tsugite_logging",
-        dest / "tsugite_logging",
-        ignore=shutil.ignore_patterns("__pycache__"),
-    )
-    for shared in ("app", "tsugite_db", "tsugite_logging"):
+    for shared in ("app", "tsugite_db"):
         shutil.copytree(dest / shared, auth / shared)
     bundle(dest, dest.parent / "backend", "app/main.py")
     bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")

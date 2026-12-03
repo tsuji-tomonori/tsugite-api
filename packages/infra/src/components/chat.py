@@ -15,7 +15,9 @@ from .releases import live_alias
 
 
 class PortalChat(Construct):
-    def __init__(self, scope: Construct, key: str, api, cluster, backend_code, dependencies, group):
+    def __init__(
+        self, scope: Construct, key: str, api, cluster, backend_code, dependencies, logging_layer, group
+    ):
         super().__init__(scope, key)
         jobs = ddb.Table(
             self,
@@ -50,7 +52,7 @@ class PortalChat(Construct):
             runtime=EVENT_PYTHON,
             handler="app.core.chat_jobs.handler",
             code=backend_code,
-            layers=[dependencies],
+            layers=dependencies,
             role=cast(iam.IRole, role),
             log_group=group,
             environment={
@@ -91,9 +93,9 @@ class PortalChat(Construct):
                 handler="decision.handler" if model == "decision" else "completion.handler",
                 code=fn.Code.from_asset(str(ROOT / "build" / ("chat-" + model))),
                 layers=(
-                    [model_layers["decision-model"], model_layers["decision-weights"]]
+                    [model_layers["decision-model"], model_layers["decision-weights"], logging_layer]
                     if model == "decision"
-                    else [model_layers["model-sdk"]]
+                    else [model_layers["model-sdk"], logging_layer]
                 ),
                 environment={
                     "MODEL_ROLE": model,

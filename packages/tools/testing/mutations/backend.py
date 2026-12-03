@@ -62,7 +62,7 @@ MUTATIONS = (
     Mutation(
         "session-logs",
         "セッションの代わりに更新ごとのトークン識別子を優先する",
-        "packages/backend/src/tsugite_logging/__init__.py",
+        "packages/logging/src/tsugite_logging/__init__.py",
         'claims.get("origin_jti") or claims.get("jti")',
         'claims.get("jti") or claims.get("origin_jti")',
         "packages/backend/tests/test_auth.py::test_verified_session_logs_survive_refresh",
@@ -198,7 +198,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "データ修正を要する障害を通常のサーバーエラーと記録する",
-        "packages/backend/src/app/core/log_record.py",
+        "packages/logging/src/tsugite_logging/record.py",
         'level = "CRITICAL"',
         'level = "ERROR"',
         "packages/backend/tests/test_request_logs.py::test_http_log",
