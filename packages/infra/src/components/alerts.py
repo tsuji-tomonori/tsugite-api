@@ -16,6 +16,7 @@ from cdk_nag import NagSuppressions
 from constructs import Construct
 
 from .functions import ROOT
+from .storage import private_bucket
 
 ERROR_FILTER = (
     "{ ($.status >= 500 && $.status < 600) || "
@@ -56,12 +57,9 @@ class LambdaAlerts(Construct):
             protocol="email",
             endpoint=email.value_as_string,
         )
-        bucket = s3.Bucket(
+        bucket = private_bucket(
             self,
             "Buffer",
-            enforce_ssl=True,
-            block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-            encryption=s3.BucketEncryption.S3_MANAGED,
             lifecycle_rules=[s3.LifecycleRule(expiration=Duration.days(7))],
         )
         cast(
