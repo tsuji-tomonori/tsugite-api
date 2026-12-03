@@ -141,8 +141,7 @@ jobs:
             artifacts/formal/*.log
             artifacts/formal/samples.json
             artifacts/formal/replay.xml
-            artifacts/formal/input-labels.xml
-            artifacts/formal/screen-access.xml
+            artifacts/formal/*-*.xml
             artifacts/formal/coverage.md
             docs/generated/formal/domains.md
             tests/formal/*.qnt
@@ -590,8 +589,10 @@ jobs:
         run: |
           mkdir -p evidence
           cp -r docs/generated/infra evidence/infra
-      #: OpenAPI・テーブル定義・API設計書・暗号技術台帳を生成できる。
-      - run: task contracts docs:api docs:crypto
+      #: OpenAPI・テーブル定義・API設計書・運用ログ定義書・暗号技術台帳を生成できる。
+      - run: |
+          task contracts docs:api docs:crypto
+          test -z "$(git status --porcelain -- docs/generated/logging.md)"
         if: steps.scope.outputs.design == 'true'
       #: 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。
       - name: 商品別OpenAPIの生成と差分検査

@@ -47,7 +47,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | 鍵配布は API 呼び出し用トークンと共通。 |
 | 変更容易性・影響 | 中。鍵や入力形式の変更は既存 Cookie に影響する。ローリング配備時は再ログインの扱いを決める。 |
 | 実装原本 | [binding](../../../packages/backend/src/app/core/browser_session.py#L10)、[require_binding](../../../packages/backend/src/app/core/browser_session.py#L19) |
-| 既存の回帰テスト | [test_browser_session_lifecycle](../../../packages/backend/tests/test_auth.py#L154) |
+| 既存の回帰テスト | [test_browser_session_lifecycle](../../../packages/backend/tests/test_auth.py#L149) |
 | 移行時の追加検証 | トークン更新と鍵切替を組み合わせ、正しいブラウザーでの継続、異なるブラウザーや古い Cookie の拒否を確認する。 |
 | 公式資料 | [NIST の MAC 分類](https://csrc.nist.gov/projects/message-authentication-codes) |
 
