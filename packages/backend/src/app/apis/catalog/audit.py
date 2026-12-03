@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from app.core.log_visibility import led_calls
 from app.core.workspace import private_project, units
 from app.dependencies import DB, User
-from app.schemas.catalog import Audit
+from app.schemas.catalog.audit import Audit
 from fastapi import APIRouter, Query
 from sqlalchemy import or_, select
 from tsugite_db.models import AccessLog, Event

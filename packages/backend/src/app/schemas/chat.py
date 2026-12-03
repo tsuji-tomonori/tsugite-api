@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 from app.schemas.base import Input
-from app.schemas.catalog import Listing
+from app.schemas.catalog.listings import Listing
 
 
 #: チャットへの質問

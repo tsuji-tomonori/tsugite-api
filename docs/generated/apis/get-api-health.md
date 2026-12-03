@@ -6,7 +6,7 @@ GET `/api/health`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `health_api_health_get` · [health:39](../../../packages/backend/src/app/main.py#L39)
+共通 · `health_api_health_get` · [health:40](../../../packages/backend/src/app/main.py#L40)
 
 ## 入力
 

@@ -15,7 +15,7 @@ from app.core.credential_policy import (
 from app.core.member_profiles import directory_profiles
 from app.core.workspace import ancestry, private_project, units
 from app.dependencies import DB, User
-from app.schemas import outputs
+from app.outputs.credential_settings import CredentialOptions, Limit, OperationPolicy
 from app.schemas.credential_settings import Lifetime, LimitTarget, Permission
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
@@ -63,7 +63,7 @@ def subscribers(db, asset):
 #: APIの利用者別操作権限を確認する
 @router.get(
     "/apis/{key}/operation-policy",
-    responses={**domain_errors(403), 200: {"model": outputs.OperationPolicy}},
+    responses={**domain_errors(403), 200: {"model": OperationPolicy}},
 )
 def get_operations(
     #: カタログ掲載APIの識別子
@@ -141,7 +141,7 @@ def bound_resource(db, kind, key, actor):
 
 
 #: API・組織単位のトークン有効期間上限を確認する
-@router.get("/credential-limits/{kind}/{key}", responses={200: {"model": outputs.Limit}})
+@router.get("/credential-limits/{kind}/{key}", responses={200: {"model": Limit}})
 def get_limit(
     #: 上限の設定対象（API・組織）
     kind: LimitTarget,
@@ -155,9 +155,7 @@ def get_limit(
 
 
 #: API・組織単位のトークン有効期間上限を設定する
-@router.put(
-    "/credential-limits/{kind}/{key}", responses={**domain_errors(403), 200: {"model": outputs.Limit}}
-)
+@router.put("/credential-limits/{kind}/{key}", responses={**domain_errors(403), 200: {"model": Limit}})
 def set_limit(
     #: 上限の設定対象（API・組織）
     kind: LimitTarget,
@@ -182,7 +180,7 @@ def set_limit(
 
 
 #: 認証情報の発行時に選べる対象と上限を取得する
-@router.get("/credentials/options", responses={200: {"model": outputs.CredentialOptions}})
+@router.get("/credentials/options", responses={200: {"model": CredentialOptions}})
 def options(
     #: 利用プロジェクトの識別子
     project: str,
