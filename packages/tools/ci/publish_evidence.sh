@@ -51,8 +51,8 @@ for merge in $commits; do
   fi
   read -r pr head <<< "$match"
   # 同じ head を使う別の PR の Verify を採用しない。
-  runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?event=pull_request&status=success&head_sha=$head&per_page=100" |
-    jq -r --argjson pr "$pr" '.workflow_runs[] |
+  runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?event=pull_request&head_sha=$head&per_page=100" |
+    jq -r --argjson pr "$pr" '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") |
       if any(.pull_requests[]?; .number == $pr) then [.id, "matched"]
       elif (.pull_requests | length) == 0 then [.id, "unknown"]
       else empty end | @tsv')
