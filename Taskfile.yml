@@ -90,6 +90,9 @@ tasks:
   docs:samples:
     desc: 商品ごとのOpenAPI YAMLをFastAPIから生成
     cmds: ['{{.RUN}} python -m packages.tools.design.sample_openapi']
+  generate:cedar:
+    desc: 継手APIのOpenAPIから配備用Cedarポリシーを再生成
+    cmds: ['{{.RUN}} python -m packages.tools.design.cedar']
   docs:api:
     desc: OpenAPI仕様とSQL・AWSのCRUD設計書をMarkdownに出力
     cmds: ['{{.RUN}} python -m packages.tools.design.generate']

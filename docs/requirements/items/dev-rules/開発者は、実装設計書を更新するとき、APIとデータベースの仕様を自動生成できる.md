@@ -26,6 +26,11 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 
 > 実装検証 test_crypto_inventory_matches_published_page test_unreviewed_algorithm_requires_reassessment — 開発工程：再生成結果の一致と未評価の方式変更の拒否を確認する。
 
+<!-- AC-05 -->
+開発者はPythonでAPI・画面の権限と許可条件を定義する。CIはポータルのOpenAPIからCedarを再生成して配備原本と照合し、配布時にも同じ定義から生成する。
+
+> 実装検証 test_generated_cedar_matches_openapi test_cedar_generation_reads_conditions_and_rejects_unknown_attributes — 開発工程：出力のバイト一致、条件変更の反映、未定義属性の拒否を確認する。
+
 ### 受入テスト
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
@@ -34,6 +39,9 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 - 受入テスト `packages/tools/tests/test_design.py::test_all_routes_inputs_outputs_and_cleanup`
 - 受入テスト `packages/tools/tests/test_design.py::test_crud_matrices_cover_all_routes_and_match_per_api_evidence`
 - 受入テスト `packages/tools/tests/test_design.py::test_database_definitions_link_each_table_model`
+
+- 受入テスト `tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi`
+- 受入テスト `tests/architecture/tools/test_generated_files.py::test_cedar_generation_reads_conditions_and_rejects_unknown_attributes`
 
 ## 却下した方針
 
@@ -47,3 +55,4 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 - 2026-11-28 実装と掲載版の差分検査を追加し、各テーブルから形式仕様を参照できるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
+- 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。

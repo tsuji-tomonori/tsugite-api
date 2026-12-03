@@ -45,3 +45,38 @@ def test_generation_rejects_extra_missing_and_edited_files(tmp_path):
         for name in names:
             (root / "apis" / f"{name}.md").write_text(root.name if name == "edited" else name)
     assert [p.stem for p in differences(actual, fresh, ("apis",))] == ["edited", "extra", "missing"]
+
+
+def test_generated_cedar_matches_openapi(tmp_path):
+    """公開するOpenAPIをJSONで読み直し、再生成した全ポリシーと配備原本をバイト単位で照合する。"""
+    import json
+
+    from packages.tools.design import cedar
+
+    document = json.loads(json.dumps(cedar.app.openapi(), sort_keys=True))
+    cedar.generate(document, tmp_path)
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == {
+        p.name: p.read_bytes() for p in cedar.OUT.glob("*.cedar")
+    }
+
+
+def test_cedar_generation_reads_conditions_and_rejects_unknown_attributes(tmp_path):
+    """OpenAPIの条件変更が出力に反映され、未定義の属性を使った変更では両ファイルを維持する。"""
+    from copy import deepcopy
+
+    import pytest
+
+    from packages.tools.design import cedar
+
+    document = deepcopy(cedar.app.openapi())
+    policies = document[cedar.EXTENSION]["policies"]
+    policies["portal"]["admin"]["conditions"] = []
+    cedar.generate(document, tmp_path)
+    portal = (tmp_path / "portal.cedar").read_text()
+    assert 'action == Action::"admin", resource is Portal);' in portal
+    policies["portal"]["admin"]["conditions"] = policies["portal"]["provider"]["conditions"]
+    policies["invocation"]["invoke"]["conditions"] = policies["portal"]["provider"]["conditions"]
+    with pytest.raises(ValueError, match="invocation"):
+        cedar.generate(document, tmp_path)
+    assert (tmp_path / "portal.cedar").read_text() == portal
+    assert (tmp_path / "invocation.cedar").read_bytes() == (cedar.OUT / "invocation.cedar").read_bytes()

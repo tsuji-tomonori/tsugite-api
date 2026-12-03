@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "cedar",
+        "OpenAPIの許可条件をファイル生成時に捨てる",
+        "packages/tools/design/cedar.py",
+        '"staticPolicies": {action: rule}',
+        '"staticPolicies": {action: {**rule, "conditions": []}}',
+        "tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi",
+    ),
+    Mutation(
+        "cedar",
         "管理者の許可を全利用者に広げる",
         "packages/backend/src/app/authorization/portal.cedar",
         "when { principal.admin };",
@@ -15,15 +23,15 @@ MUTATIONS = (
         "cedar",
         "他の提供元の担当者にも商品の変更を許す",
         "packages/backend/src/app/authorization/portal.cedar",
-        "when { principal.owners.contains(context.owner) };",
-        "when { principal.provider };",
+        'Action::"asset_owner", resource is Portal) when { (principal.owners).contains(context.owner) };',
+        'Action::"asset_owner", resource is Portal) when { principal.provider };',
         "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit[portalaccess.assetOwnerTest]",
     ),
     Mutation(
         "cedar",
         "商品呼び出しの本人専用プロジェクトを所属必須にする",
         "packages/backend/src/app/authorization/invocation.cedar",
-        "(context.member || context.personal)",
+        "((context.member) || (context.personal))",
         "context.member",
         "packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration",
     ),
