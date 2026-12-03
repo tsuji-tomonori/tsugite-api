@@ -550,7 +550,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（310項目）
+### フロントエンド（311項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -843,6 +843,7 @@
 | 既存の固定・詳細URLを解決し、役割に応じたメニューを従来の順序で表示する。 | — | [test_existing_routes_and_role_menus](../../../packages/frontend/tests/test_screen_registry.py#L85) |
 | 別の画面が登録済みのURLを使うと重複したパスを示して失敗する。 | — | [test_duplicate_screen_path_is_rejected](../../../packages/frontend/tests/test_screen_registry.py#L111) |
 | すべての画面がサーバーの認可定義に一度だけ登録される。 | — | [test_screen_policy_inventory](../../../packages/frontend/tests/test_screen_registry.py#L126) |
+| 旧APIの完全な本人情報だけで互換表を参照し、現行APIの明示的な拒否を優先する。 | — | [test_old_profile_uses_projection_only_for_missing_field](../../../packages/frontend/tests/test_screen_registry.py#L139) |
 | 自分の問い合わせと運営あてを分け、完了した利用申請を要対応列から除く。 | — | [test_task_board_scopes_and_pages](../../../packages/frontend/tests/test_task_board.py#L13) |
 | 表示中のカードの移動だけを一度確定し、外部・キャンセル済みの移動は無視する。 | — | [test_drop_submits_only_current_card](../../../packages/frontend/tests/test_task_board.py#L63) |
 | 旧版では受付順の一ページから二列を作り、権限拒否や通信失敗では旧版の一覧に切り替えない。 | — | [test_board_after_server_rollback](../../../packages/frontend/tests/test_task_board.py#L88) |

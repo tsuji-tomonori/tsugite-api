@@ -134,3 +134,19 @@ def test_screen_policy_inventory(portal_module: Callable[[str], ModuleType]) -> 
     registry = portal_module("routing.screen_registry")
     assert sorted(targets) == sorted(registry.screens())
     assert not registry.resolve("members").visible({"admin": True})
+
+
+def test_old_profile_uses_projection_only_for_missing_field(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """旧APIの完全な本人情報だけで互換表を参照し、現行APIの明示的な拒否を優先する。"""
+    session = portal_module("apis.session")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "screen_projection.json").write_text('{"01000":["inventory"]}')
+    user = {**profile(owner=True), "can_view_interest": False}
+    del user["allowed_screens"]
+    request = AsyncMock(side_effect=[user, {**user, "allowed_screens": []}, {"admin": True}])
+    monkeypatch.setattr(session.client, "request_object", request)
+    assert asyncio.run(session.me())["allowed_screens"] == ["inventory"]
+    assert asyncio.run(session.me())["allowed_screens"] == []
+    assert "allowed_screens" not in asyncio.run(session.me())
