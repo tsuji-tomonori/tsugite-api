@@ -28,6 +28,22 @@ class Mutation:
 
 MUTATIONS = (
     Mutation(
+        "deployed-board",
+        "配備後の失敗位置に例外本文を追加する",
+        "tests/e2e/deployed/conftest.py",
+        "{item.path.name}:{entry.lineno + 1}",
+        "{item.path.name}:{entry.lineno + 1} {call.excinfo.value}",
+        "packages/tools/tests/test_deployed_account.py::test_deployed_failure_reports_only_source_location",
+    ),
+    Mutation(
+        "deployed-board",
+        "確認待ちの最終ページを最初のページに戻す",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'await fetch_board({**offsets, "awaiting": last})',
+        'await fetch_board({**offsets, "awaiting": 0})',
+        "packages/frontend/tests/test_task_board.py::test_awaiting_page_disappears_during_refresh",
+    ),
+    Mutation(
         "manual-e2e",
         "手順に別の画面のボタン名を案内する",
         "packages/frontend/src/web_app/content/guide_content.py",

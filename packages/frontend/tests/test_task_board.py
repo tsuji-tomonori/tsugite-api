@@ -398,3 +398,79 @@ def test_shared_task_refresh(
     lookup.side_effect = actions.client.ResponseError("通信失敗")
     with pytest.raises(actions.client.ResponseError, match="通信失敗"):
         asyncio.run(actions.load_ticket("tasks/INQ-abc"))
+
+
+def test_awaiting_page_disappears_during_refresh(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """確認待ちが減ると存在する最終ページだけが表示され、完了列の位置を維持する。"""
+    actions = portal_module("actions.task_board")
+    actions.ctx["me"] = {"admin": False}
+    for api, name in (
+        (actions.access, "request_list"),
+        (actions.products, "publication_requests"),
+        (actions.messages, "task_reviews"),
+    ):
+        monkeypatch.setattr(api, name, AsyncMock(return_value=[]))
+    snapshot = AsyncMock(
+        side_effect=[
+            {"awaiting_count": 21, "awaiting": []},
+            {"awaiting_count": 21, "awaiting": [{"inquiry_id": "last"}]},
+        ]
+    )
+    monkeypatch.setattr(actions.messages, "inquiry_board", snapshot)
+    asyncio.run(actions.fetch_board({"awaiting": 40, "completed": 20}))
+    assert [call.args[-2:] for call in snapshot.await_args_list] == [(40, 20), (20, 20)]
+    assert actions.ctx["board"]["awaiting"] == [{"inquiry_id": "last"}]
+    assert actions.ctx["board"]["offsets"] == {"awaiting": 20, "completed": 20}
+
+
+def test_inquiry_detail_controls_follow_state(portal_module: Callable[[str], ModuleType]) -> None:
+    """未回答は運営だけが回答でき、回答後は確認待ちの本人だけに完了操作が出る。"""
+    view = portal_module("components.task_detail")
+    view.ctx["board"] = {"offsets": {}}
+    row = {"inquiry_id": "abc", "question": "開始日", "answer": None, "own": True}
+
+    def detail(actionable: bool = False, **changes: Any) -> str:
+        return str(render(view.inquiry_detail, row | changes, actionable)[1].toxml())
+
+    assert "運営の回答待ち" in detail()
+    html = detail(True)
+    assert 'draggable="true"' in html and "回答を送信" in html
+    assert "回答を確認して完了" in detail(answer="本日", awaiting_confirmation=True)
+    assert "回答を確認して完了" not in detail(answer="本日", awaiting_confirmation=False)
+    assert "回答を確認して完了" not in detail(answer="本日", awaiting_confirmation=True, own=False)
+
+
+def test_assignment_choices_and_direct_reviewer(portal_module: Callable[[str], ModuleType]) -> None:
+    """プロジェクト担当の候補と未割当を表示し、個人・役割宛てには変更欄を出さない。"""
+    view = portal_module("components.task_detail")
+    view.ctx["me"] = {"subject": "viewer"}
+    view.ctx["board"] = {"candidates": {"assignee": [{"subject": "reader", "username": "候補者"}]}}
+    row = {"id": "grant", "revision": 3}
+
+    def assignment(stage: dict[str, Any]) -> str:
+        return str(render(view.assignment_field, row, stage, "access", "assignee")[1].toxml())
+
+    html = assignment({"project": "team", "node": 0})
+    assert all(value in html for value in ("未割当", "候補者", "担当を保存"))
+    assert "個人宛て　自分の担当" in assignment({"reviewer": "person/viewer"})
+    assert "承認先" in assignment({"reviewer": "admin"})
+
+
+def test_shared_task_refresh_uses_board_only_with_offsets(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """処理中はボードの再取得に委ね、空の共有キーでは他のタスクを取得しない。"""
+    actions = portal_module("actions.task_board")
+    reload = AsyncMock()
+    shared = AsyncMock()
+    monkeypatch.setattr(actions, "load_board", reload)
+    monkeypatch.setattr(actions.messages, "shared_task", shared)
+    actions.ctx["active_board_offsets"] = {}
+    asyncio.run(actions.load_ticket("tasks/INQ-1"))
+    reload.assert_awaited_once_with("tasks")
+    del actions.ctx["active_board_offsets"]
+    asyncio.run(actions.load_ticket("tasks/"))
+    assert actions.ctx["board"] == {"offsets": {}}
+    shared.assert_not_awaited()

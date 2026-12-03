@@ -202,3 +202,56 @@ def test_artifacts_upload_after_masking() -> None:
         assert mask["run"] == f"python3 -m packages.tools.testing.evidence_mask {directory}"
         assert steps.index(mask) < steps.index(upload)
         assert f"steps.{guard}.outcome == 'success'" in upload["if"]
+
+
+def test_mask_mixed_evidence_before_publication(tmp_path):
+    """壊れたHTTP証跡やXMLの本文・末尾も伏せ、バイナリと通常の説明を保つ。"""
+    from xml.etree import ElementTree
+
+    from packages.tools.testing.evidence_mask import MASK, mask_tree
+
+    nested = tmp_path / "items"
+    nested.mkdir()
+    xml = nested / "results.xml"
+    key = "key-" + "a" * 32
+    xml.write_text(
+        f'<testsuite><property name="password">{key}</property>{key}'
+        f'<property name="http_exchange" value="{key}"/>'
+        f'<property name="http_exchange" value="123"/><note>{key}</note></testsuite>'
+    )
+    log = nested / "test.log"
+    log.write_text("Cookie: fixture\n")
+    note = nested / "result.md"
+    note.write_text("確認済み")
+    image = nested / "result.png"
+    image.write_bytes(bytes(range(256)))
+    mask_tree(tmp_path)
+    root = ElementTree.parse(xml).getroot()
+    assert root[0].text == root[0].tail == root[1].get("value") == root[3].text == MASK
+    assert root[2].get("value") == "123"
+    assert log.read_text() == f"Cookie: {MASK}\n" and note.read_text() == "確認済み"
+    assert image.read_bytes() == bytes(range(256))
+
+
+def test_mask_command_checks_publication_directory(tmp_path, monkeypatch):
+    """証跡がまだない場合は終了し、通常ファイルの誤指定は拒否し、出力先のログを伏せる。"""
+    import sys
+
+    import pytest
+
+    from packages.tools.testing import evidence_mask
+
+    target = tmp_path / "output"
+    monkeypatch.setattr(sys, "argv", ["evidence_mask", str(target)])
+    evidence_mask.main()
+    assert not target.exists()
+    target.touch()
+    with pytest.raises(SystemExit) as error:
+        evidence_mask.main()
+    assert error.value.code == 2
+    target.unlink()
+    target.mkdir()
+    log = target / "run.log"
+    log.write_text("Cookie: private\n")
+    evidence_mask.main()
+    assert log.read_text() == "Cookie: [REDACTED]\n"

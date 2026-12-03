@@ -213,3 +213,16 @@ def test_main_baseline_precedes_merged_pr(tmp_path, monkeypatch):
     assert api.call_count == 1 and "head_sha=abc" in api.call_args.args
     assert "branch=main" in api.call_args.args and "status=success" in api.call_args.args
     download.assert_called_once_with("org/project", 2, tmp_path)
+
+
+def test_reject_impossible_coverage_baselines(tmp_path):
+    """空の計測や行数の矛盾、計測方針が欠落した成果物を比較元として認めない。"""
+    report = tmp_path / "coverage.xml"
+    for covered, total in ((0, 0), (2, 1), (-1, 1)):
+        report.write_text(f'<coverage lines-covered="{covered}" lines-valid="{total}"/>')
+        with pytest.raises(ValueError, match="Invalid line counts"):
+            check_coverage.line_coverage(report)
+    assert not check_coverage.compatible_baseline(tmp_path, "base")
+    (tmp_path / check_coverage.POLICY_FILE).parent.mkdir()
+    (tmp_path / check_coverage.POLICY_FILE).write_text(check_coverage.coverage_policy())
+    assert check_coverage.compatible_baseline(tmp_path, "base")
