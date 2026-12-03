@@ -111,7 +111,13 @@ def affected(path, suites):
         return {API_AUTH, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
     if path.startswith("packages/database/"):
         return {API_AUTH, DATABASE, AGENT, BACKEND, BROWSER, TOOLS, "types", "design", "aws"}
-    if path.endswith(("/web_app/content/guide_content.py", "/web_app/content/guide_search.py")):
+    if path.endswith(
+        (
+            "/web_app/content/guide_content.py",
+            "/web_app/content/guide_search.py",
+            "/web_app/content/portal_labels.py",
+        )
+    ):
         return {AGENT, FRONTEND, BROWSER, BACKEND, "types"}
     if path == "packages/tools/packaging/build_frontend.py":
         return {FRONTEND, BROWSER, TOOLS, "aws_portal"}

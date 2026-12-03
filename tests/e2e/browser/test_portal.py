@@ -8,6 +8,7 @@ import pytest
 from playwright.sync_api import Locator, Route
 from pytest_given import scenario
 
+from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import invocation_headers
 from tests.support.catalog_journey import catalog_journey
 from tests.support.list_layout import visible_table_ratio
@@ -451,7 +452,8 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
         ).raise_for_status()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         admin, provider, user = (
-            browser.new_page(viewport={"width": 1440, "height": 960}) for _ in range(3)
+            browser.new_page(viewport={"width": 1440, "height": 960}, timezone_id="Asia/Tokyo")
+            for _ in range(3)
         )
         for view in (admin, provider):
             view.on("dialog", lambda dialog: dialog.accept())
@@ -521,12 +523,20 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             user.get_by_label("集計間隔").select_option("5")
             user.get_by_role("button", name="条件を適用").click()
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
+            user.get_by_text("データを表で確認", exact=True).click()
+            first_bucket = user.locator("td[title]").first
+            local = expect_tokyo_time(first_bucket)
+            expect(user.locator(".time-bar").first).to_have_attribute(
+                "aria-label", re.compile(re.escape(local))
+            )
+            user.get_by_text("データを表で確認", exact=True).click()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
             user.locator(".time-chart").get_by_role("button", name=re.compile(r" · 1$")).click()
             denied = user.get_by_role("row").filter(
                 has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
             )
             expect(denied).to_contain_text("GET /items")
+            expect_tokyo_time(denied.locator("td[title]"))
             capture(user, "access", "グラフから開いた同じ時間帯のアクセスログ")
             with user.expect_download() as saved:
                 user.get_by_role("button", name="アクセスログをダウンロード").click()

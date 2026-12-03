@@ -7,7 +7,7 @@ from typing import Any
 from actions.requests import decide, save_guidelines
 from content.button_style import button_classes
 from content.input_rules import input_rule
-from content.portal_labels import ACTIONS, LABEL
+from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS
 from js import document
 from puepy import t
 from routing.portal_navigation import go
@@ -97,27 +97,23 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                 with t.td():
                     acts = (
                         {
-                            "pending": [("承認", "approve"), ("却下", "reject")],
-                            "approved": [("権限を取り消す", "revoke")],
+                            "pending": ("approve", "reject"),
+                            "approved": ("revoke",),
                         }
                         if incoming
-                        else {"pending": [("申請を取り下げる", "withdraw")]}
-                    ).get(row["status"], [])
+                        else {"pending": ("withdraw",)}
+                    ).get(row["status"], ())
                     if acts:
-                        label = {
-                            "approve": "承認・却下理由",
-                            "withdraw": "取下げ理由",
-                            "revoke": "取消理由",
-                        }[acts[0][1]]
+                        label = REQUEST_ACTIONS[acts[0]].reason
                         field(
                             f"{row.get('asset_name') or row['asset_id']}の{label}",
                             "reason-" + row["id"],
                             required=input_rule("decision-reason"),
                         )
                         with t.div(classes="btn-grouping"):
-                            for title, op in acts:
+                            for op in acts:
                                 btn(
-                                    title,
+                                    REQUEST_ACTIONS[op].button,
                                     decide,
                                     row,
                                     op,

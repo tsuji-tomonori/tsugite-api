@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from content.access_log_display import local_time
+from content.portal_labels import DEVICE_TIME
 from puepy import t
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx
@@ -47,7 +48,7 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
             t.summary("データを表で確認")
             with t.div(classes="table-scroll"), t.table():
                 with t.thead(), t.tr():
-                    for title in ("期間の開始", MEASURES[key], "記録"):
+                    for title in (f"期間の開始（{DEVICE_TIME}）", MEASURES[key], "記録"):
                         t.th(title)
                 with t.tbody():
                     for p in pts:
