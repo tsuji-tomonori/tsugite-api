@@ -10,6 +10,7 @@ from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
 from components.tag_picker import merged_tags
+from content.portal_labels import DRAFT_SAVED, PUBLISHED_SAVED
 from js import document, window
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
@@ -159,11 +160,7 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
     if publish_now and not asset["published"]:
         await publication(asset)
     else:
-        ctx["message"] = (
-            "掲載内容を保存しました"
-            if asset["published"]
-            else "下書きを保存しました。仕様を確認して公開してください。"
-        )
+        ctx["message"] = PUBLISHED_SAVED if asset["published"] else DRAFT_SAVED
 
 
 async def load_directory(_page: str) -> None:
