@@ -77,7 +77,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | CloudFront は既存ポリシーでもハイブリッド鍵交換に対応する。クライアントの TLS 実装・提示グループにも依存する。 |
 | 変更容易性・影響 | 観測は容易。全接続での強制は別途評価が必要。HTTPS 化や TLS 1.3 の採用だけでは、接続ごとの鍵交換方式は確定しない。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L16)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
 | 移行時の追加検証 | 対応端末と従来端末で静的ページと API を開き、TLS バージョン、選択グループ、フォールバックを記録する。CloudFront-Viewer-TLS-Details の keyExchange が観測候補。 |
 | 公式資料 | [CloudFront の閲覧者側 TLS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html)、[鍵交換の観測](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html)、[FIPS 203・204・205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) |
 
@@ -92,7 +92,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | 既定の *.cloudfront.net 証明書は AWS が管理する。AWS の仕様では既定証明書のセキュリティポリシーは TLSv1。これは実接続の TLS バージョンを表さない。 |
 | 変更容易性・影響 | 難。既定証明書の鍵種別や発行チェーンはアプリで選択できない。独自ドメインへの移行には証明書、DNS、クライアント互換性の検証が伴う。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L16) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
 | 移行時の追加検証 | 対象ホストの証明書チェーン、鍵種別、署名方式、名前照合を対応ブラウザーごとに記録する。 |
 | 公式資料 | [CloudFront の証明書とポリシー](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesGeneral.html)、[鍵交換の観測](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html)、[NIST IR 8547 最終版](https://csrc.nist.gov/pubs/ir/8547/final) |
 
@@ -107,7 +107,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | CloudFront のオリジン側 TLS 仕様と API Gateway の受入方式の双方に依存する。閲覧者側の対応発表はこの区間を保証しない。 |
 | 変更容易性・影響 | 中。両端と CDK が対応した後にオリジン設定を変更できる。互換性を失うと API 配信が失敗する。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L16)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
 | 移行時の追加検証 | 合成後の OriginSSLProtocols、配備後の CloudFront 経由 200、直アクセス 403 を確認する。実際の鍵交換はオリジン側の観測または AWS の区間別保証で確認する。 |
 | 公式資料 | [オリジン側 TLS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-ciphers-cloudfront-to-origin.html) |
 
@@ -122,7 +122,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | 署名と TLS 接続は CloudFront と S3 が管理する。OAC の always では S3 への通信に HTTPS を使う。 |
 | 変更容易性・影響 | アプリでの変更余地は小さい。OAC・バケットポリシーの変更は静的配信の可用性に影響する。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13)、[private_bucket](../../../packages/infra/src/components/storage.py#L9) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L16) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
 | 移行時の追加検証 | 合成時の OAC 署名と配信先の対応、配備後の静的ファイル取得および S3 の匿名取得拒否を確認する。 |
 | 公式資料 | [S3 オリジンアクセス制御](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)、[SigV4 の仕様](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html) |
 

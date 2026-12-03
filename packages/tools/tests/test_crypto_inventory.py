@@ -1,6 +1,6 @@
 """暗号技術台帳の再現性、根拠との対応、暗号設定の変更検知を検証する。"""
 
-import tomllib
+from copy import deepcopy
 
 import pytest
 
@@ -23,7 +23,7 @@ def test_unreviewed_algorithm_requires_reassessment(tmp_path):
     copytree(inventory.ROOT / package, tmp_path / package)
     path = tmp_path / package / "core/access_token.py"
     path.write_text(path.read_text().replace('algorithms=["HS256"]', 'algorithms=["HS384"]'))
-    catalog = tomllib.loads(inventory.CATALOG.read_text())
+    catalog = deepcopy(inventory.CATALOG)
     facts = catalog["reviewed"] | inventory.authentication(tmp_path)
     with pytest.raises(ValueError, match="再照合.*core/access_token.resolve"):
         inventory.render(facts, catalog, inventory.ROOT)

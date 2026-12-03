@@ -13,9 +13,10 @@ from aws_cdk.assertions import Template
 
 from packages.infra.src.components import delivery
 
+from .crypto_assessment import CATALOG
+
 ROOT = Path(__file__).resolve().parents[3]
 PAGE = Path("security/cryptography.md")
-CATALOG = Path(__file__).with_suffix(".toml")
 
 
 def authentication(root):
@@ -131,8 +132,7 @@ def render(facts, catalog, root):
 
 
 def generate(out=ROOT / "docs/generated"):
-    catalog = tomllib.loads(CATALOG.read_text(encoding="utf-8"))
-    document = render(authentication(ROOT) | delivery_facts(), catalog, ROOT)
+    document = render(authentication(ROOT) | delivery_facts(), CATALOG, ROOT)
     target = out / PAGE
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(document, encoding="utf-8", newline="\n")

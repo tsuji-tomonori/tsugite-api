@@ -31,7 +31,7 @@ packages/infra/app.py packages/infra/cdk.json packages/infra/src/**/*.py package
 packages/infra/tests/cdk_nag_baseline.json packages/infra/tests/cloudformation_snapshot.json packages/infra/tests/legacy_resources.json
 packages/backend/src/app/authorization/bindings.toml packages/backend/src/app/authorization/portal.cedar
 packages/backend/src/app/authorization/invocation.cedar
-packages/tools/testing/mutations/*.py packages/tools/design/crypto_inventory.toml
+packages/tools/testing/mutations/*.py
 packages/tools/ci/*.sh packages/tools/testing/*.sh packages/tools/testing/openapi-lint/ibm.cjs
 packages/tools/testing/openapi-lint/redocly.yaml packages/tools/vendor/git-secrets/git-secrets
 packages/tools/vendor/git-secrets/LICENSE.txt packages/tools/vendor/git-secrets/NOTICE.txt
