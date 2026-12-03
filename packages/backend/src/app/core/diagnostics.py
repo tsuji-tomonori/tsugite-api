@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 from time import monotonic
 
 import yaml
-from app.core.log_record import INVOKE_ROUTE, log_record
 from app.core.spec_yaml import load_spec
 from fastapi import HTTPException
 from tsugite_logging import enrich
+from tsugite_logging.record import INVOKE_ROUTE, log_record
 
 logger = logging.getLogger("tsugite.access")
 logger.setLevel(logging.INFO)

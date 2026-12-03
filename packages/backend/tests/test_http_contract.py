@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock
 
+from app.authorization.policy import API_ACTIONS
 from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.session import session
 
@@ -14,6 +15,8 @@ def test_backend_contract_responses(portal, monkeypatch):
     app = portal.app
     document = app.openapi()
     identity = headers(portal, "admin")
+    provider = headers(portal, "provider")
+    asset = portal.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()
     routes = {
         (r.path_format, method.lower()): r
         for r in iter_route_contexts(app.routes)
@@ -30,6 +33,9 @@ def test_backend_contract_responses(portal, monkeypatch):
             if "422" in operation["responses"]:
                 invalid, kwargs = validation_request(path, operation)
                 request_headers = {**identity, **kwargs.pop("headers", {})}
+                if API_ACTIONS.get(f"{method.upper()} {path}") == "asset_owner":
+                    invalid = invalid.replace("/apis/test", "/apis/" + asset["id"])
+                    request_headers.update(provider)
                 assert (
                     portal.request(method, invalid, headers=request_headers, **kwargs).status_code == 422
                 ), (method, path)

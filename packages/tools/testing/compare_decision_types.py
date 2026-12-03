@@ -81,7 +81,7 @@ def commands(directory: Path, upstream: bool) -> dict[str, list[str]]:
     mypy_config = str(project / "pyproject.toml")
     if upstream:
         # 同じ仮想環境・検索パスを使い、ローカルスタブだけを外す。
-        extra = [str((project / path).resolve()) for path in ("../src", "../../backend/src/app/core")]
+        extra = [str((project / path).resolve()) for path in ("../src", "../../logging/src")]
         empty = directory / "empty"
         empty.mkdir()
         pyright_file = directory / "pyrightconfig.json"

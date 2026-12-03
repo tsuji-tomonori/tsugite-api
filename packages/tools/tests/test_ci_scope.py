@@ -400,7 +400,11 @@ def test_shared_build_and_runtime_changes_select_consumers():
         "tests/e2e/browser/conftest.py": ci.FULL,
         "packages/tools/testing/mutation_test.py": {ci.TOOLS},
         "packages/tools/design/infra_translate.py": {ci.TOOLS, "infra_design"},
-        "packages/backend/src/tsugite_logging/__init__.py": {
+        "packages/logging/src/tsugite_logging/__init__.py": {
+            "packages/logging/tests",
+            ci.FRONTEND,
+            ci.BROWSER,
+            "design",
             ci.API_AUTH,
             ci.BACKEND,
             ci.AGENT,

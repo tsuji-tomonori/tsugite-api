@@ -49,7 +49,15 @@ class CatalogStack(Stack):
         alerts = LambdaAlerts(self, "Ops")
         database = CatalogDatabase(self, "Database")
         runtime = ApiRuntime(
-            self, "Runtime", database.cluster, param, code, auth_code, dependency_code, alerts.group
+            self,
+            "Runtime",
+            database.cluster,
+            param,
+            code,
+            auth_code,
+            dependency_code,
+            fn.Code.from_asset(str(ROOT / "build/logging-layer.zip")),
+            alerts.group,
         )
         chat = PortalChat(
             self,
@@ -58,6 +66,7 @@ class CatalogStack(Stack):
             database.cluster,
             fn.Code.from_asset(str(ROOT / "build/chat-worker")),
             runtime.dependencies,
+            runtime.logging_layer,
             alerts.group,
         )
         sample = {}
@@ -93,7 +102,17 @@ class CatalogStack(Stack):
         )
         delivery = PortalDelivery(self, "Portal", prefix, gateway.api, runtime.origin_secret)
         identity = PortalIdentity(self, "Identities", projects, delivery.url)
-        UpstreamBindings(self, "Bindings", cfg, not config_file, projects, identity, runtime.role, param)
+        UpstreamBindings(
+            self,
+            "Bindings",
+            cfg,
+            not config_file,
+            projects,
+            identity,
+            runtime.role,
+            param,
+            runtime.logging_layer,
+        )
         alerts.subscribe()
         preserve_logical_ids(self)
         record_releases(self)

@@ -31,12 +31,6 @@ def stage():
             (target / "manifest.json").write_text(
                 json.dumps({role: manifest[role] for role in ("tool", "generate")}), encoding="utf-8"
             )
-        shutil.copy2(ROOT / "packages/backend/src/app/core/log_record.py", target)
-        shutil.copytree(
-            ROOT / "packages/backend/src/tsugite_logging",
-            target / "tsugite_logging",
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
 
 
 def build():
@@ -99,8 +93,10 @@ def build():
         shutil.copytree(llm, target)
         (target / "manifest.json").write_text(json.dumps({role: manifest[role]}), encoding="utf-8")
     build_decision_weights()
-    check_package_size(decision, ["decision-model-layer.zip", "decision-weights-layer.zip"])
-    check_package_size(llm, ["model-sdk-layer.zip"])
+    check_package_size(
+        decision, ["logging-layer.zip", "decision-model-layer.zip", "decision-weights-layer.zip"]
+    )
+    check_package_size(llm, ["logging-layer.zip", "model-sdk-layer.zip"])
 
 
 def check_package_size(target, layers):

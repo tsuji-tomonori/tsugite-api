@@ -8,8 +8,8 @@ from typing import Any
 from urllib.parse import parse_qs, quote, urlencode
 
 from js import window
-from log_record import SCREENS, log_record
 from pyodide.http import pyfetch
+from tsugite_logging.record import SCREENS, log_record
 
 store = window.portalSession
 prefix = "/api"

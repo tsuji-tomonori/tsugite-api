@@ -20,7 +20,6 @@ class Screen:
     load_data: Callable[[str], Awaitable[None]] | None = None
     group: str = ""
     order: int = 0
-    visible: Callable[[dict[str, Any]], bool] = lambda user: True
     parent: str = ""
     description: str = ""
     heading_action: Callable[[], object] | None = None
@@ -32,6 +31,10 @@ class Screen:
     examples: dict[str, Callable[[], None]] = field(default_factory=dict)
 
     restore_history: Callable[[], bool] | None = None
+
+    def visible(self, user: dict[str, Any]) -> bool:
+        """サーバーが許可した画面を表示する。"""
+        return self.path in user.get("allowed_screens", ())
 
     def page_title(self) -> str:
         """現在の画面名を返す。"""

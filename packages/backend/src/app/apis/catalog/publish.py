@@ -42,8 +42,6 @@ def set_suspension(
     actor: User,
     db: DB,
 ):
-    if not actor.admin:
-        raise HTTPException(403)
     asset = record(db, key)
     if bool(asset.suspended) != suspended:
         asset.suspended = suspended
@@ -69,8 +67,6 @@ def publish(
     db: DB,
 ):
     a = record(db, key)
-    if a.owner not in actor.owners:
-        raise HTTPException(403)
     if published and not a.published and not a.publication_request:
         rules = publication_policy(db)
         state = {}
@@ -124,8 +120,6 @@ def read_publication_policy(actor: User, db: DB):
     responses=domain_errors(409, 503),
 )
 def configure_publication_policy(data: PublicationPolicy, request: Request, actor: User, db: DB):
-    if not actor.admin:
-        raise HTTPException(403)
     validate_flow(db, data.flow)
     data.steps = validate_steps(db, data.steps)
     row = db.get(DirectoryTree, "publication")

@@ -45,7 +45,10 @@ def resources(aws, tmp_path_factory):
         resources[name]["Properties"]["Environment"]["Variables"]["PORTAL_RUNTIME_ROLE"]["Fn::GetAtt"][0]
         for name in sample_ids
     )
-    ids = sample_ids | role_ids
+    (logging_id,) = {
+        ref["Ref"] for name in sample_ids for ref in resources[name]["Properties"]["Layers"]
+    }
+    ids = sample_ids | role_ids | {logging_id}
     selected = {k: v for k, v in resources.items() if v["Type"] in kinds or k in ids}
 
     for resource in selected.values():
@@ -64,6 +67,10 @@ def resources(aws, tmp_path_factory):
         archive_base = archive_dir / Path(key).stem
         archive = shutil.make_archive(str(archive_base), "zip", assembly / source["path"])
         s3.upload_file(archive, asset_bucket, key)
+    content = selected[logging_id]["Properties"]["Content"]
+    logging_zip = assembly / manifest[Path(content["S3Key"]).stem]["source"]["path"]
+    s3.upload_file(str(logging_zip), asset_bucket, content["S3Key"])
+    content["S3Bucket"] = asset_bucket
     for name in sample_ids:
         selected[name]["Properties"]["Code"]["S3Bucket"] = asset_bucket
     stack = aws.client("cloudformation")
@@ -105,5 +112,6 @@ def resources(aws, tmp_path_factory):
         )
         waiter.wait(FunctionName=name, WaiterConfig={"Delay": 1, "MaxAttempts": 30})
         physical[name] = name
+    physical["logging-package"] = logging_zip
     physical["sample-package"] = package_zip
     return physical

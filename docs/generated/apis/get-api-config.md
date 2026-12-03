@@ -6,7 +6,7 @@ GET `/api/config`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `config_api_config_get` · [config:45](../../../packages/backend/src/app/main.py#L45)
+共通 · `config_api_config_get` · [config:46](../../../packages/backend/src/app/main.py#L46)
 
 ## 入力
 

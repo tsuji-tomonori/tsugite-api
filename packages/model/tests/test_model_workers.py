@@ -14,7 +14,10 @@ MODELS = ROOT / "packages/model/src"
 
 
 def load_worker(name, monkeypatch, **dependencies):
-    monkeypatch.syspath_prepend(str(ROOT / "packages/backend/src/app/core"))
+    # 切り戻し試験では同じテストをライブラリ分割前のソースでも実行する。
+    legacy_record = ROOT / "packages/backend/src/app/core/log_record.py"
+    if legacy_record.is_file():
+        monkeypatch.syspath_prepend(str(legacy_record.parent))
     for module, replacement in dependencies.items():
         if module == "model_runtime":
             replacement.logged_model.side_effect = lambda handler: handler

@@ -2,16 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from components.catalog_interest import interest_view, load_interest
 from routing.screen_registry import Screen
-
-
-def visible(user: dict[str, Any]) -> bool:
-    """閲覧できる組織がある利用者にメニューを表示する。"""
-    return bool(user.get("can_view_interest"))
-
 
 SCREENS = (
     Screen(
@@ -21,7 +13,6 @@ SCREENS = (
         load_interest,
         group="組織・管理",
         order=71,
-        visible=visible,
         clear_on_load=("interest_report",),
     ),
 )

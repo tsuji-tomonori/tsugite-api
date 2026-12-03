@@ -25,111 +25,111 @@
           [
             "{\"migration\":{\"commit\":\"",
             {
-              "Ref": "DatabaseMigrationCurrentVersionDDA7F3241238d10114b2fc56e41773cf95c158ceCommit"
+              "Ref": "DatabaseMigrationCurrentVersionDDA7F3242cbd03f01c0326fe063e795ce18ec953Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "DatabaseMigrationCurrentVersionDDA7F3241238d10114b2fc56e41773cf95c158ce",
+                "DatabaseMigrationCurrentVersionDDA7F3242cbd03f01c0326fe063e795ce18ec953",
                 "Version"
               ]
             },
             "\"},\"backend\":{\"commit\":\"",
             {
-              "Ref": "RuntimeApiCurrentVersion898CCA4B18607fdfd637c03cd0db0a0f41c443f1Commit"
+              "Ref": "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "RuntimeApiCurrentVersion898CCA4B18607fdfd637c03cd0db0a0f41c443f1",
+                "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695",
                 "Version"
               ]
             },
             "\"},\"api-auth\":{\"commit\":\"",
             {
-              "Ref": "RuntimeAccessCurrentVersionBE034E2A03a7a1cdc263ff95270d2bf2dddfe800Commit"
+              "Ref": "RuntimeAccessCurrentVersionBE034E2A7716f53167b0f63afef71ded05a505e2Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "RuntimeAccessCurrentVersionBE034E2A03a7a1cdc263ff95270d2bf2dddfe800",
+                "RuntimeAccessCurrentVersionBE034E2A7716f53167b0f63afef71ded05a505e2",
                 "Version"
               ]
             },
             "\"},\"chat-worker\":{\"commit\":\"",
             {
-              "Ref": "ChatWorkerCurrentVersionCFF833B29cea6473bd695515dcee8aee3270d204Commit"
+              "Ref": "ChatWorkerCurrentVersionCFF833B258b3147ac63861c73605c7a2b4520855Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "ChatWorkerCurrentVersionCFF833B29cea6473bd695515dcee8aee3270d204",
+                "ChatWorkerCurrentVersionCFF833B258b3147ac63861c73605c7a2b4520855",
                 "Version"
               ]
             },
             "\"},\"decision\":{\"commit\":\"",
             {
-              "Ref": "ChatDecisionCurrentVersion07AF862F93d4ed571d6b407b97dc23123828fe09Commit"
+              "Ref": "ChatDecisionCurrentVersion07AF862F99f70d9f8a6945cc3bb6c5f422835a0fCommit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "ChatDecisionCurrentVersion07AF862F93d4ed571d6b407b97dc23123828fe09",
+                "ChatDecisionCurrentVersion07AF862F99f70d9f8a6945cc3bb6c5f422835a0f",
                 "Version"
               ]
             },
             "\"},\"tool\":{\"commit\":\"",
             {
-              "Ref": "ChatToolCurrentVersion49722303bcf1ee0ed523c330bfe8cb267ed68a3bCommit"
+              "Ref": "ChatToolCurrentVersion497223037ed18ec59f52e0527246554a11b108c3Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "ChatToolCurrentVersion49722303bcf1ee0ed523c330bfe8cb267ed68a3b",
+                "ChatToolCurrentVersion497223037ed18ec59f52e0527246554a11b108c3",
                 "Version"
               ]
             },
             "\"},\"generate\":{\"commit\":\"",
             {
-              "Ref": "ChatGenerateCurrentVersion56C6F4D9702e2836134255977d56eff233ce2bccCommit"
+              "Ref": "ChatGenerateCurrentVersion56C6F4D9cd075207fabd329f157df45013df0ad5Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "ChatGenerateCurrentVersion56C6F4D9702e2836134255977d56eff233ce2bcc",
+                "ChatGenerateCurrentVersion56C6F4D9cd075207fabd329f157df45013df0ad5",
                 "Version"
               ]
             },
             "\"},\"sample-sandbox\":{\"commit\":\"",
             {
-              "Ref": "BindingsSampleCurrentVersionE902B046fa6dac20d2c49ae6cd56b76a465efcdcCommit"
+              "Ref": "BindingsSampleCurrentVersionE902B04628477130842517be3b7c76c7f15e82acCommit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsSampleCurrentVersionE902B046fa6dac20d2c49ae6cd56b76a465efcdc",
+                "BindingsSampleCurrentVersionE902B04628477130842517be3b7c76c7f15e82ac",
                 "Version"
               ]
             },
             "\"},\"sample-staging\":{\"commit\":\"",
             {
-              "Ref": "BindingsStagingSampleCurrentVersion943F835Ff0ddeab74601eafdbfc3d3f3ec0252a1Commit"
+              "Ref": "BindingsStagingSampleCurrentVersion943F835Fd4b7244a27be24ab071437c4c2e472a2Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsStagingSampleCurrentVersion943F835Ff0ddeab74601eafdbfc3d3f3ec0252a1",
+                "BindingsStagingSampleCurrentVersion943F835Fd4b7244a27be24ab071437c4c2e472a2",
                 "Version"
               ]
             },
             "\"},\"sample-production\":{\"commit\":\"",
             {
-              "Ref": "BindingsProductionSampleCurrentVersionA910A07Cb0622d94f0f3c5e959e7d175b6aad44cCommit"
+              "Ref": "BindingsProductionSampleCurrentVersionA910A07C4a8dfee3d00a08eb9e9d628c5f5407f7Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "BindingsProductionSampleCurrentVersionA910A07Cb0622d94f0f3c5e959e7d175b6aad44c",
+                "BindingsProductionSampleCurrentVersionA910A07C4a8dfee3d00a08eb9e9d628c5f5407f7",
                 "Version"
               ]
             },
@@ -188,11 +188,11 @@
     "ApiF70053CD": "AWS::Lambda::Function",
     "Auditors": "AWS::Cognito::UserPoolGroup",
     "BindingsProductionSample181511EB": "AWS::Lambda::Function",
-    "BindingsProductionSampleCurrentVersionA910A07Cb0622d94f0f3c5e959e7d175b6aad44c": "AWS::Lambda::Version",
+    "BindingsProductionSampleCurrentVersionA910A07C4a8dfee3d00a08eb9e9d628c5f5407f7": "AWS::Lambda::Version",
     "BindingsProductionSampleServiceRole4AC78C87": "AWS::IAM::Role",
     "BindingsProductionSamplesampleproductionB0A48AC0": "AWS::Lambda::Alias",
     "BindingsSampleAccessLog6896C7E7": "AWS::Logs::LogGroup",
-    "BindingsSampleCurrentVersionE902B046fa6dac20d2c49ae6cd56b76a465efcdc": "AWS::Lambda::Version",
+    "BindingsSampleCurrentVersionE902B04628477130842517be3b7c76c7f15e82ac": "AWS::Lambda::Version",
     "BindingsSampleGateway7920B20B": "AWS::ApiGatewayV2::Api",
     "BindingsSampleGatewayANYproduction52055912": "AWS::ApiGatewayV2::Route",
     "BindingsSampleGatewayANYproductionProductionSampleIntegration5D341C95": "AWS::ApiGatewayV2::Integration",
@@ -212,14 +212,14 @@
     "BindingsSampleGatewayDefaultStage6BE2CF12": "AWS::ApiGatewayV2::Stage",
     "BindingsSamplesamplesandbox79763D16": "AWS::Lambda::Alias",
     "BindingsStagingSample55F4FE1F": "AWS::Lambda::Function",
-    "BindingsStagingSampleCurrentVersion943F835Ff0ddeab74601eafdbfc3d3f3ec0252a1": "AWS::Lambda::Version",
+    "BindingsStagingSampleCurrentVersion943F835Fd4b7244a27be24ab071437c4c2e472a2": "AWS::Lambda::Version",
     "BindingsStagingSampleServiceRoleBB2519F8": "AWS::IAM::Role",
     "BindingsStagingSamplesamplestaging780DC128": "AWS::Lambda::Alias",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92": "AWS::Lambda::Function",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleBA21DBC1": "AWS::IAM::Role",
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiBServiceRoleDefaultPolicy96C3E726": "AWS::IAM::Policy",
     "Database": "AWS::DSQL::Cluster",
-    "DatabaseMigrationCurrentVersionDDA7F3241238d10114b2fc56e41773cf95c158ce": "AWS::Lambda::Version",
+    "DatabaseMigrationCurrentVersionDDA7F3242cbd03f01c0326fe063e795ce18ec953": "AWS::Lambda::Version",
     "DatabaseMigrationmigration0DA171FD": "AWS::Lambda::Alias",
     "Gateway43CB3636": "AWS::ApiGatewayV2::Api",
     "GatewayANYapiinvokeproxyBD262200": "AWS::ApiGatewayV2::Route",
@@ -263,11 +263,12 @@
     "PortalDF61C365": "AWS::CloudFront::Distribution",
     "PortalOrigin1S3OriginAccessControl8908121C": "AWS::CloudFront::OriginAccessControl",
     "PortalSettings3D69E125": "AWS::SSM::Parameter",
-    "RuntimeAccessCurrentVersionBE034E2A03a7a1cdc263ff95270d2bf2dddfe800": "AWS::Lambda::Version",
+    "RuntimeAccessCurrentVersionBE034E2A7716f53167b0f63afef71ded05a505e2": "AWS::Lambda::Version",
     "RuntimeAccessapiauthB5993954": "AWS::Lambda::Alias",
-    "RuntimeApiCurrentVersion898CCA4B18607fdfd637c03cd0db0a0f41c443f1": "AWS::Lambda::Version",
+    "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695": "AWS::Lambda::Version",
     "RuntimeApibackendB75BF9B8": "AWS::Lambda::Alias",
     "RuntimeDependencies72FC0EEE": "AWS::Lambda::LayerVersion",
+    "RuntimeLogging8545714B": "AWS::Lambda::LayerVersion",
     "RuntimeRoleDefaultPolicy31263C89": "AWS::IAM::Policy",
     "RuntimeRoleFD8790A4": "AWS::IAM::Role",
     "RuntimeSpecifications07BBFA98": "AWS::S3::Bucket",

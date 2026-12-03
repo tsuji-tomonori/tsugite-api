@@ -98,3 +98,30 @@ def test_model_package_limit_includes_all_uncompressed_layers(tmp_path, monkeypa
         code.truncate(250 * 1024**2 - 2048)
         with pytest.raises(ValueError, match="package limit"):
             build_chat.check_package_size(target, layers)
+
+
+def test_logging_wheel_layer_is_reproducible(tmp_path):
+    """共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。"""
+    import subprocess
+    import sys
+
+    build_backend.build_logging_layer(tmp_path)
+    archive = tmp_path / "logging-layer.zip"
+    original = archive.read_bytes()
+    build_backend.build_logging_layer(tmp_path)
+    assert archive.read_bytes() == original
+    with ZipFile(archive) as layer:
+        layer.extractall(tmp_path)
+    subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv[1]); "
+            "from importlib.metadata import distribution; from tsugite_logging.record import log_record; "
+            "assert distribution('tsugite-logging').version; assert log_record('ok', source='test')['level'] == 'INFO'",
+            str(tmp_path / "python"),
+        ],
+        check=True,
+    )

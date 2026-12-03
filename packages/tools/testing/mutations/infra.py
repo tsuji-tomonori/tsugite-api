@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "infra",
+        "仕様保存バケットだけ共通の公開防止設定を外す",
+        "packages/infra/src/components/runtime.py",
+        'archive = private_bucket(self, "Specifications", versioned=True)',
+        'from aws_cdk import aws_s3 as s3\n        archive = s3.Bucket(self, "Specifications", versioned=True)',
+        "packages/infra/tests/test_stack.py::test_access_boundaries",
+    ),
+    Mutation(
         "lambda-alerts",
         "上限を超えた障害ログの後半を失う",
         "packages/infra/src/ops/notify.py",

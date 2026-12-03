@@ -4,9 +4,10 @@ import json
 import sys
 from contextlib import redirect_stdout
 from io import StringIO
+from pathlib import Path
 
 # 起動オプション -I -S により、開発環境のsite-packagesは使用しない。
-sys.path.insert(0, sys.argv[1])
+sys.path[:0] = [sys.argv[1], str(Path(sys.argv[1]) / "opt/python")]
 from sample_api.main import handler  # noqa: E402
 
 for event in json.load(sys.stdin):

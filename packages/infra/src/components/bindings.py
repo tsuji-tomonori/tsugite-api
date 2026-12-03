@@ -21,7 +21,18 @@ def sample_target(environment):
 
 
 class UpstreamBindings(Construct):
-    def __init__(self, scope: Construct, key: str, cfg, include_sample, projects, identity, role, param):
+    def __init__(
+        self,
+        scope: Construct,
+        key: str,
+        cfg,
+        include_sample,
+        projects,
+        identity,
+        role,
+        param,
+        logging_layer,
+    ):
         super().__init__(scope, key)
         targets = dict(cfg.get("targets", {}))
         if include_sample:
@@ -51,6 +62,7 @@ class UpstreamBindings(Construct):
                     runtime=EVENT_PYTHON,
                     handler="sample_api.main.handler",
                     code=fn.Code.from_asset(str(ROOT / "build/sample-api")),
+                    layers=[logging_layer],
                     memory_size=256,
                     environment={
                         "SAMPLE_GATEWAY_PREFIX": "/" + environment,

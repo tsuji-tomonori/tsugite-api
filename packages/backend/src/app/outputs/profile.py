@@ -27,6 +27,8 @@ class MetadataField(TypedDict):
 
 #: ログイン利用者の所属と権限
 class Profile(TypedDict):
+    #: 閲覧できる画面ルート
+    allowed_screens: list[str]
     #: 商品利用状況の閲覧権限
     can_view_interest: NotRequired[bool]
     #: ナビゲーションに表示するメタデータ項目

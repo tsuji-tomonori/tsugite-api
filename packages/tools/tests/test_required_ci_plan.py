@@ -239,7 +239,7 @@ def test_baseline_measurement_uses_clean_checkout(project, monkeypatch, per_suit
             marks=pytest.mark.case_detail("スタック全体の変更はインフラ単体と合成・監査を選ぶ"),
         ),
         pytest.param(
-            "packages/backend/src/app/core/log_record.py",
+            "packages/logging/src/tsugite_logging/record.py",
             ["types"],
             ["packages/agent/tests", "packages/backend/tests", "packages/tools/tests"],
             id="shared-logs",

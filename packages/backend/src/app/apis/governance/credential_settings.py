@@ -71,7 +71,7 @@ def get_operations(
     db: DB,
     actor: User,
 ):
-    asset = owner(db, key, actor)
+    asset = record(db, key)
     prefix = "person/" + key + "/"
     configured = {
         r.id[len(prefix) :]: json.loads(r.ops)
@@ -100,7 +100,7 @@ def set_operations(
     actor: User,
 ):
     request.state.target_subject_id = data.subject
-    asset = owner(db, key, actor)
+    asset = record(db, key)
     if data.operations is not None and not set(data.operations) <= set(operations(asset)):
         raise HTTPException(422, "仕様に含まれる操作を指定してください")
     identity = "person/" + key + "/" + data.subject
