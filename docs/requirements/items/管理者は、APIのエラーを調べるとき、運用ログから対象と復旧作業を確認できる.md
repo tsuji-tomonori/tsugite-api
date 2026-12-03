@@ -41,7 +41,15 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 > 実装検証 test_directory_temporarily_unavailable — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
 
+<!-- AC-06 -->
+アプリケーションの運用ログは共通の型で検証したJSONを1件ずつ出力する。運用担当者は、型から生成した項目表で項目名・和名・内容・出力条件・すべての列挙値を確認できる。
+
+> 実装検証 test_writer_rejects_invalid_records test_log_document_matches_contract — 表示のみ：出力前の検証結果と、保存したログ項目表が型からの再生成結果と一致することを確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/logging/tests/test_logging.py::test_writer_rejects_invalid_records`
+- 受入テスト `tests/architecture/logging/test_contract.py::test_log_document_matches_contract`
 
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable`
 
@@ -61,3 +69,4 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-01 バックエンドの予期しない500では、秘密情報を含む例外本文を除き、失敗したファイル・行・関数まで確認する。
 - 2026-12-01 利用者削除の障害ログの受入試験を、対象識別子からログイン名を解決する操作に合わせた。
+- 2026-12-04 AC-06 運用ログの出力と項目定義書を同じ型で照合し、独自形式の追加を検出する。

@@ -22,6 +22,10 @@ function check(name, isClass, path, line) {
 
 function visit(node, path) {
     if (!node || typeof node !== "object") return;
+    if (path.startsWith("packages/frontend/public/") && (
+        (node.type === "Identifier" && node.name === "console") ||
+        (node.type === "Literal" && node.value === "console")
+    )) errors.push(`${path}:${node.loc.start.line} ブラウザーのログは共通の出力関数を使ってください`);
     if (["ClassDeclaration", "ClassExpression", "FunctionDeclaration", "FunctionExpression"].includes(node.type) && node.id) {
         check(node.id.name, node.type.startsWith("Class"), path, node.loc.start.line);
     }

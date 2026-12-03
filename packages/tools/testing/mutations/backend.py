@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "logging-contract",
+        "追加項目と値の型の検証を外す",
+        "packages/logging/src/tsugite_logging/schema.py",
+        "if name not in fields or not matches(value, fields[name][0]):",
+        "if False:",
+        "packages/logging/tests/test_logging.py::test_writer_rejects_invalid_records",
+    ),
+    Mutation(
+        "logging-contract",
+        "ブラウザーで未検証の文字列を書き出す",
+        "packages/logging/src/tsugite_logging/record.py",
+        "sink(encode(record, LogRecord))",
+        "sink(str(record))",
+        "tests/architecture/logging/test_contract.py::test_application_logs_use_contract",
+    ),
+    Mutation(
         "output-contract",
         "分割した応答型から稼働状態の項目説明を外す",
         "packages/backend/src/app/outputs/portal.py",
