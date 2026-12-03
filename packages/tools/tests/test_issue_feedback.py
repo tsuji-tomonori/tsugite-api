@@ -1,0 +1,53 @@
+"""変更前後のJUnitからIssueの修正候補を評価する手順を検証する。"""
+
+import pytest
+
+from packages.tools.testing.issue_feedback import evaluate, main, outcomes
+
+
+def test_accepts_shared_reproduction(tmp_path, capsys):
+    """二件のIssueが同じ失敗から回復し、既存の成功を維持する候補だけを採用する。"""
+    xml = (
+        '<testsuite><testcase><properties><property name="nodeid" value="target"/></properties>'
+        '{result}</testcase><testcase><properties><property name="nodeid" value="keep"/>'
+        "</properties></testcase></testsuite>"
+    )
+    base, candidate = tmp_path / "base.xml", tmp_path / "next.xml"
+    base.write_text(xml.format(result="<failure/>"))
+    candidate.write_text(xml.format(result=""))
+    args = [str(base), str(candidate), "--issue", "119", "target", "--issue", "120", "target"]
+    assert main(args) == 0
+    output = capsys.readouterr().out
+    assert "#119 target" in output and "#120 target" in output and "1件の成功" in output
+    candidate.write_text(xml.format(result="<skipped/>"))
+    assert main(args) == 1
+    assert "#119・#120 target: failure → skipped" in capsys.readouterr().out
+
+
+def test_rejects_lost_success():
+    """対象が直っても元の成功が失敗や未実行になった場合は候補を棄却する。"""
+    before = {"fix": "failure", "keep": "pass", "other": "pass"}
+    result = evaluate(before, {"fix": "pass", "other": "failure"}, [["119", "fix"]])
+    assert len(result) == 2
+    assert "keep: pass → missing" in result[0] and "other: pass → failure" in result[1]
+
+
+def test_requires_comparable_observations(tmp_path):
+    """再現失敗・既存の成功・一意なケース識別子が欠ける証跡を拒否する。"""
+    assert evaluate({"a": "error"}, {"a": "pass"}, [["1", "a"]])
+    assert evaluate({"a": "failure"}, {"a": "pass"}, [["1", "a"]])
+    with pytest.raises(ValueError, match="番号"):
+        evaluate({}, {}, [["0", "a"]])
+    report = tmp_path / "report.xml"
+    for data in (
+        "<testsuite/>",
+        "<testsuite><testcase/></testsuite>",
+        "<testsuite>" + '<testcase><properties><property name="nodeid" value="a"/>'
+        "</properties></testcase>" * 2 + "</testsuite>",
+    ):
+        report.write_text(data)
+        with pytest.raises(ValueError, match="実行記録|一意"):
+            outcomes(report)
+    report.write_text("<")
+    with pytest.raises(SystemExit, match="2"):
+        main([str(report), str(report), "--issue", "1", "a"])
