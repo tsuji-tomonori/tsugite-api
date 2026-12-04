@@ -10,7 +10,7 @@ from playwright.sync_api import Locator, Page, expect, sync_playwright
 from pytest_given import given, then, when
 
 from tests.support.portal_server import ROOT
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, guide_image
 
 
 @contextmanager
@@ -213,15 +213,19 @@ def catalog_journey(
             capture(provider, "05-approved", "利用目的を追記した再申請に権限が付与された状態")
         with then("利用チームはスマートフォン幅でAPIを呼べる"):
             navigate(consumer, "自分の申請")
+            guide_image(consumer.get_by_role("button", name="APIを開く"), "status-3", "invoke-1")
             consumer.get_by_role("button", name="APIを開く").click()
             expect(consumer.get_by_role("heading", name="API Docs")).to_be_visible()
             item = consumer.locator(".doc-operation").filter(
                 has=consumer.locator("summary", has_text="GET /items/{sku}")
             )
             item.locator("summary").first.click()
+            guide_image(item.locator("summary").first, "invoke-2")
             run = item.get_by_role("button", name="短期認証で呼び出す")
+            guide_image(run, "invoke-5")
             run.click()
             expect(item.get_by_text("sku を入力してください")).to_be_visible()
+            guide_image(item.get_by_label("sku（path）"), "invoke-3")
             item.get_by_label("sku（path）").fill("TS-01")
             with consumer.expect_response(
                 lambda r: r.url.endswith("/invoke/stock-lookup/sandbox/finance/items/TS-01")

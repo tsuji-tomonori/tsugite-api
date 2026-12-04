@@ -128,12 +128,17 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
         assert len(items) == len(guide.walkthrough), guide.id
         ids = [el.getAttribute("id") for el in dom.getElementsByTagName("*") if el.hasAttribute("id")]
         assert len(ids) == len(set(ids)), guide.id
-        for step, item in zip(guide.walkthrough, items, strict=True):
+        for number, (step, item) in enumerate(zip(guide.walkthrough, items, strict=True), 1):
             instruction, figure = item.childNodes
             assert visible_text(instruction) == step.instruction
             assert figure.nodeName == "figure"
-            caption, preview = figure.childNodes
+            link, caption = figure.childNodes
+            image = link.getElementsByTagName("img")[0]
+            source = f"/guide-screens/{guide.id}-{number}.jpg"
+            assert image.getAttribute("src") == link.getAttribute("href") == source
+            assert image.getAttribute("alt") == step.location
             assert step.location in visible_text(caption)
+            preview = caption.getElementsByTagName("div")[0]
             assert preview.hasAttribute("inert")
             targets = {
                 el.getAttribute("data-guide-target")
