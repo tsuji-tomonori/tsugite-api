@@ -167,7 +167,7 @@ class ScreenCalls:
         key = (name, tuple(sorted((k, tuple(sorted(v))) for k, v in env.items())))
         if key not in self.memo:
             self.active.add(name)
-            returns = set()
+            returns: set[str] = set()
             self.block(name, fn.body, env, returns)
             self.active.remove(name)
             self.memo[key] = returns or {UNKNOWN}
@@ -254,8 +254,8 @@ class ScreenCalls:
                 args = self.arguments(scope, node.args, env)
                 keywords = {kw.arg: self.value(scope, kw.value, env) for kw in node.keywords if kw.arg}
                 self.follow(name, args, self.closure(scope, name, env), keywords)
-            for child in [*node.args, *(kw.value for kw in node.keywords)]:
-                self.visit(scope, child, env)
+            for argument in [*node.args, *(kw.value for kw in node.keywords)]:
+                self.visit(scope, argument, env)
             return
         if isinstance(node, (ast.Name, ast.Attribute)):
             name = self.symbol(scope, node, env)
