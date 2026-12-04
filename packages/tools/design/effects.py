@@ -14,6 +14,8 @@ from sqlglot.errors import SqlglotError
 from tsugite_db.models import Base
 from tsugite_db.source_docs import read_source
 
+from .reachability import arguments, known_arguments, reachable_nodes
+
 ROOT = Path(__file__).resolve().parents[3]
 FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
 SQL_PARSE_ERRORS = (ValueError, SqlglotError)
@@ -158,17 +160,12 @@ class SourceIndex:
         return ".".join([self.scopes[func].get(parts[0], parts[0]), *parts[1:]])
 
     @cache
-    def inspect(self, func, bindings=()):
-        node = self.functions[func]
+    def inspect(self, func, bindings=(), conditions=()):
+        known, reachable = reachable_nodes(self, func, conditions)
         facts = Facts()
         # Sort in source order so a reassignment on another branch adds a possible type.
         nodes = sorted(
-            (
-                n
-                for statement in node.body
-                if not isinstance(statement, FUNCTION)
-                for n in (statement, *body_nodes(statement))
-            ),
+            reachable,
             key=lambda n: (getattr(n, "lineno", 0), getattr(n, "col_offset", 0)),
         )
         types = defaultdict(set)
@@ -189,6 +186,16 @@ class SourceIndex:
                 else set()
             )
 
+        def constructor(expr):
+            if (
+                isinstance(expr, ast.Call)
+                and self.resolve(func, expr.func) == "type"
+                and len(expr.args) == 1
+                and not expr.keywords
+            ):
+                return entities(expr.args[0])
+            return model(expr)
+
         # A variable loaded on one branch and constructed on another can represent an UPDATE.
         assignments = defaultdict(list)
         for statement in nodes:
@@ -197,27 +204,22 @@ class SourceIndex:
                 for target in targets:
                     if isinstance(target, ast.Name):
                         assignments[target.id].append(statement.value)
-        constructed = {
-            key
-            for key, values in assignments.items()
-            if all(isinstance(value, ast.Call) and model(value.func) for value in values)
-        }
 
         def is_transient(expr):
             return (
                 isinstance(expr, ast.Name)
                 and expr.id in transient
                 or isinstance(expr, ast.Call)
-                and bool(model(expr.func))
+                and bool(constructor(expr.func))
             )
 
         def entities(expr):
             if isinstance(expr, ast.Name):
                 return types[expr.id] | model(expr)
             if isinstance(expr, ast.Call):
-                values = model(expr.func)
+                values = constructor(expr.func)
                 if name(expr.func) in ("db.get", "session.get", "select") and expr.args:
-                    values |= model(expr.args[0])
+                    values |= constructor(expr.args[0])
                 if name(expr.func) in ("db.scalar", "db.scalars") and expr.args:
                     query = expr.args[0]
                     # Predicates may reference other tables. Only the selected entity is returned.
@@ -233,6 +235,12 @@ class SourceIndex:
             if isinstance(expr, ast.IfExp):
                 return entities(expr.body) | entities(expr.orelse)
             return set()
+
+        constructed = {
+            key
+            for key, values in assignments.items()
+            if all(isinstance(value, ast.Call) and constructor(value.func) for value in values)
+        }
 
         def service(expr):
             if isinstance(expr, ast.Name):
@@ -286,16 +294,13 @@ class SourceIndex:
                 if candidate not in self.functions:
                     continue
                 target = self.functions[candidate]
-                names = [a.arg for a in [*target.args.posonlyargs, *target.args.args]]
                 args = part.args if candidate == full else part.args[1:]
-                values = [
-                    *zip(names, args),
-                    *((item.arg, item.value) for item in part.keywords if item.arg),
-                ]
+                values = arguments(target, args, part.keywords)
                 passed = tuple(
                     sorted({(k, table, is_transient(v)) for k, v in values for table in entities(v)})
                 )
-                facts.edges.add((candidate, passed))
+                conditions = known_arguments(target, args, part.keywords, known)
+                facts.edges.add((candidate, passed, conditions))
             arg = part.args[0] if part.args else None
             #: 指定されたカラムの値を更新
             if full == "setattr" and not is_transient(arg):
@@ -354,6 +359,8 @@ class SourceIndex:
                             else [argument]
                         ):
                             found |= entities(inner)
+                            if full in {"db.get", "session.get"}:
+                                found |= constructor(inner)
                 if not found and op != "R":
                     facts.unresolved.add((func, part.lineno, "ORM書込先"))
                 for table in found:
@@ -381,16 +388,16 @@ class SourceIndex:
 
     def trace(self, roots):
         result = Facts()
-        todo = [(func, ()) for func in roots]
+        todo = [(func, (), ()) for func in roots]
         seen = set()
         while todo:
             frame = todo.pop()
-            func, bindings = frame
+            func, bindings, conditions = frame
             if frame in seen or func not in self.functions:
                 continue
             seen.add(frame)
             result.calls.add(func)
-            facts = self.inspect(func, bindings)
+            facts = self.inspect(func, bindings, conditions)
             result.effects.update(facts.effects)
             result.status.update(facts.status)
             result.unresolved.update(facts.unresolved)
