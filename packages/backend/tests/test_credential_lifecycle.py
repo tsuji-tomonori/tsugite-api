@@ -132,7 +132,7 @@ def test_persistent_system_and_legacy_expiry(portal, monkeypatch):
 
 def test_interactive_exchange_requires_registered_credential(portal):
     """本人の認証情報との交換だけを許可し、失効・他人の認証情報・ログイン単独の実行を拒否する。"""
-    from app.apis.governance.credentials import ACCESS_TOKEN_TYPE, TOKEN_EXCHANGE
+    from app.apis.consumer.credentials import ACCESS_TOKEN_TYPE, TOKEN_EXCHANGE
 
     owner, user = (headers(portal, who) for who in ("provider", "consumer"))
     asset, _, path = approved(portal, owner, user)

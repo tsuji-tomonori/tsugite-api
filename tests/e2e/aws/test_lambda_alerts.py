@@ -5,6 +5,7 @@ import json
 
 from packages.infra.src.components.alerts import ERROR_FILTER
 from packages.infra.src.ops.notify import notify
+from tests.e2e.aws.failure_logs import failure_logs
 
 
 def test_lambda_error_filter(aws, record_property):
@@ -34,8 +35,8 @@ def test_lambda_error_filter(aws, record_property):
     )
 
 
-def test_sns_error_delivery(aws, record_property):
-    """配信バッチをS3に置き、SNSの購読先から元の障害本文とストリームURLを取得する。"""
+def test_sns_error_delivery(aws, record_property, monkeypatch, capsys):
+    """5種類の障害の実ログをフィルタからSNS購読先まで照合し、識別子と原因を追跡する。"""
     s3, sns, sqs = (aws.client(name) for name in ("s3", "sns", "sqs"))
     bucket = "tsugite-alert-test"
     s3.create_bucket(Bucket=bucket)
@@ -62,19 +63,27 @@ def test_sns_error_delivery(aws, record_property):
         },
     )
     sns.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=arn)
-    error = '{"status":503,"message":"保存先が応答しません"}'
-    batch = {
-        "messageType": "DATA_MESSAGE",
-        "logGroup": "/catalog",
-        "logStream": "api/stream",
-        "logEvents": [{"id": "acceptance-503", "message": error}],
-    }
-    s3.put_object(Bucket=bucket, Key="errors/batch", Body=gzip.compress(json.dumps(batch).encode()))
-    notify({"region": aws.region_name, "bucket": bucket, "key": "errors/batch", "topic": topic}, None)
-    delivery = sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=5)["Messages"][0]["Body"]
-    envelope = json.loads(delivery)
-    assert envelope["TopicArn"] == topic
-    message = envelope["Message"]
-    assert "log-group/$252Fcatalog/log-events/api$252Fstream" in message
-    assert message.partition("\n\n")[2] == error
-    record_property("observation", message)
+    logs = aws.client("logs")
+    for scenario, entry in failure_logs(monkeypatch, capsys):
+        error = json.dumps(entry, ensure_ascii=False)
+        result = logs.test_metric_filter(filterPattern=ERROR_FILTER, logEventMessages=[error])
+        assert [m["eventMessage"] for m in result["matches"]] == [error]
+        stream = f"{entry['lambda_name']}/{scenario}"
+        batch = {
+            "messageType": "DATA_MESSAGE",
+            "logGroup": "/catalog",
+            "logStream": stream,
+            "logEvents": [{"id": scenario, "message": error}],
+        }
+        key = "errors/" + scenario
+        s3.put_object(Bucket=bucket, Key=key, Body=gzip.compress(json.dumps(batch).encode()))
+        notify({"region": aws.region_name, "bucket": bucket, "key": key, "topic": topic}, None)
+        delivery = sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=5)["Messages"][0]
+        envelope = json.loads(delivery["Body"])
+        assert envelope["TopicArn"] == topic
+        message = envelope["Message"]
+        assert "log-group/$252Fcatalog/log-events/" + stream.replace("/", "$252F") in message
+        assert f"イベントID {scenario}\n" in message
+        assert message.partition("\n\n")[2] == error
+        sqs.delete_message(QueueUrl=queue, ReceiptHandle=delivery["ReceiptHandle"])
+        record_property("observation", message)

@@ -180,7 +180,7 @@ def test_wrapped_history_label_keeps_action_rows(request: pytest.FixtureRequest)
         """)
         frontend = ROOT / "packages/frontend"
         page.add_style_tag(path=frontend / "public/ui.css")
-        page.add_style_tag(path=frontend / "src/web_app/pages/api_detail/listing_detail.css")
+        page.add_style_tag(path=frontend / "src/web_app/pages/discover/listing_detail.css")
         panel = page.locator(".operation-console")
         assert_action_rows(panel)
         page.set_viewport_size({"width": 240, "height": 640})

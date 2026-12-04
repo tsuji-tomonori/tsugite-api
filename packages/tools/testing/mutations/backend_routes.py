@@ -6,7 +6,7 @@ MUTATIONS = (
     Mutation(
         "cedar",
         "OpenAPIの許可条件をファイル生成時に捨てる",
-        "packages/tools/design/cedar.py",
+        "packages/tools/design/cedar_permissions.py",
         '"staticPolicies": {action: rule}',
         '"staticPolicies": {action: {**rule, "conditions": []}}',
         "tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi",
@@ -38,7 +38,7 @@ MUTATIONS = (
     Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
-        "packages/backend/src/app/apis/catalog/register.py",
+        "packages/backend/src/app/apis/provider/register.py",
         "if structural or env in changed:",
         "if True:",
         "packages/backend/tests/test_preflight.py::test_preview_listing_change",
@@ -46,7 +46,7 @@ MUTATIONS = (
     Mutation(
         "preflight",
         "承認試行で申請本人を候補から除く判定を外す",
-        "packages/backend/src/app/apis/catalog/flow_trial.py",
+        "packages/backend/src/app/apis/provider/flow_trial.py",
         "if s != data.applicant",
         "if True",
         "packages/backend/tests/test_preflight.py::test_trial_review_flow",
@@ -54,7 +54,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "従来キーの画面選択でセッション照合を省く",
-        "packages/backend/src/app/apis/governance/keys.py",
+        "packages/backend/src/app/apis/consumer/keys.py",
         "        require_binding(request, credentials.credentials)",
         "        pass",
         "packages/backend/tests/test_auth.py::test_browser_selected_legacy_key",
@@ -62,7 +62,7 @@ MUTATIONS = (
     Mutation(
         "managed-grants",
         "所属するだけでプロジェクトの利用権を取り消せる",
-        "packages/backend/src/app/apis/catalog/managed_grants.py",
+        "packages/backend/src/app/apis/organization/managed_grants.py",
         "actor.leads & ancestry(tree, [key])",
         "(actor.leads | actor.projects) & ancestry(tree, [key])",
         "packages/backend/tests/test_quint_grant_management.py::test_managed_grants",
@@ -70,7 +70,7 @@ MUTATIONS = (
     Mutation(
         "tag-preview",
         "プレビューから入力中の用途と説明を除外する",
-        "packages/backend/src/app/apis/catalog/register.py",
+        "packages/backend/src/app/apis/provider/register.py",
         "classify(data.name, data.summary, spec, tag_dictionary(db).definitions)",
         'classify(data.name, "", spec, tag_dictionary(db).definitions)',
         "packages/backend/tests/test_catalog_tags.py::test_tag_preview",
@@ -78,7 +78,7 @@ MUTATIONS = (
     Mutation(
         "recovery",
         "確定した問い合わせにも回答を書き込む",
-        "packages/backend/src/app/apis/inquiries.py",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
         "if row.answer is not None:",
         "if False:",
         "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
@@ -86,7 +86,7 @@ MUTATIONS = (
     Mutation(
         "recovery",
         "ボードの二列を独立した時点で読み取る",
-        "packages/backend/src/app/apis/inquiries.py",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
         "db.scalars(select(Inquiry).from_statement(ordered)).all()",
         "list(db.scalars(inquiry_page(actor, incoming, False, open_offset))) + list(db.scalars(inquiry_page(actor, incoming, True, answered_offset)))",
         "tests/recovery/test_inquiries.py::test_board_snapshot",
@@ -94,7 +94,7 @@ MUTATIONS = (
     Mutation(
         "recovery",
         "登録の再送で別の商品IDに仕様を書き込む",
-        "packages/backend/src/app/apis/catalog/register.py",
+        "packages/backend/src/app/apis/provider/register.py",
         'uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex',
         '__import__("uuid").uuid4().hex',
         "tests/recovery/test_writes.py::test_registration_retry",
@@ -102,7 +102,7 @@ MUTATIONS = (
     Mutation(
         "database-scale",
         "集計で認証拒否の件数を成功として数える",
-        "packages/backend/src/app/apis/governance/observability.py",
+        "packages/backend/src/app/apis/organization/metrics.py",
         "status.in_((401, 403, 429))",
         "status == 200",
         "packages/backend/tests/test_governance.py::test_admin_metrics_across_pages",
@@ -110,7 +110,7 @@ MUTATIONS = (
     Mutation(
         "task-board",
         "閲覧可能な共有問い合わせも対象外にする",
-        "packages/backend/src/app/apis/tasks.py",
+        "packages/backend/src/app/apis/tasks/tasks.py",
         "visible_inquiries(actor, actor.admin)",
         "visible_inquiries(actor, actor.admin).where(False)",
         "packages/backend/tests/test_task_links.py::test_shared_task_visibility",
@@ -118,7 +118,7 @@ MUTATIONS = (
     Mutation(
         "task-board",
         "運営の回答だけで確認待ちを完了にする",
-        "packages/backend/src/app/apis/inquiries.py",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
         "row.awaiting_confirmation = True",
         "row.awaiting_confirmation = False",
         "packages/backend/tests/test_quint_governance.py::test_private_inquiry_history",
@@ -126,7 +126,7 @@ MUTATIONS = (
     Mutation(
         "task-board",
         "回答の確定時に業務監査を記録しない",
-        "packages/backend/src/app/apis/inquiries.py",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
         'audit(db, actor, request, "inquiry.reply", "", row.id)',
         "pass",
         "packages/backend/tests/test_quint_governance.py::test_private_inquiry_history",
@@ -134,7 +134,7 @@ MUTATIONS = (
     Mutation(
         "task-board",
         "確認待ちの取得に完了列のページ位置を使う",
-        "packages/backend/src/app/apis/inquiries.py",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
         "offset(awaiting_offset or 0)",
         "offset(completed_offset or 0)",
         "packages/backend/tests/test_required_messages.py::test_confirmation_pages",
@@ -142,7 +142,7 @@ MUTATIONS = (
     Mutation(
         "task-board",
         "自動承認を本人の手動審査に含める",
-        "packages/backend/src/app/apis/governance/notifications.py",
+        "packages/backend/src/app/apis/tasks/notifications.py",
         '~((Event.action == "approve") & automatic)',
         "True",
         "packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history",
@@ -150,7 +150,7 @@ MUTATIONS = (
     Mutation(
         "table-crud",
         "返すトークンはそのままに短期トークン表の保存期限だけを発行時刻より前にする",
-        "packages/backend/src/app/apis/governance/credentials.py",
+        "packages/backend/src/app/apis/consumer/credentials.py",
         "                refresh_at,\n                end,",
         "                refresh_at,\n                issued - 1,",
         "packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime",
@@ -158,7 +158,7 @@ MUTATIONS = (
     Mutation(
         "admin-role",
         "最後の管理者の権限を剥奪できてしまう",
-        "packages/backend/src/app/apis/governance/admin_roles.py",
+        "packages/backend/src/app/apis/organization/admin_roles.py",
         "if admins == {subject}:",
         "if not admins:",
         "packages/backend/tests/test_quint_administrators.py::test_admin_role_handover",
@@ -174,7 +174,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "解除済みの所属を移管の競合に含める",
-        "packages/backend/src/app/apis/governance/unit_lifecycle.py",
+        "packages/backend/src/app/apis/organization/unit_lifecycle.py",
         "elif row.active and destination.active:",
         "elif row.active:",
         "packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects",
@@ -182,7 +182,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "名簿の一時障害を予期しない障害として返す",
-        "packages/backend/src/app/apis/governance/members.py",
+        "packages/backend/src/app/apis/organization/members.py",
         '503, "利用者を確認できませんでした。',
         '500, "利用者を確認できませんでした。',
         "packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable",
@@ -190,7 +190,7 @@ MUTATIONS = (
     Mutation(
         "publication",
         "接続を確認する前に最終承認の記録を確定する",
-        "packages/backend/src/app/apis/catalog/publish.py",
+        "packages/backend/src/app/apis/provider/publish.py",
         "            probe(target)",
         "            db.commit()\n            probe(target)",
         "packages/backend/tests/test_quint_publication.py::test_publication_review[publication.retryTest]",
@@ -198,7 +198,7 @@ MUTATIONS = (
     Mutation(
         "member-profile",
         "氏名と表示名の更新で監査イベントを書き込まない",
-        "packages/backend/src/app/apis/governance/profiles.py",
+        "packages/backend/src/app/apis/organization/profiles.py",
         'member_event(db, request, actor, action, subject, ", ".join(changes))',
         "pass",
         "packages/backend/tests/test_member_profiles.py::test_profile_edits_filter_directory_and_audit",
@@ -206,7 +206,7 @@ MUTATIONS = (
     Mutation(
         "audit-scope",
         "本人のアクセスログに同じプロジェクトの別人の呼び出しを含める",
-        "packages/backend/src/app/apis/governance/observability.py",
+        "packages/backend/src/app/apis/consumer/access_logs.py",
         "return AccessLog.actor == actor.subject",
         "return AccessLog.project.in_(actor.projects)",
         "packages/backend/tests/test_org_access.py::test_access_log_scopes",
@@ -214,7 +214,7 @@ MUTATIONS = (
     Mutation(
         "api-slug",
         "呼び出し先のAPI識別名をUUIDに解決しない",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/apis/consumer/gateway.py",
         "return record(db, asset_id or key)",
         "return record(db, key)",
         "packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named",
@@ -222,7 +222,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "利用者のワークスペースに未所属のプロジェクトを含める",
-        "packages/backend/src/app/apis/governance/directory.py",
+        "packages/backend/src/app/apis/organization/directory.py",
         '"units": visible_units,',
         '"units": list(tree.values()),',
         "packages/backend/tests/test_org_access.py::test_workspace_project_visibility",
@@ -238,7 +238,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "時間帯の呼び出し件数を旧ページサイズの500件で打ち切る",
-        "packages/backend/src/app/apis/governance/observability.py",
+        "packages/backend/src/app/apis/organization/metrics.py",
         'func.count().label("calls")',
         'case((func.count() > 500, 500), else_=func.count()).label("calls")',
         "packages/backend/tests/test_governance.py::test_admin_metrics_across_pages",

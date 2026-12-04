@@ -23,6 +23,8 @@ def test_formal_requirement_coverage():
     drivers = replay_functions(ROOT)
     assert set(drivers) == {path.stem for path in FORMAL.glob("*.qnt")}
     used = set()
+    formal_nodes = set()
+    business_nodes = set()
     report = [
         "# 用語・要件から検証方法をたどる",
         "",
@@ -73,14 +75,23 @@ def test_formal_requirement_coverage():
                         assert ref in cases, (path, ref)
                         for driver in drivers[ref.split(".")[0]]:
                             assert driver in nodes, (path, ref, driver, "再生先の受入テストがありません")
+                            formal_nodes.add((ref, driver))
                             report.append(f"- `{ref}` → `{driver}`　{reason}")
                         used.add(ref)
                     else:
                         matches = sorted(node for node in nodes if node.endswith("::" + ref))
                         assert matches, (path, ref)
+                        business_nodes.update(matches)
                         report.extend(f"- `{node}`　{reason}" for node in matches)
     assert referenced == nested, nested - referenced
     assert used == set(cases), f"要件に対応しないケース: {set(cases) - used}"
+    report.extend(
+        [
+            "",
+            f"形式ケースと再生先の組合せ　{len(formal_nodes)}件",
+            f"実装検証に指定したテスト関数　{len(business_nodes)}件（重複を除く）",
+        ]
+    )
     if destination := os.getenv("FORMAL_COVERAGE_REPORT"):
         index = ["", "## 用語索引", ""]
         index.extend(

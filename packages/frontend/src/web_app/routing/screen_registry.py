@@ -45,14 +45,16 @@ class Screen:
 def screens() -> dict[str, Screen]:
     """URLをキーに画面を自動登録する。"""
     by_path = {}
-    for module in iter_modules(pages.__path__):
-        if not module.ispkg or module.name == "login":
-            continue
-        feature = import_module(f"{pages.__name__}.{module.name}")
-        for screen in feature.SCREENS:
-            if screen.path in by_path:
-                raise ValueError(f"画面のルートが重複しています: {screen.path}")
-            by_path[screen.path] = screen
+    for group in pages.GROUPS:
+        package = import_module(f"{pages.__name__}.{group}")
+        for module in iter_modules(package.__path__, package.__name__ + "."):
+            if module.name == "pages.organization.login":
+                continue
+            feature = import_module(module.name)
+            for screen in feature.SCREENS:
+                if screen.path in by_path:
+                    raise ValueError(f"画面のルートが重複しています: {screen.path}")
+                by_path[screen.path] = screen
     return by_path
 
 
@@ -87,8 +89,7 @@ def menu(user: dict[str, Any]) -> dict[str, list[Screen]]:
                 )
             else:
                 entries.append(screen)
-    order = ("APIを探す", "APIを使う", "APIを提供する", "タスク", "組織・管理")
-    return {label: groups[label] for label in dict.fromkeys((*order, *groups)) if label in groups}
+    return {label: groups[label] for label in pages.GROUPS.values() if label in groups}
 
 
 def menu_shortcuts(groups: dict[str, list[Screen]]) -> list[tuple[str, str, str]]:
