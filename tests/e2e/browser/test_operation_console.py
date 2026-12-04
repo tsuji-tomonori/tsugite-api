@@ -12,6 +12,7 @@ from tests.e2e.browser.test_api_docs import delivery_service, delivery_spec
 from tests.support.catalog import headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import serve_portal
+from tests.support.screenshots import guide_image
 
 
 def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -111,12 +112,15 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
 
                 open_policy()
                 panel.get_by_label("対象の利用者").select_option(label="consumer（佐藤 花子）")
+                guide_image(panel.get_by_label("対象の利用者"), "operations-1")
                 panel.get_by_role("button", name="権限を表示").click()
                 open_policy()
+                guide_image(panel.get_by_role("button", name="参照だけを選ぶ"), "operations-2")
                 panel.get_by_role("button", name="参照だけを選ぶ").click()
                 expect(panel.get_by_role("checkbox", name="GET " + path)).to_be_checked()
                 expect(panel.get_by_role("checkbox", name="DELETE " + path)).not_to_be_checked()
                 panel.get_by_role("checkbox", name="POST " + path).check()
+                guide_image(panel.get_by_role("button", name="選んだ操作を保存"), "operations-3")
                 with owner.expect_response(
                     lambda r: r.url.endswith("/operation-policy") and r.request.method == "PUT"
                 ) as saved_policy:
@@ -140,6 +144,7 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 expect(docs.locator("summary").filter(has_text="DELETE " + path)).to_have_count(0)
                 docs.get_by_label("parcel（path）").fill("JP17")
                 docs.get_by_label("送信するリクエスト本文").fill('{"packages":4}')
+                guide_image(docs.get_by_role("button", name="認証して実行"), "invoke-4")
                 run = docs.get_by_role("button", name="認証して実行")
                 with (
                     user.expect_response(

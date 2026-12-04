@@ -6,6 +6,8 @@ from pathlib import Path
 
 import httpx
 
+from packages.frontend.src.web_app.content.guide_content import GUIDES
+
 
 def test_deployed_origin_boundary():
     """ヘルスチェックはCloudFront経由で200になり、API Gateway直アクセスは入口で403になる。"""
@@ -26,3 +28,17 @@ def test_sample_gateway_requires_signature():
     with httpx.Client(timeout=15, follow_redirects=False) as client:
         response = client.get(sample.join("/sandbox/warehouse-stock/items/TS-01"))
     assert response.status_code == 403
+
+
+def test_deployed_guide_screens():
+    """全手順の原寸リンクが、配備元と同じJPEGをCloudFrontから返す。"""
+    outputs = json.loads(Path(os.environ["STACK_OUTPUTS"]).read_text())["TsugiteApi"]
+    source = Path("packages/frontend/public/guide-screens")
+    with httpx.Client(base_url=outputs["PortalUrl"], timeout=30) as client:
+        for guide in GUIDES:
+            for number in range(1, len(guide.walkthrough) + 1):
+                name = f"{guide.id}-{number}.jpg"
+                image = client.get(f"/guide-screens/{name}")
+                assert image.status_code == 200, name
+                assert image.headers.get("content-type", "").split(";")[0] == "image/jpeg", name
+                assert image.content == (source / name).read_bytes(), name
