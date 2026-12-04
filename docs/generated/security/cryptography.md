@@ -77,7 +77,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | CloudFront は既存ポリシーでもハイブリッド鍵交換に対応する。クライアントの TLS 実装・提示グループにも依存する。 |
 | 変更容易性・影響 | 観測は容易。全接続での強制は別途評価が必要。HTTPS 化や TLS 1.3 の採用だけでは、接続ごとの鍵交換方式は確定しない。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L12) |
 | 移行時の追加検証 | 対応端末と従来端末で静的ページと API を開き、TLS バージョン、選択グループ、フォールバックを記録する。CloudFront-Viewer-TLS-Details の keyExchange が観測候補。 |
 | 公式資料 | [CloudFront の閲覧者側 TLS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html)、[鍵交換の観測](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html)、[FIPS 203・204・205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) |
 
@@ -107,7 +107,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | CloudFront のオリジン側 TLS 仕様と API Gateway の受入方式の双方に依存する。閲覧者側の対応発表はこの区間を保証しない。 |
 | 変更容易性・影響 | 中。両端と CDK が対応した後にオリジン設定を変更できる。互換性を失うと API 配信が失敗する。 |
 | 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13) |
-| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L10) |
+| 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15)、[test_deployed_origin_boundary](../../../tests/e2e/deployed/test_origin_boundary.py#L12) |
 | 移行時の追加検証 | 合成後の OriginSSLProtocols、配備後の CloudFront 経由 200、直アクセス 403 を確認する。実際の鍵交換はオリジン側の観測または AWS の区間別保証で確認する。 |
 | 公式資料 | [オリジン側 TLS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-ciphers-cloudfront-to-origin.html) |
 
@@ -137,6 +137,6 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | IAM、API Gateway、botocore の署名仕様に依存する。 |
 | 変更容易性・影響 | 中。呼び出し元と商品 API の認証設定を合わせる必要がある。 |
 | 実装原本 | [sign_gateway_request](../../../packages/backend/src/app/integrations/upstream.py#L49) |
-| 既存の回帰テスト | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L91)、[test_sample_gateway_requires_signature](../../../tests/e2e/deployed/test_origin_boundary.py#L21) |
+| 既存の回帰テスト | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L91)、[test_sample_gateway_requires_signature](../../../tests/e2e/deployed/test_origin_boundary.py#L23) |
 | 移行時の追加検証 | 商品への署名付き呼び出しと未署名の拒否を確認し、配信経路の変更で署名対象のホストやパスが変わっていないか照合する。 |
 | 公式資料 | [SigV4 の仕様](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html) |
