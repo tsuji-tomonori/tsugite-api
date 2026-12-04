@@ -41,6 +41,11 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 > 実装検証 test_screen_specs_cover_registered_routes_and_guide_images — 開発工程：登録画面と権限の全件、認証状態、手順画像を掲載版と照合する。
 
+<!-- AC-09 -->
+開発者は画面から呼び出すAPIと、APIを呼び出す画面を相互に参照できる。画面と通信処理の実装をたどり、共通操作、対応を検出できなかった操作、送信先が動的な通信を区別して生成する。
+
+> 実装検証 test_screen_api_usage_in_both_directions — 開発工程：全画面と全APIの掲載、双方向の一致、共有処理と送信先未特定の表示を確認する。
+
 ### 受入テスト
 
 - 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images`
@@ -58,6 +63,8 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 - 受入テスト `packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes`
 
+- 受入テスト `packages/tools/tests/test_design.py::test_screen_api_usage_in_both_directions`
+
 ## 却下した方針
 
 文書用の対応表を別に保守する方法や、正規表現でコードを解析する方法は採用しない。
@@ -74,3 +81,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。
 - 2026-12-05 AC-07 画面の追加・変更を仕様書に反映し、閲覧権限と操作例を同じページで確認できるようにした。
 - 2026-12-05 AC-01 移管先に追加する行の型と、単純削除では到達しない移管処理を区別してCRUD表に反映する。
+- 2026-12-05 AC-09 画面またはAPIの変更が影響する箇所を、フロントエンドとバックエンドの実装から双方向に確認できるようにした。

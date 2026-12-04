@@ -7,6 +7,7 @@
 | 分野 | ドキュメント | 再生成コマンド |
 | --- | --- | --- |
 | API | [API操作一覧と操作別の実装設計書](apis/README.md) | `task docs:api` |
+| 画面とAPI | [画面別・API別の呼び出し対応表](apis/screen-usage.md) | `task docs:api` |
 | 画面 | [画面仕様書](screens.md) | `task docs:screens` |
 | 認可 | [Cedarの権限セットと対象API・画面](apis/authorization.md) | `task docs:api` |
 | サンプルAPI | [商品別のOpenAPI YAML](sample-api/) | `task docs:samples` |
