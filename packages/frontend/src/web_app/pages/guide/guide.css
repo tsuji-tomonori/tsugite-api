@@ -35,3 +35,8 @@
 .guide-preview .btn-grouping { flex-wrap: wrap; }
 .guide-preview details + details { margin-block-start: var(--action-gap); }
 .guide-preview details[open] > summary:not(:last-child) { margin-block-end: var(--action-gap); }
+
+.guide-screen { display: block; max-width: 100%; height: auto; margin-block-end: .5rem; border: 1px solid var(--line); cursor: zoom-in; }
+.guide-article figure > a { display: block; width: fit-content; max-width: 100%; }
+.guide-article figcaption summary { cursor: pointer; }
+.guide-article figcaption .guide-preview { margin-block-start: .5rem; color: var(--ink); }

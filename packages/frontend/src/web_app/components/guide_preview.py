@@ -48,11 +48,18 @@ def scope_ids(node: Any, prefix: str) -> None:
             scope_ids(child, prefix)
 
 
-def step_preview(step: Step, number: int, draw: Callable[[], None]) -> None:
+def step_preview(step: Step, number: int, article_id: str, draw: Callable[[], None]) -> None:
     """現在の手順の下に、操作箇所を強調した閲覧専用の抜粋を置く。"""
+    image = f"/guide-screens/{article_id}-{number}.jpg"
     with t.figure():
-        t.figcaption(f"手順{number}　{step.location}（赤枠の箇所）")
-        with t.div(classes="guide-preview", inert=True) as preview:
-            draw()
-        excerpt(preview, step.targets)
-        scope_ids(preview, f"guide-{number}-")
+        with t.a(
+            href=image, target="_blank", rel="noopener", aria_label=f"{step.location}の原寸画像を開く"
+        ):
+            t.img(src=image, alt=step.location, loading="lazy", classes="guide-screen")
+        with t.figcaption():
+            with t.details():
+                t.summary(f"手順{number}　{step.location}（赤枠で操作箇所を確認）")
+                with t.div(classes="guide-preview", inert=True) as preview:
+                    draw()
+                excerpt(preview, step.targets)
+                scope_ids(preview, f"guide-{number}-")
