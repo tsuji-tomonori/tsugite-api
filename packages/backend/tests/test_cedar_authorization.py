@@ -33,3 +33,29 @@ def test_unbound_operation_fails_at_startup():
     app.get("/api/unbound", dependencies=[Depends(portal_access)])(lambda: {})
     with pytest.raises(ValueError, match="GET /api/unbound"):
         bind_routes(app)
+
+
+def test_routes_outside_cedar_have_dedicated_boundaries(portal, monkeypatch):
+    """公開・デモ・専用認証の全経路を実際の登録と照合し、匿名呼び出しの境界を確認する。"""
+    from app.authorization.boundary import SESSION_ROUTES
+    from app.main import create_app
+
+    public = {"GET /api/health", "GET /api/config"}
+    demo = "POST /api/demo/{persona}"
+    session = {"POST /api/auth/session", "DELETE /api/auth/session"}
+    exchanges = {"POST /api/auth/token", "POST /api/credentials/{key_id}/token-exchange"}
+    assert SESSION_ROUTES == public | session | exchanges | {demo}
+    for operation in public:
+        assert portal.get(operation.split()[1]).status_code == 200
+    assert (
+        portal.post("/api/demo/consumer", headers={"Origin": "https://elsewhere.test"}).status_code
+        == 403
+    )
+    assert portal.post("/api/auth/session").status_code == 401
+    assert "Max-Age=0" in portal.delete("/api/auth/session").headers["set-cookie"]
+    for operation in exchanges:
+        path = operation.split()[1].replace("{key_id}", "absent")
+        response = portal.post(path, data={"grant_type": "client_credentials"})
+        assert 400 <= response.status_code < 500 and "access_token" not in response.json()
+    monkeypatch.delenv("TSUGITE_DEMO")
+    assert "/api/demo/{persona}" not in create_app().openapi()["paths"]

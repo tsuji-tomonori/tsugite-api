@@ -2,6 +2,7 @@
 
 import json
 import re
+from contextlib import contextmanager
 from functools import wraps
 from unittest.mock import Mock
 
@@ -10,7 +11,7 @@ from api_auth import authorizer
 from app.apis.consumer import gateway
 from app.authorization import invocation, policy
 from app.authorization.boundary import portal_access
-from app.authorization.contract import PORTAL
+from app.authorization.contract import INVOKE_METHODS, PORTAL
 from app.authorization.load import policies
 from app.core.auth import Actor, current
 from app.core.catalog import right_id
@@ -19,6 +20,7 @@ from cedarpy import is_authorized
 from fastapi import HTTPException
 from fastapi.routing import APIRoute, iter_route_contexts
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 from starlette.responses import Response
 from tsugite_db.models import Access, Asset, DirectoryTree, PortalKey
@@ -71,6 +73,24 @@ def test_portal_permissions_unit(states):
         ), flags
 
 
+@contextmanager
+def observe_portal_writes():
+    """拒否されたポータル操作がDBに書き込みを発行した場合、ロールバックを含めて検出する。"""
+    statements = []
+    database = engine()
+
+    def observe(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().split(None, 1)[0].upper() not in {"SELECT", "PRAGMA"}:
+            statements.append(statement.split(None, 1)[0])
+
+    event.listen(database, "before_cursor_execute", observe)
+    try:
+        yield
+    finally:
+        event.remove(database, "before_cursor_execute", observe)
+    assert not statements, statements
+
+
 def probe_routes(portal, routes, state, key, monkeypatch):
     """本番の依存関係が許可した地点で止め、全経路の拒否と許可を副作用なしで観測する。"""
 
@@ -83,7 +103,6 @@ def probe_routes(portal, routes, state, key, monkeypatch):
     for _, flags, expected in decisions(state):
         witnesses.setdefault(expected, flags)
     with monkeypatch.context() as patch, TestClient(portal.app) as client:
-        patch.setitem(portal.app.dependency_overrides, portal_access, observe)
         for route in sorted(routes):
             method, template = route.split(" ")
             path = re.sub(r"{[^}]+}", key, template)
@@ -92,12 +111,19 @@ def probe_routes(portal, routes, state, key, monkeypatch):
                 body = FORM
             if state["operation"] == "review_trial":
                 body = trial_body(False)
-            assert client.request(method, path, json=body).status_code == 401, route
+            with observe_portal_writes():
+                assert client.request(method, path, json=body).status_code == 401, route
             for expected, flags in witnesses.items():
                 actor = identity(flags)
                 patch.setitem(portal.app.dependency_overrides, current, lambda: actor)
-                response = client.request(method, path, json=body)
-                assert response.status_code == (418 if expected else 403), (route, flags, response.text)
+                if expected:
+                    with patch.context() as allowed:
+                        allowed.setitem(portal.app.dependency_overrides, portal_access, observe)
+                        assert client.request(method, path, json=body).status_code == 418, route
+                else:
+                    with observe_portal_writes():
+                        response = client.request(method, path, json=body)
+                        assert response.status_code == 403, (route, flags, response.text)
             patch.delitem(portal.app.dependency_overrides, current)
 
 
@@ -208,8 +234,10 @@ def test_invocation_permissions_unit(states):
 @pytest.mark.parametrize("states", histories("invocationaccess"))
 def test_invocation_permissions_integration(states, portal, monkeypatch):
     """全32条件でDBから組み立てた判定をAuthorizer・HTTP応答・上流転送回数に照合する。"""
+    operation = FORM["spec"]["paths"]["/items"]["get"]
+    spec = {**FORM["spec"], "paths": {"/items": {m.lower(): operation for m in INVOKE_METHODS}}}
     key = (
-        portal.post("/api/apis", headers=headers(portal, "provider"), json=FORM)
+        portal.post("/api/apis", headers=headers(portal, "provider"), json={**FORM, "spec": spec})
         .raise_for_status()
         .json()["id"]
     )
@@ -272,8 +300,11 @@ def test_invocation_permissions_integration(states, portal, monkeypatch):
             "requestContext": {"requestId": f"model-{mask}", "http": {"method": "GET"}},
             "headers": {"authorization": "Bearer local", "x-tsugite-origin": "local-formal-test"},
         }
-        assert authorizer.handler(event, None)["isAuthorized"] is expected, flags
-        before = upstream.call_count
-        response = portal.get(path)
-        assert response.status_code == (200 if expected else 403), (flags, response.text)
-        assert upstream.call_count - before == int(expected), flags
+        for method in INVOKE_METHODS:
+            event["requestContext"]["requestId"] = f"model-{mask}-{method}"
+            event["requestContext"]["http"]["method"] = method
+            assert authorizer.handler(event, None)["isAuthorized"] is expected, (method, flags)
+            before = upstream.call_count
+            response = portal.request(method, path)
+            assert response.status_code == (200 if expected else 403), (method, flags, response.text)
+            assert upstream.call_count - before == int(expected), (method, flags)
