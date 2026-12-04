@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import serve_portal
+from tests.support.screenshots import guide_image
 
 
 def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -55,12 +56,15 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             navigate(publisher, "提供するAPI")
             publisher.get_by_role("link", name="在庫", exact=True).click()
             publisher.get_by_text("公開範囲と承認ルール", exact=True).click()
+            guide_image(publisher.get_by_label("カタログの公開範囲"), "visibility-1")
             publisher.get_by_label("カタログの公開範囲").select_option("restricted")
             for group in ("公開先部署", "判断を委任する部署のリーダー"):
                 publisher.get_by_role("group", name=group, exact=True).get_by_role(
                     "checkbox", name="企画部"
                 ).check()
             publisher.get_by_label("自動承認する役職", exact=False).fill("部長")
+            guide_image(publisher.get_by_label("自動承認する役職", exact=False), "visibility-2")
+            guide_image(publisher.get_by_role("button", name="公開・承認条件を保存"), "visibility-3")
             publisher.get_by_role("button", name="公開・承認条件を保存").click()
             expect(publisher.get_by_text("公開範囲と承認ルールを保存しました")).to_be_visible()
             summary = publisher.get_by_text("公開範囲と承認ルール", exact=True)

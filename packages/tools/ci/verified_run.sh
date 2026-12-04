@@ -16,15 +16,17 @@ for ((attempt=0; attempt<240; attempt++)); do
        | select($event == "push" or (.pull_requests | length) == 0 or any(.pull_requests[]; .number == $pr))]
       | max_by(.id) | if . == null then "waiting"
         elif .conclusion == "success" and $event == "pull_request" and (.pull_requests | length) == 0 then "artifact:" + (.id | tostring)
+        elif .conclusion == "success" then "success:" + (.id | tostring)
         else (.conclusion // .status) end')
   case "$result" in
-    success) exit 0 ;;
+    success:*) echo "${result#success:}"; exit 0 ;;
     artifact:*)
       artifact=requirement-evidence
       if [[ "$workflow" == pr-gate.yml ]]; then artifact=requirements; fi
       folder=$(mktemp -d)
       gh run download "${result#artifact:}" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$folder"
       test "$(cat "$folder/source-pr")" = "$PR_NUMBER"
+      echo "${result#artifact:}"
       exit 0 ;;
     waiting|queued|in_progress|requested|pending) sleep 20 ;;
     *) echo "::error::$workflow ($PR_HEAD): $result"; exit 1 ;;
