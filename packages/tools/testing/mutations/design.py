@@ -4,20 +4,12 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
-        "crud-analysis",
-        "移管元の行から書込先の型を引き継がない",
-        "packages/tools/design/effects.py",
-        "return entities(expr.args[0])",
-        "return set()",
-        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
-    ),
-    Mutation(
-        "crud-analysis",
-        "移管先を指定しない場合もガード以降を解析する",
-        "packages/tools/design/reachability.py",
-        "and raises(func, node, known, {func})",
-        "and False",
-        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+        "screen-docs",
+        "画面仕様書から親画面への経路を落とす",
+        "packages/tools/design/screens.py",
+        "if screen.parent:",
+        "if False:",
+        "packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images",
     ),
     Mutation(
         "crypto-inventory",
@@ -34,6 +26,22 @@ MUTATIONS = (
         'screens = contract["screenActions"]',
         "screens = {}",
         "packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes",
+    ),
+    Mutation(
+        "crud-analysis",
+        "移管元の行から書込先の型を引き継がない",
+        "packages/tools/design/effects.py",
+        "return entities(expr.args[0])",
+        "return set()",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+    ),
+    Mutation(
+        "crud-analysis",
+        "移管先を指定しない場合もガード以降を解析する",
+        "packages/tools/design/reachability.py",
+        "and raises(func, node, known, {func})",
+        "and False",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
     ),
     Mutation(
         "document-sources",
