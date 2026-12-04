@@ -12,6 +12,14 @@ MUTATIONS = (
         "packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment",
     ),
     Mutation(
+        "generated-docs",
+        "Cedarの画面割り当てを掲載しない",
+        "packages/tools/design/cedar_permissions.py",
+        'screens = contract["screenActions"]',
+        "screens = {}",
+        "packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes",
+    ),
+    Mutation(
         "document-sources",
         "配備環境のシークレットを掲載しない",
         "packages/tools/design/entrypoints.py",
