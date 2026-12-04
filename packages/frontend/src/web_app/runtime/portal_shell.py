@@ -98,7 +98,13 @@ class Portal(Page):
         """ログイン状態に合わせて共通レイアウトを描画する。"""
         user, page = ctx["me"], route()
         screen = resolve(page) if user else None
-        title = screen.page_title() if screen else "画面が見つかりません"
+        title = "画面が見つかりません"
+        denied = screen is not None and not screen.visible(user)
+        if denied:
+            screen = None
+            title = "この画面を開く権限がありません"
+        elif screen:
+            title = screen.page_title()
         active = (screen.parent or screen.path) if screen else ""
         nav_open = ctx.get("nav_open", not window.matchMedia("(max-width: 780px)").matches)
         groups = menu(user) if user else {}
@@ -203,6 +209,10 @@ class Portal(Page):
                     )
             with t.section(classes="content"):
                 result_banner()
+                if denied:
+                    with t.div(role="alert"):
+                        page_heading(title)
+                    return
                 if not screen:
                     page_heading(title)
                     return

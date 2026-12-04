@@ -4,6 +4,38 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "publish-evidence",
+        "完了した失敗実行を証跡候補に含める",
+        "packages/tools/ci/publish_evidence.sh",
+        'and .conclusion == "success"',
+        'or .conclusion == "success"',
+        "packages/tools/tests/test_publish_evidence.py::test_publish_each_merged_pull_once",
+    ),
+    Mutation(
+        "issue-feedback",
+        "別実行の障害まで重複とみなす",
+        ".github/workflows/deploy.yml",
+        'if grep -Fxq -- "$run_url" "$RUNNER_TEMP/incident-runs";',
+        'if test -s "$RUNNER_TEMP/incident-runs";',
+        "packages/tools/tests/test_deploy_issue_feedback.py::test_separate_board_failure",
+    ),
+    Mutation(
+        "issue-feedback",
+        "修正対象の回復だけで候補を採用する",
+        "packages/tools/testing/issue_feedback.py",
+        'if old != expected or new != "pass":',
+        'if target and (old != expected or new != "pass"):',
+        "packages/tools/tests/test_issue_feedback.py::test_rejects_lost_success",
+    ),
+    Mutation(
+        "ci-scope",
+        "ブラウザー分割のJUnit欠落を合格扱いにする",
+        "packages/tools/ci/ci_browser_shards.py",
+        "if junit_nodes(report.getroot()) != Counter(selected):",
+        "if False:",
+        "packages/tools/tests/test_ci_browser_shards.py::test_missing_or_duplicate_junit_is_rejected",
+    ),
+    Mutation(
         "deployed-board",
         "配備後の失敗位置に例外本文を追加する",
         "tests/e2e/deployed/conftest.py",
@@ -34,6 +66,14 @@ MUTATIONS = (
         "if measured > limit:",
         "if False:",
         "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+    ),
+    Mutation(
+        "evidence-publisher",
+        "公開リポジトリで制限されるPRイベントに戻す",
+        ".github/workflows/evidence.yml",
+        "  push:",
+        "  pull_request_target:",
+        "packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials",
     ),
     Mutation(
         "evidence-publisher",

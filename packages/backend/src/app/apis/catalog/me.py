@@ -1,5 +1,6 @@
 """ログイン中の利用者の情報を取得する。"""
 
+from app.authorization.policy import allowed_screens
 from app.core.catalog_activity import capture, interest_scopes
 from app.core.metadata import metadata_fields
 from app.core.workspace import private_project, project_label, units, workspace_targets
@@ -17,8 +18,10 @@ def me(actor: User, db: DB):
     capture(db, actor, "visit")
     tree = units(db) if actor.admin else {}
     projects = [key for key, unit in tree.items() if unit["kind"] == "project"]
+    can_view_interest = bool(interest_scopes(actor, units(db)))
     return {
-        "can_view_interest": bool(interest_scopes(actor, units(db))),
+        "allowed_screens": allowed_screens(actor, can_view_interest),
+        "can_view_interest": can_view_interest,
         "metadata_fields": list(metadata_fields(db).values()),
         "metadata": {key: sorted(values) for key, values in actor.metadata.items()},
         "known_projects": projects,

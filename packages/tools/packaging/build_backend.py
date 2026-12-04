@@ -6,6 +6,7 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import tomllib
 from importlib.util import resolve_name
 from pathlib import Path
@@ -194,6 +195,9 @@ def build():
     shutil.copytree(
         ROOT / "packages/backend/src/app", dest / "app", ignore=shutil.ignore_patterns("__pycache__")
     )
+    from packages.tools.design import cedar
+
+    cedar.generate(cedar.app.openapi(), dest / "app/authorization")
     shutil.copytree(
         ROOT / "packages/database/migrations",
         dest / "migrations",
@@ -221,7 +225,15 @@ def build():
     shutil.copytree(ROOT / "packages/api-auth/src", auth, ignore=shutil.ignore_patterns("__pycache__"))
     for shared in ("app", "tsugite_db"):
         shutil.copytree(dest / shared, auth / shared)
-    bundle(dest, dest.parent / "backend", "app/main.py")
+    bundle(
+        dest,
+        dest.parent / "backend",
+        "app/main.py",
+        [
+            Path("app/authorization/portal.cedar"),
+            Path("app/authorization/invocation.cedar"),
+        ],
+    )
     bundle(dest, dest.parent / "chat-worker", "app/core/chat_jobs.py")
     migration_files = [p.relative_to(dest) for p in (dest / "migrations").rglob("*.py")]
     bundle(
@@ -230,10 +242,16 @@ def build():
         "app/migrate.py",
         [Path("alembic.ini"), Path("catalog-sample.yaml"), *migration_files],
     )
-    bundle(auth, dest.parent / "authorizer", "api_auth/authorizer.py")
+    bundle(
+        auth,
+        dest.parent / "authorizer",
+        "api_auth/authorizer.py",
+        [Path("app/authorization/invocation.cedar")],
+    )
     for path in dest.rglob("__pycache__"):
         shutil.rmtree(path)
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
     build()

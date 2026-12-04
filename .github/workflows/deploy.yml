@@ -214,6 +214,9 @@ jobs:
     needs: [verify-merge, deploy, deployed-e2e, release-tags]
     if: failure()
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-issue-${{ github.run_id }}
+      queue: max
     permissions:
       issues: write
     steps:
@@ -221,5 +224,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" --jq '
+            .[] | select(.pull_request == null and .user.login == "github-actions[bot]")
+            | (.body // "" | split("\n")[0] | split(" "))
+            | select(.[0] == "実行記録") | .[1]' > "$RUNNER_TEMP/incident-runs"
+          if grep -Fxq -- "$run_url" "$RUNNER_TEMP/incident-runs"; then
+            exit 0
+          fi
           gh issue create --repo "$GITHUB_REPOSITORY" --title "配備または本番E2Eの失敗 ($GITHUB_SHA)" \
-            --body "実行記録 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID 。反映状況とDB移行の互換性を確認し、直前の正常版への復旧が必要なら対象マージをrevertするPRを作成してください。再配備後、本番E2Eと証跡を確認してください。"
+            --body "実行記録 $run_url 。反映状況とDB移行の互換性を確認し、直前の正常版への復旧が必要なら対象マージをrevertするPRを作成してください。再配備後、本番E2Eと証跡を確認してください。"

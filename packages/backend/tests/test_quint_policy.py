@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from app.apis import gateway
+from app.authorization import invocation
 from app.core import credential_policy, workspace
 from app.core.auth import Actor
 from app.core.catalog import right_id
@@ -73,7 +73,7 @@ def test_operation_policy(states, monkeypatch):
 @pytest.mark.parametrize("states", histories("entitlement"))
 def test_entitlement_policy(states, monkeypatch):
     """本人、別人、共有キーとマシンの権利を区別し、停止・失効を即時反映する。"""
-    monkeypatch.setattr(gateway, "check_member", lambda *_: None)
+    monkeypatch.setattr(invocation, "check_member", lambda *_: None)
     for step in states:
         right, who, gates = step["scope"], step["caller"], set(step["gates"]["#set"])
         actor = Actor(
@@ -95,10 +95,10 @@ def test_entitlement_policy(states, monkeypatch):
             )
         db = Mock()
         db.get.side_effect = lambda model, pk: rows.get((model, pk))
-        monkeypatch.setattr(gateway, "allowed_audience", lambda *_: "outside" not in gates)
-        monkeypatch.setattr(gateway, "stopped", lambda *_: "stopped" in gates)
+        monkeypatch.setattr(invocation, "allowed_audience", lambda *_: "outside" not in gates)
+        monkeypatch.setattr(invocation, "stopped", lambda *_: "stopped" in gates)
         try:
-            gateway.authorize(db, asset, "field", "production", actor)
+            invocation.authorize(db, asset, "field", "production", actor)
             allowed = True
         except HTTPException as error:
             assert error.status_code == 403

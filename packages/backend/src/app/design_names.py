@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.source_docs import read_source
 
+from app.authorization.contract import EXTENSION, authorization_contract
 from app.schemas.product_contract import describe_asset_fields
 
 
@@ -193,4 +194,5 @@ class PortalAPI(FastAPI):
         document = super().openapi()
         if document is not previous:
             localize(document, self.routes)
+            document[EXTENSION] = authorization_contract()
         return document

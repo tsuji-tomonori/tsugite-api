@@ -4975,6 +4975,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 閲覧できる画面ルート | allowed_screens | 必須 | 配列 / 文字列 |
 | 商品利用状況の閲覧権限 | can_view_interest | 任意 | 真偽値 |
 | ナビゲーションに表示するメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](#metadatafield) |
 | 本人のメタデータ（項目キーごとの値の識別子） | metadata | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
@@ -4999,6 +5000,13 @@
     "admin": {
       "title": "全体管理者か",
       "type": "boolean"
+    },
+    "allowed_screens": {
+      "items": {
+        "type": "string"
+      },
+      "title": "閲覧できる画面ルート",
+      "type": "array"
     },
     "auditor": {
       "title": "監査担当者か",
@@ -5091,6 +5099,7 @@
     }
   },
   "required": [
+    "allowed_screens",
     "metadata_fields",
     "metadata",
     "known_projects",

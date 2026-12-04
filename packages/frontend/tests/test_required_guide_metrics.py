@@ -181,7 +181,9 @@ def test_catalog_interest_filters_and_history(
     screen = portal_module("pages.catalog_interest")
     component = portal_module("components.catalog_interest")
     client = portal_module("apis.client")
-    assert screen.visible({"can_view_interest": True}) and not screen.visible({})
+    assert screen.SCREENS[0].visible({"allowed_screens": ["catalog-interest"]}) and not screen.SCREENS[
+        0
+    ].visible({})
     monkeypatch.delitem(component.ctx, "interest_report", raising=False)
     render(component.interest_view)
     report = {

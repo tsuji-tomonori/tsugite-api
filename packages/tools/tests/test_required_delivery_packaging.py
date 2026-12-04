@@ -15,6 +15,7 @@ import yaml
 from botocore.exceptions import ClientError
 
 from packages.tools.packaging import build_backend, build_chat, build_frontend
+from tests.support.quint import CASES, decisions
 
 
 def put(root, name, content):
@@ -62,6 +63,8 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/sample_api/src/sample_api/handler.py",
         "packages/api-auth/src/api_auth/authorizer.py",
         "packages/backend/src/app/main.py",
+        "packages/backend/src/app/authorization/portal.cedar",
+        "packages/backend/src/app/authorization/invocation.cedar",
         "packages/backend/src/app/migrate.py",
         "packages/backend/src/app/core/chat_jobs.py",
         "packages/database/src/tsugite_db/models.py",
@@ -107,6 +110,8 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
     package = out / "lambda"
     from sample_api.apis.parcel_tracking import app
 
+    from packages.tools.design.cedar import OUT
+
     assert yaml.safe_load((package / "catalog-sample.yaml").read_bytes()) == app.openapi()
     for name in (
         "app/main.py",
@@ -118,6 +123,11 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         "packages/frontend/src/web_app/content/portal_labels.py",
     ):
         assert (package / name).read_bytes() == Path(name).name.encode()
+    for name in ("portal.cedar", "invocation.cedar"):
+        assert (out / "backend/app/authorization" / name).read_bytes() == (OUT / name).read_bytes()
+    assert (out / "authorizer/app/authorization/invocation.cedar").read_bytes() == (
+        OUT / "invocation.cedar"
+    ).read_bytes()
     auth = out / "api-auth"
     assert (auth / "api_auth/authorizer.py").read_bytes() == b"authorizer.py"
     assert not any(out.rglob("tsugite_logging"))
@@ -399,3 +409,23 @@ def test_decision_layer_rejects_each_damaged_input(distribution_root, monkeypatc
     with pytest.raises((RuntimeError, ValueError), match="(?i)hash|checksum|sha256|一致"):
         build_chat.build_decision_weights()
     assert not (distribution_root / "build/decision-weights-layer.zip").exists()
+
+
+def test_projected_screen_permissions():
+    """旧API向け配布物の画面集合が、要件から導いた全権限の組合せと一致する。"""
+    projection = build_frontend.screen_projection()
+    for name, states in CASES.items():
+        if not name.startswith("portalaccess."):
+            continue
+        state = states[-1]
+        screens = set(state["screens"]["#set"])
+        for _, flags, expected in decisions(state):
+            legacy = (
+                "admin" in flags,
+                bool({"targetOwner", "otherOwner"} & flags),
+                "leader" in flags,
+                "auditor" in flags,
+                bool({"admin", "scope"} & flags),
+            )
+            key = "".join("1" if field else "0" for field in legacy)
+            assert set(projection[key]) & screens == (screens if expected else set()), (name, flags)

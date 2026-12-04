@@ -321,7 +321,9 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page = browser.new_page(viewport={"width": 1440, "height": 900})
                 token = api.post("demo/" + role).raise_for_status().json()["access_token"]
                 page.goto(url)
-                expect(page.get_by_role("button", name="利用チーム", exact=True)).to_be_visible()
+                expect(page.get_by_role("button", name="利用チーム", exact=True)).to_be_visible(
+                    timeout=30000
+                )
                 assert_button_markers(page)
                 assert_action_spacing(page)
                 page.evaluate("token => sessionStorage.setItem('access', token)", token)

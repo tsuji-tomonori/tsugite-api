@@ -4,6 +4,38 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "cedar",
+        "OpenAPIの許可条件をファイル生成時に捨てる",
+        "packages/tools/design/cedar.py",
+        '"staticPolicies": {action: rule}',
+        '"staticPolicies": {action: {**rule, "conditions": []}}',
+        "tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi",
+    ),
+    Mutation(
+        "cedar",
+        "管理者の許可を全利用者に広げる",
+        "packages/backend/src/app/authorization/portal.cedar",
+        "when { principal.admin };",
+        "when { true };",
+        "packages/backend/tests/test_cedar_authorization.py::test_portal_policy_boundary",
+    ),
+    Mutation(
+        "cedar",
+        "他の提供元の担当者にも商品の変更を許す",
+        "packages/backend/src/app/authorization/portal.cedar",
+        'Action::"asset_owner", resource is Portal) when { (principal.owners).contains(context.owner) };',
+        'Action::"asset_owner", resource is Portal) when { principal.provider };',
+        "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit[portalaccess.assetOwnerTest]",
+    ),
+    Mutation(
+        "cedar",
+        "商品呼び出しの本人専用プロジェクトを所属必須にする",
+        "packages/backend/src/app/authorization/invocation.cedar",
+        "((context.member) || (context.personal))",
+        "context.member",
+        "packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration",
+    ),
+    Mutation(
         "preflight",
         "利用条件の変更で他環境の利用権も終了件数に含める",
         "packages/backend/src/app/apis/catalog/register.py",
@@ -134,7 +166,7 @@ MUTATIONS = (
     Mutation(
         "formal",
         "本人限定の利用権を共有キーにも認める",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "not actor.machine and not actor.key_shared:",
         "not actor.machine:",
         "packages/backend/tests/test_quint_policy.py::test_entitlement_policy",
@@ -198,7 +230,7 @@ MUTATIONS = (
     Mutation(
         "backend",
         "ポータルのログインだけで転送を許可する",
-        "packages/backend/src/app/apis/gateway.py",
+        "packages/backend/src/app/authorization/invocation.py",
         "if not actor.key_id and not actor.machine:",
         "if False:",
         "packages/backend/tests/test_catalog.py::test_lifecycle",

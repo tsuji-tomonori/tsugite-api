@@ -186,6 +186,7 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 )
                 assert denied.status_code == 403 and len(calls) == 1
                 user.reload()
+                expect(docs).to_be_visible(timeout=30000)
                 expect(
                     docs.get_by_text("この利用者と認証情報で許可されている操作はありません。")
                 ).to_be_visible()

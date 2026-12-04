@@ -4,7 +4,6 @@ import json
 from typing import Annotated
 
 from app.apis.governance.directory import audit
-from app.apis.governance.members import require_admin
 from app.core.metadata import BUILTIN_FIELDS
 from app.core.product_tags import DICTIONARY_KEY, tag_dictionary
 from app.dependencies import DB, User
@@ -32,7 +31,6 @@ def save_field(
     actor: User,
     db: DB,
 ):
-    require_admin(actor)
     builtin = BUILTIN_FIELDS.get(key)
     if builtin and data.label != builtin["label"]:
         raise HTTPException(409, "標準項目の名称は変更できません")
@@ -68,7 +66,6 @@ def save_field(
     "/workspace/product-tags", response_model=AssetTagDictionary, responses=domain_errors(403, 409)
 )
 def save_asset_tags(data: AssetTagDictionary, request: Request, actor: User, db: DB):
-    require_admin(actor)
     row = db.get(DirectoryTree, DICTIONARY_KEY)
     if data.revision != (row.revision if row else 0):
         raise HTTPException(409, "商品タグの定義が変更されました。再読み込みしてください")

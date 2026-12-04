@@ -2,21 +2,7 @@
 # main に取り込まれた各 PR の Verify 成果物を evidence ブランチに保存する。
 set -euo pipefail
 
-target=${TARGET_MERGE:-$GITHUB_SHA}
-if [[ "${GITHUB_EVENT_NAME:-}" == pull_request_target ]]; then
-  : "${TARGET_MERGE:?}" "${TARGET_PR:?}" "${TARGET_HEAD:?}"
-fi
-
-verify_target() {
-  if [[ -n "${TARGET_PR:-}" ]]; then
-    local saved pr
-    saved=$(git -C "$archive" log -1 --format=%H --grep="^Source-merge: $target$")
-    test -n "$saved"
-    pr=$(git -C "$archive" show -s --format='%(trailers:key=Source-pr,valueonly)' "$saved")
-    [[ -z "$pr" || "$pr" == "$TARGET_PR" ]]
-    git -C "$archive" show "$saved:evidence/report.md" | grep -Fx "対象コミット　\`$TARGET_HEAD\`" >/dev/null
-  fi
-}
+target=${GITHUB_SHA:?}
 
 archive=$(mktemp -d)
 if git show-ref --verify --quiet refs/remotes/origin/evidence; then
@@ -24,7 +10,6 @@ if git show-ref --verify --quiet refs/remotes/origin/evidence; then
   previous=$(git -C "$archive" log -1 --format='%(trailers:key=Source-merge,valueonly)')
   git rev-parse --verify "${previous}^{commit}" >/dev/null
   if git merge-base --is-ancestor "$target" "$previous"; then
-    verify_target
     echo "この版までの保存処理は完了しています。"
     exit 0
   fi
@@ -39,28 +24,35 @@ fi
 # PR の統合 SHA で照合し、rebase の途中や PR を経由しないコミットを除く。
 pulls=$(mktemp)
 gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&per_page=100" > "$pulls"
-commits=$(git rev-list --reverse --first-parent "$previous..$target")
-for merge in $commits; do
-  match=$(jq -er --arg merge "$merge" --arg repo "$GITHUB_REPOSITORY" '
+match_pull() {
+  jq -er --arg merge "$1" --arg repo "$GITHUB_REPOSITORY" '
     [.[][] | select(.merged_at != null and .merge_commit_sha == $merge and
                     .base.ref == "main" and .base.repo.full_name == $repo)]
     | if length == 0 then "skip"
       elif length == 1 and (.[0].head.sha | test("^[a-f0-9]{40}$")) then
         .[0] | [.number, .head.sha] | @tsv
       else error("統合コミットに対応する PR を特定できません") end
-  ' "$pulls")
-  if [[ -n "${TARGET_PR:-}" && "$merge" == "$target" ]]; then
-    expected=$(printf '%s\t%s' "$TARGET_PR" "$TARGET_HEAD")
-    [[ "$match" == skip || "$match" == "$expected" ]]
-    match=$expected
+  '
+}
+
+commits=$(git rev-list --reverse --first-parent "$previous..$target")
+for merge in $commits; do
+  match=$(match_pull "$merge" < "$pulls")
+  if [[ "$match" == skip && "$merge" == "$target" ]]; then
+    # push直後は統合結果がPR一覧に反映されるまで時間がかかる。
+    for delay in 1 2 4 8; do
+      sleep "$delay"
+      match=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$merge/pulls" | match_pull "$merge")
+      [[ "$match" == skip ]] || break
+    done
   fi
   if [[ "$match" == skip ]]; then
     continue
   fi
   read -r pr head <<< "$match"
   # 同じ head を使う別の PR の Verify を採用しない。
-  runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?event=pull_request&status=success&head_sha=$head&per_page=100" |
-    jq -r --argjson pr "$pr" '.workflow_runs[] |
+  runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?event=pull_request&head_sha=$head&per_page=100" |
+    jq -r --argjson pr "$pr" '.workflow_runs[] | select(.status == "completed" and .conclusion == "success") |
       if any(.pull_requests[]?; .number == $pr) then [.id, "matched"]
       elif (.pull_requests | length) == 0 then [.id, "unknown"]
       else empty end | @tsv')
@@ -127,4 +119,3 @@ PYTHON
     -m "$(printf 'Source-merge: %s\nSource-pr: %s\nSource-head: %s' "$merge" "$pr" "$head")"
   git -C "$archive" push origin HEAD:refs/heads/evidence
 done
-verify_target

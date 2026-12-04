@@ -202,3 +202,62 @@ def test_release_policy_workflows():
     ):
         assert merge.index(required) < merge.index('echo "merged=true"')
     assert "deployed-e2e" in deploy["jobs"]["notify"]["needs"]
+
+
+def test_browser_shards_are_required_before_acceptance():
+    """ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。"""
+    jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
+    browser = jobs["browser"]
+    assert browser["strategy"]["matrix"]["shard"] == [0, 1]
+    assert browser["strategy"]["fail-fast"] is False
+    assert "browser" in jobs["test"]["needs"]
+    steps = jobs["test"]["steps"]
+    merge = next(
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 2 --merge" in step.get("run", "")
+    )
+    labels = next(i for i, step in enumerate(steps) if "--browser-report" in step.get("run", ""))
+    acceptance = next(
+        i for i, step in enumerate(steps) if "requirement_evidence --plan" in step.get("run", "")
+    )
+    guide = next(
+        i
+        for i, step in enumerate(steps)
+        if "test_guide_coverage artifacts/tests-e2e-browser.xml" in step.get("run", "")
+    )
+    assert merge < labels < guide < acceptance
+    assert steps[guide]["if"] == steps[merge]["if"]
+    assert steps[merge]["if"] == steps[labels]["if"] == "needs.browser.result == 'success'"
+    assert not steps[merge].get("continue-on-error", False)
+
+
+def test_native_cache_and_backend_parallelism_keep_required_checks():
+    """コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。"""
+    jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
+    emulator = jobs["emulator"]["steps"]
+    restore = next(
+        i for i, step in enumerate(emulator) if step.get("uses", "").startswith("actions/cache@")
+    )
+    synth = next(
+        i
+        for i, step in enumerate(emulator)
+        if step.get("run") == "task setup synth browser:install emulator:install"
+    )
+    assert restore < synth
+    assert emulator[restore]["with"]["path"] == "${{ runner.temp }}/tsugite-ccache/"
+    assert "hashFiles(" in emulator[restore]["with"]["key"]
+    assert "restore-keys" not in emulator[restore]["with"]
+    assert "if" not in emulator[synth]
+    assert any(step.get("run") == "task test:aws" for step in emulator[synth + 1 :])
+    assert ci.BACKEND in ci.parallel_packages()
+    package = next(
+        step for step in jobs["package"]["steps"] if "ci_coverage_parts" in step.get("run", "")
+    )
+    assert 'if [[ "$PACKAGE" == backend ]]; then' in package["run"]
+    assert (
+        "uv run --locked --all-packages python packages/tools/packaging/build_frontend.py"
+        in package["run"]
+    )
+    assert (
+        "uv run --locked --all-packages python -m packages.tools.ci.ci_coverage_parts" in package["run"]
+    )
+    assert "package" in jobs["test"]["needs"]

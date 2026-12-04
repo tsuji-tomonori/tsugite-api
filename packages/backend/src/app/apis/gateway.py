@@ -1,23 +1,21 @@
 """利用権を確認し上流APIの操作を呼び出す。"""
 
-import json
 import re
 from typing import Annotated
 
 from app.apis.governance.alerts import admit
 from app.apis.governance.keys import invoker
-from app.core.auth import Actor, check_member
-from app.core.catalog import event, record, right_id
+from app.authorization.invocation import authorize
+from app.core.auth import Actor
+from app.core.catalog import event, record
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object
 from app.core.openapi import path_items
 from app.core.workspace import (
-    allowed_audience,
     attribute,
     private_project,
     resolve_target,
     retired_units,
-    stopped,
     workspace_targets,
 )
 from app.dependencies import DB
@@ -26,7 +24,7 @@ from app.schemas.catalog.fields import Env
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
-from tsugite_db.models import Access, AccessLog, AssetRoute, PortalKey
+from tsugite_db.models import AccessLog, AssetRoute
 from tsugite_logging import parameters
 
 router = APIRouter()
@@ -52,34 +50,6 @@ def operation_template(spec: dict, method: str, path: str) -> str | None:
 def invocation_asset(db, key):
     asset_id = db.scalar(select(AssetRoute.asset_id).where(AssetRoute.slug == key))
     return record(db, asset_id or key)
-
-
-def authorize(db, asset, project, environment, actor):
-    check_member(db, actor)
-    if not actor.key_id and not actor.machine:
-        raise HTTPException(403, "APIの呼び出しには有効な認証情報が必要です")
-    if asset.suspended:
-        raise HTTPException(403, "管理者がこのAPIへのアクセスを一時停止しています")
-    grant = db.get(Access, right_id(asset.id, project, environment))
-    if actor.key_id:
-        k = db.get(PortalKey, actor.key_id)
-        scopes = json.loads(k.scopes) if k else []
-        if not k or k.revoked or k.project != project or (scopes and asset.id not in scopes):
-            raise HTTPException(403, "このAPIはキーの対象外です")
-    permitted = grant is not None and grant.status == "approved"
-    if not permitted and not actor.machine and not actor.key_shared:
-        own = db.get(Access, right_id(asset.id, project, environment, actor.subject))
-        permitted = own is not None and own.status == "approved"
-    if (
-        not permitted
-        or (
-            project not in actor.projects
-            and (actor.machine or project != private_project(actor.subject))
-        )
-        or not allowed_audience(asset, actor)
-        or stopped(db, actor, project)
-    ):
-        raise HTTPException(403, "この環境での利用が許可されていません")
 
 
 #: 接続先APIに{method}リクエストを転送する

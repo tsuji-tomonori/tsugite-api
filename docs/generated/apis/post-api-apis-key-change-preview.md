@@ -6,7 +6,7 @@ POST `/api/apis/{key}/change-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewListingChange` · [preview_change:131](../../../packages/backend/src/app/apis/catalog/register.py#L131)
+共通 · `previewListingChange` · [preview_change:125](../../../packages/backend/src/app/apis/catalog/register.py#L125)
 
 ## 入力
 
@@ -132,7 +132,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:151](../../../packages/backend/src/app/apis/catalog/register.py#L151) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_change:145](../../../packages/backend/src/app/apis/catalog/register.py#L145) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
@@ -156,6 +156,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.catalog.register.preview_change`
 - `app.apis.catalog.register.validated_spec`
+- `app.authorization.boundary.portal_access`
+- `app.authorization.boundary.required_action`
+- `app.authorization.boundary.submitted_scope`
+- `app.authorization.load.policies`
+- `app.authorization.policy.access_request`
+- `app.authorization.policy.allowed`
+- `app.authorization.policy.principal`
 - `app.core.access_token.signer`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
@@ -169,6 +176,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.browser_session.require_binding`
 - `app.core.catalog.asset_tags`
 - `app.core.catalog.record`
+- `app.core.catalog_activity.interest_scopes`
 - `app.core.change_preview.definition_changes`
 - `app.core.change_preview.edit_scope`
 - `app.core.change_preview.required_inputs`

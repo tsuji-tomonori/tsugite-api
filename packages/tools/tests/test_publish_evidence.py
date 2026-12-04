@@ -69,14 +69,19 @@ def test_publish_each_merged_pull_once(tmp_path: Path) -> None:
 set -eu
 case "$1 $2" in
     'api --paginate')
-        if [[ "$3" == --slurp ]]; then cat "$PULLS"; exit; fi
+        if [[ "$3" == --slurp ]]; then
+          if [[ "$4" == */commits/*/pulls ]]; then cat "$ASSOCIATED"; else cat "$PULLS"; fi
+          exit
+        fi
+        if [[ "$3" == *"status=success"* ]]; then echo '{"workflow_runs":[]}'; exit; fi
         sha=${3##*head_sha=}
         sha=${sha%%&*}
         if [[ "$sha" == "$NORMAL_HEAD" ]]; then number=1; else number=0; fi
         jq -nc --arg head "$sha" --argjson n "$number" '{workflow_runs:[
-          {id:"unrelated",pull_requests:[{number:999}]},
-          {id:"different-artifact",pull_requests:[]},
-          {id:$head,pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
+          {id:"failed",status:"completed",conclusion:"failure",pull_requests:[{number:$n}]},
+          {id:"unrelated",status:"completed",conclusion:"success",pull_requests:[{number:999}]},
+          {id:"different-artifact",status:"completed",conclusion:"success",pull_requests:[]},
+          {id:$head,status:"completed",conclusion:"success",pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
         ]}'
         ;;
     'run download')
@@ -84,7 +89,7 @@ case "$1 $2" in
         mkdir "$dir/items"
         head="$3"
         case "$head" in
-          unrelated) exit 1 ;;
+          failed|unrelated) exit 1 ;;
           different-artifact) echo 999 > "$dir/source-pr" ;;
           "$NORMAL_HEAD") ;;
           "$SQUASH_HEAD") echo 2 > "$dir/source-pr" ;;
@@ -105,17 +110,20 @@ esac
     records = tmp_path / "pulls.json"
     records.write_text(json.dumps([pulls[:2], pulls[2:]]))
 
-    def publish(tip: str, bad: str = "", event: int | None = None) -> subprocess.CompletedProcess:
+    associated = tmp_path / "associated.json"
+    associated.write_text(json.dumps([[pulls[2]]]))
+    sleep = tmp_path / "sleep"
+    sleep.write_text("#!/bin/sh\nexit 0\n")
+    sleep.chmod(0o755)
+
+    def publish(tip: str, bad: str = "") -> subprocess.CompletedProcess:
         env = {
             **os.environ,
             "PATH": f"{tmp_path}:{os.environ['PATH']}",
             "PULLS": str(records),
             "NORMAL_HEAD": normal_head,
             "SQUASH_HEAD": checked[squash],
-            "GITHUB_EVENT_NAME": "workflow_dispatch" if event is None else "pull_request_target",
-            "TARGET_MERGE": tip if event is not None else "",
-            "TARGET_PR": str(event) if event is not None else "",
-            "TARGET_HEAD": checked.get(tip, normal_head),
+            "ASSOCIATED": str(associated),
             "BAD_HEAD": bad,
             "GITHUB_REPOSITORY": repository,
             "GITHUB_SERVER_URL": "https://github.com",
@@ -132,7 +140,7 @@ esac
     assert publish(latest, bad=checked[squash]).returncode != 0
     assert saved("Source-merge") == [normal]
     records.write_text(json.dumps([[pull for pull in pulls if pull["merge_commit_sha"] != rebase]]))
-    result = publish(rebase, event=3)
+    result = publish(rebase)
     assert result.returncode == 0, result.stderr
     assert saved("Source-merge") == list(checked)
     assert saved("Source-head") == list(checked.values())
@@ -143,9 +151,7 @@ esac
         assert "subject=[REDACTED]" in git("show", f"{commit_sha}:evidence/items/REQ-018.xml")
     tip = git("rev-parse", "origin/evidence")
     assert publish(latest).returncode == 0
-    assert publish(normal, event=1).returncode == 0
-    assert publish(normal, event=99).returncode != 0
-    assert publish(direct, event=8).returncode != 0
+    assert publish(normal).returncode == 0
     assert git("rev-parse", "origin/evidence") == tip
     records.write_text(json.dumps([[{**pulls[0], "merge_commit_sha": latest}] * 2]))
     assert publish(latest).returncode != 0
@@ -160,9 +166,9 @@ def test_evidence_publish_credentials(request) -> None:
     workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
     publish = workflow["jobs"]["publish"]
     assert publish["environment"] == "evidence-publish"
-    condition = publish["if"]
-    assert "github.ref == 'refs/heads/main' &&" in condition
-    assert "github.event_name == 'workflow_dispatch' || github.event.pull_request.merged" in condition
+    triggers = workflow[True]
+    assert triggers == {"push": {"branches": ["main"]}, "workflow_dispatch": None}
+    assert publish["if"] == "github.ref == 'refs/heads/main' && !github.event.deleted"
     assert publish["permissions"] == {"pull-requests": "read", "actions": "read", "contents": "read"}
     steps = publish["steps"]
     issue = next(
@@ -174,6 +180,7 @@ def test_evidence_publish_credentials(request) -> None:
         "permission-contents": "write",
     }
     checkout = next(step for step in steps if step.get("uses", "").startswith("actions/checkout@"))
+    assert checkout["with"]["ref"] == "${{ github.sha }}"
     assert checkout["with"]["token"] == "${{ steps." + issue["id"] + ".outputs.token }}"
     script = "bash packages/tools/ci/publish_evidence.sh"
     archive = next(step for step in steps if step.get("run") == script)
@@ -191,7 +198,7 @@ def test_artifacts_upload_after_masking() -> None:
     workflow = yaml.safe_load((SCRIPT.parents[3] / ".github/workflows/check.yml").read_text())
     for job, name, guard, directory in (
         ("package", "verify-package-${{ matrix.package }}", "mask_test_artifacts", "artifacts"),
-        ("browser", "verify-browser", "mask_test_artifacts", "artifacts"),
+        ("browser", "verify-browser-${{ matrix.shard }}", "mask_test_artifacts", "artifacts"),
         ("emulator", "verify-emulator", "mask_test_artifacts", "artifacts"),
         ("test", "contracts-and-test-results", "mask_test_artifacts", "artifacts"),
         ("test", "requirement-evidence", "mask_evidence", "evidence"),

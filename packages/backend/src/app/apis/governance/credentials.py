@@ -31,6 +31,7 @@ from fastapi.responses import JSONResponse
 from tsugite_db.models import Asset, CredentialLease, PortalKey, new_id
 
 router = APIRouter()
+token_router = APIRouter()
 
 
 def secret_for(key):
@@ -196,7 +197,7 @@ TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange"
 
 
 #: 利用者のログイン情報を選択した認証情報の短期トークンに交換する
-@router.post(
+@token_router.post(
     "/credentials/{key_id}/token-exchange",
     responses={
         401: {"model": TokenExchangeError},
@@ -299,7 +300,7 @@ async def oauth_exchange(
 
 
 #: クライアント認証情報をアクセストークンに交換する
-@router.post(
+@token_router.post(
     "/auth/token",
     responses={**domain_errors(400, 401), 200: {"model": Token}},
     openapi_extra={
