@@ -106,9 +106,7 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
 def check_images(folder: Path) -> None:
     """全手順の原寸画像があり、HTMLの代替応答や空ファイルが含まれていないことを確認する。"""
     expected = {
-        f"{guide.id}-{number}.jpg"
-        for guide in GUIDES
-        for number in range(1, len(guide.walkthrough) + 1)
+        f"{guide.id}-{number}.jpg" for guide in GUIDES for number in range(1, len(guide.walkthrough) + 1)
     }
     assert {path.name for path in folder.iterdir()} == expected
     for name in expected:
