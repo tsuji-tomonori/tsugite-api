@@ -128,7 +128,7 @@ def test_selected_metric_filters_reach_the_api(
     explicit: bool,
 ) -> None:
     """API・環境・プロジェクトと応答コードを選ぶと、指定の条件・期間・間隔で集計を取得する。"""
-    data = portal_module("pages.metrics.data")
+    data = portal_module("pages.organization.metrics")
     controls = portal_module("components.activity_filters")
     activity = portal_module("apis.activity")
     ui = portal_module("runtime.portal_ui")
@@ -178,7 +178,7 @@ def test_catalog_interest_filters_and_history(
     portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """集計条件の変更と商品選択で期間・ページを保持し、氏名・所属・検索時の質問を表示する。"""
-    screen = portal_module("pages.catalog_interest")
+    screen = portal_module("pages.organization.catalog_interest")
     component = portal_module("components.catalog_interest")
     client = portal_module("apis.client")
     assert screen.SCREENS[0].visible({"allowed_screens": ["catalog-interest"]}) and not screen.SCREENS[

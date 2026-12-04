@@ -1,0 +1,38 @@
+"""ユーザー管理画面の部品とルートを定義する。"""
+
+from __future__ import annotations
+
+from urllib.parse import urlencode
+
+from apis import organization as organization_api
+from components.members import invite_form, member_rows, members_view
+from content import guide_examples as example
+from routing.screen_registry import Screen
+from runtime.portal_ui import ctx
+
+
+async def load_members(_page: str) -> None:
+    """管理者向けの利用者一覧を取得する。"""
+    if ctx["me"]["admin"]:
+        ctx["members"] = await organization_api.members(
+            urlencode({"cursor": ctx.get("member_cursor", "")})
+        )
+
+
+SCREENS = (
+    Screen(
+        "members",
+        "ユーザー管理",
+        members_view,
+        load_members,
+        group="組織・管理",
+        order=50,
+        examples={
+            "member": lambda: invite_form([example.PROJECT["id"]], expanded=True),
+            "registered": lambda: member_rows(
+                [{**example.USER, "username": "reader@example.com", "project": example.PROJECT["name"]}],
+                "admin",
+            ),
+        },
+    ),
+)

@@ -41,7 +41,7 @@ def test_department_interest_history(states, portal):
 
 def test_product_interest(portal, monkeypatch):
     """未申請の閲覧者・複数閲覧・検索再取得を区別し、提供プロジェクトのリーダーだけに明細を返す。"""
-    from app.apis import chat
+    from app.apis.discover import chat
 
     admin, owner, user = (headers(portal, who) for who in ("admin", "provider", "consumer"))
     key = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()["id"]
@@ -98,7 +98,7 @@ def test_interest_population_pages(portal, monkeypatch):
     """全ページの有効利用者を数え、削除済み・無効・識別子のない利用者を除き、取得障害は503を返す。"""
     from unittest.mock import Mock
 
-    from app.apis.governance import catalog_interest
+    from app.apis.organization import catalog_interest
     from botocore.exceptions import EndpointConnectionError
     from sqlalchemy.orm import Session
     from tsugite_db.models import Member

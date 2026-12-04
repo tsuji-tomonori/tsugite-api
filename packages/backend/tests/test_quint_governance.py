@@ -3,7 +3,7 @@
 from uuid import UUID
 
 import pytest
-from app.apis.governance import alerts
+from app.apis.organization import alerts
 
 from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.quint import histories
@@ -349,7 +349,7 @@ def test_retired_token_history(states, portal, monkeypatch):
     """退職前に発行した個人トークンで、削除後の再試行が転送されないことを確認する。"""
     from unittest.mock import Mock
 
-    from app.apis import gateway
+    from app.apis.consumer import gateway
     from starlette.responses import Response
 
     owner, user, admin = (headers(portal, role) for role in ("provider", "consumer", "admin"))

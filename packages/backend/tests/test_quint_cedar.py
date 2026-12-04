@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 from api_auth import authorizer
-from app.apis import gateway
+from app.apis.consumer import gateway
 from app.authorization import invocation, policy
 from app.authorization.boundary import portal_access
 from app.authorization.contract import INVOKE_METHODS, PORTAL
