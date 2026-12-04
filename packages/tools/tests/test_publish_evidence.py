@@ -73,13 +73,15 @@ case "$1 $2" in
           if [[ "$4" == */commits/*/pulls ]]; then cat "$ASSOCIATED"; else cat "$PULLS"; fi
           exit
         fi
+        if [[ "$3" == *"status=success"* ]]; then echo '{"workflow_runs":[]}'; exit; fi
         sha=${3##*head_sha=}
         sha=${sha%%&*}
         if [[ "$sha" == "$NORMAL_HEAD" ]]; then number=1; else number=0; fi
         jq -nc --arg head "$sha" --argjson n "$number" '{workflow_runs:[
-          {id:"unrelated",pull_requests:[{number:999}]},
-          {id:"different-artifact",pull_requests:[]},
-          {id:$head,pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
+          {id:"failed",status:"completed",conclusion:"failure",pull_requests:[{number:$n}]},
+          {id:"unrelated",status:"completed",conclusion:"success",pull_requests:[{number:999}]},
+          {id:"different-artifact",status:"completed",conclusion:"success",pull_requests:[]},
+          {id:$head,status:"completed",conclusion:"success",pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
         ]}'
         ;;
     'run download')
@@ -87,7 +89,7 @@ case "$1 $2" in
         mkdir "$dir/items"
         head="$3"
         case "$head" in
-          unrelated) exit 1 ;;
+          failed|unrelated) exit 1 ;;
           different-artifact) echo 999 > "$dir/source-pr" ;;
           "$NORMAL_HEAD") ;;
           "$SQUASH_HEAD") echo 2 > "$dir/source-pr" ;;

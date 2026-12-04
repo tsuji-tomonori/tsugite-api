@@ -10,6 +10,8 @@ from api_auth import authorizer
 from app.apis import gateway
 from app.authorization import invocation, policy
 from app.authorization.boundary import portal_access
+from app.authorization.contract import PORTAL
+from app.authorization.load import policies
 from app.core.auth import Actor, current
 from app.core.catalog import right_id
 from app.core.workspace import private_project
@@ -49,7 +51,7 @@ def test_all_portal_actions_have_formal_cases():
     actions = [
         states[-1]["operation"] for name, states in CASES.items() if name.startswith("portalaccess.")
     ]
-    assert sorted(actions) == sorted(policy.BINDINGS)
+    assert sorted(actions) == sorted(PORTAL)
 
 
 @pytest.mark.parametrize("states", histories("portalaccess"))
@@ -195,7 +197,7 @@ def test_invocation_permissions_unit(states):
                 "resource": {"type": "Product", "id": "product"},
                 "context": {name: name in flags for name, _ in state["axes"]["#map"]},
             },
-            invocation.POLICIES,
+            policies("invocation", invocation.SCHEMA),
             [],
             invocation.SCHEMA,
         )

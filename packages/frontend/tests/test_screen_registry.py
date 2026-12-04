@@ -128,12 +128,9 @@ def test_duplicate_screen_path_is_rejected(
 
 def test_screen_policy_inventory(portal_module: Callable[[str], ModuleType]) -> None:
     """すべての画面がサーバーの認可定義に一度だけ登録される。"""
-    import tomllib
+    from packages.backend.src.app.authorization.contract import bindings
 
-    path = Path(__file__).resolve().parents[2] / "backend/src/app/authorization/bindings.toml"
-    targets = [
-        route for group in tomllib.loads(path.read_text()).values() for route in group.get("screens", [])
-    ]
+    targets = bindings("screens")
     registry = portal_module("routing.screen_registry")
     assert sorted(targets) == sorted(registry.screens())
     assert not registry.resolve("members").visible({"admin": True})
