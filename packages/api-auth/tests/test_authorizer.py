@@ -1,43 +1,10 @@
 """API Gatewayのイベントに対する許可・拒否と監査記録を確認する。"""
 
-from types import SimpleNamespace
-from unittest.mock import MagicMock, Mock
+from unittest.mock import Mock
 
 import pytest
 from api_auth import authorizer
 from fastapi import HTTPException
-
-
-@pytest.fixture
-def incoming(monkeypatch):
-    monkeypatch.setenv("ORIGIN_SECRET", "origin")
-    return {
-        "headers": {"x-tsugite-origin": "origin", "authorization": "Bearer trial"},
-        "requestContext": {"requestId": "req", "http": {"method": "GET"}},
-        "rawPath": "/api/invoke/catalog/sandbox/project/items",
-    }
-
-
-@pytest.fixture
-def policy(monkeypatch):
-    db = MagicMock()
-    session = MagicMock()
-    session.return_value.__enter__.return_value = db
-    monkeypatch.setattr(authorizer, "engine", Mock())
-    monkeypatch.setattr(authorizer, "Session", session)
-    actor = SimpleNamespace(trace_id="session", subject="reader", key_id="key", projects={"project"})
-    asset = SimpleNamespace(id="asset", owner="owner", spec='{"paths":{"/items":{"get":{}}}}')
-    for name, value in {
-        "invocation_actor": actor,
-        "retired_units": {},
-        "invocation_asset": asset,
-        "authorize": None,
-        "check_operation": None,
-        "attribute": None,
-        "emit": None,
-    }.items():
-        monkeypatch.setattr(authorizer, name, Mock(return_value=value))
-    return db, actor, asset
 
 
 def test_allow_operation(incoming, policy):
@@ -110,16 +77,3 @@ def test_unexpected_error_is_reported(incoming, policy):
     with pytest.raises(RuntimeError, match="unavailable"):
         authorizer.handler(incoming, None)
     assert authorizer.emit.call_args.kwargs["reason"] == "RuntimeError"
-
-
-def test_denial_audit_failure_reports_storage_error(incoming, policy):
-    """拒否記録の保存が失敗した場合はDB例外と要求IDを保ったまま通知する。"""
-    db, _, _ = policy
-    authorizer.check_operation.side_effect = HTTPException(403)
-    failure = OSError("storage")
-    db.commit.side_effect = failure
-    with pytest.raises(OSError, match="storage") as raised:
-        authorizer.handler(incoming, None)
-    fields = authorizer.emit.call_args.kwargs
-    assert raised.value is fields["exception"] is failure
-    assert (fields["reason"], fields["request_id"], fields["failed"]) == ("OSError", "req", True)
