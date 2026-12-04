@@ -103,7 +103,21 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
     assert {f"{BROWSER}{ARTICLE}[{guide.id}]" for guide in GUIDES} <= missing
 
 
+def check_images(folder: Path) -> None:
+    """全手順の原寸画像があり、HTMLの代替応答や空ファイルが含まれていないことを確認する。"""
+    expected = {
+        f"{guide.id}-{number}.jpg"
+        for guide in GUIDES
+        for number in range(1, len(guide.walkthrough) + 1)
+    }
+    assert {path.name for path in folder.iterdir()} == expected
+    for name in expected:
+        data = (folder / name).read_bytes()
+        assert data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"), name
+
+
 if __name__ == "__main__":
+    check_images(Path(sys.argv[1]).parent / "guide-screens")
     test_every_guide_step_has_an_operation_test()
     if missing := missing_passes(Path(sys.argv[1])):
         raise SystemExit("マニュアルの追試が成功していません\n" + "\n".join(sorted(missing)))
