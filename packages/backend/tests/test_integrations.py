@@ -74,7 +74,7 @@ def test_failed_probe_keeps_draft(portal, monkeypatch):
     """接続確認に失敗したAPIは下書きのまま残る"""
     import importlib
 
-    module = importlib.import_module("app.apis.catalog.publish")
+    module = importlib.import_module("app.apis.provider.publish")
     from tests.support.catalog import FORM, headers, publish_asset
 
     owner = headers(portal, "provider")

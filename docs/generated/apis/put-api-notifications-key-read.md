@@ -6,7 +6,7 @@ PUT `/api/notifications/{key}/read`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `mark_read_api_notifications__key__read_put` · [mark_read:123](../../../packages/backend/src/app/apis/governance/notifications.py#L123)
+共通 · `mark_read_api_notifications__key__read_put` · [mark_read:123](../../../packages/backend/src/app/apis/tasks/notifications.py#L123)
 
 ## 入力
 
@@ -76,10 +76,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | C | レコードを追加 | db.add | [mark_read:132](../../../packages/backend/src/app/apis/governance/notifications.py#L132) |
-| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | R | 主キーで取得 | db.get | [mark_read:131](../../../packages/backend/src/app/apis/governance/notifications.py#L131) |
-| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | R | 主キーで取得 | db.get | [mark_read:137](../../../packages/backend/src/app/apis/governance/notifications.py#L137) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [mark_read:129](../../../packages/backend/src/app/apis/governance/notifications.py#L129) |
+| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | C | レコードを追加 | db.add | [mark_read:132](../../../packages/backend/src/app/apis/tasks/notifications.py#L132) |
+| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | R | 主キーで取得 | db.get | [mark_read:131](../../../packages/backend/src/app/apis/tasks/notifications.py#L131) |
+| [通知の既読履歴](../db/database.md#notice_reads) | notice_reads | R | 主キーで取得 | db.get | [mark_read:137](../../../packages/backend/src/app/apis/tasks/notifications.py#L137) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [mark_read:129](../../../packages/backend/src/app/apis/tasks/notifications.py#L129) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -91,8 +91,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.notifications.mailbox`
-- `app.apis.governance.notifications.mark_read`
+- `app.apis.tasks.notifications.mailbox`
+- `app.apis.tasks.notifications.mark_read`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

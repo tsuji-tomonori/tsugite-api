@@ -3,7 +3,7 @@
 from unittest.mock import Mock
 
 import pytest
-from app.apis import gateway
+from app.apis.consumer import gateway
 from starlette.responses import Response
 
 from packages.backend.tests.test_org_access import setup_people

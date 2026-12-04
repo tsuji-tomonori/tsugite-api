@@ -94,7 +94,7 @@ MUTATIONS = (
     Mutation(
         "frontend",
         "初期画面のメニュー名を旧名称に戻す",
-        "packages/frontend/src/web_app/pages/home/__init__.py",
+        "packages/frontend/src/web_app/pages/discover/home.py",
         'Screen("home", "チャット",',
         'Screen("home", "ホーム",',
         "packages/frontend/tests/test_screen_registry.py::test_existing_routes_and_role_menus",
@@ -126,7 +126,7 @@ MUTATIONS = (
     Mutation(
         "frontend",
         "履歴保存をインラインに戻して実行ボタンと同じ行に流す",
-        "packages/frontend/src/web_app/pages/api_detail/listing_detail.css",
+        "packages/frontend/src/web_app/pages/discover/listing_detail.css",
         ".operation-console .scope-choice {\n  display: flex;",
         ".operation-console .scope-choice {\n  display: inline;",
         "tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows",

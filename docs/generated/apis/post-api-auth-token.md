@@ -6,7 +6,7 @@ POST `/api/auth/token`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `exchange_api_auth_token_post` · [exchange:310](../../../packages/backend/src/app/apis/governance/credentials.py#L310)
+共通 · `exchange_api_auth_token_post` · [exchange:310](../../../packages/backend/src/app/apis/consumer/credentials.py#L310)
 
 ## 入力
 
@@ -100,15 +100,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [exchange:312](../../../packages/backend/src/app/apis/governance/credentials.py#L312) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/governance/directory.py#L26) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/governance/credentials.py#L80) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/governance/credentials.py#L68) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/governance/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:81](../../../packages/backend/src/app/apis/governance/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:81](../../../packages/backend/src/app/apis/governance/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:81](../../../packages/backend/src/app/apis/governance/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:81](../../../packages/backend/src/app/apis/governance/credentials.py#L81) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [exchange:312](../../../packages/backend/src/app/apis/consumer/credentials.py#L312) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/organization/directory.py#L26) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -124,11 +124,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.credentials.exchange`
-- `app.apis.governance.credentials.mint`
-- `app.apis.governance.credentials.unavailable`
-- `app.apis.governance.directory.audit`
-- `app.apis.governance.directory.manages`
+- `app.apis.consumer.credentials.exchange`
+- `app.apis.consumer.credentials.mint`
+- `app.apis.consumer.credentials.unavailable`
+- `app.apis.organization.directory.audit`
+- `app.apis.organization.directory.manages`
 - `app.core.access_token.encode`
 - `app.core.access_token.machine_actor`
 - `app.core.access_token.may_use`

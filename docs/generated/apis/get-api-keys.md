@@ -6,7 +6,7 @@ GET `/api/keys`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `list_keys_api_keys_get` · [list_keys:46](../../../packages/backend/src/app/apis/governance/keys.py#L46)
+共通 · `list_keys_api_keys_get` · [list_keys:46](../../../packages/backend/src/app/apis/consumer/keys.py#L46)
 
 ## 入力
 
@@ -75,7 +75,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [list_keys:47](../../../packages/backend/src/app/apis/governance/keys.py#L47) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [list_keys:47](../../../packages/backend/src/app/apis/consumer/keys.py#L47) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
@@ -91,9 +91,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.directory.manages`
-- `app.apis.governance.keys.list_keys`
-- `app.apis.governance.keys.metadata`
+- `app.apis.consumer.keys.list_keys`
+- `app.apis.consumer.keys.metadata`
+- `app.apis.organization.directory.manages`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

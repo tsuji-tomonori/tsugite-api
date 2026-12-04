@@ -63,7 +63,7 @@ def test_backend_contract_responses(portal, monkeypatch):
 def test_catalog_search_failure(portal, monkeypatch):
     """カタログ検索中に内部障害が起きるとリクエストIDと共通エラーコードを受け取れる。"""
     search = Mock(side_effect=RuntimeError("検索障害"))
-    monkeypatch.setattr("app.apis.catalog.catalog.collection", search)
+    monkeypatch.setattr("app.apis.discover.catalog.collection", search)
     response = portal.get("/api/apis", headers=headers(portal, "consumer"))
     search.assert_called_once()
     assert response.status_code == 500
@@ -141,7 +141,7 @@ def test_catalog_publication_conflicts(portal, monkeypatch):
         path + "/policy", params={"revision": asset["revision"] + 1}, headers=owner, json={}
     )
     assert response.status_code == 409
-    monkeypatch.setattr("app.apis.catalog.publish.workspace_targets", lambda db: {})
+    monkeypatch.setattr("app.apis.provider.publish.workspace_targets", lambda db: {})
     response = publish_asset(portal, path, owner)
     assert response.status_code == 409
 

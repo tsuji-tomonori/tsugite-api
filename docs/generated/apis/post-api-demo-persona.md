@@ -6,7 +6,7 @@ POST `/api/demo/{persona}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-デモ限定 · `local_login_api_demo__persona__post` · [local_login:58](../../../packages/backend/src/app/main.py#L58)
+デモ限定 · `local_login_api_demo__persona__post` · [local_login:63](../../../packages/backend/src/app/main.py#L63)
 
 ## 入力
 

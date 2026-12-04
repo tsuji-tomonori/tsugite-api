@@ -2,7 +2,7 @@
 
 from unittest.mock import Mock
 
-from app.apis.governance import profiles
+from app.apis.organization import profiles
 from sqlalchemy.orm import Session
 from tsugite_db.models import Member, MemberProfile, now
 from tsugite_db.session import engine

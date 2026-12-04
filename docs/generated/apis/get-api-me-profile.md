@@ -6,7 +6,7 @@ GET `/api/me/profile`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `my_profile_api_me_profile_get` · [my_profile:89](../../../packages/backend/src/app/apis/governance/profiles.py#L89)
+共通 · `my_profile_api_me_profile_get` · [my_profile:89](../../../packages/backend/src/app/apis/organization/profiles.py#L89)
 
 ## 入力
 
@@ -71,8 +71,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [my_profile:91](../../../packages/backend/src/app/apis/governance/profiles.py#L91) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/governance/profiles.py#L22) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [my_profile:91](../../../packages/backend/src/app/apis/organization/profiles.py#L91) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/organization/profiles.py#L22) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -84,9 +84,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.profiles.existing_account`
-- `app.apis.governance.profiles.my_profile`
-- `app.apis.governance.profiles.output`
+- `app.apis.organization.profiles.existing_account`
+- `app.apis.organization.profiles.my_profile`
+- `app.apis.organization.profiles.output`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

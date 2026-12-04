@@ -6,7 +6,7 @@ GET `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalog` · [catalog:21](../../../packages/backend/src/app/apis/catalog/catalog.py#L21)
+共通 · `catalog` · [catalog:21](../../../packages/backend/src/app/apis/discover/catalog.py#L21)
 
 ## 入力
 
@@ -108,8 +108,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.catalog.catalog.catalog`
-- `app.apis.catalog.catalog.collection`
+- `app.apis.discover.catalog.catalog`
+- `app.apis.discover.catalog.collection`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`
