@@ -30,8 +30,8 @@ def handler(event, context):
     try:
         result = authorize_event(event, fields)
     except Exception as exc:
-        fields.update(failed=True, reason=type(exc).__name__)
-        emit("invoke.authorization", exception=exc, **fields)
+        fields.update(failed=True, reason=type(exc).__name__, exception=exc)
+        emit("invoke.authorization", **fields)
         raise
     if not result["isAuthorized"]:
         fields.setdefault("reason", "authorization_denied")

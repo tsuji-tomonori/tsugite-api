@@ -48,6 +48,9 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 ### 受入テスト
 
+- 受入テスト `packages/api-auth/tests/test_authorizer.py::test_denial_audit_failure_reports_storage_error`
+- 受入テスト `tests/e2e/aws/test_lambda_alerts.py::test_sns_error_delivery`
+
 - 受入テスト `packages/logging/tests/test_logging.py::test_writer_rejects_invalid_records`
 - 受入テスト `tests/architecture/logging/test_contract.py::test_log_document_matches_contract`
 
@@ -70,3 +73,4 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 2026-12-01 バックエンドの予期しない500では、秘密情報を含む例外本文を除き、失敗したファイル・行・関数まで確認する。
 - 2026-12-01 利用者削除の障害ログの受入試験を、対象識別子からログイン名を解決する操作に合わせた。
 - 2026-12-04 AC-06 運用ログの出力と項目定義書を同じ型で照合し、独自形式の追加を検出する。
+- 2026-12-04 障害時の例外・関数版・処理対象を同じ通知まで照合し、拒否記録の保存障害で例外を取り違えないことを確認する。
