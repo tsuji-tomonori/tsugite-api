@@ -36,7 +36,14 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 > 実装検証 test_cedar_permissions_match_openapi_and_routes — 開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。
 
+<!-- AC-09 -->
+開発者は画面から呼び出すAPIと、APIを呼び出す画面を相互に参照できる。画面と通信処理の実装をたどり、共通操作、対応を検出できなかった操作、送信先が動的な通信を区別して生成する。
+
+> 実装検証 test_screen_api_usage_in_both_directions — 開発工程：全画面と全APIの掲載、双方向の一致、共有処理と送信先未特定の表示を確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_design.py::test_screen_api_usage_in_both_directions`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
@@ -64,3 +71,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
 - 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。
 - 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。
+- 2026-12-05 AC-09 画面またはAPIの変更が影響する箇所を、フロントエンドとバックエンドの実装から双方向に確認できるようにした。

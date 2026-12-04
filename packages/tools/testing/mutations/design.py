@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "screen-usage",
+        "画面の読み込み処理を呼び出し元から漏らす",
+        "packages/tools/design/screen_usage.py",
+        'if loader := fields.get("load_data"):',
+        'if loader := fields.get("unused"):',
+        "packages/tools/tests/test_design.py::test_screen_api_usage_in_both_directions",
+    ),
+    Mutation(
         "crypto-inventory",
         "方式が変わっても照合済みの判定を掲載する",
         "packages/tools/design/crypto_inventory.py",

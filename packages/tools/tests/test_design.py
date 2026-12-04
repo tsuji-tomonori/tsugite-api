@@ -100,6 +100,56 @@ def test_cedar_permissions_match_openapi_and_routes(tmp_path):
         assert (tmp_path / "apis" / link).is_file()
 
 
+def test_screen_api_usage_in_both_directions(tmp_path):
+    """全画面と全APIを掲載し、画面固有の取得・送信・未特定の通信を両方向から確認できる。"""
+    from app.authorization.contract import EXTENSION
+
+    spec, routes = catalog(True)
+    generate(tmp_path)
+    page = (tmp_path / "apis/screen-usage.md").read_text()
+    forward, reverse = page.split("## 画面別")[1].split("## API別")
+    reverse, dynamic = reverse.split("## 送信先を特定できない通信")
+
+    def rows(section):
+        return [line.strip("| ").split(" | ") for line in section.splitlines() if line.startswith("| ")][
+            2:
+        ]
+
+    def api(cell):
+        match = re.search(r"\[([A-Z]+) `([^`]+)`\]\(([^)]+)\)", cell)
+        assert match and (tmp_path / "apis" / match[3]).is_file()
+        return match[2], match[1]
+
+    screens = {
+        name: {api(link) for link in calls.split("<br>") if link != "検出なし"}
+        for name, calls in rows(forward)
+    }
+    assert {key for name in screens for key in re.findall(r"`([^`]+)`", name)} == set(
+        spec[EXTENSION]["screenActions"]
+    )
+    callers = {api(link): set(names.split("<br>")) - {"検出なし"} for link, names in rows(reverse)}
+    assert set(callers) == set(routes)
+    for operation, names in callers.items():
+        assert names == {name for name, calls in screens.items() if operation in calls}
+    assert {("/api/chat", "GET"), ("/api/chat", "POST")} <= screens["チャット（`home`）"]
+    assert screens["利用状況（`dashboard`）"] == {
+        ("/api/dashboard", "GET"),
+        ("/api/metrics", "GET"),
+        ("/api/access-logs", "GET"),
+    }
+    assert screens["使い方ガイド（`guide`）"] == set()
+    assert screens["自分のプロフィール（`profile`）"] == {
+        ("/api/me/profile", "GET"),
+        ("/api/me/profile", "PATCH"),
+        ("/api/workspace", "GET"),
+    }
+    assert "自分の申請（`mine`）" not in callers["/api/publication-requests", "GET"]
+    assert not callers["/api/health", "GET"]
+    assert "ログイン後の共通操作" in callers["/api/notifications/count", "GET"]
+    assert "ポータル起動" in callers["/api/config", "GET"]
+    assert "APIクライアント（`console`）" in dynamic and "manual_request.send" in dynamic
+
+
 def test_database_definitions_link_each_table_model():
     """各テーブルの定義から同じ物理名のQuint仕様を開ける。"""
     document = "\n".join(database_design())
