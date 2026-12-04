@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "publish-evidence",
+        "完了した失敗実行を証跡候補に含める",
+        "packages/tools/ci/publish_evidence.sh",
+        'and .conclusion == "success"',
+        'or .conclusion == "success"',
+        "packages/tools/tests/test_publish_evidence.py::test_publish_each_merged_pull_once",
+    ),
+    Mutation(
         "issue-feedback",
         "別実行の障害まで重複とみなす",
         ".github/workflows/deploy.yml",

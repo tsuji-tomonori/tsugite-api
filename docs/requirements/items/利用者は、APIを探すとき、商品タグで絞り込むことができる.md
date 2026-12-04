@@ -14,6 +14,7 @@
 <!-- AC-01 -->
 提供者は登録・編集時に複数のタグを入力できる。カタログと提供一覧には、閲覧できる検索結果のタグを候補として表示する。タグを選ぶと、キーワードと提供環境の条件も満たす完全一致の商品だけを表示する。
 
+> Quint portalaccess.providerTest — 提供者が登録・編集画面と保存前のプレビューを利用できる。
 > 実装検証 test_catalog_tag_selection test_publish_and_apply_from_product_page — 表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。
 
 <!-- AC-02 -->
@@ -33,6 +34,9 @@
 > Quint producttags.previewTest — 下書きと公開済み商品で現時点の辞書を使って候補を取得しても、保存済みの版とタグを維持する。
 
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
 - 公開操作 `portal/previewTags` → `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
@@ -82,3 +86,4 @@ OpenAPIの操作タグを商品分類に流用すると、提供者が商品を�
 - 2026-12-02 分類辞書で入力候補を案内し、管理者が商品の新しい手動タグを制限できるようにした。
 - 2026-12-02 商品を登録する前に分類結果を確認し、タグを調整できるようにした。
 - 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。
+- 2026-12-04 AC-01 認可の要件から生成した同じ判定を単体と結合で再生する。
