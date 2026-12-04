@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "api-auth",
+        "監査保存時の例外を最初の拒否理由に置き換える",
+        "packages/api-auth/src/api_auth/authorizer.py",
+        "reason=type(exc).__name__, exception=exc",
+        "reason=type(exc).__name__",
+        "packages/api-auth/tests/test_diagnostics.py::test_denial_audit_failure_reports_storage_error",
+    ),
+    Mutation(
         "chat-inquiry",
         "モデルが類似と判定した商品をすべて候補に戻す",
         "packages/agent/src/chat_retrieval.py",

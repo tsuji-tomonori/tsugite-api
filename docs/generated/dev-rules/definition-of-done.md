@@ -126,17 +126,18 @@
 | コンソールへ書く前にブラウザー用の必須項目・値域・追加項目を検証する。 | — | [test_browser_writer_validates_output](../../../packages/logging/tests/test_logging.py#L138) |
 | ライブラリの重大度を共通の四段階に収め、自由記述や引数を出力しない。 | — | [test_dependency_levels](../../../packages/logging/tests/test_logging.py#L154) |
 
-### API呼び出し認証（7項目）
+### API呼び出し認証（8項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| 呼び出し元と操作を検査した後に利用者とプロジェクトをAPI Gatewayへ返す。 | — | [test_allow_operation](../../../packages/api-auth/tests/test_authorizer.py#L43) |
-| 入口の秘密値、認証方式、パスのいずれかが不正ならDBに接続せず拒否する。 | — | [test_reject_invalid_event_before_database](../../../packages/api-auth/tests/test_authorizer.py#L53) |
-| 認証情報の拒否と認証サービスの障害を区別してログに記録する。 | — | [test_identity_errors](../../../packages/api-auth/tests/test_authorizer.py#L67) |
-| 操作が拒否されたときは監査イベントとアクセスログを同じ要求IDで保存する。 | — | [test_denied_operation_is_audited](../../../packages/api-auth/tests/test_authorizer.py#L75) |
-| 商品を特定できない障害は原因をログに残し、商品にひも付く監査行は作らない。 | — | [test_asset_lookup_errors](../../../packages/api-auth/tests/test_authorizer.py#L87) |
-| 操作パスのない許可済み要求は商品単位の判定結果を返す。 | — | [test_invocation_without_operation](../../../packages/api-auth/tests/test_authorizer.py#L100) |
-| 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L107) |
+| 呼び出し元と操作を検査した後に利用者とプロジェクトをAPI Gatewayへ返す。 | — | [test_allow_operation](../../../packages/api-auth/tests/test_authorizer.py#L10) |
+| 入口の秘密値、認証方式、パスのいずれかが不正ならDBに接続せず拒否する。 | — | [test_reject_invalid_event_before_database](../../../packages/api-auth/tests/test_authorizer.py#L20) |
+| 認証情報の拒否と認証サービスの障害を区別してログに記録する。 | — | [test_identity_errors](../../../packages/api-auth/tests/test_authorizer.py#L34) |
+| 操作が拒否されたときは監査イベントとアクセスログを同じ要求IDで保存する。 | — | [test_denied_operation_is_audited](../../../packages/api-auth/tests/test_authorizer.py#L42) |
+| 商品を特定できない障害は原因をログに残し、商品にひも付く監査行は作らない。 | — | [test_asset_lookup_errors](../../../packages/api-auth/tests/test_authorizer.py#L54) |
+| 操作パスのない許可済み要求は商品単位の判定結果を返す。 | — | [test_invocation_without_operation](../../../packages/api-auth/tests/test_authorizer.py#L67) |
+| 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L74) |
+| 拒否記録の保存が失敗した場合はDB例外と要求IDを保ったまま通知する。 | — | [test_denial_audit_failure_reports_storage_error](../../../packages/api-auth/tests/test_diagnostics.py#L8) |
 
 ### サンプルAPI（10項目）
 
@@ -1202,8 +1203,8 @@
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | AWS EmulatorのCognito利用者とシステムのトークンを発行し、HTTPS到達・拒否・秘密更新を確認する | — | [test_client_tokens_reach_https](../../../tests/e2e/aws/test_credential_tokens.py#L40) |
-| HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L10) |
-| 配信バッチをS3に置き、SNSの購読先から元の障害本文とストリームURLを取得する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L37) |
+| HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L11) |
+| 5種類の障害の実ログをフィルタからSNS購読先まで照合し、識別子と原因を追跡する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L38) |
 | 合成したテンプレートから移行 Lambda を構築し、関数 ZIP と依存 Layer を登録できる | — | [test_deploy_migration_lambda](../../../tests/e2e/aws/test_migration_deployment.py#L29) |
 | 配布する関数 ZIP と依存 Layer の組み合わせで移行処理が DSQL 方言で全リビジョンを適用し、再実行できる | — | [test_run_packaged_migration_on_postgresql](../../../tests/e2e/aws/test_migration_deployment.py#L84) |
 | 配備用コードとLayerだけでモデルを読み込み、外部パッケージの読み込み元を確認する。 | 判定用の依存からネイティブ推論ライブラリを読み込む<br>生成用の依存からモデル取得用SDKを読み込む | [test_model_imports_from_deployment_packages](../../../tests/e2e/aws/test_model_packages.py#L31) |
