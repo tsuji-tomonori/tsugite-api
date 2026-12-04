@@ -14,7 +14,7 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 <!-- AC-01 -->
 **実装設計書**はOpenAPI、モデル、ソースの構文解析から生成する。和名は定義元で記述し、テーブルとAWSサービスのCRUD表を分ける。
 
-> 実装検証 test_all_routes_inputs_outputs_and_cleanup test_crud_matrices_cover_all_routes_and_match_per_api_evidence — FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。
+> 実装検証 test_all_routes_inputs_outputs_and_cleanup test_crud_matrices_cover_all_routes_and_match_per_api_evidence test_unit_transfer_and_delete_crud — FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。
 
 <!-- AC-02 -->
 各PRでAPI・DB設計書を実装から再生成し、掲載版との差分を検査する。DB定義書の各テーブルから、物理名に対応する形式仕様を開ける。
@@ -37,6 +37,8 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 > 実装検証 test_cedar_permissions_match_openapi_and_routes — 開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。
 
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
@@ -64,3 +66,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
 - 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。
 - 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。
+- 2026-12-05 AC-01 移管先に追加する行の型と、単純削除では到達しない移管処理を区別してCRUD表に反映する。

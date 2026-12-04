@@ -243,3 +243,35 @@ def test_nested_contracts_preserve_legacy_records_and_follow_field_annotations()
         "/PublishedOffer"
     )
     assert schemas["Detail"]["properties"]["releases"]["items"]["$ref"].endswith("/ReleaseEntry")
+
+
+def test_unit_transfer_and_delete_crud():
+    """移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。"""
+    index = SourceIndex()
+    prefix = "app.apis.organization.unit_lifecycle."
+    transfer = index.trace([prefix + "transfer_unit"])
+    delete = index.trace([prefix + "delete_unit"])
+    tables = {"access_rights", "affiliations", "alert_rules", "credential_rules"}
+    assert not transfer.unresolved and not delete.unresolved
+    assert {
+        (table, action)
+        for _, table, action, func, *_ in transfer.effects
+        if func == prefix + "move_record"
+    } == {(table, action) for table in tables for action in "RCD"}
+    assert prefix + "move_record" not in delete.calls
+    assert {(table, action) for _, table, action, *_ in delete.effects if table in tables} == {
+        (table, "R") for table in tables
+    }
+    assert ("SQL", "audit_events", "C") in {e[:3] for e in delete.effects}
+
+
+def test_unknown_row_and_reassigned_guard_remain_conservative(tmp_path):
+    """型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。"""
+    (tmp_path / "sample.py").write_text(
+        "def route(db, row):\n    write(db, row, enabled=False)\n"
+        "def write(db, row, enabled):\n    enabled = row.active\n"
+        "    if enabled:\n        db.add(type(row)())\n"
+    )
+    facts = SourceIndex([tmp_path]).trace(["sample.route"])
+    assert {note for _, _, note in facts.unresolved} == {"ORM書込先"}
+    assert not facts.effects

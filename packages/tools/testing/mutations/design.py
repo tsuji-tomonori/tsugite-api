@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "crud-analysis",
+        "移管元の行から書込先の型を引き継がない",
+        "packages/tools/design/effects.py",
+        "return entities(expr.args[0])",
+        "return set()",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+    ),
+    Mutation(
+        "crud-analysis",
+        "移管先を指定しない場合もガード以降を解析する",
+        "packages/tools/design/reachability.py",
+        "and raises(func, node, known, {func})",
+        "and False",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+    ),
+    Mutation(
         "crypto-inventory",
         "方式が変わっても照合済みの判定を掲載する",
         "packages/tools/design/crypto_inventory.py",
