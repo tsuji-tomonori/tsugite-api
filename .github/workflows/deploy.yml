@@ -18,6 +18,7 @@ jobs:
       contents: read
     outputs:
       merged: ${{ steps.merge.outputs.merged }}
+      verify_run: ${{ steps.merge.outputs.verify_run }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,7 +48,8 @@ jobs:
               PR_BRANCH=$(jq -er .head.ref <<< "$match")
               PR_REPO=$(jq -er .head.repo.full_name <<< "$match")
               test "$(git rev-parse "$GITHUB_SHA^{tree}")" = "$(git rev-parse "$PR_HEAD^{tree}")"
-              bash packages/tools/ci/verified_run.sh check.yml
+              verify_run=$(bash packages/tools/ci/verified_run.sh check.yml)
+              echo "verify_run=$verify_run" >> "$GITHUB_OUTPUT"
               bash packages/tools/ci/verified_run.sh pr-gate.yml
               bash packages/tools/ci/verified_run.sh main-quality.yml push
               echo "merged=true" >> "$GITHUB_OUTPUT"
@@ -72,6 +74,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      actions: read
     concurrency:
       group: tsugite-api-aws-deploy
       queue: max
@@ -118,6 +121,15 @@ jobs:
         run: |
           uv python install 3.15
           uv sync --locked --all-packages
+
+      - name: 同じコミットのブラウザーで撮影したマニュアル画像を取り込む
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: guide-screens
+          run-id: ${{ needs.verify-merge.outputs.verify_run }}
+          github-token: ${{ github.token }}
+          path: packages/frontend/public/guide-screens
 
       - name: Authenticate to AWS using OIDC
         if: steps.current.outputs.deploy == 'true'

@@ -152,7 +152,7 @@ def article(
             for number, step in enumerate(g.walkthrough, 1):
                 with t.li():
                     t.p(step.instruction)
-                    step_preview(step, number, examples[step.example])
+                    step_preview(step, number, g.id, examples[step.example])
         t.h2("操作後の確認")
         t.p(g.result)
         allowed = (
