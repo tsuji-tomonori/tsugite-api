@@ -581,7 +581,7 @@ def test_invitation_with_unavailable_project_does_not_create_external_account(po
     client.admin_create_user.assert_not_called()
 
 
-def test_incomplete_external_invitation_reports_required_recovery(portal, monkeypatch, caplog):
+def test_incomplete_external_invitation_reports_required_recovery(portal, monkeypatch, capsys):
     """招待のロール付与と後片付けがともに失敗したら、復旧対象を運用担当者がログから確認できる。"""
     import json
 
@@ -608,7 +608,7 @@ def test_incomplete_external_invitation_reports_required_recovery(portal, monkey
         },
     )
     assert response.status_code == 503 and response.json()["detail"]
-    items = [json.loads(record.message) for record in caplog.records if record.message.startswith("{")]
+    items = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
     recovery = [item for item in items if item.get("level") == "CRITICAL"]
     assert any(item.get("operator_action") for item in recovery)
 

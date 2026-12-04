@@ -1,24 +1,20 @@
 """ゲートウェイと転送直前の双方で最新の利用権をCedarに照合する。"""
 
 import json
-from pathlib import Path
 
-from cedarpy import PolicySet, Schema, is_authorized, validate_policies
+from cedarpy import Schema, is_authorized
 from fastapi import HTTPException
 from tsugite_db.models import Access, PortalKey
 
+from app.authorization.load import policies
 from app.core.auth import check_member
 from app.core.catalog import right_id
 from app.core.workspace import allowed_audience, private_project, stopped
 
-SOURCE = Path(__file__).with_name("invocation.cedar").read_text()
 SCHEMA = Schema.from_str(
     'entity Caller; entity Product; action "invoke" appliesTo { principal: Caller, resource: Product, '
     "context: { approved: Bool, member: Bool, personal: Bool, audience: Bool, stopped: Bool } };"
 )
-if not validate_policies(SOURCE, SCHEMA).validation_passed:
-    raise ValueError("呼び出しポリシーがスキーマに適合しません")
-POLICIES = PolicySet.from_str(SOURCE)
 
 
 def authorize(db, asset, project, environment, actor):
@@ -51,7 +47,7 @@ def authorize(db, asset, project, environment, actor):
             "resource": {"type": "Product", "id": asset.id},
             "context": context,
         },
-        POLICIES,
+        policies("invocation", SCHEMA),
         [],
         SCHEMA,
     )

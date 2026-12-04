@@ -298,7 +298,7 @@ def test_replay_catalogue_rejects_missing_and_duplicate_drivers(tmp_path):
         f'import pytest\n@helper\n@other("states", fixtures())\n{declaration}\ndef test_replay(states): pass\n'
     )
     node = f"{suite}/{source.name}::test_replay"
-    assert replay_functions(tmp_path) == {"review": node}
+    assert replay_functions(tmp_path) == {"review": (node,)}
     items = tmp_path / ITEMS
     items.mkdir(parents=True)
     assert catalog(tmp_path, [suite]) == ({}, ["要件ファイルがありません"])
@@ -308,6 +308,28 @@ def test_replay_catalogue_rejects_missing_and_duplicate_drivers(tmp_path):
     source.write_text(source.read_text() + f"{declaration}\ndef test_duplicate(states): pass\n")
     with pytest.raises(ValueError, match="review: 再生先の重複"):
         replay_functions(tmp_path)
+
+
+def test_cedar_evidence_requires_both_levels(tmp_path):
+    """同じ権限ケースの単体・結合を別々に記録し、片側だけの登録を拒否する。"""
+    suite = "packages/backend/tests"
+    source = tmp_path / suite / "test_quint_cedar.py"
+    source.parent.mkdir(parents=True)
+    case = "portalaccess.memberTest"
+    declaration = '@pytest.mark.parametrize("states", histories("portalaccess"))'
+    source.write_text(f"{declaration}\ndef test_portal_unit(states): pass\n")
+    with pytest.raises(ValueError, match="単体・結合"):
+        replay_functions(tmp_path)
+    source.write_text(source.read_text() + f"{declaration}\ndef test_portal_integration(states): pass\n")
+    items = tmp_path / ITEMS
+    items.mkdir(parents=True)
+    nodes = [f"{suite}/{source.name}::test_portal_{level}" for level in ("unit", "integration")]
+    (items / "認可.md").write_text(
+        f"> Quint {case} — 認可を照合する。\n" + "".join(f"- 受入テスト `{node}`\n" for node in nodes)
+    )
+    requirements, errors = catalog(tmp_path, [suite])
+    assert not errors
+    assert [check.node for check in requirements["認可"]] == [f"{node}[{case}]" for node in nodes]
 
 
 def test_invalid_and_unreadable_test_definitions_are_reported(tmp_path):

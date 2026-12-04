@@ -5,6 +5,7 @@ import os
 from fastapi import FastAPI, Request
 from mangum import Mangum
 from tsugite_logging import bind_identity, lambda_entry, parameters, write_event
+from tsugite_logging.record import log_record
 
 from sample_api.apis import (
     bundle_recipes,
@@ -92,19 +93,16 @@ async def sample_access(request: Request, call_next):
     route = request.scope.get("route")
     prefix = request.scope.get("root_path", "")
     record = {
-        "event": "http.access",
-        "source": "sample",
-        "request_id": (headers.get("x-request-id") if trusted else None) or gateway.get("requestId"),
-        "level": "ERROR"
-        if result.status_code >= 500
-        else "WARN"
-        if result.status_code >= 400
-        else "INFO",
-        "actor_id": subject,
-        "method": request.method,
-        "route": prefix + getattr(route, "path", "") if route else None,
+        **log_record(
+            "http.access",
+            source="sample",
+            request_id=(headers.get("x-request-id") if trusted else None) or gateway.get("requestId"),
+            actor_id=subject,
+            method=request.method,
+            route=prefix + getattr(route, "path", "") if route else None,
+            status=result.status_code,
+        ),
         "resource": getattr(route, "name", "unmatched"),
-        "status": result.status_code,
         "path_params": parameters(request.path_params.items(), request.path_params),
         "query_params": parameters(
             request.query_params.items(),
