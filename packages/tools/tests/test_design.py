@@ -1,5 +1,6 @@
 """全APIの入出力を出力し、再生成時に不要な文書を取り除く。"""
 
+import json
 import re
 from pathlib import Path
 
@@ -55,6 +56,48 @@ def test_all_routes_inputs_outputs_and_cleanup(tmp_path):
     assert "| api_keys | U | 秘密値を照合するためのハッシュ値を設定 | digest に代入" in rotate
     ndjson = (pages / "get-api-access-logs-download.md").read_text()
     assert all(t in ndjson for t in ["application/x-ndjson", "X-Next-Cursor", "Content-Disposition"])
+
+
+def test_cedar_permissions_match_openapi_and_routes(tmp_path):
+    """各ルートと画面を一度だけ掲載し、各アクションのCedar条件がOpenAPIの定義と一致する。"""
+    from app.authorization.boundary import SESSION_ROUTES
+    from app.authorization.contract import EXTENSION
+    from cedarpy import policies_to_json_str
+
+    spec, routes = catalog(True)
+    contract = spec[EXTENSION]
+    generate(tmp_path)
+    page = (tmp_path / "apis/authorization.md").read_text()
+    portal, rest = page.split("## 商品API呼び出し")
+    invocation, session = rest.split("## 専用の認証処理などを使う操作")
+
+    def targets(section):
+        return re.findall(r"^\| `([^`]+)` \|", section, re.MULTILINE)
+
+    for text, group, operations, screens in (
+        (portal, "portal", contract["apiActions"], contract["screenActions"]),
+        (invocation, "invocation", contract["invocationActions"], {}),
+    ):
+        parts = re.split(r"^### `([^`]+)`$", text, flags=re.MULTILINE)
+        sections = dict(zip(parts[1::2], parts[2::2], strict=True))
+        definitions = contract["policies"][group]
+        assert sections.keys() == definitions.keys()
+        for action, section in sections.items():
+            (block,) = re.findall(r"^```cedar\n(.*?)\n```$", section, re.MULTILINE | re.DOTALL)
+            rules = json.loads(policies_to_json_str(block))["staticPolicies"]
+            assert list(rules.values()) == [definitions[action]]
+            assert sorted(targets(section)) == sorted(
+                key for key, value in operations.items() if value == action
+            )
+            labels = re.findall(r"^対象画面　(.+)$", section, re.MULTILINE)
+            assert sorted(re.findall(r"`([^`]+)`", "".join(labels))) == sorted(
+                key for key, value in screens.items() if value == action
+            )
+    assert sorted(targets(session)) == sorted(SESSION_ROUTES)
+    expected = {f"{method} {route.path}" for (_, method), (route, _) in routes.items()}
+    assert sorted(targets(page)) == sorted(expected)
+    for link in re.findall(r"\]\(([^)]+\.md)\)", page):
+        assert (tmp_path / "apis" / link).is_file()
 
 
 def test_database_definitions_link_each_table_model():
