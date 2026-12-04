@@ -36,7 +36,14 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 > 実装検証 test_cedar_permissions_match_openapi_and_routes — 開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。
 
+<!-- AC-07 -->
+画面仕様書は、ポータルの画面登録と認可定義から、分類・URL・親画面・閲覧権限・描画と読込の実装を掲載する。ログインの各状態と、ガイドにある操作例の手順・画像を参照できる。CIで掲載版と再生成結果を照合する。
+
+> 実装検証 test_screen_specs_cover_registered_routes_and_guide_images — 開発工程：登録画面と権限の全件、認証状態、手順画像を掲載版と照合する。
+
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
@@ -64,3 +71,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
 - 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。
 - 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。
+- 2026-12-05 AC-07 画面の追加・変更を仕様書に反映し、閲覧権限と操作例を同じページで確認できるようにした。
