@@ -9,7 +9,7 @@ MUTATIONS = (
         "packages/api-auth/src/api_auth/authorizer.py",
         "reason=type(exc).__name__, exception=exc",
         "reason=type(exc).__name__",
-        "packages/api-auth/tests/test_authorizer.py::test_denial_audit_failure_reports_storage_error",
+        "packages/api-auth/tests/test_diagnostics.py::test_denial_audit_failure_reports_storage_error",
     ),
     Mutation(
         "chat-inquiry",
