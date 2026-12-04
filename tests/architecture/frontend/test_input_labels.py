@@ -218,7 +218,7 @@ def test_edit_routes_have_rendered_cases():
     """編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。"""
     routes = {
         node.args[0].value
-        for path in (FRONTEND / "pages").glob("*/__init__.py")
+        for path in (FRONTEND / "pages").glob("*/*.py")
         for node in ast.walk(ast.parse(path.read_text()))
         if isinstance(node, ast.Call)
         and ast.unparse(node.func) == "Screen"

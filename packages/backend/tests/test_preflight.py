@@ -123,7 +123,7 @@ def test_trial_review_flow(portal, monkeypatch):
     )
     assert provider_trial[1] == {"state": "ready", "recipients": [], "undisclosed": 1}
     monkeypatch.setattr(
-        "app.apis.catalog.flow_trial.federated_members", Mock(side_effect=BotoCoreError())
+        "app.apis.provider.flow_trial.federated_members", Mock(side_effect=BotoCoreError())
     )
     failed = portal.post(path, headers=admin, json=scenario)
     assert failed.status_code == 503 and "承認候補の所属" in failed.json()["detail"]

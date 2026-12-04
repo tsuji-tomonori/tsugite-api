@@ -31,6 +31,11 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 
 > 実装検証 test_generated_cedar_matches_openapi test_cedar_generation_reads_conditions_and_rejects_unknown_attributes — 開発工程：出力のバイト一致、条件変更の反映、未定義属性の拒否を確認する。
 
+<!-- AC-06 -->
+Cedarの権限一覧には、OpenAPIの認可定義に従ってアクションごとの許可条件、対象APIと画面を掲載する。商品APIの転送条件と専用の認証処理を使う経路も識別できる。
+
+> 実装検証 test_cedar_permissions_match_openapi_and_routes — 開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。
+
 ### 受入テスト
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
@@ -42,6 +47,8 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 
 - 受入テスト `tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi`
 - 受入テスト `tests/architecture/tools/test_generated_files.py::test_cedar_generation_reads_conditions_and_rejects_unknown_attributes`
+
+- 受入テスト `packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes`
 
 ## 却下した方針
 
@@ -56,3 +63,4 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-04 AC-03 暗号方式と移行判断の食い違いを各PRで検出するため、技術台帳を自動生成の対象に加えた。
 - 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。
+- 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。

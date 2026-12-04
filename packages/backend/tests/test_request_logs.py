@@ -126,7 +126,7 @@ def test_export_preserves_repair():
 
 def test_member_partial_deletion(monkeypatch, capsys):
     """ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。"""
-    from app.apis.governance import members
+    from app.apis.organization import members
     from app.core.auth import Actor, demo_token
     from botocore.exceptions import ClientError
     from tsugite_db.models import Member

@@ -6,7 +6,7 @@ PUT `/api/inquiries/{inquiry_id}/confirmation`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `confirmInquiry` · [confirm_inquiry:191](../../../packages/backend/src/app/apis/inquiries.py#L191)
+共通 · `confirmInquiry` · [confirm_inquiry:191](../../../packages/backend/src/app/apis/tasks/inquiries.py#L191)
 
 ## 入力
 
@@ -99,12 +99,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/governance/directory.py#L26) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/organization/directory.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [confirm_inquiry:198](../../../packages/backend/src/app/apis/inquiries.py#L198) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 回答後に利用者の確認を待っているかを設定 | awaiting_confirmation に代入 | [confirm_inquiry:206](../../../packages/backend/src/app/apis/inquiries.py#L206) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [confirm_inquiry:198](../../../packages/backend/src/app/apis/tasks/inquiries.py#L198) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 回答後に利用者の確認を待っているかを設定 | awaiting_confirmation に代入 | [confirm_inquiry:206](../../../packages/backend/src/app/apis/tasks/inquiries.py#L206) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -116,9 +116,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.directory.audit`
-- `app.apis.inquiries.confirm_inquiry`
-- `app.apis.inquiries.result`
+- `app.apis.organization.directory.audit`
+- `app.apis.tasks.inquiries.confirm_inquiry`
+- `app.apis.tasks.inquiries.result`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

@@ -6,7 +6,7 @@ PATCH `/api/me/profile`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `update_my_profile_api_me_profile_patch` · [update_my_profile:96](../../../packages/backend/src/app/apis/governance/profiles.py#L96)
+共通 · `update_my_profile_api_me_profile_patch` · [update_my_profile:96](../../../packages/backend/src/app/apis/organization/profiles.py#L96)
 
 ## 入力
 
@@ -100,14 +100,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:40](../../../packages/backend/src/app/apis/governance/members.py#L40) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [member_event:40](../../../packages/backend/src/app/apis/organization/members.py#L40) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [edit:79](../../../packages/backend/src/app/apis/governance/profiles.py#L79) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [edit:66](../../../packages/backend/src/app/apis/governance/profiles.py#L66) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [edit:81](../../../packages/backend/src/app/apis/governance/profiles.py#L81) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/governance/profiles.py#L22) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [edit:79](../../../packages/backend/src/app/apis/organization/profiles.py#L79) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [edit:66](../../../packages/backend/src/app/apis/organization/profiles.py#L66) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [edit:81](../../../packages/backend/src/app/apis/organization/profiles.py#L81) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [existing_account:22](../../../packages/backend/src/app/apis/organization/profiles.py#L22) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -119,11 +119,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.members.member_event`
-- `app.apis.governance.profiles.edit`
-- `app.apis.governance.profiles.existing_account`
-- `app.apis.governance.profiles.output`
-- `app.apis.governance.profiles.update_my_profile`
+- `app.apis.organization.members.member_event`
+- `app.apis.organization.profiles.edit`
+- `app.apis.organization.profiles.existing_account`
+- `app.apis.organization.profiles.output`
+- `app.apis.organization.profiles.update_my_profile`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

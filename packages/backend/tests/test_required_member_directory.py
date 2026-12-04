@@ -10,7 +10,7 @@ from tests.support.catalog import headers
 
 def _directory(monkeypatch):
     for module in ("members", "directory", "profiles"):
-        root = f"app.apis.governance.{module}"
+        root = f"app.apis.organization.{module}"
         monkeypatch.setattr(f"{root}.local_demo", lambda: False, raising=False)
         monkeypatch.setattr(f"{root}.settings", lambda: {"pool_id": "test-pool"}, raising=False)
     cognito = boto3.client(

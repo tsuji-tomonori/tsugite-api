@@ -142,7 +142,7 @@ def test_notification_scope(portal, monkeypatch):
 
 def test_alert_window_and_access_logs(portal, monkeypatch, request):
     """同時実行の上限、通知のみ・停止・解除、次期間の回復、メトリクス集計とログの閲覧範囲を確認する"""
-    from app.apis.governance import alerts
+    from app.apis.organization import alerts
 
     monkeypatch.setattr(alerts, "time", lambda: 600.0)
     monkeypatch.setitem(DEMO_GROUPS, "other", ["use-another"])

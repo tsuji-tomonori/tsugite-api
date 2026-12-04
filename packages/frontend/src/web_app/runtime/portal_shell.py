@@ -9,7 +9,7 @@ from components.header_search import header_search
 from components.page_heading import page_heading
 from content.input_rules import input_rule
 from js import document, window
-from pages.login import login_page
+from pages.organization.login import login_page
 from puepy import Page, t
 from routing.portal_navigation import go
 from routing.screen_registry import Screen, menu, menu_shortcuts, resolve

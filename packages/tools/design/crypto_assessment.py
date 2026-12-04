@@ -63,7 +63,7 @@ CATALOG: dict = {
             "code": [
                 "packages/backend/src/app/core/access_token.py::signer",
                 "packages/backend/src/app/core/access_token.py::resolve",
-                "packages/backend/src/app/apis/governance/keys.py::invocation_actor",
+                "packages/backend/src/app/apis/consumer/keys.py::invocation_actor",
                 "packages/infra/src/components/runtime.py::ApiRuntime",
             ],
             "tests": [

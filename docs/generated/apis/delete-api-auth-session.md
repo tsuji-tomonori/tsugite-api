@@ -6,7 +6,7 @@ DELETE `/api/auth/session`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `close_browser_session_api_auth_session_delete` · [close_browser_session:70](../../../packages/backend/src/app/apis/governance/browser_session.py#L70)
+共通 · `close_browser_session_api_auth_session_delete` · [close_browser_session:70](../../../packages/backend/src/app/apis/organization/browser_session.py#L70)
 
 ## 入力
 
@@ -59,6 +59,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.browser_session.close_browser_session`
+- `app.apis.organization.browser_session.close_browser_session`
 
 </details>

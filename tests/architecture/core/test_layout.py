@@ -91,7 +91,7 @@ def test_repository_file_layout():
 def test_layout_rejects_misplaced_files():
     """正規の配布物や検証資材を許可し、同じファイルを別の用途の場所に置いた場合は拒否する。"""
     for path in (
-        "packages/frontend/src/web_app/pages/login/login.css",
+        "packages/frontend/src/web_app/pages/organization/login.css",
         "packages/backend/tests/test_routes.py",
         "packages/model/decision-model/typings/tokenizers/__init__.pyi",
     ):
