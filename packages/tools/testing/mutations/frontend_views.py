@@ -242,6 +242,14 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
+        "全手順に最初の画面写真を使う",
+        "packages/frontend/src/web_app/components/guide_preview.py",
+        "/{article_id}-{number}.jpg",
+        "/{article_id}-1.jpg",
+        "packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps",
+    ),
+    Mutation(
+        "frontend",
         "ガイドの画面例を操作可能にする",
         "packages/frontend/src/web_app/components/guide_preview.py",
         'classes="guide-preview", inert=True',

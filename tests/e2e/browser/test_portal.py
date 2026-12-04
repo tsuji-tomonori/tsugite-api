@@ -13,7 +13,7 @@ from tests.support.catalog import invocation_headers
 from tests.support.catalog_journey import catalog_journey
 from tests.support.list_layout import visible_table_ratio
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, guide_image
 
 
 @pytest.fixture
@@ -473,10 +473,13 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             admin.locator("summary").filter(has_text="ユーザーを追加").click()
             admin.get_by_label("氏名（必須）").fill("一覧 花子")
             admin.get_by_label("ユーザー名（メールアドレス）").fill("catalog-reader@example.org")
+            guide_image(admin.get_by_label("氏名（必須）"), "member-1")
             admin.get_by_label("所属プロジェクト").select_option("finance")
+            guide_image(admin.get_by_role("button", name="追加する"), "member-2")
             admin.get_by_role("button", name="追加する").click()
             row = admin.get_by_role("row").filter(has_text="catalog-reader@example.org")
             expect(row).to_be_visible()
+            guide_image(row, "member-3")
             capture(admin, "members", "管理者が追加した利用者と所属プロジェクト")
             row.get_by_role("button", name="削除", exact=True).click()
             expect(row).to_have_count(0)
@@ -493,17 +496,24 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
                 ),
             ):
                 view.locator(".bell-button").click()
+                if view == admin:
+                    guide_image(view.get_by_text("利用者に通知を送る"), "notice-1")
                 view.get_by_text("利用者に通知を送る").click()
                 assert view.get_by_label(field, exact=True).select_option(label=option) == [expected]
                 view.get_by_label("件名").fill(label)
                 view.get_by_label("お知らせ本文").fill("検証環境の利用時間を変更します。")
+                if view == admin:
+                    guide_image(view.get_by_label("お知らせ本文"), "notice-2")
                 view.get_by_role("button", name="通知を送信", exact=True).click()
                 expect(view.get_by_text("通知を送信しました")).to_be_visible()
             navigate(provider, "アラート")
             provider.locator("summary").filter(has_text="利用件数のルール").click()
             provider.get_by_label("しきい値（件）").fill("2")
             provider.get_by_label("集計期間").select_option("1440")
+            guide_image(provider.get_by_label("しきい値（件）"), "alerts-1")
             provider.get_by_label("到達時の動作").select_option("stop")
+            guide_image(provider.get_by_label("到達時の動作"), "alerts-2")
+            guide_image(provider.get_by_role("button", name="ルールを保存"), "alerts-3")
             provider.get_by_role("button", name="ルールを保存").click()
             expect(provider.get_by_text("アラート設定を保存しました")).to_be_visible()
             capture(provider, "alert", "提供者が設定した検証環境の上限と停止条件")
@@ -520,10 +530,12 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             user.locator("summary").filter(has_text="検索条件").click()
             user.get_by_label("表示指標").select_option("denied")
             user.get_by_label("期間", exact=True).select_option("1")
+            guide_image(user.get_by_label("表示指標"), "metrics-1")
             user.get_by_label("集計間隔").select_option("5")
             user.get_by_role("button", name="条件を適用").click()
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             user.get_by_text("データを表で確認", exact=True).click()
+            guide_image(user.get_by_role("button", name="ログを見る").first, "metrics-2")
             first_bucket = user.locator("td[title]").first
             local = expect_tokyo_time(first_bucket)
             expect(user.locator(".time-bar").first).to_have_attribute(
@@ -548,7 +560,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(user.get_by_role("table", name="呼び出しの詳細")).to_contain_text("http_429")
             navigate(user, "業務操作履歴")
             user.locator("summary").filter(has_text="検索条件").click()
+            guide_image(user.locator("#audit-action"), "audit-1")
             user.get_by_label("リクエストID", exact=True).fill(trace)
+            guide_image(user.get_by_label("リクエストID", exact=True), "audit-2")
             user.get_by_role("button", name="絞り込む").click()
             expect(user.get_by_text("呼び出し拒否", exact=True).last).to_be_visible()
             with user.expect_download() as audit_file:
