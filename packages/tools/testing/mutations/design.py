@@ -12,6 +12,14 @@ MUTATIONS = (
         "packages/tools/tests/test_design.py::test_screen_api_usage_in_both_directions",
     ),
     Mutation(
+        "screen-docs",
+        "画面仕様書から親画面への経路を落とす",
+        "packages/tools/design/screens.py",
+        "if screen.parent:",
+        "if False:",
+        "packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images",
+    ),
+    Mutation(
         "crypto-inventory",
         "方式が変わっても照合済みの判定を掲載する",
         "packages/tools/design/crypto_inventory.py",

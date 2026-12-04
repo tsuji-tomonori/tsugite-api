@@ -600,6 +600,12 @@ jobs:
           task contracts docs:api docs:crypto
           test -z "$(git status --porcelain -- docs/generated/logging.md)"
         if: steps.scope.outputs.design == 'true'
+      #: 画面定義・閲覧権限・操作例から再生成した画面仕様書が掲載版と一致する。
+      - name: 画面仕様書の生成と差分検査
+        run: |
+          task docs:screens
+          git diff --exit-code -- docs/generated/screens.md
+          git ls-files --error-unmatch docs/generated/screens.md
       #: 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。
       - name: 商品別OpenAPIの生成と差分検査
         if: steps.scope.outputs.design == 'true'
