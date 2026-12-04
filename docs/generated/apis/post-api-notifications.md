@@ -6,7 +6,7 @@ POST `/api/notifications`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `send_api_notifications_post` · [send:84](../../../packages/backend/src/app/apis/governance/notifications.py#L84)
+共通 · `send_api_notifications_post` · [send:84](../../../packages/backend/src/app/apis/tasks/notifications.py#L84)
 
 ## 入力
 
@@ -88,15 +88,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [send:105](../../../packages/backend/src/app/apis/governance/notifications.py#L105) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [send:105](../../../packages/backend/src/app/apis/tasks/notifications.py#L105) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [send:90](../../../packages/backend/src/app/apis/governance/notifications.py#L90) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [send:90](../../../packages/backend/src/app/apis/tasks/notifications.py#L90) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [send:116](../../../packages/backend/src/app/apis/governance/notifications.py#L116) |
+| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [send:116](../../../packages/backend/src/app/apis/tasks/notifications.py#L116) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -108,8 +108,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.members.projects`
-- `app.apis.governance.notifications.send`
+- `app.apis.organization.members.projects`
+- `app.apis.tasks.notifications.send`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

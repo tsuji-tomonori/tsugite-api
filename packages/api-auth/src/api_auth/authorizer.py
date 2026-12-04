@@ -3,8 +3,8 @@
 import os
 import secrets
 
-from app.apis.gateway import invocation_asset, operation_template
-from app.apis.governance.keys import invocation_actor
+from app.apis.consumer.gateway import invocation_asset, operation_template
+from app.apis.consumer.keys import invocation_actor
 from app.authorization.invocation import authorize
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object, emit
@@ -30,8 +30,8 @@ def handler(event, context):
     try:
         result = authorize_event(event, fields)
     except Exception as exc:
-        fields.update(failed=True, reason=type(exc).__name__)
-        emit("invoke.authorization", exception=exc, **fields)
+        fields.update(failed=True, reason=type(exc).__name__, exception=exc)
+        emit("invoke.authorization", **fields)
         raise
     if not result["isAuthorized"]:
         fields.setdefault("reason", "authorization_denied")

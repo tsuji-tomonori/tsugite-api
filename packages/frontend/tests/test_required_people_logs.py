@@ -238,7 +238,7 @@ def test_audit_filter_and_download(portal_module: Module, monkeypatch: pytest.Mo
     """業務監査で指定したリクエストIDと操作を一覧取得とJSON Lines保存の両方に使用する。"""
 
     actions = portal_module("actions.audit")
-    page = portal_module("pages.operation_history.data")
+    page = portal_module("pages.organization.operation_history")
     api = portal_module("apis.activity")
     ui = portal_module("runtime.portal_ui")
     conditions = {"audit-id": "trace-441", "audit-action": "approve"}

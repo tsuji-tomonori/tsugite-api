@@ -5,6 +5,8 @@ from pathlib import Path
 
 import tinycss2
 
+from packages.frontend.src.web_app.pages import GROUPS
+
 from ..core.case_text import KANA
 from ..core.project import ROOT, project_files
 from .frontend_screens import screen_violations
@@ -13,32 +15,34 @@ from .frontend_screens import screen_violations
 def test_portal_screens_keep_their_feature_boundaries():
     """全画面で機能ごとの定義を検査し、共通コードへの画面登録と個別画面間の直接依存を検出する。"""
     root = ROOT / "packages/frontend/src/web_app"
-    assert any((root / "pages").glob("*/__init__.py")), "検査対象の画面がありません"
+
     errors = []
-    for folder in (root / "pages").iterdir():
-        if folder.is_dir() and folder.name != "__pycache__" and not (folder / "__init__.py").is_file():
-            errors.append(f"{folder}: 自動登録に必要な __init__.py がありません")
+    for layer in (root / "pages", ROOT / "packages/backend/src/app/apis"):
+        sources = [
+            path.relative_to(layer) for path in layer.rglob("*.py") if path != layer / "__init__.py"
+        ]
+        assert {path.parts[0] for path in sources} == set(GROUPS)
+        assert all(len(path.parts) == 2 for path in sources)
+    assert all((root / "pages" / group / "__init__.py").is_file() for group in GROUPS)
     for path in project_files(root, ".py"):
         errors.extend(screen_violations(path.relative_to(root), path.read_text(encoding="utf-8")))
     assert not errors, "\n".join(errors)
 
 
-def test_feature_can_compose_components_and_its_own_helpers():
-    """画面が同じディレクトリの補助処理と共通の表示部品を組み合わせられる。"""
+def test_feature_can_compose_components():
+    """分類配下の画面が共通の表示部品を組み合わせられる。"""
     source = (
-        "from ._filters import apply\n"
         "from components.reports import view\n"
         "from runtime.portal_ui import ctx\n"
         "from routing.screen_registry import Screen as Page\n"
         "SCREENS = (Page('reports', '一覧', view),)\n"
     )
-    assert screen_violations(Path("pages/reports/__init__.py"), source) == []
-    assert screen_violations(Path("pages/reports/_filters.py"), "def apply(): pass") == []
+    assert screen_violations(Path("pages/organization/reports.py"), source) == []
 
 
 def test_feature_requires_local_screen_declaration():
     """画面定義の欠落、空の宣言、別モジュールからの丸ごと転送を検出する。"""
-    path = Path("pages/reports/__init__.py")
+    path = Path("pages/organization/reports.py")
     for source in (
         "def view(): pass",
         "SCREENS = ()",
@@ -60,10 +64,10 @@ def test_shared_code_cannot_own_or_import_an_individual_screen():
 def test_feature_cannot_depend_on_another_screen_or_the_shell():
     """画面間の相対インポートと共通レイアウトへの逆向き依存を行番号付きで検出する。"""
     errors = screen_violations(
-        Path("pages/orders/__init__.py"),
-        "from ..reports import view\nfrom runtime import portal_shell\nSCREENS = (screen,)\n",
+        Path("pages/organization/orders.py"),
+        "from .reports import view\nfrom runtime import portal_shell\nSCREENS = (screen,)\n",
     )
-    assert any(":1:" in error and "pages.reports" in error for error in errors)
+    assert any(":1:" in error and "pages.organization.reports" in error for error in errors)
     assert any(":2:" in error and "portal_shell" in error for error in errors)
 
 

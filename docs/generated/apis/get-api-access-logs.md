@@ -6,7 +6,7 @@ GET `/api/access-logs`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `access_logs_api_access_logs_get` · [access_logs:129](../../../packages/backend/src/app/apis/governance/observability.py#L129)
+共通 · `access_logs_api_access_logs_get` · [access_logs:127](../../../packages/backend/src/app/apis/consumer/access_logs.py#L127)
 
 ## 入力
 
@@ -103,8 +103,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [interval:104](../../../packages/backend/src/app/apis/governance/observability.py#L104) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/governance/directory.py#L315) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [interval:102](../../../packages/backend/src/app/apis/consumer/access_logs.py#L102) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/organization/directory.py#L315) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -117,12 +117,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.directory.manages`
-- `app.apis.governance.directory.unit_condition`
-- `app.apis.governance.observability.access_logs`
-- `app.apis.governance.observability.interval`
-- `app.apis.governance.observability.log_condition`
-- `app.apis.governance.observability.log_data`
+- `app.apis.consumer.access_logs.access_logs`
+- `app.apis.consumer.access_logs.interval`
+- `app.apis.consumer.access_logs.log_condition`
+- `app.apis.consumer.access_logs.log_data`
+- `app.apis.organization.directory.manages`
+- `app.apis.organization.directory.unit_condition`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

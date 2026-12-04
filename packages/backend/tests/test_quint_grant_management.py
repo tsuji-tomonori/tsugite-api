@@ -165,7 +165,7 @@ def test_directory_failure_during_personal_revocation(portal, monkeypatch):
         .json()
     )
     monkeypatch.setattr(
-        "app.apis.catalog.managed_grants.federated_members", Mock(side_effect=BotoCoreError())
+        "app.apis.organization.managed_grants.federated_members", Mock(side_effect=BotoCoreError())
     )
     assert portal.get("/api/managed-grants", headers=lead).status_code == 503
     revoke = {"reason": "利用終了", "revision": approved["revision"], "action": "revoke"}

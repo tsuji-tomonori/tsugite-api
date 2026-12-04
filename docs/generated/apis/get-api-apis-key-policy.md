@@ -6,7 +6,7 @@ GET `/api/apis/{key}/policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `read_api_apis__key__policy_get` · [read:18](../../../packages/backend/src/app/apis/governance/policies.py#L18)
+共通 · `read_api_apis__key__policy_get` · [read:18](../../../packages/backend/src/app/apis/provider/policies.py#L18)
 
 ## 入力
 
@@ -86,7 +86,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.governance.policies.read`
+- `app.apis.provider.policies.read`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`
