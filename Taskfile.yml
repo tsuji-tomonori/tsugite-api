@@ -61,6 +61,7 @@ tasks:
     cmds:
       - task: docs:entrypoints
       - task: docs:api
+      - task: docs:screens
       - task: docs:crypto
       - task: docs:samples
       - task: docs:infra
@@ -93,6 +94,9 @@ tasks:
   generate:cedar:
     desc: 継手APIのOpenAPIから配備用Cedarポリシーを再生成
     cmds: ['{{.RUN}} python -m packages.tools.design.cedar']
+  docs:screens:
+    desc: 画面定義・認可・操作ガイドから画面仕様書を生成
+    cmds: ['{{.RUN}} python -m packages.tools.design.screens']
   docs:api:
     desc: OpenAPI仕様とSQL・AWSのCRUD設計書をMarkdownに出力
     cmds: ['{{.RUN}} python -m packages.tools.design.generate']
