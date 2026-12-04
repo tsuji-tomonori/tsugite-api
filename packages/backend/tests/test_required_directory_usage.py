@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 import boto3
-from app.apis.governance import directory
+from app.apis.organization import directory
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
 from tsugite_db.models import Affiliation, Member

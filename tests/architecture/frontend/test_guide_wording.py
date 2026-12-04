@@ -8,11 +8,16 @@ from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, Q
 from tests.architecture.core.project import ROOT
 
 # 各記事で利用する業務画面・操作。画面名と共通部品の文言も実装から読み取る。
-CREDENTIALS = ("pages/keys", "components/credential_views")
-WORKSPACE = ("pages/workspace", "pages/projects", "pages/departments", "components/workspace_views")
+CREDENTIALS = ("pages/consumer/keys", "components/credential_views")
+WORKSPACE = (
+    "pages/organization/workspace",
+    "pages/organization/projects",
+    "pages/organization/departments",
+    "components/workspace_views",
+)
 SCREENS = {
     "apply": (
-        "pages/catalog",
+        "pages/discover/catalog",
         "components/catalog",
         "components/application",
         "components/api_docs",
@@ -24,7 +29,7 @@ SCREENS = {
     "keys": CREDENTIALS,
     "invoke": ("components/api_docs", "components/requests"),
     "publish": (
-        "pages/inventory",
+        "pages/provider/inventory",
         "components/listing_editor",
         "components/listing_detail",
         "components/requests",
@@ -32,21 +37,25 @@ SCREENS = {
     "visibility": ("components/listing_detail", "actions/listing_detail"),
     "review": ("components/requests",),
     "operations": ("components/operation_views",),
-    "member": ("pages/members", "components/members", "actions/members"),
+    "member": ("pages/organization/members", "components/members", "actions/members"),
     "organization": (*WORKSPACE, "components/workspace_members"),
     "limits": (*WORKSPACE, "components/credential_views"),
-    "logs": ("pages/access_logs", "pages/audit_logs", "components/activity_filters"),
+    "logs": (
+        "pages/consumer/access_logs",
+        "pages/organization/audit_logs",
+        "components/activity_filters",
+    ),
     "edit": (
-        "pages/inventory",
+        "pages/provider/inventory",
         "components/listing_editor",
         "components/listing_detail",
         "actions/listing_editor",
     ),
-    "notice": ("pages/notifications", "components/notifications", "actions/notifications"),
-    "metrics": ("pages/metrics", "components/metrics", "components/activity_filters"),
-    "alerts": ("pages/alerts", "components/alerts"),
+    "notice": ("pages/tasks/notifications", "components/notifications", "actions/notifications"),
+    "metrics": ("pages/organization/metrics", "components/metrics", "components/activity_filters"),
+    "alerts": ("pages/organization/alerts", "components/alerts"),
     "rotate": CREDENTIALS,
-    "audit": ("pages/operation_history", "components/audit", "components/list_layout"),
+    "audit": ("pages/organization/operation_history", "components/audit", "components/list_layout"),
     "suspend": (*WORKSPACE, "components/workspace"),
 }
 

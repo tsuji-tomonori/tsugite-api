@@ -300,7 +300,7 @@ def test_guide_article_can_be_opened_from_a_bookmark(
     import js
 
     monkeypatch.setattr(js.window, "location", SimpleNamespace(hash="#/" + page), raising=False)
-    article = portal_module("pages.guide_article")
+    article = portal_module("pages.discover.guide_article")
     ui = portal_module("runtime.portal_ui")
     monkeypatch.setitem(ui.ctx, "me", profile())
     assert heading in article.article_title()

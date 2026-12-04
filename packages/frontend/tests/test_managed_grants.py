@@ -16,7 +16,7 @@ def test_managed_grant_rows(
     """同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。"""
     view = portal_module("components.managed_grants")
     access = portal_module("apis.access")
-    (screen,) = portal_module("pages.managed_grants").SCREENS
+    (screen,) = portal_module("pages.organization.managed_grants").SCREENS
     assert screen.visible({"allowed_screens": ["managed-grants"]})
     assert not screen.visible({"projects": ["east"]})
     assert "取り消せる利用権限はありません" in render(view.grants_view)[1].toxml()

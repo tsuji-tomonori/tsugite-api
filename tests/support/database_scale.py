@@ -12,8 +12,9 @@ from unittest.mock import patch
 
 from alembic import command
 from alembic.config import Config
-from app.apis.catalog.audit import audit
-from app.apis.governance.observability import access_logs, download, interval, log_condition, metrics
+from app.apis.consumer.access_logs import access_logs, download, interval, log_condition
+from app.apis.organization.audit import audit
+from app.apis.organization.metrics import metrics
 from app.core.auth import Actor
 from sqlalchemy import event, make_url, text
 from sqlalchemy.orm import Session

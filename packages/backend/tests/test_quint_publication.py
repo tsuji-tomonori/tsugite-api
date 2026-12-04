@@ -66,7 +66,7 @@ def test_publication_review(states, portal, monkeypatch):
     assert portal.get(url, headers=lead).json()["publication_guidelines"] == rules["guidelines"]
     assert portal.get("/api/publication-requests", headers=lead).json()[0]["id"] == row["id"]
     users = {"Administrator": admin, "ProjectLeader": lead, "Applicant": applicant}
-    publication = import_module("app.apis.catalog.publish")
+    publication = import_module("app.apis.provider.publish")
 
     def unavailable(target):
         raise HTTPException(502, "接続先を確認してください")

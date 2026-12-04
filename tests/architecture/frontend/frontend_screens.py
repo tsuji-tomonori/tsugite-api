@@ -48,7 +48,12 @@ def screen_violations(path: Path, source: str) -> list[str]:
     module = ".".join(path.with_suffix("").parts)
     package = ("web_app." + module).rpartition(".")[0]
     page = path.parts[0] == "pages" and len(path.parts) >= 3
-    feature = page and len(path.parts) == 3 and path.name == "__init__.py" and path.parts[1] != "login"
+    feature = (
+        page
+        and len(path.parts) == 3
+        and path.name != "__init__.py"
+        and path.as_posix() != "pages/organization/login.py"
+    )
     errors = []
 
     def report(node: ast.stmt | ast.expr, message: str) -> None:
@@ -66,25 +71,22 @@ def screen_violations(path: Path, source: str) -> list[str]:
         else:
             value = definitions[0].value
             if not isinstance(value, (ast.Tuple, ast.List)) or len(value.elts) != 1:
-                report(
-                    definitions[0], "SCREENSにはこのディレクトリが公開する画面を一件だけ並べてください"
-                )
+                report(definitions[0], "SCREENSにはこのファイルが公開する画面を一件だけ並べてください")
     elif definitions:
-        report(definitions[0], "画面のSCREENSはpages直下の画面パッケージに置いてください")
+        report(definitions[0], "画面のSCREENSはpagesの分類配下の画面名.pyに置いてください")
 
     imports = [(line, target.removeprefix("web_app.")) for line, target in dependencies(tree, package)]
     if path.parent == Path("pages") and path.name != "__init__.py":
-        errors.append(f"{path}: 画面ごとにディレクトリを作成してください")
+        errors.append(f"{path}: 画面は分類配下の画面名.pyに置いてください")
     if feature and not any(target.startswith("components.") for _, target in imports):
         errors.append(f"{path}: 画面はcomponentsの部品で組み立ててください")
 
     for line, target in imports:
         parts = target.split(".")
         if parts[0] == "pages":
-            same_page = page and parts[:2] == list(path.parts[:2])
             discovery = module == "routing.screen_registry" and target == "pages"
-            login = module == "runtime.portal_shell" and target == "pages.login.login_page"
-            if not (same_page or discovery or login):
+            login = module == "runtime.portal_shell" and target == "pages.organization.login.login_page"
+            if not (discovery or login):
                 errors.append(f"{path}:{line}: 個別画面 {target} の直接参照は許可されていません")
         if (page or path.parts[0] == "components") and (
             parts[0] == "app" or parts[:2] == ["runtime", "portal_shell"]
