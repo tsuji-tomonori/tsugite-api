@@ -48,7 +48,7 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 ### 受入テスト
 
-- 受入テスト `packages/api-auth/tests/test_authorizer.py::test_denial_audit_failure_reports_storage_error`
+- 受入テスト `packages/api-auth/tests/test_diagnostics.py::test_denial_audit_failure_reports_storage_error`
 - 受入テスト `tests/e2e/aws/test_lambda_alerts.py::test_sns_error_delivery`
 
 - 受入テスト `packages/logging/tests/test_logging.py::test_writer_rejects_invalid_records`
