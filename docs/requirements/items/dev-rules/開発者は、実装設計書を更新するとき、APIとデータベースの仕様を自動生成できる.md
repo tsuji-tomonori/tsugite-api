@@ -14,7 +14,7 @@ APIの入出力やデータ操作と設計書の食い違いを減らすため�
 <!-- AC-01 -->
 **実装設計書**はOpenAPI、モデル、ソースの構文解析から生成する。和名は定義元で記述し、テーブルとAWSサービスのCRUD表を分ける。
 
-> 実装検証 test_all_routes_inputs_outputs_and_cleanup test_crud_matrices_cover_all_routes_and_match_per_api_evidence — FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。
+> 実装検証 test_all_routes_inputs_outputs_and_cleanup test_crud_matrices_cover_all_routes_and_match_per_api_evidence test_unit_transfer_and_delete_crud — FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。
 
 <!-- AC-02 -->
 各PRでAPI・DB設計書を実装から再生成し、掲載版との差分を検査する。DB定義書の各テーブルから、物理名に対応する形式仕様を開ける。
@@ -55,6 +55,7 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 - 受入テスト `packages/tools/tests/test_design.py::test_all_routes_inputs_outputs_and_cleanup`
 - 受入テスト `packages/tools/tests/test_design.py::test_crud_matrices_cover_all_routes_and_match_per_api_evidence`
+- 受入テスト `packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud`
 - 受入テスト `packages/tools/tests/test_design.py::test_database_definitions_link_each_table_model`
 
 - 受入テスト `tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi`
@@ -79,4 +80,5 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-04 AC-05 ポータルと商品呼び出しの許可条件をPythonから配備物まで追跡できるようにした。
 - 2026-12-04 AC-06 権限を変更したときに対象API・画面と許可条件を同じ定義から確認できるようにした。
 - 2026-12-05 AC-07 画面の追加・変更を仕様書に反映し、閲覧権限と操作例を同じページで確認できるようにした。
+- 2026-12-05 AC-01 移管先に追加する行の型と、単純削除では到達しない移管処理を区別してCRUD表に反映する。
 - 2026-12-05 AC-09 画面またはAPIの変更が影響する箇所を、フロントエンドとバックエンドの実装から双方向に確認できるようにした。

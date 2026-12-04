@@ -36,6 +36,22 @@ MUTATIONS = (
         "packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes",
     ),
     Mutation(
+        "crud-analysis",
+        "移管元の行から書込先の型を引き継がない",
+        "packages/tools/design/effects.py",
+        "return entities(expr.args[0])",
+        "return set()",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+    ),
+    Mutation(
+        "crud-analysis",
+        "移管先を指定しない場合もガード以降を解析する",
+        "packages/tools/design/reachability.py",
+        "and raises(func, node, known, {func})",
+        "and False",
+        "packages/tools/tests/test_design.py::test_unit_transfer_and_delete_crud",
+    ),
+    Mutation(
         "document-sources",
         "配備環境のシークレットを掲載しない",
         "packages/tools/design/entrypoints.py",
