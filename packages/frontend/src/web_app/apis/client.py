@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, quote, urlencode
 
 from js import window
 from pyodide.http import pyfetch
-from tsugite_logging.record import SCREENS, log_record
+from tsugite_logging.record import SCREENS, log_record, write_browser_event
 
 store = window.portalSession
 prefix = "/api"
@@ -73,9 +73,6 @@ def report(
     """画面と操作を添えてエラーを記録する。"""
     if isinstance(exc, ResponseError):
         return
-    console = getattr(window, "console", None)
-    if console is None:
-        return
     user_error = (
         (status is not None and 400 <= status < 500)
         or isinstance(exc, InputError)
@@ -98,8 +95,7 @@ def report(
         if screen() in {"api", "apply", "edit"}
         else None,
     )
-    sink = console.warn if entry["level"] == "WARN" else console.error
-    sink(json.dumps(entry, ensure_ascii=False))
+    write_browser_event(window, entry)
 
 
 def screen_headers() -> dict[str, str]:

@@ -12,6 +12,7 @@ done
 python3 tests/formal/document.py --quint "$quint" --check
 python3 tests/formal/input_labels.py --quint "$quint"
 uv run --locked --package tsugite-frontend --group dev python -m pytest -q tests/architecture/frontend/test_input_labels.py packages/frontend/tests/test_input_labels.py --junitxml="$out/input-labels.xml"
+uv run --locked --package tsugite-frontend --group dev python -m pytest -q packages/frontend/tests/test_quint_screen_access.py --junitxml="$out/screen-access.xml"
 python3 tests/formal/input_labels.py --report "$out/input-labels.xml"
 python3 tests/formal/generate.py --quint "$quint"
 for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt "$root"/tests/formal/recovery/*.qnt; do

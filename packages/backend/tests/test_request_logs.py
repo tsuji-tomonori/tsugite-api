@@ -6,20 +6,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from app.core.diagnostics import asset_object, exported_invocation, invocation_details, logger
+from app.core.diagnostics import asset_object, exported_invocation, invocation_details
 from app.core.request_logs import install_request_logs
 from fastapi import FastAPI, HTTPException, Request
 from httpx import ASGITransport, AsyncClient
 
 
 @pytest.fixture
-def logged_api(monkeypatch):
+def logged_api(monkeypatch, capsys):
     app = FastAPI()
     install_request_logs(app)
     monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
-    sink = Mock()
-    monkeypatch.setattr(logger, "handlers", [sink])
-    sink.level = 0
 
     @app.get("/api/apis/{key}")
     async def detail(key: str, request: Request, case: int = 0):
@@ -36,12 +33,11 @@ def logged_api(monkeypatch):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             return await client.get(path, **kwargs)
 
-    return get, sink
+    return get, capsys
 
 
 def last(sink):
-    assert sink.handle.call_count == 1
-    return json.loads(sink.handle.call_args.args[0].getMessage())
+    return json.loads(sink.readouterr().err)
 
 
 @pytest.mark.parametrize(
@@ -128,7 +124,7 @@ def test_export_preserves_repair():
     assert historical["level"] == "ERROR" and historical["operator_action"] is None
 
 
-def test_member_partial_deletion(monkeypatch):
+def test_member_partial_deletion(monkeypatch, capsys):
     """ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。"""
     from app.apis.governance import members
     from app.core.auth import Actor, demo_token
@@ -137,8 +133,6 @@ def test_member_partial_deletion(monkeypatch):
 
     app = FastAPI()
     install_request_logs(app)
-    sink = Mock(level=0)
-    monkeypatch.setattr(logger, "handlers", [sink])
     monkeypatch.setenv("TSUGITE_DEMO", "1")
     monkeypatch.delenv("AWS_LAMBDA_FUNCTION_NAME", raising=False)
     monkeypatch.setattr(members, "local_demo", lambda: False)
@@ -174,7 +168,7 @@ def test_member_partial_deletion(monkeypatch):
 
     response = asyncio.run(run())
     assert row.deleted and response.status_code == 503
-    entry = last(sink)
+    entry = last(capsys)
     assert (entry["level"], entry["actor_id"], entry["target_subject_id"]) == (
         "CRITICAL",
         "admin",
@@ -184,12 +178,10 @@ def test_member_partial_deletion(monkeypatch):
     assert row.username not in str(entry)
 
 
-def test_model_worker_error_has_request_context(monkeypatch):
+def test_model_worker_error_has_request_context(monkeypatch, capsys):
     """モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。"""
     from app.core import chat_jobs as jobs
 
-    sink = Mock(level=0)
-    monkeypatch.setattr(logger, "handlers", [sink])
     monkeypatch.setenv("CHAT_DECISION", "model")
     client = Mock()
     client.invoke.return_value = {"FunctionError": "Unhandled"}
@@ -204,7 +196,7 @@ def test_model_worker_error_has_request_context(monkeypatch):
         )
         == {}
     )
-    entry = last(sink)
+    entry = last(capsys)
     assert (entry["level"], entry["route"], entry["operation"]) == ("ERROR", "/api/chat", "decision")
     assert (entry["request_id"], entry["actor_id"], entry["screen"]) == ("api-request", "user-1", "home")
     assert "private message" not in str(entry)
