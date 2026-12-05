@@ -305,7 +305,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（265項目）
+### バックエンド（266項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -448,9 +448,10 @@
 | 旧形式の申請の現在地を申請時の順番から復元し、却下・取り下げ・再申請を区別する。 | — | [test_existing_publication_progress](../../../packages/backend/tests/test_quint_publication.py#L229) |
 | プロジェクトの二人が担当を引き継ぎ、本人だけが最新の段階を完了できる。 | — | [test_project_task_assignment](../../../packages/backend/tests/test_quint_task_assignment.py#L10) |
 | 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L14) |
-| 2プロジェクトの転送件数と再試行時期を照合し、拒否時に上流へ送らない。 | — | [test_shared_traffic_history](../../../packages/backend/tests/test_quint_upstream_quota.py#L21) |
-| 独立したDB接続が同時予約しても同じ環境は2件だけ通り、別環境の枠は消費しない。 | — | [test_atomic_traffic_reservations](../../../packages/backend/tests/test_quint_upstream_quota.py#L76) |
-| 共有枠で拒否した件は分単位枠を使わず、分単位枠で拒否した件も共有枠を使わない。 | — | [test_project_and_shared_limits_reserve_together](../../../packages/backend/tests/test_quint_upstream_quota.py#L103) |
+| 2プロジェクトの転送件数と再試行時期を照合し、拒否時に上流へ送らない。 | — | [test_shared_traffic_history](../../../packages/backend/tests/test_quint_upstream_quota.py#L22) |
+| 独立したDB接続が同時予約しても同じ環境は2件だけ通り、別環境の枠は消費しない。 | — | [test_atomic_traffic_reservations](../../../packages/backend/tests/test_quint_upstream_quota.py#L77) |
+| 共有枠で拒否した件は分単位枠を使わず、分単位枠で拒否した件も共有枠を使わない。 | — | [test_project_and_shared_limits_reserve_together](../../../packages/backend/tests/test_quint_upstream_quota.py#L104) |
+| DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。 | 最初の競合だけを再試行する<br>再試行を使い切った場合は転送しない<br>接続エラーを再試行可能な競合として扱わない | [test_reservation_retry_preserves_limits](../../../packages/backend/tests/test_quint_upstream_quota.py#L169) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L67) |
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L96) |
 | 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L109) |

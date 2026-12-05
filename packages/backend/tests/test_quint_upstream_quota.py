@@ -9,6 +9,7 @@ from app.apis.consumer import gateway
 from app.core import upstream_limits
 from app.core.workspace import private_project
 from fastapi import HTTPException
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 from tsugite_db.models import UpstreamLimit
 from tsugite_db.session import engine
@@ -134,3 +135,66 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
     portal.put("/api/alerts", headers=owner, json={**rule, "enabled": False}).raise_for_status()
     assert portal.get(path, headers=token).status_code == 200
     assert dispatch.call_count == 3
+
+
+@pytest.mark.parametrize(
+    ("reason", "failures", "status", "attempts"),
+    [
+        pytest.param(
+            "40001",
+            1,
+            200,
+            2,
+            id="recovered",
+            marks=pytest.mark.case_detail("最初の競合だけを再試行する"),
+        ),
+        pytest.param(
+            "OC000",
+            4,
+            429,
+            4,
+            id="exhausted",
+            marks=pytest.mark.case_detail("再試行を使い切った場合は転送しない"),
+        ),
+        pytest.param(
+            "08006",
+            1,
+            502,
+            1,
+            id="disconnected",
+            marks=pytest.mark.case_detail("接続エラーを再試行可能な競合として扱わない"),
+        ),
+    ],
+)
+def test_reservation_retry_preserves_limits(portal, monkeypatch, reason, failures, status, attempts):
+    """DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。"""
+    owner, user = headers(portal, "provider"), headers(portal, "consumer")
+    key, _, path = approved(portal, owner, user)
+    token = invocation_headers(portal, user)
+    rule = {
+        "asset_id": key,
+        "project": "finance",
+        "environment": "sandbox",
+        "minutes": 1440,
+        "threshold": 1,
+        "stop": True,
+    }
+    portal.put("/api/alerts", headers=owner, json=rule).raise_for_status()
+    previous = portal.get("/api/notifications/count", headers=user).json()["unread"]
+    dispatch = Mock(wraps=gateway.dispatch)
+    monkeypatch.setattr(gateway, "dispatch", dispatch)
+
+    class ReservationError(Exception):
+        sqlstate = reason
+
+    reserve = Mock(side_effect=[OperationalError("予約", {}, ReservationError())] * failures + [None])
+    monkeypatch.setattr(gateway, "reserve_upstream", reserve)
+    response = portal.get(path, headers=token)
+    assert response.status_code == status
+    assert reserve.call_count == attempts
+    if status == 429:
+        assert response.headers["Retry-After"] == "1"
+    committed = int(status == 200)
+    assert dispatch.call_count == committed
+    assert portal.get("/api/alerts", headers=owner).json()[0]["calls"] == committed
+    assert portal.get("/api/notifications/count", headers=user).json()["unread"] == previous + committed
