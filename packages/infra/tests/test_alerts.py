@@ -80,6 +80,7 @@ def test_alert_batch_email(monkeypatch):
         "first", [(1, '{"status":502,"errorType":"HTTPStatusError","token":"secret"}')]
     )
     data += member("second", [(2, "日本語のエラー"), (3, "長" * 100000)])
+    assert notify.notify({"Event": "s3:TestEvent"}, None) is None
     sns, s3 = Mock(), Mock()
     monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: {"sns": sns, "s3": s3}[name])
     monkeypatch.setenv("AWS_REGION", "ap-northeast-1")

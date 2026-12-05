@@ -149,7 +149,7 @@ class LambdaAlerts(Construct):
         )
         grant.apply_before(subscription)
         publisher, notifier = self.forward(bucket, topic)
-        cast(iam.CfnRole, setup.node.default_child).add_property_deletion_override("ManagedPolicyArns")
+        cast(iam.CfnRole, setup.node.default_child).managed_policy_arns = []
         Aspects.of(stack).add(FunctionLogRouting(self.group, subscription, notifier))
         for role in (delivery, publisher):
             NagSuppressions.add_resource_suppressions(
@@ -199,7 +199,7 @@ class LambdaAlerts(Construct):
                 {
                     "id": "AwsSolutions-IAM5",
                     "reason": "SNS経由で通知トピックのAWS管理キーを使う操作だけを許可する。",
-                    "appliesTo": [{"regex": r"/^Resource::arn:.*:kms:.*:key\\/\\*$/g"}],
+                    "appliesTo": [{"regex": "/^Resource::arn:.*:kms:.*:key.[*]$/"}],
                 }
             ],
             apply_to_children=True,

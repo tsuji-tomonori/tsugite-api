@@ -110,6 +110,8 @@ def batch_mail(data, region, bucket, key):
 
 
 def notify(event, context):
+    if event.get("Event") == "s3:TestEvent":
+        return
     region = os.environ["AWS_REGION"]
     topic = os.environ["ALERT_TOPIC"]
     s3 = boto3.client("s3", region_name=region)
@@ -127,5 +129,11 @@ def notify(event, context):
             subject, message = mail
             sns.publish(TopicArn=topic, Subject=subject, Message=message)
             s3.put_object_tagging(
-                **target, Tagging={"TagSet": [*tags, {"Key": "notified", "Value": "true"}]}
+                **target,
+                Tagging={
+                    "TagSet": [
+                        *[tag for tag in tags if tag["Key"] != "notified"],
+                        {"Key": "notified", "Value": "true"},
+                    ]
+                },
             )
