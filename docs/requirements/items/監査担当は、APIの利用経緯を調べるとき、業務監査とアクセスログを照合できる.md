@@ -36,6 +36,7 @@
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
+- 公開操作 `portal/access_logs_api_access_logs_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 公開操作 `portal/download_api_access_logs_download_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 公開操作 `portal/audit` → `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports`
 

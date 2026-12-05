@@ -45,6 +45,9 @@ def test_independent_notification_counts(portal):
         assert read.status_code == 200 and read.json()["read"]
         assert unread(recipients[0]) == before[0]
         assert unread(recipients[1]) == before[1] + 1
+    for recipient in recipients:
+        later = portal.get("/api/notifications", headers=recipient, params={"offset": 30}).json()
+        assert later["total"] == 1 and later["items"] == []
 
 
 @pytest.mark.parametrize(
