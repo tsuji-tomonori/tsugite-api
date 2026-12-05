@@ -129,6 +129,11 @@ class ServerLogRecord(ServerContext, total=False):
         "転送先クエリの宣言済み引数と記録用の値。機微な値はマスクする。",
     ]
     errorType: Annotated[str, "例外の種類", "捕捉した例外のクラス名。"]
+    upstream_http: Annotated[
+        dict[str, str],
+        "接続先HTTP応答",
+        "失敗した接続のメソッド・URL・ステータスと転送先。任意のパスや認証情報は伏せる。",
+    ]
     stackTrace: Annotated[list[str], "例外発生箇所", "フレームごとのファイル名、行番号、関数名。"]
     message: Annotated[str, "障害応答本文", "サンプル商品APIが障害時に返したエラー応答。"]
 

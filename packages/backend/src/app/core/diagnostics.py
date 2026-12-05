@@ -4,11 +4,23 @@ import json
 from datetime import UTC, datetime
 from time import monotonic
 
+import httpx
 import yaml
 from app.core.spec_yaml import load_spec
 from fastapi import HTTPException
 from tsugite_logging import write_event
 from tsugite_logging.record import INVOKE_ROUTE, log_record
+
+
+def diagnostic_url(url):
+    """接続先のホストと環境パスを残し、任意のパス・資格情報・クエリを伏せる。"""
+    if url.scheme not in ("http", "https") or not url.host:
+        return "[非表示]"
+    path = url.path
+    if path.rstrip("/") not in ("", "/sandbox", "/staging", "/production"):
+        path = "/[非表示]/" if path.endswith("/") else "/[非表示]"
+    origin = url.copy_with(username=None, password=None, path="/", query=None, fragment=None)
+    return str(origin).rstrip("/") + path
 
 
 def emit(
@@ -25,6 +37,20 @@ def emit(
 ):
     record = log_record(event, **fields)
     payload = {**record, "resource": resource or record["operation"] or event}
+    if isinstance(exception, httpx.HTTPStatusError):
+        response = exception.response
+        upstream = {
+            "method": exception.request.method,
+            "url": diagnostic_url(exception.request.url),
+            "status": str(response.status_code),
+        }
+        location = response.headers.get("location")
+        if location is not None:
+            try:
+                upstream["location"] = diagnostic_url(exception.request.url.join(location))
+            except (ValueError, httpx.InvalidURL) as invalid:
+                upstream["location"] = f"[解析不能・{type(invalid).__name__}]"
+        payload["upstream_http"] = upstream
     if path_params is not None:
         payload.update(path_params=path_params, query_params=query_params or {})
     if upstream_path_params is not None:

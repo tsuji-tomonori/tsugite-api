@@ -182,6 +182,9 @@ class LambdaAlerts(Construct):
     def forward(self, bucket, topic):
         runner = service_role(self, "Publisher", "lambda")
         runner.add_to_policy(
+            iam.PolicyStatement(actions=["logs:FilterLogEvents"], resources=[self.group.log_group_arn])
+        )
+        runner.add_to_policy(
             iam.PolicyStatement(
                 actions=["s3:GetObject", "s3:GetObjectTagging", "s3:PutObjectTagging"],
                 resources=[bucket.arn_for_objects("errors/*")],

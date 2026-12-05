@@ -45,6 +45,14 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     config = tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())
     assert template["Parameters"][subscription["Endpoint"]["Ref"]]["Default"] == config["email"]
     assert mail["Environment"]["Variables"]["ALERT_TOPIC"] == {"Ref": topic}
+    role = mail["Role"]["Fn::GetAtt"][0]
+    assert any(
+        "logs:FilterLogEvents" in [statement["Action"]]
+        and statement["Resource"] == {"Fn::GetAtt": [next(iter(groups)), "Arn"]}
+        for policy in items("AWS::IAM::Policy").values()
+        if {"Ref": role} in policy["Roles"]
+        for statement in policy["PolicyDocument"]["Statement"]
+    )
     assert "ReservedConcurrentExecutions" not in mail
     (notification,) = items("Custom::S3BucketNotifications").values()
     (target,) = notification["NotificationConfiguration"]["LambdaFunctionConfigurations"]
@@ -84,7 +92,8 @@ def test_alert_batch_email(monkeypatch):
     data += member("second", [(2, "日本語のエラー"), (3, "長" * 100000)])
     assert notify.notify({"Event": "s3:TestEvent"}, None) is None
     sns, s3 = Mock(), Mock()
-    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: {"sns": sns, "s3": s3}[name])
+    clients = {"sns": sns, "s3": s3, "logs": Mock()}
+    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: clients[name])
     monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
     monkeypatch.setenv("ALERT_TOPIC", "topic")
     event = {"Records": [{"s3": {"bucket": {"name": "buffer"}, "object": {"key": "errors/a+b"}}}]}
@@ -132,3 +141,51 @@ def test_alert_batch_email(monkeypatch):
         marker, etag = notify.claim_file(s3, target)
         assert marker == {"Bucket": "buffer", "Key": "mail-locks/errors/one"} and etag == "new"
         assert s3.put_object.call_args.kwargs["IfMatch"] == "old"
+
+
+def test_alert_contains_invocation_history():
+    """同一セッションの別要求を混ぜず、空ページの後の関連ログと上流の応答を本文で確認できる。"""
+    rid = "00000000-0000-4000-8000-000000000001"
+    error = {
+        "lambda_request_id": rid,
+        "status": 502,
+        "upstream_http": {"method": "HEAD", "status": "307", "location": "https://sample.test/sandbox/"},
+    }
+    stamp = 1796467600000
+    batch = {
+        "messageType": "DATA_MESSAGE",
+        "logGroup": "unified",
+        "logStream": "stream",
+        "logEvents": [{"id": "failure", "timestamp": stamp, "message": json.dumps(error)}],
+    }
+    client = Mock()
+    pages = client.get_paginator.return_value.paginate
+    pages.return_value = [
+        {"events": []},
+        {
+            "events": [
+                {"eventId": key, "timestamp": stamp, "message": json.dumps(record)}
+                for key, record in [
+                    ("start", {"record": {"requestId": rid}, "type": "platform.start"}),
+                    ("info", {"lambda_request_id": rid, "level": "INFO", "token": "private"}),
+                    ("other", {"lambda_request_id": "other", "message": "foreign"}),
+                    ("failure", error),
+                ]
+            ]
+        },
+    ]
+    subject, message = notify.batch_mail(
+        gzip.compress(json.dumps(batch).encode()), "r", "b", "k", client
+    )
+    assert subject == "【継手API】障害ログ 1件"
+    assert message.count("イベントID　failure") == 1 and "HTTPステータス　307" in message
+    assert "転送先　https://sample.test/sandbox/" in message and "HTTPステータス　502" in message
+    assert "platform.start" in message and "level　INFO" in message
+    assert "private" not in message and "foreign" not in message
+    client.get_paginator.assert_called_once_with("filter_log_events")
+    query = pages.call_args.kwargs
+    assert query["logGroupName"] == "unified" and query["logStreamNames"] == ["stream"]
+    assert all(
+        f'{field} = "{rid}"' in query["filterPattern"]
+        for field in ("$.lambda_request_id", "$.requestId", "$.record.requestId")
+    )

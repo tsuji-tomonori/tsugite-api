@@ -3,6 +3,7 @@
 import gzip
 import json
 import os
+import re
 import zlib
 from datetime import UTC, datetime, timedelta, timezone
 from urllib.parse import quote, unquote_plus
@@ -25,6 +26,10 @@ LABELS = {
     "request_id": "リクエストID",
     "trace_id": "追跡ID",
     "stackTrace": "例外発生箇所",
+    "upstream_http": "接続先HTTP応答",
+    "location": "転送先",
+    "url": "URL",
+    "lambda_request_id": "Lambda実行ID",
 }
 PRIVATE_KEYS = {"authorization", "cookie", "set-cookie", "password", "secret", "token", "x-api-key"}
 
@@ -72,7 +77,33 @@ def render_fields(value, indent=""):
         yield f"{indent}{value}"
 
 
-def batch_mail(data, region, bucket, key):
+def invocation_id(record):
+    if not isinstance(record, dict):
+        return None
+    platform = record.get("record")
+    value = record.get("lambda_request_id") or record.get("requestId")
+    if not value and isinstance(platform, dict):
+        value = platform.get("requestId")
+    if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
+        return value
+    return None
+
+
+def related_logs(logs, group, stream, request_id, timestamp):
+    fields = ("$.lambda_request_id", "$.requestId", "$.record.requestId")
+    selector = " || ".join(f'({field} = "{request_id}")' for field in fields)
+    pages = logs.get_paginator("filter_log_events").paginate(
+        logGroupName=group,
+        logStreamNames=[stream],
+        filterPattern="{ " + selector + " }",
+        startTime=timestamp - 900_000,
+        endTime=timestamp + 900_001,
+    )
+    for page in pages:
+        yield from page["events"]
+
+
+def batch_mail(data, region, bucket, key, logs=None):
     parts = []
     size = 0
     count = 0
@@ -81,7 +112,10 @@ def batch_mail(data, region, bucket, key):
         f"https://{region}.console.aws.amazon.com/s3/object/{quote(bucket, safe='')}"
         f"?region={region}&prefix={quote(key, safe='')}"
     )
-    for batch in envelopes(data):
+    batches = list(envelopes(data))
+    seen = {entry["id"] for batch in batches for entry in batch["logEvents"]}
+    fetched = set()
+    for batch in batches:
         url = stream_url(region, batch["logGroup"], batch["logStream"])
         for entry in batch["logEvents"]:
             count += 1
@@ -94,8 +128,26 @@ def batch_mail(data, region, bucket, key):
                 f"【{count}】{when:%Y-%m-%d %H:%M:%S} JST",
                 f"イベントID　{entry['id']}",
                 *render_fields(record),
-                f"ログストリーム　{url}",
             ]
+            request_id = invocation_id(record)
+            invocation = (batch["logGroup"], batch["logStream"], request_id)
+            if logs is not None and request_id and invocation not in fetched:
+                fetched.add(invocation)
+                for item in related_logs(logs, *invocation, entry["timestamp"]):
+                    if item["eventId"] in seen:
+                        continue
+                    related = json.loads(item["message"])
+                    if invocation_id(related) == request_id:
+                        seen.add(item["eventId"])
+                        moment = datetime.fromtimestamp(item["timestamp"] / 1000, UTC).astimezone(JST)
+                        summary.extend(
+                            [
+                                f"同じLambda実行の記録　{moment:%Y-%m-%d %H:%M:%S} JST",
+                                f"イベントID　{item['eventId']}",
+                                *render_fields(related),
+                            ]
+                        )
+            summary.append(f"ログストリーム　{url}")
             section = "\n".join(summary)
             length = len(section.encode()) + 2
             if size + length <= SNS_BYTES - len(link.encode()) - 1024:
@@ -138,6 +190,7 @@ def notify(event, context):
     topic = os.environ["ALERT_TOPIC"]
     s3 = boto3.client("s3", region_name=region)
     sns = boto3.client("sns", region_name=region)
+    logs = boto3.client("logs", region_name=region)
     for item in event["Records"]:
         bucket = item["s3"]["bucket"]["name"]
         key = unquote_plus(item["s3"]["object"]["key"])
@@ -146,7 +199,7 @@ def notify(event, context):
         if was_notified(tags):
             continue
         with s3.get_object(**target)["Body"] as body:
-            mail = batch_mail(body.read(), region, bucket, key)
+            mail = batch_mail(body.read(), region, bucket, key, logs)
         if mail:
             subject, message = mail
             marker, etag = claim_file(s3, target)
