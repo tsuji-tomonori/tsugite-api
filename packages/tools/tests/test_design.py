@@ -129,7 +129,7 @@ def test_screen_api_usage_in_both_directions(tmp_path):
     generate(tmp_path)
     page = (tmp_path / "apis/screen-usage.md").read_text()
     forward, reverse = page.split("## 画面別")[1].split("## API別")
-    reverse, dynamic = reverse.split("## 送信先を特定できない通信")
+    reverse, dynamic = reverse.split("## 動的な送信先")
 
     def rows(section):
         return [line.strip("| ").split(" | ") for line in section.splitlines() if line.startswith("| ")][

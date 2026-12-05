@@ -12,13 +12,15 @@ def contract():
     from packages.tools.design.screen_usage import screen_usage
 
     _, routes = catalog(True)
-    _, candidates, _, _ = screen_usage(routes)
+    _, candidates, _, _, _ = screen_usage(routes)
     return routes, candidates
 
 
 def classify(page_url, outgoing):
     address, target = urlsplit(page_url), urlsplit(outgoing.url)
-    if address.netloc != target.netloc or not target.path.startswith("/api/"):
+    if (address.scheme, address.netloc) != (target.scheme, target.netloc) or not target.path.startswith(
+        "/api/"
+    ):
         return None
     routes, candidates = contract()
     fragment = address.fragment.removeprefix("/").partition("?")[0] or "home"
@@ -82,3 +84,11 @@ def screen_traffic_evidence(monkeypatch, request):
         ("observation", f"通信照合　{screen} → {method} {path}（{kind}）")
         for screen, method, path, kind in sorted(observed)
     )
+    outside = [
+        row
+        for row in observed
+        if row[0].partition("/")[0] in {"departments", "projects", "attributes", "workspace"}
+        and row[2].startswith(("/api/workspace", "/api/members", "/api/credential-limits"))
+        and row[3] == "静的候補外"
+    ]
+    assert not outside, sorted(outside)

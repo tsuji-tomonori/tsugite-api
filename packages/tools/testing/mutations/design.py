@@ -20,6 +20,22 @@ MUTATIONS = (
         "packages/tools/tests/test_design.py::test_screen_api_usage_in_both_directions",
     ),
     Mutation(
+        "screen-usage",
+        "組織リーダーを一般利用者と同じ条件で解析する",
+        "packages/tools/design/workspace_usage.py",
+        "return role == LEAD",
+        "return False",
+        "packages/tools/tests/test_screen_usage.py::test_workspace_actions_and_manual_destinations",
+    ),
+    Mutation(
+        "screen-usage",
+        "キーの送信先検査を通った入力も任意URLのままにする",
+        "packages/tools/design/screen_usage.py",
+        "env[call.args[0].id] = {GUARDED + prefix}",
+        "env[call.args[0].id] = {USER_URL}",
+        "packages/tools/tests/test_screen_usage.py::test_workspace_actions_and_manual_destinations",
+    ),
+    Mutation(
         "screen-docs",
         "画面仕様書から親画面への経路を落とす",
         "packages/tools/design/screens.py",
