@@ -140,7 +140,9 @@ def test_release_history(portal_session: PortalSession) -> None:
     """利用者が商品画面で旧版と新版の版番号、追加された操作と提供者の説明を確認できる。"""
     api, page, capture = portal_session
     owner = headers(api, "provider")
-    url, first = publish(api, owner, FORM)
+    original = deepcopy(FORM)
+    original["spec"]["paths"]["/items"]["get"]["responses"]["204"] = {"description": "在庫なし"}
+    url, first = publish(api, owner, original)
     update = deepcopy(FORM)
     update["spec"]["info"]["version"] = "2.0"
     update["spec"]["paths"]["/health"] = deepcopy(update["spec"]["paths"]["/items"])
@@ -154,7 +156,11 @@ def test_release_history(portal_session: PortalSession) -> None:
     editor.get_by_role("button", name="内容を編集").click()
     guide_image(editor.locator("#spec"), "edit-2")
     editor.locator("#spec").fill(json.dumps(update["spec"]))
-    editor.get_by_role("button", name="変更の影響を確認").click()
+    with editor.expect_response(lambda response: "/change-preview?" in response.url) as preview:
+        editor.get_by_role("button", name="変更の影響を確認").click()
+    warnings = preview.value.json()["warnings"]
+    assert warnings == ["GET /items の成功応答削除：204"]
+    expect(editor.locator("#listing-impact")).to_contain_text("既存呼び出しへの注意：" + warnings[0])
     expect(editor.locator("#listing-impact")).to_contain_text("追加：GET /health")
     expect(editor.locator("#listing-impact")).to_contain_text("本番　終了する利用権 0件")
     assert api.get(url, headers=owner).json()["revision"] == first["revision"]
@@ -191,7 +197,7 @@ def test_release_history(portal_session: PortalSession) -> None:
     second = table.get_by_role("row").filter(has=page.get_by_role("rowheader", name="第2版"))
     expect(first.get_by_role("cell", name="1.0", exact=True)).to_be_visible()
     expect(second.get_by_role("cell", name="2.0", exact=True)).to_be_visible()
-    expect(second.get_by_role("listitem")).to_have_text("GET /health")
+    expect(second.get_by_role("listitem").filter(has_text="GET /health")).to_be_visible()
     expect(second.get_by_role("cell", name="稼働状況を追加")).to_be_visible()
     capture(page, "versions", "公開版ごとの仕様と追加された操作")
 
