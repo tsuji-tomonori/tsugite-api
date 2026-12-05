@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "cedar",
+        "呼び出しの対象からPATCHを落とす",
+        "packages/backend/src/app/authorization/contract.py",
+        '("GET", "POST", "PUT", "PATCH", "DELETE")',
+        '("GET", "POST", "PUT", "DELETE")',
+        "packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit",
+    ),
+    Mutation(
+        "cedar",
+        "公開審査の試行を利用審査として評価する",
+        "packages/backend/src/app/authorization/boundary.py",
+        "return data.owner, data.publication",
+        "return data.owner, False",
+        "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration[portalaccess.reviewTrialTest]",
+    ),
+    Mutation(
         "upstream-limit",
         "共有送信枠の上限を1件余分に許す",
         "packages/backend/src/app/core/upstream_limits.py",

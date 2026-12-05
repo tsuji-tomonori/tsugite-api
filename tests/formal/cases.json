@@ -73,90 +73,179 @@
       "target": "second"
     }
   ],
-  "approvalflow.joinTest": [
+  "approvalflow.firstThenJoinTest": [
     {
+      "applicant": false,
       "finished": false,
       "first": false,
       "node": -1,
+      "outcome": "idle",
       "required": true,
       "second": false
     },
     {
+      "applicant": false,
       "finished": false,
       "first": false,
       "node": -1,
+      "outcome": "idle",
       "required": true,
       "second": false
     },
     {
-      "finished": false,
-      "first": false,
-      "node": 1,
-      "required": true,
-      "second": true
-    },
-    {
-      "finished": false,
-      "first": false,
-      "node": 2,
-      "required": true,
-      "second": true
-    },
-    {
+      "applicant": false,
       "finished": false,
       "first": true,
       "node": 0,
+      "outcome": "allowed",
+      "required": true,
+      "second": false
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": true,
+      "node": 2,
+      "outcome": "forbidden",
+      "required": true,
+      "second": false
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": true,
+      "node": 1,
+      "outcome": "allowed",
       "required": true,
       "second": true
     },
     {
+      "applicant": false,
       "finished": true,
       "first": true,
       "node": 2,
+      "outcome": "allowed",
+      "required": true,
+      "second": true
+    }
+  ],
+  "approvalflow.joinTest": [
+    {
+      "applicant": false,
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "outcome": "idle",
+      "required": true,
+      "second": false
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": false,
+      "node": -1,
+      "outcome": "idle",
+      "required": true,
+      "second": false
+    },
+    {
+      "applicant": true,
+      "finished": false,
+      "first": false,
+      "node": 1,
+      "outcome": "forbidden",
+      "required": true,
+      "second": false
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": false,
+      "node": 1,
+      "outcome": "allowed",
+      "required": true,
+      "second": true
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": false,
+      "node": 1,
+      "outcome": "forbidden",
+      "required": true,
+      "second": true
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": false,
+      "node": 2,
+      "outcome": "forbidden",
+      "required": true,
+      "second": true
+    },
+    {
+      "applicant": false,
+      "finished": false,
+      "first": true,
+      "node": 0,
+      "outcome": "allowed",
+      "required": true,
+      "second": true
+    },
+    {
+      "applicant": false,
+      "finished": true,
+      "first": true,
+      "node": 2,
+      "outcome": "allowed",
       "required": true,
       "second": true
     }
   ],
   "approvalflow.skipTest": [
     {
+      "applicant": false,
       "finished": false,
       "first": false,
       "node": -1,
+      "outcome": "idle",
       "required": true,
       "second": false
     },
     {
+      "applicant": false,
       "finished": false,
       "first": false,
       "node": -1,
+      "outcome": "idle",
       "required": false,
       "second": false
     },
     {
+      "applicant": false,
       "finished": false,
       "first": false,
       "node": 1,
+      "outcome": "forbidden",
       "required": false,
       "second": false
     },
     {
-      "finished": false,
-      "first": false,
-      "node": 2,
-      "required": false,
-      "second": false
-    },
-    {
+      "applicant": false,
       "finished": false,
       "first": true,
       "node": 0,
+      "outcome": "allowed",
       "required": false,
       "second": false
     },
     {
+      "applicant": false,
       "finished": true,
       "first": true,
       "node": 2,
+      "outcome": "allowed",
       "required": false,
       "second": false
     }
@@ -1740,6 +1829,15 @@
         ]
       },
       "evaluated": false,
+      "methods": {
+        "#set": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      },
       "permitted": {
         "#set": []
       }
@@ -1770,6 +1868,15 @@
         ]
       },
       "evaluated": true,
+      "methods": {
+        "#set": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
+      },
       "permitted": {
         "#set": [
           11,

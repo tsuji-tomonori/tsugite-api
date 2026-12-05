@@ -4,6 +4,38 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "approval-flow",
+        "本人が担当プロジェクトに所属すると公開判断を許す",
+        "packages/backend/src/app/core/publication.py",
+        'actor.subject != pending["applicant"] and bool(reviewable(pending, actor, asset.owner))',
+        "bool(reviewable(pending, actor, asset.owner))",
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.joinTest]",
+    ),
+    Mutation(
+        "approval-flow",
+        "利用申請で担当を兼ねる本人に判断を許す",
+        "packages/backend/src/app/core/offers.py",
+        "if grant.applicant == actor.subject:",
+        "if False:",
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.joinTest]",
+    ),
+    Mutation(
+        "approval-flow",
+        "最終公開判断を承認履歴として記録しない",
+        "packages/backend/src/app/apis/provider/publish.py",
+        '"publication.approve" if data.approved else "publication.reject"',
+        '"publication.approve" if data.approved and pending["remaining"] else "publication.reject"',
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.firstThenJoinTest]",
+    ),
+    Mutation(
+        "approval-flow",
+        "片側の先行承認だけで後続を選択可能にする",
+        "packages/backend/src/app/core/review_flow.py",
+        'ready = passed.issuperset(node["after"])',
+        'ready = not node["after"] or bool(passed.intersection(node["after"]))',
+        "packages/backend/tests/test_quint_approval_flow.py::test_review_nodes_unit[approvalflow.firstThenJoinTest]",
+    ),
+    Mutation(
         "logging-contract",
         "追加項目と値の型の検証を外す",
         "packages/logging/src/tsugite_logging/schema.py",
@@ -113,7 +145,7 @@ MUTATIONS = (
         "packages/backend/src/app/core/review_flow.py",
         'ready = passed.issuperset(node["after"])',
         'ready = not node["after"] or bool(passed.intersection(node["after"]))',
-        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review[approvalflow.joinTest]",
+        "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.joinTest]",
     ),
     Mutation(
         "task-board",

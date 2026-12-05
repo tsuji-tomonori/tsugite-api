@@ -6,11 +6,13 @@ module invocationaccess {
   pure def code(s: Set[str]): int = s.fold(0, (n, key) => n + weights.get(key))
   pure def forward(s: Set[str]): bool = Set("approved", "audience").subseteq(s)
     and s.intersect(Set("member","personal")) != Set() and not(s.contains("stopped"))
+  pure val supportedMethods = Set("GET", "POST", "PUT", "PATCH", "DELETE")
+  var methods: Set[str]
   var axes: str -> int
   var permitted: Set[int]
   var evaluated: bool
-  action init = all { axes' = weights, permitted' = Set(), evaluated' = false }
-  action step = all { axes' = weights, permitted' = contexts.filter(forward).map(code), evaluated' = true }
+  action init = all { methods' = supportedMethods, axes' = weights, permitted' = Set(), evaluated' = false }
+  action step = all { methods' = supportedMethods, axes' = weights, permitted' = contexts.filter(forward).map(code), evaluated' = true }
   /// 承認と公開範囲に合い、停止していない所属先か本人専用プロジェクトだけに転送する。
   val safe = not(evaluated) or contexts.forall(s =>
     permitted.contains(code(s)) == (s.contains("approved") and s.contains("audience")
