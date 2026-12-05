@@ -13,15 +13,15 @@ from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import action, ctx
 
-from components.controls import btn, field
-from components.list_layout import disclosure, result_table
+from components.controls import btn, field, link
+from components.list_layout import result_table
 from components.member_identity import full_name_cell
 from components.pagination import pagination
 
 
-def invite_form(projects: Sequence[str], *, expanded: bool = False) -> None:
+def invite_form(projects: Sequence[str]) -> None:
     """利用者の招待フォームを描画する。"""
-    with disclosure("ユーザーを追加", expanded=expanded), t.form(on_submit=action(member_add)):
+    with t.form(on_submit=action(member_add)):
         field(
             "ユーザー名（メールアドレス）",
             "member-email",
@@ -45,7 +45,7 @@ def members_view() -> None:
     """利用者の一覧と管理操作を描画する。"""
     data = ctx["members"]
     with t.div(classes="list-tools"):
-        invite_form(data["projects"])
+        link("ユーザーを追加", "members/create", button=True)
     member_rows(data["items"], ctx["me"]["subject"])
     cursors = ctx.get("member_cursors", [""])
     cursor = ctx.get("member_cursor", "")

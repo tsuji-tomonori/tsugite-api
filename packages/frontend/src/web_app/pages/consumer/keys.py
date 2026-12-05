@@ -29,7 +29,6 @@ def example_list(mode: str = "bearer") -> None:
             "workspace": {"admin": False, "leads": []},
             "keys": [{**example.CREDENTIAL, "mode": mode}],
         },
-        field,
         btn,
         load,
         example.PROJECTS,
@@ -46,6 +45,9 @@ SCREENS = (
         order=20,
         examples={
             "keys": example_list,
+            "credential-project": lambda: credential_views.creation_form(
+                {"me": example.USER}, field, btn, load, example.PROJECTS
+            ),
             "credential": lambda: credential_views.render_form(
                 {"me": example.USER}, example.PROJECT["id"], example.OPTIONS, field, btn, load
             ),
