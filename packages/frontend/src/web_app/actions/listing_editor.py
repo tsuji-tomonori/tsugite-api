@@ -118,7 +118,7 @@ def impact_lines(result: dict[str, Any]) -> list[str]:
         lines.append("OpenAPI定義に変更はありません。")
     else:
         lines.append(
-            "操作の削除と必須入力の追加を自動確認しました。型や制約を含むその他の変更は定義を確認してください。"
+            "入力条件と成功応答への影響を表示しています。「要確認」の項目は変更前後の定義を確認してください。"
         )
     return lines
 

@@ -12,6 +12,14 @@ MUTATIONS = (
         "packages/backend/tests/test_monthly_latency.py::test_monthly_latency",
     ),
     Mutation(
+        "preflight",
+        "応答の互換性を入力と同じ向きで判定する",
+        "packages/backend/src/app/core/openapi_compatibility.py",
+        "(new, old) if output else (old, new)",
+        "(old, new)",
+        "packages/backend/tests/test_preflight.py::test_schema_contract_direction",
+    ),
+    Mutation(
         "cedar",
         "OpenAPIの許可条件をファイル生成時に捨てる",
         "packages/tools/design/cedar_permissions.py",
