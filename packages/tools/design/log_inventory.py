@@ -32,9 +32,14 @@ class LogIndex:
         nodes = list(body_nodes(function))
         inactive = set()
         for node in nodes:
-            if (isinstance(node, ast.If) and isinstance(test := node.test, ast.Call)
-                and source.resolve(func, test.func) == "os.getenv" and test.args
-                and isinstance(test.args[0], ast.Constant) and test.args[0].value in configured):
+            if (
+                isinstance(node, ast.If)
+                and isinstance(test := node.test, ast.Call)
+                and source.resolve(func, test.func) == "os.getenv"
+                and test.args
+                and isinstance(test.args[0], ast.Constant)
+                and test.args[0].value in configured
+            ):
                 inactive.update(item for statement in node.orelse for item in ast.walk(statement))
         nodes = [node for node in nodes if node not in inactive]
         calls = [node for node in nodes if isinstance(node, ast.Call)]
@@ -51,14 +56,19 @@ class LogIndex:
         for call in calls:
             target = source.resolve(func, call.func)
             if target == "app.core.diagnostics.emit" or (
-                writes and target == "tsugite_logging.record.log_record" and func != "app.core.diagnostics.emit"
+                writes
+                and target == "tsugite_logging.record.log_record"
+                and func != "app.core.diagnostics.emit"
             ):
                 for event in event_names(call.args[0]):
                     fields = ", ".join(
                         f"{kw.arg}={ast.unparse(kw.value)}"
-                        for kw in call.keywords if kw.arg in {"source", "status", "reason", "failed", "operation", "action"}
+                        for kw in call.keywords
+                        if kw.arg in {"source", "status", "reason", "failed", "operation", "action"}
                     )
-                    events.add((event, source.paths[func].relative_to(ROOT).as_posix(), call.lineno, fields))
+                    events.add(
+                        (event, source.paths[func].relative_to(ROOT).as_posix(), call.lineno, fields)
+                    )
         return events, reached & source.functions.keys()
 
     def trace(self, roots, configured=()):
@@ -76,11 +86,18 @@ class LogIndex:
 
 
 def middleware(app):
-    return [symbol(layer.kwargs["dispatch"]) for layer in app.user_middleware if "dispatch" in layer.kwargs]
+    return [
+        symbol(layer.kwargs["dispatch"]) for layer in app.user_middleware if "dispatch" in layer.kwargs
+    ]
 
 
 def event_cell(sites):
-    return "、".join(f"[`{event}`](#event-{event.replace('.', '-')})" for event in sorted({s[0] for s in sites})) or "検出なし"
+    return (
+        "、".join(
+            f"[`{event}`](#event-{event.replace('.', '-')})" for event in sorted({s[0] for s in sites})
+        )
+        or "検出なし"
+    )
 
 
 def event_details(sites):
@@ -90,8 +107,16 @@ def event_details(sites):
         groups[event].append((link, f"`{fields}`" if fields else "呼び出し時の引数から取得"))
     lines = []
     for event, rows in groups.items():
-        lines.extend(["", f'<a id="event-{event.replace(".", "-")}"></a>', "", f"### `{event}`", "",
-                      *grid(["出力箇所", "ログ項目に渡す値（Python式）"], rows)])
+        lines.extend(
+            [
+                "",
+                f'<a id="event-{event.replace(".", "-")}"></a>',
+                "",
+                f"### `{event}`",
+                "",
+                *grid(["出力箇所", "ログ項目に渡す値（Python式）"], rows),
+            ]
+        )
     return lines
 
 
@@ -118,7 +143,11 @@ def inventory_inputs():
             for method in sorted(route.methods):
                 path = route.path_format
                 op = product.openapi()["paths"][path][method.lower()]
-                roots = [*middleware(samples), *middleware(product), *(symbol(fn) for fn in dependencies(route.dependant))]
+                roots = [
+                    *middleware(samples),
+                    *middleware(product),
+                    *(symbol(fn) for fn in dependencies(route.dependant)),
+                ]
                 products.append((mount.path + path, method, op["summary"], roots))
     return routes, products
 
@@ -127,13 +156,20 @@ OUTPUT = ROOT / "docs/generated/infra/log-events.md"
 
 
 def document(resources):
-    names = {key: res["Metadata"]["Tsugite"]["Name"] for key, res in resources.items() if res["Type"] == "AWS::Lambda::Function"}
-    paths = [ROOT / "packages" / package / "src" for package in (
-        "backend", "api-auth", "model", "logging", "sample_api", "database", "agent"
-    )]
+    names = {
+        key: res["Metadata"]["Tsugite"]["Name"]
+        for key, res in resources.items()
+        if res["Type"] == "AWS::Lambda::Function"
+    }
+    paths = [
+        ROOT / "packages" / package / "src"
+        for package in ("backend", "api-auth", "model", "logging", "sample_api", "database", "agent")
+    ]
     index = LogIndex(SourceIndex(paths))
     routes, products = inventory_inputs()
-    return "\n".join(["<!-- task docs:infra で生成 -->", "", *render(index, resources, names, routes, products), ""])
+    return "\n".join(
+        ["<!-- task docs:infra で生成 -->", "", *render(index, resources, names, routes, products), ""]
+    )
 
 
 def render(index, resources, names, routes, products):
@@ -145,15 +181,26 @@ def render(index, resources, names, routes, products):
     guarded = [
         res["Properties"]["RouteKey"].split(" ", 1)
         for res in resources.values()
-        if res["Type"] == "AWS::ApiGatewayV2::Route" and resources.get(res["Properties"].get("AuthorizerId", {}).get("Ref"), {}).get("Properties", {}).get("AuthorizerType") == "REQUEST"
+        if res["Type"] == "AWS::ApiGatewayV2::Route"
+        and resources.get(res["Properties"].get("AuthorizerId", {}).get("Ref"), {})
+        .get("Properties", {})
+        .get("AuthorizerType")
+        == "REQUEST"
     ]
     portal = "app.main.handler"
     access = "api_auth.authorizer.handler"
     sample = "sample_api.main.handler"
-    configured = tuple(sorted({
-        key for res in resources.values() if res.get("Properties", {}).get("Handler") == portal
-        for key, value in res["Properties"].get("Environment", {}).get("Variables", {}).items() if value
-    }))
+    configured = tuple(
+        sorted(
+            {
+                key
+                for res in resources.values()
+                if res.get("Properties", {}).get("Handler") == portal
+                for key, value in res["Properties"].get("Environment", {}).get("Variables", {}).items()
+                if value
+            }
+        )
+    )
     wrapped = index.trace(["tsugite_logging.lambda_entry"])
     auth_sites = index.trace([access]) - wrapped
     api_sites = set()
@@ -169,14 +216,22 @@ def render(index, resources, names, routes, products):
         if extra := sites - live:
             api_events += "<br>配備構成以外　" + event_cell(extra)
         authorized = deployed and any(
-            verb in ("ANY", method) and (path == pattern or (
-                pattern.endswith("/{proxy+}") and path.startswith(pattern.removesuffix("{proxy+}"))
-            )) for verb, pattern in guarded
+            verb in ("ANY", method)
+            and (
+                path == pattern
+                or (pattern.endswith("/{proxy+}") and path.startswith(pattern.removesuffix("{proxy+}")))
+            )
+            for verb, pattern in guarded
         )
-        api_rows.append((
-            f"{method} `{path}`", title, "本番" if deployed else "デモ限定", api_events,
-            event_cell(auth_sites) if authorized else "—",
-        ))
+        api_rows.append(
+            (
+                f"{method} `{path}`",
+                title,
+                "本番" if deployed else "デモ限定",
+                api_events,
+                event_cell(auth_sites) if authorized else "—",
+            )
+        )
     sample_sites = set()
     product_rows = []
     for path, method, title, roots in sorted(products):
@@ -191,7 +246,9 @@ def render(index, resources, names, routes, products):
             sites |= api_sites | wrapped
         elif handler == sample:
             sites |= sample_sites
-        status = event_cell(sites) if sites or handler in index.source.functions else "リポジトリ外の実装"
+        status = (
+            event_cell(sites) if sites or handler in index.source.functions else "リポジトリ外の実装"
+        )
         all_sites.update(sites)
         lambda_rows.append((f"[{name}]({target})", metadata["Description"], f"`{handler}`", status))
     all_sites.update(sample_sites)

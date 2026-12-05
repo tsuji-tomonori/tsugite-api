@@ -25,7 +25,10 @@ def test_route_and_lambda_log_inventory():
         for name, handler in handlers.items()
     }
     resources["Api"]["Properties"]["Environment"] = {"Variables": {"CHAT_WORKER": "worker"}}
-    resources["Gate"] = {"Type": "AWS::ApiGatewayV2::Authorizer", "Properties": {"AuthorizerType": "REQUEST"}}
+    resources["Gate"] = {
+        "Type": "AWS::ApiGatewayV2::Authorizer",
+        "Properties": {"AuthorizerType": "REQUEST"},
+    }
     resources["Guarded"] = {
         "Type": "AWS::ApiGatewayV2::Route",
         "Properties": {"RouteKey": "ANY /api/invoke/{proxy+}", "AuthorizerId": {"Ref": "Gate"}},
