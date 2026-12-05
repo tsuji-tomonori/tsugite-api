@@ -50,6 +50,8 @@ def test_shared_traffic_history(states, portal, monkeypatch):
     endpoint = url + "/traffic-limits"
     config = {"rate": 1, "burst": 2}
     assert portal.put(endpoint + "/sandbox", headers=user, json=config).status_code == 403
+    assert portal.put(endpoint + "/staging", headers=owner, json=config).status_code == 409
+    assert portal.get(endpoint, headers=owner).json() == {}
     portal.put(endpoint + "/sandbox", headers=owner, json=config).raise_for_status()
     assert portal.get(endpoint, headers=owner).raise_for_status().json() == {"sandbox": config}
     dispatch = Mock(wraps=gateway.dispatch)
