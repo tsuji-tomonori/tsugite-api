@@ -46,9 +46,14 @@ def test_lambda_handlers_use_trace_context(tmp_path, cdk_test_assets):
 
     template = Template.from_stack(CatalogStack(App(outdir=str(tmp_path / "out")), "TsugiteApi"))
     functions = template.find_resources("AWS::Lambda::Function")
+    mail = functions.pop("OpsBatchMailA5F41C26")["Properties"]
+    assert mail["Handler"] == "notify.notify"
+    assert mail["LoggingConfig"]["LogFormat"] == "JSON"
     groups = {f["Properties"]["LoggingConfig"]["LogGroup"]["Ref"] for f in functions.values()}
     assert len(groups) == 1
+    assert mail["LoggingConfig"]["LogGroup"]["Ref"] not in groups
     managed = {
+        "BucketNotificationsHandler050a0587b7544547bf325f094a3db8347ECC3691": "index.handler",
         "SchemaProviderframeworkonEvent33CC9CF6": "framework.onEvent",
         "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C512MiB6723FB92": "index.handler",
     }

@@ -23,6 +23,8 @@ def resource_name(resource: CfnResource) -> str:
     """CDKの構成パスからラッパー名と補助リソースの自動生成IDを除く。"""
     path = resource.node.path
     path = re.sub(r"/Custom::CDKBucketDeployment[0-9A-F]{32}", "/CDKBucketDeployment", path)
+    path = re.sub(r"/BucketNotificationsHandler[0-9a-f]{32}", "/S3NotificationSetup", path)
+    path = re.sub(r"/AllowBucketNotificationsTo[^/]+$", "/AllowBatchMail", path)
     path = re.sub(r"[0-9A-F]{8}-Permission$", "-Permission", path)
     return "-".join(part for part in path.split("/") if part not in {"Default", "Resource"})
 
@@ -43,6 +45,8 @@ class CatalogSynthesizer(DefaultStackSynthesizer):
             component = resource.node.path.removeprefix(stack.node.path + "/").split("/")[0]
             if component.startswith("Custom::CDKBucketDeployment"):
                 component = "Portal"
+            elif component.startswith("BucketNotificationsHandler"):
+                component = "Ops"
             elif component == "CDKMetadata":
                 component = "Stack"
             name = resource_name(resource)

@@ -167,6 +167,7 @@ def document(resources):
         ROOT / "packages" / package / "src"
         for package in ("backend", "api-auth", "model", "logging", "sample_api", "database", "agent")
     ]
+    paths.append(ROOT / "packages/infra/src/ops")
     index = LogIndex(SourceIndex(paths))
     routes, products = inventory_inputs()
     return "\n".join(
