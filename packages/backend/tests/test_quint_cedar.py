@@ -215,6 +215,7 @@ def test_portal_permissions_integration(states, portal, monkeypatch):
 def test_invocation_permissions_unit(states):
     """呼び出し条件の全組合せでCedarが診断エラーなく形式仕様と同じ可否を返す。"""
     state = states[-1]
+    assert set(INVOKE_METHODS) == set(state["methods"]["#set"])
     for _, flags, expected in decisions(state):
         result = is_authorized(
             {
@@ -235,7 +236,8 @@ def test_invocation_permissions_unit(states):
 def test_invocation_permissions_integration(states, portal, monkeypatch):
     """全32条件でDBから組み立てた判定をAuthorizer・HTTP応答・上流転送回数に照合する。"""
     operation = FORM["spec"]["paths"]["/items"]["get"]
-    spec = {**FORM["spec"], "paths": {"/items": {m.lower(): operation for m in INVOKE_METHODS}}}
+    methods = sorted(states[-1]["methods"]["#set"])
+    spec = {**FORM["spec"], "paths": {"/items": {m.lower(): operation for m in methods}}}
     key = (
         portal.post("/api/apis", headers=headers(portal, "provider"), json={**FORM, "spec": spec})
         .raise_for_status()
@@ -300,7 +302,7 @@ def test_invocation_permissions_integration(states, portal, monkeypatch):
             "requestContext": {"requestId": f"model-{mask}", "http": {"method": "GET"}},
             "headers": {"authorization": "Bearer local", "x-tsugite-origin": "local-formal-test"},
         }
-        for method in INVOKE_METHODS:
+        for method in methods:
             event["requestContext"]["requestId"] = f"model-{mask}-{method}"
             event["requestContext"]["http"]["method"] = method
             assert authorizer.handler(event, None)["isAuthorized"] is expected, (method, flags)

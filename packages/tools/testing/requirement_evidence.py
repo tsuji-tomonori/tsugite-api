@@ -34,7 +34,7 @@ class Check:
     extra_shots: tuple[str, ...] = ()
 
 
-CEDAR_REPLAY_DOMAINS = {"portalaccess", "invocationaccess"}
+DUAL_REPLAY_DOMAINS = {"portalaccess", "invocationaccess", "approvalflow"}
 
 
 def replay_functions(root: Path) -> dict[str, tuple[str, ...]]:
@@ -53,12 +53,12 @@ def replay_functions(root: Path) -> dict[str, tuple[str, ...]]:
                     and source.func.id == "histories"
                 ):
                     domain = ast.literal_eval(source.args[0])
-                    level = fn.name.rsplit("_", 1)[-1] if domain in CEDAR_REPLAY_DOMAINS else "default"
+                    level = fn.name.rsplit("_", 1)[-1] if domain in DUAL_REPLAY_DOMAINS else "default"
                     levels = domains.setdefault(domain, {})
                     if level in levels:
                         raise ValueError(f"{domain}: 再生先の重複")
                     levels[level] = f"{path.relative_to(root).as_posix()}::{fn.name}"
-    for domain in CEDAR_REPLAY_DOMAINS.intersection(domains):
+    for domain in DUAL_REPLAY_DOMAINS.intersection(domains):
         if set(domains[domain]) != {"unit", "integration"}:
             raise ValueError(f"{domain}: 単体・結合の両方の再生先が必要です")
     return {domain: tuple(levels.values()) for domain, levels in domains.items()}
