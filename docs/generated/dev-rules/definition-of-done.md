@@ -907,8 +907,8 @@
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| 業務ログの購読からS3・通知関数・SNSまでの接続と通知関数の独立監視を照合する。 | — | [test_lambda_alert_coverage](../../../packages/infra/tests/test_alerts.py#L18) |
-| 複数ストリームを日本語の1通にまとめ、サイズ超過、重複配送、送信失敗を区別する。 | — | [test_alert_batch_email](../../../packages/infra/tests/test_alerts.py#L64) |
+| 業務ログの購読からS3・通知関数・SNSまでの接続と通知関数の独立監視を照合する。 | — | [test_lambda_alert_coverage](../../../packages/infra/tests/test_alerts.py#L20) |
+| 複数ストリームを日本語の1通にまとめ、サイズ超過、重複配送、送信失敗を区別する。 | — | [test_alert_batch_email](../../../packages/infra/tests/test_alerts.py#L66) |
 | 各リソース型の全件に空白以外の用途が合成されることをCDKで検査する。 | — | [test_every_resource_has_description](../../../packages/infra/tests/test_cdk_regression.py#L29) |
 | 標準構成のリソース型と論理ID、スタック出力をスナップショットと照合する。 | — | [test_cloudformation_structure_matches_snapshot](../../../packages/infra/tests/test_cdk_regression.py#L40) |
 | AWS Solutionsの全ルールを実行し、記録済み以外の指摘がないことを確認する。 | — | [test_cdk_nag_detects_no_new_findings](../../../packages/infra/tests/test_cdk_regression.py#L62) |
