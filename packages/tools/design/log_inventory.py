@@ -140,8 +140,10 @@ def inventory_inputs():
         for route in iter_route_contexts(product.routes):
             if not isinstance(route.original_route, APIRoute) or not route.methods:
                 continue
+            path = route.path_format
+            if path is None:
+                raise ValueError("商品APIのログ一覧に必要な経路がありません")
             for method in sorted(route.methods):
-                path = route.path_format
                 op = product.openapi()["paths"][path][method.lower()]
                 roots = [
                     *middleware(samples),
