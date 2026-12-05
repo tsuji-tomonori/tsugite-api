@@ -59,14 +59,14 @@ def migrate(event):
         conn.exec_driver_sql(f"AWS IAM GRANT tsugite_app TO '{arn}'")
         # DSQL protects the public schema, and its USAGE is inherited through PUBLIC.
         conn.exec_driver_sql(
-            "GRANT SELECT, INSERT, UPDATE ON assets, access_rights, portal_members, alert_rules, directory_tree, affiliations, api_keys, credential_leases, credential_rules, inquiries TO tsugite_app"
+            "GRANT SELECT, INSERT, UPDATE ON assets, access_rights, portal_members, alert_rules, directory_tree, affiliations, api_keys, credential_leases, credential_rules, inquiries, upstream_limits TO tsugite_app"
         )
         conn.exec_driver_sql(
             "GRANT SELECT, INSERT ON catalog_activity, spec_releases, audit_events, invocation_logs, notices, notice_reads, invocation_units, asset_routes TO tsugite_app"
         )
         conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON portal_member_profiles TO tsugite_app")
         conn.exec_driver_sql(
-            "GRANT DELETE ON access_rights, affiliations, alert_rules, credential_rules TO tsugite_app"
+            "GRANT DELETE ON access_rights, affiliations, alert_rules, credential_rules, upstream_limits TO tsugite_app"
         )
         if chat_arn:
             if not conn.scalar(text("SELECT 1 FROM pg_roles WHERE rolname='tsugite_chat'")):

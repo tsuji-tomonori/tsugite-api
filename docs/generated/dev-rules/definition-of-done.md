@@ -305,7 +305,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（262項目）
+### バックエンド（266項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -448,6 +448,10 @@
 | 旧形式の申請の現在地を申請時の順番から復元し、却下・取り下げ・再申請を区別する。 | — | [test_existing_publication_progress](../../../packages/backend/tests/test_quint_publication.py#L229) |
 | プロジェクトの二人が担当を引き継ぎ、本人だけが最新の段階を完了できる。 | — | [test_project_task_assignment](../../../packages/backend/tests/test_quint_task_assignment.py#L10) |
 | 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L14) |
+| 2プロジェクトの転送件数と再試行時期を照合し、拒否時に上流へ送らない。 | — | [test_shared_traffic_history](../../../packages/backend/tests/test_quint_upstream_quota.py#L22) |
+| 独立したDB接続が同時予約しても同じ環境は2件だけ通り、別環境の枠は消費しない。 | — | [test_atomic_traffic_reservations](../../../packages/backend/tests/test_quint_upstream_quota.py#L79) |
+| 共有枠で拒否した件は分単位枠を使わず、分単位枠で拒否した件も共有枠を使わない。 | — | [test_project_and_shared_limits_reserve_together](../../../packages/backend/tests/test_quint_upstream_quota.py#L106) |
+| DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。 | 最初の競合だけを再試行する<br>再試行を使い切った場合は転送しない<br>接続エラーを再試行可能な競合として扱わない | [test_reservation_retry_preserves_limits](../../../packages/backend/tests/test_quint_upstream_quota.py#L171) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L67) |
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L96) |
 | 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L109) |
@@ -934,7 +938,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（54項目）
+### ブラウザーE2E（55項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -986,6 +990,7 @@
 | 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L759) |
 | 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L834) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L13) |
+| 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L16) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L127) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L29) |

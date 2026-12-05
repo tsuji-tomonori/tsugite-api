@@ -32,3 +32,11 @@ class RuleResult(Rule):
     name: str
     #: 呼び出し件数
     calls: int
+
+
+#: 商品・環境の送信枠
+class TrafficLimit(Input):
+    #: 秒間の持続レート
+    rate: int = Field(ge=1, le=1000)
+    #: 同時に受理する最大件数
+    burst: int = Field(ge=1, le=10000)

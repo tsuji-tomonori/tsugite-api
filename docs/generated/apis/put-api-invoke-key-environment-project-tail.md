@@ -6,7 +6,7 @@ PUT `/api/invoke/{key}/{environment}/{project}/{tail}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__put` · [invoke:82](../../../packages/backend/src/app/apis/consumer/gateway.py#L82)
+転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__put` · [invoke:84](../../../packages/backend/src/app/apis/consumer/gateway.py#L84)
 
 転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は同一ブラウザーのセッションCookie、本人のトークンとX-Tsugite-Key-Idを渡します。
 
@@ -69,7 +69,7 @@ PUT `/api/invoke/{key}/{environment}/{project}/{tail}`
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 413, 429, 502, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 409, 413, 429, 502, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -88,7 +88,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:28](../../../packages/backend/src/app/authorization/invocation.py#L28) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
-| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:51](../../../packages/backend/src/app/apis/consumer/gateway.py#L51) |
+| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:53](../../../packages/backend/src/app/apis/consumer/gateway.py#L53) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [check_operation:90](../../../packages/backend/src/app/core/credential_policy.py#L90) |
@@ -97,11 +97,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:104](../../../packages/backend/src/app/apis/consumer/gateway.py#L104) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:106](../../../packages/backend/src/app/apis/consumer/gateway.py#L106) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | C | レコードを追加 | db.add | [attribute:166](../../../packages/backend/src/app/core/workspace.py#L166) |
 | [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:115](../../../packages/backend/src/app/apis/organization/alerts.py#L115) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 主キーで取得 | db.get | [reserve_upstream:13](../../../packages/backend/src/app/core/upstream_limits.py#L13) |
+| [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 検索 | select | [reserve_upstream:37](../../../packages/backend/src/app/core/upstream_limits.py#L37) |
+| [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | U | 更新 | update | [reserve_upstream:20](../../../packages/backend/src/app/core/upstream_limits.py#L20) |
 
 ### AWSサービス
 
@@ -149,6 +152,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.diagnostics.asset_object`
 - `app.core.openapi.path_items`
 - `app.core.spec_yaml.load_spec`
+- `app.core.upstream_limits.reserve_upstream`
 - `app.core.workspace.allowed_audience`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.attribute`

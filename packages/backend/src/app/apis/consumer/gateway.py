@@ -11,6 +11,7 @@ from app.core.catalog import event, record
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object
 from app.core.openapi import path_items
+from app.core.upstream_limits import reserve_upstream
 from app.core.workspace import (
     attribute,
     private_project,
@@ -23,6 +24,7 @@ from app.integrations.upstream import MAX_BODY, dispatch
 from app.schemas.catalog.fields import Env
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
 from starlette.concurrency import run_in_threadpool
 from tsugite_db.models import AccessLog, AssetRoute
 from tsugite_logging import parameters
@@ -168,9 +170,31 @@ async def invoke(
             "x-request-id": request.state.request_id,
             "x-tsugite-trace-id": actor.trace_id or request.state.request_id,
         }
-        admit(db, request, actor, asset, project, environment)
-        event(db, request, actor, asset, "invoke.start", project, environment, request.method)
-        db.commit()
+        revision = asset.revision
+        for attempt in range(4):
+            try:
+                admit(db, request, actor, asset, project, environment)
+                reserve_upstream(db, asset.id, environment)
+                event(db, request, actor, asset, "invoke.start", project, environment, request.method)
+                db.commit()
+                break
+            except HTTPException:
+                db.rollback()
+                raise
+            except OperationalError as exc:
+                db.rollback()
+                if getattr(exc.orig, "sqlstate", "") not in {"40001", "OC000", "OC001"}:
+                    raise
+                if attempt == 3:
+                    raise HTTPException(
+                        429, "送信枠の予約が競合しました", headers={"Retry-After": "1"}
+                    ) from exc
+                if asset.revision != revision:
+                    raise HTTPException(409, "商品設定が変更されました") from exc
+                authorize(db, asset, project, environment, actor)
+                check_operation(
+                    db, asset, actor, request.method + " " + request.state.operation, project
+                )
         result = await run_in_threadpool(
             dispatch,
             binding,

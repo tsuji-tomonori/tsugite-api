@@ -67,11 +67,13 @@ PORTAL = {
             "DELETE /api/apis/{key}",
             "GET /api/apis/{key}/operation-policy",
             "GET /api/apis/{key}/policy",
+            "GET /api/apis/{key}/traffic-limits",
             "POST /api/apis/{key}/change-preview",
             "PUT /api/apis/{key}",
             "PUT /api/apis/{key}/operation-policy",
             "PUT /api/apis/{key}/policy",
             "PUT /api/apis/{key}/publication",
+            "PUT /api/apis/{key}/traffic-limits/{environment}",
         ),
     ),
     "audit": Permission(
