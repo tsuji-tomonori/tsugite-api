@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "generated-docs",
+        "認可Lambdaのイベントを通常のAPIにも掲載する",
+        "packages/tools/design/log_inventory.py",
+        "if authorized else",
+        "if deployed else",
+        "packages/tools/tests/test_log_inventory.py::test_route_and_lambda_log_inventory",
+    ),
+    Mutation(
         "aws-effects",
         "Cognitoのトークン取得をデータ参照に分類する",
         "packages/tools/design/effects.py",
