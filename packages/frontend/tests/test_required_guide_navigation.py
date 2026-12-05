@@ -44,6 +44,35 @@ def test_header_and_current_page_for_an_authenticated_reader(
     )
 
 
+def test_expanded_rail_shows_only_permitted_destinations(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """展開中の分類には許可された移動先だけを順に表示し、今いる画面を示す。"""
+    shell = portal_module("runtime.portal_shell")
+    ui = portal_module("runtime.portal_ui")
+    window = Mock()
+    window.location.hash = "#/guide"
+    monkeypatch.setattr(shell, "window", window)
+    monkeypatch.setattr(ui, "window", window)
+    ui.ctx.update(
+        config=CONFIG,
+        me={**profile(), "allowed_screens": ["catalog", "guide", "keys"]},
+        section_open=True,
+    )
+    _, dom = render(shell.Portal.populate, Mock())
+    groups = [
+        node for node in dom.getElementsByTagName("div") if node.getAttribute("class") == "rail-group"
+    ]
+    expanded, collapsed = groups
+    assert expanded.getElementsByTagName("a")[0].getAttribute("aria-expanded") == "true"
+    assert [
+        (link.getAttribute("href"), link.getAttribute("aria-current"))
+        for link in expanded.getElementsByTagName("a")[1:]
+    ] == [("#/catalog", "false"), ("#/guide", "page")]
+    assert len(collapsed.getElementsByTagName("a")) == 1
+    assert collapsed.getElementsByTagName("a")[0].getAttribute("aria-expanded") == "false"
+
+
 def test_header_offers_signin_for_anonymous_reader(
     portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
 ) -> None:

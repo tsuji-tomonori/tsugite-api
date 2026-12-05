@@ -330,7 +330,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page.reload()
                 nav = page.get_by_role("navigation", name="ポータル")
                 expect(nav).to_be_visible(timeout=30000)
-                purposes = nav.get_by_role("link").all_text_contents()
+                purposes = nav.locator(".nav-item").all_text_contents()
                 assert len(purposes) == 5
                 section = page.get_by_role("navigation", name="目的別メニュー")
                 labels = []
@@ -338,7 +338,11 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                     with page.expect_response(lambda response: response.url.endswith("/me")):
                         nav.get_by_role("link", name=purpose, exact=True).click()
                     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-                    labels.extend(section.get_by_role("link").all_text_contents())
+                    children = nav.locator(".rail-links a")
+                    header_labels = section.get_by_role("link").all_text_contents()
+                    expect(children).to_have_text(header_labels)
+                    expect(nav.locator('[aria-expanded="true"]')).to_have_text(purpose)
+                    labels.extend(header_labels)
                 for label in labels:
                     navigate(page, label)
                     expect(section.locator('[aria-current="page"]')).to_have_text(label)

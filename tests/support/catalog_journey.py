@@ -46,8 +46,7 @@ def navigate(page: Page, label: str) -> None:
         }
         group = next((name for name, labels in groups.items() if label in labels), "組織・管理")
         rail.get_by_role("link", name=group, exact=True).click()
-        if toggle.get_attribute("aria-expanded") == "false":
-            toggle.click()
+        target = rail.get_by_role("link", name=label, exact=True)
         expect(target).to_be_visible()
     with page.expect_response(lambda response: response.url.endswith("/me")):
         target.click()

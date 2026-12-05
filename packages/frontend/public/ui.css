@@ -127,7 +127,13 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .nav-group small, .key, .field > span { color: var(--ink); font-size: inherit; font-weight: 700; display: block; }
 .nav-group small { margin-bottom: 4px; }
 .nav-item { display: block; background: transparent; border: 0; text-align: left; color: var(--ink); padding: 8px 16px; min-height: 44px; }
-.nav-item + .nav-item { margin-top: 4px; }
+.rail-group + .rail-group { margin-top: 4px; }
+.rail-group > .nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rail-group > .nav-item::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.rail-group > [aria-expanded="true"]::after { transform: rotate(225deg); }
+.rail-links { display: grid; gap: 4px; margin: 4px 0 4px 16px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
+.rail-links a { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; }
+.rail-links a[aria-current="page"] { font-weight: 700; background: var(--rollover); }
 .nav-item:hover { color: var(--link); text-decoration: underline; }
 .nav-item.active { color: var(--ink); font-weight: 700; background: var(--rollover); box-shadow: inset 3px 0 var(--ink); }
 .content { font-size: max(1.0625rem, var(--cs-font-size-body-m)); line-height: 1.65; width: 100%; max-width: 1540px; min-width: 0; margin: 0 auto; padding: 24px clamp(20px, 3vw, 48px) 64px; }

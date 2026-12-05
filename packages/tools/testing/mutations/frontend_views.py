@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "rail-navigation",
+        "展開した分類から末尾の移動先を落とす",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        "section_links(entries, active, page)",
+        "section_links(entries[:-1], active, page)",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_expanded_rail_shows_only_permitted_destinations",
+    ),
+    Mutation(
         "metrics-investigation",
         "エラーがある期間も最大応答時間で調査先を選ぶ",
         "packages/frontend/src/web_app/components/metrics.py",
