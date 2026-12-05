@@ -24,6 +24,8 @@ def test_route_and_lambda_log_inventory():
         }
         for name, handler in handlers.items()
     }
+    resources["Api"]["Properties"]["Environment"] = {"Variables": {"CHAT_WORKER": "worker"}}
+    resources["Gate"] = {"Type": "AWS::ApiGatewayV2::Authorizer", "Properties": {"AuthorizerType": "REQUEST"}}
     resources["Guarded"] = {
         "Type": "AWS::ApiGatewayV2::Route",
         "Properties": {"RouteKey": "ANY /api/invoke/{proxy+}", "AuthorizerId": {"Ref": "Gate"}},
@@ -38,6 +40,9 @@ def test_route_and_lambda_log_inventory():
     assert "invoke.authorization" in row("GET `/api/invoke/")
     assert "デモ限定" in row("POST `/api/demo/")
     assert "chat.worker_error" in row("[Worker]") and "chat.agent" not in row("[Api]")
+    assert "chat.model_unavailable" not in row("[Api]")
+    assert "配備構成以外" in row("POST `/api/chat`")
+    assert "status=403" in page and "source='model'" in page
     assert "schema.migration_failed" in row("[Migration]")
     assert "model.failure" in row("[Decision]") and "model.complete" in row("[Decision]")
     assert "dependency.log" in row("[Sample]") and "http.access" in row("GET `/warehouse-stock/items`")
