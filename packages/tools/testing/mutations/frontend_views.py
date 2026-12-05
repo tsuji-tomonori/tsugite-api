@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "metrics-investigation",
+        "エラーがある期間も最大応答時間で調査先を選ぶ",
+        "packages/frontend/src/web_app/components/metrics.py",
+        'focus = "errors" if errors else "max_ms"',
+        'focus = "max_ms"',
+        "packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation",
+    ),
+    Mutation(
         "reapply-shortcut",
         "他人の却下理由でも再申請に復元する",
         "packages/frontend/src/web_app/pages/discover/application.py",
