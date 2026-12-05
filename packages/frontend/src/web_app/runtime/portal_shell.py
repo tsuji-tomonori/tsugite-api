@@ -106,6 +106,11 @@ class Portal(Page):
             title = "この画面を開く権限がありません"
         elif screen:
             title = screen.page_title()
+
+        def visible_title(path: str) -> str | None:
+            parent = resolve(path)
+            return parent.page_title() if parent and parent.visible(user) else None
+
         active = (screen.parent or screen.path) if screen else ""
         nav_open = ctx.get("nav_open", not window.matchMedia("(max-width: 780px)").matches)
         groups = menu(user) if user else {}
@@ -210,7 +215,7 @@ class Portal(Page):
                     )
             with t.section(classes="content"):
                 if screen:
-                    list_return(screen, user)
+                    list_return(screen.path, screen.parent, visible_title)
                 result_banner()
                 if denied:
                     with t.div(role="alert"):
