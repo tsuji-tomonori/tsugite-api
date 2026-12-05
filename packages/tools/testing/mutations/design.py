@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "aws-effects",
+        "Cognitoのトークン取得をデータ参照に分類する",
+        "packages/tools/design/effects.py",
+        'if (service, operation) == ("cognito-idp", "initiate_auth"):\n        return "実行"',
+        'if (service, operation) == ("cognito-idp", "initiate_auth"):\n        return "R"',
+        "packages/tools/tests/test_design.py::test_sqlalchemy_and_conditional_aws_writes",
+    ),
+    Mutation(
         "screen-usage",
         "画面の読み込み処理を呼び出し元から漏らす",
         "packages/tools/design/screen_usage.py",

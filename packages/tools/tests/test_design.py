@@ -213,6 +213,9 @@ def test_sqlalchemy_and_conditional_aws_writes():
         for _, table, _, _, _, detail in index.trace(["app.apis.provider.register.delete"]).effects
     )
     assert effects("app.integrations.spec_archive.archive_spec") == {("AWS", "s3", "C")}
+    assert ("AWS", "cognito-idp", "実行") in effects(
+        "app.apis.organization.browser_session.open_browser_session"
+    )
     invite = effects("app.apis.organization.members.invite")
     assert {("AWS", "cognito-idp", "C"), ("AWS", "cognito-idp", "D")} <= invite
 
