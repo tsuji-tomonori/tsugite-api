@@ -60,33 +60,3 @@ def browser_coverage(monkeypatch):
         pytest.fail("ブラウザーで実行した画面コードの行を取得できませんでした")
     if arcs:
         coverage.get_data().add_arcs(arcs)
-
-
-@pytest.fixture(autouse=True)
-def screen_traffic_evidence(monkeypatch, request):
-    """各業務E2Eで観測した画面・メソッド・APIテンプレートと照合結果を証跡に残す。"""
-    from playwright.sync_api import Page
-
-    from tests.support.screen_traffic import classify
-
-    observed = set()
-    pages = set()
-    original_goto = Page.goto
-
-    def goto(page, url, **options):
-        if page not in pages and urlsplit(url).hostname == "127.0.0.1":
-
-            def observe(outgoing):
-                if row := classify(page.url, outgoing):
-                    observed.add(row)
-
-            page.on("request", observe)
-            pages.add(page)
-        return original_goto(page, url, **options)
-
-    monkeypatch.setattr(Page, "goto", goto)
-    yield
-    request.node.user_properties.extend(
-        ("observation", f"通信照合　{screen} → {method} {path}（{kind}）")
-        for screen, method, path, kind in sorted(observed)
-    )
