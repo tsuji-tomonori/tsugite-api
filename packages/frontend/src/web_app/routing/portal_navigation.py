@@ -65,7 +65,7 @@ async def go(page: str, *, query: str | None = None, show_section: bool = False)
     if query is not None or (page in ("catalog", "inventory") and page != route()):
         ctx.update(page=1, query=query or "", env="", tag="")
     if window.matchMedia("(max-width: 780px)").matches:
-        ctx["nav_open"] = False
+        ctx["nav_open"] = show_section
     target = catalog_url(page) if page in ("catalog", "inventory") else page
     if target != route() and (browser := getattr(window, "portalUX", None)):
         browser.loading()
