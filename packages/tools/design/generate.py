@@ -379,7 +379,7 @@ def log_format():
     return [
         "# アプリケーションの運用ログ",
         "",
-        "[API・Lambda別の出力一覧](infra/log-events.md)",
+        "[API・Lambda別の出力一覧](log-events.md)",
         "",
         "1イベントを1行のJSONオブジェクトとして出力します。ブラウザーでは共通項目、サーバーでは共通項目と実行情報を記録します。該当時の項目は省略できます。原因や操作名など実行時に決まる文字列に列挙値はありません。",
         "",
@@ -626,7 +626,7 @@ def generate(out=OUT):
                     "`task docs:api`",
                 ),
                 ("運用ログ", "[項目と値域](logging.md)", "`task docs:api`"),
-                ("運用ログ", "[API・Lambda別の出力一覧](infra/log-events.md)", "`task docs:infra`"),
+                ("運用ログ", "[API・Lambda別の出力一覧](log-events.md)", "`task docs:infra`"),
                 ("インフラ", "[CDKコンポーネント別の設計書](infra/README.md)", "`task docs:infra`"),
                 (
                     "暗号技術",

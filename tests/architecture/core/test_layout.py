@@ -21,7 +21,7 @@ docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
 docs/generated/README.md docs/generated/logging.md docs/generated/apis/*.md docs/generated/db/*.md
 docs/generated/security/cryptography.md docs/generated/screens.md
 docs/generated/formal/domains.md docs/generated/dev-rules/definition-of-done.md
-docs/generated/sample-api/*.yaml docs/generated/infra/README.md docs/generated/infra/log-events.md
+docs/generated/sample-api/*.yaml docs/generated/infra/README.md docs/generated/log-events.md
 docs/generated/infra/component-*.md docs/generated/infra/architecture.svg docs/generated/infra/translations.json
 packages/logging/src/tsugite_logging/py.typed packages/agent/src/*.py packages/model/src/*.py packages/model/src/manifest.json
 packages/model/licenses/*.txt packages/model/decision-model/pyproject.toml packages/model/decision-model/uv.lock packages/model/decision-model/typings/tokenizers/__init__.pyi

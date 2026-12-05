@@ -2,7 +2,7 @@
 
 # API・Lambda別の運用ログ
 
-[ポータルAPI](#portal) · [Lambda関数](#functions) · [商品API](#products) · [ログ項目と値域](../logging.md)
+[ポータルAPI](#portal) · [Lambda関数](#functions) · [商品API](#products) · [ログ項目と値域](logging.md)
 
 イベント名を開くと出力箇所と記録項目を確認できます。表は同期・非同期の構成や失敗時の分岐を含む静的な出力候補です。CloudWatch Logsでは `event`、`method`、`route` で絞り込み、`request_id` または `trace_id` で同じ処理を追跡できます。
 
@@ -119,18 +119,18 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 
 | 関数（Nameタグ） | 用途 | ハンドラー | イベント |
 | --- | --- | --- | --- |
-| [TsugiteApi-Bindings-ProductionSample](component-Bindings.md#r-bindingsproductionsample181511eb) | 本番環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
-| [TsugiteApi-Bindings-Sample](component-Bindings.md#r-sample9dacd4de) | 試用環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
-| [TsugiteApi-Bindings-StagingSample](component-Bindings.md#r-bindingsstagingsample55f4fe1f) | 準本番環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
-| [TsugiteApi-CDKBucketDeployment512MiB](component-Portal.md#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | ポータルの配布物をS3に同期する。 | `index.handler` | リポジトリ外の実装 |
-| [TsugiteApi-Chat-Decision](component-Chat.md#r-chatdecision5371bbb2) | 問い合わせの意図を判定する。 | `decision.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
-| [TsugiteApi-Chat-Generate](component-Chat.md#r-chatgeneratea82a2061) | 検索結果をもとにチャットの回答を生成する。 | `completion.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
-| [TsugiteApi-Chat-Tool](component-Chat.md#r-chattool7cafc729) | 問い合わせに適したツールを選ぶ。 | `completion.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
-| [TsugiteApi-Chat-Worker](component-Chat.md#r-chatworker936aca13) | チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分ける。 | `app.core.chat_jobs.handler` | [`chat.agent`](#event-chat-agent)、[`chat.job_skipped`](#event-chat-job_skipped)、[`chat.model_unavailable`](#event-chat-model_unavailable)、[`chat.worker_error`](#event-chat-worker_error)、[`dependency.log`](#event-dependency-log) |
-| [TsugiteApi-Database-Migration](component-Database.md#r-migrationc13a4580) | 配備するアプリに合わせてデータベースのスキーマを更新する。 | `app.migrate.handler` | [`dependency.log`](#event-dependency-log)、[`schema.migration`](#event-schema-migration)、[`schema.migration_failed`](#event-schema-migration_failed) |
-| [TsugiteApi-Database-SchemaProvider-framework-onEvent](component-Database.md#r-schemaproviderframeworkonevent33cc9cf6) | CloudFormationの要求を移行関数に渡し、結果を返す。 | `framework.onEvent` | リポジトリ外の実装 |
-| [TsugiteApi-Runtime-Access](component-Runtime.md#r-access9901b1ff) | 商品APIの認証情報と利用権を検査する。 | `api_auth.authorizer.handler` | [`dependency.log`](#event-dependency-log)、[`invoke.authorization`](#event-invoke-authorization) |
-| [TsugiteApi-Runtime-Api](component-Runtime.md#r-apif70053cd) | ポータルの業務処理と承認済みの商品APIの呼び出しを実行する。 | `app.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
+| [TsugiteApi-Bindings-ProductionSample](infra/component-Bindings.md#r-bindingsproductionsample181511eb) | 本番環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
+| [TsugiteApi-Bindings-Sample](infra/component-Bindings.md#r-sample9dacd4de) | 試用環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
+| [TsugiteApi-Bindings-StagingSample](infra/component-Bindings.md#r-bindingsstagingsample55f4fe1f) | 準本番環境でサンプル商品のAPIを実行する。 | `sample_api.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
+| [TsugiteApi-CDKBucketDeployment512MiB](infra/component-Portal.md#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mib6723fb92) | ポータルの配布物をS3に同期する。 | `index.handler` | リポジトリ外の実装 |
+| [TsugiteApi-Chat-Decision](infra/component-Chat.md#r-chatdecision5371bbb2) | 問い合わせの意図を判定する。 | `decision.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
+| [TsugiteApi-Chat-Generate](infra/component-Chat.md#r-chatgeneratea82a2061) | 検索結果をもとにチャットの回答を生成する。 | `completion.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
+| [TsugiteApi-Chat-Tool](infra/component-Chat.md#r-chattool7cafc729) | 問い合わせに適したツールを選ぶ。 | `completion.handler` | [`dependency.log`](#event-dependency-log)、[`model.complete`](#event-model-complete)、[`model.failure`](#event-model-failure) |
+| [TsugiteApi-Chat-Worker](infra/component-Chat.md#r-chatworker936aca13) | チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分ける。 | `app.core.chat_jobs.handler` | [`chat.agent`](#event-chat-agent)、[`chat.job_skipped`](#event-chat-job_skipped)、[`chat.model_unavailable`](#event-chat-model_unavailable)、[`chat.worker_error`](#event-chat-worker_error)、[`dependency.log`](#event-dependency-log) |
+| [TsugiteApi-Database-Migration](infra/component-Database.md#r-migrationc13a4580) | 配備するアプリに合わせてデータベースのスキーマを更新する。 | `app.migrate.handler` | [`dependency.log`](#event-dependency-log)、[`schema.migration`](#event-schema-migration)、[`schema.migration_failed`](#event-schema-migration_failed) |
+| [TsugiteApi-Database-SchemaProvider-framework-onEvent](infra/component-Database.md#r-schemaproviderframeworkonevent33cc9cf6) | CloudFormationの要求を移行関数に渡し、結果を返す。 | `framework.onEvent` | リポジトリ外の実装 |
+| [TsugiteApi-Runtime-Access](infra/component-Runtime.md#r-access9901b1ff) | 商品APIの認証情報と利用権を検査する。 | `api_auth.authorizer.handler` | [`dependency.log`](#event-dependency-log)、[`invoke.authorization`](#event-invoke-authorization) |
+| [TsugiteApi-Runtime-Api](infra/component-Runtime.md#r-apif70053cd) | ポータルの業務処理と承認済みの商品APIの呼び出しを実行する。 | `app.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
 
 <a id="products"></a>
 
@@ -301,7 +301,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:224](../../../packages/backend/src/app/core/chat_jobs.py#L224) | `source='worker', operation='ask'` |
+| [chat_jobs.py:224](../../packages/backend/src/app/core/chat_jobs.py#L224) | `source='worker', operation='ask'` |
 
 <a id="event-chat-job_skipped"></a>
 
@@ -309,7 +309,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:208](../../../packages/backend/src/app/core/chat_jobs.py#L208) | `source='worker', operation='process'` |
+| [chat_jobs.py:208](../../packages/backend/src/app/core/chat_jobs.py#L208) | `source='worker', operation='process'` |
 
 <a id="event-chat-model_unavailable"></a>
 
@@ -317,7 +317,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:165](../../../packages/backend/src/app/core/chat_jobs.py#L165) | `source='worker', failed=True, operation=role, reason=reason` |
+| [chat_jobs.py:165](../../packages/backend/src/app/core/chat_jobs.py#L165) | `source='worker', failed=True, operation=role, reason=reason` |
 
 <a id="event-chat-worker_error"></a>
 
@@ -325,9 +325,9 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:191](../../../packages/backend/src/app/core/chat_jobs.py#L191) | `source='worker', failed=True, reason=type(exc).__name__` |
-| [chat_jobs.py:229](../../../packages/backend/src/app/core/chat_jobs.py#L229) | `source='worker'` |
-| [chat_jobs.py:240](../../../packages/backend/src/app/core/chat_jobs.py#L240) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:191](../../packages/backend/src/app/core/chat_jobs.py#L191) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:229](../../packages/backend/src/app/core/chat_jobs.py#L229) | `source='worker'` |
+| [chat_jobs.py:240](../../packages/backend/src/app/core/chat_jobs.py#L240) | `source='worker', failed=True, reason=type(exc).__name__` |
 
 <a id="event-dependency-log"></a>
 
@@ -335,7 +335,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [__init__.py:125](../../../packages/logging/src/tsugite_logging/__init__.py#L125) | `source='dependency'` |
+| [__init__.py:125](../../packages/logging/src/tsugite_logging/__init__.py#L125) | `source='dependency'` |
 
 <a id="event-http-access"></a>
 
@@ -343,8 +343,8 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [request_logs.py:78](../../../packages/backend/src/app/core/request_logs.py#L78) | `source='api', status=result.status_code, operation=getattr(request.state, 'operation', None)` |
-| [main.py:96](../../../packages/sample_api/src/sample_api/main.py#L96) | `source='sample', status=result.status_code` |
+| [request_logs.py:78](../../packages/backend/src/app/core/request_logs.py#L78) | `source='api', status=result.status_code, operation=getattr(request.state, 'operation', None)` |
+| [main.py:96](../../packages/sample_api/src/sample_api/main.py#L96) | `source='sample', status=result.status_code` |
 
 <a id="event-invoke-authorization"></a>
 
@@ -352,9 +352,9 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [authorizer.py:34](../../../packages/api-auth/src/api_auth/authorizer.py#L34) | 呼び出し時の引数から取得 |
-| [authorizer.py:38](../../../packages/api-auth/src/api_auth/authorizer.py#L38) | `status=403` |
-| [authorizer.py:40](../../../packages/api-auth/src/api_auth/authorizer.py#L40) | `status=200` |
+| [authorizer.py:34](../../packages/api-auth/src/api_auth/authorizer.py#L34) | 呼び出し時の引数から取得 |
+| [authorizer.py:38](../../packages/api-auth/src/api_auth/authorizer.py#L38) | `status=403` |
+| [authorizer.py:40](../../packages/api-auth/src/api_auth/authorizer.py#L40) | `status=200` |
 
 <a id="event-model-complete"></a>
 
@@ -362,7 +362,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:24](../../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:24](../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-model-failure"></a>
 
@@ -370,7 +370,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:24](../../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:24](../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-schema-migration"></a>
 
@@ -378,7 +378,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [migrate.py:25](../../../packages/backend/src/app/migrate.py#L25) | `source='migration', operation=event.get('RequestType')` |
+| [migrate.py:25](../../packages/backend/src/app/migrate.py#L25) | `source='migration', operation=event.get('RequestType')` |
 
 <a id="event-schema-migration_failed"></a>
 
@@ -386,4 +386,4 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [migrate.py:33](../../../packages/backend/src/app/migrate.py#L33) | `source='migration', failed=True, operation=event.get('RequestType'), reason=type(exc).__name__` |
+| [migrate.py:33](../../packages/backend/src/app/migrate.py#L33) | `source='migration', failed=True, operation=event.get('RequestType'), reason=type(exc).__name__` |

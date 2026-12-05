@@ -103,7 +103,7 @@ def event_cell(sites):
 def event_details(sites):
     groups = defaultdict(list)
     for event, path, line, fields in sorted(sites):
-        link = f"[{path.rsplit('/', 1)[-1]}:{line}](../../../{path}#L{line})"
+        link = f"[{path.rsplit('/', 1)[-1]}:{line}](../../{path}#L{line})"
         groups[event].append((link, f"`{fields}`" if fields else "呼び出し時の引数から取得"))
     lines = []
     for event, rows in groups.items():
@@ -154,7 +154,7 @@ def inventory_inputs():
     return routes, products
 
 
-OUTPUT = ROOT / "docs/generated/infra/log-events.md"
+OUTPUT = ROOT / "docs/generated/log-events.md"
 
 
 def document(resources):
@@ -242,7 +242,7 @@ def render(index, resources, names, routes, products):
         product_rows.append((f"{method} `{path}`", title, event_cell(sites)))
     lambda_rows = []
     for name, key, handler, metadata in sorted(functions):
-        target = f"component-{metadata['Component']}.md#r-{key.lower()}"
+        target = f"infra/component-{metadata['Component']}.md#r-{key.lower()}"
         sites = index.trace([handler])
         if handler == portal:
             sites |= api_sites | wrapped
@@ -257,7 +257,7 @@ def render(index, resources, names, routes, products):
     return [
         "# API・Lambda別の運用ログ",
         "",
-        "[ポータルAPI](#portal) · [Lambda関数](#functions) · [商品API](#products) · [ログ項目と値域](../logging.md)",
+        "[ポータルAPI](#portal) · [Lambda関数](#functions) · [商品API](#products) · [ログ項目と値域](logging.md)",
         "",
         "イベント名を開くと出力箇所と記録項目を確認できます。表は同期・非同期の構成や失敗時の分岐を含む静的な出力候補です。"
         "CloudWatch Logsでは `event`、`method`、`route` で絞り込み、`request_id` または `trace_id` で同じ処理を追跡できます。",
