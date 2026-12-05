@@ -40,6 +40,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
     if not rows:
         t.p("申請はありません。", classes="muted")
         return
+    subject = (ctx.get("me") or {}).get("subject")
     if incoming:
         rows = sorted(rows, key=lambda row: row["status"] != "pending")
         t.p(
@@ -123,7 +124,8 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                     if (
                         not incoming
                         and row["status"] == "rejected"
-                        and (row.get("applicant") or row.get("subject")) == ctx["me"]["subject"]
+                        and subject
+                        and (row.get("applicant") or row.get("subject")) == subject
                     ):
                         t.a(
                             "内容を修正して再申請",
