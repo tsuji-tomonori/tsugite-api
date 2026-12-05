@@ -11,6 +11,8 @@ from unittest.mock import patch
 
 from app.authorization.contract import bindings
 
+from .screen_links import screen_anchor, screen_role
+
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "packages/frontend"
 DOCUMENT = ROOT / "docs/generated/screens.md"
@@ -22,17 +24,11 @@ def source_link(obj, label):
     return f"[{label}](../../{file.as_posix()}{anchor})"
 
 
-def screen_anchor(path):
-    return f"screen-{path}"
-
-
 def screen_roles():
     with frontend_registry() as registry:
-        roles = {path: s.purpose or s.description for path, s in registry.screens().items()}
-    for path, role in roles.items():
-        if not role.strip() or len(role.splitlines()) != 1:
-            raise ValueError(f"画面の役割を1行で定義してください: {path}")
-    return roles
+        return {
+            path: screen_role(path, s.purpose, s.description) for path, s in registry.screens().items()
+        }
 
 
 def screen_page(registry, groups, actions, guides, login_steps):

@@ -1,28 +1,22 @@
 """OpenAPIの認可契約から、権限セットとその対象API・画面の一覧を生成する。"""
 
-from pathlib import Path
+import json
 
-from .screens import screen_anchor, screen_roles
+from cedarpy import policies_from_json_str
 
-POLICY_DIR = Path(__file__).resolve().parents[2] / "backend/src/app/authorization"
-
-
-def documented_rules(group):
-    source = (POLICY_DIR / f"{group}.cedar").read_text(encoding="utf-8")
-    rules = {}
-    for block in source.removeprefix("// ").split("\n// "):
-        header, detail = block.rstrip().split("\n", 1)
-        action, description = header.split(": ", 1)
-        if action in rules or not description.strip():
-            raise ValueError(f"Cedarコメントの権限名と説明を確認してください: {action}")
-        rules[action] = description, detail
-    return rules
+from .screen_links import screen_anchor
 
 
-def permission_page(contract, routes):
+def policy_text(action: str, rule: dict, description: str) -> str:
+    if not description.strip() or len(description.splitlines()) != 1:
+        raise ValueError(f"権限の説明を1行で定義してください: {action}")
+    single = {"templates": {}, "staticPolicies": {action: rule}, "templateLinks": []}
+    return f"// {action}: {description}\n" + policies_from_json_str(json.dumps(single)).strip()
+
+
+def permission_page(contract, routes, roles):
     apis = contract["apiActions"]
     screens = contract["screenActions"]
-    roles = screen_roles()
     if screens.keys() != roles.keys():
         raise ValueError("画面登録と認可定義が一致しません")
     forwarded = contract["invocationActions"]
@@ -63,10 +57,10 @@ def permission_page(contract, routes):
                     "[転送先のIAM設定](../../../packages/infra/src/components/bindings.py)",
                 ]
             )
-        rules = documented_rules(group)
-        if rules.keys() != policies[group].keys():
-            raise ValueError(f"CedarとOpenAPIの権限が一致しません: {group}")
-        for action, (description, detail) in sorted(rules.items()):
+        for action, rule in sorted(policies[group].items()):
+            source = policy_text(action, rule, contract["descriptions"][group][action])
+            comment, detail = source.split("\n", 1)
+            description = comment.removeprefix(f"// {action}: ")
             lines.extend(
                 [
                     "",

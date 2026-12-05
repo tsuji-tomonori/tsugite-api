@@ -7,6 +7,7 @@ from itertools import product
 from tsugite_db.source_docs import read_source
 
 from .effects import FUNCTION, ROOT, SourceIndex, literal
+from .screen_links import screen_role
 
 WEB = ROOT / "packages/frontend/src/web_app"
 PORTAL = {"apis.client.api", "apis.client.request_rows", "apis.client.request_object"}
@@ -269,6 +270,7 @@ class ScreenCalls:
 def screen_usage(routes, root=WEB):
     index = SourceIndex([root])
     labels = {}
+    roles = {}
     usages = {}
     unresolved = defaultdict(set)
 
@@ -304,6 +306,9 @@ def screen_usage(routes, root=WEB):
                 key = literal(fields["path"])
                 if not isinstance(key, str):
                     raise ValueError(f"{path}: 画面ルートを特定できません")
+                roles[key] = screen_role(
+                    key, literal(fields.get("purpose")), literal(fields.get("description"))
+                )
                 label = literal(fields["title"]) or (ast.get_docstring(tree) or key).partition("画面")[
                     0
                 ].partition("と操作先")[0].removesuffix("の")
@@ -335,11 +340,11 @@ def screen_usage(routes, root=WEB):
         for func in functions:
             scan.follow(func)
         collect(scan, label)
-    return labels, usages, unresolved, index
+    return labels, usages, unresolved, index, roles
 
 
 def usage_page(routes, links, grid):
-    labels, usages, unresolved, index = screen_usage(routes)
+    labels, usages, unresolved, index, roles = screen_usage(routes)
 
     def screen(key):
         return key if key == labels[key] else f"{labels[key]}（`{key}`）"
@@ -396,4 +401,4 @@ def usage_page(routes, links, grid):
                 ),
             ]
         )
-    return lines
+    return lines, roles

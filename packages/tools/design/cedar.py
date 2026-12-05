@@ -1,24 +1,16 @@
 """継手API自身のOpenAPI拡張から配備用のCedarポリシーを生成する。"""
 
-import json
 from pathlib import Path
 
 from app.authorization.contract import EXTENSION
 from app.authorization.invocation import SCHEMA as INVOCATION_SCHEMA
 from app.authorization.policy import SCHEMA as PORTAL_SCHEMA
 from app.main import app
-from cedarpy import policies_from_json_str, validate_policies
+from cedarpy import validate_policies
 
-from .cedar_permissions import POLICY_DIR
+from .cedar_permissions import policy_text
 
-OUT = POLICY_DIR
-
-
-def policy_text(action: str, rule: dict, description: str) -> str:
-    if not description.strip() or len(description.splitlines()) != 1:
-        raise ValueError(f"権限の説明を1行で定義してください: {action}")
-    single = {"templates": {}, "staticPolicies": {action: rule}, "templateLinks": []}
-    return f"// {action}: {description}\n" + policies_from_json_str(json.dumps(single)).strip()
+OUT = Path(__file__).resolve().parents[2] / "backend/src/app/authorization"
 
 
 def generate(document: dict, output: Path) -> None:

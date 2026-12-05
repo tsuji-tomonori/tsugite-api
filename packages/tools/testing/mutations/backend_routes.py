@@ -46,7 +46,7 @@ MUTATIONS = (
     Mutation(
         "cedar",
         "OpenAPIの許可条件をファイル生成時に捨てる",
-        "packages/tools/design/cedar.py",
+        "packages/tools/design/cedar_permissions.py",
         '"staticPolicies": {action: rule}',
         '"staticPolicies": {action: {**rule, "conditions": []}}',
         "tests/architecture/tools/test_generated_files.py::test_generated_cedar_matches_openapi",

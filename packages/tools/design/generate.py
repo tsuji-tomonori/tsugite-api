@@ -597,8 +597,8 @@ def generate(out=OUT):
         pages[dest] = lines
     with patch.dict(os.environ, {"TSUGITE_DEMO": "1", "AWS_LAMBDA_FUNCTION_NAME": ""}):
         schema_url = create_app().openapi_url
-    pages["apis/screen-usage.md"] = usage_page(records, usage_links, grid)
-    pages["apis/authorization.md"] = permission_page(spec[EXTENSION], permission_routes)
+    pages["apis/screen-usage.md"], screen_roles = usage_page(records, usage_links, grid)
+    pages["apis/authorization.md"] = permission_page(spec[EXTENSION], permission_routes, screen_roles)
     pages["README.md"] = [
         "# 自動生成ドキュメント",
         "",
