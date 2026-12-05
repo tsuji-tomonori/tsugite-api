@@ -45,12 +45,24 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         page.goto(demo_url)
         page.get_by_role("button", name="利用チーム", exact=True).click()
         expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
-        expect(page.get_by_label("質問", exact=True)).to_be_visible()
+        question_box = page.get_by_label("質問", exact=True)
+        expect(question_box).to_be_visible()
+        for width in (1280, 390):
+            page.set_viewport_size({"width": width, "height": 844})
+            heading = page.get_by_role("heading", level=1).bounding_box()
+            field = question_box.bounding_box()
+            assert heading and field and abs(heading["x"] - field["x"]) <= 1
+        question_box.fill("　 ")
+        question_box.press("Enter")
+        expect(question_box).to_be_focused()
+        assert not question_box.evaluate("el => el.checkValidity()")
+        expect(page.get_by_role("log", name="会話")).to_be_empty()
+        question_box.fill("")
         expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
         # 初回の受付応答を保留し、処理速度に依存せず待機中の表示を確認する。
         held: list[Route] = []
         page.route("**/api/chat", lambda route: held.append(route), times=1)
-        page.get_by_role("button", name="在庫を確認できるAPIを探して").click()
+        page.get_by_role("button", name="在庫を確認できるAPIを探して").press("Enter")
         history = page.get_by_role("log", name="会話")
         pending = history.get_by_role("status")
         expect(pending).to_have_text("回答を準備しています…")
@@ -88,7 +100,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         capture_image(
             request.node, "chat", page, "unmatched", "質問に合う商品がなく運営へ送信できる状態"
         )
-        send.click()
+        send.press("Enter")
         expect(turn.get_by_role("status")).to_contain_text("問い合わせを受け付けました。受付番号")
         expect(send).to_have_count(0)
         assert [item["question"] for item in sent] == [question]

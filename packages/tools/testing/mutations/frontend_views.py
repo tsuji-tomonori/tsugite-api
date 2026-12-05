@@ -117,6 +117,14 @@ MUTATIONS = (
     ),
     Mutation(
         "chat-wait",
+        "空白だけの質問を入力可能と判定する",
+        "packages/frontend/src/web_app/components/chat_views.py",
+        "len(question.strip()) < 2",
+        "len(question) < 2",
+        "packages/frontend/tests/test_required_guide_home.py::test_chat_validates_trimmed_question",
+    ),
+    Mutation(
+        "chat-wait",
         "回答待ちの表示からリングを外す",
         "packages/frontend/src/web_app/components/chat_views.py",
         'role="status", classes="chat-pending"',
