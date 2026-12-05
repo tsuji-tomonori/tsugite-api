@@ -3,12 +3,15 @@
 import inspect
 import sys
 from collections import defaultdict
+from contextlib import contextmanager
 from importlib import import_module
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 from app.authorization.contract import bindings
+
+from .screen_links import screen_anchor, screen_role
 
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "packages/frontend"
@@ -19,6 +22,13 @@ def source_link(obj, label):
     file = Path(inspect.getfile(obj)).relative_to(ROOT)
     anchor = "" if inspect.ismodule(obj) else f"#L{inspect.getsourcelines(obj)[1]}"
     return f"[{label}](../../{file.as_posix()}{anchor})"
+
+
+def screen_roles():
+    with frontend_registry() as registry:
+        return {
+            path: screen_role(path, s.purpose, s.description) for path, s in registry.screens().items()
+        }
 
 
 def screen_page(registry, groups, actions, guides, login_steps):
@@ -70,7 +80,15 @@ def screen_page(registry, groups, actions, guides, login_steps):
             title = screen.title if fixed else (inspect.getdoc(module) or screen.path).rstrip("。")
             suffix = "…" if screen.path.endswith("/") else ""
             action = actions[screen.path]
-            lines.extend(["", f"### {title}　`#/{screen.path}{suffix}`", ""])
+            lines.extend(
+                [
+                    "",
+                    f'<a name="{screen_anchor(screen.path)}"></a>',
+                    "",
+                    f"### {title}　`#/{screen.path}{suffix}`",
+                    "",
+                ]
+            )
             if description := screen.description:
                 lines.extend([description, ""])
             if not fixed:
@@ -106,7 +124,8 @@ def screen_page(registry, groups, actions, guides, login_steps):
     return "\n".join(lines) + "\n"
 
 
-def render():
+@contextmanager
+def frontend_registry():
     js, http = ModuleType("js"), ModuleType("pyodide.http")
     js.__dict__.update(window=SimpleNamespace(portalSession={}), document=None)
     http.__dict__["pyfetch"] = None
@@ -115,8 +134,13 @@ def render():
         patch.dict(sys.modules, boundary),
         patch.object(sys, "path", [str(FRONTEND / "src/web_app"), *sys.path]),
     ):
+        yield import_module("routing.screen_registry")
+
+
+def render():
+    with frontend_registry() as registry:
         return screen_page(
-            import_module("routing.screen_registry"),
+            registry,
             import_module("pages").GROUPS,
             bindings("screens"),
             import_module("content.guide_content").GUIDES,

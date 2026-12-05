@@ -12,5 +12,6 @@ SCREENS = (
         load_detail,
         parent="audit-logs",
         clear_on_load=("log_detail",),
+        purpose="選んだ監査対象のリクエストについて記録の詳細を確認します。",
     ),
 )

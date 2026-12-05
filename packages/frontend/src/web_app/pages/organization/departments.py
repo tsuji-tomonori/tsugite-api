@@ -13,5 +13,6 @@ SCREENS = (
         group="組織・管理",
         order=10,
         own_heading=True,
+        purpose="部署を一覧し、対象を選んで詳細を開きます。",
     ),
 )

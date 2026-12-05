@@ -20,7 +20,10 @@ def generate(document: dict, output: Path) -> None:
         policies = sets[name]
         if not policies:
             raise ValueError(f"許可条件がありません: {name}")
-        lines = [policy_text(action, rule) for action, rule in sorted(policies.items())]
+        descriptions = document[EXTENSION]["descriptions"][name]
+        lines = [
+            policy_text(action, rule, descriptions[action]) for action, rule in sorted(policies.items())
+        ]
         source = "\n".join(lines) + "\n"
         if not validate_policies(source, schema).validation_passed:
             raise ValueError(f"Cedarポリシーがスキーマに適合しません: {name}")

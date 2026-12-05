@@ -35,5 +35,6 @@ SCREENS = (
         group="APIを使う",
         order=30,
         clear_on_load=("dashboard", "home_metrics", "recent_logs"),
+        purpose="APIの利用状況と直近の呼び出し結果を確認します。",
     ),
 )

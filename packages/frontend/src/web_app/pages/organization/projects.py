@@ -13,5 +13,6 @@ SCREENS = (
         group="組織・管理",
         order=20,
         own_heading=True,
+        purpose="プロジェクトを一覧し、対象を選んで詳細を開きます。",
     ),
 )

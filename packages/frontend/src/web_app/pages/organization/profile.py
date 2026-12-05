@@ -13,5 +13,6 @@ SCREENS = (
         group="組織・管理",
         order=60,
         clear_on_load=("member_profile", "profile_directory"),
+        purpose="自分のプロフィールを確認・編集します。",
     ),
 )

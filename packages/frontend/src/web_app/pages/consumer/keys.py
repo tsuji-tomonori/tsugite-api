@@ -54,5 +54,6 @@ SCREENS = (
             "rotate": example_list,
             "app-key": lambda: example_list("app"),
         },
+        purpose="発行済みのAPIキーや認証情報を一覧し、更新や失効を管理します。",
     ),
 )
