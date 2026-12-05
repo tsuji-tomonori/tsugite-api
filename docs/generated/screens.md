@@ -4,6 +4,41 @@
 
 ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
 
+## フロントエンドのソースの読み方
+
+1. [配信HTML](../../packages/frontend/public/index.html) が `/vendor/pyscript/core.js` を読み込み、`/pyscript.json` を使って [Pythonの入口](../../packages/frontend/src/web_app/app.py)（配信時は `/app.py`）を起動します。入口はファイル末尾から読みます。
+2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L83)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
+3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L108)をたどれます。
+
+ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L147)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
+
+各画面の表は入力欄ID・URL・APIクライアントの応答・その他の代入式から、ブラウザの共有辞書 `ctx` のキーと、その値を描く部品へ順に読めます。「代入」と部品名から根拠の行を開けます。APIのHTTPメソッドとパスは[画面とAPIの対応表](apis/screen-usage.md)を参照してください。
+
+画面の登録、初期読込、イベントから静的にたどれる候補を掲載しています。権限や入力によって実行経路は変わります。「描画処理で参照」は表示条件などの読み取り、「未特定」は静的に結び付けられなかった箇所です。入力を直接APIに送るだけの操作には `ctx` の行はありません。
+
+**起動・共通レイアウトの値**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.messages.unread().actionable` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L113) | `actionable` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L138) |
+| `状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L124) | `api_list_origin` | [components.list_return.list_return](../../packages/frontend/src/web_app/components/list_return.py#L36) |
+| `応答 apis.messages.unread().unread` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L112) | `badge` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L138) |
+| この経路で代入未特定 | `board` | 描画処理で参照　[components.list_return.list_return](../../packages/frontend/src/web_app/components/list_return.py#L13) |
+| `応答 apis.session.config()` [代入](../../packages/frontend/src/web_app/app.py#L51)<br>`状態 config` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L38) | `config` | 描画処理で参照　[components.login.login_panel](../../packages/frontend/src/web_app/components/login.py#L16)<br>[components.login_views.portal_form](../../packages/frontend/src/web_app/components/login_views.py#L97)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L153) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `False` [代入](../../packages/frontend/src/web_app/runtime/portal_shell.py#L31) | `error` | 描画処理で参照　[runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L38) |
+| `True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L177)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `URL location.hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L129) | `loaded_hash` | 表示先未特定 |
+| `状態 config` [代入](../../packages/frontend/src/web_app/components/login_views.py#L97) | `login_flow` | [components.login_views.portal_form](../../packages/frontend/src/web_app/components/login_views.py#L127)<br>[components.login_views.registration_codes](../../packages/frontend/src/web_app/components/login_views.py#L62) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'パスワードを再設定しました。新しいパスワードでログインしてください。'` [代入](../../packages/frontend/src/web_app/components/login_views.py#L125)<br>`''` [代入](../../packages/frontend/src/web_app/runtime/portal_shell.py#L31) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69)<br>`opened` [代入](../../packages/frontend/src/web_app/runtime/portal_shell.py#L51) | `nav_open` | 描画処理で参照　[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L117) |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`入力 global-query` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75)<br>`False` [代入](../../packages/frontend/src/web_app/runtime/portal_shell.py#L94) | `section_open` | 描画処理で参照　[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L175) |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+
 ## ログイン
 
 未ログイン時はポータルの入口にログイン画面を表示します。社内アカウントでの認証手順は次のとおりです。
@@ -18,6 +53,15 @@
 | パスワードの再設定 | ユーザー名を入力すると、登録した連絡先に確認コードが届きます。 | 確認コードを送信 |
 | 新しいパスワードの設定 | 届いた確認コードと、新しいパスワードを入力してください。 | パスワードを再設定 |
 
+**ログイン画面の値**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.session.config()` [代入](../../packages/frontend/src/web_app/app.py#L51) | `config` | 描画処理で参照　[components.login.login_panel](../../packages/frontend/src/web_app/components/login.py#L16)<br>[components.login_views.portal_form](../../packages/frontend/src/web_app/components/login_views.py#L97) |
+| `状態 config` [代入](../../packages/frontend/src/web_app/components/login_views.py#L97) | `login_flow` | [components.login_views.portal_form](../../packages/frontend/src/web_app/components/login_views.py#L127)<br>[components.login_views.registration_codes](../../packages/frontend/src/web_app/components/login_views.py#L62) |
+| `応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'パスワードを再設定しました。新しいパスワードでログインしてください。'` [代入](../../packages/frontend/src/web_app/components/login_views.py#L125) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+
 ## APIを探す
 
 <a name="screen-catalog"></a>
@@ -28,6 +72,20 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L22)
 - 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L38)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.products.catalog().available_tags` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L57) | `available_tags` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L58)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().statuses` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L56) | `catalog_status` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L103) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 filter-env` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`URL location.hash.environment` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L93) | `env` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L46)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().page` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L60)<br>`1` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`n` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`状態 page` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`状態 page、状態 size、状態 total` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`URL location.hash.page` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L95) | `page` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L118)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 search` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`URL location.hash.q` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L91) | `query` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L38)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().items` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L58) | `rows` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L97) |
+| `入力 catalog-size` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L20)<br>`応答 apis.products.catalog().page_size` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L61)<br>`URL location.hash.size` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L92) | `size` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L64)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 filter-tag` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`URL location.hash.tag` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L94) | `tag` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L58)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().total` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L59) | `total` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L34)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
 
 **関連する操作例**
 
@@ -42,6 +100,30 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L154)
 - 初期読込　[詳細・権限・利用申請を読み込む。](../../packages/frontend/src/web_app/actions/listing_data.py#L74)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 detail、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L76)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L87) | `detail` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.api_docs.view](../../packages/frontend/src/web_app/components/api_docs.py#L688)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L164)<br>[components.listing_detail.docs_actions](../../packages/frontend/src/web_app/components/listing_detail.py#L138)<br>[components.page_heading.page_heading](../../packages/frontend/src/web_app/components/page_heading.py#L12)<br>[components.product_views.publication_progress](../../packages/frontend/src/web_app/components/product_views.py#L113)<br>[components.product_views.release_history](../../packages/frontend/src/web_app/components/product_views.py#L420)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L69)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L42) |
+| `入力 op-person、状態 detail` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L40) | `edit_operations` | [components.operation_views.provider_view](../../packages/frontend/src/web_app/components/operation_views.py#L66) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L30)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L78) | `keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L93)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L215) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'掲載状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L36)<br>`'公開申請の判断を記録しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L71)<br>`'APIへのアクセスを' + action + 'しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L25)<br>`'APIを削除しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L50)<br>`'公開範囲と承認ルールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L39)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`状態 op_policy` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L64) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `応答 apis.products.operations()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L80) | `op_policy` | [components.credential_views.checkbox](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>[components.operation_views.provider_view](../../packages/frontend/src/web_app/components/operation_views.py#L77) |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `応答 apis.products.policy()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L81) | `policy` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L39) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L81) | `policy_directory` | [components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L56) |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L86) | `rights` | [components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L205) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.products.traffic_limits()、状態 detail` [代入](../../packages/frontend/src/web_app/components/traffic_limits.py#L21) | `traffic_editor` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L43) |
 
 **関連する操作例**
 
@@ -69,6 +151,26 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [描画](../../packages/frontend/src/web_app/components/application.py#L19)
 - 初期読込　[対象商品の申請条件を読み込む。](../../packages/frontend/src/web_app/pages/discover/application.py#L13)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `route_params().get('env', '')` [代入](../../packages/frontend/src/web_app/pages/discover/application.py#L15) | `application_env` | 描画処理で参照　[components.application.application_page](../../packages/frontend/src/web_app/components/application.py#L39) |
+| `None` [代入](../../packages/frontend/src/web_app/pages/discover/application.py#L16)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/pages/discover/application.py#L21) | `detail` | [components.application.application_page](../../packages/frontend/src/web_app/components/application.py#L25)<br>[components.application.application_panel](../../packages/frontend/src/web_app/components/application.py#L101)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.product_views.application_form](../../packages/frontend/src/web_app/components/product_views.py#L370)<br>[components.product_views.requirements](../../packages/frontend/src/web_app/components/product_views.py#L329)<br>[components.review_flow.flow_preview](../../packages/frontend/src/web_app/components/review_flow.py#L113) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.application.application_panel](../../packages/frontend/src/web_app/components/application.py#L83)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L59)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'利用申請を送信しました'` [代入](../../packages/frontend/src/web_app/actions/application.py#L33) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| この経路で代入未特定 | `policy_directory` | 描画処理で参照　[components.product_views.approval_options](../../packages/frontend/src/web_app/components/product_views.py#L133) |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/pages/discover/application.py#L24) | `reapply_source` | [components.application.application_page](../../packages/frontend/src/web_app/components/application.py#L35)<br>[components.application.application_panel](../../packages/frontend/src/web_app/components/application.py#L83)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L59)<br>[components.product_views.application_form](../../packages/frontend/src/web_app/components/product_views.py#L370)<br>[components.product_views.requirements](../../packages/frontend/src/web_app/components/product_views.py#L329) |
+| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/pages/discover/application.py#L20) | `rights` | 描画処理で参照　[components.application.application_page](../../packages/frontend/src/web_app/components/application.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+
 **関連する操作例**
 
 - 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
@@ -82,6 +184,13 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/guide.py) · [描画](../../packages/frontend/src/web_app/pages/discover/guide.py#L11)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L28) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
+| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
+
 <a name="screen-guide/"></a>
 
 ### ガイド記事と操作先を組み立てる　`#/guide/…`
@@ -91,6 +200,20 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/guide_article.py) · [描画](../../packages/frontend/src/web_app/pages/discover/guide_article.py#L24)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+
 <a name="screen-home"></a>
 
 ### チャット　`#/home`
@@ -98,6 +221,12 @@
 - メニュー　チャット
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/pages/discover/home.py#L11)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| この経路で代入未特定 | `〈動的キー〉` | 描画処理で参照　[components.chat_views.home](../../packages/frontend/src/web_app/components/chat_views.py#L73)<br>[components.chat_views.home.ask](../../packages/frontend/src/web_app/components/chat_views.py#L121)<br>[components.chat_views.home.ask.count_seconds](../../packages/frontend/src/web_app/components/chat_views.py#L97)<br>[components.chat_views.home.send_inquiry](../../packages/frontend/src/web_app/components/chat_views.py#L173) |
 
 ## APIを使う
 
@@ -110,6 +239,20 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L189)
 - 初期読込　[利用できる申請と認証情報を読み込む。](../../packages/frontend/src/web_app/actions/console.py#L14)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `None` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`None` [代入](../../packages/frontend/src/web_app/actions/console.py#L49)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/console.py#L51) | `console_asset` | [components.console.select](../../packages/frontend/src/web_app/components/console.py#L40) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry or {k: query[k] for k in ('operation', 'env', 'project') if k in query}` [代入](../../packages/frontend/src/web_app/actions/console.py#L34)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L43) | `console_context` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.console.approved_view](../../packages/frontend/src/web_app/components/console.py#L126)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.manual_request.view](../../packages/frontend/src/web_app/components/manual_request.py#L91) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry.get('draft', {})` [代入](../../packages/frontend/src/web_app/actions/console.py#L37)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L43)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L56) | `console_draft` | [components.api_docs.input_param](../../packages/frontend/src/web_app/components/api_docs.py#L288)<br>[components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.api_docs.try_operation](../../packages/frontend/src/web_app/components/api_docs.py#L440) |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L21) | `console_keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L93)<br>[components.console.bindings](../../packages/frontend/src/web_app/components/console.py#L73) |
+| `'direct' if entry.get('url') and (not key) else 'approved'` [代入](../../packages/frontend/src/web_app/actions/console.py#L30)<br>`selected` [代入](../../packages/frontend/src/web_app/components/console.py#L196) | `console_mode` | [components.console.console_view](../../packages/frontend/src/web_app/components/console.py#L205) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`状態 console_context` [代入](../../packages/frontend/src/web_app/actions/console.py#L38)<br>`''` [代入](../../packages/frontend/src/web_app/actions/console.py#L49)<br>`入力 console-operation` [代入](../../packages/frontend/src/web_app/actions/console.py#L57) | `console_operation` | [components.api_docs.input_param](../../packages/frontend/src/web_app/components/api_docs.py#L279)<br>[components.console.approved_view](../../packages/frontend/src/web_app/components/console.py#L140)<br>[components.console.select](../../packages/frontend/src/web_app/components/console.py#L40) |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.requests()` [代入](../../packages/frontend/src/web_app/actions/console.py#L20) | `console_rights` | [components.console.select](../../packages/frontend/src/web_app/components/console.py#L40)<br>[components.request_history.asset_links](../../packages/frontend/src/web_app/components/request_history.py#L17) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L22) | `manual_keys` | 描画処理で参照　[components.manual_request.send](../../packages/frontend/src/web_app/components/manual_request.py#L33)<br>[components.manual_request.view](../../packages/frontend/src/web_app/components/manual_request.py#L103) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+
 <a name="screen-console-history"></a>
 
 ### 実行履歴　`#/console-history`
@@ -118,6 +261,19 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/console_history.py) · [描画](../../packages/frontend/src/web_app/components/request_history.py#L48)
 - 初期読込　[利用できる申請と認証情報を読み込む。](../../packages/frontend/src/web_app/actions/console.py#L14)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `None` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`None` [代入](../../packages/frontend/src/web_app/actions/console.py#L49)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/console.py#L51) | `console_asset` | 表示先未特定 |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry or {k: query[k] for k in ('operation', 'env', 'project') if k in query}` [代入](../../packages/frontend/src/web_app/actions/console.py#L34) | `console_context` | 表示先未特定 |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry.get('draft', {})` [代入](../../packages/frontend/src/web_app/actions/console.py#L37) | `console_draft` | 表示先未特定 |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L21) | `console_keys` | 表示先未特定 |
+| `'direct' if entry.get('url') and (not key) else 'approved'` [代入](../../packages/frontend/src/web_app/actions/console.py#L30) | `console_mode` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`状態 console_context` [代入](../../packages/frontend/src/web_app/actions/console.py#L38)<br>`''` [代入](../../packages/frontend/src/web_app/actions/console.py#L49) | `console_operation` | 表示先未特定 |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.requests()` [代入](../../packages/frontend/src/web_app/actions/console.py#L20) | `console_rights` | [components.request_history.history_view](../../packages/frontend/src/web_app/components/request_history.py#L67) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L22) | `manual_keys` | 表示先未特定 |
 
 <a name="screen-console/"></a>
 
@@ -128,6 +284,20 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client_detail.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L189)
 - 初期読込　[利用できる申請と認証情報を読み込む。](../../packages/frontend/src/web_app/actions/console.py#L14)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `None` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`None` [代入](../../packages/frontend/src/web_app/actions/console.py#L49)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/console.py#L51) | `console_asset` | [components.console.select](../../packages/frontend/src/web_app/components/console.py#L40) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry or {k: query[k] for k in ('operation', 'env', 'project') if k in query}` [代入](../../packages/frontend/src/web_app/actions/console.py#L34)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L43) | `console_context` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.console.approved_view](../../packages/frontend/src/web_app/components/console.py#L126)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.manual_request.view](../../packages/frontend/src/web_app/components/manual_request.py#L91) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L31)<br>`entry.get('draft', {})` [代入](../../packages/frontend/src/web_app/actions/console.py#L37)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L43)<br>`{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L56) | `console_draft` | [components.api_docs.input_param](../../packages/frontend/src/web_app/components/api_docs.py#L288)<br>[components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.api_docs.try_operation](../../packages/frontend/src/web_app/components/api_docs.py#L440) |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L21) | `console_keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L93)<br>[components.console.bindings](../../packages/frontend/src/web_app/components/console.py#L73) |
+| `'direct' if entry.get('url') and (not key) else 'approved'` [代入](../../packages/frontend/src/web_app/actions/console.py#L30)<br>`selected` [代入](../../packages/frontend/src/web_app/components/console.py#L196) | `console_mode` | [components.console.console_view](../../packages/frontend/src/web_app/components/console.py#L205) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`状態 console_context` [代入](../../packages/frontend/src/web_app/actions/console.py#L38)<br>`''` [代入](../../packages/frontend/src/web_app/actions/console.py#L49)<br>`入力 console-operation` [代入](../../packages/frontend/src/web_app/actions/console.py#L57) | `console_operation` | [components.api_docs.input_param](../../packages/frontend/src/web_app/components/api_docs.py#L279)<br>[components.console.approved_view](../../packages/frontend/src/web_app/components/console.py#L140)<br>[components.console.select](../../packages/frontend/src/web_app/components/console.py#L40) |
+| `[]` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.requests()` [代入](../../packages/frontend/src/web_app/actions/console.py#L20) | `console_rights` | [components.console.select](../../packages/frontend/src/web_app/components/console.py#L40)<br>[components.request_history.asset_links](../../packages/frontend/src/web_app/components/request_history.py#L17) |
+| `{}` [代入](../../packages/frontend/src/web_app/actions/console.py#L17)<br>`応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/console.py#L22) | `manual_keys` | 描画処理で参照　[components.manual_request.send](../../packages/frontend/src/web_app/components/manual_request.py#L33)<br>[components.manual_request.view](../../packages/frontend/src/web_app/components/manual_request.py#L103) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+
 <a name="screen-dashboard"></a>
 
 ### 利用状況　`#/dashboard`
@@ -137,6 +307,26 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L14)
 - 初期読込　[件数・時系列・直近ログを並行して取得する。](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L13)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L202) | `access_id` | 表示先未特定 |
+| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L31) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| この経路で代入未特定 | `home_metrics` | [components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L213) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L203) | `log_offset` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| この経路で代入未特定 | `recent_logs` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L48) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.activity.dashboard()、応答 apis.activity.hourly_metrics()、応答 apis.activity.recent_logs()` [代入](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L23) | `〈動的キー〉` | 表示先未特定 |
+
 <a name="screen-keys"></a>
 
 ### APIキー　`#/keys`
@@ -145,6 +335,25 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [描画](../../packages/frontend/src/web_app/components/keys.py#L24)
 - 初期読込　[所属・キー・対象商品を読み込む。](../../packages/frontend/src/web_app/pages/consumer/keys.py#L18)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `応答 apis.access.rotate().access_token、応答 apis.access.rotate().client_id、応答 apis.access.rotate().client_secret、応答 apis.access.rotate().expires_in、応答 apis.access.rotate().refresh_after、状態 keys、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L356)<br>`応答 apis.access.token().access_token、応答 apis.access.token().client_id、応答 apis.access.token().client_secret、応答 apis.access.token().expires_in、応答 apis.access.token().refresh_after、状態 keys、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L356) | `issued_key` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L424) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `応答 apis.access.key_assets()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `key_assets` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L506) |
+| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `keys` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L483) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'✓ コピーしました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L418)<br>`'APIキーを失効しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L476) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L20) | `workspace` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L512) |
 
 **関連する操作例**
 
@@ -168,6 +377,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/key_create.py) · [描画](../../packages/frontend/src/web_app/pages/consumer/key_create.py#L22)
 - 初期読込　[発行先の表示名を取得する。](../../packages/frontend/src/web_app/pages/consumer/key_create.py#L12)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `入力 identifier、応答 apis.access.options()、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L383) | `credential_options` | [components.credential_views.checkbox](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>[components.credential_views.choose](../../packages/frontend/src/web_app/components/credential_views.py#L161)<br>[components.credential_views.creation_form](../../packages/frontend/src/web_app/components/credential_views.py#L396)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47)<br>[components.credential_views.render_form](../../packages/frontend/src/web_app/components/credential_views.py#L291) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `入力 identifier、応答 apis.access.issue().access_token、応答 apis.access.issue().client_id、応答 apis.access.issue().client_secret、応答 apis.access.issue().expires_in、応答 apis.access.issue().refresh_after、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L356) | `issued_key` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'APIキーを発行しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L262) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/pages/consumer/key_create.py#L14) | `workspace` | 描画処理で参照　[components.keys.key_projects](../../packages/frontend/src/web_app/components/keys.py#L17) |
+
 <a name="screen-logs"></a>
 
 ### アクセスログ　`#/logs`
@@ -176,6 +403,19 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L33)
 - 初期読込　[閲覧範囲を確認して一覧を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L51)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `access_id` | [components.activity_filters.filter_form](../../packages/frontend/src/web_app/components/activity_filters.py#L126)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.activity.dimensions()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L46) | `dims` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.logs.logs_view](../../packages/frontend/src/web_app/components/logs.py#L83) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/activity.py#L40) | `filters` | [components.activity_filters.filter_form](../../packages/frontend/src/web_app/components/activity_filters.py#L178)<br>[components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.logs.request_link](../../packages/frontend/src/web_app/components/logs.py#L24)<br>[components.period_picker.absolute_period](../../packages/frontend/src/web_app/components/period_picker.py#L121)<br>[components.period_picker.period_choice](../../packages/frontend/src/web_app/components/period_picker.py#L113) |
+| `offset` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75)<br>`状態 log_offset` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75)<br>`0` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `log_offset` | [components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `状態 log_period` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75) | `log_period` | 表示先未特定 |
+| `応答 apis.activity.logs()` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75) | `log_rows` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.logs.logs_view](../../packages/frontend/src/web_app/components/logs.py#L85)<br>[components.logs.request_link](../../packages/frontend/src/web_app/components/logs.py#L24)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `scope` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `log_scope` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L35) | `workspace` | [components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18) |
 
 **関連する操作例**
 
@@ -192,6 +432,25 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L110)
 - 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L78)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_action` | 表示先未特定 |
+| `状態 log_detail` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_id` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_offset` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `応答 apis.activity.log_detail()` [代入](../../packages/frontend/src/web_app/actions/logs.py#L89) | `log_detail` | [components.chat_views.home](../../packages/frontend/src/web_app/components/chat_views.py#L202)<br>[components.chat_views.home.offer_inquiry](../../packages/frontend/src/web_app/components/chat_views.py#L186)<br>[components.inquiry_form.inquiry_form](../../packages/frontend/src/web_app/components/inquiry_form.py#L27)<br>[components.logs.detail_view](../../packages/frontend/src/web_app/components/logs.py#L120) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| この経路で代入未特定 | `〈動的キー〉` | 描画処理で参照　[components.chat_views.home](../../packages/frontend/src/web_app/components/chat_views.py#L73)<br>[components.chat_views.home.ask](../../packages/frontend/src/web_app/components/chat_views.py#L121)<br>[components.chat_views.home.ask.count_seconds](../../packages/frontend/src/web_app/components/chat_views.py#L97)<br>[components.chat_views.home.send_inquiry](../../packages/frontend/src/web_app/components/chat_views.py#L173) |
+
 ## APIを提供する
 
 <a name="screen-inbox"></a>
@@ -204,6 +463,27 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L147)
 - 初期読込　[提出済みまたは受信した申請を取得する。](../../packages/frontend/src/web_app/actions/requests.py#L56)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| この経路で代入未特定 | `detail` | 描画処理で参照　[components.review_flow.flow_trial.scenario](../../packages/frontend/src/web_app/components/review_flow.py#L339) |
+| `True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L226) | `editor_dirty` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L385)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'申請状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L53)<br>`'提供ガイドラインと公開承認の順番を保存しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L81) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/requests.py#L62) | `policy_directory` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.review_flow.flow_trial](../../packages/frontend/src/web_app/components/review_flow.py#L392) |
+| `応答 apis.products.publication_policy()` [代入](../../packages/frontend/src/web_app/actions/requests.py#L63) | `publication_policy` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.product_views.step_row](../../packages/frontend/src/web_app/components/product_views.py#L176)<br>[components.requests.inbox](../../packages/frontend/src/web_app/components/requests.py#L168)<br>[components.review_flow.flow_editor](../../packages/frontend/src/web_app/components/review_flow.py#L246)<br>[components.review_flow.flow_editor.menu](../../packages/frontend/src/web_app/components/review_flow.py#L244) |
+| `応答 apis.products.publication_requests()` [代入](../../packages/frontend/src/web_app/actions/requests.py#L60) | `publication_requests` | [components.requests.inbox](../../packages/frontend/src/web_app/components/requests.py#L202) |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.access.request_list()` [代入](../../packages/frontend/src/web_app/actions/requests.py#L58) | `rows` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L69)<br>[components.request_progress.request_progress](../../packages/frontend/src/web_app/components/request_progress.py#L78)<br>[components.request_progress.request_status](../../packages/frontend/src/web_app/components/request_progress.py#L38)<br>[components.requests.rights_page](../../packages/frontend/src/web_app/components/requests.py#L47) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 **関連する操作例**
 
@@ -221,6 +501,23 @@
 - 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L38)
 - 見出しの操作　[提供APIの一覧から新規登録に進むボタンを表示する。](../../packages/frontend/src/web_app/pages/provider/inventory.py#L10)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.products.catalog().available_tags` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L57) | `available_tags` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L58)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().statuses` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L56) | `catalog_status` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L103) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 filter-env` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`URL location.hash.environment` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L93) | `env` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L46)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `応答 apis.products.catalog().page` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L60)<br>`1` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`n` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`状態 page` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`状態 page、状態 size、状態 total` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L32)<br>`1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`URL location.hash.page` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L95) | `page` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L118)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 search` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`URL location.hash.q` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L91) | `query` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L38)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().items` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L58) | `rows` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L97) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `入力 catalog-size` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L20)<br>`応答 apis.products.catalog().page_size` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L61)<br>`12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`URL location.hash.size` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L92) | `size` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L64)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `''` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L26)<br>`入力 filter-tag` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L14)<br>`''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67)<br>`URL location.hash.tag` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L94) | `tag` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L58)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.products.catalog().total` [代入](../../packages/frontend/src/web_app/actions/catalog.py#L59) | `total` | [components.catalog.catalog_results](../../packages/frontend/src/web_app/components/catalog.py#L34)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+
 **関連する操作例**
 
 - ［提供するAPI］で［APIを登録］を押します。 APIを下書き登録して公開する・手順1（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py)
@@ -234,6 +531,30 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/api_edit.py) · [描画](../../packages/frontend/src/web_app/components/listing_editor.py#L252)
 - 初期読込　[詳細・権限・利用申請を読み込む。](../../packages/frontend/src/web_app/actions/listing_data.py#L74)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.session.config()` [代入](../../packages/frontend/src/web_app/app.py#L51) | `config` | 描画処理で参照　[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L147) |
+| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L76)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L87) | `detail` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L114)<br>[components.listing_editor.listing_identity](../../packages/frontend/src/web_app/components/listing_editor.py#L52)<br>[components.product_views.field_row](../../packages/frontend/src/web_app/components/product_views.py#L36)<br>[components.product_views.offer_editor](../../packages/frontend/src/web_app/components/product_views.py#L225)<br>[components.product_views.step_row](../../packages/frontend/src/web_app/components/product_views.py#L176)<br>[components.review_flow.flow_editor](../../packages/frontend/src/web_app/components/review_flow.py#L246)<br>[components.review_flow.flow_editor.menu](../../packages/frontend/src/web_app/components/review_flow.py#L244)<br>[components.tag_picker.tag_picker](../../packages/frontend/src/web_app/components/tag_picker.py#L175) |
+| `True` [代入](../../packages/frontend/src/web_app/components/listing_editor.py#L91)<br>`True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L226)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L75)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L104)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L129) | `editor_dirty` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L30)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L153)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L135)<br>`True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L385)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L89)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L94)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L78) | `keys` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L127)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'掲載状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L36)<br>`PUBLISHED_SAVED if asset['published'] else DRAFT_SAVED` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L163) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `応答 apis.products.operations()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L80) | `op_policy` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `応答 apis.products.policy()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L81) | `policy` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L81) | `policy_directory` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L124)<br>[components.review_flow.flow_trial](../../packages/frontend/src/web_app/components/review_flow.py#L392) |
+| `応答 apis.products.publication_policy()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L85) | `publication_policy` | [components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L205)<br>[components.review_flow.flow_preview](../../packages/frontend/src/web_app/components/review_flow.py#L113) |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L86) | `rights` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+
 <a name="screen-register"></a>
 
 ### APIを登録　`#/register`
@@ -242,6 +563,26 @@
 - 閲覧権限　[provider](apis/authorization.md#provider)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [描画](../../packages/frontend/src/web_app/components/listing_editor.py#L252)
 - 初期読込　[編集で選択できる部署とプロジェクトを取得する。](../../packages/frontend/src/web_app/actions/listing_editor.py#L166)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.session.config()` [代入](../../packages/frontend/src/web_app/app.py#L51) | `config` | 描画処理で参照　[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L147) |
+| この経路で代入未特定 | `detail` | 描画処理で参照　[components.review_flow.flow_trial.scenario](../../packages/frontend/src/web_app/components/review_flow.py#L339) |
+| `True` [代入](../../packages/frontend/src/web_app/components/listing_editor.py#L91)<br>`True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L226)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L75)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L104)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L129) | `editor_dirty` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L30)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L153)<br>`True` [代入](../../packages/frontend/src/web_app/components/review_flow.py#L385)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L89)<br>`True` [代入](../../packages/frontend/src/web_app/components/tag_picker.py#L94)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L127)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'掲載状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L36)<br>`PUBLISHED_SAVED if asset['published'] else DRAFT_SAVED` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L163) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L168) | `policy_directory` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L124)<br>[components.review_flow.flow_trial](../../packages/frontend/src/web_app/components/review_flow.py#L392) |
+| `応答 apis.products.publication_policy()` [代入](../../packages/frontend/src/web_app/actions/listing_editor.py#L169) | `publication_policy` | [components.listing_editor.inventory_form](../../packages/frontend/src/web_app/components/listing_editor.py#L205)<br>[components.review_flow.flow_preview](../../packages/frontend/src/web_app/components/review_flow.py#L113) |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 **関連する操作例**
 
@@ -262,6 +603,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L15)
 - 初期読込　[表示中の問い合わせ一覧を取得する。](../../packages/frontend/src/web_app/actions/inquiries.py#L38)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `応答 apis.messages.inquiries()` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L45) | `inquiries` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L44) |
+| `入力 inquiry-scope` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16)<br>`状態 inquiry_incoming` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16) | `inquiry_incoming` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L29) |
+| `offset` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16) | `inquiry_offset` | 描画処理で参照　[components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L63) |
+| この経路で代入未特定 | `inquiry_receipt` | 描画処理で参照　[components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L18) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+
 <a name="screen-inquiries/create"></a>
 
 ### 新しい問い合わせ　`#/inquiries/create`
@@ -269,6 +628,22 @@
 - 親画面　`#/inquiries`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiry_create.py) · [描画](../../packages/frontend/src/web_app/pages/tasks/inquiry_create.py#L10)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `False` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L25) | `inquiry_incoming` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L25) | `inquiry_offset` | 表示先未特定 |
+| `応答 apis.messages.post_inquiry()` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L25) | `inquiry_receipt` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 <a name="screen-mine"></a>
 
@@ -280,6 +655,22 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L25)
 - 初期読込　[提出済みまたは受信した申請を取得する。](../../packages/frontend/src/web_app/actions/requests.py#L56)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'申請状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L53) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.access.request_list()` [代入](../../packages/frontend/src/web_app/actions/requests.py#L58) | `rows` | 描画処理で参照　[components.requests.personal_requests](../../packages/frontend/src/web_app/components/requests.py#L30) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 **関連する操作例**
 
@@ -298,6 +689,25 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L41)
 - 初期読込　[通知先と受信一覧を読み込む。](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L13)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.messages.unread().actionable` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L113) | `actionable` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L47)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L138) |
+| `応答 apis.messages.unread().unread` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L112) | `badge` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L46)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L138) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `offset` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L36) | `notice_offset` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L67)<br>[pages.tasks.notifications.load_notices](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) |
+| `応答 apis.messages.notices()` [代入](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) | `notices` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L58) |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L49) |
+
 **関連する操作例**
 
 - ［通知］→［利用者に通知を送る］を開きます。 利用プロジェクトへお知らせを送る・手順1（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py)
@@ -312,6 +722,22 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L78)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.notifications.notice_form](../../packages/frontend/src/web_app/components/notifications.py#L24)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'通知を送信しました'` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L25) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notice_create](../../packages/frontend/src/web_app/components/notifications.py#L82) |
+
 <a name="screen-tasks"></a>
 
 ### タスクボード　`#/tasks`
@@ -321,6 +747,27 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L144)
 - 初期読込　[閲覧者に許可された申請と問い合わせを一緒に取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L13)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L102) | `active_board_offsets` | 表示先未特定 |
+| `入力 review-scope` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L164)<br>`応答 apis.access.request_list()、応答 apis.messages.inquiry_board()、応答 apis.messages.task_reviews()、応答 apis.products.publication_requests()、状態 active_board_offsets、状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L80)<br>`応答 apis.access.request_list()、応答 apis.messages.inquiry_board()、応答 apis.messages.task_reviews()、応答 apis.products.publication_requests()、状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L80)<br>`状態 board、状態 me` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L157)<br>`{'scope': 'actionable', 'lane': 'すべて'}` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L134) | `board` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.task_board.task_board](../../packages/frontend/src/web_app/components/task_board.py#L197)<br>[components.task_board.task_detail_page](../../packages/frontend/src/web_app/components/task_board.py#L140)<br>[components.task_board.ticket](../../packages/frontend/src/web_app/components/task_board.py#L39)<br>[components.task_detail.assignment_field](../../packages/frontend/src/web_app/components/task_detail.py#L94) |
+| `event.currentTarget.id` [代入](../../packages/frontend/src/web_app/components/task_detail.py#L31) | `dragged_task` | 描画処理で参照　[components.task_detail.drag_over](../../packages/frontend/src/web_app/components/task_detail.py#L43) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L114)<br>`True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L117)<br>`notice` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L208) | `error` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L177)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `path` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L227)<br>`状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L227)<br>`状態 board、状態 me` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L227)<br>`'#/tasks'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L133)<br>`URL location.hash` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L212)<br>`URL location.hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L129) | `loaded_hash` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.task_board.task_board](../../packages/frontend/src/web_app/components/task_board.py#L197)<br>[components.task_board.ticket](../../packages/frontend/src/web_app/components/task_board.py#L39)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'公開申請の判断を記録しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L71)<br>`'申請状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L53)<br>`'✓ タスクキー・件名・リンクをコピーしました'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L54)<br>`f'{exc}\u3000最新のタスクを取得できません。再読み込みしてください。'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L114)<br>`f'{exc}\u3000最新のタスクを表示しました。'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L117)<br>`notice` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L208) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L128) | `task_from_notifications` | 描画処理で参照　[components.task_board.task_board](../../packages/frontend/src/web_app/components/task_board.py#L210) |
+
 <a name="screen-tasks/"></a>
 
 ### タスク詳細　`#/tasks/…`
@@ -329,6 +776,26 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L111)
 - 初期読込　[直接開いたタスクを現在の閲覧権限で取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L23)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L102) | `active_board_offsets` | 表示先未特定 |
+| `応答 apis.access.request_list()、応答 apis.messages.inquiry_board()、応答 apis.messages.task_reviews()、応答 apis.products.publication_requests()、状態 active_board_offsets、状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L80)<br>`応答 apis.access.request_list()、応答 apis.messages.inquiry_board()、応答 apis.messages.task_reviews()、応答 apis.products.publication_requests()、状態 board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L80)<br>`board` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L31) | `board` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.task_board.task_detail_page](../../packages/frontend/src/web_app/components/task_board.py#L140)<br>[components.task_detail.assignment_field](../../packages/frontend/src/web_app/components/task_detail.py#L94) |
+| `event.currentTarget.id` [代入](../../packages/frontend/src/web_app/components/task_detail.py#L31) | `dragged_task` | 描画処理で参照　[components.task_detail.drag_over](../../packages/frontend/src/web_app/components/task_detail.py#L43) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L114)<br>`True` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L117)<br>`notice` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L208) | `error` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'#/tasks'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L133)<br>`URL location.hash` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L212)<br>`URL location.hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L129) | `loaded_hash` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `'公開申請の判断を記録しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L71)<br>`'申請状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L53)<br>`'✓ タスクキー・件名・リンクをコピーしました'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L54)<br>`f'{exc}\u3000最新のタスクを取得できません。再読み込みしてください。'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L114)<br>`f'{exc}\u3000最新のタスクを表示しました。'` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L117)<br>`notice` [代入](../../packages/frontend/src/web_app/actions/task_board.py#L208) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 ## 組織・管理
 
@@ -340,6 +807,21 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L41)
 - 初期読込　[設定可能な対象と現在のルールを読み込む。](../../packages/frontend/src/web_app/pages/organization/alerts.py#L13)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `応答 apis.activity.alerts()` [代入](../../packages/frontend/src/web_app/pages/organization/alerts.py#L16) | `rules` | [components.alerts.alerts_view](../../packages/frontend/src/web_app/components/alerts.py#L56) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 表示先未特定 |
 
 **関連する操作例**
 
@@ -356,6 +838,21 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alert_create.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L65)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'アラート設定を保存しました'` [代入](../../packages/frontend/src/web_app/actions/alerts.py#L25) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 表示先未特定 |
+
 <a name="screen-attributes/"></a>
 
 ### 属性値の画面を定義する　`#/attributes/…`
@@ -366,6 +863,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
 <a name="screen-audit"></a>
 
 ### 業務操作履歴　`#/audit`
@@ -374,6 +889,15 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [描画](../../packages/frontend/src/web_app/components/audit.py#L35)
 - 初期読込　[現在のページの操作履歴を取得する。](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L11)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `入力 audit-action` [代入](../../packages/frontend/src/web_app/actions/audit.py#L17) | `audit_action` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L21)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `入力 audit-id` [代入](../../packages/frontend/src/web_app/actions/audit.py#L17) | `audit_id` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L20)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `0` [代入](../../packages/frontend/src/web_app/actions/audit.py#L17)<br>`offset` [代入](../../packages/frontend/src/web_app/actions/audit.py#L23) | `audit_offset` | 描画処理で参照　[pages.organization.operation_history.load_audit](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L17) |
+| `応答 apis.activity.audit()` [代入](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L13) | `rows` | [components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L52) |
 
 **関連する操作例**
 
@@ -390,6 +914,31 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_logs.py) · [描画](../../packages/frontend/src/web_app/pages/organization/audit_logs.py#L11)
 - 初期読込　[閲覧範囲を確認して一覧を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L51)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `access_id` | [components.activity_filters.filters_view](../../packages/frontend/src/web_app/components/activity_filters.py#L97)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_action` | 表示先未特定 |
+| `状態 log_rows` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_id` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_offset` | 表示先未特定 |
+| `応答 apis.activity.dimensions()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L46) | `dims` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.logs.logs_view](../../packages/frontend/src/web_app/components/logs.py#L83) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/actions/activity.py#L40) | `filters` | [components.activity_filters.filter_form](../../packages/frontend/src/web_app/components/activity_filters.py#L178)<br>[components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.logs.request_link](../../packages/frontend/src/web_app/components/logs.py#L24)<br>[components.period_picker.absolute_period](../../packages/frontend/src/web_app/components/period_picker.py#L121)<br>[components.period_picker.period_choice](../../packages/frontend/src/web_app/components/period_picker.py#L113) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `offset` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75)<br>`状態 log_offset` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75)<br>`0` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `log_offset` | [components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `状態 log_period` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75) | `log_period` | 表示先未特定 |
+| `応答 apis.activity.logs()` [代入](../../packages/frontend/src/web_app/actions/logs.py#L75) | `log_rows` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.logs.logs_view](../../packages/frontend/src/web_app/components/logs.py#L85)<br>[components.logs.request_link](../../packages/frontend/src/web_app/components/logs.py#L24)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54) |
+| `scope` [代入](../../packages/frontend/src/web_app/actions/logs.py#L55) | `log_scope` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L35) | `workspace` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.logs.logs_view](../../packages/frontend/src/web_app/components/logs.py#L90) |
+
 <a name="screen-audit-logs/"></a>
 
 ### 監査履歴詳細　`#/audit-logs/…`
@@ -398,6 +947,25 @@
 - 閲覧権限　[audit](apis/authorization.md#audit)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L110)
 - 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L78)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_action` | 表示先未特定 |
+| `状態 log_detail` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_id` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/routing/audit_navigation.py#L12) | `audit_offset` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `応答 apis.activity.log_detail()` [代入](../../packages/frontend/src/web_app/actions/logs.py#L89) | `log_detail` | [components.chat_views.home](../../packages/frontend/src/web_app/components/chat_views.py#L202)<br>[components.chat_views.home.offer_inquiry](../../packages/frontend/src/web_app/components/chat_views.py#L186)<br>[components.inquiry_form.inquiry_form](../../packages/frontend/src/web_app/components/inquiry_form.py#L27)<br>[components.logs.detail_view](../../packages/frontend/src/web_app/components/logs.py#L120) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| この経路で代入未特定 | `〈動的キー〉` | 描画処理で参照　[components.chat_views.home](../../packages/frontend/src/web_app/components/chat_views.py#L73)<br>[components.chat_views.home.ask](../../packages/frontend/src/web_app/components/chat_views.py#L121)<br>[components.chat_views.home.ask.count_seconds](../../packages/frontend/src/web_app/components/chat_views.py#L97)<br>[components.chat_views.home.send_inquiry](../../packages/frontend/src/web_app/components/chat_views.py#L173) |
 
 <a name="screen-catalog-interest"></a>
 
@@ -408,6 +976,12 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/catalog_interest.py) · [描画](../../packages/frontend/src/web_app/components/catalog_interest.py#L47)
 - 初期読込　[商品利用状況を初期条件で表示する。](../../packages/frontend/src/web_app/components/catalog_interest.py#L37)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `入力 interest-days、応答 apis.activity.interest()` [代入](../../packages/frontend/src/web_app/components/catalog_interest.py#L34)<br>`応答 apis.activity.interest()` [代入](../../packages/frontend/src/web_app/components/catalog_interest.py#L34) | `interest_report` | 描画処理で参照　[components.catalog_interest.interest_view](../../packages/frontend/src/web_app/components/catalog_interest.py#L49) |
+
 <a name="screen-departments"></a>
 
 ### 部署　`#/departments`
@@ -416,6 +990,24 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/departments.py) · [描画](../../packages/frontend/src/web_app/pages/organization/departments.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-departments/"></a>
 
@@ -427,6 +1019,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
 <a name="screen-departments/create"></a>
 
 ### 部署の作成画面を組み立てる　`#/departments/create`
@@ -436,6 +1046,24 @@
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-departments/edit/"></a>
 
@@ -447,6 +1075,23 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_edit.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+
 <a name="screen-departments/member/"></a>
 
 ### 部署の所属設定画面を組み立てる　`#/departments/member/…`
@@ -456,6 +1101,24 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_membership.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L165) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
 
 <a name="screen-departments/monitor/"></a>
 
@@ -467,6 +1130,23 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_monitor.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L165) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
 <a name="screen-workspace"></a>
 
 ### 部署一覧　`#/workspace`
@@ -475,6 +1155,24 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 **関連する操作例**
 
@@ -500,6 +1198,14 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/managed_grants.py) · [描画](../../packages/frontend/src/web_app/components/managed_grants.py#L21)
 - 初期読込　[現在の所属で取り消せる承認済み利用権を取得する。](../../packages/frontend/src/web_app/components/managed_grants.py#L16)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12) | `keep_form` | 表示先未特定 |
+| `応答 apis.access.managed_grants()` [代入](../../packages/frontend/src/web_app/components/managed_grants.py#L18) | `managed_grants` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.managed_grants.grants_view](../../packages/frontend/src/web_app/components/managed_grants.py#L30) |
+| `'申請状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/requests.py#L53) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+
 <a name="screen-members"></a>
 
 ### ユーザー管理　`#/members`
@@ -508,6 +1214,24 @@
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L45)
 - 初期読込　[管理者向けの利用者一覧を取得する。](../../packages/frontend/src/web_app/pages/organization/members.py#L14)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `状態 member_cursors` [代入](../../packages/frontend/src/web_app/actions/members.py#L48)<br>`''` [代入](../../packages/frontend/src/web_app/actions/members.py#L42) | `member_cursor` | 描画処理で参照　[components.members.members_view](../../packages/frontend/src/web_app/components/members.py#L52)<br>[pages.organization.members.load_members](../../packages/frontend/src/web_app/pages/organization/members.py#L17) |
+| `['']` [代入](../../packages/frontend/src/web_app/actions/members.py#L42)<br>`状態 member_cursor、状態 member_cursors、状態 members` [代入](../../packages/frontend/src/web_app/pages/organization/members.py#L24) | `member_cursors` | 描画処理で参照　[components.members.members_view](../../packages/frontend/src/web_app/components/members.py#L51)<br>[pages.organization.members.load_members](../../packages/frontend/src/web_app/pages/organization/members.py#L18) |
+| `応答 apis.organization.members()` [代入](../../packages/frontend/src/web_app/pages/organization/members.py#L19) | `members` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.members.member_rows](../../packages/frontend/src/web_app/components/members.py#L65) |
+| `f'管理者権限を{action}しました'` [代入](../../packages/frontend/src/web_app/actions/members.py#L65) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 **関連する操作例**
 
@@ -525,6 +1249,15 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L17)
 - 初期読込　[対象者のプロフィールを取得する。](../../packages/frontend/src/web_app/actions/profile.py#L19)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L27) |
+| `'プロフィールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/profile.py#L42) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L70) |
+
 <a name="screen-members/create"></a>
 
 ### ユーザーを追加　`#/members/create`
@@ -533,6 +1266,21 @@
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_invite.py) · [描画](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L15)
 - 初期読込　[招待時に選択できる所属先を取得する。](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L10)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `応答 apis.organization.members().projects` [代入](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L12) | `invite_projects` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.members.invite_form](../../packages/frontend/src/web_app/components/members.py#L37) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'ユーザーを追加しました'` [代入](../../packages/frontend/src/web_app/actions/members.py#L31) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
 
 <a name="screen-metadata"></a>
 
@@ -543,6 +1291,22 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L19)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'商品タグの分類辞書を保存しました'` [代入](../../packages/frontend/src/web_app/components/metadata.py#L82) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47)<br>`応答 apis.organization.save_asset_tags()` [代入](../../packages/frontend/src/web_app/components/metadata.py#L81) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.metadata.asset_tag_editor](../../packages/frontend/src/web_app/components/metadata.py#L86)<br>[components.metadata.field_list](../../packages/frontend/src/web_app/components/metadata.py#L41) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+
 <a name="screen-metadata/"></a>
 
 ### メタデータ項目の設定　`#/metadata/…`
@@ -552,6 +1316,22 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata_editor.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L106)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'メタデータ項目を保存しました'` [代入](../../packages/frontend/src/web_app/components/metadata.py#L137) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.metadata.field_editor](../../packages/frontend/src/web_app/components/metadata.py#L141) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+
 <a name="screen-metrics"></a>
 
 ### メトリクス　`#/metrics`
@@ -560,6 +1340,28 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [描画](../../packages/frontend/src/web_app/components/metrics.py#L27)
 - 初期読込　[指定期間の時系列を取得する。](../../packages/frontend/src/web_app/pages/organization/metrics.py#L14)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L202) | `access_id` | [components.activity_filters.filter_form](../../packages/frontend/src/web_app/components/activity_filters.py#L126)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `応答 apis.activity.dimensions()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L46) | `dims` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/actions/activity.py#L40) | `filters` | [components.activity_filters.filter_form](../../packages/frontend/src/web_app/components/activity_filters.py#L178)<br>[components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L213)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18)<br>[components.metrics.metrics_result](../../packages/frontend/src/web_app/components/metrics.py#L78)<br>[components.period_picker.absolute_period](../../packages/frontend/src/web_app/components/period_picker.py#L121)<br>[components.period_picker.period_choice](../../packages/frontend/src/web_app/components/period_picker.py#L113) |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `0` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L203) | `log_offset` | 表示先未特定 |
+| この経路で代入未特定 | `log_rows` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `応答 apis.activity.metrics()` [代入](../../packages/frontend/src/web_app/pages/organization/metrics.py#L18) | `metrics` | [components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L213)<br>[components.metrics.metrics_result](../../packages/frontend/src/web_app/components/metrics.py#L48) |
+| `応答 apis.activity.monthly_latency()` [代入](../../packages/frontend/src/web_app/components/metrics.py#L99) | `monthly_latency` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.metrics.monthly_form](../../packages/frontend/src/web_app/components/metrics.py#L115) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/activity.py#L35) | `workspace` | [components.activity_filters.filter_form.choice](../../packages/frontend/src/web_app/components/activity_filters.py#L121)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.list_layout.disclosure](../../packages/frontend/src/web_app/components/list_layout.py#L18) |
 
 **関連する操作例**
 
@@ -575,6 +1377,15 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L17)
 - 初期読込　[対象者のプロフィールを取得する。](../../packages/frontend/src/web_app/actions/profile.py#L19)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L107)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L71)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L148) |
+| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L27) |
+| `'プロフィールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/profile.py#L42) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L70) |
+
 <a name="screen-projects"></a>
 
 ### プロジェクト　`#/projects`
@@ -583,6 +1394,24 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/projects.py) · [描画](../../packages/frontend/src/web_app/pages/organization/projects.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-projects/"></a>
 
@@ -594,6 +1423,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
 <a name="screen-projects/create"></a>
 
 ### プロジェクトの作成画面を組み立てる　`#/projects/create`
@@ -603,6 +1450,24 @@
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-projects/edit/"></a>
 
@@ -614,6 +1479,23 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_edit.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L144) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+
 <a name="screen-projects/member/"></a>
 
 ### プロジェクトの所属設定画面を組み立てる　`#/projects/member/…`
@@ -624,6 +1506,24 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_membership.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L99) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L120)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L125)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L165) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+
 <a name="screen-projects/monitor/"></a>
 
 ### プロジェクトのモニタリング画面を組み立てる　`#/projects/monitor/…`
@@ -633,3 +1533,20 @@
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_monitor.py#L11)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+
+**入力・API応答から表示まで**
+
+| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
+| --- | --- | --- |
+| `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `env` | 表示先未特定 |
+| `True` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L23) | `keep_form` | 表示先未特定 |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L100)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L33)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L191)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L200)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L141) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L39) |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L69) | `nav_open` | 表示先未特定 |
+| `1` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `page` | 表示先未特定 |
+| `query or ''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `query` | 表示先未特定 |
+| `show_section` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L75) | `section_open` | 表示先未特定 |
+| `12` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `size` | 表示先未特定 |
+| `''` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L67) | `tag` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L68)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.pagination.pagination](../../packages/frontend/src/web_app/components/pagination.py#L54)<br>[components.pagination.pagination.control](../../packages/frontend/src/web_app/components/pagination.py#L48)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L61)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L83)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L209)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L165) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |

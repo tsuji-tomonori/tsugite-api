@@ -523,25 +523,9 @@ class ScreenCalls:
             self.visit(scope, child, env)
 
 
-def screen_usage(routes, root=WEB, *, screen_roles=None):
-    index = SourceIndex([root])
-    labels = {}
-    usages: dict[str, set[tuple[str, str]]] = {}
-    unresolved = defaultdict(set)
-
+def registered_calls(index, routes, root, scan_type, screen_roles=None):
     permissions = bindings("screens")
-    roles = defaultdict(set)
-
-    def collect(scan, label):
-        key = scan.page
-        labels[key] = label
-        usages.setdefault(key, set()).update(scan.calls)
-        if scan.role:
-            for op in scan.calls:
-                roles[key, op].add(scan.role)
-        for location in scan.unknown:
-            unresolved[location].add(key)
-
+    seen = set()
     for path in sorted((root / "pages").glob("*/*.py")):
         tree = read_source(path).tree
         module = ".".join(path.relative_to(root).with_suffix("").parts)
@@ -572,15 +556,16 @@ def screen_usage(routes, root=WEB, *, screen_roles=None):
                 label = literal(fields["title"]) or (ast.get_docstring(tree) or key).partition("画面")[
                     0
                 ].partition("と操作先")[0].removesuffix("の")
-                if key in usages:
+                if key in seen:
                     raise ValueError(f"画面ルートが重複しています {key}")
+                seen.add(key)
                 workspace = (
                     index.resolve(module, fields.get("load_data")) == "actions.workspace.load_workspace"
                 )
                 for role in (
                     ((ADMIN,) if permissions.get(key) == "admin" else ROLES) if workspace else (None,)
                 ):
-                    scan = ScreenCalls(index, routes, key, role, root)
+                    scan = scan_type(index, routes, key, role, root)
                     for field in ("title", "view", "heading_action", "restore_history"):
                         if field in fields:
                             scan.visit(module, fields[field], {})
@@ -589,7 +574,29 @@ def screen_usage(routes, root=WEB, *, screen_roles=None):
                             scan.visit(module, loader.body, {loader.args.args[0].arg: {key}})
                         else:
                             scan.follow(index.resolve(module, loader), [{key}])
-                    collect(scan, label)
+                    yield scan, label
+
+
+def screen_usage(routes, root=WEB, *, screen_roles=None):
+    index = SourceIndex([root])
+    labels = {}
+    usages: dict[str, set[tuple[str, str]]] = {}
+    unresolved = defaultdict(set)
+
+    roles = defaultdict(set)
+
+    def collect(scan, label):
+        key = scan.page
+        labels[key] = label
+        usages.setdefault(key, set()).update(scan.calls)
+        if scan.role:
+            for op in scan.calls:
+                roles[key, op].add(scan.role)
+        for location in scan.unknown:
+            unresolved[location].add(key)
+
+    for scan, label in registered_calls(index, routes, root, ScreenCalls, screen_roles):
+        collect(scan, label)
 
     for label, functions in (
         ("ログイン", ("pages.organization.login.login_page", "apis.portal_auth.PortalLogin.submit")),
