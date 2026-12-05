@@ -32,7 +32,7 @@ def test_member_profile_management(tmp_path: Path, request: pytest.FixtureReques
             admin.goto(url)
             admin.get_by_role("button", name="管理者", exact=True).click()
             menu(admin, "ユーザー管理")
-            admin.locator("summary").filter(has_text="ユーザーを追加").click()
+            admin.get_by_role("link", name="ユーザーを追加", exact=True).click()
             username = admin.get_by_label("ユーザー名（メールアドレス）（必須）", exact=True)
             expect(username).to_have_js_property("required", True)
             username.fill(email)

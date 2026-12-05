@@ -67,7 +67,11 @@ def route() -> str:
     """現在の画面パスを返す。"""
     path = str(window.location.hash).lstrip("#/") or "home"
     clean = path.partition("?")[0]
-    return clean if clean.split("/", 1)[0] in ("catalog", "inventory", "console", "apply") else path
+    return (
+        clean
+        if clean.split("/", 1)[0] in ("catalog", "inventory", "console", "apply", "inquiries")
+        else path
+    )
 
 
 def route_params() -> dict[str, str]:

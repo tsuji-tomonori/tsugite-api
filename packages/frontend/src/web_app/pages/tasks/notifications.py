@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from actions.management_targets import load_targets
 from apis import messages as messages_api
-from components.notifications import notice_form, notices_view
+from components.notifications import create_link, notice_form, notices_view
 from content import guide_examples as example
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
@@ -24,6 +24,9 @@ SCREENS = (
         load_notices,
         group="タスク",
         order=40,
-        examples={"notice": lambda: notice_form(example.USER, example.TARGETS, expanded=True)},
+        examples={
+            "notice-link": create_link,
+            "notice": lambda: notice_form(example.USER, example.TARGETS),
+        },
     ),
 )

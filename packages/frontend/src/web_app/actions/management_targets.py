@@ -15,6 +15,6 @@ def target_options() -> list[tuple[str, str]]:
     ]
 
 
-async def load_targets() -> None:
+async def load_targets(_page: str = "") -> None:
     """管理できる申請を取得する。"""
     ctx["targets"] = await activity_api.targets() if ctx["me"]["owners"] or ctx["me"]["admin"] else []

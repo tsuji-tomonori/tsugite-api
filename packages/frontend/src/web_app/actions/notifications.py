@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from apis import messages as messages_api
-from routing.portal_navigation import load
+from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
 
@@ -21,7 +21,7 @@ async def send_notice() -> None:
             "project": project,
         }
     )
-    await load()
+    await go("notifications")
     ctx["message"] = "通知を送信しました"
 
 

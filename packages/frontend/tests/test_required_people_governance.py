@@ -135,7 +135,7 @@ def test_save_alert(
     monkeypatch.setattr(actions, "value", values.__getitem__)
     submit = AsyncMock(return_value={"id": "rule"})
     monkeypatch.setattr(activity, "save_alert", submit)
-    monkeypatch.setattr(actions, "load", AsyncMock())
+    monkeypatch.setattr(actions, "go", AsyncMock())
     asyncio.run(actions.save_alert())
     assert submit.await_args is not None
     body = submit.await_args.args[0]
@@ -197,7 +197,9 @@ def test_member_directory_and_invitation(portal_module: Module) -> None:
     row = content(row_with(dom, "mail@example.test"))
     for text in ("hayashi", "林明", "棚卸窓口", "stock"):
         assert text in row
-    ids = {el.getAttribute("id") for el in dom.getElementsByTagName("input")}
+    assert not dom.getElementsByTagName("input")
+    form = render(view.invite_form, ["stock"])[1]
+    ids = {el.getAttribute("id") for el in form.getElementsByTagName("input")}
     assert {"member-email", "member-full-name", "member-display-name"} <= ids
 
 
@@ -244,7 +246,7 @@ def test_send_notice_to_selected_audience(
     monkeypatch.setattr(actions, "value", form.__getitem__)
     send = AsyncMock(return_value={"id": "notice-1"})
     monkeypatch.setattr(service, "notice", send)
-    monkeypatch.setattr(actions, "load", AsyncMock())
+    monkeypatch.setattr(actions, "go", AsyncMock())
     asyncio.run(actions.send_notice())
     assert send.await_args is not None
     body = send.await_args.args[0]
@@ -296,7 +298,7 @@ def test_invite_and_show_members(portal_module: Module, monkeypatch: pytest.Monk
         }
     )
     monkeypatch.setattr(service, "members", get)
-    monkeypatch.setattr(actions, "load", lambda: page.load_members("members"))
+    monkeypatch.setattr(actions, "go", page.load_members)
     asyncio.run(actions.member_add())
     invite.assert_awaited_once_with(
         {

@@ -2,7 +2,7 @@
 
 # 画面仕様書
 
-ログイン後の48画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例のリンクから、ガイドで使用するスクリーンショットを開けます。
+ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例のリンクから、ガイドで使用するスクリーンショットを開けます。
 
 ## ログイン
 
@@ -121,12 +121,12 @@
 
 - メニュー　APIキー
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [描画](../../packages/frontend/src/web_app/components/keys.py#L12)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [描画](../../packages/frontend/src/web_app/components/keys.py#L24)
 - 初期読込　[所属・キー・対象商品を読み込む。](../../packages/frontend/src/web_app/pages/consumer/keys.py#L18)
 
 **関連する操作例**
 
-- ［APIキー］の［APIキーを作成］で発行先プロジェクトを選び、［発行条件を確認］を押します。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1の画面](../../packages/frontend/public/guide-screens/credential-1.jpg)
+- ［APIキー］で［APIキーを作成］を開き、発行先プロジェクトを選んで［発行条件を確認］を押します。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1の画面](../../packages/frontend/public/guide-screens/credential-1.jpg)
 - 名前と認証方式を選びます。すぐに試すときは［短期Bearer］、ログインした人の権限で使うときは［アプリ（ユーザー委任）］を選びます。無人ジョブでは、管理権限のあるプロジェクトで［システム（無人実行）］を選びます。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順2の画面](../../packages/frontend/public/guide-screens/credential-2.jpg)
 - 対象APIと操作、有効期限を選びます。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順3の画面](../../packages/frontend/public/guide-screens/credential-3.jpg)
 - ［APIキーを発行］を押します。表示されたトークンやクライアントシークレットを保管してから表示を閉じます。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順4の画面](../../packages/frontend/public/guide-screens/credential-4.jpg)
@@ -136,6 +136,13 @@
 - 短期Bearerでは［アクセストークンを取得・更新］を押します。更新開始前は現在の値、更新できる時点を過ぎると新しい値が表示されます。 [認証情報を更新・失効する・手順1の画面](../../packages/frontend/public/guide-screens/rotate-1.jpg)
 - アプリ・システムのシークレットは［シークレットを更新］で変更します。確認後、新しい値を保管し、呼び出し元の設定を更新します。 [認証情報を更新・失効する・手順2の画面](../../packages/frontend/public/guide-screens/rotate-2.jpg)
 - 利用を終了する場合は、対象を再確認して［APIキーを失効］を押し、確認画面で確定します。 [認証情報を更新・失効する・手順3の画面](../../packages/frontend/public/guide-screens/rotate-3.jpg)
+
+### APIキーを作成　`#/keys/create`
+
+- 親画面　`#/keys`
+- 閲覧権限　[member](apis/authorization.md#member)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/key_create.py) · [描画](../../packages/frontend/src/web_app/pages/consumer/key_create.py#L22)
+- 初期読込　[発行先の表示名を取得する。](../../packages/frontend/src/web_app/pages/consumer/key_create.py#L12)
 
 ### アクセスログ　`#/logs`
 
@@ -214,8 +221,14 @@
 
 - メニュー　問い合わせ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L16)
-- 初期読込　[表示中の問い合わせ一覧を取得する。](../../packages/frontend/src/web_app/actions/inquiries.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L15)
+- 初期読込　[表示中の問い合わせ一覧を取得する。](../../packages/frontend/src/web_app/actions/inquiries.py#L38)
+
+### 新しい問い合わせ　`#/inquiries/create`
+
+- 親画面　`#/inquiries`
+- 閲覧権限　[member](apis/authorization.md#member)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiry_create.py) · [描画](../../packages/frontend/src/web_app/pages/tasks/inquiry_create.py#L10)
 
 ### 自分の申請　`#/mine`
 
@@ -238,13 +251,20 @@
 
 - メニュー　通知
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L39)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L41)
 - 初期読込　[通知先と受信一覧を読み込む。](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L13)
 
 **関連する操作例**
 
 - ［通知］→［利用者に通知を送る］を開きます。 [利用プロジェクトへお知らせを送る・手順1の画面](../../packages/frontend/public/guide-screens/notice-1.jpg)
 - 送信先を確認し、件名と本文を入力して［通知を送信］を押します。 [利用プロジェクトへお知らせを送る・手順2の画面](../../packages/frontend/public/guide-screens/notice-2.jpg)
+
+### 利用者に通知を送る　`#/notifications/create`
+
+- 親画面　`#/notifications`
+- 閲覧権限　[member](apis/authorization.md#member)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L76)
+- 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
 ### タスクボード　`#/tasks`
 
@@ -266,7 +286,7 @@
 
 - メニュー　アラート
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L42)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L41)
 - 初期読込　[設定可能な対象と現在のルールを読み込む。](../../packages/frontend/src/web_app/pages/organization/alerts.py#L13)
 
 **関連する操作例**
@@ -275,12 +295,19 @@
 - 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 [呼び出し回数が上限に達したら通知する・手順2の画面](../../packages/frontend/public/guide-screens/alerts-2.jpg)
 - ［ルールを保存］を押します。保存時にカウンターがリセットされます。 [呼び出し回数が上限に達したら通知する・手順3の画面](../../packages/frontend/public/guide-screens/alerts-3.jpg)
 
+### 利用件数のルール　`#/alerts/create`
+
+- 親画面　`#/alerts`
+- 閲覧権限　[member](apis/authorization.md#member)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alert_create.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L65)
+- 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
+
 ### 属性値の画面を定義する　`#/attributes/…`
 
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
 - メニュー　[閲覧者に応じて項目を生成](../../packages/frontend/src/web_app/actions/workspace.py#L31)
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 業務操作履歴　`#/audit`
@@ -329,7 +356,7 @@
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署の作成画面を組み立てる　`#/departments/create`
@@ -337,7 +364,7 @@
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
 - 親画面　`#/departments`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署の編集画面を組み立てる　`#/departments/edit/…`
@@ -368,7 +395,7 @@
 
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 **関連する操作例**
@@ -402,7 +429,7 @@
 
 **関連する操作例**
 
-- ［ユーザー管理］の［ユーザーを追加］にユーザー名として使うメールアドレスと氏名を入力します。 [ユーザーを招待してログインできるようにする・手順1の画面](../../packages/frontend/public/guide-screens/member-1.jpg)
+- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 [ユーザーを招待してログインできるようにする・手順1の画面](../../packages/frontend/public/guide-screens/member-1.jpg)
 - 所属プロジェクトを選び、［追加する］を押します。 [ユーザーを招待してログインできるようにする・手順2の画面](../../packages/frontend/public/guide-screens/member-2.jpg)
 - ［登録ユーザー］で追加したアドレスと所属を確認します。 [ユーザーを招待してログインできるようにする・手順3の画面](../../packages/frontend/public/guide-screens/member-3.jpg)
 - 管理を担当する人の行で［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 [ユーザーを招待してログインできるようにする・手順4の画面](../../packages/frontend/public/guide-screens/member-4.jpg)
@@ -414,18 +441,25 @@
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L17)
 - 初期読込　[対象者のプロフィールを取得する。](../../packages/frontend/src/web_app/actions/profile.py#L19)
 
+### ユーザーを追加　`#/members/create`
+
+- 親画面　`#/members`
+- 閲覧権限　[admin](apis/authorization.md#admin)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_invite.py) · [描画](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L15)
+- 初期読込　[招待時に選択できる所属先を取得する。](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L10)
+
 ### 属性一覧　`#/metadata`
 
 - メニュー　属性一覧
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L20)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L19)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### メタデータ項目の設定　`#/metadata/…`
 
 - 親画面　`#/metadata`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata_editor.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L107)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata_editor.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L106)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### メトリクス　`#/metrics`
@@ -459,7 +493,7 @@
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトの作成画面を組み立てる　`#/projects/create`
@@ -467,7 +501,7 @@
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
 - 親画面　`#/projects`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L118)
 - 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトの編集画面を組み立てる　`#/projects/edit/…`
