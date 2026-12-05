@@ -19,6 +19,7 @@ from components import api_docs, operation_views, product_views
 from components.controls import btn, field
 from components.page_heading import page_heading
 from components.product_description import asset_description
+from components.traffic_limits import limits_form
 
 
 def policy_form(
@@ -169,6 +170,7 @@ def detail_page() -> None:
             fields=ctx["policy_directory"].get("metadata_fields", []),
         )
         operation_views.provider_view(a, ctx, field, btn, load)
+        limits_form(a)
     docs_actions(a)
     for row in ctx.get("rights", []):
         with t.div(classes="grant-status"):

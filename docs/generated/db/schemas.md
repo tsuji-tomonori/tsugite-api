@@ -6820,6 +6820,45 @@
 
 </details>
 
+<a id="trafficlimit"></a>
+
+## 商品・環境の送信枠（TrafficLimit）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 秒間の持続レート | rate | 必須 | 整数、最小値 `1.0`、最大値 `1000.0` |
+| 同時に受理する最大件数 | burst | 必須 | 整数、最小値 `1.0`、最大値 `10000.0` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "burst": {
+      "maximum": 10000.0,
+      "minimum": 1.0,
+      "title": "同時に受理する最大件数",
+      "type": "integer"
+    },
+    "rate": {
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "秒間の持続レート",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "rate",
+    "burst"
+  ],
+  "title": "商品・環境の送信枠",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="transfer"></a>
 
 ## 組織の移管先（Transfer）

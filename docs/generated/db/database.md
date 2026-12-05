@@ -26,6 +26,7 @@
 | [利用者プロフィール](#portal_member_profiles) | portal_member_profiles | 利用者1人のプロフィール | MemberProfile |
 | [ポータル利用者](#portal_members) | portal_members | 利用者アカウント | Member |
 | [商品別API仕様の公開履歴](#spec_releases) | spec_releases | 商品API仕様の公開版 | SpecRelease |
+| [上流への送信枠](#upstream_limits) | upstream_limits | 商品・環境全体で共有する送信枠 | UpstreamLimit |
 
 <a id="access_rights"></a>
 
@@ -428,3 +429,21 @@
 | 保存したOpenAPI文書の内容を識別するハッシュ値 | digest | VARCHAR(64) | — | 不可 |
 | 操作・構成要素と内容のハッシュ値の対応（JSON） | manifest | TEXT | — | 不可 |
 | 公開時の変更内容と版情報（JSON） | summary | TEXT | — | 不可 |
+
+<a id="upstream_limits"></a>
+
+## 上流への送信枠（upstream_limits）
+
+[テーブルの形式仕様](../../../tests/formal/tables/upstream_limits.qnt)
+
+**1レコードの意味**　理論到着時刻を同じ行で原子的に更新し、複数プロジェクトの予約を合算します。
+
+レコード名は「商品・環境全体で共有する送信枠」です。
+
+| カラムの和名 | 物理名 | SQL型 | 主キー | NULL |
+| --- | --- | --- | --- | --- |
+| 商品識別子 | asset_id | VARCHAR(32) | ○ | 不可 |
+| 提供環境 | environment | VARCHAR(16) | ○ | 不可 |
+| 秒間の持続レート | rate | INTEGER | — | 不可 |
+| 同時に許す予約数 | burst | INTEGER | — | 不可 |
+| 予約済みの理論到着時刻（UTCマイクロ秒） | scheduled_us | BIGINT | — | 不可 |

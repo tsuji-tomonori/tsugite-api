@@ -20,6 +20,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration[portalaccess.reviewTrialTest]",
     ),
     Mutation(
+        "upstream-limit",
+        "共有送信枠の上限を1件余分に許す",
+        "packages/backend/src/app/core/upstream_limits.py",
+        "(rule.burst - 1) * spacing",
+        "rule.burst * spacing",
+        "packages/backend/tests/test_quint_upstream_quota.py::test_atomic_traffic_reservations",
+    ),
+    Mutation(
         "monthly-latency",
         "ちょうど95%の境界にある値を飛ばす",
         "packages/backend/src/app/core/monthly_latency.py",

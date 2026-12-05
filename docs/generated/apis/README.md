@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-94操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+96操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -28,6 +28,8 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 公開申請の現在の段階を承認または却下する | [POST `/api/apis/{key}/publication-decisions`](post-api-apis-key-publication-decisions.md) | 共通 | decide_publication_api_apis__key__publication_decisions_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 特定の環境でのAPI利用を申請する | [POST `/api/apis/{key}/requests`](post-api-apis-key-requests.md) | 共通 | apply | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が対象APIの呼び出しを全環境で停止または再開する | [PUT `/api/apis/{key}/suspension`](put-api-apis-key-suspension.md) | 共通 | set_suspension | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 商品に設定された環境別の共有送信枠を取得する | [GET `/api/apis/{key}/traffic-limits`](get-api-apis-key-traffic-limits.md) | 共通 | trafficLimits | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 商品の環境別の共有送信枠を設定または解除する | [PUT `/api/apis/{key}/traffic-limits/{environment}`](put-api-apis-key-traffic-limits-environment.md) | 共通 | configureTrafficLimit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監査履歴を検索する | [GET `/api/audit`](get-api-audit.md) | 共通 | audit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ブラウザーの画面用セッションを終了する | [DELETE `/api/auth/session`](delete-api-auth-session.md) | 共通 | close_browser_session_api_auth_session_delete | 認証不要 |
 | ログインしたブラウザーに画面用セッションを発行する | [POST `/api/auth/session`](post-api-auth-session.md) | 共通 | open_browser_session_api_auth_session_post | ログイン直後の更新トークンをAuthorizationのRefresh方式で送信する。 |
