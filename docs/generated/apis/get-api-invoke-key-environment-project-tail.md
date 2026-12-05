@@ -6,7 +6,7 @@ GET `/api/invoke/{key}/{environment}/{project}/{tail}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__get` · [invoke:90](../../../packages/backend/src/app/apis/consumer/gateway.py#L90)
+転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__get` · [invoke:89](../../../packages/backend/src/app/apis/consumer/gateway.py#L89)
 
 転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は同一ブラウザーのセッションCookie、本人のトークンとX-Tsugite-Key-Idを渡します。
 
@@ -97,7 +97,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:112](../../../packages/backend/src/app/apis/consumer/gateway.py#L112) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:111](../../../packages/backend/src/app/apis/consumer/gateway.py#L111) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | C | レコードを追加 | db.add | [attribute:166](../../../packages/backend/src/app/core/workspace.py#L166) |
 | [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:115](../../../packages/backend/src/app/apis/organization/alerts.py#L115) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |

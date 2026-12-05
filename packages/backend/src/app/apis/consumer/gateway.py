@@ -51,10 +51,9 @@ def operation_template(spec: dict, method: str, path: str) -> str | None:
 
 def invocation_asset(db, key):
     root, separator, selected = key.partition("~")
-    asset_id = db.scalar(
-        select(AssetRoute.asset_id).where(AssetRoute.slug == (selected if separator else root))
-    )
-    asset = record(db, asset_id or (selected if separator else root))
+    edition = selected if separator else root
+    asset_id = db.scalar(select(AssetRoute.asset_id).where(AssetRoute.slug == edition))
+    asset = record(db, asset_id or edition)
     if separator and (not asset.version_root or asset.version_root != root):
         raise HTTPException(404, "指定した商品の版が見つかりません")
     return asset

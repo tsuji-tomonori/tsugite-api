@@ -206,7 +206,8 @@ def catalog_journey(
 
             navigate(consumer, "APIカタログ")
             consumer.get_by_role("link", name="棚卸API").click()
-            consumer.get_by_role("link", name="利用申請へ進む").click()
+            consumer.get_by_role("link", name="finance・共有・検証の内容を修正して再申請").click()
+            expect(consumer.get_by_label("利用目的")).to_have_value("月末の棚卸し")
             consumer.get_by_label("利用プロジェクト").select_option("finance")
             consumer.locator("#environment").select_option("sandbox")
             consumer.get_by_label("利用目的").fill("岐阜倉庫の月末棚卸し")
