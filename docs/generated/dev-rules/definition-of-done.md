@@ -141,7 +141,7 @@
 | 予期しない障害は種類を記録し、Lambdaの失敗として呼び出し元に返す。 | — | [test_unexpected_error_is_reported](../../../packages/api-auth/tests/test_authorizer.py#L74) |
 | 拒否記録の保存が失敗した場合はDB例外と要求IDを保ったまま通知する。 | — | [test_denial_audit_failure_reports_storage_error](../../../packages/api-auth/tests/test_diagnostics.py#L8) |
 
-### サンプルAPI（10項目）
+### サンプルAPI（11項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -153,6 +153,7 @@
 | 全商品で5つの業務操作とヘルスチェックを実行し、商品境界とLambda応答を照合する。 | — | [test_each_product_operation_through_lambda](../../../packages/sample_api/tests/test_products.py#L32) |
 | 共通ヘルスチェックを除く操作と詳細レスポンスの項目で、全サンプル商品を区別できる。 | — | [test_catalog_business_operations_are_distinct](../../../packages/sample_api/tests/test_products.py#L75) |
 | 不良数の上限をゼロにすると、無欠点の検品ロットだけを取得できる。 | — | [test_inspection_defect_threshold_includes_zero](../../../packages/sample_api/tests/test_products.py#L93) |
+| 環境名だけの接続確認には転送先を示さず、本文なしの成功を返す。 | — | [test_sample_publication_probe](../../../packages/sample_api/tests/test_publication_probe.py#L7) |
 | 在庫サンプルが操作に応じたステータスとJSON応答を返す。 | 登録されている商品の在庫一覧を返す<br>指定した商品の在庫を返す<br>未登録の商品は該当なしと返す | [test_stock_response](../../../packages/sample_api/tests/test_stock_lambda.py#L36) |
 | Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | 検証環境の接頭辞を外して転送する<br>準本番環境の接頭辞を外して転送する<br>本番環境の接頭辞を外して転送する | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L61) |
 
@@ -375,12 +376,12 @@
 | 存在しない商品・申請を指定したときは、利用申請・承認・キー発行で404を返す。 | — | [test_missing_grants_and_catalog_entries](../../../packages/backend/tests/test_http_contract.py#L108) |
 | 更新前の版番号または登録時の接続設定が無効になった場合は409を返す。 | — | [test_catalog_publication_conflicts](../../../packages/backend/tests/test_http_contract.py#L135) |
 | チャット受付の送信制限で429を、ワーカーに接続できないときは503を返す。 | — | [test_chat_worker_failure_responses](../../../packages/backend/tests/test_http_contract.py#L149) |
-| 接続確認の後、呼び出し情報をLambdaへ渡して応答を返す | — | [test_lambda_adapter](../../../packages/backend/tests/test_integrations.py#L13) |
-| クエリと認証情報を保持してHTTPSの接続先に転送する | — | [test_https_adapter](../../../packages/backend/tests/test_integrations.py#L40) |
-| 接続確認に失敗したAPIは下書きのまま残る | — | [test_failed_probe_keeps_draft](../../../packages/backend/tests/test_integrations.py#L73) |
-| 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L91) |
-| 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L131) |
-| 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L147) |
+| 接続確認の後、呼び出し情報をLambdaへ渡して応答を返す | — | [test_lambda_adapter](../../../packages/backend/tests/test_integrations.py#L12) |
+| クエリと認証情報を保持してHTTPSの接続先に転送する | — | [test_https_adapter](../../../packages/backend/tests/test_integrations.py#L39) |
+| 接続確認に失敗したAPIは下書きのまま残る | — | [test_failed_probe_keeps_draft](../../../packages/backend/tests/test_integrations.py#L72) |
+| 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L131) |
+| 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L171) |
+| 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L187) |
 | 本人と全体管理者の変更を兼務先に反映し、IDと監査の閲覧範囲を保持する。 | — | [test_profile_edits_filter_directory_and_audit](../../../packages/backend/tests/test_member_profiles.py#L13) |
 | 既存のメール招待・アカウント行のない利用者は、必須の氏名を初回保存できる。 | — | [test_legacy_profile_first_edit](../../../packages/backend/tests/test_member_profiles.py#L134) |
 | Cognitoだけにある利用者は確認時のsubが一致し、かつ有効なときだけ管理者が編集できる。 | — | [test_managed_cognito_only_account_requires_matching_subject](../../../packages/backend/tests/test_member_profiles.py#L170) |
