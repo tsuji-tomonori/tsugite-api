@@ -375,7 +375,8 @@ def test_publication_button_intents(portal_module: Callable[[str], ModuleType]) 
         "APIを削除": {"btn", "btn-danger"},
     }
     _, pending = render(actions, {**asset, "publication_stage": 1})
-    withdrawal = pending.getElementsByTagName("button")[0]
+    area = pending.getElementsByTagName("fieldset")[0]
+    withdrawal = area.getElementsByTagName("button")[0]
     assert withdrawal.firstChild.data == "公開申請を取り下げる"
     assert "btn-danger" in withdrawal.getAttribute("class").split()
 

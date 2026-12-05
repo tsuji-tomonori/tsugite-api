@@ -354,3 +354,31 @@ def test_admin_metrics_across_pages(portal):
         "avg_ms": 250.0,
         "max_ms": 500,
     }
+
+
+def test_inquiry_badge_independent_of_read_state(portal):
+    """回答、本人確認、通知の既読を別々に操作し、本人の対応件数だけが変わる。"""
+    from uuid import uuid4
+
+    admin, user = (headers(portal, role) for role in ("admin", "consumer"))
+
+    def counts(actor):
+        return portal.get("/api/notifications/count", headers=actor).raise_for_status().json()
+
+    assert counts(user) == {"unread": 0, "actionable": 0}
+    key = uuid4().hex
+    portal.post(
+        "/api/inquiries", headers=user, json={"inquiry_id": key, "question": "利用条件を確認したい"}
+    ).raise_for_status()
+    assert counts(admin)["actionable"] == 1
+    msg = {"title": "全員へ", "body": "配備しました", "project": "*", "asset_id": ""}
+    ident = portal.post("/api/notifications", headers=admin, json=msg).raise_for_status().json()["id"]
+    assert counts(admin) == {"unread": 1, "actionable": 1}
+    portal.put("/api/notifications/" + ident + "/read", headers=admin).raise_for_status()
+    assert counts(admin) == {"unread": 0, "actionable": 1}
+    portal.put(
+        "/api/inquiries/" + key + "/reply", headers=admin, json={"answer": "確認しました"}
+    ).raise_for_status()
+    assert counts(admin)["actionable"] == 0 and counts(user)["actionable"] == 1
+    portal.put("/api/inquiries/" + key + "/confirmation", headers=user).raise_for_status()
+    assert counts(user) == {"unread": 1, "actionable": 0}

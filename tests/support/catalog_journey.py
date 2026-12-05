@@ -185,7 +185,12 @@ def catalog_journey(
             capture(consumer, "03-pending", "利用チームの申請が検証環境で承認待ちになった状態")
             navigate(provider, "届いた申請")
             provider.get_by_label("承認・却下理由").fill("対象の倉庫を記載してください")
-            provider.once("dialog", lambda dialog: dialog.accept())
+            provider.once(
+                "dialog",
+                lambda dialog: (
+                    dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
+                ),
+            )
             provider.get_by_role("button", name="却下", exact=True).click()
             expect(provider.get_by_text("finance · 検証 · 却下")).to_be_visible()
             capture(provider, "04-rejected", "提供者が最初の申請を却下した結果")
@@ -261,6 +266,12 @@ def catalog_journey(
             expect(consumer.get_by_role("button", name="申請する", exact=True)).to_be_hidden()
             navigate(provider, "提供するAPI")
             provider.get_by_role("link", name="棚卸API").click()
+            provider.once(
+                "dialog",
+                lambda dialog: (
+                    dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
+                ),
+            )
             provider.get_by_role("button", name="掲載を取り下げる").click()
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             consumer.locator("#environment").select_option("production")
@@ -282,7 +293,12 @@ def catalog_journey(
             capture(provider, "07b-managed-grants", "提供商品に対する利用権限の一覧")
             grant_row = provider.get_by_role("row").filter(has_text="棚卸API")
             grant_row.get_by_label("取消理由").fill("棚卸し完了")
-            provider.once("dialog", lambda dialog: dialog.accept())
+            provider.once(
+                "dialog",
+                lambda dialog: (
+                    dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
+                ),
+            )
             grant_row.get_by_role("button", name="権限を取り消す").click()
             expect(grant_row).to_have_count(0)
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):

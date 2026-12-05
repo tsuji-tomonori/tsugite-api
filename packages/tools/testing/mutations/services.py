@@ -29,6 +29,14 @@ MUTATIONS = (
     ),
     Mutation(
         "stock-lambda",
+        "環境名を除いた空パスを補正せず接続確認を転送させる",
+        "packages/sample_api/src/sample_api/main.py",
+        'request.scope["path"] = request.scope["path"] or "/"',
+        'request.scope["path"] = request.scope["path"]',
+        "packages/sample_api/tests/test_publication_probe.py::test_sample_publication_probe",
+    ),
+    Mutation(
+        "stock-lambda",
         "上限と一致する不良数の検品ロットを除外する",
         "packages/sample_api/src/sample_api/apis/receipt_inspections.py",
         "WHERE defect_count <= ?",

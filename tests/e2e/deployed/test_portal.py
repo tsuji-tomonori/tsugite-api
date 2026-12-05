@@ -134,18 +134,20 @@ def verify_board_snapshot(page, board) -> None:
             assert row["awaiting_confirmation"] == (field == "awaiting")
             assert row["inquiry_id"] not in seen
             seen.add(row["inquiry_id"])
-    page.get_by_role("region", name="回答待ち", exact=True).wait_for(timeout=60_000)
+    page.locator("#task-filter-回答待ち").wait_for(timeout=60_000)
     for name, rows in (
         ("回答待ち", board["unanswered"][:20]),
         ("利用者確認待ち", board["awaiting"][:20]),
         ("完了", board["completed"][:20]),
     ):
+        page.locator("#task-filter-" + name).click()
         lane = page.get_by_role("region", name=name, exact=True)
         expect(lane).to_be_visible()
         cards = lane.locator('article[id^="inquiry-"]')
         expect(cards).to_have_count(len(rows))
         for index, row in enumerate(rows):
             expect(cards.nth(index)).to_have_id("inquiry-" + row["inquiry_id"])
+    page.locator("#task-filter-すべて").click()
 
 
 def test_deployed_monthly_latency(signed_in_consumer) -> None:

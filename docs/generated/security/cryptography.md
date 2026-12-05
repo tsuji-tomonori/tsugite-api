@@ -137,6 +137,6 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | IAM、API Gateway、botocore の署名仕様に依存する。 |
 | 変更容易性・影響 | 中。呼び出し元と商品 API の認証設定を合わせる必要がある。 |
 | 実装原本 | [sign_gateway_request](../../../packages/backend/src/app/integrations/upstream.py#L49) |
-| 既存の回帰テスト | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L91)、[test_sample_gateway_requires_signature](../../../tests/e2e/deployed/test_origin_boundary.py#L23) |
+| 既存の回帰テスト | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L131)、[test_sample_gateway_requires_signature](../../../tests/e2e/deployed/test_origin_boundary.py#L23) |
 | 移行時の追加検証 | 商品への署名付き呼び出しと未署名の拒否を確認し、配信経路の変更で署名対象のホストやパスが変わっていないか照合する。 |
 | 公式資料 | [SigV4 の仕様](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html) |

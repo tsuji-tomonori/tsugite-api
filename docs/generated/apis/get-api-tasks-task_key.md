@@ -109,6 +109,8 @@ GET `/api/tasks/{task_key}`
 | 現在の承認段階（1始まり） | (ReviewListing).publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | (ReviewListing).published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | (ReviewListing).revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | (ReviewListing).applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | (ReviewListing).submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | (ReviewListing).tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
 | チャットで共有できる段階固有のタスク識別子 | (ReviewListing).tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | (ReviewListing).tasks[].node | 必須 | 整数 |
@@ -159,13 +161,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_publications:153](../../../packages/backend/src/app/apis/provider/publish.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:183](../../../packages/backend/src/app/apis/tasks/notifications.py#L183) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:183](../../../packages/backend/src/app/apis/tasks/notifications.py#L183) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:183](../../../packages/backend/src/app/apis/tasks/notifications.py#L183) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:183](../../../packages/backend/src/app/apis/tasks/notifications.py#L183) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:34](../../../packages/backend/src/app/apis/tasks/requests.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

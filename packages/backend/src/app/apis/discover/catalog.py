@@ -4,13 +4,14 @@ from app.core.access_visibility import own_grants
 from app.core.catalog import asset_tags, listing
 from app.core.catalog_rank import rank_assets
 from app.core.catalog_visibility import page_candidates, visible_collection
+from app.core.diagnostics import asset_object
 from app.dependencies import DB, User
 from app.schemas.catalog.fields import Env
-from app.schemas.catalog.listings import CatalogPage, Listing
+from app.schemas.catalog.listings import CatalogItem, CatalogPage, Listing
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, Query
-from sqlalchemy import select
-from tsugite_db.models import Access
+from sqlalchemy import func, select
+from tsugite_db.models import Access, Event
 
 router = APIRouter()
 
@@ -49,8 +50,10 @@ def catalog_page(
     tag: str = Query("", max_length=40),
     #: ページ番号
     page: int = Query(1, ge=1, le=1000000),
+    #: 1ページに表示する件数
+    size: int = Query(12, ge=1, le=48),
 ):
-    size = 12
+
     candidates = page_candidates(db, actor, inventory, environment, q)
     available_tags = set()
     ordered = rank_assets(candidates, q) if q.strip() else candidates
@@ -71,14 +74,24 @@ def catalog_page(
     if not selected:
         page = max(1, (total + size - 1) // size)
         selected = tail
-    items = (
-        {
-            row.id: listing(row)
-            for row in visible_collection(db, actor, inventory, environment, keys=selected)
+    items: dict[str, CatalogItem] = {}
+    if selected:
+        dates = {
+            key: changed
+            for key, changed in db.execute(
+                select(Event.asset_id, func.max(Event.at))
+                .where(Event.asset_id.in_(selected), Event.action.in_(("register", "edit", "publish")))
+                .group_by(Event.asset_id)
+            )
         }
-        if selected
-        else {}
-    )
+        for row in visible_collection(db, actor, inventory, environment, keys=selected):
+            bindings = asset_object(row, "targets")
+            items[row.id] = CatalogItem(
+                **listing(row).model_dump(),
+                updated_at=dates.get(row.id),
+                sample=bool(bindings)
+                and all(target in (f"stock-{env}", f"sample-{env}") for env, target in bindings.items()),
+            )
     statuses: dict[str, list[str]] = {}
     if items and not inventory:
         grants = (

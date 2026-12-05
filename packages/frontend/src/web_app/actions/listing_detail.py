@@ -14,7 +14,12 @@ async def change_suspension(asset: dict[str, Any]) -> None:
     """商品の利用停止状態を切り替える。"""
     suspended = not asset["suspended"]
     action = "一時停止" if suspended else "再開"
-    if window.confirm(asset["name"] + "への全環境のアクセスを" + action + "しますか？"):
+    if window.confirm(
+        asset["name"]
+        + "への全環境のアクセスを"
+        + action
+        + "しますか？\n既存の利用権は保持され、設定を再変更できます。"
+    ):
         await products_api.suspend(asset["id"], suspended)
         await load()
         ctx["message"] = "APIへのアクセスを" + action + "しました"
@@ -36,7 +41,10 @@ async def save_policy(asset: dict[str, Any]) -> None:
 
 async def delete_listing(asset: dict[str, Any]) -> None:
     """確認済みの商品を削除する。"""
-    if window.confirm(asset["name"] + "を削除し、既存の利用権も終了しますか？"):
+    if window.confirm(
+        asset["name"]
+        + "を削除し、既存の利用権も終了しますか？\nこの画面から商品と利用権を元に戻すことはできません。"
+    ):
         await products_api.delete_asset(asset["id"], asset["revision"])
         await go("inventory")
         ctx["message"] = "APIを削除しました"

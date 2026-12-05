@@ -43,6 +43,8 @@ def notices_view() -> None:
     me = ctx["me"]
     rows = ctx["notices"]["items"]
     with t.div(classes="list-tools"), t.div(classes="btn-grouping"):
+        t.span(f"未読通知 {ctx.get('badge', 0)}件")
+        t.a(f"自分が対応できるタスク {ctx.get('actionable', 0)}件", href="#/tasks?scope=actionable")
         t.a("タスクボードを開く", href="#/tasks", classes=button_classes("view"))
         if me["admin"] or me["owners"] and ctx.get("targets"):
             create_link()

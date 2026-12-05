@@ -185,7 +185,7 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
 
 
 def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> None:
-    """商品名が同じ利用申請でもカードの申請元・環境・受付番号を開く前に読み分けられる。"""
+    """商品名が同じ利用申請でも一覧で申請元と環境を読み分け、受付番号は詳細で確認する。"""
     view = portal_module("components.task_board")
     view.ctx["me"] = {"admin": False, "known_project_labels": {"sales": "営業部"}}
     base = dict(asset_name="在庫", project="sales", environment="sandbox")
@@ -203,11 +203,12 @@ def test_same_name_request_cards(portal_module: Callable[[str], ModuleType]) -> 
     assert len(cards) == 2
     for card, expected in zip(
         cards,
-        ("営業部 ／ 検証 ／ 受付番号 984d1cc0", "営業部 ／ 本番 ／ 受付番号 902ebe40"),
+        ("営業部 ／ 検証", "営業部 ／ 本番"),
         strict=True,
     ):
         html = card.toxml()
         assert html.index("申請元 " + expected) < html.index("在庫")
+        assert "受付番号" not in html
 
 
 def test_empty_board_and_intermediate_history(portal_module: Callable[[str], ModuleType]) -> None:
@@ -483,3 +484,19 @@ def test_shared_task_refresh_uses_board_only_with_offsets(
     asyncio.run(actions.load_ticket("tasks/"))
     assert actions.ctx["board"] == {"offsets": {}}
     shared.assert_not_awaited()
+
+
+def test_task_age_and_empty_lanes(portal_module: Callable[[str], ModuleType]) -> None:
+    """日・時間・分単位の経過を区別し、0件の列は選択した場合だけ開く。"""
+    from datetime import UTC, datetime, timedelta
+
+    view = portal_module("components.task_board")
+    now = datetime.now(UTC)
+    for minutes, expected in ((1, "1分前"), (65, "1時間前"), (1445, "1日前")):
+        assert view.received((now - timedelta(minutes=minutes)).isoformat()) == expected
+    view.ctx["me"] = {"admin": True}
+    view.ctx["board"] = dict(grants=[], publications=[], unanswered=[], reviews=[], offsets={})
+    assert not render(view.task_board)[1].getElementsByTagName("article")
+    assert "data-lane=" not in render(view.task_board)[1].toxml()
+    view.ctx["board"]["lane"] = "担当中"
+    assert 'data-lane="担当中"' in render(view.task_board)[1].toxml()

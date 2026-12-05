@@ -50,6 +50,7 @@ def catalog_url(page: str) -> str:
     """一覧の検索条件を共有できるURLにする。"""
     values = {
         "q": ctx["query"],
+        "size": str(ctx["size"]) if ctx.get("size", 12) in (24, 48) else "",
         "environment": ctx["env"],
         "tag": ctx["tag"],
         "page": str(ctx["page"]) if ctx["page"] != 1 else "",
@@ -63,7 +64,7 @@ async def go(page: str, *, query: str | None = None, show_section: bool = False)
     if page != route() and not can_leave():
         return
     if query is not None or (page in ("catalog", "inventory") and page != route()):
-        ctx.update(page=1, query=query or "", env="", tag="")
+        ctx.update(page=1, query=query or "", env="", tag="", size=12)
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = show_section
     target = catalog_url(page) if page in ("catalog", "inventory") else page
@@ -82,11 +83,15 @@ async def load(*, restore_history: bool = False) -> None:
     ctx.pop("section_open", None)
     target_hash = str(window.location.hash)
     page = route()
+    if page == "tasks" and parse_qs(target_hash.partition("?")[2]).get("scope") == ["actionable"]:
+        ctx["board"] = {**(ctx.get("board") or {}), "scope": "actionable", "lane": "すべて"}
     if page in ("catalog", "inventory"):
         params = parse_qs(target_hash.partition("?")[2])
         number = params.get("page", ["1"])[0]
+        size = params.get("size", ["12"])[0]
         ctx.update(
             query=params.get("q", [""])[0],
+            size=int(size) if size in ("24", "48") else 12,
             env=params.get("environment", [""])[0],
             tag=params.get("tag", [""])[0],
             page=int(number)
@@ -107,6 +112,7 @@ async def load(*, restore_history: bool = False) -> None:
         return
     ctx["me"] = user
     ctx["badge"] = badge["unread"]
+    ctx["actionable"] = badge.get("actionable", 0)
     if (
         screen
         and restore_history
@@ -120,6 +126,8 @@ async def load(*, restore_history: bool = False) -> None:
         ctx["api_list_origin"] = (
             origin if origin.partition("?")[0] in ("catalog", "inventory") else "catalog"
         )
+    if page == "tasks" and target_hash != ctx.get("loaded_hash"):
+        ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     ctx["loaded_hash"] = target_hash
     if screen:
         for key in screen.clear_on_load:
