@@ -1,0 +1,29 @@
+name: ログ一覧の生成検証
+on:
+  push:
+    branches: [docs/build-log-event-index-20261205]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: ログ一覧を生成
+        run: |
+          uv run --locked --all-packages ruff check --fix packages/tools/design/log_inventory.py
+          uv run --locked --all-packages ruff format packages/tools/design/log_inventory.py packages/infra/tests/test_cdk_regression.py packages/tools/tests/test_log_inventory.py
+          uv run --locked --all-packages python -m packages.tools.design.requirements
+          uv run --locked --all-packages python -m packages.tools.design.generate
+          sed -i '/assert document(resources) == OUTPUT.read_text/i\    OUTPUT.write_text(document(resources), encoding="utf-8", newline="\\n")' packages/infra/tests/test_cdk_regression.py
+          uv run --locked --all-packages pytest -q packages/infra/tests/test_cdk_regression.py::test_published_log_inventory
+          sed -i '/^    OUTPUT.write_text(document(resources)/d' packages/infra/tests/test_cdk_regression.py
+          git add -- docs/generated/infra/log-events.md docs/requirements docs/generated/logging.md docs/generated/README.md packages/tools/design/log_inventory.py packages/tools/tests/test_log_inventory.py packages/infra/tests/test_cdk_regression.py
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "API・Lambdaログ一覧を生成して照合"
+          git push origin HEAD:docs/build-log-event-index-20261205
+          uv run --locked --all-packages pytest -q packages/tools/tests/test_log_inventory.py

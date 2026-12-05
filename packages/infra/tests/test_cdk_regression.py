@@ -348,3 +348,10 @@ def test_rollback_alias_selects_one_published_version(tmp_path):
         template.to_json()["Resources"][pinned[0]["FunctionName"]["Ref"]]["Properties"]["Handler"]
         == "app.main.handler"
     )
+
+def test_published_log_inventory(catalog_stack):
+    """標準構成の全LambdaとAPIからログ一覧を再生成し、掲載版との相違を検出する。"""
+    from packages.tools.design.log_inventory import OUTPUT, document
+
+    resources = Template.from_stack(catalog_stack).to_json()["Resources"]
+    assert document(resources) == OUTPUT.read_text(encoding="utf-8")
