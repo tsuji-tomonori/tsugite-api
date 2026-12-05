@@ -107,7 +107,7 @@
 
 - メニュー　APIクライアント
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L155)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L189)
 - 初期読込　[利用できる申請と認証情報を読み込む。](../../packages/frontend/src/web_app/actions/console.py#L14)
 
 <a name="screen-console-history"></a>
@@ -125,7 +125,7 @@
 
 - 親画面　`#/console`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client_detail.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L155)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client_detail.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L189)
 - 初期読込　[利用できる申請と認証情報を読み込む。](../../packages/frontend/src/web_app/actions/console.py#L14)
 
 <a name="screen-dashboard"></a>

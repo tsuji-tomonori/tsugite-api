@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "client-mode",
+        "直接入力を選んでも承認済みAPIのパネルを開いたままにする",
+        "packages/frontend/src/web_app/components/console.py",
+        'hidden=mode != "approved"',
+        'hidden=False',
+        "packages/frontend/tests/test_required_product_views.py::test_console_shows_approved_operations_and_manual_url",
+    ),
+    Mutation(
         "frontend",
         "キー作成のリンクを一覧自身に戻す",
         "packages/frontend/src/web_app/components/credential_views.py",

@@ -332,9 +332,17 @@ def test_console_shows_approved_operations_and_manual_url(
     portal_module: Module, portal: dict[str, Any]
 ) -> None:
     """クライアントには承認商品と操作の選択肢があり、手動URL送信用の独立した入力欄もある。"""
+    portal["console_keys"] = [
+        dict(id="test", name="棚卸", project="finance", kind="personal", creator="u1", mode="bearer")
+    ]
     doc = render(portal_module("components.console").console_view)[1]
     assert choices(control(doc, "select", "console-asset")) == ["", "s1"]
     assert choices(control(doc, "select", "console-operation")) == ["GET /items", "GET /items/{sku}"]
+    assert control(doc, "div", "console-panel-direct").hasAttribute("hidden")
+    assert "GET /api/invoke/" in visible(control(doc, "code", "console-destination"))
+    portal["console_mode"] = "direct"
+    doc = render(portal_module("components.console").console_view)[1]
+    assert control(doc, "div", "console-panel-approved").hasAttribute("hidden")
     methods = choices(control(doc, "select", "manual-method"))
     assert {"GET", "POST", "PATCH", "DELETE"} <= set(methods)
     for tag, identifier in [
