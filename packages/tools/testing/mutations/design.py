@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "generated-docs",
+        "リージョン固有値の代わりにその他の地域の値を掲載する",
+        "packages/tools/design/aws_quotas.py",
+        "limits.get(region) or limits.get",
+        'limits.get("other") or limits.get',
+        "packages/tools/tests/test_aws_quotas.py::test_region_and_quota_drift",
+    ),
+    Mutation(
+        "generated-docs",
         "認可Lambdaのイベントを通常のAPIにも掲載する",
         "packages/tools/design/log_inventory.py",
         "if authorized else",

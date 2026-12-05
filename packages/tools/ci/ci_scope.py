@@ -77,6 +77,8 @@ def affected(path, suites):
     if path.startswith("docs/generated/infra/") or path in {
         "packages/tools/design/infrastructure.py",
         "packages/tools/design/infra_schema.py",
+        "packages/tools/design/aws_quotas.py",
+        "packages/tools/design/quota_catalog.py",
         "packages/tools/design/infra_translate.py",
         "packages/tools/design/architecture_overview.py",
     }:

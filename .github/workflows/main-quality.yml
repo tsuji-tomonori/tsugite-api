@@ -97,6 +97,15 @@ jobs:
           node-version: "22"
       - run: uv tool install go-task-bin==3.54.0
       - run: task setup lint types test:hooks synth audit
+      - name: AWS公式のQuotaを再取得
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
+        run: task docs:quotas
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nightly-aws-quotas
+          path: docs/generated/infra/quotas.md
+          if-no-files-found: error
       - run: task browser:install emulator:install test:aws
       - run: uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed
   mutation:

@@ -87,6 +87,10 @@ tasks:
     cmds:
       - '{{.RUN}} python -m packages.tools.design.infrastructure'
       - '{{.RUN}} python -m packages.tools.design.log_inventory'
+      - task: docs:quotas
+  docs:quotas:
+    desc: 合成済みスタックとAWS公式表からリージョン別のクォータを生成
+    cmds: ['python3 -m packages.tools.design.aws_quotas']
   docs:crypto:
     desc: 認証実装と配信スタックから暗号技術台帳を生成
     cmds: ['{{.RUN}} python -m packages.tools.design.crypto_inventory']
