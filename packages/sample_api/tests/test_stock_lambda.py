@@ -78,4 +78,3 @@ def test_sample_gateway_environment_path(monkeypatch, environment):
     )
     assert result["statusCode"] == 200
     assert json.loads(result["body"]) == {"sku": "TS-01", "stock": 12}
-
