@@ -10,11 +10,11 @@
 | --- | --- |
 | [`TsugiteApi-Bindings-PortalSettings`](#r-portalsettings3d69e125) | `AWS::SSM::Parameter` |
 | [`TsugiteApi-Bindings-ProductionSample`](#r-bindingsproductionsample181511eb) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07c4004abfdd21a389224b5914827f5cd0b) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-ProductionSample-CurrentVersion`](#r-bindingsproductionsamplecurrentversiona910a07cbb162f7888e8bd86d50cbd66bea710ad) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-ProductionSample-ServiceRole`](#r-bindingsproductionsampleservicerole4ac78c87) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-ProductionSample-sample-production`](#r-bindingsproductionsamplesampleproductionb0a48ac0) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-Sample`](#r-sample9dacd4de) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b0463aaf248132d638b167c657a5ee84d3c7) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-Sample-CurrentVersion`](#r-bindingssamplecurrentversione902b0464db6b34b2bdfa002d7c05a779fba3075) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-Sample-ServiceRole`](#r-sampleservicerole93281bdb) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-Sample-sample-sandbox`](#r-bindingssamplesamplesandbox79763d16) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Bindings-SampleAccessLog`](#r-bindingssampleaccesslog6896c7e7) | `AWS::Logs::LogGroup` |
@@ -36,7 +36,7 @@
 | [`TsugiteApi-Bindings-SampleGateway-ANY--staging-StagingSampleIntegration-Permission`](#r-bindingssamplegatewayanystagingstagingsampleintegrationpermissionec4dbb0b) | `AWS::Lambda::Permission` |
 | [`TsugiteApi-Bindings-SampleGateway-DefaultStage`](#r-bindingssamplegatewaydefaultstage6be2cf12) | `AWS::ApiGatewayV2::Stage` |
 | [`TsugiteApi-Bindings-StagingSample`](#r-bindingsstagingsample55f4fe1f) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835f5a5a067adffafe698aed3d19cec18ac9) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Bindings-StagingSample-CurrentVersion`](#r-bindingsstagingsamplecurrentversion943f835f7c5b06a98ee916650a7e7398bfbe27b3) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Bindings-StagingSample-ServiceRole`](#r-bindingsstagingsampleservicerolebb2519f8) | `AWS::IAM::Role` |
 | [`TsugiteApi-Bindings-StagingSample-sample-staging`](#r-bindingsstagingsamplesamplestaging780dc128) | `AWS::Lambda::Alias` |
 
@@ -104,7 +104,7 @@
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-ProductionSample-ServiceRole` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `4ac9a5b1bab969e8f2b2764056e73db59aa0903d49a10ad0bbf20adf570a1ab1.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `7816d6e0568f577a31cd5ae46c930936eaebd6da739b828a1c7177f6116645b4.zip` |
 | `Environment.Variables.PORTAL_RUNTIME_ROLE` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
 | `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/production` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
@@ -127,7 +127,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-ProductionSample` |
 
-<a id="r-bindingsproductionsamplecurrentversiona910a07c4004abfdd21a389224b5914827f5cd0b"></a>
+<a id="r-bindingsproductionsamplecurrentversiona910a07cbb162f7888e8bd86d50cbd66bea710ad"></a>
 
 ## `TsugiteApi-Bindings-ProductionSample-CurrentVersion`
 
@@ -140,7 +140,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsProductionSampleCurrentVersionA910A07C4004abfdd21a389224b5914827f5cd0bCommit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsProductionSampleCurrentVersionA910A07Cbb162f7888e8bd86d50cbd66bea710adCommit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-ProductionSample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -214,7 +214,7 @@
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-Sample-ServiceRole` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `4ac9a5b1bab969e8f2b2764056e73db59aa0903d49a10ad0bbf20adf570a1ab1.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `7816d6e0568f577a31cd5ae46c930936eaebd6da739b828a1c7177f6116645b4.zip` |
 | `Environment.Variables.PORTAL_RUNTIME_ROLE` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
 | `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/sandbox` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
@@ -237,7 +237,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-Sample` |
 
-<a id="r-bindingssamplecurrentversione902b0463aaf248132d638b167c657a5ee84d3c7"></a>
+<a id="r-bindingssamplecurrentversione902b0464db6b34b2bdfa002d7c05a779fba3075"></a>
 
 ## `TsugiteApi-Bindings-Sample-CurrentVersion`
 
@@ -250,7 +250,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsSampleCurrentVersionE902B0463aaf248132d638b167c657a5ee84d3c7Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsSampleCurrentVersionE902B0464db6b34b2bdfa002d7c05a779fba3075Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-Sample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -747,7 +747,7 @@
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Bindings-StagingSample-ServiceRole` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `4ac9a5b1bab969e8f2b2764056e73db59aa0903d49a10ad0bbf20adf570a1ab1.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `7816d6e0568f577a31cd5ae46c930936eaebd6da739b828a1c7177f6116645b4.zip` |
 | `Environment.Variables.PORTAL_RUNTIME_ROLE` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
 | `Environment.Variables.SAMPLE_GATEWAY_PREFIX` | 環境変数キー値のペア。 | `/staging` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `sample_api.main.handler` |
@@ -770,7 +770,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Bindings-StagingSample` |
 
-<a id="r-bindingsstagingsamplecurrentversion943f835f5a5a067adffafe698aed3d19cec18ac9"></a>
+<a id="r-bindingsstagingsamplecurrentversion943f835f7c5b06a98ee916650a7e7398bfbe27b3"></a>
 
 ## `TsugiteApi-Bindings-StagingSample-CurrentVersion`
 
@@ -783,7 +783,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsStagingSampleCurrentVersion943F835F5a5a067adffafe698aed3d19cec18ac9Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:BindingsStagingSampleCurrentVersion943F835F7c5b06a98ee916650a7e7398bfbe27b3Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Bindings-StagingSample}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
