@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 81操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 82操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。
 
@@ -118,6 +118,7 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | `GET /api/me/profile` | [本人の利用者プロフィールを取得する](get-api-me-profile.md) |
 | `GET /api/metric-dimensions` | [利用統計を絞り込めるAPIとプロジェクトを一覧する](get-api-metric-dimensions.md) |
 | `GET /api/metrics` | [時間帯別の呼び出し件数と応答時間を集計する](get-api-metrics.md) |
+| `GET /api/metrics/monthly` | [環境別の月間p95応答時間と呼び出し件数を取得する](get-api-metrics-monthly.md) |
 | `GET /api/notifications` | [受信した通知を一覧する](get-api-notifications.md) |
 | `GET /api/notifications/count` | [未読の通知件数を取得する](get-api-notifications-count.md) |
 | `GET /api/publication-policy` | [提供ガイドラインと公開に必要な承認順を取得する](get-api-publication-policy.md) |

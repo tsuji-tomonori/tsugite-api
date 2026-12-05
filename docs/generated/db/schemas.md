@@ -4331,6 +4331,59 @@
 
 </details>
 
+<a id="monthlylatency"></a>
+
+## 環境別の月間応答時間（MonthlyLatency）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| UTCの集計年月 | month | 必須 | 文字列 |
+| 提供環境 | environment | 必須 | 文字列 |
+| 対象の呼び出し件数 | calls | 必須 | 整数 |
+| 最近順位法の95パーセンタイル応答時間（ミリ秒） | p95_ms | 必須 | 整数 または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "calls": {
+      "title": "対象の呼び出し件数",
+      "type": "integer"
+    },
+    "environment": {
+      "title": "提供環境",
+      "type": "string"
+    },
+    "month": {
+      "title": "UTCの集計年月",
+      "type": "string"
+    },
+    "p95_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "最近順位法の95パーセンタイル応答時間（ミリ秒）"
+    }
+  },
+  "required": [
+    "month",
+    "environment",
+    "calls",
+    "p95_ms"
+  ],
+  "title": "環境別の月間応答時間",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="namedmember"></a>
 
 ## 権限設定の候補に表示する氏名（NamedMember）

@@ -6,7 +6,7 @@ GET `/api/metrics`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `metrics_api_metrics_get` · [metrics:20](../../../packages/backend/src/app/apis/organization/metrics.py#L20)
+共通 · `metrics_api_metrics_get` · [metrics:23](../../../packages/backend/src/app/apis/organization/metrics.py#L23)
 
 ## 入力
 

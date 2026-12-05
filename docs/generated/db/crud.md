@@ -83,6 +83,7 @@
 | 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | — | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | C/R/U | R | — |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metric-dimensions`](../apis/get-api-metric-dimensions.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | — | R | — |
 | 時間帯別の呼び出し件数と応答時間を集計する<br>[GET `/api/metrics`](../apis/get-api-metrics.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | — | R | — |
+| 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/metrics/monthly`](../apis/get-api-metrics-monthly.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | — | R | — |
 | 受信した通知を一覧する<br>[GET `/api/notifications`](../apis/get-api-notifications.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — |
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | C | — | R | — |
 | 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — |
@@ -185,6 +186,7 @@
 | 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | R | — | — | — | R |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metric-dimensions`](../apis/get-api-metric-dimensions.md) | — | — | — | — | R |
 | 時間帯別の呼び出し件数と応答時間を集計する<br>[GET `/api/metrics`](../apis/get-api-metrics.md) | — | — | — | — | R |
+| 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/metrics/monthly`](../apis/get-api-metrics-monthly.md) | — | — | — | — | R |
 | 受信した通知を一覧する<br>[GET `/api/notifications`](../apis/get-api-notifications.md) | — | — | — | — | R |
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | — | — | — | — | R |
 | 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | — | — | — | R |

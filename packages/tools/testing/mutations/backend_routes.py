@@ -20,6 +20,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration[portalaccess.reviewTrialTest]",
     ),
     Mutation(
+        "monthly-latency",
+        "ちょうど95%の境界にある値を飛ばす",
+        "packages/backend/src/app/core/monthly_latency.py",
+        "ranks.c.cumulative * 100 >= ranks.c.total * 95",
+        "ranks.c.cumulative * 100 > ranks.c.total * 95",
+        "packages/backend/tests/test_monthly_latency.py::test_monthly_latency",
+    ),
+    Mutation(
         "preflight",
         "応答の互換性を入力と同じ向きで判定する",
         "packages/backend/src/app/core/openapi_compatibility.py",

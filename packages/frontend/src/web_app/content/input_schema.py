@@ -42,6 +42,8 @@ MANDATORY = {
     "metadata-key",
     "metadata-label",
     "metadata-scope",
+    "metric-environment",
+    "metric-month",
     "name",
     "notify-body",
     "notify-project",

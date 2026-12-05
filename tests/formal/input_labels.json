@@ -68,6 +68,8 @@
   "metadata-key": [true, true, true, true],
   "metadata-label": [true, true, true, true],
   "metadata-scope": [true, true, true, true],
+  "metric-environment": [true, true, true, true],
+  "metric-month": [true, true, true, true],
   "name": [true, true, true, true],
   "notify-body": [true, true, true, true],
   "notify-project": [true, true, true, true],
