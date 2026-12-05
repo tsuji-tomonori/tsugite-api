@@ -949,3 +949,32 @@ def test_public_url_without_assigned_target(
     data = save.await_args.args[0]
     assert data["owner"] == "sales" and data["targets"] == {"production": inputs["url-production"]}
     assert set(data["offers"]) == {"production"}
+
+
+def test_reapply_source_visibility(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
+    """同じ商品の申請でも他人の却下理由や所属を失ったプロジェクトを復元しない。"""
+    screen = portal_module("pages.discover.application")
+    screen.ctx["me"] = {"subject": "me", "projects": ["p"], "personal_project": "self/me"}
+    row = {
+        "id": "r",
+        "asset_id": "a",
+        "status": "rejected",
+        "applicant": "me",
+        "project": "p",
+        "environment": "production",
+    }
+    monkeypatch.setattr(screen, "route_params", lambda: {"reapply": "r"})
+    monkeypatch.setattr(
+        screen.products_api, "asset", AsyncMock(return_value={"environments": ["production"]})
+    )
+    for changes in (
+        {"applicant": "other"},
+        {"status": "pending"},
+        {"project": "lost"},
+        {"environment": "sandbox"},
+        {},
+    ):
+        source = {**row, **changes}
+        monkeypatch.setattr(screen.access_api, "request_list", AsyncMock(return_value=[source]))
+        asyncio.run(screen.load_application("apply/a"))
+        assert screen.ctx["reapply_source"] == ({} if changes else row)
