@@ -66,7 +66,16 @@ def test_invalid_catalog_tags(portal):
 def test_owner_sees_counts_for_edit(portal):
     """提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。"""
     owner, user = headers(portal, "provider"), headers(portal, "consumer")
-    _, url, _ = approved(portal, owner, user)
+    key, url, _ = approved(portal, owner, user)
+    assert portal.get("/api/catalog-page", headers=user).raise_for_status().json()["statuses"] == {
+        key: ["approved"]
+    }
+    assert (
+        portal.get("/api/catalog-page", headers=owner, params={"inventory": True})
+        .raise_for_status()
+        .json()["statuses"]
+        == {}
+    )
     assert portal.get(url, headers=owner).raise_for_status().json()["access_counts"] == {
         "sandbox": {"approved": 1}
     }

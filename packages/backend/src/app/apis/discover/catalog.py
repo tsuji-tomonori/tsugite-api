@@ -1,13 +1,16 @@
 """商品カタログを検索する。"""
 
+from app.core.access_visibility import own_grants
 from app.core.catalog import asset_tags, listing
 from app.core.catalog_rank import rank_assets
-from app.core.catalog_visibility import visible_collection
+from app.core.catalog_visibility import page_candidates, visible_collection
 from app.dependencies import DB, User
 from app.schemas.catalog.fields import Env
 from app.schemas.catalog.listings import CatalogPage, Listing
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, Query
+from sqlalchemy import select
+from tsugite_db.models import Access
 
 router = APIRouter()
 
@@ -47,16 +50,52 @@ def catalog_page(
     #: ページ番号
     page: int = Query(1, ge=1, le=1000000),
 ):
-    rows = collection(db, actor, inventory, q, environment)
-    available_tags = sorted({label for row in rows for label in asset_tags(row)})
-    if tag:
-        rows = [row for row in rows if tag in asset_tags(row)]
     size = 12
-    page = min(page, max(1, (len(rows) + size - 1) // size))
+    candidates = page_candidates(db, actor, inventory, environment, q)
+    available_tags = set()
+    ordered = rank_assets(candidates, q) if q.strip() else candidates
+    total = 0
+    selected = []
+    tail = []
+    for candidate in ordered:
+        labels = asset_tags(candidate)
+        available_tags.update(labels)
+        if tag and tag not in labels:
+            continue
+        if total % size == 0:
+            tail = []
+        tail.append(candidate.id)
+        if total // size + 1 == page:
+            selected.append(candidate.id)
+        total += 1
+    if not selected:
+        page = max(1, (total + size - 1) // size)
+        selected = tail
+    items = (
+        {
+            row.id: listing(row)
+            for row in visible_collection(db, actor, inventory, environment, keys=selected)
+        }
+        if selected
+        else {}
+    )
+    statuses: dict[str, list[str]] = {}
+    if items and not inventory:
+        grants = (
+            select(Access.asset_id, Access.status)
+            .distinct()
+            .where(
+                own_grants(actor), Access.asset_id.in_(items), Access.status.in_(("approved", "pending"))
+            )
+            .order_by(Access.asset_id, Access.status)
+        )
+        for key, status in db.execute(grants):
+            statuses.setdefault(key, []).append(status)
     return CatalogPage(
-        items=[listing(a) for a in rows[(page - 1) * size : page * size]],
+        statuses=statuses,
+        items=[items[key] for key in selected if key in items],
         page=page,
         page_size=size,
-        available_tags=available_tags,
-        total=len(rows),
+        available_tags=sorted(available_tags),
+        total=total,
     )

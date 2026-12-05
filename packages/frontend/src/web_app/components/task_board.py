@@ -20,6 +20,7 @@ from runtime.portal_ui import action, ctx
 
 from components.controls import btn, field
 from components.page_heading import page_heading
+from components.pagination import page_limit, pagination
 from components.task_detail import history_detail, inquiry_detail, review_detail, review_kind
 
 
@@ -83,12 +84,15 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
     """問い合わせと判断履歴を個別にページ移動する。"""
     offset = ctx["board"]["offsets"].get(source, 0)
     if offset or len(rows) > 20:
-        with t.nav(aria_label=label, classes="btn-grouping"):
-            t.span(f"{label}　{offset // 20 + 1}ページ")
-            if offset:
-                btn("前へ", board_page, source, offset - 20, intent="view")
-            if len(rows) > 20:
-                btn("次へ", board_page, source, offset + 20, intent="view")
+        current = offset // 20 + 1
+        total = ctx["board"].get(source + "_count", getattr(rows, "total", None))
+        pagination(
+            label,
+            current,
+            page_limit(offset, 20, len(rows) > 20, total),
+            lambda n: board_page(source, (n - 1) * 20),
+            status=f"{label}　{current}ページ",
+        )
 
 
 def task_detail_page() -> None:

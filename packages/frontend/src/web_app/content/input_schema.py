@@ -7,7 +7,6 @@ MANDATORY = {
     "alert-threshold",
     "application-field-name",
     "approval-target",
-    "catalog-page",
     "chat-question",
     "console-asset",
     "console-operation",

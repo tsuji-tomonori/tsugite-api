@@ -1,5 +1,6 @@
 """利用申請を一覧表示する。"""
 
+from app.core.access_visibility import own_grants
 from app.core.offers import can_review
 from app.core.publication import reviewable
 from app.core.review_flow import node_states
@@ -44,10 +45,7 @@ def visible_requests(actor, db, incoming, asset_id="", key=None):
     stmt = select(Access, Asset, last_decision).join(Asset, Asset.id == Access.asset_id)
     stmt = stmt.where(Asset.removed_at.is_(None))
     if not incoming:
-        stmt = stmt.where(
-            (Access.subject == actor.subject)
-            | (Access.subject.is_(None) & Access.project.in_(actor.projects))
-        )
+        stmt = stmt.where(own_grants(actor))
     elif not actor.leads:
         stmt = stmt.where(Asset.owner.in_(actor.owners) | (Access.status == "pending"))
     stmt = stmt.options(defer(Asset.spec))

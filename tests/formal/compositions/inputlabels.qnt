@@ -3,7 +3,7 @@
 module inputlabels {
   pure val mandatory = [
     "alert-action", "alert-minutes", "alert-target", "alert-threshold",
-    "application-field-name", "approval-target", "catalog-page", "chat-question",
+    "application-field-name", "approval-target", "chat-question",
     "console-asset", "console-operation", "cred-actions", "cred-kind", "cred-mode",
     "cred-name", "cred-refresh", "cred-scope", "cred-ttl", "cred-user-scope",
     "credential-project", "decision-reason", "environment", "grant-kind", "inquiry-question",

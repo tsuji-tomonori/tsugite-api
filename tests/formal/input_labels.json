@@ -15,7 +15,6 @@
   "audit-action": [false, false, false, false],
   "audit-id": [false, false, false, false],
   "base-path": [false, false, false, false],
-  "catalog-page": [true, true, true, true],
   "catalog-tags": [false, false, false, false],
   "chat-question": [true, true, true, true],
   "console-asset": [true, true, true, true],

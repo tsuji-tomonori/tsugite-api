@@ -38,3 +38,5 @@ class Notice(TypedDict):
 class Inbox(Unread):
     #: 受信した通知の明細
     items: list[Notice]
+    #: 閲覧範囲内の通知総件数
+    total: int

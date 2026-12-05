@@ -25,7 +25,7 @@
 - メニュー　APIカタログ
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L21)
-- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L39)
+- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L32)
 
 **関連する操作例**
 
@@ -141,7 +141,7 @@
 
 - メニュー　アクセスログ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L32)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L33)
 - 初期読込　[閲覧範囲を確認して一覧を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L51)
 
 **関連する操作例**
@@ -154,8 +154,8 @@
 
 - 親画面　`#/logs`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L101)
-- 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L77)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L110)
+- 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L78)
 
 ## APIを提供する
 
@@ -179,7 +179,7 @@
 - メニュー　提供するAPI
 - 閲覧権限　[provider](apis/authorization.md#provider)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L21)
-- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L39)
+- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L32)
 - 見出しの操作　[提供APIの一覧から新規登録に進むボタンを表示する。](../../packages/frontend/src/web_app/pages/provider/inventory.py#L10)
 
 **関連する操作例**
@@ -214,7 +214,7 @@
 
 - メニュー　問い合わせ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L15)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L16)
 - 初期読込　[表示中の問い合わせ一覧を取得する。](../../packages/frontend/src/web_app/actions/inquiries.py#L40)
 
 ### 自分の申請　`#/mine`
@@ -238,7 +238,7 @@
 
 - メニュー　通知
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L38)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L39)
 - 初期読込　[通知先と受信一覧を読み込む。](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L13)
 
 **関連する操作例**
@@ -250,14 +250,14 @@
 
 - メニュー　自分の対応待ち
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L127)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L131)
 - 初期読込　[閲覧者に許可された申請と問い合わせを一緒に取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L13)
 
 ### タスク詳細　`#/tasks/…`
 
 - 親画面　`#/tasks`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L94)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L98)
 - 初期読込　[直接開いたタスクを現在の閲覧権限で取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L23)
 
 ## 組織・管理
@@ -287,7 +287,7 @@
 
 - メニュー　業務操作履歴
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [描画](../../packages/frontend/src/web_app/components/audit.py#L34)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [描画](../../packages/frontend/src/web_app/components/audit.py#L35)
 - 初期読込　[現在のページの操作履歴を取得する。](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L11)
 
 **関連する操作例**
@@ -307,15 +307,15 @@
 
 - 親画面　`#/audit-logs`
 - 閲覧権限　[audit](apis/authorization.md#audit)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L101)
-- 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L77)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L110)
+- 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L78)
 
 ### 商品利用状況　`#/catalog-interest`
 
 - メニュー　商品利用状況
 - 閲覧権限　[interest](apis/authorization.md#interest)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/catalog_interest.py) · [描画](../../packages/frontend/src/web_app/components/catalog_interest.py#L46)
-- 初期読込　[商品利用状況を初期条件で表示する。](../../packages/frontend/src/web_app/components/catalog_interest.py#L36)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/catalog_interest.py) · [描画](../../packages/frontend/src/web_app/components/catalog_interest.py#L47)
+- 初期読込　[商品利用状況を初期条件で表示する。](../../packages/frontend/src/web_app/components/catalog_interest.py#L37)
 
 ### 部署　`#/departments`
 
@@ -397,7 +397,7 @@
 
 - メニュー　ユーザー管理
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L43)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L44)
 - 初期読込　[管理者向けの利用者一覧を取得する。](../../packages/frontend/src/web_app/pages/organization/members.py#L14)
 
 **関連する操作例**
