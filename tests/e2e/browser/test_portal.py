@@ -280,6 +280,11 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())
             shared = mobile.url
             assert "environment=production" in shared and "q=" in shared
+            mobile.locator(".asset-title").first.click()
+            back = mobile.get_by_role("link", name="APIカタログへ戻る")
+            expect(back).to_have_attribute("href", shared[shared.index("#") :])
+            back.click()
+            expect(mobile).to_have_url(shared)
             mobile.reload()
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")

@@ -305,7 +305,6 @@ def test_guide_article_can_be_opened_from_a_bookmark(
     monkeypatch.setitem(ui.ctx, "me", profile())
     assert heading in article.article_title()
     _, dom = render(article.article)
-    assert any(link.getAttribute("href") == "#/guide" for link in dom.getElementsByTagName("a"))
     assert ("見つかりません" in visible_text(dom)) == page.endswith("nonexistent-article")
 
 

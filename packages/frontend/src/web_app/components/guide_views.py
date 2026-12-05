@@ -135,7 +135,6 @@ def article(
 ) -> None:
     """手順・画面例・関連操作を表示する。"""
     g = BY_ID.get(key)
-    t.a("使い方ガイドの一覧に戻る", href="#/guide")
     if not g:
         t.p("指定された手順が見つかりません。")
         return

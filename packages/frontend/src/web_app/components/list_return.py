@@ -1,0 +1,36 @@
+"""詳細画面の本文先頭に、対応する一覧へのリンクを表示する。"""
+
+from collections.abc import Callable
+
+from actions.task_board import select_task
+from actions.workspace import kind_label, location
+from puepy import t
+from runtime.portal_ui import action, ctx
+
+
+def list_return(screen_path: str, target: str, visible_title: Callable[[str], str | None]) -> None:
+    """親画面の定義を使い、現在の詳細から閲覧できる一覧へ戻す。"""
+    board = ctx.get("board") or {}
+    selected_task = screen_path in ("tasks", "tasks/") and ("anchor" in board or "selected" in board)
+    if screen_path == "tasks" and board.get("selected"):
+        target = "tasks"
+    if screen_path == "workspace":
+        return
+    if screen_path == "attributes/" or target in ("departments", "projects"):
+        root, parts = location()
+        if not parts or parts[0] == "page":
+            return
+        target = root
+    if screen_path == "api/":
+        origin = str(ctx.get("api_list_origin", target))
+        if visible_title(origin.partition("?")[0]):
+            target = origin
+    path = target.partition("?")[0]
+    if not path or not (label := visible_title(path)):
+        return
+    if path.startswith("attributes/"):
+        label = (kind_label(path)[1] or "属性値") + "一覧"
+    elif path in ("logs", "audit-logs", "departments", "projects"):
+        label += "一覧"
+    attrs = {"on_click": action(select_task)} if selected_task else {}
+    t.a(label + "へ戻る", href="#/" + target, classes="list-return", **attrs)

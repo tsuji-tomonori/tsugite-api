@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "list-return",
+        "詳細画面の戻り先をホームに置き換える",
+        "packages/frontend/src/web_app/components/list_return.py",
+        'href="#/" + target',
+        'href="#/home"',
+        "packages/frontend/tests/test_list_return.py::test_detail_list_return",
+    ),
+    Mutation(
+        "application-status",
+        "承認待ちの利用申請を新規申請として案内する",
+        "packages/frontend/src/web_app/content/application_status.py",
+        'row["status"] in ("pending", "approved")',
+        'row["status"] == "approved"',
+        "packages/frontend/tests/test_required_product_views.py::test_existing_application_links",
+    ),
+    Mutation(
         "metrics-investigation",
         "エラーがある期間も最大応答時間で調査先を選ぶ",
         "packages/frontend/src/web_app/components/metrics.py",

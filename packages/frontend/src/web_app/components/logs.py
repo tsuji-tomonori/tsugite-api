@@ -110,11 +110,8 @@ def logs_view(scope: str = "personal") -> None:
 def detail_view() -> None:
     """選択した呼び出しの情報と関連操作を描画する。"""
     audit = route().startswith("audit-logs/")
-    back = "監査履歴一覧へ戻る" if audit else "アクセスログ一覧へ戻る"
-    listing = "#/audit-logs" if audit else "#/logs"
     detail = ctx.get("log_detail")
     if not detail or detail[0] != route():
-        t.a(back, href=listing)
         return
     path, row, unit, view = detail
     key = row["request_id"]
@@ -123,7 +120,6 @@ def detail_view() -> None:
         t.a(label, href="#/" + detail_path(key, unit, audit=audit))
         chat_views.home(ctx, render, log=row, path=path, inquiry_only=view == "inquiry")
         return
-    t.a(back, href=listing)
     with t.div(classes="box log-detail"):
         with t.table(aria_label="呼び出しの詳細"):
             with t.tbody():
