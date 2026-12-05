@@ -270,14 +270,14 @@
 
 - メニュー　自分の対応待ち
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L132)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L127)
 - 初期読込　[閲覧者に許可された申請と問い合わせを一緒に取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L13)
 
 ### タスク詳細　`#/tasks/…`
 
 - 親画面　`#/tasks`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L95)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L94)
 - 初期読込　[直接開いたタスクを現在の閲覧権限で取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L23)
 
 ## 組織・管理

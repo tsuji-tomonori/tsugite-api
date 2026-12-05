@@ -9,7 +9,6 @@ from actions.task_board import (
     copy_task,
     fetch_board,
     open_ticket,
-    select_task,
     show_lane,
     task_path,
 )
@@ -96,10 +95,6 @@ def task_detail_page() -> None:
     """共有リンクまたは一覧から開いた一件のタスクを描画する。"""
     board = ctx.get("board") or {}
     with t.section(classes="task-detail", aria_label="タスク詳細"):
-        if "anchor" in board or "selected" in board:
-            btn("タスクボードに戻る", select_task, intent="view")
-        else:
-            t.a("タスクボードに戻る", href="#/tasks")
         detail: Callable[..., None]
         args: tuple[Any, ...]
         if remote := board.get("remote_task"):

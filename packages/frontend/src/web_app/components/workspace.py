@@ -138,7 +138,6 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
     ):
         directory.list_view(root, label, kind, data, by_id, paths, int(parts[1]) if parts else 1)
         return
-    link(label + "一覧に戻る", root)
     if parts == ["create"] and data["admin"]:
         directory.unit_editor(root, kind, label, by_id, paths)
         return
