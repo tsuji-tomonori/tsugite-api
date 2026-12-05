@@ -1,0 +1,25 @@
+"""運営への問い合わせを新規入力する画面を定義する。"""
+
+from actions.inquiries import submit_inquiry
+from components.controls import link
+from components.inquiry_form import inquiry_form
+from routing.screen_registry import Screen
+from runtime.portal_ui import action, ctx, route_params
+
+
+def inquiry_create() -> None:
+    """入力元を考慮してキャンセル先を表示する。"""
+    back = "home" if route_params().get("from") == "home" else "inquiries"
+    link("キャンセル", back, button=True)
+    inquiry_form(ctx.setdefault("inquiry_form", {}), action(submit_inquiry))
+
+
+SCREENS = (
+    Screen(
+        "inquiries/create",
+        "新しい問い合わせ",
+        inquiry_create,
+        parent="inquiries",
+        clear_on_load=("inquiry_form",),
+    ),
+)

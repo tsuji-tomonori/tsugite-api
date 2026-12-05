@@ -104,11 +104,11 @@ def test_chat_home_opens_an_unsent_inquiry(portal_module: PortalModule) -> None:
     _, home = render(chat.home, state, Mock())
     assert "質問" in visible_text(home) and "問い合わせ" in visible_text(home)
     assert any("問い合わせ" in visible_text(link) for link in home.getElementsByTagName("a"))
-    state["chat"]["contact"] = True
-    _, form = render(chat.home, state, Mock())
-    assert form.getElementsByTagName("textarea")
-    assert any("送信" in visible_text(button) for button in form.getElementsByTagName("button"))
-    assert "受け付けました" not in visible_text(form)
+    assert any(
+        link.getAttribute("href") == "#/inquiries/create?from=home"
+        for link in home.getElementsByTagName("a")
+    )
+    assert not home.getElementsByTagName("textarea")
 
 
 @pytest.mark.parametrize(
@@ -276,11 +276,16 @@ def test_only_explicit_inquiry_submission_contacts_the_operator(
     monkeypatch.setattr(chat, "post_inquiry", submit)
     state: dict[str, Any] = {}
     _, dom = render(chat.home, state, Mock())
-    open_form = next(
-        n for n in dom.getElementsByTagName("button") if "運営に問い合わせ" in visible_text(n)
+    assert any(
+        link.getAttribute("href") == "#/inquiries/create?from=home"
+        for link in dom.getElementsByTagName("a")
     )
-    events.dispatch(open_form, "click", Mock())
-    _, opened = render(chat.home, state, Mock())
+    log = {"request_id": "req-123"}
+
+    def draw_inquiry() -> None:
+        chat.home(state, Mock(), log=log, path="logs/req-123?view=inquiry", inquiry_only=True)
+
+    _, opened = render(draw_inquiry)
     submit.assert_not_awaited()
     textarea = opened.getElementsByTagName("textarea")[0]
     events.dispatch(textarea, "input", Mock(target=field))
@@ -295,9 +300,9 @@ def test_only_explicit_inquiry_submission_contacts_the_operator(
     asyncio.run(send())
     submit.assert_awaited_once()
     assert submit.await_args is not None
-    assert note in submit.await_args.args
-    _, received = render(chat.home, state, Mock())
-    assert "受け付け" in visible_text(received) or "送信しました" in visible_text(received)
+    assert "リクエストID　req-123\n" + note in submit.await_args.args
+    _, received = render(draw_inquiry)
+    assert "受付番号 inquiry-example" in visible_text(received)
 
 
 @pytest.mark.parametrize(

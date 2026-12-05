@@ -6,11 +6,11 @@ from routing.portal_navigation import load
 from runtime.portal_ui import ctx
 
 from components import credential_views
-from components.controls import btn, field
+from components.controls import btn
 
 
-def keys_view() -> None:
-    """キーの一覧と発行・失効操作を表示する。"""
+def key_projects() -> list[tuple[str, str]]:
+    """本人がキーを発行できるプロジェクトを返す。"""
     me = ctx["me"]
     directory = ctx["workspace"]
     names = {u["id"]: u["name"] for u in directory["units"]}
@@ -18,4 +18,9 @@ def keys_view() -> None:
     personal = me.get("personal_project")
     if personal and personal not in {p for p, _ in projects}:
         projects.append((personal, "本人の利用申請"))
-    credential_views.credentials_view(ctx, field, btn, load, projects)
+    return projects
+
+
+def keys_view() -> None:
+    """発行済みのキーを一覧表示する。"""
+    credential_views.credentials_view(ctx, btn, load, key_projects())

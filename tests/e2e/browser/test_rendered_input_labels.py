@@ -91,7 +91,7 @@ def test_required_label_colors(portal_module, request, tmp_path):
                         )
         page.set_content(invite.toxml())
         page.add_style_tag(path=ROOT / "packages/frontend/public/ui.css")
-        page.locator("summary").click()
+        assert page.locator("form").is_visible()
         capture_image(
             request.node,
             "inputs",
