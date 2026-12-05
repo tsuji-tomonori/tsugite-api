@@ -1,10 +1,12 @@
 """常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。"""
 
+import tomllib
 from collections import Counter
 
 from aws_cdk import App, Environment
 from aws_cdk.assertions import Match, Template
 
+from packages.infra.src.components.functions import ROOT
 from packages.infra.src.stack import CatalogStack
 
 
@@ -18,6 +20,9 @@ def test_cost_drivers_are_bounded(tmp_path):
     template = Template.from_stack(stack)
     for kind in ("AWS::EC2::NatGateway", "AWS::EC2::Instance", "AWS::RDS::DBInstance"):
         template.resource_count_is(kind, 0)
+    with (ROOT / "deploy/config/performance-budget.toml").open("rb") as file:
+        secret_count = tomllib.load(file)["monthly"]["secrets"][0]
+    template.resource_count_is("AWS::SecretsManager::Secret", secret_count)
     template.resource_count_is("AWS::DSQL::Cluster", 1)
     for alias in template.find_resources("AWS::Lambda::Alias").values():
         assert "ProvisionedConcurrencyConfig" not in alias["Properties"]
