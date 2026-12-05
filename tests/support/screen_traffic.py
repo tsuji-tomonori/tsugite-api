@@ -3,12 +3,14 @@
 from functools import cache
 from urllib.parse import urlsplit
 
-from packages.tools.design.generate import catalog
-from packages.tools.design.screen_usage import screen_usage
+import pytest
 
 
 @cache
 def contract():
+    from packages.tools.design.generate import catalog
+    from packages.tools.design.screen_usage import screen_usage
+
     _, routes = catalog(True)
     _, candidates, _, _ = screen_usage(routes)
     return routes, candidates
@@ -48,3 +50,35 @@ def classify(page_url, outgoing):
                 kind = "静的候補外"
             return screen, method, path, kind
     return screen, method, "未登録のAPI", "動的送信先"
+
+
+@pytest.fixture(autouse=True)
+def screen_traffic_evidence(monkeypatch, request):
+    """各業務E2Eで観測した画面・メソッド・APIテンプレートと照合結果を証跡に残す。"""
+    if request.path.parent.name != "browser":
+        yield
+        return
+
+    from playwright.sync_api import Page
+
+    observed = set()
+    pages = set()
+    original_goto = Page.goto
+
+    def goto(page, url, **options):
+        if page not in pages and urlsplit(url).hostname == "127.0.0.1":
+
+            def observe(outgoing):
+                if row := classify(page.url, outgoing):
+                    observed.add(row)
+
+            page.on("request", observe)
+            pages.add(page)
+        return original_goto(page, url, **options)
+
+    monkeypatch.setattr(Page, "goto", goto)
+    yield
+    request.node.user_properties.extend(
+        ("observation", f"通信照合　{screen} → {method} {path}（{kind}）")
+        for screen, method, path, kind in sorted(observed)
+    )
