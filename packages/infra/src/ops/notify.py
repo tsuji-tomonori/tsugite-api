@@ -60,12 +60,12 @@ def stream_url(region, group, stream):
 def render_fields(value, indent=""):
     if isinstance(value, dict):
         for key, child in value.items():
-            if child is None:
-                continue
             label = LABELS.get(key, key)
             normalized = key.casefold().replace("_", "-")
             if normalized in PRIVATE_KEYS or normalized.endswith(("-token", "-password", "-secret")):
                 yield f"{indent}{label}　[非表示]"
+            elif child is None:
+                yield f"{indent}{label}　null"
             elif isinstance(child, (dict, list)):
                 yield f"{indent}{label}"
                 yield from render_fields(child, indent + "  ")
