@@ -6,8 +6,10 @@ import os
 import zlib
 from datetime import UTC, datetime, timedelta, timezone
 from urllib.parse import quote, unquote_plus
+from uuid import uuid4
 
 import boto3
+from botocore.exceptions import ClientError
 
 SNS_BYTES = 256 * 1024
 JST = timezone(timedelta(hours=9))
@@ -109,6 +111,26 @@ def batch_mail(data, region, bucket, key):
     return subject, "\n\n".join([header, *parts, f"元の記録（S3・7日間保存）\n{link}"])
 
 
+def was_notified(tags):
+    return any(tag["Key"] == "notified" and tag["Value"] == "true" for tag in tags)
+
+
+def claim_file(s3, target):
+    marker = {"Bucket": target["Bucket"], "Key": "mail-locks/" + target["Key"]}
+    owner = uuid4().hex.encode()
+    try:
+        response = s3.put_object(**marker, Body=owner, IfNoneMatch="*")
+    except ClientError as error:
+        if error.response["ResponseMetadata"]["HTTPStatusCode"] != 412:
+            raise
+        current = s3.head_object(**marker)
+        expiry = current["LastModified"] + timedelta(seconds=130)
+        if current["Metadata"].get("retry") != "yes" and datetime.now(UTC) < expiry:
+            raise RuntimeError("同じファイルの通知を処理中です") from error
+        response = s3.put_object(**marker, Body=owner, IfMatch=current["ETag"])
+    return marker, response["ETag"]
+
+
 def notify(event, context):
     if event.get("Event") == "s3:TestEvent":
         return
@@ -121,13 +143,21 @@ def notify(event, context):
         key = unquote_plus(item["s3"]["object"]["key"])
         target = {"Bucket": bucket, "Key": key}
         tags = s3.get_object_tagging(**target)["TagSet"]
-        if any(tag["Key"] == "notified" and tag["Value"] == "true" for tag in tags):
+        if was_notified(tags):
             continue
         with s3.get_object(**target)["Body"] as body:
             mail = batch_mail(body.read(), region, bucket, key)
         if mail:
             subject, message = mail
-            sns.publish(TopicArn=topic, Subject=subject, Message=message)
+            marker, etag = claim_file(s3, target)
+            tags = s3.get_object_tagging(**target)["TagSet"]
+            if was_notified(tags):
+                continue
+            try:
+                sns.publish(TopicArn=topic, Subject=subject, Message=message)
+            except Exception:
+                s3.put_object(**marker, Body=b"retry", Metadata={"retry": "yes"}, IfMatch=etag)
+                raise
             s3.put_object_tagging(
                 **target,
                 Tagging={
