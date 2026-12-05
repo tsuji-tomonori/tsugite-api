@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "frontend",
+        "キー作成のリンクを一覧自身に戻す",
+        "packages/frontend/src/web_app/components/credential_views.py",
+        'link("APIキーを作成", "keys/create", button=True)',
+        'link("APIキーを作成", "keys", button=True)',
+        "packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method",
+    ),
+    Mutation(
+        "frontend",
         "末尾のページ番号を候補から外す",
         "packages/frontend/src/web_app/components/pagination.py",
         "pages = {1, last, *range",

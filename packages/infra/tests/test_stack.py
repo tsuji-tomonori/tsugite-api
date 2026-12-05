@@ -159,6 +159,7 @@ NO_RESOURCE_TAGS = {
     "AWS::Lambda::Version",
     "AWS::S3::BucketPolicy",
     "Custom::CDKBucketDeployment",
+    "Custom::S3BucketNotifications",
 }
 
 

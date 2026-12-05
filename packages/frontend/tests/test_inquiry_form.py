@@ -74,6 +74,13 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
             ]
 
     assert "新しい問い合わせ" in visible_text()
+    from test_components import render
+
+    creation = portal_module("pages.tasks.inquiry_create")
+    form = render(creation.inquiry_create)[1]
+    assert form.getElementsByTagName("textarea")
+    actions = portal_module("actions.inquiries")
+    monkeypatch.setattr(actions, "go", actions.load_inquiries)
     question = "利用手順について"
     record = {"inquiry_id": "abc", "question": question, "answer": None}
     api = AsyncMock(side_effect=[record, [record]])

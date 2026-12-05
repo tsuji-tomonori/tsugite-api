@@ -77,7 +77,7 @@ def resource_description(name: str, kind: str) -> str:
     """スタック名を除いた構成名から用途を解決し、未定義の構成は合成時に知らせる。"""
     if kind == "AWS::Logs::SubscriptionFilter":
         return "Lambdaの障害イベントだけを配信ストリームに転送する。"
-    if name.startswith("BucketNotificationsHandler"):
+    if name.startswith("S3NotificationSetup"):
         return "S3の通知先を配備時に設定する。"
     if kind == "AWS::Lambda::Permission" and name.startswith("Ops-Buffer-"):
         return "障害ログを保存したS3バケットからの通知関数の起動を許可する。"

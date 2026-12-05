@@ -2161,6 +2161,7 @@
           "departments/create",
           "member-profile/",
           "members",
+          "members/create",
           "metadata/",
           "projects/create"
         ]
@@ -3206,6 +3207,7 @@
       "screens": {
         "#set": [
           "alerts",
+          "alerts/create",
           "api/",
           "apply/",
           "attributes/",
@@ -3225,13 +3227,16 @@
           "home",
           "inbox",
           "inquiries",
+          "inquiries/create",
           "keys",
+          "keys/create",
           "logs",
           "logs/",
           "metadata",
           "metrics",
           "mine",
           "notifications",
+          "notifications/create",
           "profile",
           "projects",
           "projects/",

@@ -246,6 +246,7 @@
     "OpsBufferAllowBucketNotificationsToTsugiteApiOpsBatchMail207D45280006F0D6": "AWS::Lambda::Permission",
     "OpsBufferE2F098F8": "AWS::S3::Bucket",
     "OpsBufferNotifications24FB1F8D": "Custom::S3BucketNotifications",
+    "OpsBufferNotificationsHandlerPolicyCA94E2DB": "AWS::IAM::Policy",
     "OpsBufferPolicyD60ED05F": "AWS::S3::BucketPolicy",
     "OpsDeliveryA2BC8F11": "AWS::IAM::Role",
     "OpsDeliveryDefaultPolicyE8E9033B": "AWS::IAM::Policy",
