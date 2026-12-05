@@ -23,8 +23,8 @@ MUTATIONS = (
         "task-board",
         "要対応と担当中の絞り込みを取り違える",
         "packages/frontend/src/web_app/components/task_board.py",
-        'if lane not in ("すべて", title):',
-        'if lane != "すべて" and lane == title:',
+        'if not visible_lane(title):',
+        'if not visible_lane("担当中" if title == "要対応" else "要対応"):',
         "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
     ),
     Mutation(
