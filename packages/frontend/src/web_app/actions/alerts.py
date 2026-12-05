@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from apis import activity as activity_api
-from routing.portal_navigation import load
+from routing.portal_navigation import go
 from runtime.portal_ui import ctx, value
 
 
@@ -21,5 +21,5 @@ async def save_alert() -> None:
             "enabled": value("alert-action") != "off",
         }
     )
-    await load()
+    await go("alerts")
     ctx["message"] = "アラート設定を保存しました"

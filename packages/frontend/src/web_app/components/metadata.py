@@ -11,8 +11,7 @@ from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
 
-from components.controls import btn, field
-from components.workspace_views import link
+from components.controls import btn, field, link
 
 BUILTIN_ROUTES = {"department": "departments", "project": "projects"}
 

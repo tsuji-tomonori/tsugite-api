@@ -13,7 +13,7 @@ from puepy import t
 from runtime.portal_ui import ctx, route
 
 from components import product_views
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
 from components.tag_picker import tag_picker
@@ -252,4 +252,6 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
 def editor() -> None:
     """新規または既存商品の編集欄を表示する。"""
     if ctx["me"]["owners"]:
+        if route() == "register":
+            link("キャンセル", "inventory", button=True)
         inventory_form(ctx["detail"] if route().startswith("edit/") else None)

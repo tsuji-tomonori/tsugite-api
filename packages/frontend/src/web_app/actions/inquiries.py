@@ -7,7 +7,7 @@ from typing import Any
 from apis import client
 from apis import messages as messages_api
 from apis.messages import post_inquiry
-from routing.portal_navigation import load
+from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
 
@@ -20,12 +20,10 @@ async def inquiry_page(incoming: bool, offset: int) -> None:
 async def submit_inquiry() -> None:
     """問い合わせを送り受付結果を表示する。"""
     state: dict[str, Any] = ctx["inquiry_form"]
-    state.pop("receipt", None)
     receipt = await post_inquiry(state, value("inquiry-question"))
     if ctx.get("inquiry_form") is state:
-        state["receipt"] = receipt
-        ctx["inquiry_offset"] = 0
-        await load_inquiries("inquiries")
+        ctx.update(inquiry_receipt=receipt, inquiry_incoming=False, inquiry_offset=0)
+        await go("inquiries")
 
 
 async def reply_inquiry(key: str) -> None:
