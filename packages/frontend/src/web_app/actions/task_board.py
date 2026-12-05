@@ -75,8 +75,10 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         if offsets.get("awaiting", 0) > last:
             await fetch_board({**offsets, "awaiting": last})
             return
+    previous = ctx.get("board") or {}
     ctx["board"] = {
-        "scope": (ctx.get("board") or {}).get("scope", "all"),
+        "lane": previous.get("lane", "すべて"),
+        "scope": previous.get("scope", "all"),
         "offsets": offsets,
         "grants": [row for row in grants if row["status"] == "pending"],
         "publications": publications,
@@ -117,6 +119,7 @@ async def process_card(
         updated = ctx.get("board")
         if updated is not None and updated is not board and "anchor" in board:
             updated.update(
+                lane=board.get("lane", "すべて"),
                 scope=board.get("scope", "all"),
                 anchor=board["anchor"],
                 share_path=board.get("share_path", "#/tasks"),
@@ -146,6 +149,11 @@ async def confirm_answer(key: str) -> None:
     """回答確認後にボードの列を更新する。"""
     await messages.confirm_inquiry(key)
     await fetch_board(ctx["board"]["offsets"])
+
+
+async def show_lane(lane: str) -> None:
+    """取得済みの列を切り替え、各列のページ位置を保持する。"""
+    ctx["board"]["lane"] = lane
 
 
 async def change_review_scope() -> None:

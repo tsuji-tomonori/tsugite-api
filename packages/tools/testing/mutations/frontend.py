@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "task-board",
+        "要対応と担当中の絞り込みを取り違える",
+        "packages/frontend/src/web_app/components/task_board.py",
+        'if lane not in ("すべて", title):',
+        'if lane != "すべて" and lane == title:',
+        "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
+    ),
+    Mutation(
         "deployed-board",
         "確認待ちの最終ページを最初のページに戻す",
         "packages/frontend/src/web_app/actions/task_board.py",

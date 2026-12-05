@@ -217,12 +217,13 @@ def inquiry_detail(row: dict[str, Any], actionable: bool) -> None:
 
 def history_detail(row: dict[str, Any]) -> None:
     """判断済みの段階に記録された対象と理由を表示する。"""
-    t.span(review_kind(row["action"].startswith("publication.")), classes="task-kind")
-    t.h2(row["name"])
-    t.p(row["project"] + " · " + LABEL.get(row["environment"], "公開"))
-    t.p("自分の判断　" + ACTIONS[row["action"]])
-    t.p(row["detail"], classes="chat-text")
-    t.small(local_time(row["at"]))
+    with t.article(classes="task-operation"):
+        t.span(review_kind(row["action"].startswith("publication.")), classes="task-kind")
+        t.h2(row["name"])
+        t.p(row["project"] + " · " + LABEL.get(row["environment"], "公開"))
+        t.p("自分の判断　" + ACTIONS[row["action"]])
+        t.p(row["detail"], classes="chat-text")
+        t.small(local_time(row["at"]))
 
 
 def review_kind(publication: bool) -> str:
