@@ -31,7 +31,7 @@
 
 **関連する操作例**
 
-- ［APIカタログ］の［検索条件］を開いて用途や操作名を入力し、必要なら［提供環境］を選んで［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
+- ［APIカタログ］の［キーワードで検索］に用途や操作名を入力します。環境を絞る場合は［詳細な検索条件］で［提供環境］を選び、［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
 - 一覧のAPI名を開き、［API Docs］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
 
 <a name="screen-api/"></a>
