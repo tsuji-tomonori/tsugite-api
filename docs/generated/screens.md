@@ -432,7 +432,7 @@
 
 - メニュー　メトリクス
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [描画](../../packages/frontend/src/web_app/components/metrics.py#L23)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [描画](../../packages/frontend/src/web_app/components/metrics.py#L27)
 - 初期読込　[指定期間の時系列を取得する。](../../packages/frontend/src/web_app/pages/organization/metrics.py#L14)
 
 **関連する操作例**

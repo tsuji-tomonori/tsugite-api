@@ -108,3 +108,15 @@ class ManagementTarget(Dimension):
     project_label: NotRequired[str]
     #: 提供環境
     environment: str
+
+
+#: 環境別の月間応答時間
+class MonthlyLatency(TypedDict):
+    #: UTCの集計年月
+    month: str
+    #: 提供環境
+    environment: str
+    #: 対象の呼び出し件数
+    calls: int
+    #: 最近順位法の95パーセンタイル応答時間（ミリ秒）
+    p95_ms: int | None

@@ -1,14 +1,17 @@
 """組織の利用統計と監視対象を取得する。"""
 
+from calendar import monthrange
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from app.apis.consumer.access_logs import Range, dimension_rows, visible
+from app.core.monthly_latency import percentile
 from app.core.workspace import project_label, units
 from app.dependencies import DB, User
-from app.outputs.observability import Dimension, ManagementTarget, Metrics
+from app.outputs.observability import Dimension, ManagementTarget, Metrics, MonthlyLatency
+from app.schemas.catalog.fields import Env
 from app.schemas.errors import domain_errors
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import Integer, case, cast, extract, func, select
 from tsugite_db.models import Access, AccessLog, Asset
 
@@ -111,3 +114,30 @@ def dimensions(
     unit: str = "",
 ):
     return dimension_rows(db, visible(select(AccessLog), actor, db, unit))
+
+
+#: 環境別の月間p95応答時間と呼び出し件数を取得する
+@router.get(
+    "/metrics/monthly",
+    operation_id="monthlyLatency",
+    responses={**domain_errors(403), 200: {"model": MonthlyLatency}},
+)
+def monthly_latency(
+    actor: User,
+    db: DB,
+    #: 対象の提供環境
+    environment: Env,
+    #: UTCの対象年月
+    month: str = Query(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$"),
+    #: 集計対象の部署・プロジェクト識別子
+    unit: str = "",
+):
+    try:
+        start = datetime.fromisoformat(month + "-01").replace(tzinfo=UTC)
+        end = start + timedelta(days=monthrange(start.year, start.month)[1])
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, "対象年月を指定してください") from exc
+    stmt = select(AccessLog).where(
+        AccessLog.at >= start, AccessLog.at < end, AccessLog.environment == environment
+    )
+    return {"month": month, "environment": environment, **percentile(db, visible(stmt, actor, db, unit))}

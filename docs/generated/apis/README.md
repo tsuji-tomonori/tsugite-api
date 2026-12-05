@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-93操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+94操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -75,6 +75,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 管理者が指定した利用者の氏名と表示名を更新する | [PATCH `/api/members/{subject}/profile`](patch-api-members-subject-profile.md) | 共通 | update_managed_profile_api_members__subject__profile_patch | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する | [GET `/api/metric-dimensions`](get-api-metric-dimensions.md) | 共通 | dimensions_api_metric_dimensions_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 時間帯別の呼び出し件数と応答時間を集計する | [GET `/api/metrics`](get-api-metrics.md) | 共通 | metrics_api_metrics_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 環境別の月間p95応答時間と呼び出し件数を取得する | [GET `/api/metrics/monthly`](get-api-metrics-monthly.md) | 共通 | monthlyLatency | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 受信した通知を一覧する | [GET `/api/notifications`](get-api-notifications.md) | 共通 | inbox_api_notifications_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用者に通知を送る | [POST `/api/notifications`](post-api-notifications.md) | 共通 | send_api_notifications_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 未読の通知件数を取得する | [GET `/api/notifications/count`](get-api-notifications-count.md) | 共通 | badge_api_notifications_count_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |

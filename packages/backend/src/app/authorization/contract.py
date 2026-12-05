@@ -117,6 +117,7 @@ PORTAL = {
             "GET /api/me/profile",
             "GET /api/metric-dimensions",
             "GET /api/metrics",
+            "GET /api/metrics/monthly",
             "GET /api/notifications",
             "GET /api/notifications/count",
             "GET /api/publication-policy",

@@ -46,7 +46,7 @@
 | ユーザー管理（`members`） | [GET `/api/members`](get-api-members.md) ポータルの利用者を一覧する<br>[POST `/api/members`](post-api-members.md) ポータルに利用者を招待する<br>[DELETE `/api/members/{subject}`](delete-api-members-subject.md) ポータルの利用者を削除する<br>[PUT `/api/members/{subject}/admin-role`](put-api-members-subject-admin-role.md) 利用者の管理者ロールを更新する |
 | 属性一覧（`metadata`） | [GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[PUT `/api/workspace/product-tags`](put-api-workspace-product-tags.md) 商品の公開時に使う分類タグと代表語を設定する<br>[GET `/api/workspace/units/{key}/usage`](get-api-workspace-units-key-usage.md) 部署・プロジェクトの所属者とAPI利用実績を取得する |
 | メタデータ項目の設定（`metadata/`） | [GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[PUT `/api/workspace/metadata/{key}`](put-api-workspace-metadata-key.md) メタデータ項目の表示名と選択肢の公開範囲を設定する<br>[GET `/api/workspace/units/{key}/usage`](get-api-workspace-units-key-usage.md) 部署・プロジェクトの所属者とAPI利用実績を取得する |
-| メトリクス（`metrics`） | [GET `/api/metric-dimensions`](get-api-metric-dimensions.md) 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metrics`](get-api-metrics.md) 時間帯別の呼び出し件数と応答時間を集計する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する |
+| メトリクス（`metrics`） | [GET `/api/metric-dimensions`](get-api-metric-dimensions.md) 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metrics`](get-api-metrics.md) 時間帯別の呼び出し件数と応答時間を集計する<br>[GET `/api/metrics/monthly`](get-api-metrics-monthly.md) 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する |
 | 自分の申請（`mine`） | [GET `/api/requests`](get-api-requests.md) APIの利用申請を一覧する<br>[POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) 個人の利用申請を承認・却下・取り下げ・取消する |
 | 通知（`notifications`） | [GET `/api/management-targets`](get-api-management-targets.md) 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/notifications`](get-api-notifications.md) 受信した通知を一覧する<br>[POST `/api/notifications`](post-api-notifications.md) 利用者に通知を送る<br>[PUT `/api/notifications/{key}/read`](put-api-notifications-key-read.md) 通知を既読にする |
 | 自分のプロフィール（`profile`） | [GET `/api/me/profile`](get-api-me-profile.md) 本人の利用者プロフィールを取得する<br>[PATCH `/api/me/profile`](patch-api-me-profile.md) 本人の氏名と表示名を更新する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する |
@@ -135,6 +135,7 @@
 | [PATCH `/api/members/{subject}/profile`](patch-api-members-subject-profile.md) 管理者が指定した利用者の氏名と表示名を更新する | 利用者のプロフィール（`member-profile/`） |
 | [GET `/api/metric-dimensions`](get-api-metric-dimensions.md) 利用統計を絞り込めるAPIとプロジェクトを一覧する | メトリクス（`metrics`） |
 | [GET `/api/metrics`](get-api-metrics.md) 時間帯別の呼び出し件数と応答時間を集計する | 利用状況（`dashboard`）<br>メトリクス（`metrics`） |
+| [GET `/api/metrics/monthly`](get-api-metrics-monthly.md) 環境別の月間p95応答時間と呼び出し件数を取得する | メトリクス（`metrics`） |
 | [GET `/api/notifications`](get-api-notifications.md) 受信した通知を一覧する | 通知（`notifications`） |
 | [POST `/api/notifications`](post-api-notifications.md) 利用者に通知を送る | 通知（`notifications`） |
 | [GET `/api/notifications/count`](get-api-notifications-count.md) 未読の通知件数を取得する | ログイン後の共通操作 |

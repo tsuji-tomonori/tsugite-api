@@ -48,6 +48,6 @@ SCREENS = (
                 True, INITIAL_STATE["filters"], [example.DIMENSION], {"units": [], "leads": []}
             ),
         },
-        clear_on_load=("metrics",),
+        clear_on_load=("metrics", "monthly_latency"),
     ),
 )
