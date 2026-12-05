@@ -1084,18 +1084,18 @@
 | Bearerの送信先にはHTTPSのAPI Gateway標準エンドポイントだけを受け付ける。 | — | [test_gateway_origin](../../../packages/tools/tests/test_deployed_account.py#L22) |
 | 専用ユーザーの識別子と一般利用者権限がすべて一致した場合に確認を通過する。 | — | [test_only_expected_consumer](../../../packages/tools/tests/test_deployed_account.py#L37) |
 | 認証後試験の失敗で本文やローカル変数を出力せず、失敗した検査の行を識別できる。 | — | [test_deployed_failure_reports_only_source_location](../../../packages/tools/tests/test_deployed_account.py#L53) |
-| 全APIの入出力を出力し、再生成時に不要な文書を取り除く | — | [test_all_routes_inputs_outputs_and_cleanup](../../../packages/tools/tests/test_design.py#L14) |
-| 各ルートと画面を一度だけ掲載し、各アクションのCedar条件がOpenAPIの定義と一致する。 | — | [test_cedar_permissions_match_openapi_and_routes](../../../packages/tools/tests/test_design.py#L61) |
-| 全画面と全APIを掲載し、画面固有の取得・送信・未特定の通信を両方向から確認できる。 | — | [test_screen_api_usage_in_both_directions](../../../packages/tools/tests/test_design.py#L103) |
-| 各テーブルの定義から同じ物理名のQuint仕様を開ける。 | — | [test_database_definitions_link_each_table_model](../../../packages/tools/tests/test_design.py#L154) |
-| CRUD表の全APIを個別設計書の根拠と照合できる | — | [test_crud_matrices_cover_all_routes_and_match_per_api_evidence](../../../packages/tools/tests/test_design.py#L165) |
-| ORMの操作と条件付きAWS書き込みを設計解析で追跡できる | — | [test_sqlalchemy_and_conditional_aws_writes](../../../packages/tools/tests/test_design.py#L202) |
-| 相対インポートと再帰をたどり、動的SQLを識別できる | — | [test_sql_sources_relative_import_recursion_and_dynamic_sql](../../../packages/tools/tests/test_design.py#L224) |
-| UTF-8の正常な文書を許可し、異常な符号化や改行を検出する | — | [test_text_policy](../../../packages/tools/tests/test_design.py#L244) |
-| OpenAPIの通信上の項目名を保ち、用途に応じた和名を表示する | — | [test_openapi_preserves_wire_names_and_labels_them_in_context](../../../packages/tools/tests/test_design.py#L251) |
-| 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L277) |
-| 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L302) |
-| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L322) |
+| 全APIの入出力を出力し、再生成時に不要な文書を取り除く | — | [test_all_routes_inputs_outputs_and_cleanup](../../../packages/tools/tests/test_design.py#L13) |
+| 各ルートと画面を一度だけ掲載し、各アクションのCedar条件がOpenAPIの定義と一致する。 | — | [test_cedar_permissions_match_openapi_and_routes](../../../packages/tools/tests/test_design.py#L60) |
+| 全画面と全APIを掲載し、画面固有の取得・送信・未特定の通信を両方向から確認できる。 | — | [test_screen_api_usage_in_both_directions](../../../packages/tools/tests/test_design.py#L123) |
+| 各テーブルの定義から同じ物理名のQuint仕様を開ける。 | — | [test_database_definitions_link_each_table_model](../../../packages/tools/tests/test_design.py#L174) |
+| CRUD表の全APIを個別設計書の根拠と照合できる | — | [test_crud_matrices_cover_all_routes_and_match_per_api_evidence](../../../packages/tools/tests/test_design.py#L185) |
+| ORMの操作と条件付きAWS書き込みを設計解析で追跡できる | — | [test_sqlalchemy_and_conditional_aws_writes](../../../packages/tools/tests/test_design.py#L222) |
+| 相対インポートと再帰をたどり、動的SQLを識別できる | — | [test_sql_sources_relative_import_recursion_and_dynamic_sql](../../../packages/tools/tests/test_design.py#L244) |
+| UTF-8の正常な文書を許可し、異常な符号化や改行を検出する | — | [test_text_policy](../../../packages/tools/tests/test_design.py#L264) |
+| OpenAPIの通信上の項目名を保ち、用途に応じた和名を表示する | — | [test_openapi_preserves_wire_names_and_labels_them_in_context](../../../packages/tools/tests/test_design.py#L271) |
+| 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L297) |
+| 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L322) |
+| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L342) |
 | Task の導入版と環境別の変数・シークレットをワークフローの値で掲載する。 | — | [test_entrypoints_follow_workflow_changes](../../../packages/tools/tests/test_entrypoints.py#L8) |
 | 無関係なモデル、生成JSONの編集、表示段落の例外では業務ルールの変更を通さない。 | — | [test_business_policy_requires_its_quint_domain](../../../packages/tools/tests/test_formal_changes.py#L44) |
 | 表示段落には理由と実装テストを求め、開発工程の指定は開発者の方針に限る。 | — | [test_implementation_only_policy_requires_category_reason_and_test](../../../packages/tools/tests/test_formal_changes.py#L56) |
