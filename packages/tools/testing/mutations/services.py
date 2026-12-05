@@ -33,7 +33,7 @@ MUTATIONS = (
         "packages/sample_api/src/sample_api/main.py",
         'request.scope["path"] = request.scope["path"] or "/"',
         'request.scope["path"] = request.scope["path"]',
-        "packages/sample_api/tests/test_stock_lambda.py::test_sample_publication_probe",
+        "packages/sample_api/tests/test_publication_probe.py::test_sample_publication_probe",
     ),
     Mutation(
         "stock-lambda",
