@@ -10,6 +10,7 @@ from runtime.portal_ui import action, ctx
 from components.controls import btn
 from components.inquiry_form import inquiry_form
 from components.list_layout import disclosure, result_table
+from components.pagination import page_limit, pagination
 
 
 def inquiries() -> None:
@@ -63,8 +64,9 @@ def inquiries() -> None:
                         else:
                             t.span("回答待ち", classes="muted")
     offset = ctx.get("inquiry_offset", 0)
-    with t.div(classes="chat-actions"):
-        if offset:
-            btn("前へ", inquiry_page, admin_view, max(0, offset - 20), intent="view")
-        if len(entries) > 20:
-            btn("次へ", inquiry_page, admin_view, offset + 20, intent="view")
+    pagination(
+        "問い合わせのページ",
+        offset // 20 + 1,
+        page_limit(offset, 20, len(entries) > 20, getattr(entries, "total", None)),
+        lambda n: inquiry_page(admin_view, (n - 1) * 20),
+    )

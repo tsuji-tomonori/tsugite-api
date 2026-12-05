@@ -16,6 +16,7 @@ from app.apis.consumer.access_logs import access_logs, download, interval, log_c
 from app.apis.organization.audit import audit
 from app.apis.organization.metrics import metrics
 from app.core.auth import Actor
+from fastapi import Response
 from sqlalchemy import event, make_url, text
 from sqlalchemy.orm import Session
 from tsugite_db.session import engine
@@ -203,7 +204,7 @@ def benchmark(db, rows):
     log_table = "invocation_logs"
     record(
         "監査リクエスト照合",
-        lambda s: audit(actor, s, request_id=key(rows // 2), limit=50, offset=0),
+        lambda s: audit(actor, s, Response(), request_id=key(rows // 2), limit=50, offset=0),
         audit_ids,
         [key(rows // 2)],
         table=audit_table,
@@ -211,7 +212,7 @@ def benchmark(db, rows):
     )
     record(
         "商品別監査履歴",
-        lambda s: audit(actor, s, asset_id="asset-1", limit=50, offset=0),
+        lambda s: audit(actor, s, Response(), asset_id="asset-1", limit=50, offset=0),
         len,
         50,
         table=audit_table,
@@ -221,7 +222,9 @@ def benchmark(db, rows):
         newest = rows - rows % 2 - 2 * skip
         record(
             f"人気商品の監査履歴 offset={skip}",
-            lambda s, offset=skip: audit(actor, s, asset_id="asset-0", limit=50, offset=offset),
+            lambda s, offset=skip: audit(
+                actor, s, Response(), asset_id="asset-0", limit=50, offset=offset
+            ),
             audit_ids,
             [key(newest - n * 2) for n in range(50)],
             table=audit_table,
@@ -230,7 +233,7 @@ def benchmark(db, rows):
         )
     record(
         "本人の呼び出し履歴",
-        lambda s: access_logs(log_condition(actor, s), s, period, limit=50, offset=0),
+        lambda s: access_logs(log_condition(actor, s), s, Response(), period, limit=50, offset=0),
         len,
         50,
         table=log_table,

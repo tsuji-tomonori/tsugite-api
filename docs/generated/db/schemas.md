@@ -889,6 +889,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| このページの商品に対する本人と所属プロジェクトの利用申請状態 | statuses | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
 | このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](#listing) |
 | ページ番号 | page | 必須 | 整数 |
@@ -921,6 +922,16 @@
     "page_size": {
       "title": "1ページの表示件数",
       "type": "integer"
+    },
+    "statuses": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "このページの商品に対する本人と所属プロジェクトの利用申請状態",
+      "type": "object"
     },
     "total": {
       "title": "検索結果の総件数",
@@ -2239,6 +2250,7 @@
 | --- | --- | --- | --- |
 | 未読通知件数 | unread | 必須 | 整数 |
 | 受信した通知の明細 | items | 必須 | 配列 / [受信通知の明細（Notice）](#notice) |
+| 閲覧範囲内の通知総件数 | total | 必須 | 整数 |
 
 <details><summary>JSON Schema</summary>
 
@@ -2252,6 +2264,10 @@
       "title": "受信した通知の明細",
       "type": "array"
     },
+    "total": {
+      "title": "閲覧範囲内の通知総件数",
+      "type": "integer"
+    },
     "unread": {
       "title": "未読通知件数",
       "type": "integer"
@@ -2259,7 +2275,8 @@
   },
   "required": [
     "unread",
-    "items"
+    "items",
+    "total"
   ],
   "title": "受信通知一覧",
   "type": "object"
@@ -2318,6 +2335,8 @@
 | 確認待ちの問い合わせ | awaiting | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
 | 確認を終えた問い合わせ | completed | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](#inquiryrecord) |
 | 閲覧範囲内の確認待ち総件数 | awaiting_count | 必須 | 整数 |
+| 閲覧範囲内の未回答総件数 | open_count | 任意 | 整数、既定値 `0` |
+| 閲覧範囲内の完了総件数 | completed_count | 任意 | 整数、既定値 `0` |
 
 <details><summary>JSON Schema</summary>
 
@@ -2341,6 +2360,16 @@
       },
       "title": "確認を終えた問い合わせ",
       "type": "array"
+    },
+    "completed_count": {
+      "default": 0,
+      "title": "閲覧範囲内の完了総件数",
+      "type": "integer"
+    },
+    "open_count": {
+      "default": 0,
+      "title": "閲覧範囲内の未回答総件数",
+      "type": "integer"
     },
     "unanswered": {
       "items": {
@@ -2590,6 +2619,8 @@
 | 続きの商品があるか | more_products | 必須 | 真偽値 |
 | 選んだ商品の利用記録 | history | 必須 | 配列 / [個別の利用記録（InterestEntry）](#interestentry) |
 | 続きの利用記録があるか | more_history | 必須 | 真偽値 |
+| 集計対象の商品総数 | product_count | 必須 | 整数 |
+| 選んだ商品の履歴総件数 | history_count | 必須 | 整数 |
 
 <details><summary>JSON Schema</summary>
 
@@ -2612,6 +2643,10 @@
       "title": "選んだ商品の利用記録",
       "type": "array"
     },
+    "history_count": {
+      "title": "選んだ商品の履歴総件数",
+      "type": "integer"
+    },
     "more_history": {
       "title": "続きの利用記録があるか",
       "type": "boolean"
@@ -2619,6 +2654,10 @@
     "more_products": {
       "title": "続きの商品があるか",
       "type": "boolean"
+    },
+    "product_count": {
+      "title": "集計対象の商品総数",
+      "type": "integer"
     },
     "products": {
       "items": {
@@ -2658,7 +2697,9 @@
     "products",
     "more_products",
     "history",
-    "more_history"
+    "more_history",
+    "product_count",
+    "history_count"
   ],
   "title": "商品利用状況の集計",
   "type": "object"

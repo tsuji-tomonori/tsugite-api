@@ -16,6 +16,7 @@ from components import chat_views
 from components.activity_filters import filters_view
 from components.controls import btn
 from components.list_layout import download_button
+from components.pagination import page_limit, pagination
 
 
 def request_link(request_id: str, path: str) -> None:
@@ -45,6 +46,13 @@ def logs_view(scope: str = "personal") -> None:
     rows = ctx["log_rows"]
     if not rows:
         t.p("条件に一致するアクセスログはありません。", classes="empty")
+        if offset := ctx.get("log_offset", 0):
+            pagination(
+                "アクセスログのページ",
+                offset // PAGE_SIZE + 1,
+                page_limit(offset, PAGE_SIZE, False, getattr(rows, "total", None)),
+                lambda n: log_page((n - 1) * PAGE_SIZE),
+            )
         return
     workspace = ctx.get("workspace", {})
     names = {u["id"]: u["name"] for u in workspace.get("units", [])}
@@ -90,12 +98,13 @@ def logs_view(scope: str = "personal") -> None:
                             with t.td():
                                 btn("業務操作履歴で照合", trace_lookup, row["request_id"], intent="view")
     offset = ctx.get("log_offset", 0)
-    with t.nav(classes="pager", aria_label="アクセスログのページ"):
-        if offset:
-            btn("前へ", log_page, max(0, offset - PAGE_SIZE), intent="view")
-        t.span(f"{offset + 1}～{offset + min(len(rows), PAGE_SIZE)}件", role="status")
-        if len(rows) > PAGE_SIZE:
-            btn("次へ", log_page, offset + PAGE_SIZE, intent="view")
+    pagination(
+        "アクセスログのページ",
+        offset // PAGE_SIZE + 1,
+        page_limit(offset, PAGE_SIZE, len(rows) > PAGE_SIZE, getattr(rows, "total", None)),
+        lambda n: log_page((n - 1) * PAGE_SIZE),
+        status=f"{offset + 1}～{offset + min(len(rows), PAGE_SIZE)}件",
+    )
 
 
 def detail_view() -> None:

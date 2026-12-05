@@ -9,6 +9,7 @@ from runtime.portal_ui import ctx, value
 
 from components.controls import btn, field
 from components.list_layout import result_table
+from components.pagination import page_limit, pagination
 
 
 async def refresh(
@@ -85,10 +86,14 @@ def interest_view() -> None:
                             )
                         for key in ("views", "visitors", "searches"):
                             t.td(str(product[key]))
-        if offset:
-            btn("前の商品", refresh, scope, days, offset - 25, intent="view")
-        if report["more_products"]:
-            btn("次の商品", refresh, scope, days, offset + 25, intent="view")
+        pagination(
+            "商品別の利用状況のページ",
+            offset // 25 + 1,
+            page_limit(offset, 25, report["more_products"], report.get("product_count")),
+            lambda n: refresh(scope, days, (n - 1) * 25),
+            previous="前の商品",
+            following="次の商品",
+        )
     if asset:
         with t.section(classes="box"):
             t.h2(name + "の閲覧・検索履歴")
@@ -102,27 +107,11 @@ def interest_view() -> None:
                         t.td("、".join(row["projects"]) or "所属なし")
                         t.td("詳細閲覧" if row["kind"] == "view" else "チャット検索")
                         t.td(row["question"] or "—")
-            if detail_offset:
-                btn(
-                    "前の履歴",
-                    refresh,
-                    scope,
-                    days,
-                    offset,
-                    asset,
-                    name,
-                    detail_offset - 25,
-                    intent="view",
-                )
-            if report["more_history"]:
-                btn(
-                    "次の履歴",
-                    refresh,
-                    scope,
-                    days,
-                    offset,
-                    asset,
-                    name,
-                    detail_offset + 25,
-                    intent="view",
-                )
+            pagination(
+                "閲覧・検索履歴のページ",
+                detail_offset // 25 + 1,
+                page_limit(detail_offset, 25, report["more_history"], report.get("history_count")),
+                lambda n: refresh(scope, days, offset, asset, name, (n - 1) * 25),
+                previous="前の履歴",
+                following="次の履歴",
+            )

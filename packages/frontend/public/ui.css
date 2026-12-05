@@ -204,7 +204,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .pending::before { content: "◷ "; }
 .approved::before { content: "✓ "; }
 .rejected::before, .revoked::before { content: "× "; }
-.pager { justify-content: flex-end; margin: 16px 0; }
+.pager { justify-content: center; margin: 16px 0; }
 .box, .empty, .audit-row { margin-block: var(--section-space); }
 .box h2 { margin-bottom: 16px; }
 .box .btn-grouping { margin-top: var(--action-gap); }
@@ -287,3 +287,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 }
 
 .tag-chip { border-radius: 1em; max-width: 100%; overflow-wrap: anywhere; }
+
+.pager .page-range { flex-basis: 100%; text-align: center; }
+.pager .btn, .page-current { min-width: 44px; padding-inline: 10px; }
+.page-current { display: inline-grid; place-items: center; min-height: var(--control-height); border-radius: 4px; background: var(--primary); color: var(--primary-ink); font-weight: 700; }

@@ -16,6 +16,7 @@ from runtime.portal_ui import action, ctx
 from components.controls import btn, field
 from components.list_layout import disclosure, result_table
 from components.member_identity import full_name_cell
+from components.pagination import pagination
 
 
 def invite_form(projects: Sequence[str], *, expanded: bool = False) -> None:
@@ -46,10 +47,10 @@ def members_view() -> None:
     with t.div(classes="list-tools"):
         invite_form(data["projects"])
     member_rows(data["items"], ctx["me"]["subject"])
-    if data["next"]:
-        btn("次のユーザー", member_page, data["next"], intent="view")
-    if ctx.get("member_cursor"):
-        btn("先頭に戻る", member_page, "", intent="view")
+    cursors = ctx.get("member_cursors", [""])
+    cursor = ctx.get("member_cursor", "")
+    current = cursors.index(cursor) + 1 if cursor in cursors else 1
+    pagination("登録ユーザーのページ", current, len(cursors), lambda n: member_page(cursors[n - 1]))
 
 
 def member_rows(rows: list[dict[str, Any]], subject: str) -> None:

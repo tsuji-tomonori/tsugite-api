@@ -82,7 +82,7 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
     window = portal_module("apis.messages").window
     monkeypatch.setattr(window, "crypto", SimpleNamespace(randomUUID=lambda: "abc"), raising=False)
     asyncio.run(portal_module("actions.inquiries").submit_inquiry())
-    assert api.await_args_list[-1].args == ("/inquiries?incoming=false&offset=0",)
+    assert api.await_args_list[-1].args == ("/inquiries?incoming=false&offset=0&numbered=true",)
     result = visible_text()
     assert "問い合わせを受け付けました。受付番号 abc" in result and "回答待ち" in result
     assert question in result

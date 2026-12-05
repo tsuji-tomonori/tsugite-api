@@ -6,7 +6,7 @@ GET `/api/notifications/count`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `badge_api_notifications_count_get` · [badge:71](../../../packages/backend/src/app/apis/tasks/notifications.py#L71)
+共通 · `badge_api_notifications_count_get` · [badge:78](../../../packages/backend/src/app/apis/tasks/notifications.py#L78)
 
 ## 入力
 
@@ -67,7 +67,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:34](../../../packages/backend/src/app/apis/tasks/notifications.py#L34) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:35](../../../packages/backend/src/app/apis/tasks/notifications.py#L35) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
