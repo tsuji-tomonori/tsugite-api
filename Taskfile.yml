@@ -84,7 +84,9 @@ tasks:
       - task: docs:infra:render
   docs:infra:render:
     desc: 合成済みCloudFormationテンプレートをMarkdownに変換
-    cmds: ['{{.RUN}} python -m packages.tools.design.infrastructure']
+    cmds:
+      - '{{.RUN}} python -m packages.tools.design.infrastructure'
+      - '{{.RUN}} python -m packages.tools.design.log_inventory'
   docs:crypto:
     desc: 認証実装と配信スタックから暗号技術台帳を生成
     cmds: ['{{.RUN}} python -m packages.tools.design.crypto_inventory']

@@ -46,7 +46,15 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 > 実装検証 test_writer_rejects_invalid_records test_log_document_matches_contract — 表示のみ：出力前の検証結果と、保存したログ項目表が型からの再生成結果と一致することを確認する。
 
+<!-- AC-07 -->
+管理者は、APIのメソッド・経路と配備するLambda関数から、出力され得るイベントと実装箇所を確認できる。登録されたAPI、配備設定、ログ出力の実装から一覧を再生成し、掲載版との差分を検査する。
+
+> 実装検証 test_route_and_lambda_log_inventory test_published_log_inventory — 表示のみ：API本体と前段の認可を区別し、標準構成から再生成したログ一覧が掲載版と一致することを確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/tools/tests/test_log_inventory.py::test_route_and_lambda_log_inventory`
+- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_published_log_inventory`
 
 - 受入テスト `packages/api-auth/tests/test_diagnostics.py::test_denial_audit_failure_reports_storage_error`
 - 受入テスト `tests/e2e/aws/test_lambda_alerts.py::test_sns_error_delivery`
@@ -75,3 +83,4 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 2026-12-04 利用者の削除と記録の照合先を組織・管理のAPIに合わせた。
 - 2026-12-04 AC-06 運用ログの出力と項目定義書を同じ型で照合し、独自形式の追加を検出する。
 - 2026-12-04 障害時の例外・関数版・処理対象を同じ通知まで照合し、拒否記録の保存障害で例外を取り違えないことを確認する。
+- 2026-12-05 AC-07 APIやLambdaごとの調査で、イベントの出力元を実装までたどれるようにした。
