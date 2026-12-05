@@ -3,6 +3,7 @@
 import os
 import time
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -141,3 +142,25 @@ def verify_board_snapshot(page, board) -> None:
         expect(cards).to_have_count(len(rows))
         for index, row in enumerate(rows):
             expect(cards.nth(index)).to_have_id("inquiry-" + row["inquiry_id"])
+
+
+def test_deployed_monthly_latency(signed_in_consumer) -> None:
+    """配備先の月間集計を専用利用者の画面から呼び出し、DBの応答と画面表示を照合する。"""
+    page, _ = signed_in_consumer
+    origin = portal_origin(os.environ["E2E_PORTAL_URL"])
+    month = datetime.now(UTC).strftime("%Y-%m")
+    page.goto(origin + "/#/metrics")
+    section = page.locator("section.box").filter(has=page.get_by_role("heading", name="月間p95応答時間"))
+    section.get_by_label("対象月").fill(month)
+    section.get_by_label("提供環境").select_option("sandbox")
+    with page.expect_response(lambda r: r.url.startswith(origin + "/api/metrics/monthly?")) as reply:
+        section.get_by_role("button", name="月間p95を集計").click()
+    response = reply.value
+    assert response.status == 200 and response.header_value("x-amz-cf-id")
+    result = response.json()
+    assert result["month"] == month and result["environment"] == "sandbox"
+    calls, p95 = result["calls"], result["p95_ms"]
+    assert isinstance(calls, int) and calls >= 0
+    assert (p95 is None) if calls == 0 else isinstance(p95, int) and p95 >= 0
+    measured = "該当なし" if p95 is None else f"{p95} ms"
+    expect(section).to_contain_text(f"月間p95 {measured}　対象 {calls}件")

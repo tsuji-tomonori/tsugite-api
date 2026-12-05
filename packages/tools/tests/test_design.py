@@ -146,6 +146,7 @@ def test_screen_api_usage_in_both_directions(tmp_path):
     assert "自分の申請（`mine`）" not in callers["/api/publication-requests", "GET"]
     assert not callers["/api/health", "GET"]
     assert "ログイン後の共通操作" in callers["/api/notifications/count", "GET"]
+    assert "ログイン後の共通操作" in callers["/api/catalog-page", "GET"]
     assert "ポータル起動" in callers["/api/config", "GET"]
     assert "APIクライアント（`console`）" in dynamic and "manual_request.send" in dynamic
 
@@ -213,6 +214,9 @@ def test_sqlalchemy_and_conditional_aws_writes():
         for _, table, _, _, _, detail in index.trace(["app.apis.provider.register.delete"]).effects
     )
     assert effects("app.integrations.spec_archive.archive_spec") == {("AWS", "s3", "C")}
+    assert ("AWS", "cognito-idp", "実行") in effects(
+        "app.apis.organization.browser_session.open_browser_session"
+    )
     invite = effects("app.apis.organization.members.invite")
     assert {("AWS", "cognito-idp", "C"), ("AWS", "cognito-idp", "D")} <= invite
 

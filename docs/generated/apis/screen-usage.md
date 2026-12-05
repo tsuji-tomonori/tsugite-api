@@ -62,7 +62,7 @@
 | 部署一覧（`workspace`） | [GET `/api/credential-limits/{kind}/{key}`](get-api-credential-limits-kind-key.md) API・組織単位のトークン有効期間上限を確認する<br>[PUT `/api/credential-limits/{kind}/{key}`](put-api-credential-limits-kind-key.md) API・組織単位のトークン有効期間上限を設定する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[DELETE `/api/workspace/memberships`](delete-api-workspace-memberships.md) 利用者の所属を解除する<br>[DELETE `/api/workspace/units/{key}`](delete-api-workspace-units-key.md) 未使用の部署・プロジェクトを削除する<br>[PUT `/api/workspace/units/{key}`](put-api-workspace-units-key.md) 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}/state`](put-api-workspace-units-key-state.md) 部署・プロジェクトの利用を停止または再開する<br>[POST `/api/workspace/units/{key}/transfer`](post-api-workspace-units-key-transfer.md) 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[GET `/api/workspace/units/{key}/usage`](get-api-workspace-units-key-usage.md) 部署・プロジェクトの所属者とAPI利用実績を取得する |
 | ポータル起動 | [POST `/api/auth/session`](post-api-auth-session.md) ログインしたブラウザーに画面用セッションを発行する<br>[GET `/api/config`](get-api-config.md) ポータルのログイン設定を取得する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する |
 | ログイン | [POST `/api/auth/session`](post-api-auth-session.md) ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/demo/{persona}`](post-api-demo-persona.md) デモ利用者としてログインする<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する |
-| ログイン後の共通操作 | [DELETE `/api/auth/session`](delete-api-auth-session.md) ブラウザーの画面用セッションを終了する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/notifications/count`](get-api-notifications-count.md) 未読の通知件数を取得する |
+| ログイン後の共通操作 | [DELETE `/api/auth/session`](delete-api-auth-session.md) ブラウザーの画面用セッションを終了する<br>[GET `/api/catalog-page`](get-api-catalog-page.md) カタログのAPIをページ単位で取得する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/notifications/count`](get-api-notifications-count.md) 未読の通知件数を取得する |
 
 ## API別
 
@@ -95,7 +95,7 @@
 | [POST `/api/auth/session`](post-api-auth-session.md) ログインしたブラウザーに画面用セッションを発行する | ポータル起動<br>ログイン |
 | [POST `/api/auth/token`](post-api-auth-token.md) クライアント認証情報をアクセストークンに交換する | 検出なし |
 | [GET `/api/catalog-interest`](get-api-catalog-interest.md) 商品ごとの閲覧人数・回数とチャット検索の質問を確認する | 商品利用状況（`catalog-interest`） |
-| [GET `/api/catalog-page`](get-api-catalog-page.md) カタログのAPIをページ単位で取得する | APIカタログ（`catalog`）<br>提供するAPI（`inventory`） |
+| [GET `/api/catalog-page`](get-api-catalog-page.md) カタログのAPIをページ単位で取得する | APIカタログ（`catalog`）<br>提供するAPI（`inventory`）<br>ログイン後の共通操作 |
 | [GET `/api/chat`](get-api-chat.md) チャットの回答を取得する | 監査履歴詳細（`audit-logs/`）<br>チャット（`home`）<br>アクセスログ詳細（`logs/`） |
 | [POST `/api/chat`](post-api-chat.md) チャットの質問を受け付ける | 監査履歴詳細（`audit-logs/`）<br>チャット（`home`）<br>アクセスログ詳細（`logs/`） |
 | [GET `/api/config`](get-api-config.md) ポータルのログイン設定を取得する | ポータル起動 |
