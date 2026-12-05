@@ -83,7 +83,9 @@ def raw_sql(sql):
                 yield (".".join(part.sql() for part in table.parts), op if table is target else "R")
 
 
-def aws_action(operation):
+def aws_action(service, operation):
+    if (service, operation) == ("cognito-idp", "initiate_auth"):
+        return "実行"
     verb = operation.removeprefix("admin_").split("_")[0]
     return {
         "get": "R",
@@ -377,7 +379,7 @@ class SourceIndex:
                 for svc in service(part.func.value):
                     action = part.func.attr
                     detail = action
-                    op = aws_action(action)
+                    op = aws_action(svc, action)
                     options = {kw.arg: literal(kw.value) for kw in part.keywords}
                     if (svc, action, options.get("IfNoneMatch")) == ("s3", "put_object", "*"):
                         op = "C"

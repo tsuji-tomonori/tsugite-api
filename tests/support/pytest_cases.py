@@ -7,7 +7,7 @@ import pytest
 
 from tests.architecture.core.case_text import is_japanese_case_text
 
-pytest_plugins = ("tests.support.item_observations",)
+pytest_plugins = ("tests.support.item_observations", "tests.support.screen_traffic")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

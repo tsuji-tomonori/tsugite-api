@@ -48,6 +48,8 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_screen_usage.py::test_observed_screen_usage` / `observed-audit.png`
+
 - 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
@@ -82,3 +84,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-05 AC-07 画面の追加・変更を仕様書に反映し、閲覧権限と操作例を同じページで確認できるようにした。
 - 2026-12-05 AC-01 移管先に追加する行の型と、単純削除では到達しない移管処理を区別してCRUD表に反映する。
 - 2026-12-05 AC-09 画面またはAPIの変更が影響する箇所を、フロントエンドとバックエンドの実装から双方向に確認できるようにした。
+- 2026-12-05 AC-01・AC-09 規則変更なし：Cognitoの認証実行を分類し、申請・監査画面の通信を静的候補と照合する。
