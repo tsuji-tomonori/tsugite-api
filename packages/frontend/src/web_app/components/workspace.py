@@ -13,7 +13,7 @@ from runtime.portal_ui import ctx
 
 from components import credential_views
 from components import workspace_views as directory
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.page_heading import page_heading
 from components.workspace_members import affiliation_editor, members_view
 from components.workspace_monitor import monitoring_view
@@ -64,7 +64,7 @@ class UnitView:
 
 def monitor_link(root: str, identifier: str) -> None:
     """対象のモニタリングを開くリンクを表示する。"""
-    directory.link("モニタリング", directory.url(root, "monitor", identifier), button=True)
+    link("モニタリング", directory.url(root, "monitor", identifier), button=True)
 
 
 def detail_panel(target: UnitView) -> None:
@@ -74,9 +74,7 @@ def detail_panel(target: UnitView) -> None:
         t.p(directory.unit_state(unit, target.by_id))
     with t.div(classes="btn-grouping"):
         if target.data["admin"]:
-            directory.link(
-                kind_label(root)[1] + "を編集", directory.url(root, "edit", unit["id"]), button=True
-            )
+            link(kind_label(root)[1] + "を編集", directory.url(root, "edit", unit["id"]), button=True)
         if target.managed:
             monitor_link(root, unit["id"])
     members_view(root, unit, target.data)
@@ -140,7 +138,7 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
     ):
         directory.list_view(root, label, kind, data, by_id, paths, int(parts[1]) if parts else 1)
         return
-    directory.link(label + "一覧に戻る", root)
+    link(label + "一覧に戻る", root)
     if parts == ["create"] and data["admin"]:
         directory.unit_editor(root, kind, label, by_id, paths)
         return
@@ -156,7 +154,7 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
     if parts[0] == "detail" and len(parts) == 2:
         detail_panel(target)
         return
-    directory.link("詳細に戻る", directory.url(root, "detail", unit["id"]))
+    link("詳細に戻る", directory.url(root, "detail", unit["id"]))
     # 旧URLやパーセント符号化された操作名でも同じ権限検査を通す。
     panel = draw or {"edit": edit_panel, "monitor": monitor_panel, "member": affiliation_panel}.get(
         parts[0]

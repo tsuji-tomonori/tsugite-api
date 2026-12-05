@@ -22,7 +22,7 @@ def test_notification_recipient_dropdown_uses_display_names(
             "known_project_labels": {"finance": label, "supply": "名称未登録（supply）"},
         },
     )
-    _, dom = render(page.notices_view)
+    _, dom = render(page.notice_create)
     assert [
         (o.getAttribute("value"), o.firstChild.data) for o in dom.getElementsByTagName("option")
     ] == [
@@ -43,7 +43,7 @@ def test_notification_recipient_dropdown_uses_display_names(
             }
         ],
     )
-    _, dom = render(page.notices_view)
+    _, dom = render(page.notice_create)
     option = dom.getElementsByTagName("option")[0]
     assert option.getAttribute("value") == "stock/finance/sandbox"
     assert option.firstChild.data == f"在庫照会 · {label} · 検証"

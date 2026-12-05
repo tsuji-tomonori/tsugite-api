@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 84操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 84操作と画面 53件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。
 
@@ -18,7 +18,7 @@
 permit(principal is User, action == Action::"admin", resource is Portal) when { principal.admin };
 ```
 
-対象画面　`departments/create`、`member-profile/`、`members`、`metadata/`、`projects/create`
+対象画面　`departments/create`、`member-profile/`、`members`、`members/create`、`metadata/`、`projects/create`
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -92,7 +92,7 @@ permit(principal is User, action == Action::"manage_grants", resource is Portal)
 permit(principal is User, action == Action::"member", resource is Portal);
 ```
 
-対象画面　`alerts`、`api/`、`apply/`、`attributes/`、`audit`、`catalog`、`console`、`console-history`、`console/`、`dashboard`、`departments`、`departments/`、`departments/edit/`、`departments/member/`、`departments/monitor/`、`guide`、`guide/`、`home`、`inbox`、`inquiries`、`keys`、`logs`、`logs/`、`metadata`、`metrics`、`mine`、`notifications`、`profile`、`projects`、`projects/`、`projects/edit/`、`projects/member/`、`projects/monitor/`、`tasks`、`tasks/`、`workspace`
+対象画面　`alerts`、`alerts/create`、`api/`、`apply/`、`attributes/`、`audit`、`catalog`、`console`、`console-history`、`console/`、`dashboard`、`departments`、`departments/`、`departments/edit/`、`departments/member/`、`departments/monitor/`、`guide`、`guide/`、`home`、`inbox`、`inquiries`、`inquiries/create`、`keys`、`keys/create`、`logs`、`logs/`、`metadata`、`metrics`、`mine`、`notifications`、`notifications/create`、`profile`、`projects`、`projects/`、`projects/edit/`、`projects/member/`、`projects/monitor/`、`tasks`、`tasks/`、`workspace`
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |

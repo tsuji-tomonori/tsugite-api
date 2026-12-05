@@ -23,6 +23,7 @@ module portalaccess {
         "departments/create",
         "member-profile/",
         "members",
+        "members/create",
         "metadata/",
         "projects/create"
       )},
@@ -97,6 +98,7 @@ module portalaccess {
         "PUT /api/workspace/units/{key}/state"
       ), screens: Set(
         "alerts",
+        "alerts/create",
         "api/",
         "apply/",
         "attributes/",
@@ -116,13 +118,16 @@ module portalaccess {
         "home",
         "inbox",
         "inquiries",
+        "inquiries/create",
         "keys",
+        "keys/create",
         "logs",
         "logs/",
         "metadata",
         "metrics",
         "mine",
         "notifications",
+        "notifications/create",
         "profile",
         "projects",
         "projects/",

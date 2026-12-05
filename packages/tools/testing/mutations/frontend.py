@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "frontend",
+        "キー作成のリンクを一覧自身に戻す",
+        "packages/frontend/src/web_app/components/credential_views.py",
+        'link("APIキーを作成", "keys/create", button=True)',
+        'link("APIキーを作成", "keys", button=True)',
+        "packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method",
+    ),
+    Mutation(
         "task-board",
         "要対応と担当中の絞り込みを取り違える",
         "packages/frontend/src/web_app/components/task_board.py",

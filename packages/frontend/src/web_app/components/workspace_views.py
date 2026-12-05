@@ -8,13 +8,12 @@ from urllib.parse import quote
 
 from apis import client
 from apis import organization as organization_api
-from content.button_style import button_classes
 from js import window
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import action, ctx, value
+from runtime.portal_ui import ctx, value
 
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.list_layout import result_table
 
 PAGE_SIZE = 10
@@ -28,12 +27,6 @@ def url(root: str, *parts: str | int) -> str:
 def endpoint(unit: dict[str, Any]) -> str:
     """組織に対応するAPIパスを作る。"""
     return "/workspace/units/" + quote(unit["id"], safe="")
-
-
-def link(label: str, path: str, *, button: bool = False) -> None:
-    """組織画面へのリンクを描画する。"""
-    attrs = {"classes": button_classes("view")} if button else {}
-    t.a(label, href="#/" + path, on_click=action(go, path), **attrs)
 
 
 def ancestors(unit: dict[str, Any] | None, by_id: dict[str, dict[str, Any]]) -> Iterator[dict[str, Any]]:
