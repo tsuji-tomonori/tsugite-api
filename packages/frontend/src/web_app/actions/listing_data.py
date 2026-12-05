@@ -54,13 +54,14 @@ async def review_publication(
 async def load_listing(page: str) -> None:
     """詳細・権限・利用申請を読み込む。"""
     ctx["detail"] = None
-    ctx["detail"] = await products_api.asset(page.split("/", 1)[1])
+    asset = await products_api.asset(page.split("/", 1)[1])
     ctx["keys"] = await access_api.keys()
-    if ctx["detail"]["owner"] in ctx["me"]["owners"]:
-        ctx["op_policy"] = await products_api.operations(ctx["detail"]["id"])
+    if asset["owner"] in ctx["me"]["owners"]:
+        ctx["op_policy"] = await products_api.operations(asset["id"])
         ctx["policy"], ctx["policy_directory"] = await asyncio.gather(
-            products_api.policy(ctx["detail"]["id"]), organization_api.workspace()
+            products_api.policy(asset["id"]), organization_api.workspace()
         )
     if page.startswith("edit/"):
         ctx["publication_policy"] = await products_api.publication_policy()
-    ctx["rights"] = await access_api.asset_requests(ctx["detail"]["id"])
+    ctx["rights"] = await access_api.asset_requests(asset["id"])
+    ctx["detail"] = asset

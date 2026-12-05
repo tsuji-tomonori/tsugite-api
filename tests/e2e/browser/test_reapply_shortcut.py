@@ -45,3 +45,38 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
     expect(listing).to_contain_text("棚卸対象は倉庫在庫")
     expect(listing).to_contain_text("承認待ち")
     assert api.post(url + "/requests", headers=user, json=form).status_code == 409
+
+
+def test_application_status_by_target(portal_session: PortalSession) -> None:
+    """承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。"""
+    api, page, capture = portal_session
+    owner, user = headers(api, "provider"), headers(api, "consumer")
+    url, asset = publish(api, owner, FORM)
+    api.post(
+        url + "/requests",
+        headers=user,
+        json={"project": "finance", "environment": "sandbox", "reason": "月末の棚卸し"},
+    ).raise_for_status()
+    open_portal(api, page, "利用チーム")
+    base = str(api.base_url).rstrip("/") + "/#/"
+    page.goto(base + "api/" + asset["id"])
+    expect(page.get_by_text("finance · 検証 · 承認待ち")).to_be_visible()
+    expect(page.get_by_role("link", name="利用申請へ進む", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="検証の利用申請", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="別の環境・申請対象を選ぶ")).to_be_visible()
+    page.goto(base + "apply/" + asset["id"] + "?env=sandbox")
+    submit = page.get_by_role("button", name="申請する", exact=True)
+    expect(page.get_by_text("承認待ち", exact=True)).to_be_visible()
+    expect(submit).to_be_hidden()
+    capture(page, "application-pending", "承認待ちの対象には申請の状態と確認先を表示")
+    page.locator("#environment").select_option("production")
+    expect(submit).to_be_visible()
+    page.locator("#environment").select_option("sandbox")
+    expect(submit).to_be_hidden()
+    page.locator("#grant-kind").select_option("personal")
+    expect(submit).to_be_visible()
+    page.locator("#grant-kind").select_option("project")
+    expect(submit).to_be_hidden()
+    page.locator("#project").select_option(label="個人ワークスペース")
+    expect(page.locator("#grant-kind")).to_have_value("personal")
+    expect(submit).to_be_visible()

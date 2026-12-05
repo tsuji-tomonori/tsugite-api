@@ -426,9 +426,9 @@ class ScreenCalls:
                         else:
                             env[target.id] = self.value(scope, node.value, env)
                     elif isinstance(target, ast.Tuple) and isinstance(node.value, ast.Tuple):
-                        for item, expr in zip(target.elts, node.value.elts):
-                            if isinstance(item, ast.Name):
-                                env[item.id] = self.value(scope, expr, env)
+                        for element, expr in zip(target.elts, node.value.elts):
+                            if isinstance(element, ast.Name):
+                                env[element.id] = self.value(scope, expr, env)
                     elif (
                         isinstance(target, ast.Tuple)
                         and len(target.elts) == 2
@@ -525,7 +525,7 @@ class ScreenCalls:
 def screen_usage(routes, root=WEB):
     index = SourceIndex([root])
     labels = {}
-    usages = {}
+    usages: dict[str, set[tuple[str, str]]] = {}
     unresolved = defaultdict(set)
 
     permissions = bindings("screens")

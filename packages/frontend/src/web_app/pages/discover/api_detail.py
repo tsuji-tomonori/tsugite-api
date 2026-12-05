@@ -37,7 +37,7 @@ SCREENS = (
             "operations": lambda: operation_views.provider_view(
                 example.ASSET, example.OPERATIONS, field, btn, load
             ),
-            "apply-link": lambda: docs_actions(example.ASSET),
+            "apply-link": lambda: docs_actions(example.ASSET, example.USER, []),
             "invoke": lambda: invocation_example(issued=True),
             "trial": lambda: invocation_example(issued=False),
         },
