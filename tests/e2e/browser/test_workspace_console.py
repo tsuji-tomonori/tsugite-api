@@ -10,8 +10,9 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image, guide_image
+from tests.support.screenshots import capture_image
 
 
 def menu(page: Page, label: str | re.Pattern[str]) -> None:
@@ -60,13 +61,13 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
                 label = "部署" if kind == "department" else "プロジェクト"
                 menu(admin, label)
                 if identifier == "accounts":
-                    guide_image(admin.get_by_role("link", name=label + "を作成"), "organization-1")
+                    guide_page(admin.get_by_role("link", name=label + "を作成"), "organization-1")
                 admin.get_by_role("link", name=label + "を作成").click()
                 admin.get_by_label("名称", exact=True).fill(name)
                 admin.get_by_label("識別子", exact=True).fill(identifier)
                 admin.get_by_label("親部署").select_option(parent)
                 if identifier == "accounts":
-                    guide_image(admin.get_by_label("名称", exact=True), "organization-2")
+                    guide_page(admin.get_by_label("名称", exact=True), "organization-2")
                 admin.get_by_role("button", name="保存", exact=True).click()
                 expect(admin.get_by_role("heading", name=re.compile(name + "$"))).to_be_visible()
 
@@ -113,11 +114,11 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
                 else:
                     admin.get_by_role("link", name="メンバーを追加").click()
                     if unit == "business":
-                        guide_image(admin.get_by_label("ユーザー", exact=True), "organization-3")
+                        guide_page(admin.get_by_label("ユーザー", exact=True), "organization-3")
                     admin.get_by_label("ユーザー", exact=True).select_option("consumer")
                 admin.get_by_label("役職", exact=True).fill(title)
                 if unit == "business":
-                    guide_image(admin.get_by_label("役職", exact=True), "organization-4")
+                    guide_page(admin.get_by_label("役職", exact=True), "organization-4")
                 admin.get_by_label("管理権限").select_option("yes")
                 with admin.expect_response(
                     lambda r: r.url.endswith("/workspace/memberships") and r.request.method == "PUT"
@@ -159,13 +160,13 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
 
             menu(leader, "部署")
             leader.get_by_role("link", name="事業本部", exact=True).click()
-            guide_image(leader.get_by_role("link", name="モニタリング"), "suspend-1")
+            guide_page(leader.get_by_role("link", name="モニタリング"), "suspend-1")
             leader.get_by_role("link", name="モニタリング").click()
             expect(leader.get_by_role("heading", name="部署のモニタリング")).to_be_visible()
             expect(leader.get_by_role("meter").first).to_have_attribute("value", "1")
             capture(leader, "usage", "本部リーダーがプロジェクト別・API別の利用件数を確認")
             leader.get_by_role("link", name="詳細に戻る").click()
-            guide_image(leader.get_by_role("button", name="利用を停止"), "suspend-2")
+            guide_page(leader.get_by_role("button", name="利用を停止"), "suspend-2")
             leader.get_by_role("button", name="利用を停止").click()
             expect(leader.get_by_role("button", name="利用を再開")).to_be_visible()
             menu(leader, "部署")
@@ -176,7 +177,7 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             capture(leader, "stopped", "上位部署の利用停止が配下の経理部に反映された状態")
             assert api.get(path, headers=call_headers).status_code in (403, 423)
             leader.get_by_role("link", name="事業本部", exact=True).click()
-            guide_image(leader.get_by_role("button", name="利用を再開"), "suspend-3")
+            guide_page(leader.get_by_role("button", name="利用を再開"), "suspend-3")
             leader.get_by_role("button", name="利用を再開").click()
             expect(leader.get_by_role("button", name="利用を停止")).to_be_visible()
             assert api.get(path, headers=call_headers).status_code == 200

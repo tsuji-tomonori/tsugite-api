@@ -191,7 +191,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（110項目）
+### アーキテクチャ（109項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -280,7 +280,6 @@
 | 新規項目の未登録、他項目の流用、固定値による上書き、見出し欠落を拒否する。 | — | [test_input_model_rejects_bypasses](../../../tests/architecture/frontend/test_input_labels.py#L189) |
 | 保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。 | — | [test_listing_required_fields_match_save_contract](../../../tests/architecture/frontend/test_input_labels.py#L202) |
 | 編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。 | — | [test_edit_routes_have_rendered_cases](../../../tests/architecture/frontend/test_input_labels.py#L217) |
-| 起動画面が読む静的資材と全手順の画像を照合し、参照のないファイルと参照先の欠落を検出する。 | — | [test_public_files_match_portal_references](../../../tests/architecture/frontend/test_public_assets.py#L25) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
@@ -921,8 +920,8 @@
 | コミットだけの変更、単独の関数変更、共有Layer変更で発行対象と切り戻し先を照合する。 | — | [test_published_versions_follow_only_their_function_inputs](../../../packages/infra/tests/test_cdk_regression.py#L269) |
 | 指定した公開版だけを固定し、移行用・未知の関数・複数指定・不正な番号を拒否する。 | — | [test_rollback_alias_selects_one_published_version](../../../packages/infra/tests/test_cdk_regression.py#L330) |
 | 標準構成の全LambdaとAPIからログ一覧を再生成し、掲載版との相違を検出する。 | — | [test_published_log_inventory](../../../packages/infra/tests/test_cdk_regression.py#L353) |
-| 常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。 | — | [test_cost_drivers_are_bounded](../../../packages/infra/tests/test_cost.py#L11) |
-| チャット処理と3モデルを分離し、予約枠を要求せず所定のメモリと作業領域で実行する。 | — | [test_chat_uses_separate_on_demand_python_functions](../../../packages/infra/tests/test_cost.py#L40) |
+| 常時稼働の構成を置かず、Lambdaのメモリ・タイムアウトとログ保存期間を制限する。 | — | [test_cost_drivers_are_bounded](../../../packages/infra/tests/test_cost.py#L13) |
+| チャット処理と3モデルを分離し、予約枠を要求せず所定のメモリと作業領域で実行する。 | — | [test_chat_uses_separate_on_demand_python_functions](../../../packages/infra/tests/test_cost.py#L45) |
 | 非公開S3、呼び出しの認可、キャッシュと配信の設定が設計どおりである | — | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
 | すべてのリソースに管理情報を付け、タグ対応リソースには同じ値を付ける | サンプル付きの標準構成を検証<br>独自プロジェクト構成を検証 | [test_every_resource_has_ownership](../../../packages/infra/tests/test_stack.py#L174) |
 | 既存リソースの論理IDと分割後の所属が対応する | — | [test_existing_resources_keep_their_logical_ids](../../../packages/infra/tests/test_stack.py#L239) |
@@ -1007,7 +1006,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L239) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L280) |
 
-### 開発ツール（218項目）
+### 開発ツール（220項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1136,6 +1135,8 @@
 | 二つ目の操作の要件欠落を検出し、廃止操作にも変更原本内の受入先を求める。 | — | [test_each_changed_operation_requires_its_acceptance](../../../packages/tools/tests/test_operation_requirements.py#L15) |
 | 参照モデルの制約と公開関数の処理を識別し、公開対象外のルートを除外する。 | — | [test_contract_includes_referenced_schema_and_handler](../../../packages/tools/tests/test_operation_requirements.py#L32) |
 | 両コミットを別の作業ツリーで読み取り、未対応の追加操作で失敗しても比較元を片付ける。 | — | [test_compare_uses_the_merge_base_and_cleans_worktree](../../../packages/tools/tests/test_operation_requirements.py#L58) |
+| 標準構成の上限件数が税込500円に収まり、もう1件で予算を超える。 | — | [test_monthly_performance_budget](../../../packages/tools/tests/test_performance_budget.py#L11) |
+| 予算・p95・成功率・母数を満たす試行だけから最大の成功件数毎秒を表示する。 | — | [test_measured_performance_budget](../../../packages/tools/tests/test_performance_budget.py#L25) |
 | 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L13) |
 | mainの公開ジョブだけが専用環境を使い、Gitの認証と成果物の読み取りを分離する。 | — | [test_evidence_publish_credentials](../../../packages/tools/tests/test_publish_evidence.py#L163) |
 | 生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。 | — | [test_artifacts_upload_after_masking](../../../packages/tools/tests/test_publish_evidence.py#L196) |

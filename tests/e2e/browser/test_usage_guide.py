@@ -58,7 +58,6 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             expect(steps.first).to_be_visible()
             assert steps.count() > 1 and steps.count() == preview.count()
             for step in steps.all():
-                step.locator("figure summary").first.click()
                 sample = step.locator("figure .guide-preview")
                 assert sample.evaluate("el => el.inert")
                 for target_node in sample.locator("[data-guide-target]").all():
@@ -144,15 +143,10 @@ def test_guide_walkthrough(
         for number, step in enumerate(guide.walkthrough, 1):
             item = steps.nth(number - 1)
             expect(item.locator(":scope > p")).to_have_text(step.instruction)
-            image = item.get_by_role("img", name=step.location, exact=True)
-            image.scroll_into_view_if_needed()
-            expect(image).to_have_js_property("complete", True)
-            assert image.evaluate(
-                "el => el.naturalWidth > 0 && el.width <= el.parentElement.clientWidth"
-            )
-            toggle = item.locator("figure summary").first
-            expect(toggle).to_have_text(f"手順{number}　{step.location}（赤枠で操作箇所を確認）")
-            toggle.click()
+            expect(item.locator("figcaption")).to_contain_text(step.location)
+            link = item.get_by_role("link", name=f"{step.location}の画面全体を表示（別タブ）")
+            expect(link).to_have_attribute("href", f"/guide-pages/{guide.id}-{number}.html#guide-target")
+            expect(link).to_have_attribute("target", "_blank")
             preview = item.locator("figure .guide-preview")
             assert preview.evaluate("el => el.inert")
             for target in step.targets:
@@ -160,15 +154,6 @@ def test_guide_walkthrough(
                 expect(control).to_be_visible()
                 expect(control).to_have_css("outline-style", "solid")
                 expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
-            toggle.click()
-        if guide.id == "apply":
-            with page.expect_popup() as opened:
-                steps.first.get_by_role("link").click()
-            original = opened.value
-            expect(original.locator("img")).to_have_attribute(
-                "src", re.compile(r"/guide-screens/apply-1.jpg$")
-            )
-            original.close()
         expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
         capture_image(request.node, f"guide/{guide.id}", article, "walkthrough", guide.title)
         entry = article.get_by_role("button", name=re.compile(r"^「.+」を開く$"))

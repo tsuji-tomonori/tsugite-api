@@ -122,14 +122,14 @@ jobs:
           uv python install 3.15
           uv sync --locked --all-packages
 
-      - name: 同じコミットのブラウザーで撮影したマニュアル画像を取り込む
+      - name: 同じコミットの業務画面から生成した閲覧用HTMLを取り込む
         if: steps.current.outputs.deploy == 'true'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: guide-screens
+          name: guide-pages
           run-id: ${{ needs.verify-merge.outputs.verify_run }}
           github-token: ${{ github.token }}
-          path: packages/frontend/public/guide-screens
+          path: artifacts/guide-pages
 
       - name: Authenticate to AWS using OIDC
         if: steps.current.outputs.deploy == 'true'
@@ -141,6 +141,8 @@ jobs:
 
       - name: Deploy the CDK stack and run its database migration
         if: steps.current.outputs.deploy == 'true'
+        env:
+          TSUGITE_VERIFIED_GUIDE_PAGES: artifacts/guide-pages
         run: uv run --locked --all-packages python -m packages.tools.operations.manage deploy --require-approval never --outputs-file "$RUNNER_TEMP/stack-outputs.json"
 
       - name: 関数ごとの公開番号とコミットを読み取る

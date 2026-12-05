@@ -481,8 +481,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: needs.browser.result == 'success'
         with:
-          name: guide-screens
-          path: artifacts/guide-screens/*.jpg
+          name: guide-pages
+          path: artifacts/guide-pages/*.html
           if-no-files-found: error
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.emulator.result == 'success'

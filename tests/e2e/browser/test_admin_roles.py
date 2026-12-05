@@ -5,8 +5,9 @@ import os
 from playwright.sync_api import expect, sync_playwright
 
 from tests.e2e.browser.test_workspace_console import menu
+from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image, guide_image
+from tests.support.screenshots import capture_image
 
 
 def test_manage_admin_role(tmp_path, request):
@@ -20,7 +21,7 @@ def test_manage_admin_role(tmp_path, request):
         page.get_by_role("button", name="管理者", exact=True).click()
         menu(page, "ユーザー管理")
         row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name="provider"))
-        guide_image(row.get_by_role("button", name="管理者権限を付与"), "member-4")
+        guide_page(row.get_by_role("button", name="管理者権限を付与"), "member-4")
         row.get_by_role("button", name="管理者権限を付与").click()
         expect(row.get_by_role("cell", name="あり", exact=True)).to_be_visible()
         capture_image(

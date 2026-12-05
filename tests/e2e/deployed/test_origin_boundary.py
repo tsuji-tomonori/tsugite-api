@@ -30,15 +30,15 @@ def test_sample_gateway_requires_signature():
     assert response.status_code == 403
 
 
-def test_deployed_guide_screens():
-    """全手順の原寸リンクが、配備元と同じJPEGをCloudFrontから返す。"""
+def test_deployed_guide_pages():
+    """全手順のリンクから、検証済みの閲覧用HTMLをCloudFront経由で開ける。"""
     outputs = json.loads(Path(os.environ["STACK_OUTPUTS"]).read_text())["TsugiteApi"]
-    source = Path("packages/frontend/public/guide-screens")
+    source = Path("artifacts/guide-pages")
     with httpx.Client(base_url=outputs["PortalUrl"], timeout=30) as client:
         for guide in GUIDES:
             for number in range(1, len(guide.walkthrough) + 1):
-                name = f"{guide.id}-{number}.jpg"
-                image = client.get(f"/guide-screens/{name}")
-                assert image.status_code == 200, name
-                assert image.headers.get("content-type", "").split(";")[0] == "image/jpeg", name
-                assert image.content == (source / name).read_bytes(), name
+                name = f"{guide.id}-{number}.html"
+                response = client.get(f"/guide-pages/{name}")
+                assert response.status_code == 200, name
+                assert response.headers["content-type"].split(";")[0] == "text/html", name
+                assert response.content == (source / name).read_bytes(), name

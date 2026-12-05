@@ -282,10 +282,10 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
-        "全手順に最初の画面写真を使う",
+        "全手順を最初のHTML画面例に結び付ける",
         "packages/frontend/src/web_app/components/guide_preview.py",
-        "/{article_id}-{number}.jpg",
-        "/{article_id}-1.jpg",
+        "/{article_id}-{number}.html",
+        "/{article_id}-1.html",
         "packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps",
     ),
     Mutation(

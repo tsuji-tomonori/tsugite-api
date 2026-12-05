@@ -2,7 +2,7 @@
 
 # 画面仕様書
 
-ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例のリンクから、ガイドで使用するスクリーンショットを開けます。
+ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
 
 ## ログイン
 
@@ -31,8 +31,8 @@
 
 **関連する操作例**
 
-- ［APIカタログ］の［検索条件］を開いて用途や操作名を入力し、必要なら［提供環境］を選んで［検索］を押します。 [APIを探して利用を申請する・手順1の画面](../../packages/frontend/public/guide-screens/apply-1.jpg)
-- 一覧のAPI名を開き、［API Docs］の操作一覧で目的の操作があることを確認します。 [APIを探して利用を申請する・手順2の画面](../../packages/frontend/public/guide-screens/apply-2.jpg)
+- ［APIカタログ］の［検索条件］を開いて用途や操作名を入力し、必要なら［提供環境］を選んで［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
+- 一覧のAPI名を開き、［API Docs］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
 
 <a name="screen-api/"></a>
 
@@ -45,20 +45,20 @@
 
 **関連する操作例**
 
-- APIの詳細で［利用申請へ進む］を押します。 [APIを探して利用を申請する・手順3の画面](../../packages/frontend/public/guide-screens/apply-3.jpg)
-- ［API Docs］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 [API Docsからリクエストを送る・手順2の画面](../../packages/frontend/public/guide-screens/invoke-2.jpg)
-- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 [API Docsからリクエストを送る・手順3の画面](../../packages/frontend/public/guide-screens/invoke-3.jpg)
-- 利用できる認証情報がある場合は［認証して実行］を押します。 [API Docsからリクエストを送る・手順4の画面](../../packages/frontend/public/guide-screens/invoke-4.jpg)
-- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 [API Docsからリクエストを送る・手順5の画面](../../packages/frontend/public/guide-screens/invoke-5.jpg)
-- 公開範囲を限定するときは下書きで保存し、詳細画面の［公開範囲と承認ルール］を設定してから［公開申請する］を押します。 [APIを下書き登録して公開する・手順6の画面](../../packages/frontend/public/guide-screens/publish-6.jpg)
-- ［公開範囲と承認ルール］を開きます。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 [公開先を絞る・承認を自動化する・手順1の画面](../../packages/frontend/public/guide-screens/visibility-1.jpg)
-- 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 [公開先を絞る・承認を自動化する・手順2の画面](../../packages/frontend/public/guide-screens/visibility-2.jpg)
-- ［公開・承認条件を保存］を押します。 [公開先を絞る・承認を自動化する・手順3の画面](../../packages/frontend/public/guide-screens/visibility-3.jpg)
-- ［利用者ごとの操作権限］を開き、人を選んで［権限を表示］を押します。 [利用者ごとに参照だけを許可する・手順1の画面](../../packages/frontend/public/guide-screens/operations-1.jpg)
-- ［参照だけを選ぶ］を押し、許可したいメソッドとパスにチェックがあることを確認します。 [利用者ごとに参照だけを許可する・手順2の画面](../../packages/frontend/public/guide-screens/operations-2.jpg)
-- ［選んだ操作を保存］を押します。すべて外して保存すると、その人の呼び出しが停止します。 [利用者ごとに参照だけを許可する・手順3の画面](../../packages/frontend/public/guide-screens/operations-3.jpg)
-- ［提供するAPI］で対象のAPI名を開き、［内容を編集］を押します。 [公開中のAPIの説明や仕様を変更する・手順1の画面](../../packages/frontend/public/guide-screens/edit-1.jpg)
-- 詳細で掲載状態と仕様を確認します。下書きに戻った場合は、［公開申請する］を押します。公開が承認されたら、利用権が終了した利用者に再申請を案内します。 [公開中のAPIの説明や仕様を変更する・手順3の画面](../../packages/frontend/public/guide-screens/edit-3.jpg)
+- APIの詳細で［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［API Docs］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API Docsからリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API Docsからリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 利用できる認証情報がある場合は［認証して実行］を押します。 API Docsからリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API Docsからリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 公開範囲を限定するときは下書きで保存し、詳細画面の［公開範囲と承認ルール］を設定してから［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［公開範囲と承認ルール］を開きます。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 公開先を絞る・承認を自動化する・手順1（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 公開先を絞る・承認を自動化する・手順2（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［公開・承認条件を保存］を押します。 公開先を絞る・承認を自動化する・手順3（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［利用者ごとの操作権限］を開き、人を選んで［権限を表示］を押します。 利用者ごとに参照だけを許可する・手順1（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［参照だけを選ぶ］を押し、許可したいメソッドとパスにチェックがあることを確認します。 利用者ごとに参照だけを許可する・手順2（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［選んだ操作を保存］を押します。すべて外して保存すると、その人の呼び出しが停止します。 利用者ごとに参照だけを許可する・手順3（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［提供するAPI］で対象のAPI名を開き、［内容を編集］を押します。 公開中のAPIの説明や仕様を変更する・手順1（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 詳細で掲載状態と仕様を確認します。下書きに戻った場合は、［公開申請する］を押します。公開が承認されたら、利用権が終了した利用者に再申請を案内します。 公開中のAPIの説明や仕様を変更する・手順3（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
 
 <a name="screen-apply/"></a>
 
@@ -71,8 +71,8 @@
 
 **関連する操作例**
 
-- 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 [APIを探して利用を申請する・手順4の画面](../../packages/frontend/public/guide-screens/apply-4.jpg)
-- 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 [APIを探して利用を申請する・手順5の画面](../../packages/frontend/public/guide-screens/apply-5.jpg)
+- 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
+- 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 APIを探して利用を申請する・手順5（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
 
 <a name="screen-guide"></a>
 
@@ -148,16 +148,16 @@
 
 **関連する操作例**
 
-- ［APIキー］で［APIキーを作成］を開き、発行先プロジェクトを選んで［発行条件を確認］を押します。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1の画面](../../packages/frontend/public/guide-screens/credential-1.jpg)
-- 名前と認証方式を選びます。すぐに試すときは［短期Bearer］、ログインした人の権限で使うときは［アプリ（ユーザー委任）］を選びます。無人ジョブでは、管理権限のあるプロジェクトで［システム（無人実行）］を選びます。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順2の画面](../../packages/frontend/public/guide-screens/credential-2.jpg)
-- 対象APIと操作、有効期限を選びます。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順3の画面](../../packages/frontend/public/guide-screens/credential-3.jpg)
-- ［APIキーを発行］を押します。表示されたトークンやクライアントシークレットを保管してから表示を閉じます。 [短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順4の画面](../../packages/frontend/public/guide-screens/credential-4.jpg)
-- ［APIキー］を開き、［APIキー一覧］で名前と所有者を確認します。 [発行済みのAPIキーの方式と利用範囲を確認する・手順1の画面](../../packages/frontend/public/guide-screens/keys-1.jpg)
-- 新しく発行したキーでは、表示された期限に合わせてアクセストークンを取得します。 [発行済みのAPIキーの方式と利用範囲を確認する・手順2の画面](../../packages/frontend/public/guide-screens/keys-2.jpg)
-- 固定キー（旧方式）は発行から最長60分使えます。継続して呼び出す場合は［APIキーを作成］で新しいキーを発行してください。 [発行済みのAPIキーの方式と利用範囲を確認する・手順3の画面](../../packages/frontend/public/guide-screens/keys-3.jpg)
-- 短期Bearerでは［アクセストークンを取得・更新］を押します。更新開始前は現在の値、更新できる時点を過ぎると新しい値が表示されます。 [認証情報を更新・失効する・手順1の画面](../../packages/frontend/public/guide-screens/rotate-1.jpg)
-- アプリ・システムのシークレットは［シークレットを更新］で変更します。確認後、新しい値を保管し、呼び出し元の設定を更新します。 [認証情報を更新・失効する・手順2の画面](../../packages/frontend/public/guide-screens/rotate-2.jpg)
-- 利用を終了する場合は、対象を再確認して［APIキーを失効］を押し、確認画面で確定します。 [認証情報を更新・失効する・手順3の画面](../../packages/frontend/public/guide-screens/rotate-3.jpg)
+- ［APIキー］で［APIキーを作成］を開き、発行先プロジェクトを選んで［発行条件を確認］を押します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 名前と認証方式を選びます。すぐに試すときは［短期Bearer］、ログインした人の権限で使うときは［アプリ（ユーザー委任）］を選びます。無人ジョブでは、管理権限のあるプロジェクトで［システム（無人実行）］を選びます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順2（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 対象APIと操作、有効期限を選びます。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順3（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- ［APIキーを発行］を押します。表示されたトークンやクライアントシークレットを保管してから表示を閉じます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順4（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- ［APIキー］を開き、［APIキー一覧］で名前と所有者を確認します。 発行済みのAPIキーの方式と利用範囲を確認する・手順1（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 新しく発行したキーでは、表示された期限に合わせてアクセストークンを取得します。 発行済みのAPIキーの方式と利用範囲を確認する・手順2（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 固定キー（旧方式）は発行から最長60分使えます。継続して呼び出す場合は［APIキーを作成］で新しいキーを発行してください。 発行済みのAPIキーの方式と利用範囲を確認する・手順3（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 短期Bearerでは［アクセストークンを取得・更新］を押します。更新開始前は現在の値、更新できる時点を過ぎると新しい値が表示されます。 認証情報を更新・失効する・手順1（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- アプリ・システムのシークレットは［シークレットを更新］で変更します。確認後、新しい値を保管し、呼び出し元の設定を更新します。 認証情報を更新・失効する・手順2（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- 利用を終了する場合は、対象を再確認して［APIキーを失効］を押し、確認画面で確定します。 認証情報を更新・失効する・手順3（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
 
 <a name="screen-keys/create"></a>
 
@@ -179,9 +179,9 @@
 
 **関連する操作例**
 
-- ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 [エラーになった呼び出しをログから調べる・手順1の画面](../../packages/frontend/public/guide-screens/logs-1.jpg)
-- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 [エラーになった呼び出しをログから調べる・手順2の画面](../../packages/frontend/public/guide-screens/logs-2.jpg)
-- 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 [エラーになった呼び出しをログから調べる・手順3の画面](../../packages/frontend/public/guide-screens/logs-3.jpg)
+- ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 エラーになった呼び出しをログから調べる・手順1（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
+- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
+- 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
 
 <a name="screen-logs/"></a>
 
@@ -207,9 +207,9 @@
 
 **関連する操作例**
 
-- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 [届いた申請を承認・却下する・手順1の画面](../../packages/frontend/public/guide-screens/review-1.jpg)
-- ［承認・却下理由］を入力します。［承認］を押すと次の承認先に届き、最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 [届いた申請を承認・却下する・手順2の画面](../../packages/frontend/public/guide-screens/review-2.jpg)
-- ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 [届いた申請を承認・却下する・手順3の画面](../../packages/frontend/public/guide-screens/review-3.jpg)
+- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
+- ［承認・却下理由］を入力します。［承認］を押すと次の承認先に届き、最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 届いた申請を承認・却下する・手順2（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
+- ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 届いた申請を承認・却下する・手順3（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
 
 <a name="screen-inventory"></a>
 
@@ -223,7 +223,7 @@
 
 **関連する操作例**
 
-- ［提供するAPI］で［APIを登録］を押します。 [APIを下書き登録して公開する・手順1の画面](../../packages/frontend/public/guide-screens/publish-1.jpg)
+- ［提供するAPI］で［APIを登録］を押します。 APIを下書き登録して公開する・手順1（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py)
 
 <a name="screen-edit/"></a>
 
@@ -245,11 +245,11 @@
 
 **関連する操作例**
 
-- API名と用途を入力します。 [APIを下書き登録して公開する・手順2の画面](../../packages/frontend/public/guide-screens/publish-2.jpg)
-- ［API識別名］には、呼び出しURLに使う一意な名前（例：stock-lookup）を入力します。 [APIを下書き登録して公開する・手順3の画面](../../packages/frontend/public/guide-screens/publish-3.jpg)
-- 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 [APIを下書き登録して公開する・手順4の画面](../../packages/frontend/public/guide-screens/publish-4.jpg)
-- OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 [APIを下書き登録して公開する・手順5の画面](../../packages/frontend/public/guide-screens/publish-5.jpg)
-- 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 [公開中のAPIの説明や仕様を変更する・手順2の画面](../../packages/frontend/public/guide-screens/edit-2.jpg)
+- API名と用途を入力します。 APIを下書き登録して公開する・手順2（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+- ［API識別名］には、呼び出しURLに使う一意な名前（例：stock-lookup）を入力します。 APIを下書き登録して公開する・手順3（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+- 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 APIを下書き登録して公開する・手順4（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+- OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 APIを下書き登録して公開する・手順5（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+- 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 公開中のAPIの説明や仕様を変更する・手順2（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
 
 ## タスク
 
@@ -283,11 +283,11 @@
 
 **関連する操作例**
 
-- 対象のAPIと環境を探し、ステータス欄で現在の段階と担当を確認します。 [申請の結果を確認する・取り下げる・手順1の画面](../../packages/frontend/public/guide-screens/status-1.jpg)
-- ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 [申請の結果を確認する・取り下げる・手順2の画面](../../packages/frontend/public/guide-screens/status-2.jpg)
-- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 [申請の結果を確認する・取り下げる・手順3の画面](../../packages/frontend/public/guide-screens/status-3.jpg)
-- 承認待ちの行で［取下げ理由］を入力し、［申請を取り下げる］を押します。確認画面で対象のAPIを確かめて取り下げます。 [申請の結果を確認する・取り下げる・手順4の画面](../../packages/frontend/public/guide-screens/status-4.jpg)
-- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 [API Docsからリクエストを送る・手順1の画面](../../packages/frontend/public/guide-screens/invoke-1.jpg)
+- 対象のAPIと環境を探し、ステータス欄で現在の段階と担当を確認します。 申請の結果を確認する・取り下げる・手順1（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 申請の結果を確認する・取り下げる・手順2（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- 承認待ちの行で［取下げ理由］を入力し、［申請を取り下げる］を押します。確認画面で対象のAPIを確かめて取り下げます。 申請の結果を確認する・取り下げる・手順4（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API Docsからリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
 
 <a name="screen-notifications"></a>
 
@@ -300,8 +300,8 @@
 
 **関連する操作例**
 
-- ［通知］→［利用者に通知を送る］を開きます。 [利用プロジェクトへお知らせを送る・手順1の画面](../../packages/frontend/public/guide-screens/notice-1.jpg)
-- 送信先を確認し、件名と本文を入力して［通知を送信］を押します。 [利用プロジェクトへお知らせを送る・手順2の画面](../../packages/frontend/public/guide-screens/notice-2.jpg)
+- ［通知］→［利用者に通知を送る］を開きます。 利用プロジェクトへお知らせを送る・手順1（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py)
+- 送信先を確認し、件名と本文を入力して［通知を送信］を押します。 利用プロジェクトへお知らせを送る・手順2（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py)
 
 <a name="screen-notifications/create"></a>
 
@@ -343,9 +343,9 @@
 
 **関連する操作例**
 
-- ［アラート］の［利用件数のルール］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 [呼び出し回数が上限に達したら通知する・手順1の画面](../../packages/frontend/public/guide-screens/alerts-1.jpg)
-- 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 [呼び出し回数が上限に達したら通知する・手順2の画面](../../packages/frontend/public/guide-screens/alerts-2.jpg)
-- ［ルールを保存］を押します。保存時にカウンターがリセットされます。 [呼び出し回数が上限に達したら通知する・手順3の画面](../../packages/frontend/public/guide-screens/alerts-3.jpg)
+- ［アラート］の［利用件数のルール］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 呼び出し回数が上限に達したら通知する・手順1（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
+- 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 呼び出し回数が上限に達したら通知する・手順2（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
+- ［ルールを保存］を押します。保存時にカウンターがリセットされます。 呼び出し回数が上限に達したら通知する・手順3（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
 
 <a name="screen-alerts/create"></a>
 
@@ -377,9 +377,9 @@
 
 **関連する操作例**
 
-- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 [誰が承認・変更したかを業務操作履歴で確認する・手順1の画面](../../packages/frontend/public/guide-screens/audit-1.jpg)
-- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 [誰が承認・変更したかを業務操作履歴で確認する・手順2の画面](../../packages/frontend/public/guide-screens/audit-2.jpg)
-- 一覧の記録時刻（端末時刻）、操作した人、対象のAPIと環境を確認します。検索条件に合う履歴を保存するには［ダウンロード］を押します。 [誰が承認・変更したかを業務操作履歴で確認する・手順3の画面](../../packages/frontend/public/guide-screens/audit-3.jpg)
+- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順1（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
+- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 誰が承認・変更したかを業務操作履歴で確認する・手順2（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
+- 一覧の記録時刻（端末時刻）、操作した人、対象のAPIと環境を確認します。検索条件に合う履歴を保存するには［ダウンロード］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順3（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
 
 <a name="screen-audit-logs"></a>
 
@@ -478,16 +478,16 @@
 
 **関連する操作例**
 
-- ［部署一覧］で［部署を作成］を押します。 [部署を作り、メンバーとリーダーを割り当てる・手順1の画面](../../packages/frontend/public/guide-screens/organization-1.jpg)
-- 作成画面で名称と識別子を入力します。親部署がある場合は選んでから［保存］を押します。プロジェクトは［プロジェクト］から作成します。 [部署を作り、メンバーとリーダーを割り当てる・手順2の画面](../../packages/frontend/public/guide-screens/organization-2.jpg)
-- 詳細で［メンバーを追加］を開きます。候補に人が見当たらないときは［登録ユーザーを読み込む］を押します。 [部署を作り、メンバーとリーダーを割り当てる・手順3の画面](../../packages/frontend/public/guide-screens/organization-3.jpg)
-- ユーザー、役職、管理権限を選び、［所属を保存］を押します。兼務なら所属先ごとに保存します。 [部署を作り、メンバーとリーダーを割り当てる・手順4の画面](../../packages/frontend/public/guide-screens/organization-4.jpg)
-- ［部署］または［プロジェクト］の一覧から名称を開き、［アクセストークンの上限を設定］を押します。 [部署やプロジェクトのトークン有効期限を制限する・手順1の画面](../../packages/frontend/public/guide-screens/limits-1.jpg)
-- ［上位設定の上限］を確認し、［この範囲の上限（分）］に上限以下の分数を入力します。上位設定を継承する場合は空欄にします。 [部署やプロジェクトのトークン有効期限を制限する・手順2の画面](../../packages/frontend/public/guide-screens/limits-2.jpg)
-- ［有効期限の上限を保存］を押します。 [部署やプロジェクトのトークン有効期限を制限する・手順3の画面](../../packages/frontend/public/guide-screens/limits-3.jpg)
-- ［部署］または［プロジェクト］から名称を開きます。［モニタリング］で対象者と利用件数を確認し、［詳細に戻る］を押します。 [部署・プロジェクト単位で利用を停止・再開する・手順1の画面](../../packages/frontend/public/guide-screens/suspend-1.jpg)
-- ［利用を停止］を押し、確認画面で対象を照合して確定します。 [部署・プロジェクト単位で利用を停止・再開する・手順2の画面](../../packages/frontend/public/guide-screens/suspend-2.jpg)
-- 再開する場合は同じ対象の［利用を再開］を押して確定します。 [部署・プロジェクト単位で利用を停止・再開する・手順3の画面](../../packages/frontend/public/guide-screens/suspend-3.jpg)
+- ［部署一覧］で［部署を作成］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順1（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- 作成画面で名称と識別子を入力します。親部署がある場合は選んでから［保存］を押します。プロジェクトは［プロジェクト］から作成します。 部署を作り、メンバーとリーダーを割り当てる・手順2（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- 詳細で［メンバーを追加］を開きます。候補に人が見当たらないときは［登録ユーザーを読み込む］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順3（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ユーザー、役職、管理権限を選び、［所属を保存］を押します。兼務なら所属先ごとに保存します。 部署を作り、メンバーとリーダーを割り当てる・手順4（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［部署］または［プロジェクト］の一覧から名称を開き、［アクセストークンの上限を設定］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順1（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［上位設定の上限］を確認し、［この範囲の上限（分）］に上限以下の分数を入力します。上位設定を継承する場合は空欄にします。 部署やプロジェクトのトークン有効期限を制限する・手順2（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［有効期限の上限を保存］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順3（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［部署］または［プロジェクト］から名称を開きます。［モニタリング］で対象者と利用件数を確認し、［詳細に戻る］を押します。 部署・プロジェクト単位で利用を停止・再開する・手順1（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［利用を停止］を押し、確認画面で対象を照合して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順2（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- 再開する場合は同じ対象の［利用を再開］を押して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順3（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
 
 <a name="screen-managed-grants"></a>
 
@@ -511,10 +511,10 @@
 
 **関連する操作例**
 
-- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 [ユーザーを招待してログインできるようにする・手順1の画面](../../packages/frontend/public/guide-screens/member-1.jpg)
-- 所属プロジェクトを選び、［追加する］を押します。 [ユーザーを招待してログインできるようにする・手順2の画面](../../packages/frontend/public/guide-screens/member-2.jpg)
-- ［登録ユーザー］で追加したアドレスと所属を確認します。 [ユーザーを招待してログインできるようにする・手順3の画面](../../packages/frontend/public/guide-screens/member-3.jpg)
-- 管理を担当する人の行で［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 [ユーザーを招待してログインできるようにする・手順4の画面](../../packages/frontend/public/guide-screens/member-4.jpg)
+- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
+- 所属プロジェクトを選び、［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
+- ［登録ユーザー］で追加したアドレスと所属を確認します。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
+- 管理を担当する人の行で［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
 
 <a name="screen-member-profile/"></a>
 
@@ -563,8 +563,8 @@
 
 **関連する操作例**
 
-- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 [呼び出し結果から調べる時間帯を選び、ログを確認する・手順1の画面](../../packages/frontend/public/guide-screens/metrics-1.jpg)
-- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 [呼び出し結果から調べる時間帯を選び、ログを確認する・手順2の画面](../../packages/frontend/public/guide-screens/metrics-2.jpg)
+- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順1（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py)
+- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順2（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py)
 
 <a name="screen-profile"></a>
 

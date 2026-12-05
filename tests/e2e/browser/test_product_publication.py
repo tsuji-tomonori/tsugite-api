@@ -11,8 +11,9 @@ from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import SPEC
 from tests.support.catalog_journey import approve_in_browser, navigate
+from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image, guide_image
+from tests.support.screenshots import capture_image
 
 
 def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -35,16 +36,16 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
         navigate(owner, "提供するAPI")
-        guide_image(owner.get_by_role("button", name="APIを登録", exact=True), "publish-1")
+        guide_page(owner.get_by_role("button", name="APIを登録", exact=True), "publish-1")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.get_by_label("API識別名（必須）", exact=True).fill("stock-and-orders")
-        guide_image(owner.locator("#api-slug"), "publish-3")
+        guide_page(owner.locator("#api-slug"), "publish-3")
         owner.locator("#approval-summary").click()
         owner.locator("#connection-summary").click()
         expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
         owner.get_by_label("公開責任者", exact=False).fill("consumer")
         owner.locator("#name").fill("在庫")
-        guide_image(owner.locator("#name"), "publish-2")
+        guide_page(owner.locator("#name"), "publish-2")
         tags = owner.get_by_label("タグ", exact=True)
         tags.fill("ピッキング")
         owner.get_by_role("button", name="物流を選択").click()
@@ -68,7 +69,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(owner.get_by_role("button", name="在庫を削除")).to_have_count(0)
         for name in ("sandbox", "staging", "production"):
             owner.locator("#" + name).select_option("sample-" + name)
-        guide_image(owner.locator("#connection-summary"), "publish-4")
+        guide_page(owner.locator("#connection-summary"), "publish-4")
         prod = owner.locator(".offer-editor").last
         prod.locator("summary").first.click()
         prod.get_by_label("同意を必須にする利用規約").fill("本番情報の社外送信を禁止します")
@@ -82,7 +83,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
             {"name": "stock.json", "mimeType": "application/json", "buffer": json.dumps(spec).encode()}
         )
         expect(owner.locator("#name")).to_have_value(SPEC["info"]["title"])
-        guide_image(owner.get_by_role("button", name="保存して公開申請"), "publish-5")
+        guide_page(owner.get_by_role("button", name="保存して公開申請"), "publish-5")
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         user.goto(url)
@@ -106,7 +107,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         navigate(user, "APIカタログ")
         user.locator(".list-disclosure summary").click()
         user.get_by_label("タグ", exact=True).select_option("棚卸")
-        guide_image(user.locator("#search"), "apply-1")
+        guide_page(user.locator("#search"), "apply-1")
         user.get_by_role("button", name="検索", exact=True).click()
         expect(user.get_by_text("絞り込み中", exact=True)).to_be_visible()
         expect(user.get_by_role("row").filter(has_text="在庫")).to_contain_text("タグ　物流、棚卸")
@@ -119,18 +120,18 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(orders.get_by_text("呼び出しには利用申請の承認が必要です。")).to_be_visible()
         expect(orders.get_by_role("button", name="短期認証で呼び出す")).to_have_count(0)
         assert user.locator("button").filter(has_text="POST /orders").count() == 0
-        guide_image(orders.get_by_role("heading", name="レスポンス"), "apply-2")
+        guide_page(orders.get_by_role("heading", name="レスポンス"), "apply-2")
         capture_image(request.node, "publication", user, "operations", "選んだ操作の入力と応答仕様")
-        guide_image(user.get_by_role("link", name="利用申請へ進む"), "apply-3")
+        guide_page(user.get_by_role("link", name="利用申請へ進む"), "apply-3")
         user.get_by_role("link", name="利用申請へ進む").click()
-        guide_image(user.locator("#project"), "apply-4")
+        guide_page(user.locator("#project"), "apply-4")
         user.locator("#environment").select_option("staging")
         expect(user.get_by_label("本番の利用規約に同意する")).to_be_hidden()
         user.locator("#environment").select_option("production")
         user.get_by_label("本番の利用規約に同意する").check()
         user.get_by_label("テスト実施ID（必須）").fill("QA-882")
         user.get_by_label("利用目的").fill("受注連携")
-        guide_image(user.get_by_label("利用目的"), "apply-5")
+        guide_page(user.get_by_label("利用目的"), "apply-5")
         user.get_by_role("button", name="申請する").click()
         expect(
             user.get_by_role("row").filter(has_text="finance · 本番").get_by_text("利用中", exact=True)

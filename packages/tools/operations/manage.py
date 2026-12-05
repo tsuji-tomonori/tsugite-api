@@ -39,9 +39,15 @@ def main():
             )
     args = parser.parse_args()
     os.chdir(ROOT)
+    if args.command in {"demo", "build", "deploy", "synth"}:
+        frontend()
+        if args.command != "synth":
+            subprocess.run(
+                [sys.executable, "-m", "tests.architecture.frontend.test_guide_coverage", "--install"],
+                check=True,
+            )
     if args.command == "demo":
         os.environ["TSUGITE_DEMO"] = "1"
-        frontend()
         subprocess.run(
             [sys.executable, "-m", "alembic", "-c", "packages/database/alembic.ini", "upgrade", "head"],
             check=True,
@@ -86,7 +92,6 @@ def main():
         for name, data in (("openapi", create_app().openapi()), ("tables", schema)):
             (out / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     else:
-        frontend()
         backend()
         chat()
         if args.command == "deploy":

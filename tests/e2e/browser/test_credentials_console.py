@@ -11,8 +11,8 @@ from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import guide_image
 
 
 def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -48,11 +48,11 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             navigate(page, "プロジェクト")
             page.get_by_role("link", name="finance", exact=True).click()
             unit = page.locator(".box").filter(has=page.get_by_role("heading", name="利用設定"))
-            guide_image(unit.get_by_role("button", name="アクセストークンの上限を設定"), "limits-1")
+            guide_page(unit.get_by_role("button", name="アクセストークンの上限を設定"), "limits-1")
             unit.get_by_role("button", name="アクセストークンの上限を設定").click()
-            guide_image(unit.get_by_label("この範囲の上限（分）"), "limits-2")
+            guide_page(unit.get_by_label("この範囲の上限（分）"), "limits-2")
             unit.get_by_label("この範囲の上限（分）").fill("15")
-            guide_image(unit.get_by_role("button", name="有効期限の上限を保存"), "limits-3")
+            guide_page(unit.get_by_role("button", name="有効期限の上限を保存"), "limits-3")
             unit.get_by_role("button", name="有効期限の上限を保存").click()
             expect(page.get_by_text("有効期限の上限を保存しました")).to_be_visible()
             capture(page, "project-limit", "プロジェクトのリーダーがアクセストークンの上限を15分に設定")
@@ -80,12 +80,12 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 page.get_by_role("link", name="APIキーを作成", exact=True).click()
                 page.get_by_label("発行先プロジェクト").select_option("finance")
                 if mode == "bearer":
-                    guide_image(page.get_by_role("button", name="発行条件を確認"), "credential-1")
+                    guide_page(page.get_by_role("button", name="発行条件を確認"), "credential-1")
                 page.get_by_role("button", name="発行条件を確認").click()
                 page.get_by_label("APIキーの名前").fill(label)
                 page.get_by_label("認証方式", exact=True).select_option(mode)
                 if mode == "bearer":
-                    guide_image(page.get_by_label("APIキーの名前"), "credential-2")
+                    guide_page(page.get_by_label("APIキーの名前"), "credential-2")
                 page.get_by_label("対象APIの選び方").select_option("selected")
                 page.locator("#cred-api-list").get_by_label("在庫", exact=True).check()
                 page.get_by_label("在庫で許可する操作").select_option("selected")
@@ -109,8 +109,8 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "利用者とOpenAPIの操作を選び、10分の有効期限と5分後の更新開始を設定",
                     )
                 if mode == "bearer":
-                    guide_image(ttl, "credential-3")
-                    guide_image(
+                    guide_page(ttl, "credential-3")
+                    guide_page(
                         page.get_by_role("button", name="APIキーを発行", exact=True), "credential-4"
                     )
                 page.get_by_role("button", name="APIキーを発行", exact=True).click()
@@ -141,7 +141,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     record = page.get_by_role("row").filter(
                         has=page.get_by_role("rowheader", name=label, exact=True)
                     )
-                    guide_image(
+                    guide_page(
                         record.get_by_role("button", name="アクセストークンを取得・更新"),
                         "keys-2",
                         "rotate-1",
@@ -156,7 +156,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             client = page.get_by_role("row").filter(
                 has=page.get_by_role("rowheader", name="夜間集計", exact=True)
             )
-            guide_image(client.get_by_role("button", name="シークレットを更新"), "rotate-2")
+            guide_page(client.get_by_role("button", name="シークレットを更新"), "rotate-2")
             client.get_by_role("button", name="シークレットを更新").click()
             expect(page.locator("#credential-value-secret")).to_be_visible()
             page.get_by_role("button", name="秘密の表示を閉じる").click()
@@ -167,9 +167,9 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 ).status_code
                 == 401
             )
-            guide_image(page.get_by_role("rowheader", name="試用トークン", exact=True), "keys-1")
+            guide_page(page.get_by_role("rowheader", name="試用トークン", exact=True), "keys-1")
             page.set_viewport_size({"width": 1440, "height": 1440})
-            guide_image(page.get_by_role("link", name="APIキーを作成", exact=True), "keys-3")
+            guide_page(page.get_by_role("link", name="APIキーを作成", exact=True), "keys-3")
             capture(page, "credentials", "短期Bearer・アプリ・システム認証の一覧と対象操作、更新条件")
             live = page.get_by_role("row").filter(
                 has=page.get_by_role("rowheader", name="試用トークン", exact=True)
@@ -183,7 +183,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             assert hashlib.sha256(renewed.encode()).digest() != hashlib.sha256(value.encode()).digest()
             assert api.get(path, headers={"Authorization": "Bearer " + renewed}).is_success
             page.get_by_role("button", name="秘密の表示を閉じる").click()
-            guide_image(live.get_by_role("button", name="APIキーを失効"), "rotate-3")
+            guide_page(live.get_by_role("button", name="APIキーを失効"), "rotate-3")
             live.get_by_role("button", name="APIキーを失効").click()
             expect(live.get_by_text("失効済み", exact=False)).to_be_visible()
             assert api.get(path, headers={"Authorization": "Bearer " + value}).status_code in (401, 403)

@@ -1,0 +1,38 @@
+# 東京の標準構成。単価は計画用の米ドル上限値。無料枠・一時クレジットは算入しない。
+# 利用実績で数量と単価を更新し、共有資産・請求タグの付かない利用分も按分する。
+yen_per_usd = 160
+tax_multiplier = 1.10
+budget_yen = 500
+p95_ms = 1000
+success_percent = 99.5
+min_observations = 1000
+
+# 公開料金の参照先（契約単価と使用量は請求時に照合）
+# https://aws.amazon.com/secrets-manager/pricing/
+# https://aws.amazon.com/cognito/pricing/
+# https://aws.amazon.com/s3/pricing/
+# https://aws.amazon.com/rds/aurora/dsql/pricing/
+# https://aws.amazon.com/api-gateway/pricing/
+# https://aws.amazon.com/lambda/pricing/
+# https://aws.amazon.com/cloudwatch/pricing/
+# https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/
+
+# [月当たり数量, 単価USD]。S3にはモデル・CDK資産・過去版を含む。
+[monthly]
+secrets = [2, 0.40]
+s3_gb_month = [5, 0.03]
+dsql_gb_month = [0.25, 0.40]
+cognito_machine_tokens = [100, 0.003]
+# 配備・E2E、ログ保持、チャット、通知、静的配信など通常呼び出し以外の合計予算。
+other_usd = [1, 0.45]
+
+# [通常の商品API呼び出し1,000件当たりの数量, 単価USD]。失敗と再試行も計上する。
+[per_thousand]
+http_gateway_requests = [2000, 0.0000015]
+lambda_requests = [3000, 0.00000025]
+lambda_gb_seconds = [1000, 0.000020]
+logs_ingested_gb = [0.02, 1.00]
+cloudfront_https_requests = [1000, 0.000002]
+transfer_out_gb = [0.04, 0.15]
+dsql_dpu = [1000, 0.000012]
+other_usd = [1, 0.003]
