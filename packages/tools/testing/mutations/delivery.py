@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "performance-budget",
+        "月額費用の換算から消費税を落とす",
+        "packages/tools/operations/performance_budget.py",
+        'profile["yen_per_usd"] * profile["tax_multiplier"]',
+        'profile["yen_per_usd"]',
+        "packages/tools/tests/test_performance_budget.py::test_monthly_performance_budget",
+    ),
+    Mutation(
         "publish-evidence",
         "完了した失敗実行を証跡候補に含める",
         "packages/tools/ci/publish_evidence.sh",
