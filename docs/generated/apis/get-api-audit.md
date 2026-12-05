@@ -6,7 +6,7 @@ GET `/api/audit`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `audit` · [audit:18](../../../packages/backend/src/app/apis/organization/audit.py#L18)
+共通 · `audit` · [audit:19](../../../packages/backend/src/app/apis/organization/audit.py#L19)
 
 ## 入力
 
@@ -20,6 +20,7 @@ GET `/api/audit`
 | クエリ | 監査履歴の検索終了日時 | until | 任意 | 文字列、形式 `"date-time"` または 空値 | form / true | — |
 | クエリ | 先頭から読み飛ばす件数 | offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
 | クエリ | 取得件数の上限 | limit | 任意 | 整数、最小値 `1`、最大値 `500`、既定値 `100` | form / true | — |
+| クエリ | ページ選択用の総件数を応答ヘッダーに含めるか | numbered | 任意 | 真偽値、既定値 `false` | form / true | — |
 
 ### リクエストボディ
 
@@ -93,13 +94,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [audit:34](../../../packages/backend/src/app/apis/organization/audit.py#L34) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [audit:61](../../../packages/backend/src/app/apis/organization/audit.py#L61) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [audit:61](../../../packages/backend/src/app/apis/organization/audit.py#L61) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [audit:38](../../../packages/backend/src/app/apis/organization/audit.py#L38) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [history_page:43](../../../packages/backend/src/app/core/pagination.py#L43) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [audit:43](../../../packages/backend/src/app/apis/organization/audit.py#L43) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [audit:47](../../../packages/backend/src/app/apis/organization/audit.py#L47) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -136,6 +136,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.log_visibility.led_calls`
+- `app.core.pagination.history_page`
+- `app.core.pagination.include_total`
+- `app.core.pagination.row_count`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

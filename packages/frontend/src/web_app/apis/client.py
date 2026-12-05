@@ -21,6 +21,14 @@ def invocation_path(asset: dict[str, Any], environment: str, project: str) -> st
     return prefix + "/invoke/" + "/".join(quote(part, safe="") for part in segments)
 
 
+class NumberedRows(list[dict[str, Any]]):
+    """一覧の応答と同じ閲覧条件の総件数を保持する。"""
+
+    def __init__(self, rows: list[dict[str, Any]], total: int) -> None:
+        super().__init__(rows)
+        self.total = total
+
+
 class InputError(ValueError):
     """ポータルの入力または認証の条件を満たさない。"""
 
@@ -179,6 +187,8 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
             ),
             status=result.status,
         )
+    if isinstance(value, list) and (total := result.headers.get("x-total-count")):
+        return NumberedRows(value, int(total))
     return value
 
 

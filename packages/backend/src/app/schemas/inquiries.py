@@ -57,3 +57,7 @@ class InquiryBoardLanes(BaseModel):
     completed: list[InquiryRecord]
     #: 閲覧範囲内の確認待ち総件数
     awaiting_count: int
+    #: 閲覧範囲内の未回答総件数
+    open_count: int = 0
+    #: 閲覧範囲内の完了総件数
+    completed_count: int = 0

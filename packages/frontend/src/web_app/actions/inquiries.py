@@ -42,6 +42,7 @@ async def load_inquiries(_page: str) -> None:
     params = {
         "incoming": str(ctx.get("inquiry_incoming", False)).lower(),
         "offset": ctx.get("inquiry_offset", 0),
+        "numbered": "true",
     }
     ctx["inquiries"] = await messages_api.inquiries(params)
 

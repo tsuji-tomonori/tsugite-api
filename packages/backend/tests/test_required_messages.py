@@ -325,7 +325,14 @@ def test_confirmation_pages(portal):
     assert ids(page(0, 20), "completed") == [23, 22]
     assert ids(page(20, 0), "awaiting") == [1]
     assert page(20, 0)["completed"] == first["completed"]
-    assert page(60, 60) == {"unanswered": [], "completed": [], "awaiting": [], "awaiting_count": 21}
+    assert page(60, 60) == {
+        "unanswered": [],
+        "completed": [],
+        "awaiting": [],
+        "awaiting_count": 21,
+        "open_count": 0,
+        "completed_count": 22,
+    }
     assert page(0, 0, incoming=True)["awaiting_count"] == 22
     assert (
         portal.get(endpoint, headers=user, params={"incoming": True, "awaiting_offset": 0}).status_code

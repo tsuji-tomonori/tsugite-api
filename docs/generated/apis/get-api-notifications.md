@@ -6,7 +6,7 @@ GET `/api/notifications`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inbox_api_notifications_get` · [inbox:39](../../../packages/backend/src/app/apis/tasks/notifications.py#L39)
+共通 · `inbox_api_notifications_get` · [inbox:40](../../../packages/backend/src/app/apis/tasks/notifications.py#L40)
 
 ## 入力
 
@@ -43,6 +43,7 @@ GET `/api/notifications`
 | 通知の送信者 | items[].sender | 必須 | 文字列 |
 | 通知の送信日時 | items[].at | 必須 | 文字列、形式 `"date-time"` |
 | この通知が未読か | items[].unread | 必須 | 真偽値 |
+| 閲覧範囲内の通知総件数 | total | 必須 | 整数 |
 
 ### 403 application/json の項目
 
@@ -90,8 +91,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [inbox:46](../../../packages/backend/src/app/apis/tasks/notifications.py#L46) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:34](../../../packages/backend/src/app/apis/tasks/notifications.py#L34) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [inbox:47](../../../packages/backend/src/app/apis/tasks/notifications.py#L47) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [inbox:54](../../../packages/backend/src/app/apis/tasks/notifications.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -105,7 +106,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.tasks.notifications.inbox`
 - `app.apis.tasks.notifications.mailbox`
-- `app.apis.tasks.notifications.unread`
 - `app.apis.tasks.notifications.unread_query`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`

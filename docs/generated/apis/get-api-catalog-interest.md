@@ -60,6 +60,8 @@ GET `/api/catalog-interest`
 | 利用時点の所属プロジェクト | history[].projects | 必須 | 配列 / 文字列 |
 | 検索時の質問 | history[].question | 必須 | 文字列 |
 | 続きの利用記録があるか | more_history | 必須 | 真偽値 |
+| 集計対象の商品総数 | product_count | 必須 | 整数 |
+| 選んだ商品の履歴総件数 | history_count | 必須 | 整数 |
 
 ### 403 application/json の項目
 
