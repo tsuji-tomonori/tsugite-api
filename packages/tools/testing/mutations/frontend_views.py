@@ -384,4 +384,12 @@ MUTATIONS = (
         "",
         "packages/frontend/tests/test_components.py::test_guide_reset_restores_role_and_keyboard_focus",
     ),
+    Mutation(
+        "rail-navigation",
+        "展開した分類から末尾の移動先を落とす",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        "section_links(entries, active, page)",
+        "section_links(entries[:-1], active, page)",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
+    ),
 )
