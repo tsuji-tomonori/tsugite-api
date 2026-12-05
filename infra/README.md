@@ -10,6 +10,8 @@
 
 設定の定義は `ap-northeast-1` のCloudFormationスキーマとAWS CDKのリソース仕様をもとに表示します。参照式は配備時に解決されます。
 
+[AWSサービスのクォータ](quotas.md)
+
 ![継手APIのアーキテクチャ全体図](architecture.svg)
 
 | コンポーネント | リソース数 |
