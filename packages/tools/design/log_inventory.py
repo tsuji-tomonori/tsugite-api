@@ -30,7 +30,7 @@ class LogIndex:
         source = self.source
         function = source.functions[func]
         nodes = list(body_nodes(function))
-        inactive = set()
+        inactive: set[ast.AST] = set()
         for node in nodes:
             if (
                 isinstance(node, ast.If)
