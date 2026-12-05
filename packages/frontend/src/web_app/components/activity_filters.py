@@ -79,6 +79,12 @@ def filters_view(chart: bool, *, scope: str = "metrics") -> None:
     request_id = "" if chart else ctx.get("access_id", "")
     period = "日時指定" if f["start"] or f["end"] else PERIODS[f["hours"]]
     status = "・".join(filter(None, (period, "絞り込み中" if count or request_id else "")))
+    if scope == "audit":
+        with t.form(
+            classes="searchbar audit-id-search", on_submit=lambda event: submit_filters(False, event)
+        ):
+            field("照合するリクエストID", "access-id", text=request_id)
+            t.button("IDで検索", type="submit", classes=button_classes("view"))
     with disclosure("検索条件", status=status):
         if scope == "audit":
             t.p(
@@ -105,7 +111,7 @@ def filter_form(
 
     with t.form(on_submit=lambda event: submit_filters(chart, event)):
         with t.div(classes="filter-grid"):
-            if not chart:
+            if not chart and scope != "audit":
                 field(
                     "照合するリクエストID",
                     "access-id",

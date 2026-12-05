@@ -297,3 +297,14 @@ def test_department_audit_detail_scope(portal_module: Module, monkeypatch: pytes
     dom = render(views.detail_view)[1]
     for label in ("trace-441", "UPSTREAM_UNAVAILABLE", "503", "operator-77"):
         assert label in content(dom)
+
+
+def test_audit_shortcut_uses_selected_id(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
+    """監査行の照合ボタンに選択した行のリクエストIDだけを渡す。"""
+    logs = portal_module("components.logs")
+    logs.ctx.update(me={"auditor": True}, log_rows=[log_record()], filters={"unit": ""})
+    monkeypatch.setattr(logs, "filters_view", lambda *args, **kwargs: None)
+    calls = []
+    monkeypatch.setattr(logs, "btn", lambda label, fn, *args, **kwargs: calls.append((label, fn, args)))
+    render(lambda: logs.logs_view("audit"))
+    assert ("業務操作履歴で照合", logs.trace_lookup, ("trace-441",)) in calls

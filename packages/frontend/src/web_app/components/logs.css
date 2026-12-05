@@ -25,3 +25,4 @@
     align-items: start;
 }
 .log-tools > .list-disclosure > .disclosure-body { width: 100cqi; }
+.log-tools > .audit-id-search { grid-column: 1 / -1; }
