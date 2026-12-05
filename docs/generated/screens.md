@@ -278,10 +278,10 @@
 ### 属性値の画面を定義する　`#/attributes/…`
 
 - 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L22)
-- メニュー　[閲覧者に応じて項目を生成](../../packages/frontend/src/web_app/actions/workspace.py#L34)
+- メニュー　[閲覧者に応じて項目を生成](../../packages/frontend/src/web_app/actions/workspace.py#L31)
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 業務操作履歴　`#/audit`
 
@@ -322,7 +322,7 @@
 - メニュー　部署
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/departments.py) · [描画](../../packages/frontend/src/web_app/pages/organization/departments.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署詳細画面の部品とルートを定義する　`#/departments/…`
 
@@ -330,7 +330,7 @@
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署の作成画面を組み立てる　`#/departments/create`
 
@@ -338,7 +338,7 @@
 - 親画面　`#/departments`
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署の編集画面を組み立てる　`#/departments/edit/…`
 
@@ -346,7 +346,7 @@
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_edit.py#L9)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署の所属設定画面を組み立てる　`#/departments/member/…`
 
@@ -354,7 +354,7 @@
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_membership.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署のモニタリング画面を組み立てる　`#/departments/monitor/…`
 
@@ -362,14 +362,14 @@
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_monitor.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### 部署一覧　`#/workspace`
 
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 **関連する操作例**
 
@@ -419,14 +419,14 @@
 - メニュー　属性一覧
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L20)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### メタデータ項目の設定　`#/metadata/…`
 
 - 親画面　`#/metadata`
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata_editor.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L107)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### メトリクス　`#/metrics`
 
@@ -452,7 +452,7 @@
 - メニュー　プロジェクト
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/projects.py) · [描画](../../packages/frontend/src/web_app/pages/organization/projects.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクト詳細画面の部品とルートを定義する　`#/projects/…`
 
@@ -460,7 +460,7 @@
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトの作成画面を組み立てる　`#/projects/create`
 
@@ -468,7 +468,7 @@
 - 親画面　`#/projects`
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L120)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトの編集画面を組み立てる　`#/projects/edit/…`
 
@@ -476,7 +476,7 @@
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_edit.py#L8)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトの所属設定画面を組み立てる　`#/projects/member/…`
 
@@ -484,7 +484,7 @@
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_membership.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
 
 ### プロジェクトのモニタリング画面を組み立てる　`#/projects/monitor/…`
 
@@ -492,4 +492,4 @@
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_monitor.py#L9)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L43)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
