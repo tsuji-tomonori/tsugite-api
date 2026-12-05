@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlencode
 from apis import access as access_api
 from apis import client
 from apis.invocation import CREDENTIAL_MODES, credential_headers, fetch
+from content.application_status import active_applications
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
@@ -648,6 +649,7 @@ def view(
 ) -> None:
     """操作定義と実行欄を並べて表示する。"""
     spec = asset["spec"]
+    requested_envs = {env for _, _, env in active_applications(asset, rights, subject)}
     rights = approved_rights(asset, rights, subject)
     bindings = available_bindings(asset["id"], rights, keys, subject)
     trial = trial_bindings(rights, personal_project) if not bindings else []
@@ -724,7 +726,7 @@ def view(
                                 and not asset.get("suspended")
                             ):
                                 for env in asset["environments"]:
-                                    if not any(row["environment"] == env for row in rights):
+                                    if env not in requested_envs:
                                         t.a(
                                             ENVIRONMENTS.get(env, env) + "の利用申請",
                                             href="#/apply/"
