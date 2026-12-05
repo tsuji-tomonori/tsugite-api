@@ -49,9 +49,15 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         expect(question_box).to_be_visible()
         for width in (1280, 390):
             page.set_viewport_size({"width": width, "height": 844})
-            heading = page.get_by_role("heading", level=1).bounding_box()
-            field = question_box.bounding_box()
-            assert heading and field and abs(heading["x"] - field["x"]) <= 1
+            page.wait_for_function(
+                """width => {
+                const heading = document.querySelector(".content h1");
+                const field = document.getElementById("chat-question");
+                return innerWidth === width && heading && field &&
+                    Math.abs(heading.getBoundingClientRect().x - field.getBoundingClientRect().x) <= 1;
+            }""",
+                arg=width,
+            )
         question_box.fill("　 ")
         question_box.press("Enter")
         expect(question_box).to_be_focused()
