@@ -10,6 +10,7 @@ from content.application_status import active_applications, application_targets
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
+from content.product_sdk import generate
 from js import window
 from puepy import t
 from routing.portal_navigation import go, load
@@ -18,6 +19,7 @@ from runtime.portal_ui import ctx
 
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field
+from components.operation_area import operation_area
 from components.page_heading import page_heading
 from components.product_description import asset_description
 from components.traffic_limits import limits_form
@@ -101,18 +103,27 @@ def download_spec(asset: dict[str, Any]) -> None:
     save_blob(window.Blob.new(parts, options), asset["name"] + ".openapi.yaml")
 
 
+def download_sdk(asset: dict[str, Any]) -> None:
+    """公開版のPython SDKを保存する。"""
+    parts = window.Array.new()
+    parts.push(generate(asset))
+    save_blob(window.Blob.new(parts), "tsugite_client.py")
+
+
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
     with t.div(classes="btn-grouping"):
-        btn(
-            "掲載を取り下げる"
-            if a["published"]
-            else ("公開申請を取り下げる" if a.get("publication_stage") else "公開申請する"),
-            publication,
-            a,
-            intent="danger" if a["published"] or a.get("publication_stage") else "execute",
-        )
         btn("内容を編集", go, "edit/" + a["id"], intent="view")
+        if not a["published"] and not a.get("publication_stage"):
+            btn("公開申請する", publication, a, intent="execute")
+    with operation_area("掲載の取下げ・削除"):
+        if a["published"] or a.get("publication_stage"):
+            btn(
+                "掲載を取り下げる" if a["published"] else "公開申請を取り下げる",
+                publication,
+                a,
+                intent="danger",
+            )
         btn("APIを削除", delete_listing, a, intent="danger")
 
 
@@ -125,6 +136,13 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
         if a["published"] and any(target not in active for target in application_targets(a, me)):
             label = "別の環境・申請対象を選ぶ" if active else "利用申請へ進む"
             t.a(label, href="#/apply/" + a["id"], classes=button_classes("view"))
+        if a["published"] and a.get("releases"):
+            t.button(
+                "Python SDKをダウンロード",
+                type="button",
+                classes=button_classes("view"),
+                on_click=lambda event: download_sdk(a),
+            )
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",
@@ -145,14 +163,16 @@ def detail_page() -> None:
     if a.get("tags"):
         t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
-        btn(
-            "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
-            change_suspension,
-            a,
-            intent="danger" if not a["suspended"] else "execute",
-        )
+        with operation_area("呼び出しの停止・再開"):
+            btn(
+                "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
+                change_suspension,
+                a,
+                intent="danger" if not a["suspended"] else "execute",
+            )
     t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
     t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
+
     if a.get("publication_stage"):
         t.p(product_views.publication_status(a))
     if a.get("can_review_publication"):
@@ -164,7 +184,8 @@ def detail_page() -> None:
             required=input_rule("publication-reason"),
         )
         btn("公開申請を承認", review_publication, a, True, intent="execute")
-        btn("公開申請を却下", review_publication, a, False, intent="danger")
+        with operation_area("公開申請の却下"):
+            btn("公開申請を却下", review_publication, a, False, intent="danger")
     if a["owner"] in ctx["me"]["owners"]:
         product_views.publication_progress(a)
         publication_actions(a)

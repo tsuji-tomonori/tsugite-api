@@ -6,8 +6,11 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from actions.console import select_asset, select_operation
+from apis import client
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
+from js import document
 from puepy import t
 from runtime.portal_ui import action, ctx
 
@@ -136,25 +139,82 @@ def approved_view() -> None:
     if op.get("description"):
         t.p(op["description"])
     body = resolve(asset["spec"], op.get("requestBody", {}))
-    api_docs.try_operation(
-        asset["spec"],
-        asset,
-        options or trial,
-        method,
-        path,
-        params,
-        body,
-        "console-call",
-        binding_label="認証情報・プロジェクト・環境（必須）",
-        submit_label="この操作を実行",
-        draft=ctx.get("console_draft", {}),
-        issue_key=api_docs.trial_key_issuer(asset) if trial else None,
-    )
+    available = options or trial
+    initial = "" if trial and len(available) > 1 else "0"
+
+    def destination(selected: str, entered: dict[int, str]) -> str:
+        if not selected:
+            return "利用環境を選択してください。"
+        _, env, project, _ = available[int(selected)]
+        base = method.upper() + " " + client.invocation_path(asset, env, project)
+        try:
+            return base + api_docs.build_location(asset["spec"], path, params, entered)
+        except client.InputError as error:
+            return base + path + "　" + str(error)
+
+    def update_destination(event: Any) -> None:
+        entered = {
+            i: api_docs.value(f"console-call-param-{i}")
+            for i, param in enumerate(params)
+            if param["in"] in ("query", "path")
+        }
+        document.getElementById("console-destination").textContent = destination(
+            api_docs.value("console-call-key"), entered
+        )
+
+    draft = ctx.get("console_draft", {})
+    entered = {
+        i: draft.get("params", {}).get(param["in"] + ":" + param["name"], "")
+        for i, param in enumerate(params)
+    }
+    t.p("送信先")
+    t.code(destination(initial, entered), id="console-destination")
+    with t.div(on_input=update_destination, on_change=update_destination):
+        api_docs.try_operation(
+            asset["spec"],
+            asset,
+            options or trial,
+            method,
+            path,
+            params,
+            body,
+            "console-call",
+            binding_label="認証情報・プロジェクト・環境",
+            submit_label="この操作を実行",
+            draft=ctx.get("console_draft", {}),
+            issue_key=api_docs.trial_key_issuer(asset) if trial else None,
+        )
 
 
 def console_view() -> None:
     """承認済みAPIと手動実行の欄を組み立てる。"""
+    modes = (("approved", "承認済みAPI"), ("direct", "URL直接入力"))
+    mode = ctx.get("console_mode", "approved")
+
+    def choose(event: Any) -> None:
+        selected = str(event.currentTarget.value)
+        ctx["console_mode"] = selected
+        for key, _ in modes:
+            document.getElementById("console-mode-" + key).setAttribute(
+                "aria-pressed", str(key == selected).lower()
+            )
+            document.getElementById("console-panel-" + key).hidden = key != selected
+
+    with t.div(role="group", aria_label="リクエストの入力方式", classes="btn-grouping"):
+        for key, label in modes:
+            t.button(
+                label,
+                id="console-mode-" + key,
+                type="button",
+                value=key,
+                aria_pressed=str(key == mode).lower(),
+                aria_controls="console-panel-" + key,
+                classes=button_classes("view"),
+                on_click=choose,
+            )
+    with t.div(id="console-panel-approved", hidden=mode != "approved"):
+        with t.section(classes="box"):
+            approved_view()
+    with t.div(id="console-panel-direct", hidden=mode != "direct"):
+        manual_request.view()
     request_history.shortcuts()
-    with t.section(classes="box"):
-        approved_view()
-    manual_request.view()

@@ -95,7 +95,12 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             expect(leader.get_by_text("個人申請　申請者 consumer")).to_be_visible()
             leader.get_by_label("承認・却下理由").fill("対象環境を再確認してください")
             capture(leader, "delegate", "提供者から委任された企画部リーダーが、個人申請と利用目的を確認")
-            leader.once("dialog", lambda dialog: dialog.accept())
+            leader.once(
+                "dialog",
+                lambda dialog: (
+                    dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
+                ),
+            )
             with leader.expect_response(
                 lambda response: (
                     response.request.method == "POST"

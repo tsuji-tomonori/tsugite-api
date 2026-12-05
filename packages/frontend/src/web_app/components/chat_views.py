@@ -130,7 +130,11 @@ def home(
         asyncio.ensure_future(ask(str(element.value).strip()))
 
     def remember_question(event: Any) -> None:
-        state["question_text"] = str(event.target.value)
+        question = str(event.target.value)
+        state["question_text"] = question
+        event.target.setCustomValidity(
+            "質問を2文字以上入力してください。" if question and len(question.strip()) < 2 else ""
+        )
 
     def suggestion(question: str) -> Callable[[Any], None]:
         def submit_suggestion(event: Any) -> None:
@@ -202,7 +206,7 @@ def home(
             inquiry_form(state, submit_inquiry, max_length=2000 - len(prefix))
         return
 
-    with t.section(classes="chat box", aria_label="継手APIのチャット"):
+    with t.section(classes="chat", aria_label="継手APIのチャット"):
         if log:
             t.h2("この呼び出しについて質問する")
             t.p(prefix, classes="mono")
@@ -216,7 +220,7 @@ def home(
                         t.button(
                             question,
                             type="button",
-                            classes=button_classes("execute"),
+                            classes=button_classes("view") + " chat-suggestion",
                             on_click=suggestion(question),
                         )
         with t.div(id="chat-history", classes="chat-history", role="log", aria_label="会話"):

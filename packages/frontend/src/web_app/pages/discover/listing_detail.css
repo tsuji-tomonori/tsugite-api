@@ -53,3 +53,5 @@
 .product-description pre { white-space: pre-wrap; }
 .description-preview { margin-block: .5rem 1rem; }
 #summary { min-height: 8rem; resize: vertical; }
+
+.mock-responses[open] > details { margin-block-start: var(--action-gap); }

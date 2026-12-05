@@ -216,3 +216,42 @@ def test_tag_preview(portal):
     assert portal.post(url, headers=owner, json={"source": "["}).status_code == 422
     assert portal.post(url, headers=headers(portal, "auditor"), json={}).status_code == 403
     assert portal.get("/api/apis", headers=owner).raise_for_status().json() == []
+
+
+def test_catalog_page_transfer(portal):
+    """末尾の取得でもSQL回数は一定で、応答と更新日の集計は指定ページの商品に限られる。"""
+    from sqlalchemy import event
+    from tsugite_db.session import engine
+
+    owner = headers(portal, "provider")
+    for n in range(52):
+        portal.post("/api/apis", headers=owner, json={**FORM, "slug": f"page-{n}"}).raise_for_status()
+    database = engine()
+    queries = []
+
+    def observe(_conn, _cursor, statement, parameters, _context, _many):
+        if statement.lstrip().startswith("SELECT"):
+            queries.append((statement, parameters))
+
+    event.listen(database, "before_cursor_execute", observe)
+    try:
+        counts = []
+        for size, page, expected in ((12, 1, 12), (48, 1, 48), (48, 9999, 4)):
+            queries.clear()
+            response = portal.get(
+                "/api/catalog-page",
+                headers=owner,
+                params={"inventory": True, "size": size, "page": page},
+            ).raise_for_status()
+            items = response.json()["items"]
+            assert len(items) == expected and len(response.content) < 1024 * (expected + 1)
+            assert all(item["updated_at"] and item["sample"] for item in items)
+            assert not any("assets.spec" in sql for sql, _ in queries)
+            aggregates = [params for sql, params in queries if "max(audit_events.at)" in sql.lower()]
+            assert len(aggregates) == 1
+            assert set(aggregates[0]) == {"register", "edit", "publish", *(item["id"] for item in items)}
+            counts.append(len(queries))
+        assert len(set(counts)) == 1
+    finally:
+        event.remove(database, "before_cursor_execute", observe)
+    assert portal.get("/api/catalog-page", headers=owner, params={"size": 49}).status_code == 422

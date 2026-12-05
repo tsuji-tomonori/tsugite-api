@@ -6,7 +6,7 @@ POST `/api/notifications`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `send_api_notifications_post` · [send:91](../../../packages/backend/src/app/apis/tasks/notifications.py#L91)
+共通 · `send_api_notifications_post` · [send:92](../../../packages/backend/src/app/apis/tasks/notifications.py#L92)
 
 ## 入力
 
@@ -88,15 +88,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [send:112](../../../packages/backend/src/app/apis/tasks/notifications.py#L112) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [send:113](../../../packages/backend/src/app/apis/tasks/notifications.py#L113) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [send:97](../../../packages/backend/src/app/apis/tasks/notifications.py#L97) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [send:98](../../../packages/backend/src/app/apis/tasks/notifications.py#L98) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [send:123](../../../packages/backend/src/app/apis/tasks/notifications.py#L123) |
+| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [send:124](../../../packages/backend/src/app/apis/tasks/notifications.py#L124) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

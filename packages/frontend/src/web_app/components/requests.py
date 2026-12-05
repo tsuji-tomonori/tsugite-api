@@ -17,6 +17,7 @@ from runtime.portal_ui import ctx
 from components import product_views
 from components.controls import btn, field
 from components.list_layout import result_table
+from components.operation_area import operation_area
 from components.request_progress import request_progress, request_status
 from components.review_flow import flow_editor
 
@@ -112,15 +113,18 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                             "reason-" + row["id"],
                             required=input_rule("decision-reason"),
                         )
-                        with t.div(classes="btn-grouping"):
+                        if "approve" in acts:
+                            btn(
+                                REQUEST_ACTIONS["approve"].button,
+                                decide,
+                                row,
+                                "approve",
+                                intent="execute",
+                            )
+                        with operation_area("申請・利用権の変更"):
                             for op in acts:
-                                btn(
-                                    REQUEST_ACTIONS[op].button,
-                                    decide,
-                                    row,
-                                    op,
-                                    intent="danger" if op != "approve" else "execute",
-                                )
+                                if op != "approve":
+                                    btn(REQUEST_ACTIONS[op].button, decide, row, op, intent="danger")
                     if (
                         not incoming
                         and row["status"] == "rejected"

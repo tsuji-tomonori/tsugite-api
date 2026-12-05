@@ -1,6 +1,7 @@
 """タスクを状態別に並べ、選んだ一件の詳細を開く。"""
 
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 from actions.task_board import (
@@ -66,6 +67,18 @@ def review_owner(stage: dict[str, Any]) -> str:
     return f"第{stage['node'] + 1}段階 · {owner}"
 
 
+def received(at: str | None) -> str:
+    """受付からの経過を短く表示し、古い記録に日時がない場合は省略する。"""
+    if not at:
+        return ""
+    start = datetime.fromisoformat(at)
+    start = start.replace(tzinfo=start.tzinfo or UTC)
+    minutes = max(0, int((datetime.now(UTC) - start).total_seconds() // 60))
+    if minutes >= 1440:
+        return f"{minutes // 1440}日前"
+    return f"{minutes // 60}時間前" if minutes >= 60 else f"{minutes}分前"
+
+
 def inquiry_ticket(row: dict[str, Any], actionable: bool) -> None:
     """受付番号に対応する質問の概要を表示する。"""
     ticket(
@@ -76,7 +89,7 @@ def inquiry_ticket(row: dict[str, Any], actionable: bool) -> None:
         row,
         actionable,
         path=task_path("INQ-" + row["inquiry_id"]),
-        context="受付番号 " + row["inquiry_id"][:8],
+        context=received(row.get("at")),
     )
 
 
@@ -153,7 +166,7 @@ def task_board() -> None:
     scope = board.get("scope", "all")
     projects = sorted({stage["project"] for _, _, stage in tasks if stage.get("project")})
     names = ctx["me"].get("known_project_labels", {})
-    if scope not in {"all", "mine"} and scope.removeprefix("project/") not in projects:
+    if scope not in {"all", "mine", "actionable"} and scope.removeprefix("project/") not in projects:
         scope = "all"
     if scope == "mine":
         viewer = ctx["me"].get("subject", "")
@@ -162,6 +175,12 @@ def task_board() -> None:
             for card in tasks
             if card[2].get("subject") == viewer or card[2].get("reviewer") == "person/" + viewer
         ]
+    elif scope == "actionable":
+        viewer = ctx["me"].get("subject", "")
+        tasks = [card for card in tasks if not card[2].get("subject") or card[2]["subject"] == viewer]
+        unanswered = unanswered if admin else []
+        awaiting = [row for row in awaiting if row.get("own")]
+        completed, reviews = [], []
     elif scope.startswith("project/"):
         tasks = [card for card in tasks if card[2].get("project") == scope.removeprefix("project/")]
     pending = [card for card in tasks if not card[2].get("subject")]
@@ -181,13 +200,15 @@ def task_board() -> None:
             options=[
                 ("all", "すべての宛先"),
                 ("mine", "自分の担当"),
+                ("actionable", "自分が対応できるタスク"),
                 *[("project/" + key, names.get(key, key)) for key in projects],
             ],
             text=scope,
             on_change=action(change_review_scope),
         )
         with t.div(classes="btn-grouping"):
-            t.a("通知一覧に戻る", href="#/notifications")
+            if ctx.get("task_from_notifications"):
+                t.a("通知一覧に戻る", href="#/notifications")
             btn("再読み込み", fetch_board, board["offsets"], intent="view")
     t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
     with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
@@ -202,12 +223,18 @@ def task_board() -> None:
                 t.span(label)
                 if label in counts:
                     t.span(str(counts[label]) + "件", classes="task-count")
+
+    def visible_lane(title: str) -> bool:
+        return lane == title or (lane == "すべて" and counts[title] > 0)
+
+    if lane == "すべて" and not any(counts.values()):
+        t.p("このページにタスクはありません。", classes="task-empty")
     with t.div(classes="task-board"):
         for title, cards, incoming in (
             ("要対応", pending, unanswered if admin else []),
             ("担当中", assigned, []),
         ):
-            if lane not in ("すべて", title):
+            if not visible_lane(title):
                 continue
             with t.section(aria_label=title, classes="task-lane", data_lane=title):
                 t.h2(title)
@@ -227,23 +254,32 @@ def task_board() -> None:
                         if stage.get("task_id")
                         else "#/tasks",
                         status=review_owner(stage),
-                        context=(
-                            f"受付番号 {row['id'][:8]}"
-                            if publication
-                            else f"申請元 {names.get(row['project'], row['project'])} ／ "
-                            f"{LABEL[row['environment']]} ／ 受付番号 {row['id'][:8]}"
+                        context=" ／ ".join(
+                            filter(
+                                None,
+                                (
+                                    ""
+                                    if publication
+                                    else f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}",
+                                    f"申請者 {row['applicant']}" if row.get("applicant") else "",
+                                    received(
+                                        row.get("submitted_at")
+                                        or row.get("application", {}).get("submitted_at")
+                                    ),
+                                ),
+                            )
                         ),
                     )
                 for row in incoming:
                     inquiry_ticket(row, True)
-        if not admin and lane in ("すべて", "回答待ち"):
+        if not admin and visible_lane("回答待ち"):
             with t.section(aria_label="回答待ち", classes="task-lane", data_lane="回答待ち"):
                 t.h2("回答待ち")
                 for row in unanswered:
                     inquiry_ticket(row, False)
                 if not unanswered:
                     t.p("回答待ちの問い合わせはありません。", classes="task-empty")
-        if lane in ("すべて", "利用者確認待ち"):
+        if visible_lane("利用者確認待ち"):
             with t.section(aria_label="利用者確認待ち", classes="task-lane", data_lane="利用者確認待ち"):
                 t.h2("利用者確認待ち")
                 t.p("問い合わせた本人が回答を確認すると完了します。")
@@ -252,7 +288,7 @@ def task_board() -> None:
                 for row in awaiting[:20]:
                     inquiry_ticket(row, False)
                 pager("確認待ちの問い合わせ", "awaiting", awaiting)
-        if lane in ("すべて", "完了"):
+        if visible_lane("完了"):
             with t.section(aria_label="完了", classes="task-lane", data_lane="完了"):
                 t.h2("完了")
                 for row in completed[:20]:

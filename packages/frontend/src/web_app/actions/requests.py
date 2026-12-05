@@ -9,9 +9,11 @@ from apis import client, organization, products
 from components.product_views import selected_step
 from components.review_flow import read_flow
 from content.portal_labels import REQUEST_ACTIONS
-from js import document, window
+from js import document
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
+
+from actions.decision_confirmation import confirmed_reason
 
 
 async def decide(
@@ -23,9 +25,19 @@ async def decide(
     if not reason:
         raise client.FieldError({field_id: "理由を入力してください。"})
     verb = REQUEST_ACTIONS[decision].confirm
-    if verb and not window.confirm(f"{row.get('asset_name') or row.get('asset_id', '')}：{verb}か？"):
-        ctx["keep_form"] = True
-        return
+    effects = {
+        "reject": "この申請では呼び出せません。申請者は内容を修正して再申請できます。",
+        "revoke": "この利用権での呼び出しを停止します。再利用には新しい申請と承認が必要です。",
+        "withdraw": "この申請の審査を終了します。必要なときは再申請できます。",
+    }
+    target = " · ".join(
+        str(row[k]) for k in ("asset_name", "project", "environment") if row.get(k)
+    ) or row.get("asset_id", "")
+    if verb:
+        confirmed = confirmed_reason(f"{target}　{verb}か？\n{effects[decision]}", reason, field_id)
+        if confirmed is None:
+            return
+        reason = confirmed
     if node is None and row.get("reviewable"):
         node = int(value("node-" + row["id"]))
     await access_api.review(

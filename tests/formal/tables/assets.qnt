@@ -19,6 +19,7 @@ module assets {
     "suspended|BOOLEAN|nullable",
     "revision|INTEGER|required"
   ]
+  pure val secondaryIndexes = [["published", "removed_at"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")

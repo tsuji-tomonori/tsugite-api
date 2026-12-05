@@ -2,6 +2,7 @@
 
 import json
 import os
+import sqlite3
 import ssl
 import subprocess
 from collections.abc import Iterator
@@ -103,6 +104,7 @@ def delivery_spec() -> dict[str, Any]:
                 }
             },
             "schemas": {"Packages": packages, "Quote": quote},
+            "examples": {"estimate": {"value": {"cost": 1050, "currency": "JPY"}}},
         },
         "paths": {
             "/parcels/{parcel}/estimate": {
@@ -131,9 +133,17 @@ def delivery_spec() -> dict[str, Any]:
                         "200": {
                             "description": "見積金額",
                             "content": {
-                                "application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}
+                                "application/json": {
+                                    "schema": {"$ref": "#/components/schemas/Quote"},
+                                    "examples": {"standard": {"$ref": "#/components/examples/estimate"}},
+                                }
                             },
-                        }
+                        },
+                        "409": {
+                            "description": "受付済み",
+                            "content": {"text/plain": {"example": "この配送は受付済みです"}},
+                        },
+                        "503": {"description": "受付停止", "content": {"text/plain": {}}},
                     },
                 },
             }
@@ -275,11 +285,37 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     navigate(page, "APIカタログ")
                     page.get_by_role("link", name="配送見積API").click()
                     docs = page.get_by_role("heading", name="API Docs", exact=True).locator("..")
+                    preview = docs.get_by_text("模擬実行（送信しない）", exact=True)
+                    preview.click()
+                    for status, expected in (
+                        ("200", '"cost": 1050'),
+                        ("409", "この配送は受付済みです"),
+                        ("503", "この形式の応答例は仕様に登録されていません。"),
+                    ):
+                        summary = docs.locator(".mock-responses summary").filter(
+                            has_text="HTTP " + status
+                        )
+                        summary.click()
+                        expect(summary.locator("..")).to_contain_text(expected)
+                        summary.click()
+                    preview.click()
+                    assert not calls
+                    with sqlite3.connect(tmp_path / "app.db") as db:
+                        count = db.execute(
+                            "SELECT count(*) FROM invocation_logs WHERE asset_id = ?", (asset,)
+                        ).fetchone()
+                        assert count == (0,)
                     with page.expect_download() as spec_file:
                         page.get_by_role("button", name="OpenAPI定義をダウンロード").click()
                     assert spec_file.value.suggested_filename.endswith(".openapi.yaml")
                     source = spec_file.value.path().read_text(encoding="utf8")
                     assert source.startswith("openapi:") and yaml.safe_load(source) == delivery_spec()
+                    with page.expect_download() as sdk_file:
+                        page.get_by_role("button", name="Python SDKをダウンロード").click()
+                    assert sdk_file.value.suggested_filename == "tsugite_client.py"
+                    sdk_source = sdk_file.value.path().read_text(encoding="utf8")
+                    compile(sdk_source, "tsugite_client.py", "exec")
+                    assert "def post_parcels_" in sdk_source
                     expect(page.get_by_label("利用目的")).to_have_count(0)
                     # 画面幅の変更に伴うスクロールの影響を避け、両方の座標を同時に読む。
                     check_layout = """stacked => {
@@ -454,6 +490,9 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "POST /parcels/{parcel}/estimate"
                     )
                     expect(page.get_by_text("対象環境　検証 · finance")).to_be_visible()
+                    expect(page.locator("#console-destination")).to_contain_text(
+                        "POST /api/invoke/delivery-estimate/sandbox/finance/parcels/"
+                    )
                     capture(
                         page, "operation-context", "配送見積の商品・操作・検証環境をAPI仕様から引き継ぐ"
                     )
@@ -494,6 +533,13 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     endpoint = (
                         portal + "/api/invoke/delivery-estimate/sandbox/finance/parcels/JP19/estimate"
                     )
+                    previous_calls = len(calls)
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    expect(page.locator("#manual-url")).to_be_hidden()
+                    page.get_by_role("button", name="URL直接入力", exact=True).press("Enter")
+                    expect(page.locator("#console-panel-approved")).to_be_hidden()
+                    expect(page.locator("#manual-url")).to_be_visible()
+                    assert len(calls) == previous_calls
                     selected = page.get_by_label("APIキー（任意）", exact=True)
                     expect(selected).to_have_value("")
                     page.locator("#manual-url").fill(endpoint)
@@ -527,7 +573,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                             status=202, body="accepted", headers={"Access-Control-Allow-Origin": "*"}
                         ),
                     )
-                    page.get_by_label("リクエストURL（必須）").fill(url)
+                    page.get_by_label("リクエストURL", exact=True).fill(url)
                     manual_send.click()
                     expect(page.locator("#manual-response")).to_contain_text("呼び出しURLを指定")
                     selected.select_option("")

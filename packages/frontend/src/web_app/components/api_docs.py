@@ -276,7 +276,7 @@ def input_param(spec: dict[str, Any], param: dict[str, Any], element_id: str, en
     sample = explicit_example(spec, field, schema.get("default") if isinstance(schema, dict) else None)
     with t.label(classes="field"):
         required = input_rule("trial-param", bool(param.get("required")), path=param["in"] == "path")
-        t.span(param["name"] + "（" + param["in"] + "）" + ("（必須）" if required else "（任意）"))
+        t.span(param["name"] + "（" + param["in"] + "）" + ("" if required else "（任意）"))
         if isinstance(schema, dict) and "enum" in schema:
             with t.select(
                 id=element_id,
@@ -380,7 +380,7 @@ def try_operation(
     prefix: str,
     *,
     draft: dict[str, Any] | None = None,
-    binding_label: str = "利用する認証情報と環境（必須）",
+    binding_label: str = "利用する認証情報と環境",
     submit_label: str = "認証して実行",
     issue_key: Callable[[str], Awaitable[dict[str, Any]]] | None = None,
 ) -> None:
@@ -436,7 +436,7 @@ def try_operation(
             ),
         )
         with t.label(classes="field"):
-            t.span("送信するリクエスト本文" + ("（必須）" if body.get("required") else "（任意）"))
+            t.span("送信するリクエスト本文" + ("" if body.get("required") else "（任意）"))
             t.textarea(
                 draft.get("body", ""),
                 id=prefix + "-body",
@@ -612,6 +612,34 @@ def try_operation(
             t.span("", role="status", id=prefix + "-copied")
 
 
+def mock_responses(spec: dict[str, Any], operation: dict[str, Any]) -> None:
+    """公開済みの操作にある応答例を、送信せずにステータス別に表示する。"""
+    missing = object()
+    with t.details(classes="mock-responses"):
+        t.summary("模擬実行（送信しない）")
+        for code, raw in operation.get("responses", {}).items():
+            if code.startswith("x-"):
+                continue
+            response = resolve(spec, raw)
+            with t.details():
+                t.summary(f"HTTP {code}　{response.get('description', '')}".rstrip())
+                content = response.get("content", {})
+                if not content:
+                    t.p("この応答に本文の定義はありません。")
+                for media_type, media in content.items():
+                    t.strong(media_type)
+                    sample = explicit_example(spec, media, missing)
+                    if sample is missing:
+                        t.p("この形式の応答例は仕様に登録されていません。")
+                    else:
+                        t.pre(
+                            sample
+                            if isinstance(sample, str) and "json" not in media_type
+                            else json.dumps(sample, ensure_ascii=False, indent=2),
+                            classes="code",
+                        )
+
+
 def operation_definition(
     spec: dict[str, Any], operation: dict[str, Any], params: list[dict[str, Any]], body: dict[str, Any]
 ) -> None:
@@ -692,6 +720,8 @@ def view(
                     with t.div(classes="operation-columns"):
                         with t.div(classes="operation-definition"):
                             operation_definition(spec, operation, params, body)
+                            if asset.get("published"):
+                                mock_responses(spec, operation)
                         with t.section(classes="operation-console"):
                             t.h3("この操作を呼び出す")
                             if method not in INVOKABLE:
@@ -713,7 +743,7 @@ def view(
                                     params,
                                     body,
                                     f"docs-{index}",
-                                    binding_label="プロジェクトと利用環境（必須）",
+                                    binding_label="プロジェクトと利用環境",
                                     submit_label="短期認証で呼び出す",
                                     issue_key=issue_key,
                                 )

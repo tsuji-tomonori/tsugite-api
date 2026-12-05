@@ -4,6 +4,30 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "api-docs",
+        "下書きにも模擬実行を表示する",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        'if asset.get("published"):\n                                mock_responses',
+        "if True:\n                                mock_responses",
+        "packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication",
+    ),
+    Mutation(
+        "task-board",
+        "タスクが0件の列も一覧に並べる",
+        "packages/frontend/src/web_app/components/task_board.py",
+        "counts[title] > 0",
+        "counts[title] >= 0",
+        "packages/frontend/tests/test_task_board.py::test_task_age_and_empty_lanes",
+    ),
+    Mutation(
+        "confirm-operation",
+        "確定時に修正した理由を元の値に戻す",
+        "packages/frontend/src/web_app/actions/decision_confirmation.py",
+        "    return final",
+        "    return reason",
+        "packages/frontend/tests/test_portal_access_boundaries.py::test_publication_review_only_submits_confirmed_stage",
+    ),
+    Mutation(
         "list-return",
         "詳細画面の戻り先をホームに置き換える",
         "packages/frontend/src/web_app/components/list_return.py",
@@ -114,6 +138,14 @@ MUTATIONS = (
         "if index == position:",
         "if index == position + 1:",
         "packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress",
+    ),
+    Mutation(
+        "chat-wait",
+        "空白だけの質問を入力可能と判定する",
+        "packages/frontend/src/web_app/components/chat_views.py",
+        "len(question.strip()) < 2",
+        "len(question) < 2",
+        "packages/frontend/tests/test_required_guide_home.py::test_chat_validates_trimmed_question",
     ),
     Mutation(
         "chat-wait",

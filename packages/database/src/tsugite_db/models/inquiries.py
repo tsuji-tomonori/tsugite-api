@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .base import Base, now
@@ -16,6 +16,10 @@ class Inquiry(Base):
     """
 
     __tablename__ = "inquiries"
+    __table_args__ = (
+        Index("ix_inquiries_answered_at_id", "answered_at", "id"),
+        Index("ix_inquiries_subject_awaiting_confirmation", "subject", "awaiting_confirmation"),
+    )
 
     #: 問い合わせの識別子
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

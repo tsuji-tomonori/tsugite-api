@@ -20,7 +20,7 @@ module inputlabels {
   pure val optional = [
     "access-id", "activity-filter", "application-required-toggle", "application-values",
     "audit-action", "audit-id", "base-path", "catalog-tags", "credential-check", "f-hours",
-    "f-measure", "f-minutes", "f-unit", "filter-env", "filter-tag", "global-query",
+    "f-measure", "f-minutes", "f-unit", "catalog-size", "filter-env", "filter-tag", "global-query",
     "guide-query", "guide-role", "inherited-token-limit", "inquiry-scope",
     "manual-body", "manual-headers", "manual-key", "manual-save-inputs", "member-display-name",
     "offer-instructions", "offer-target", "offer-terms", "org-parent", "org-title",

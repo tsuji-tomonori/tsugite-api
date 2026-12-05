@@ -13,7 +13,7 @@ module access_rights {
     "status|VARCHAR(16)|required",
     "revision|INTEGER|required"
   ]
-  pure val secondaryIndexes = [["project", "status"], ["asset_id", "status"]]
+  pure val secondaryIndexes = [["project", "status"], ["asset_id", "status"], ["status", "asset_id"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U", "D")

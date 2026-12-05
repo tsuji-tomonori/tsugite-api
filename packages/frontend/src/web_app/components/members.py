@@ -16,6 +16,7 @@ from runtime.portal_ui import action, ctx
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.member_identity import full_name_cell
+from components.operation_area import operation_area
 from components.pagination import pagination
 
 
@@ -69,16 +70,19 @@ def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
                 with t.td(), t.div(classes="btn-grouping"):
                     if not row.get("deleted"):
                         btn(
-                            "管理者権限を剥奪" if row.get("admin") else "管理者権限を付与",
-                            change_admin_role,
-                            row,
-                            intent="danger" if row.get("admin") else "execute",
-                        )
-                        btn(
                             "プロフィールを編集",
                             go,
                             "member-profile/" + quote(row["subject"], safe=""),
                             intent="view",
                         )
-                    if row["subject"] != subject:
-                        btn("削除", member_remove, row, intent="danger")
+                    if not row.get("deleted") or row["subject"] != subject:
+                        with operation_area("管理権限・アカウントの変更"):
+                            if not row.get("deleted"):
+                                btn(
+                                    "管理者権限を剥奪" if row.get("admin") else "管理者権限を付与",
+                                    change_admin_role,
+                                    row,
+                                    intent="danger",
+                                )
+                            if row["subject"] != subject:
+                                btn("削除", member_remove, row, intent="danger")

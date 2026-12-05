@@ -239,12 +239,17 @@ textarea.form-control { min-height: 76px; resize: vertical; }
   .content { padding: 16px 16px 40px; }
   .page-heading { margin-bottom: 16px; flex-wrap: wrap; }
   .searchbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .catalog-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .catalog-search .btn { grid-column: 1 / -1; }
   .searchbar .field:first-child { grid-column: 1 / -1; }
   .form-control, .form-select, .searchbar .btn { min-height: var(--control-height); }
   .results-head, .audit-top { flex-wrap: wrap; }
   .card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 12px; }
+  .content:has(> .list-tools .catalog-keyword) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; }
+  .content:has(> .list-tools .catalog-keyword) > * { grid-column: 1 / -1; min-width: 0; }
+  .content:has(> .list-tools .catalog-keyword) > .page-heading { grid-column: 1; grid-row: 1; margin-bottom: 4px; }
+  .content > .list-tools:has(.catalog-keyword) { display: contents; }
+  .content > .list-tools:has(.catalog-keyword) .list-count { grid-column: 2; grid-row: 1; align-self: center; }
+  .catalog-search { grid-column: 1 / -1; align-items: center; }
+  .catalog-keyword .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* 高さが限られるときは、画面名の上余白を保ち、下の間隔を詰める。 */
 @media (max-height: 800px) {
@@ -291,3 +296,24 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .pager .page-range { flex-basis: 100%; text-align: center; }
 .pager .btn, .page-current { min-width: 44px; padding-inline: 10px; }
 .page-current { display: inline-grid; place-items: center; min-height: var(--control-height); border-radius: 4px; background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+
+.list-tools:has(.catalog-keyword) { align-items: end; }
+.content:has(> .list-tools .catalog-keyword) > .page-heading { margin-bottom: 4px; }
+.catalog-search { flex: 1 1 28rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
+.catalog-keyword { display: flex; align-items: end; gap: .4rem; }
+.catalog-keyword .field { flex: 1; min-width: 0; margin: 0; }
+.catalog-search .list-disclosure { display: contents; }
+.catalog-search .disclosure-body { grid-column: 1 / -1; }
+@media (max-width: 780px) {
+  .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 12px; }
+  .catalog-search { display: contents; }
+  .catalog-keyword { grid-column: 1; grid-row: 2; }
+  .catalog-keyword .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .catalog-search summary { grid-column: 2; grid-row: 2; align-self: center; }
+}
+.list-tools:has(.catalog-keyword) { margin-bottom: 0; }
+.list-tools:has(.catalog-keyword) + .result-table { margin-top: 8px; }
+
+.operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: 4px; }
+.operation-area { display: flex; flex-wrap: wrap; gap: 16px; }
+.operation-area legend { font-weight: 600; padding-inline: .25rem; }

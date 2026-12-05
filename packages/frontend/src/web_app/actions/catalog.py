@@ -15,6 +15,12 @@ async def search() -> None:
     await turn_page(1)
 
 
+async def change_size() -> None:
+    """表示件数を変更して先頭ページから表示する。"""
+    ctx["size"] = int(value("catalog-size"))
+    await turn_page(1)
+
+
 async def clear_search() -> None:
     """すべての検索条件を解除する。"""
     ctx.update(query="", tag="", env="")
@@ -32,6 +38,8 @@ async def turn_page(n: int) -> None:
 async def load_catalog(page: str) -> None:
     """条件と閲覧権限に合う商品を取得する。"""
     params = {"inventory": str(page == "inventory").lower(), "page": ctx["page"], "q": ctx["query"]}
+    if ctx.get("size") in (24, 48):
+        params["size"] = ctx["size"]
     if ctx["env"]:
         params["environment"] = ctx["env"]
     if ctx["tag"]:

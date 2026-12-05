@@ -16,6 +16,12 @@ class Unread(TypedDict):
     unread: int
 
 
+#: 通知ベルに表示する件数
+class Badge(Unread):
+    #: 現在の閲覧者が判断、回答または確認できるタスクの件数
+    actionable: int
+
+
 #: 受信通知の明細
 class Notice(TypedDict):
     #: 通知の識別子

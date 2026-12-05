@@ -20,7 +20,7 @@ MARKUP = """target => {
         if (node.nodeType !== Node.ELEMENT_NODE || node.hidden ||
             ["script", "style", "template", "iframe", "object"].includes(node.localName)) return null;
         const name = node.localName;
-        if (name !== "option" && !node.checkVisibility()) return null;
+        if (name !== "option" && !node.checkVisibility() && getComputedStyle(node).display !== "contents") return null;
         const element = document.createElement(tags.has(name) ? name : "span");
         for (const attr of ["class", "dir", "scope", "colspan", "rowspan", "aria-label", "data-nav"]) {
             if (node.hasAttribute(attr)) element.setAttribute(attr, node.getAttribute(attr));

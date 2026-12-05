@@ -138,11 +138,13 @@ class Portal(Page):
                 with t.button(
                     type="button",
                     classes="bell-button",
-                    aria_label="通知を開く（未読" + str(ctx["badge"]) + "件）",
+                    aria_label=f"通知を開く（未読{ctx['badge']}件、要対応{ctx.get('actionable', 0)}件）",
                     on_click=action(go, "notifications"),
                 ):
                     t.span("", classes="bell-icon", aria_hidden="true")
                     t.strong(str(ctx["badge"]) if ctx["badge"] else "", id="unread-count")
+                    pending = ctx.get("actionable", 0)
+                    t.small(f"要対応{pending}" if pending else "", id="actionable-count")
                 t.span(
                     " / ".join(sorted(set(user["owners"] + user["projects"]))) or role_title(),
                     classes="project",
