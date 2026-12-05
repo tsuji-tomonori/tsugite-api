@@ -3,19 +3,20 @@
 import tomllib
 from typing import cast
 
-from aws_cdk import ArnFormat, Aws, CfnParameter, Duration, Stack
-from aws_cdk import aws_events as events
+import jsii
+from aws_cdk import ArnFormat, Aspects, Aws, CfnParameter, CfnResource, Duration, IAspect, Stack
+from aws_cdk import aws_cloudwatch as cw
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_kinesisfirehose as firehose
 from aws_cdk import aws_lambda as fn
 from aws_cdk import aws_logs as logs
 from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_s3_notifications as notifications
 from aws_cdk import aws_sns as sns
-from aws_cdk import aws_ssm as ssm
 from cdk_nag import NagSuppressions
 from constructs import Construct
 
-from .functions import ROOT
+from .functions import EVENT_PYTHON, ROOT
 from .storage import private_bucket
 
 ERROR_FILTER = (
@@ -29,6 +30,30 @@ ERROR_FILTER = (
 def service_role(scope, name, service, **options):
     principal = iam.ServicePrincipal(service + ".amazonaws.com", **options)
     return iam.Role(scope, name, assumed_by=cast(iam.IPrincipal, principal))
+
+
+@jsii.implements(IAspect)
+class FunctionLogRouting:
+    def __init__(self, group, subscription, configured_paths):
+        self.group = group
+        self.subscription = subscription
+        self.configured_paths = configured_paths
+
+    def visit(self, node):
+        if not isinstance(node, CfnResource) or node.cfn_resource_type != "AWS::Lambda::Function":
+            return
+        if node.node.path in self.configured_paths:
+            return
+        node.add_property_override(
+            "LoggingConfig",
+            {
+                "LogFormat": "JSON",
+                "LogGroup": self.group.log_group_name,
+                "ApplicationLogLevel": "INFO",
+                "SystemLogLevel": "INFO",
+            },
+        )
+        node.add_dependency(self.subscription)
 
 
 class LambdaAlerts(Construct):
@@ -57,17 +82,13 @@ class LambdaAlerts(Construct):
             protocol="email",
             endpoint=email.value_as_string,
         )
+        setup = service_role(self, "SetupRole", "lambda")
+        self.group.grant_write(setup)
         bucket = private_bucket(
             self,
             "Buffer",
+            notifications_handler_role=cast(iam.IRole, setup),
             lifecycle_rules=[s3.LifecycleRule(expiration=Duration.days(7))],
-        )
-        cast(
-            s3.CfnBucket, bucket.node.default_child
-        ).notification_configuration = s3.CfnBucket.NotificationConfigurationProperty(
-            event_bridge_configuration=s3.CfnBucket.EventBridgeConfigurationProperty(
-                event_bridge_enabled=True
-            )
         )
         delivery = service_role(self, "Delivery", "firehose")
         delivery.add_to_policy(
@@ -127,6 +148,7 @@ class LambdaAlerts(Construct):
             filter_pattern=ERROR_FILTER,
         )
         grant.apply_before(subscription)
+        configured_paths = set()
         for function in stack.node.find_all():
             if isinstance(function, fn.CfnFunction):
                 function.logging_config = fn.CfnFunction.LoggingConfigProperty(
@@ -136,7 +158,11 @@ class LambdaAlerts(Construct):
                     system_log_level="INFO",
                 )
                 function.add_resource_dependency(subscription)
-        publisher = self.forward(bucket, topic)
+                configured_paths.add(function.node.path)
+        publisher, notifier = self.forward(bucket, topic)
+        configured_paths.add(cast(fn.CfnFunction, notifier.node.default_child).node.path)
+        cast(iam.CfnRole, setup.node.default_child).managed_policy_arns = []
+        Aspects.of(stack).add(FunctionLogRouting(self.group, subscription, configured_paths))
         for role in (delivery, publisher):
             NagSuppressions.add_resource_suppressions(
                 role,
@@ -151,74 +177,74 @@ class LambdaAlerts(Construct):
             )
 
     def forward(self, bucket, topic):
-        stack = Stack.of(self)
-        runner = service_role(self, "Publisher", "ssm")
+        runner = service_role(self, "Publisher", "lambda")
         runner.add_to_policy(
             iam.PolicyStatement(
-                actions=["s3:GetObject"],
+                actions=["s3:GetObject", "s3:GetObjectTagging", "s3:PutObjectTagging"],
                 resources=[bucket.arn_for_objects("errors/*")],
             )
         )
         topic.grant_publish(runner)
-        document = ssm.CfnDocument(
-            self,
-            "Notify",
-            document_type="Automation",
-            update_method="NewVersion",
-            content={
-                "schemaVersion": "0.3",
-                "description": "Lambda障害のログ全文をメールで通知する",
-                "assumeRole": runner.role_arn,
-                "parameters": {"Key": {"type": "String"}},
-                "mainSteps": [
-                    {
-                        "name": "Notify",
-                        "action": "aws:executeScript",
-                        "maxAttempts": 3,
-                        "inputs": {
-                            "Runtime": "python3.11",
-                            "Handler": "notify",
-                            "Script": (ROOT / "packages/infra/src/ops/notify.py").read_text(),
-                            "InputPayload": {
-                                "bucket": bucket.bucket_name,
-                                "key": "{{ Key }}",
-                                "region": stack.region,
-                                "topic": topic.topic_arn,
-                            },
-                        },
-                    }
+        runner.add_to_policy(
+            iam.PolicyStatement(
+                actions=["kms:GenerateDataKey", "kms:Decrypt"],
+                resources=[
+                    Stack.of(self).format_arn(
+                        service="kms",
+                        resource="key",
+                        resource_name="*",
+                        arn_format=ArnFormat.SLASH_RESOURCE_NAME,
+                    )
                 ],
-            },
+                conditions={
+                    "ForAnyValue:StringEquals": {"kms:ResourceAliases": "alias/aws/sns"},
+                    "StringEquals": {
+                        "kms:ViaService": f"sns.{Aws.REGION}.{Aws.URL_SUFFIX}",
+                        "kms:EncryptionContext:aws:sns:topicArn": topic.topic_arn,
+                    },
+                },
+            )
         )
-        trigger = service_role(self, "Trigger", "events")
-        arn = stack.format_arn(
-            service="ssm",
-            resource="automation-definition",
-            resource_name=document.ref,
-            arn_format=ArnFormat.SLASH_RESOURCE_NAME,
-        )
-        trigger.add_to_policy(
-            iam.PolicyStatement(actions=["ssm:StartAutomationExecution"], resources=[arn + ":$DEFAULT"])
-        )
-        runner.grant_pass_role(trigger)
-        rule = events.CfnRule(
-            self,
-            "OnBatch",
-            event_pattern={
-                "source": ["aws.s3"],
-                "detail-type": ["Object Created"],
-                "detail": {"bucket": {"name": [bucket.bucket_name]}},
-            },
-            targets=[
-                events.CfnRule.TargetProperty(
-                    id="Notify",
-                    arn=arn,
-                    role_arn=trigger.role_arn,
-                    input_transformer=events.CfnRule.InputTransformerProperty(
-                        input_paths_map={"key": "$.detail.object.key"}, input_template='{"Key":[<key>]}'
-                    ),
-                )
+        NagSuppressions.add_resource_suppressions(
+            runner,
+            [
+                {
+                    "id": "AwsSolutions-IAM5",
+                    "reason": "SNS経由で通知トピックのAWS管理キーを使う操作だけを許可する。",
+                    "appliesTo": [{"regex": "/^Resource::arn:.*:kms:.*:key.[*]$/"}],
+                }
             ],
+            apply_to_children=True,
         )
-        rule.node.add_dependency(trigger, runner)
-        return runner
+        diagnostic_logs = logs.LogGroup(self, "MailLogs", retention=logs.RetentionDays.ONE_MONTH)
+        diagnostic_logs.grant_write(runner)
+        notifier = fn.Function(
+            self,
+            "BatchMail",
+            runtime=EVENT_PYTHON,
+            code=fn.Code.from_asset(
+                str(ROOT / "packages/infra/src/ops"), exclude=["__pycache__", "*.pyc"]
+            ),
+            handler="notify.notify",
+            role=cast(iam.IRole, runner),
+            environment={"ALERT_TOPIC": topic.topic_arn},
+            log_group=diagnostic_logs,
+            logging_format=fn.LoggingFormat.JSON,
+            timeout=Duration.minutes(2),
+            reserved_concurrent_executions=1,
+        )
+        bucket.add_event_notification(
+            s3.EventType.OBJECT_CREATED,
+            notifications.LambdaDestination(cast(fn.IFunction, notifier)),
+            s3.NotificationKeyFilter(prefix="errors/"),
+        )
+        cw.Alarm(
+            self,
+            "MailFailures",
+            metric=notifier.metric_errors(period=Duration.minutes(1)),
+            threshold=1,
+            evaluation_periods=1,
+            treat_missing_data=cw.TreatMissingData.NOT_BREACHING,
+            alarm_description="継手APIの障害メールを送信するLambdaでエラーが発生しました。",
+        )
+        return runner, notifier

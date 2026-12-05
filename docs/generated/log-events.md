@@ -129,8 +129,10 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | [TsugiteApi-Chat-Worker](infra/component-Chat.md#r-chatworker936aca13) | チャット要求を非同期で処理し、判定・ツール選択・回答生成を呼び分ける。 | `app.core.chat_jobs.handler` | [`chat.agent`](#event-chat-agent)、[`chat.job_skipped`](#event-chat-job_skipped)、[`chat.model_unavailable`](#event-chat-model_unavailable)、[`chat.worker_error`](#event-chat-worker_error)、[`dependency.log`](#event-dependency-log) |
 | [TsugiteApi-Database-Migration](infra/component-Database.md#r-migrationc13a4580) | 配備するアプリに合わせてデータベースのスキーマを更新する。 | `app.migrate.handler` | [`dependency.log`](#event-dependency-log)、[`schema.migration`](#event-schema-migration)、[`schema.migration_failed`](#event-schema-migration_failed) |
 | [TsugiteApi-Database-SchemaProvider-framework-onEvent](infra/component-Database.md#r-schemaproviderframeworkonevent33cc9cf6) | CloudFormationの要求を移行関数に渡し、結果を返す。 | `framework.onEvent` | リポジトリ外の実装 |
+| [TsugiteApi-Ops-BatchMail](infra/component-Ops.md#r-opsbatchmaila5f41c26) | 障害ログをS3ファイルごとに整形してメールで送る。 | `notify.notify` | 検出なし |
 | [TsugiteApi-Runtime-Access](infra/component-Runtime.md#r-access9901b1ff) | 商品APIの認証情報と利用権を検査する。 | `api_auth.authorizer.handler` | [`dependency.log`](#event-dependency-log)、[`invoke.authorization`](#event-invoke-authorization) |
 | [TsugiteApi-Runtime-Api](infra/component-Runtime.md#r-apif70053cd) | ポータルの業務処理と承認済みの商品APIの呼び出しを実行する。 | `app.main.handler` | [`dependency.log`](#event-dependency-log)、[`http.access`](#event-http-access) |
+| [TsugiteApi-S3NotificationSetup](infra/component-Ops.md#r-bucketnotificationshandler050a0587b7544547bf325f094a3db8347ecc3691) | S3の通知先を配備時に設定する。 | `index.handler` | リポジトリ外の実装 |
 
 <a id="products"></a>
 

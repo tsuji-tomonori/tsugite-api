@@ -64,6 +64,8 @@ def test_sns_error_delivery(aws, record_property, monkeypatch, capsys):
     )
     sns.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=arn)
     logs = aws.client("logs")
+    batches = []
+    cases = []
     for scenario, entry in failure_logs(monkeypatch, capsys):
         error = json.dumps(entry, ensure_ascii=False)
         result = logs.test_metric_filter(filterPattern=ERROR_FILTER, logEventMessages=[error])
@@ -73,17 +75,26 @@ def test_sns_error_delivery(aws, record_property, monkeypatch, capsys):
             "messageType": "DATA_MESSAGE",
             "logGroup": "/catalog",
             "logStream": stream,
-            "logEvents": [{"id": scenario, "message": error}],
+            "logEvents": [{"id": scenario, "timestamp": 1796451600000, "message": error}],
         }
-        key = "errors/" + scenario
-        s3.put_object(Bucket=bucket, Key=key, Body=gzip.compress(json.dumps(batch).encode()))
-        notify({"region": aws.region_name, "bucket": bucket, "key": key, "topic": topic}, None)
-        delivery = sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=5)["Messages"][0]
-        envelope = json.loads(delivery["Body"])
-        assert envelope["TopicArn"] == topic
-        message = envelope["Message"]
+        batches.append(gzip.compress(json.dumps(batch).encode()))
+        cases.append((scenario, entry, stream))
+    key = "errors/five-failures"
+    s3.put_object(Bucket=bucket, Key=key, Body=b"".join(batches))
+    event = {"Records": [{"s3": {"bucket": {"name": bucket}, "object": {"key": key}}}]}
+    monkeypatch.setenv("AWS_REGION", aws.region_name)
+    monkeypatch.setenv("ALERT_TOPIC", topic)
+    notify(event, None)
+    notify(event, None)
+    delivery = sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=5)["Messages"][0]
+    envelope = json.loads(delivery["Body"])
+    assert envelope["TopicArn"] == topic and envelope["Subject"] == "【継手API】障害ログ 5件"
+    message = envelope["Message"]
+    assert "private-payload-marker" not in message
+    for scenario, entry, stream in cases:
         assert "log-group/$252Fcatalog/log-events/" + stream.replace("/", "$252F") in message
-        assert f"イベントID {scenario}\n" in message
-        assert message.partition("\n\n")[2] == error
-        sqs.delete_message(QueueUrl=queue, ReceiptHandle=delivery["ReceiptHandle"])
-        record_property("observation", message)
+        assert f"イベントID　{scenario}\n" in message
+        assert entry["errorType"] in message and entry["trace_id"] in message
+    sqs.delete_message(QueueUrl=queue, ReceiptHandle=delivery["ReceiptHandle"])
+    assert not sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=1).get("Messages")
+    record_property("observation", message)
