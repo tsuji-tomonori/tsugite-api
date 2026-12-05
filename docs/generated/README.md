@@ -13,6 +13,7 @@
 | サンプルAPI | [商品別のOpenAPI YAML](sample-api/) | `task docs:samples` |
 | DB | [テーブル・レコード・カラム定義](db/database.md) · [入出力スキーマ](db/schemas.md) · [SQL・AWSのCRUD表](db/crud.md) | `task docs:api` |
 | 運用ログ | [項目と値域](logging.md) | `task docs:api` |
+| 運用ログ | [API・Lambda別の出力一覧](log-events.md) | `task docs:infra` |
 | インフラ | [CDKコンポーネント別の設計書](infra/README.md) | `task docs:infra` |
 | 暗号技術 | [ポスト量子暗号への移行台帳](security/cryptography.md) | `task docs:crypto` |
 | 形式仕様 | [ドメインと不変条件](formal/domains.md) | `task docs:formal` |
