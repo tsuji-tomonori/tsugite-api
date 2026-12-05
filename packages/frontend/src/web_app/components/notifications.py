@@ -41,7 +41,7 @@ def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
     me = ctx["me"]
     rows = ctx["notices"]["items"]
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools"), t.div(classes="btn-grouping"):
         t.a("タスクボードを開く", href="#/tasks", classes=button_classes("view"))
         if me["admin"] or me["owners"] and ctx.get("targets"):
             create_link()
