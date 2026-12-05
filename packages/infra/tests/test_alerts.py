@@ -4,11 +4,9 @@ import gzip
 import json
 import tomllib
 from io import BytesIO
-
 from unittest.mock import Mock
 
 import pytest
-
 from aws_cdk import App
 from aws_cdk.assertions import Template
 
@@ -53,8 +51,10 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     function_id = target["LambdaFunctionArn"]["Fn::GetAtt"][0]
     assert items("AWS::Lambda::Function")[function_id] == mail
     assert any(
-        p["Principal"] == "s3.amazonaws.com" and p["Action"] == "lambda:InvokeFunction"
-        and p.get("SourceArn") and p["FunctionName"] == target["LambdaFunctionArn"]
+        p["Principal"] == "s3.amazonaws.com"
+        and p["Action"] == "lambda:InvokeFunction"
+        and p.get("SourceArn")
+        and p["FunctionName"] == target["LambdaFunctionArn"]
         for p in items("AWS::Lambda::Permission").values()
     )
     assert any(a["MetricName"] == "Errors" for a in items("AWS::CloudWatch::Alarm").values())
@@ -63,15 +63,22 @@ def test_lambda_alert_coverage(tmp_path, record_property):
 
 def test_alert_batch_email(monkeypatch):
     """複数ストリームを日本語の1通にまとめ、サイズ超過、重複配送、送信失敗を区別する。"""
+
     def member(stream, events):
         batch = {
-            "messageType": "DATA_MESSAGE", "logGroup": "/aws/lambda/api", "logStream": stream,
-            "logEvents": [{"id": str(i), "timestamp": 1796451600000, "message": msg} for i, msg in events],
+            "messageType": "DATA_MESSAGE",
+            "logGroup": "/aws/lambda/api",
+            "logStream": stream,
+            "logEvents": [
+                {"id": str(i), "timestamp": 1796451600000, "message": msg} for i, msg in events
+            ],
         }
         return gzip.compress(json.dumps(batch).encode())
 
     control = gzip.compress(b'{"messageType":"CONTROL_MESSAGE"}')
-    data = control + member("first", [(1, '{"status":502,"errorType":"HTTPStatusError","token":"secret"}')])
+    data = control + member(
+        "first", [(1, '{"status":502,"errorType":"HTTPStatusError","token":"secret"}')]
+    )
     data += member("second", [(2, "日本語のエラー"), (3, "長" * 100000)])
     sns, s3 = Mock(), Mock()
     monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: {"sns": sns, "s3": s3}[name])

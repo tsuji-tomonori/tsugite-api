@@ -11,6 +11,7 @@ PURPOSES = {
     "Ops-FunctionLogs": "全関数の構造化ログを集約する",
     "Ops-Publisher": "運用通知にバッチの読み取りとSNS配信を許可する",
     "Ops-BatchMail": "障害ログをS3ファイルごとに整形してメールで送る",
+    "Ops-SetupRole": "障害バケットのイベント通知設定を配備する",
     "Ops-MailLogs": "通知処理の診断ログを再通知せずに保存する",
     "Ops-MailFailures": "通知処理の失敗を業務ログとは独立に検知する",
     "Ops-Buffer-Notifications": "errors/に作成されたファイルを通知関数に渡す",

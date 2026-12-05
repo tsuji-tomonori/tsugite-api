@@ -85,7 +85,7 @@ def batch_mail(data, region, bucket, key):
             count += 1
             try:
                 record = json.loads(entry["message"])
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 record = entry["message"]
             when = datetime.fromtimestamp(entry["timestamp"] / 1000, UTC).astimezone(JST)
             summary = [
@@ -126,4 +126,6 @@ def notify(event, context):
         if mail:
             subject, message = mail
             sns.publish(TopicArn=topic, Subject=subject, Message=message)
-            s3.put_object_tagging(**target, Tagging={"TagSet": [*tags, {"Key": "notified", "Value": "true"}]})
+            s3.put_object_tagging(
+                **target, Tagging={"TagSet": [*tags, {"Key": "notified", "Value": "true"}]}
+            )
