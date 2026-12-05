@@ -21,5 +21,6 @@ SCREENS = (
         inquiry_create,
         parent="inquiries",
         clear_on_load=("inquiry_form",),
+        purpose="問い合わせの内容を入力して送信します。",
     ),
 )

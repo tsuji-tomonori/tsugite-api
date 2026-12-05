@@ -29,5 +29,6 @@ SCREENS = (
                 "projects", example.PROJECT, {"users": [example.USER], "memberships": []}, None, draft={}
             ),
         },
+        purpose="部署を一覧し、対象の部署を選んで詳細を開きます。",
     ),
 )

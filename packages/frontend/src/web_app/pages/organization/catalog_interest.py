@@ -14,5 +14,6 @@ SCREENS = (
         group="組織・管理",
         order=71,
         clear_on_load=("interest_report",),
+        purpose="商品別の閲覧状況とチャット検索の質問を確認します。",
     ),
 )

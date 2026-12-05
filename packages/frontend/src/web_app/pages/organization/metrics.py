@@ -49,5 +49,6 @@ SCREENS = (
             ),
         },
         clear_on_load=("metrics", "monthly_latency"),
+        purpose="API呼び出しの件数や応答時間を条件別に集計して確認します。",
     ),
 )

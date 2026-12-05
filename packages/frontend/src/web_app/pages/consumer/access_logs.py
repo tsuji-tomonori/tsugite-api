@@ -21,5 +21,6 @@ SCREENS = (
                 False, INITIAL_STATE["filters"], [], {}, scope="personal", request_id="example-request"
             ),
         },
+        purpose="APIの呼び出し履歴を検索し、対象のリクエストを開きます。",
     ),
 )

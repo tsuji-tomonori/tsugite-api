@@ -44,5 +44,6 @@ SCREENS = (
         load_application,
         parent="catalog",
         examples={"apply": lambda: application_panel(example.ASSET, example.USER)},
+        purpose="利用する環境と目的を指定して、APIの利用を申請します。",
     ),
 )

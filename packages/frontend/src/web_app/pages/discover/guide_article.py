@@ -27,4 +27,12 @@ def article() -> None:
     guide_views.article(article_id(), ctx["me"], titles, go, btn, guide_examples())
 
 
-SCREENS = (Screen("guide/", article_title, article, parent="guide"),)
+SCREENS = (
+    Screen(
+        "guide/",
+        article_title,
+        article,
+        parent="guide",
+        purpose="選んだガイドで手順と画面例を確認し、操作先を開きます。",
+    ),
+)

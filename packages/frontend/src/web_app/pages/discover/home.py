@@ -5,5 +5,12 @@ from routing.screen_registry import Screen
 from runtime.portal_ui import ctx, render
 
 SCREENS = (
-    Screen("home", "チャット", lambda: chat_views.home(ctx, render), group="APIを探す", order=20),
+    Screen(
+        "home",
+        "チャット",
+        lambda: chat_views.home(ctx, render),
+        group="APIを探す",
+        order=20,
+        purpose="チャットで質問し、目的に合ったAPIを探します。",
+    ),
 )

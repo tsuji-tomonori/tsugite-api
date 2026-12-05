@@ -33,5 +33,6 @@ SCREENS = (
         load_projects,
         parent="keys",
         clear_on_load=("credential_options",),
+        purpose="利用先や有効期限などを指定してAPIキーや認証情報を作成します。",
     ),
 )

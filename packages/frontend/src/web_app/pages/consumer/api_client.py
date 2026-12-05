@@ -5,5 +5,13 @@ from components.console import console_view
 from routing.screen_registry import Screen
 
 SCREENS = (
-    Screen("console", "APIクライアント", console_view, load_console, group="APIを使う", order=10),
+    Screen(
+        "console",
+        "APIクライアント",
+        console_view,
+        load_console,
+        group="APIを使う",
+        order=10,
+        purpose="HTTPメソッドと送信先を指定してリクエストを送り、応答を確認します。",
+    ),
 )
