@@ -137,6 +137,16 @@ def catalog_interest(
         "end": end,
         "registered": registered,
         "active": active,
+        "product_count": (
+            db.scalar(source.with_only_columns(func.count(distinct(row.asset_id))))
+            if len(products) > PAGE_SIZE or (offset and not products)
+            else offset + len(products)
+        ),
+        "history_count": (
+            db.scalar(source.where(row.asset_id == asset_id).with_only_columns(func.count(row.id)))
+            if len(history) > PAGE_SIZE or (detail_offset and not history and asset_id)
+            else detail_offset + len(history)
+        ),
         "products": products[:PAGE_SIZE],
         "more_products": len(products) > PAGE_SIZE,
         "history": details,

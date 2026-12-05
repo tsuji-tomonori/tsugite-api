@@ -154,23 +154,23 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_publications:153](../../../packages/backend/src/app/apis/provider/publish.py#L153) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:33](../../../packages/backend/src/app/apis/tasks/requests.py#L33) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:34](../../../packages/backend/src/app/apis/tasks/requests.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:75](../../../packages/backend/src/app/apis/tasks/inquiries.py#L75) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

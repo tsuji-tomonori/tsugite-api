@@ -3,10 +3,11 @@
 from datetime import UTC, datetime
 
 from app.core.log_visibility import led_calls
+from app.core.pagination import history_page
 from app.core.workspace import private_project, units
 from app.dependencies import DB, User
 from app.schemas.catalog.audit import Audit
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from sqlalchemy import or_, select
 from tsugite_db.models import AccessLog, Event
 
@@ -18,6 +19,7 @@ router = APIRouter()
 def audit(
     actor: User,
     db: DB,
+    response: Response,
     #: 対象APIの識別子
     asset_id: str = "",
     #: リクエスト識別子
@@ -30,6 +32,8 @@ def audit(
     offset: int = Query(0, ge=0),
     #: 取得件数の上限
     limit: int = Query(100, ge=1, le=500),
+    #: ページ選択用の総件数を応答ヘッダーに含めるか
+    numbered: bool = False,
 ):
     stmt = select(Event)
     if not (actor.auditor or actor.admin):
@@ -54,9 +58,15 @@ def audit(
         stmt = stmt.where(Event.action == action)
     if request_id:
         stmt = stmt.where(Event.request_id == request_id)
-    order = (Event.at.desc(), Event.id.desc())
-    if offset:
-        # 読み飛ばす履歴の本文は取得せず、該当ページの識別子だけで本文を引く。
-        page = stmt.with_only_columns(Event.id).order_by(*order).offset(offset).limit(limit).subquery()
-        return list(db.scalars(select(Event).join(page, Event.id == page.c.id).order_by(*order)))
-    return list(db.scalars(stmt.order_by(*order).limit(limit)))
+    return history_page(
+        db,
+        response,
+        stmt,
+        Event,
+        Event.id,
+        (Event.at.desc(), Event.id.desc()),
+        (Event.at.asc(), Event.id.asc()),
+        offset,
+        limit,
+        numbered,
+    )

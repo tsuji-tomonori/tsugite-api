@@ -41,6 +41,8 @@ class Listing(BaseModel):
 
 #: APIカタログの検索結果ページ
 class CatalogPage(BaseModel):
+    #: このページの商品に対する本人と所属プロジェクトの利用申請状態
+    statuses: dict[str, list[str]] = Field(default_factory=dict)
     #: 検索条件に合う閲覧可能な商品に設定されたタグ候補
     available_tags: list[str] = Field(default_factory=list[str])
     #: このページの掲載API

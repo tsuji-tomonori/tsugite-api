@@ -6,7 +6,7 @@ PUT `/api/inquiries/{inquiry_id}/confirmation`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `confirmInquiry` · [confirm_inquiry:191](../../../packages/backend/src/app/apis/tasks/inquiries.py#L191)
+共通 · `confirmInquiry` · [confirm_inquiry:213](../../../packages/backend/src/app/apis/tasks/inquiries.py#L213)
 
 ## 入力
 
@@ -103,8 +103,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [confirm_inquiry:198](../../../packages/backend/src/app/apis/tasks/inquiries.py#L198) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 回答後に利用者の確認を待っているかを設定 | awaiting_confirmation に代入 | [confirm_inquiry:206](../../../packages/backend/src/app/apis/tasks/inquiries.py#L206) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [confirm_inquiry:220](../../../packages/backend/src/app/apis/tasks/inquiries.py#L220) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | U | 回答後に利用者の確認を待っているかを設定 | awaiting_confirmation に代入 | [confirm_inquiry:228](../../../packages/backend/src/app/apis/tasks/inquiries.py#L228) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

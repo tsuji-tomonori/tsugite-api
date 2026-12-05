@@ -43,7 +43,7 @@
 | ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — | — |
-| カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
+| カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | R | — | — | — | — | R | — | C | — | — | R | — | — | — | — | — | — | R | — | — |
 | チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |

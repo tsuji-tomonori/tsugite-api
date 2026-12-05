@@ -6,7 +6,7 @@ GET `/api/task-reviews`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `taskReviews` · [task_reviews:144](../../../packages/backend/src/app/apis/tasks/notifications.py#L144)
+共通 · `taskReviews` · [task_reviews:151](../../../packages/backend/src/app/apis/tasks/notifications.py#L151)
 
 ## 入力
 
@@ -15,6 +15,7 @@ GET `/api/task-reviews`
 | 場所 | 項目の和名 | 物理名 | 指定 | 型・制約 | シリアライズ形式 / 展開（style / explode） | 補足 |
 | --- | --- | --- | --- | --- | --- | --- |
 | クエリ | 先頭から読み飛ばす件数 | offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
+| クエリ | ページ選択用の総件数を応答ヘッダーに含めるか | numbered | 任意 | 真偽値、既定値 `false` | form / true | — |
 
 ### リクエストボディ
 
@@ -85,11 +86,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:168](../../../packages/backend/src/app/apis/tasks/notifications.py#L168) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:182](../../../packages/backend/src/app/apis/tasks/notifications.py#L182) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -128,6 +129,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.pagination.include_total`
+- `app.core.pagination.row_count`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
