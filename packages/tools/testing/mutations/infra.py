@@ -13,10 +13,10 @@ MUTATIONS = (
     ),
     Mutation(
         "lambda-alerts",
-        "上限を超えた障害ログの後半を失う",
+        "複数の障害があるファイルを1件として通知する",
         "packages/infra/src/ops/notify.py",
-        "offset = end",
-        "offset = len(payload)",
+        "count += 1",
+        "count = 1",
         "packages/infra/tests/test_alerts.py::test_alert_batch_email",
     ),
     Mutation(

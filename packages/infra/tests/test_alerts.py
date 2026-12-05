@@ -4,7 +4,10 @@ import gzip
 import json
 import tomllib
 from io import BytesIO
+
 from unittest.mock import Mock
+
+import pytest
 
 from aws_cdk import App
 from aws_cdk.assertions import Template
@@ -27,7 +30,9 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     (stream,) = items("AWS::KinesisFirehose::DeliveryStream")
     assert functions and filters
     assert all(f["LoggingConfig"]["LogFormat"] == "JSON" for f in functions)
-    groups = {f["LoggingConfig"]["LogGroup"]["Ref"] for f in functions}
+    (mail,) = [f for f in functions if f["Handler"] == "notify.notify"]
+    groups = {f["LoggingConfig"]["LogGroup"]["Ref"] for f in functions if f != mail}
+    assert mail["LoggingConfig"]["LogGroup"]["Ref"] not in groups
     assert len(filters) == len(groups) == 1
     assert {f["LogGroupName"]["Ref"] for f in filters} == groups
     for f in filters:
@@ -39,47 +44,60 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     assert subscription["Protocol"] == "email" and subscription["TopicArn"] == {"Ref": topic}
     config = tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())
     assert template["Parameters"][subscription["Endpoint"]["Ref"]]["Default"] == config["email"]
-    (doc,) = items("AWS::SSM::Document").values()
-    inputs = doc["Content"]["mainSteps"][0]["inputs"]
-    assert inputs["InputPayload"]["topic"] == {"Ref": topic}
-    assert inputs["Script"] == (ROOT / "packages/infra/src/ops/notify.py").read_text()
-    record_property(
-        "measurement", f"全{len(functions)}関数、{len(groups)}ロググループの購読とSNS宛先を照合"
+    assert mail["Environment"]["Variables"]["ALERT_TOPIC"] == {"Ref": topic}
+    assert mail["ReservedConcurrentExecutions"] == 1
+    (notification,) = items("Custom::S3BucketNotifications").values()
+    (target,) = notification["NotificationConfiguration"]["LambdaFunctionConfigurations"]
+    assert target["Events"] == ["s3:ObjectCreated:*"]
+    assert target["Filter"]["Key"]["FilterRules"] == [{"Name": "prefix", "Value": "errors/"}]
+    function_id = target["LambdaFunctionArn"]["Fn::GetAtt"][0]
+    assert items("AWS::Lambda::Function")[function_id] == mail
+    assert any(
+        p["Principal"] == "s3.amazonaws.com" and p["Action"] == "lambda:InvokeFunction"
+        and p.get("SourceArn") and p["FunctionName"] == target["LambdaFunctionArn"]
+        for p in items("AWS::Lambda::Permission").values()
     )
+    assert any(a["MetricName"] == "Errors" for a in items("AWS::CloudWatch::Alarm").values())
+    record_property("measurement", f"業務ログを集約し、S3から{function_id}とSNSへの通知を照合")
 
 
 def test_alert_batch_email(monkeypatch):
-    """複数gzipバッチから制御イベントを除き、長い日本語のエラーを欠落なく転送する。"""
-    original = json.dumps({"stackTrace": ["原因\n詳細" * 35000]}, ensure_ascii=False)
-    batch = {
-        "messageType": "DATA_MESSAGE",
-        "logGroup": "/aws/lambda/api",
-        "logStream": "2026/12/01/[$LATEST]abc",
-        "logEvents": [{"id": "event-1", "message": original}, {"id": "event-2", "message": "error"}],
-    }
-    data = b"".join(
-        gzip.compress(json.dumps(b).encode())
-        for b in [
-            {"messageType": "CONTROL_MESSAGE"},
-            batch,
-            batch | {"logEvents": [{"id": "event-3", "message": "third"}]},
-        ]
-    )
+    """複数ストリームを日本語の1通にまとめ、サイズ超過、重複配送、送信失敗を区別する。"""
+    def member(stream, events):
+        batch = {
+            "messageType": "DATA_MESSAGE", "logGroup": "/aws/lambda/api", "logStream": stream,
+            "logEvents": [{"id": str(i), "timestamp": 1796451600000, "message": msg} for i, msg in events],
+        }
+        return gzip.compress(json.dumps(batch).encode())
+
+    control = gzip.compress(b'{"messageType":"CONTROL_MESSAGE"}')
+    data = control + member("first", [(1, '{"status":502,"errorType":"HTTPStatusError","token":"secret"}')])
+    data += member("second", [(2, "日本語のエラー"), (3, "長" * 100000)])
     sns, s3 = Mock(), Mock()
-    s3.get_object.return_value = {"Body": BytesIO(data)}
     monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: {"sns": sns, "s3": s3}[name])
-    monkeypatch.setattr(notify.time, "sleep", lambda _: None)
-    notify.notify(
-        {"region": "ap-northeast-1", "bucket": "buffer", "key": "batch", "topic": "topic"}, None
-    )
-    s3.get_object.assert_called_once_with(Bucket="buffer", Key="batch")
-    messages = [call.kwargs["Message"] for call in sns.publish.call_args_list]
-    assert all(call.kwargs["TopicArn"] == "topic" for call in sns.publish.call_args_list)
-    assert all(len(m.encode()) <= 262144 for m in messages)
-    assert all(
-        "log-group/$252Faws$252Flambda$252Fapi/log-events/2026$252F12$252F01$252F$255B$2524LATEST$255Dabc"
-        in m
-        for m in messages
-    )
-    assert "".join(m.split("\n\n", 1)[1] for m in messages if "イベントID event-1\n" in m) == original
-    assert messages[-2].endswith("\n\nerror") and messages[-1].endswith("\n\nthird")
+    monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
+    monkeypatch.setenv("ALERT_TOPIC", "topic")
+    event = {"Records": [{"s3": {"bucket": {"name": "buffer"}, "object": {"key": "errors/a+b"}}}]}
+    s3.get_object_tagging.return_value = {"TagSet": []}
+    s3.get_object.side_effect = lambda **kwargs: {"Body": BytesIO(data)}
+    sns.publish.side_effect = RuntimeError("SNS")
+    with pytest.raises(RuntimeError, match="SNS"):
+        notify.notify(event, None)
+    s3.put_object_tagging.assert_not_called()
+    sns.publish.reset_mock(side_effect=True)
+    notify.notify(event, None)
+    s3.get_object.assert_called_with(Bucket="buffer", Key="errors/a b")
+    sent = sns.publish.call_args.kwargs
+    assert sent["Subject"] == "【継手API】障害ログ 3件" and sent["TopicArn"] == "topic"
+    message = sent["Message"]
+    assert "HTTPステータス　502" in message and "例外　HTTPStatusError" in message
+    assert "1件の詳細を省略" in message and "日本語のエラー" in message
+    assert "secret" not in message and "JST" in message and len(message.encode()) <= 262144
+    assert "log-events/first" in message and "log-events/second" in message
+    assert "prefix=errors%2Fa%20b" in message
+    s3.get_object_tagging.return_value = {"TagSet": [{"Key": "notified", "Value": "true"}]}
+    notify.notify(event, None)
+    sns.publish.assert_called_once()
+    assert notify.batch_mail(control, "region", "bucket", "key") is None
+    with pytest.raises(gzip.BadGzipFile):
+        notify.batch_mail(data[:-1], "region", "bucket", "key")

@@ -1,13 +1,30 @@
-"""CloudWatch Logsの障害イベントをストリームへのリンクとともにSNSで転送する。"""
+"""S3に届いた障害ログをファイル単位で日本語の運用メールにまとめる。"""
 
+import gzip
 import json
-import time
+import os
 import zlib
-from urllib.parse import quote
+from datetime import UTC, datetime, timedelta, timezone
+from urllib.parse import quote, unquote_plus
 
 import boto3
 
 SNS_BYTES = 256 * 1024
+JST = timezone(timedelta(hours=9))
+LABELS = {
+    "status": "HTTPステータス",
+    "method": "HTTPメソッド",
+    "route": "経路",
+    "reason": "理由",
+    "errorType": "例外",
+    "errorMessage": "例外メッセージ",
+    "message": "メッセージ",
+    "lambda_name": "関数",
+    "request_id": "リクエストID",
+    "trace_id": "追跡ID",
+    "stackTrace": "例外発生箇所",
+}
+PRIVATE_KEYS = {"authorization", "cookie", "set-cookie", "password", "secret", "token", "x-api-key"}
 
 
 def envelopes(data):
@@ -15,7 +32,7 @@ def envelopes(data):
         member = zlib.decompressobj(16 + zlib.MAX_WBITS)
         payload = member.decompress(data)
         if not member.eof:
-            raise ValueError("ログのgzipデータが途中で終了しました")
+            raise gzip.BadGzipFile("ログのgzipデータが途中で終了しました")
         batch = json.loads(payload)
         if batch["messageType"] == "DATA_MESSAGE":
             yield batch
@@ -32,29 +49,81 @@ def stream_url(region, group, stream):
     )
 
 
-def messages(region, batch):
-    url = stream_url(region, batch["logGroup"], batch["logStream"])
-    for event in batch["logEvents"]:
-        header = f"{url}\nイベントID {event['id']}\n"
-        payload = event["message"].encode("utf-8")
-        limit = SNS_BYTES - len(header.encode("utf-8")) - 64
-        offset = 0
-        while offset < len(payload):
-            end = min(offset + limit, len(payload))
-            while end < len(payload) and payload[end] & 0xC0 == 0x80:
-                end -= 1
-            text = payload[offset:end].decode("utf-8")
-            yield f"{header}UTF-8 {offset + 1}–{end}/{len(payload)} bytes\n\n{text}"
-            offset = end
+def render_fields(value, indent=""):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if child is None:
+                continue
+            label = LABELS.get(key, key)
+            normalized = key.casefold().replace("_", "-")
+            if normalized in PRIVATE_KEYS or normalized.endswith(("-token", "-password", "-secret")):
+                yield f"{indent}{label}　[非表示]"
+            elif isinstance(child, (dict, list)):
+                yield f"{indent}{label}"
+                yield from render_fields(child, indent + "  ")
+            else:
+                yield f"{indent}{label}　{child}"
+    elif isinstance(value, list):
+        for child in value:
+            yield from render_fields(child, indent)
+    else:
+        yield f"{indent}{value}"
+
+
+def batch_mail(data, region, bucket, key):
+    parts = []
+    size = 0
+    count = 0
+    shown = 0
+    link = (
+        f"https://{region}.console.aws.amazon.com/s3/object/{quote(bucket, safe='')}"
+        f"?region={region}&prefix={quote(key, safe='')}"
+    )
+    for batch in envelopes(data):
+        url = stream_url(region, batch["logGroup"], batch["logStream"])
+        for entry in batch["logEvents"]:
+            count += 1
+            try:
+                record = json.loads(entry["message"])
+            except (ValueError, TypeError):
+                record = entry["message"]
+            when = datetime.fromtimestamp(entry["timestamp"] / 1000, UTC).astimezone(JST)
+            summary = [
+                f"【{count}】{when:%Y-%m-%d %H:%M:%S} JST",
+                f"イベントID　{entry['id']}",
+                *render_fields(record),
+                f"ログストリーム　{url}",
+            ]
+            section = "\n".join(summary)
+            length = len(section.encode()) + 2
+            if size + length <= SNS_BYTES - len(link.encode()) - 1024:
+                parts.append(section)
+                size += length
+                shown += 1
+    if not count:
+        return None
+    subject = f"【継手API】障害ログ {count}件"
+    header = f"障害ログ {count}件を検知しました。"
+    if shown < count:
+        header += f" 本文上限のため{count - shown}件の詳細を省略しました。"
+    return subject, "\n\n".join([header, *parts, f"元の記録（S3・7日間保存）\n{link}"])
 
 
 def notify(event, context):
-    sns = boto3.client("sns", region_name=event["region"])
-    response = boto3.client("s3", region_name=event["region"]).get_object(
-        Bucket=event["bucket"], Key=event["key"]
-    )
-    with response["Body"] as body:
-        for batch in envelopes(body.read()):
-            for message in messages(event["region"], batch):
-                sns.publish(TopicArn=event["topic"], Subject="継手API Lambda障害", Message=message)
-                time.sleep(0.15)
+    region = os.environ["AWS_REGION"]
+    topic = os.environ["ALERT_TOPIC"]
+    s3 = boto3.client("s3", region_name=region)
+    sns = boto3.client("sns", region_name=region)
+    for item in event["Records"]:
+        bucket = item["s3"]["bucket"]["name"]
+        key = unquote_plus(item["s3"]["object"]["key"])
+        target = {"Bucket": bucket, "Key": key}
+        tags = s3.get_object_tagging(**target)["TagSet"]
+        if any(tag["Key"] == "notified" and tag["Value"] == "true" for tag in tags):
+            continue
+        with s3.get_object(**target)["Body"] as body:
+            mail = batch_mail(body.read(), region, bucket, key)
+        if mail:
+            subject, message = mail
+            sns.publish(TopicArn=topic, Subject=subject, Message=message)
+            s3.put_object_tagging(**target, Tagging={"TagSet": [*tags, {"Key": "notified", "Value": "true"}]})

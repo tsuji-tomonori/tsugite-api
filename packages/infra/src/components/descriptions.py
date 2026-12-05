@@ -10,9 +10,10 @@ PURPOSES = {
     "Ops-LogsWriter": "ログサービスに障害の転送を許可する",
     "Ops-FunctionLogs": "全関数の構造化ログを集約する",
     "Ops-Publisher": "運用通知にバッチの読み取りとSNS配信を許可する",
-    "Ops-Trigger": "バッチ到着時に運用通知を起動する",
-    "Ops-Notify": "ログストリームのURLとエラー全文をSNSへ転送する",
-    "Ops-OnBatch": "一時保管されたバッチごとに運用通知を開始する",
+    "Ops-BatchMail": "障害ログをS3ファイルごとに整形してメールで送る",
+    "Ops-MailLogs": "通知処理の診断ログを再通知せずに保存する",
+    "Ops-MailFailures": "通知処理の失敗を業務ログとは独立に検知する",
+    "Ops-Buffer-Notifications": "errors/に作成されたファイルを通知関数に渡す",
     "Bindings-PortalSettings": "認証先、プロジェクト、環境別の接続先を実行時に読み出す",
     "Bindings-SampleGateway": "ポータルからIAM署名されたサンプル商品のHTTPリクエストを受け付ける",
     "Bindings-SampleGateway-DefaultStage": "サンプル提供元のルートを公開し、アクセスログを記録する",
@@ -75,6 +76,10 @@ def resource_description(name: str, kind: str) -> str:
     """スタック名を除いた構成名から用途を解決し、未定義の構成は合成時に知らせる。"""
     if kind == "AWS::Logs::SubscriptionFilter":
         return "Lambdaの障害イベントだけを配信ストリームに転送する。"
+    if name.startswith("BucketNotificationsHandler"):
+        return "S3の通知先を配備時に設定する。"
+    if kind == "AWS::Lambda::Permission" and name.startswith("Ops-Buffer-"):
+        return "障害ログを保存したS3バケットからの通知関数の起動を許可する。"
     if name in PURPOSES:
         return PURPOSES[name] + "。"
     for prefix, action in (
