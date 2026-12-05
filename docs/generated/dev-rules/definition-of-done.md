@@ -577,7 +577,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（317項目）
+### フロントエンド（318項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -866,6 +866,7 @@
 | 同じ担当を含む三段階でも承認済み・承認待ち・未到達を申請順に表示する。 | — | [test_owner_sees_publication_progress](../../../packages/frontend/tests/test_required_product_views.py#L897) |
 | 同じ担当を含む経路の現在地、各段階の判断と申請の終了を区別できる。 | — | [test_applicant_sees_request_progress](../../../packages/frontend/tests/test_required_product_views.py#L925) |
 | 明示した例の値を保ち、例がないJSON本文では参照先の型と列挙値を使う。 | — | [test_request_body_example_uses_declared_values_and_nested_types](../../../packages/frontend/tests/test_required_product_views.py#L966) |
+| 個人ワークスペースの全環境が利用中・承認待ちなら詳細にも申請画面にも新規申請の入口を出さない。 | — | [test_existing_application_links](../../../packages/frontend/tests/test_required_product_views.py#L985) |
 | 図を選択して条件と依存を変更し、再認証後の復元と中間段階の削除で誤った合流を作らない。 | — | [test_edit_restore_and_remove_review_node](../../../packages/frontend/tests/test_review_flow_editor.py#L14) |
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
 | 画面内の入力不備と不具合を区別し、商品と本人の識別子だけを残す。 | — | [test_screen_error_context](../../../packages/frontend/tests/test_screen_logs.py#L14) |
@@ -940,7 +941,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（56項目）
+### ブラウザーE2E（57項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -974,6 +975,7 @@
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L143) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L213) |
 | 本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L19) |
+| 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L50) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L19) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L58) |

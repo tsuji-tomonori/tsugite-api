@@ -975,6 +975,6 @@ def test_reapply_source_visibility(portal_module: Module, monkeypatch: pytest.Mo
         {},
     ):
         source = {**row, **changes}
-        monkeypatch.setattr(screen.access_api, "request_list", AsyncMock(return_value=[source]))
+        monkeypatch.setattr(screen.access_api, "asset_requests", AsyncMock(return_value=[source]))
         asyncio.run(screen.load_application("apply/a"))
         assert screen.ctx["reapply_source"] == ({} if changes else row)
