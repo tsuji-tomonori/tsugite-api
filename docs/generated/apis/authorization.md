@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 82操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 84操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。
 
@@ -50,11 +50,13 @@ permit(principal is User, action == Action::"asset_owner", resource is Portal) w
 | `DELETE /api/apis/{key}` | [APIをカタログから削除する（論理削除）](delete-api-apis-key.md) |
 | `GET /api/apis/{key}/operation-policy` | [APIの利用者別操作権限を確認する](get-api-apis-key-operation-policy.md) |
 | `GET /api/apis/{key}/policy` | [APIの公開範囲と申請の承認条件を確認する](get-api-apis-key-policy.md) |
+| `GET /api/apis/{key}/traffic-limits` | [商品に設定された環境別の共有送信枠を取得する](get-api-apis-key-traffic-limits.md) |
 | `POST /api/apis/{key}/change-preview` | [編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する](post-api-apis-key-change-preview.md) |
 | `PUT /api/apis/{key}` | [APIの登録内容を更新する](put-api-apis-key.md) |
 | `PUT /api/apis/{key}/operation-policy` | [APIの利用者別操作権限を設定する](put-api-apis-key-operation-policy.md) |
 | `PUT /api/apis/{key}/policy` | [APIの公開範囲と申請の承認条件を設定する](put-api-apis-key-policy.md) |
 | `PUT /api/apis/{key}/publication` | [APIの公開・掲載取り下げを切り替える](put-api-apis-key-publication.md) |
+| `PUT /api/apis/{key}/traffic-limits/{environment}` | [商品の環境別の共有送信枠を設定または解除する](put-api-apis-key-traffic-limits-environment.md) |
 
 ### `audit`
 

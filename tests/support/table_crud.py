@@ -24,6 +24,10 @@ BACKEND = "packages/backend/tests/"
 
 # 受入条件を観測するHTTP操作と、そこで必要となる各表の操作。準備用の直接SQLは含めない。
 CONTRACTS = {
+    "test_quint_upstream_quota.py::test_shared_traffic_history": {
+        "PUT /api/apis/{key}/traffic-limits/{environment}": {"upstream_limits": "CRUD"},
+        "GET /api/apis/{key}/traffic-limits": {"upstream_limits": "R"},
+    },
     "test_quint_interest.py::test_product_interest": {
         "GET /api/apis/{key}": {"catalog_activity": "C"},
         "GET /api/catalog-interest": {"catalog_activity": "R"},
