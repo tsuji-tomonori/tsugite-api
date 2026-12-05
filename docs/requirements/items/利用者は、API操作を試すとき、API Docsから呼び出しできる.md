@@ -33,7 +33,14 @@
 
 > 実装検証 test_oauth_exchange_form_accepts_only_documented_token_types — 実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。
 
+<!-- AC-05 -->
+公開済みで閲覧できるAPIの操作では、模擬実行を開くと、ステータスとメディア形式に対応する仕様の応答例を確認できる。更新系の操作も画面内で完結し、呼び出し件数は増えない。例や本文の定義がない場合は理由を表示する。
+
+> 実装検証 test_openapi_key_console test_mock_responses_require_publication — 表示のみ：模擬応答、操作の公開条件、上流送信と実利用記録が0件であることを確認する。
+
 ### 受入テスト
+
+- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows` / `console-actions-wrapped.png`
 
@@ -74,3 +81,4 @@
 - 2026-12-02 AC-02 規則変更なし：入力例を使うボタンとAPIを実行するボタンに異なる配色を割り当て、待機中も各操作の色を保つことを検査する。
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
 - 2026-12-04 操作列の折り返しを、分類配下に移したスタイルシートで確認する。
+- 2026-12-05 AC-05 公開済みの応答例を実環境に送信せず確認できるようにした。

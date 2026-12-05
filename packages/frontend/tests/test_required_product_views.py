@@ -1000,3 +1000,19 @@ def test_existing_application_links(
         portal["rights"] = [{**grant, "status": status}]
         detail = render(portal_module("components.listing_detail").detail_page)[1]
         assert "利用申請へ進む" in visible(detail)
+
+
+def test_mock_responses_require_publication(portal_module: Module, product: dict[str, Any]) -> None:
+    """応答例を閲覧できる公開操作だけに模擬実行を表示する。"""
+    docs = portal_module("components.api_docs")
+
+    def view():
+        docs.view(product, [], [], subject="u1", personal_project="private-u1")
+
+    product["published"] = False
+    assert "模擬実行" not in visible(render(view)[1])
+    product["published"] = True
+    product["allowed_operations"] = []
+    assert "模擬実行" not in visible(render(view)[1])
+    del product["allowed_operations"]
+    assert "模擬実行" in visible(render(view)[1])

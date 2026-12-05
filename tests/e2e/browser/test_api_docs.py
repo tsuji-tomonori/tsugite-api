@@ -2,6 +2,7 @@
 
 import json
 import os
+import sqlite3
 import ssl
 import subprocess
 from collections.abc import Iterator
@@ -103,6 +104,7 @@ def delivery_spec() -> dict[str, Any]:
                 }
             },
             "schemas": {"Packages": packages, "Quote": quote},
+            "examples": {"estimate": {"value": {"cost": 1050, "currency": "JPY"}}},
         },
         "paths": {
             "/parcels/{parcel}/estimate": {
@@ -131,9 +133,17 @@ def delivery_spec() -> dict[str, Any]:
                         "200": {
                             "description": "見積金額",
                             "content": {
-                                "application/json": {"schema": {"$ref": "#/components/schemas/Quote"}}
+                                "application/json": {
+                                    "schema": {"$ref": "#/components/schemas/Quote"},
+                                    "examples": {"standard": {"$ref": "#/components/examples/estimate"}},
+                                }
                             },
-                        }
+                        },
+                        "409": {
+                            "description": "受付済み",
+                            "content": {"text/plain": {"example": "この配送は受付済みです"}},
+                        },
+                        "503": {"description": "受付停止", "content": {"text/plain": {}}},
                     },
                 },
             }
@@ -275,6 +285,26 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     navigate(page, "APIカタログ")
                     page.get_by_role("link", name="配送見積API").click()
                     docs = page.get_by_role("heading", name="API Docs", exact=True).locator("..")
+                    preview = docs.get_by_text("模擬実行（送信しない）", exact=True)
+                    preview.click()
+                    for status, expected in (
+                        ("200", '"cost": 1050'),
+                        ("409", "この配送は受付済みです"),
+                        ("503", "この形式の応答例は仕様に登録されていません。"),
+                    ):
+                        summary = docs.locator(".mock-responses summary").filter(
+                            has_text="HTTP " + status
+                        )
+                        summary.click()
+                        expect(summary.locator("..")).to_contain_text(expected)
+                        summary.click()
+                    preview.click()
+                    assert not calls
+                    with sqlite3.connect(tmp_path / "app.db") as db:
+                        count = db.execute(
+                            "SELECT count(*) FROM invocation_logs WHERE asset_id = ?", (asset,)
+                        ).fetchone()
+                        assert count == (0,)
                     with page.expect_download() as spec_file:
                         page.get_by_role("button", name="OpenAPI定義をダウンロード").click()
                     assert spec_file.value.suggested_filename.endswith(".openapi.yaml")

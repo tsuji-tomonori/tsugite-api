@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "api-docs",
+        "下書きにも模擬実行を表示する",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        'if asset.get("published"):\n                                mock_responses',
+        'if True:\n                                mock_responses',
+        "packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication",
+    ),
+    Mutation(
         "list-return",
         "詳細画面の戻り先をホームに置き換える",
         "packages/frontend/src/web_app/components/list_return.py",
