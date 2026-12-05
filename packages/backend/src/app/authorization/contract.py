@@ -27,6 +27,7 @@ OWNER = {"contains": {"left": principal("owners"), "right": context("owner")}}
 
 @dataclass(frozen=True)
 class Permission:
+    description: str
     when: dict | None
     apis: tuple[str, ...] = ()
     screens: tuple[str, ...] = ()
@@ -34,6 +35,7 @@ class Permission:
 
 PORTAL = {
     "admin": Permission(
+        "ポータル管理者が、利用者や組織、公開方針などを管理できます。",
         principal("admin"),
         apis=(
             "DELETE /api/members/{subject}",
@@ -63,6 +65,7 @@ PORTAL = {
         ),
     ),
     "asset_owner": Permission(
+        "対象APIの提供元プロジェクトを管理する利用者が、そのAPIの掲載内容や利用条件を管理できます。",
         OWNER,
         apis=(
             "DELETE /api/apis/{key}",
@@ -78,6 +81,7 @@ PORTAL = {
         ),
     ),
     "audit": Permission(
+        "管理者、監査担当者、組織のリーダーが監査履歴を閲覧できます。",
         either(either(principal("admin"), principal("auditor")), principal("leader")),
         screens=(
             "audit-logs",
@@ -85,15 +89,18 @@ PORTAL = {
         ),
     ),
     "interest": Permission(
+        "商品利用状況を閲覧できる範囲を持つ利用者が、その範囲の閲覧数や検索内容を確認できます。",
         principal("interest"),
         apis=("GET /api/catalog-interest",),
         screens=("catalog-interest",),
     ),
     "manage_grants": Permission(
+        "提供元プロジェクトの管理者または組織のリーダーが、利用権限の管理画面を開けます。",
         either(principal("provider"), principal("leader")),
         screens=("managed-grants",),
     ),
     "member": Permission(
+        "認証済みのポータル利用者が、共通の画面とAPIを利用できます。",
         None,
         apis=(
             "DELETE /api/keys/{key}",
@@ -194,6 +201,7 @@ PORTAL = {
         ),
     ),
     "provider": Permission(
+        "提供元プロジェクトを持つ利用者が、APIの登録・編集画面と入力内容の検証を利用できます。",
         principal("provider"),
         apis=(
             "POST /api/definition-preview",
@@ -206,10 +214,12 @@ PORTAL = {
         ),
     ),
     "register": Permission(
+        "登録先の提供元プロジェクトを管理する利用者が、そのプロジェクトのAPIを登録できます。",
         OWNER,
         apis=("POST /api/apis",),
     ),
     "review_trial": Permission(
+        "公開申請の承認フローはポータル管理者が、利用申請の承認フローは指定した提供元の管理者が試行できます。",
         {"if-then-else": {"if": context("publication"), "then": principal("admin"), "else": OWNER}},
         apis=("POST /api/review-flow-trial",),
     ),
@@ -220,10 +230,11 @@ INVOKE_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 
 INVOCATION = {
     "invoke": Permission(
+        "指定環境の利用が承認され、所属先または自分用のプロジェクトを使う呼び出し元が、公開範囲内で利用停止中でない場合に商品APIを呼び出せます。",
         both(
             both(context("approved"), either(context("member"), context("personal"))),
             both(context("audience"), {"!": {"arg": context("stopped")}}),
-        )
+        ),
     )
 }
 
@@ -256,6 +267,10 @@ def authorization_contract() -> dict:
         "apiActions": bindings("apis"),
         "screenActions": bindings("screens"),
         "invocationActions": {f"{method} {INVOKE_PATH}": "invoke" for method in INVOKE_METHODS},
+        "descriptions": {
+            "portal": {key: p.description for key, p in PORTAL.items()},
+            "invocation": {key: p.description for key, p in INVOCATION.items()},
+        },
         "policies": {
             "portal": permit_rules(PORTAL, "User", "Portal"),
             "invocation": permit_rules(INVOCATION, "Caller", "Product"),

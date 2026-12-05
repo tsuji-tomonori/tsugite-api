@@ -17,5 +17,6 @@ SCREENS = (
             "editor": lambda: inventory_form(state=example.EDITOR),
             "edit-form": lambda: inventory_form(example.ASSET, state=example.EDITOR),
         },
+        purpose="提供するAPIの基本情報と仕様を登録します。",
     ),
 )

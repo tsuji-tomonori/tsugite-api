@@ -13,5 +13,6 @@ SCREENS = (
         group="組織・管理",
         order=40,
         menu_paths=attribute_menu,
+        purpose="選んだ属性の値を確認します。",
     ),
 )

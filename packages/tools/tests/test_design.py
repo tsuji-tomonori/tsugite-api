@@ -64,10 +64,15 @@ def test_cedar_permissions_match_openapi_and_routes(tmp_path):
     from app.authorization.contract import EXTENSION
     from cedarpy import policies_to_json_str
 
+    from packages.tools.design import cedar
+    from packages.tools.design import screens as screen_specs
+
     spec, routes = catalog(True)
     contract = spec[EXTENSION]
     generate(tmp_path)
     page = (tmp_path / "apis/authorization.md").read_text()
+    specs = screen_specs.render()
+    roles = screen_specs.screen_roles()
     portal, rest = page.split("## 商品API呼び出し")
     invocation, session = rest.split("## 専用の認証処理などを使う操作")
 
@@ -89,10 +94,26 @@ def test_cedar_permissions_match_openapi_and_routes(tmp_path):
             assert sorted(targets(section)) == sorted(
                 key for key, value in operations.items() if value == action
             )
-            labels = re.findall(r"^対象画面　(.+)$", section, re.MULTILINE)
-            assert sorted(re.findall(r"`([^`]+)`", "".join(labels))) == sorted(
-                key for key, value in screens.items() if value == action
+            description = contract["descriptions"][group][action]
+            assert description in section.split("#### 許可条件（Cedar）")[0].splitlines()
+            deployed = (cedar.OUT / f"{group}.cedar").read_text(encoding="utf-8")
+            assert f"// {action}: {description}\n{block}\n" in deployed
+            screen_table, api_table = section.split("#### 画面一覧")[1].split("#### API一覧")
+            rows = re.findall(
+                r"^\| \[`#/(.+?)`\]\(\.\./screens\.md#([^)]+)\) \| (.+) \|$", screen_table, re.MULTILINE
             )
+            paths = sorted(key for key, value in screens.items() if value == action)
+            assert len(rows) == len(paths)
+            for (display, anchor, role), path in zip(rows, paths, strict=True):
+                assert display == path + ("…" if path.endswith("/") else "")
+                assert role == roles[path] and role.strip()
+                assert specs.count(f'<a name="{anchor}"></a>') == 1
+                heading = specs.split(f'<a name="{anchor}"></a>')[1].strip().splitlines()[0]
+                assert heading.endswith(f"`#/{display}`")
+            if not paths:
+                assert "対象画面なし。" in screen_table
+            if action not in operations.values():
+                assert "対象APIなし。" in api_table
     assert sorted(targets(session)) == sorted(SESSION_ROUTES)
     expected = {f"{method} {route.path}" for (_, method), (route, _) in routes.items()}
     assert sorted(targets(page)) == sorted(expected)

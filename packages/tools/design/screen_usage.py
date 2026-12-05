@@ -9,6 +9,7 @@ from tsugite_db.source_docs import read_source
 
 from .effects import FUNCTION, ROOT, SourceIndex, literal
 from .manual_usage import GUARDED, ORIGIN, USER_URL, required_prefix
+from .screen_links import screen_role
 from .workspace_usage import ADMIN, ROLES, WorkspacePath, role_condition
 
 WEB = ROOT / "packages/frontend/src/web_app"
@@ -522,7 +523,7 @@ class ScreenCalls:
             self.visit(scope, child, env)
 
 
-def screen_usage(routes, root=WEB):
+def screen_usage(routes, root=WEB, *, screen_roles=None):
     index = SourceIndex([root])
     labels = {}
     usages: dict[str, set[tuple[str, str]]] = {}
@@ -564,6 +565,10 @@ def screen_usage(routes, root=WEB):
                 key = literal(fields["path"])
                 if not isinstance(key, str):
                     raise ValueError(f"{path}: 画面ルートを特定できません")
+                if screen_roles is not None:
+                    screen_roles[key] = screen_role(
+                        key, literal(fields.get("purpose")), literal(fields.get("description"))
+                    )
                 label = literal(fields["title"]) or (ast.get_docstring(tree) or key).partition("画面")[
                     0
                 ].partition("と操作先")[0].removesuffix("の")
@@ -606,8 +611,8 @@ def screen_usage(routes, root=WEB):
     return labels, usages, unresolved, index, roles
 
 
-def usage_page(routes, links, grid):
-    labels, usages, unresolved, index, roles = screen_usage(routes)
+def usage_page(routes, links, grid, *, screen_roles=None):
+    labels, usages, unresolved, index, roles = screen_usage(routes, screen_roles=screen_roles)
 
     def screen(key):
         return key if key == labels[key] else f"{labels[key]}（`{key}`）"

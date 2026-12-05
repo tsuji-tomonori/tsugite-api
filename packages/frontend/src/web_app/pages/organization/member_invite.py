@@ -18,4 +18,13 @@ def member_invite() -> None:
     invite_form(ctx["invite_projects"])
 
 
-SCREENS = (Screen("members/create", "ユーザーを追加", member_invite, load_projects, parent="members"),)
+SCREENS = (
+    Screen(
+        "members/create",
+        "ユーザーを追加",
+        member_invite,
+        load_projects,
+        parent="members",
+        purpose="新しい利用者の情報を入力してポータルに招待します。",
+    ),
+)

@@ -12,5 +12,6 @@ SCREENS = (
         load_detail,
         parent="logs",
         clear_on_load=("log_detail",),
+        purpose="1件のAPI呼び出しについて、結果とリクエストの詳細を確認します。",
     ),
 )

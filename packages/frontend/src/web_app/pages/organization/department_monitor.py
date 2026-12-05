@@ -11,5 +11,6 @@ SCREENS = (
         lambda: view(monitor_panel),
         load_workspace,
         parent="departments",
+        purpose="選んだ部署のAPI利用状況と制限を確認します。",
     ),
 )
