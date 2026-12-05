@@ -17,7 +17,7 @@ def actionable_count(db, actor):
         & Inquiry.awaiting_confirmation.is_(True)
     )
     if actor.admin:
-        waiting = or_(waiting, Inquiry.answer.is_(None))
+        waiting = or_(waiting, Inquiry.answered_at.is_(None) & Inquiry.answer.is_(None))
     count = db.scalar(select(func.count(Inquiry.id)).where(waiting)) or 0
 
     def eligible(stages):
@@ -28,7 +28,11 @@ def actionable_count(db, actor):
     assets = (
         select(Asset)
         .options(defer(Asset.spec), raiseload(Asset.route))
-        .where(Asset.removed_at.is_(None), Asset.publication_request.is_not(None))
+        .where(
+            Asset.published.is_(False),
+            Asset.removed_at.is_(None),
+            Asset.publication_request.is_not(None),
+        )
     )
     for asset in db.scalars(assets):
         if reviewer(asset, actor):

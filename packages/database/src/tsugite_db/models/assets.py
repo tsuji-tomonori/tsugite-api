@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import DateTime, Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .asset_routes import AssetRoute
@@ -17,6 +17,7 @@ class Asset(Base):
     """
 
     __tablename__ = "assets"
+    __table_args__ = (Index("ix_assets_published_removed_at", "published", "removed_at"),)
 
     #: 掲載APIの識別子
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)

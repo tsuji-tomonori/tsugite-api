@@ -9,6 +9,7 @@ module inquiries {
     "awaiting_confirmation|BOOLEAN|nullable",
     "revision|INTEGER|required"
   ]
+  pure val secondaryIndexes = [["subject", "awaiting_confirmation"], ["answered_at", "id"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")
