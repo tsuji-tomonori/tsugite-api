@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import httpx
 import pytest
 from app.core.diagnostics import asset_object, exported_invocation, invocation_details
 from app.core.request_logs import install_request_logs
@@ -38,6 +39,26 @@ def logged_api(monkeypatch, capsys):
 
 def last(sink):
     return json.loads(sink.readouterr().err)
+
+
+def test_upstream_redirect_diagnostics(capsys):
+    """上流の307と転送前後の環境パスを識別し、個別パス・クエリ・資格情報を出力しない。"""
+    from app.core.diagnostics import diagnostic_url, emit
+
+    request = httpx.Request("HEAD", "https://name:private@sample.test/sandbox?key=private")
+    response = httpx.Response(307, headers={"location": "/sandbox/?token=private"}, request=request)
+    with pytest.raises(httpx.HTTPStatusError) as failure:
+        response.raise_for_status()
+    emit("http.access", source="api", status=502, exception=failure.value)
+    entry = last(capsys)
+    assert entry["upstream_http"] == {
+        "method": "HEAD",
+        "url": "https://sample.test/sandbox",
+        "status": "307",
+        "location": "https://sample.test/sandbox/",
+    }
+    assert entry["status"] == 502 and "private" not in json.dumps(entry)
+    assert diagnostic_url(httpx.URL("https://sample.test/private/")) == "https://sample.test/[非表示]/"
 
 
 @pytest.mark.parametrize(

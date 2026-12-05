@@ -2,6 +2,7 @@
 
 import gzip
 import json
+from time import time
 
 from packages.infra.src.components.alerts import ERROR_FILTER
 from packages.infra.src.ops.notify import notify
@@ -65,17 +66,26 @@ def test_sns_error_delivery(aws, record_property, monkeypatch, capsys):
     sns.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=arn)
     logs = aws.client("logs")
     batches = []
+    logs.create_log_group(logGroupName="/catalog")
+    stamp = int(time() * 1000)
     cases = []
     for scenario, entry in failure_logs(monkeypatch, capsys):
         error = json.dumps(entry, ensure_ascii=False)
         result = logs.test_metric_filter(filterPattern=ERROR_FILTER, logEventMessages=[error])
         assert [m["eventMessage"] for m in result["matches"]] == [error]
         stream = f"{entry['lambda_name']}/{scenario}"
+        logs.create_log_stream(logGroupName="/catalog", logStreamName=stream)
+        history = {"lambda_request_id": entry["lambda_request_id"], "level": "INFO", "event": scenario}
+        logs.put_log_events(
+            logGroupName="/catalog",
+            logStreamName=stream,
+            logEvents=[{"timestamp": stamp, "message": json.dumps(history)}],
+        )
         batch = {
             "messageType": "DATA_MESSAGE",
             "logGroup": "/catalog",
             "logStream": stream,
-            "logEvents": [{"id": scenario, "timestamp": 1796451600000, "message": error}],
+            "logEvents": [{"id": scenario, "timestamp": stamp, "message": error}],
         }
         batches.append(gzip.compress(json.dumps(batch).encode()))
         cases.append((scenario, entry, stream))
@@ -95,6 +105,7 @@ def test_sns_error_delivery(aws, record_property, monkeypatch, capsys):
         assert "log-group/$252Fcatalog/log-events/" + stream.replace("/", "$252F") in message
         assert f"イベントID　{scenario}\n" in message
         assert entry["errorType"] in message and entry["trace_id"] in message
+        assert f"event　{scenario}\n" in message
     sqs.delete_message(QueueUrl=queue, ReceiptHandle=delivery["ReceiptHandle"])
     assert not sqs.receive_message(QueueUrl=queue, WaitTimeSeconds=1).get("Messages")
     record_property("observation", message)

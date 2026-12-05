@@ -20,6 +20,14 @@ MUTATIONS = (
         "packages/infra/tests/test_alerts.py::test_alert_batch_email",
     ),
     Mutation(
+        "alert-invocation-history",
+        "障害と同じ実行の通常ログを除外する",
+        "packages/infra/src/ops/notify.py",
+        "if invocation_id(related) == request_id:",
+        "if invocation_id(related) != request_id:",
+        "packages/infra/tests/test_alerts.py::test_alert_contains_invocation_history",
+    ),
+    Mutation(
         "rollback",
         "移行関数を旧版に固定できてしまう",
         "packages/infra/src/components/releases.py",
