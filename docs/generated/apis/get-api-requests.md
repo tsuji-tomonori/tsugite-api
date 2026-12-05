@@ -6,7 +6,7 @@ GET `/api/requests`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `requests` · [requests:20](../../../packages/backend/src/app/apis/tasks/requests.py#L20)
+共通 · `requests` · [requests:21](../../../packages/backend/src/app/apis/tasks/requests.py#L21)
 
 ## 入力
 
@@ -123,14 +123,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:44](../../../packages/backend/src/app/apis/tasks/requests.py#L44) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:33](../../../packages/backend/src/app/apis/tasks/requests.py#L33) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:34](../../../packages/backend/src/app/apis/tasks/requests.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -155,6 +155,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
 - `app.core.access_token.signer`
+- `app.core.access_visibility.own_grants`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`

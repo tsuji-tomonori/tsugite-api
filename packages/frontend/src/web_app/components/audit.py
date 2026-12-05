@@ -9,8 +9,9 @@ from content.portal_labels import ACTIONS, DEVICE_TIME, LABEL
 from puepy import t
 from runtime.portal_ui import action, ctx
 
-from components.controls import btn, field
+from components.controls import field
 from components.list_layout import disclosure, download_button, result_table
+from components.pagination import page_limit, pagination
 
 
 def audit_search(request_id: str, selected_action: str) -> None:
@@ -61,8 +62,13 @@ def audit_view() -> None:
                             t.div("対象利用者 " + row["target_subject"], classes="mono")
                     t.td(row["detail"])
                     t.td(row["request_id"], classes="mono")
-    with t.div(classes="pager"):
-        if ctx["audit_offset"]:
-            btn("新しい記録", audit_page, ctx["audit_offset"] - 30, intent="view")
-        if len(ctx["rows"]) > 30:
-            btn("以前の記録", audit_page, ctx["audit_offset"] + 30, intent="view")
+    rows = ctx["rows"]
+    offset = ctx["audit_offset"]
+    pagination(
+        "業務操作履歴のページ",
+        (offset + 29) // 30 + 1,
+        page_limit(offset, 30, len(rows) > 30, getattr(rows, "total", None)),
+        lambda n: audit_page((n - 1) * 30),
+        previous="新しい記録",
+        following="以前の記録",
+    )

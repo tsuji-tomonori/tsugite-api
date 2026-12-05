@@ -6,7 +6,7 @@ GET `/api/inquiry-board`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inquiryBoard` · [inquiry_board:99](../../../packages/backend/src/app/apis/tasks/inquiries.py#L99)
+共通 · `inquiryBoard` · [inquiry_board:107](../../../packages/backend/src/app/apis/tasks/inquiries.py#L107)
 
 ## 入力
 
@@ -63,6 +63,8 @@ GET `/api/inquiry-board`
 | 閲覧者本人の問い合わせか | (InquiryBoardLanes).completed[].own | 任意 | 真偽値、既定値 `false` |
 | 回答日時 | (InquiryBoardLanes).completed[].answered_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 閲覧範囲内の確認待ち総件数 | (InquiryBoardLanes).awaiting_count | 必須 | 整数 |
+| 閲覧範囲内の未回答総件数 | (InquiryBoardLanes).open_count | 任意 | 整数、既定値 `0` |
+| 閲覧範囲内の完了総件数 | (InquiryBoardLanes).completed_count | 任意 | 整数、既定値 `0` |
 | 未回答の問い合わせ | (InquiryBoard).unanswered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoard).unanswered[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoard).unanswered[].question | 必須 | 文字列 |
@@ -126,8 +128,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:147](../../../packages/backend/src/app/apis/tasks/inquiries.py#L147) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:75](../../../packages/backend/src/app/apis/tasks/inquiries.py#L75) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:169](../../../packages/backend/src/app/apis/tasks/inquiries.py#L169) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
