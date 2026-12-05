@@ -45,11 +45,10 @@ def screen_page(registry, groups, actions, guides, login_steps):
     owners = {example: screen.path for screen in routes.values() for example in screen.examples}
     for guide in guides:
         for number, step in enumerate(guide.walkthrough, 1):
-            image = FRONTEND / "public/guide-screens" / f"{guide.id}-{number}.jpg"
-            if not image.is_file():
-                raise ValueError(f"操作例の画像がありません: {image.name}")
-            examples[owners[step.example]].append(
-                f"- {step.instruction} [{guide.title}・手順{number}の画面](../../{image.relative_to(ROOT).as_posix()})"
+            owner = owners[step.example]
+            definition = source_link(modules[owner], "画面定義")
+            examples[owner].append(
+                f"- {step.instruction} {guide.title}・手順{number}（`#/guide/{guide.id}`） · {definition}"
             )
 
     lines = [
@@ -59,7 +58,7 @@ def screen_page(registry, groups, actions, guides, login_steps):
         "",
         f"ログイン後の{len(routes)}画面をナビゲーションの分類順に掲載します。"
         "URLの末尾の `…` には対象を指定するパスが続きます。"
-        "操作例のリンクから、ガイドで使用するスクリーンショットを開けます。",
+        "操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。",
         "",
         "## ログイン",
         "",

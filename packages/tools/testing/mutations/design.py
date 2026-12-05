@@ -49,7 +49,7 @@ MUTATIONS = (
         "packages/tools/design/screens.py",
         "if screen.parent:",
         "if False:",
-        "packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images",
+        "packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_steps",
     ),
     Mutation(
         "crypto-inventory",

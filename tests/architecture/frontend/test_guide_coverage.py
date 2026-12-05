@@ -1,7 +1,11 @@
 """マニュアルの全手順に業務画面のE2Eを割り当て、ブラウザーでの追試結果と照合する。"""
 
+import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
@@ -103,19 +107,40 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
     assert {f"{BROWSER}{ARTICLE}[{guide.id}]" for guide in GUIDES} <= missing
 
 
-def check_images(folder: Path) -> None:
-    """全手順の原寸画像があり、HTMLの代替応答や空ファイルが含まれていないことを確認する。"""
+def check_pages(folder: Path) -> None:
+    """全手順に対応する閲覧用HTMLがあり、対象の操作箇所が記録されたことを確認する。"""
     expected = {
-        f"{guide.id}-{number}.jpg" for guide in GUIDES for number in range(1, len(guide.walkthrough) + 1)
+        f"{guide.id}-{number}.html"
+        for guide in GUIDES
+        for number in range(1, len(guide.walkthrough) + 1)
     }
     assert {path.name for path in folder.iterdir()} == expected
-    for name in expected:
-        data = (folder / name).read_bytes()
-        assert data.startswith(b"\xff\xd8\xff") and data.endswith(b"\xff\xd9"), name
+    for name in sorted(expected):
+        page = (folder / name).read_text(encoding="utf-8")
+        assert '<body class="guide-whole">' in page and 'data-guide-target=""' in page, name
+        assert "<script" not in page and page.endswith("</body></html>\n"), name
+
+
+def install_pages(source: Path) -> None:
+    """検証した全体画面だけを今回のフロントエンド配布物へ加える。"""
+    check_pages(source)
+    shutil.copytree(source, ROOT / "packages/frontend/dist/guide-pages")
 
 
 if __name__ == "__main__":
-    check_images(Path(sys.argv[1]).parent / "guide-screens")
-    test_every_guide_step_has_an_operation_test()
-    if missing := missing_passes(Path(sys.argv[1])):
-        raise SystemExit("マニュアルの追試が成功していません\n" + "\n".join(sorted(missing)))
+    if sys.argv[1] == "--install":
+        if source := os.environ.get("TSUGITE_VERIFIED_GUIDE_PAGES"):
+            install_pages(Path(source))
+        else:
+            with TemporaryDirectory() as folder:
+                subprocess.run(
+                    [sys.executable, "-m", "pytest", "-q", *(BROWSER + case for case in OPERATIONS)],
+                    env={**os.environ, "TSUGITE_GUIDE_PAGES": folder},
+                    check=True,
+                )
+                install_pages(Path(folder))
+    else:
+        check_pages(Path(sys.argv[1]).parent / "guide-pages")
+        test_every_guide_step_has_an_operation_test()
+        if missing := missing_passes(Path(sys.argv[1])):
+            raise SystemExit("マニュアルの追試が成功していません\n" + "\n".join(sorted(missing)))

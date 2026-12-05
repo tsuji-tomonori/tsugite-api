@@ -27,7 +27,6 @@ packages/logging/src/tsugite_logging/py.typed packages/agent/src/*.py packages/m
 packages/model/licenses/*.txt packages/model/decision-model/pyproject.toml packages/model/decision-model/uv.lock packages/model/decision-model/typings/tokenizers/__init__.pyi
 packages/database/alembic.ini packages/database/migrations/env.py packages/database/migrations/versions/v[0-9]*_*.py
 packages/frontend/public/*.css packages/frontend/public/*.js packages/frontend/public/*.svg packages/frontend/public/index.html
-packages/frontend/public/guide-screens/*-[0-9]*.jpg
 packages/frontend/src/web_app/components/**/*.css packages/frontend/src/web_app/pages/**/*.css packages/frontend/typings/**/*.pyi
 packages/infra/app.py packages/infra/cdk.json packages/infra/src/**/*.py packages/infra/src/components/legacy_ids.json
 packages/infra/tests/cdk_nag_baseline.json packages/infra/tests/cloudformation_snapshot.json packages/infra/tests/legacy_resources.json

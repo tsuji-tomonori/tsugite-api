@@ -132,14 +132,12 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
             instruction, figure = item.childNodes
             assert visible_text(instruction) == step.instruction
             assert figure.nodeName == "figure"
-            link, caption = figure.childNodes
-            image = link.getElementsByTagName("img")[0]
-            source = f"/guide-screens/{guide.id}-{number}.jpg"
-            assert image.getAttribute("src") == link.getAttribute("href") == source
-            assert image.getAttribute("alt") == step.location
+            caption, preview, link = figure.childNodes
             assert step.location in visible_text(caption)
-            preview = caption.getElementsByTagName("div")[0]
-            assert preview.hasAttribute("inert")
+            assert preview.hasAttribute("inert") and preview.nodeName == "div"
+            assert not figure.getElementsByTagName("img")
+            assert link.getAttribute("href") == f"/guide-pages/{guide.id}-{number}.html#guide-target"
+            assert link.getAttribute("target") == "_blank"
             targets = {
                 el.getAttribute("data-guide-target")
                 for el in preview.getElementsByTagName("*")

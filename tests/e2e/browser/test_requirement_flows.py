@@ -19,9 +19,9 @@ from tests.support.accessibility import check_controls
 from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import approve_in_browser, browser_evidence, navigate
+from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import guide_image
 
 PortalSession = tuple[httpx.Client, Page, Callable[[Page | Locator, str, str], None]]
 
@@ -75,7 +75,7 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     expect(page.locator(f'[id="{reason.get_attribute("aria-describedby")}"]')).to_have_text(
         "理由を入力してください。"
     )
-    guide_image(reason, "status-4")
+    guide_page(reason, "status-4")
     reason.fill("利用計画変更")
     page.once("dialog", lambda dialog: dialog.dismiss())
     with page.expect_event("dialog"):
@@ -152,9 +152,9 @@ def test_release_history(portal_session: PortalSession) -> None:
     open_portal(api, editor, "提供チーム")
     navigate(editor, "提供するAPI")
     editor.get_by_role("link", name="在庫", exact=True).click()
-    guide_image(editor.get_by_role("button", name="内容を編集"), "edit-1")
+    guide_page(editor.get_by_role("button", name="内容を編集"), "edit-1")
     editor.get_by_role("button", name="内容を編集").click()
-    guide_image(editor.locator("#spec"), "edit-2")
+    guide_page(editor.locator("#spec"), "edit-2")
     editor.locator("#spec").fill(json.dumps(update["spec"]))
     with editor.expect_response(lambda response: "/change-preview?" in response.url) as preview:
         editor.get_by_role("button", name="変更の影響を確認").click()
@@ -173,7 +173,7 @@ def test_release_history(portal_session: PortalSession) -> None:
     expect(
         editor.get_by_text("下書きを保存しました。仕様を確認して公開してください。", exact=True)
     ).to_be_visible()
-    guide_image(editor.get_by_role("button", name="公開申請する"), "edit-3", "publish-6")
+    guide_page(editor.get_by_role("button", name="公開申請する"), "edit-3", "publish-6")
     editor.get_by_role("button", name="公開申請する").click()
     approve_in_browser(browser, editor, str(api.base_url).rstrip("/"), "在庫")
     expect(editor.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
@@ -261,16 +261,16 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     assert api.get(path, headers=call).status_code == 403
     open_portal(api, page, "提供チーム")
     navigate(page, "届いた申請")
-    guide_image(page.get_by_label("承認・却下理由"), "review-1")
+    guide_page(page.get_by_label("承認・却下理由"), "review-1")
     page.get_by_label("承認・却下理由").fill("本番前確認")
-    guide_image(page.get_by_role("button", name="承認", exact=True), "review-2")
+    guide_page(page.get_by_role("button", name="承認", exact=True), "review-2")
     page.get_by_role("button", name="承認", exact=True).click()
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200
     capture(page, "approved", "部署リーダーに続いて提供者が最終承認した申請")
     reason = page.get_by_label("取消理由")
     revoke = page.get_by_role("button", name="権限を取り消す")
-    guide_image(revoke, "review-3")
+    guide_page(revoke, "review-3")
     revoke.click()
     expect(reason).to_have_attribute("aria-invalid", "true")
     reason.fill("利用を終了")
@@ -396,7 +396,7 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     toggle = page.locator("summary").filter(has_text="検索条件")
     toggle.click()
     period = page.get_by_label("期間", exact=True)
-    guide_image(period, "logs-1")
+    guide_page(period, "logs-1")
     period.select_option("custom")
     page.set_viewport_size({"width": 320, "height": 640})
     bounds = page.locator(".absolute-period").bounding_box()
@@ -484,12 +484,12 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     trace = api.get(path, headers=call).raise_for_status().headers["x-request-id"]
     open_portal(api, page, "監査担当")
     navigate(page, "監査履歴")
-    guide_image(page.get_by_label("照合するリクエストID"), "logs-2")
+    guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
     page.get_by_label("照合するリクエストID").fill(trace)
     page.get_by_role("button", name="IDで検索").click()
     row = page.get_by_role("row").filter(has_text=trace)
     expect(row).to_contain_text("200")
-    guide_image(row, "logs-3")
+    guide_page(row, "logs-3")
     with page.expect_download() as access_file:
         page.get_by_role("button", name="アクセスログをダウンロード").click()
     access = [
@@ -509,7 +509,7 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     page.get_by_role("button", name="業務操作履歴で照合").click()
     page.locator("summary").filter(has_text="検索条件").click()
     expect(page.get_by_label("リクエストID", exact=True)).to_have_value(trace)
-    guide_image(page.get_by_role("button", name="業務監査をダウンロード"), "audit-3")
+    guide_page(page.get_by_role("button", name="業務監査をダウンロード"), "audit-3")
     with page.expect_download() as audit_file:
         page.get_by_role("button", name="業務監査をダウンロード").click()
     audit = [
@@ -581,7 +581,7 @@ def test_applicant_tracks_review(portal_session: PortalSession) -> None:
     ).raise_for_status()
     page.reload()
     expect(page.get_by_text("2/3段階　提供プロジェクトのメンバー")).to_be_visible()
-    guide_image(page.get_by_text("2/3段階　提供プロジェクトのメンバー"), "status-1")
+    guide_page(page.get_by_text("2/3段階　提供プロジェクトのメンバー"), "status-1")
     page.get_by_text("承認経路", exact=True).click()
     table = page.get_by_role("table", name="承認経路", exact=True)
     expect(table.get_by_role("row")).to_have_count(4)
@@ -589,7 +589,7 @@ def test_applicant_tracks_review(portal_session: PortalSession) -> None:
     expect(table.get_by_role("row").nth(1)).to_contain_text("利用目的を確認")
     expect(table.get_by_role("row").nth(2).locator('[aria-current="step"]')).to_have_text("承認待ち")
     expect(table.get_by_role("row").nth(3)).to_contain_text("未到達")
-    guide_image(table, "status-2")
+    guide_page(table, "status-2")
     capture(page, "applicant-progress", "申請者が確認する全3段階の承認経路と2段階目の担当")
 
 

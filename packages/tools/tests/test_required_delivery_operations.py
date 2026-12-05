@@ -34,7 +34,7 @@ def managed(tmp_path, monkeypatch):
 
     def run(command, *, check, **kwargs):
         assert check
-        events.append(command)
+        events.append("guide-pages" if command[-1] == "--install" else command)
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(subprocess, "run", run)
@@ -62,7 +62,7 @@ def test_cdk_receives_packaged_app_and_bindings(tmp_path, managed, monkeypatch, 
     manage.main()
     steps, cdk = managed[:-1], managed[-1]
     assert set(steps) == {"frontend", "backend", "chat"} | (
-        {"publish_models"} if action == "deploy" else set()
+        {"publish_models", "guide-pages"} if action == "deploy" else set()
     )
     assert cdk[cdk.index("cdk") + 1] == action
     assert f"bindings={config}" in cdk
@@ -75,7 +75,7 @@ def test_build_prepares_all_delivery_artifacts(managed, monkeypatch):
     """ビルドだけを選ぶとSPAとAPIとモデルの配布物を準備して終了する。"""
     monkeypatch.setattr(sys, "argv", ["manage", "build"])
     manage.main()
-    assert sorted(managed) == ["backend", "chat", "frontend"]
+    assert sorted(managed) == ["backend", "chat", "frontend", "guide-pages"]
 
 
 def test_demo_uses_local_port_after_migration(managed, monkeypatch):
@@ -83,8 +83,8 @@ def test_demo_uses_local_port_after_migration(managed, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["manage", "demo", "--port", "8561"])
     monkeypatch.setattr("os.environ", os.environ.copy())
     manage.main()
-    frontend, migration, server = managed
-    assert frontend == "frontend"
+    frontend, pages, migration, server = managed
+    assert (frontend, pages) == ("frontend", "guide-pages")
     assert "alembic" in migration and migration[-2:] == ["upgrade", "head"]
     assert "uvicorn" in server
     assert server[server.index("--host") + 1] == "127.0.0.1"

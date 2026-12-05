@@ -142,7 +142,7 @@ def test_guide_article_shows_admin_navigation_only_to_admins(
     )
     figure = dom.getElementsByTagName("figure")[0]
     assert figure.getElementsByTagName("input")[0].getAttribute("id") == "guide-1-member-email"
-    assert "赤枠" in figure.getElementsByTagName("summary")[0].firstChild.data
+    assert "赤枠" in figure.getElementsByTagName("figcaption")[0].firstChild.data
     button.assert_not_called()
     render(
         guide.article,
@@ -179,7 +179,7 @@ def test_each_guide_renders_inert_example(portal_module: Callable[[str], ModuleT
         preview = figure.getElementsByTagName("div")[0]
         assert preview.hasAttribute("inert"), key
         assert any(el.hasAttribute("data-guide-target") for el in preview.getElementsByTagName("*")), key
-        assert figure.getElementsByTagName("img")[0].getAttribute("src") == f"/guide-screens/{key}-1.jpg"
+        assert not figure.getElementsByTagName("img"), key
         assert not figure.hasAttribute("inert") and not figure.parentNode.hasAttribute("inert")
         assert any(
             getattr(button.firstChild, "data", "").endswith("」を開く")

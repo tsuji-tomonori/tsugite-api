@@ -37,9 +37,9 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 > 実装検証 test_cedar_permissions_match_openapi_and_routes — 開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。
 
 <!-- AC-07 -->
-画面仕様書は、ポータルの画面登録と認可定義から、分類・URL・親画面・閲覧権限・描画と読込の実装を掲載する。ログインの各状態と、ガイドにある操作例の手順・画像を参照できる。CIで掲載版と再生成結果を照合する。
+画面仕様書は、ポータルの画面登録と認可定義から、分類・URL・親画面・閲覧権限・描画と読込の実装を掲載する。ログインの各状態と、ガイドにある操作例の手順・画面定義を参照できる。CIで掲載版と再生成結果を照合する。
 
-> 実装検証 test_screen_specs_cover_registered_routes_and_guide_images — 開発工程：登録画面と権限の全件、認証状態、手順画像を掲載版と照合する。
+> 実装検証 test_screen_specs_cover_registered_routes_and_guide_steps — 開発工程：登録画面と権限の全件、認証状態、ガイドの手順を掲載版と照合する。
 
 <!-- AC-09 -->
 開発者は画面から呼び出すAPIと、APIを呼び出す画面を相互に参照できる。画面と通信処理の実装をたどり、共通操作、対応を検出できなかった操作、送信先が動的な通信を区別して生成する。組織画面では登録ルート・操作部品・権限をたどり、手動送信ではキー選択時の送信先制限と任意URLを区別する。
@@ -50,7 +50,7 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 - 受入テスト `tests/e2e/browser/test_screen_usage.py::test_observed_screen_usage` / `observed-audit.png`
 
-- 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_images`
+- 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_steps`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
@@ -89,3 +89,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-05 AC-01・AC-09 規則変更なし：Cognitoの認証実行を分類し、申請・監査画面の通信を静的候補と照合する。
 - 2026-12-05 AC-09 規則変更なし：画面ごとの操作条件と手動送信の範囲を区別し、既存のブラウザー通信記録で組織操作の検出漏れを照合する。
 - 2026-12-05 AC-06 規則変更なし：権限の説明をCedarコメントと共有し、対象画面の役割と画面仕様書へのリンクを掲載する。
+- 2026-12-05 規則変更なし：画面仕様書の操作例はマニュアルのパス、手順番号と画面定義からたどる。
