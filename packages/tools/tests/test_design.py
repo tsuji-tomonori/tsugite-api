@@ -4,10 +4,11 @@ import json
 import re
 from pathlib import Path
 
+from tsugite_db.design_names import design_tables
+
 from packages.tools.ci.check_text import violations
 from packages.tools.design.effects import SourceIndex, raw_sql
 from packages.tools.design.generate import SIGNATURE, catalog, database_design, generate
-from tsugite_db.design_names import design_tables
 
 
 def test_all_routes_inputs_outputs_and_cleanup(tmp_path):
