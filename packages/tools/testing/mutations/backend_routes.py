@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "monthly-latency",
+        "ちょうど95%の境界にある値を飛ばす",
+        "packages/backend/src/app/core/monthly_latency.py",
+        "ranks.c.cumulative * 100 >= ranks.c.total * 95",
+        "ranks.c.cumulative * 100 > ranks.c.total * 95",
+        "packages/backend/tests/test_monthly_latency.py::test_monthly_latency",
+    ),
+    Mutation(
         "cedar",
         "OpenAPIの許可条件をファイル生成時に捨てる",
         "packages/tools/design/cedar_permissions.py",
