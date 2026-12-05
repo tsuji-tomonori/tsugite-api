@@ -59,6 +59,8 @@ def test_lost_response(tmp_path):
         card = open_board(page, url)
         card.get_by_role("button").click()
         card = page.get_by_role("region", name="タスク詳細")
+        expect(card.get_by_label("判断理由")).to_be_visible()
+        page.wait_for_url("**/#/tasks/REV-*/**")
         other_tab = context.new_page()
         other_tab.goto(page.url)
         other_card = other_tab.get_by_role("region", name="タスク詳細")
