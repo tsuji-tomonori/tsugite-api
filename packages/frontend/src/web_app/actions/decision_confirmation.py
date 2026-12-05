@@ -6,6 +6,7 @@ from runtime.portal_ui import ctx
 
 
 def confirmed_reason(message: str, reason: str, field: str) -> str | None:
+    """確定時に入力された理由を返し、取消時は元のフォームを保つ。"""
     answer = window.prompt(message + "\n記録する理由を確認してください。", reason)
     if answer is None:
         ctx["keep_form"] = True

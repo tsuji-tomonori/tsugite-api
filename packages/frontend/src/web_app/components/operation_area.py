@@ -8,6 +8,7 @@ from puepy import t
 
 @contextmanager
 def operation_area(label: str) -> Iterator[None]:
+    """影響が大きい操作を見出し付きの領域にまとめる。"""
     with t.fieldset(classes="operation-area"):
         t.legend(label)
         yield
