@@ -118,7 +118,7 @@ async def shared_task(key: str, source: str) -> dict[str, Any]:
 
 async def task_reviews(offset: int) -> list[dict[str, Any]]:
     """自分が判断した承認依頼を一ページ取得する。"""
-    return await client.request_rows("/task-reviews?offset=" + str(offset))
+    return await client.request_rows("/task-reviews?offset=" + str(offset) + "&numbered=true")
 
 
 async def assignment_candidates(params: dict[str, Any]) -> list[dict[str, Any]]:

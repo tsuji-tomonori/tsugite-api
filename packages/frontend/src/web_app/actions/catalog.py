@@ -21,13 +21,6 @@ async def clear_search() -> None:
     await turn_page(1)
 
 
-async def jump_page() -> None:
-    """指定されたページ番号を開く。"""
-    number = value("catalog-page")
-    if number.isascii() and number.isdigit() and len(number) <= 8:
-        await turn_page(max(1, min(int(number), (ctx["total"] + ctx["size"] - 1) // ctx["size"])))
-
-
 async def turn_page(n: int) -> None:
     """指定ページを開く。"""
     ctx["page"] = n
@@ -45,7 +38,9 @@ async def load_catalog(page: str) -> None:
         params["tag"] = ctx["tag"]
     result = await products_api.catalog(params)
     statuses: dict[str, set[str]] = {}
-    if page == "catalog" and result["items"]:
+    if "statuses" in result:
+        statuses = {key: set(values) for key, values in result["statuses"].items()}
+    elif page == "catalog" and result["items"]:
         for grant in await access.request_list(False):
             if grant["status"] in ("approved", "pending"):
                 statuses.setdefault(grant["asset_id"], set()).add(grant["status"])

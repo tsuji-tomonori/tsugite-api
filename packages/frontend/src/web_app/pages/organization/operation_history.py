@@ -16,6 +16,7 @@ async def load_audit(_page: str) -> None:
             "action": ctx["audit_action"],
             "offset": ctx["audit_offset"],
             "limit": 31,
+            "numbered": "true",
         }
     )
 

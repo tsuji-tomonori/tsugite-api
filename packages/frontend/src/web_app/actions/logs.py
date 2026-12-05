@@ -68,6 +68,7 @@ async def fetch_log_rows(period: dict[str, Any], offset: int) -> None:
         "request_id": ctx.get("access_id", ""),
         "offset": offset,
         "limit": PAGE_SIZE + 1,
+        "numbered": "true",
     }
     rows = await activity_api.logs(params)
     if period["scope"] == ctx.get("log_scope"):
