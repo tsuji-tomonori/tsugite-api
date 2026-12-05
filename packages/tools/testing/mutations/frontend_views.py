@@ -4,12 +4,12 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
-        "rail-navigation",
-        "展開した分類から末尾の移動先を落とす",
-        "packages/frontend/src/web_app/runtime/portal_shell.py",
-        "section_links(entries, active, page)",
-        "section_links(entries[:-1], active, page)",
-        "packages/frontend/tests/test_required_guide_navigation.py::test_expanded_rail_shows_only_permitted_destinations",
+        "application-status",
+        "承認待ちの利用申請を新規申請として案内する",
+        "packages/frontend/src/web_app/content/application_status.py",
+        'row["status"] in ("pending", "approved")',
+        'row["status"] == "approved"',
+        "packages/frontend/tests/test_required_product_views.py::test_existing_application_links",
     ),
     Mutation(
         "metrics-investigation",
@@ -375,5 +375,13 @@ MUTATIONS = (
         '        document.getElementById("guide-query").focus()\n',
         "",
         "packages/frontend/tests/test_components.py::test_guide_reset_restores_role_and_keyboard_focus",
+    ),
+    Mutation(
+        "rail-navigation",
+        "展開した分類から末尾の移動先を落とす",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        "section_links(entries, active, page)",
+        "section_links(entries[:-1], active, page)",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_expanded_rail_shows_only_permitted_destinations",
     ),
 )

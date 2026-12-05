@@ -6,6 +6,7 @@ from typing import Any
 
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
+from content.application_status import active_applications, application_targets
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
@@ -115,11 +116,15 @@ def publication_actions(a: dict[str, Any]) -> None:
         btn("APIを削除", delete_listing, a, intent="danger")
 
 
-def docs_actions(a: dict[str, Any]) -> None:
+def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, Any]]) -> None:
     """利用申請と定義の取得を案内する。"""
     with t.div(classes="btn-grouping docs-actions"):
-        if a["published"]:
-            t.a("利用申請へ進む", href="#/apply/" + a["id"], classes=button_classes("view"))
+        active = active_applications(a, rights, me["subject"])
+        if active:
+            t.a("申請の状況を確認する", href="#/mine", classes=button_classes("view"))
+        if a["published"] and any(target not in active for target in application_targets(a, me)):
+            label = "別の環境・申請対象を選ぶ" if active else "利用申請へ進む"
+            t.a(label, href="#/apply/" + a["id"], classes=button_classes("view"))
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",
@@ -171,7 +176,7 @@ def detail_page() -> None:
         )
         operation_views.provider_view(a, ctx, field, btn, load)
         limits_form(a)
-    docs_actions(a)
+    docs_actions(a, ctx["me"], ctx.get("rights", []))
     for row in ctx.get("rights", []):
         with t.div(classes="grant-status"):
             if row.get("subject"):

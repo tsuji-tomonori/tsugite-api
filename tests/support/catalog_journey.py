@@ -256,8 +256,8 @@ def catalog_journey(
             assert contrast >= 4.5
             assert consumer.evaluate("document.documentElement.scrollWidth <= innerWidth")
         with when("掲載を取り下げると新規申請が止まり、承認済みの利用は続く"):
-            consumer.get_by_role("link", name="利用申請へ進む").click()
-            expect(consumer.get_by_label("利用目的")).to_be_visible()
+            consumer.get_by_role("link", name="別の環境・申請対象を選ぶ").click()
+            expect(consumer.get_by_role("button", name="申請する", exact=True)).to_be_hidden()
             navigate(provider, "提供するAPI")
             provider.get_by_role("link", name="棚卸API").click()
             provider.get_by_role("button", name="掲載を取り下げる").click()
