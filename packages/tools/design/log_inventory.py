@@ -1,9 +1,9 @@
 """APIの登録情報・Lambdaの配備定義・構造化ログの出力箇所から運用ログ一覧を生成する。"""
 
 import ast
+import json
 from collections import defaultdict
 from functools import cache
-import json
 
 from fastapi import FastAPI
 from fastapi.routing import APIRoute, iter_route_contexts
@@ -44,7 +44,9 @@ class LogIndex:
         for call in calls:
             target = source.resolve(func, call.func)
             if target == "app.core.diagnostics.emit" or (
-                writes and target == "tsugite_logging.record.log_record" and func != "app.core.diagnostics.emit"
+                writes
+                and target == "tsugite_logging.record.log_record"
+                and func != "app.core.diagnostics.emit"
             ):
                 for event in event_names(call.args[0]):
                     events.add((event, source.paths[func].relative_to(ROOT).as_posix(), call.lineno))
@@ -65,7 +67,9 @@ class LogIndex:
 
 
 def middleware(app):
-    return [symbol(layer.kwargs["dispatch"]) for layer in app.user_middleware if "dispatch" in layer.kwargs]
+    return [
+        symbol(layer.kwargs["dispatch"]) for layer in app.user_middleware if "dispatch" in layer.kwargs
+    ]
 
 
 def event_cell(sites):
@@ -98,7 +102,11 @@ def inventory_inputs():
             for method in sorted(route.methods):
                 path = route.path_format
                 op = product.openapi()["paths"][path][method.lower()]
-                roots = [*middleware(samples), *middleware(product), *(symbol(fn) for fn in dependencies(route.dependant))]
+                roots = [
+                    *middleware(samples),
+                    *middleware(product),
+                    *(symbol(fn) for fn in dependencies(route.dependant)),
+                ]
                 products.append((mount.path + path, method, op["summary"], roots))
     return routes, products
 
@@ -107,13 +115,20 @@ OUTPUT = ROOT / "docs/generated/infra/log-events.md"
 
 
 def document(resources):
-    names = {key: res["Metadata"]["Tsugite"]["Name"] for key, res in resources.items() if res["Type"] == "AWS::Lambda::Function"}
-    paths = [ROOT / "packages" / package / "src" for package in (
-        "backend", "api-auth", "model", "logging", "sample_api", "database", "agent"
-    )]
+    names = {
+        key: res["Metadata"]["Tsugite"]["Name"]
+        for key, res in resources.items()
+        if res["Type"] == "AWS::Lambda::Function"
+    }
+    paths = [
+        ROOT / "packages" / package / "src"
+        for package in ("backend", "api-auth", "model", "logging", "sample_api", "database", "agent")
+    ]
     index = LogIndex(SourceIndex(paths))
     routes, products = inventory_inputs()
-    return "\n".join(["<!-- task docs:infra で生成 -->", "", *render(index, resources, names, routes, products), ""])
+    return "\n".join(
+        ["<!-- task docs:infra で生成 -->", "", *render(index, resources, names, routes, products), ""]
+    )
 
 
 def render(index, resources, names, routes, products):
@@ -139,14 +154,22 @@ def render(index, resources, names, routes, products):
         if deployed:
             api_sites.update(sites)
         authorized = deployed and any(
-            verb in ("ANY", method) and (path == pattern or (
-                pattern.endswith("/{proxy+}") and path.startswith(pattern.removesuffix("{proxy+}"))
-            )) for verb, pattern in guarded
+            verb in ("ANY", method)
+            and (
+                path == pattern
+                or (pattern.endswith("/{proxy+}") and path.startswith(pattern.removesuffix("{proxy+}")))
+            )
+            for verb, pattern in guarded
         )
-        api_rows.append((
-            f"{method} `{path}`", title, "本番" if deployed else "デモ限定", event_cell(sites),
-            event_cell(auth_sites) if authorized else "—",
-        ))
+        api_rows.append(
+            (
+                f"{method} `{path}`",
+                title,
+                "本番" if deployed else "デモ限定",
+                event_cell(sites),
+                event_cell(auth_sites) if authorized else "—",
+            )
+        )
     sample_sites = set()
     product_rows = []
     for path, method, title, roots in sorted(products):
@@ -161,7 +184,9 @@ def render(index, resources, names, routes, products):
             sites |= api_sites | wrapped
         elif handler == sample:
             sites |= sample_sites
-        status = event_cell(sites) if sites or handler in index.source.functions else "リポジトリ外の実装"
+        status = (
+            event_cell(sites) if sites or handler in index.source.functions else "リポジトリ外の実装"
+        )
         lambda_rows.append((f"[{name}]({target})", metadata["Description"], f"`{handler}`", status))
     return [
         "# API・Lambda別の運用ログ",
@@ -177,7 +202,16 @@ def render(index, resources, names, routes, products):
         "",
         "APIに到達するとミドルウェアが応答を記録します。商品転送の認可はAPI Gatewayから先に実行され、拒否時は認可Lambdaで処理が終了します。依存ライブラリのログは関数別の表にまとめています。",
         "",
-        *grid(["メソッド・経路", "操作", "利用環境", "API内のイベント・出力箇所", "前段の認可イベント・出力箇所"], api_rows),
+        *grid(
+            [
+                "メソッド・経路",
+                "操作",
+                "利用環境",
+                "API内のイベント・出力箇所",
+                "前段の認可イベント・出力箇所",
+            ],
+            api_rows,
+        ),
         "",
         '<a id="functions"></a>',
         "",

@@ -349,6 +349,7 @@ def test_rollback_alias_selects_one_published_version(tmp_path):
         == "app.main.handler"
     )
 
+
 def test_published_log_inventory(catalog_stack):
     """標準構成の全LambdaとAPIからログ一覧を再生成し、掲載版との相違を検出する。"""
     from packages.tools.design.log_inventory import OUTPUT, document
