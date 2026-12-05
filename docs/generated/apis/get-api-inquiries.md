@@ -6,7 +6,7 @@ GET `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:61](../../../packages/backend/src/app/apis/tasks/inquiries.py#L61)
+共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:62](../../../packages/backend/src/app/apis/tasks/inquiries.py#L62)
 
 ## 入力
 
@@ -17,6 +17,7 @@ GET `/api/inquiries`
 | クエリ | すべての利用者の問い合わせを表示するか | incoming | 任意 | 真偽値、既定値 `false` | form / true | — |
 | クエリ | 回答済みまたは未回答の問い合わせだけを取得するか | answered | 任意 | 真偽値 または 空値 | form / true | — |
 | クエリ | 先頭から読み飛ばす件数 | offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
+| クエリ | ページ選択用の総件数を応答ヘッダーに含めるか | numbered | 任意 | 真偽値、既定値 `false` | form / true | — |
 
 ### リクエストボディ
 
@@ -90,7 +91,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:75](../../../packages/backend/src/app/apis/tasks/inquiries.py#L75) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -128,6 +129,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.pagination.include_total`
+- `app.core.pagination.row_count`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

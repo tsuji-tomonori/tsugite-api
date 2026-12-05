@@ -36,7 +36,7 @@ async def member_remove(row: dict[str, Any]) -> None:
     if not window.confirm(row["username"] + " を削除してログインを停止しますか？"):
         return
     await organization_api.remove_member(row["subject"])
-    ctx["member_cursor"] = ""
+    ctx.update(member_cursor="", member_cursors=[""])
     await load()
 
 

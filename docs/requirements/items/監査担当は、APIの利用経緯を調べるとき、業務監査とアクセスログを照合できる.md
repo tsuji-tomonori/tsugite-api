@@ -36,6 +36,7 @@
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
+- 公開操作 `portal/access_logs_api_access_logs_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 公開操作 `portal/download_api_access_logs_download_get` → `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 公開操作 `portal/audit` → `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports`
 
@@ -51,6 +52,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-05 番号選択した履歴の件数と順序、末尾からの読み飛ばしを同時刻のログで検証する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。

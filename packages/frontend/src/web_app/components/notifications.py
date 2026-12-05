@@ -14,6 +14,7 @@ from runtime.portal_ui import ctx
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
+from components.pagination import page_limit, pagination
 
 
 def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
@@ -61,11 +62,15 @@ def notices_view() -> None:
                     with t.td():
                         if n["unread"]:
                             btn("既読にする", read_notice, n["id"], intent="execute")
-    with t.div(classes="btn-grouping"):
-        if ctx.get("notice_offset", 0):
-            btn("新しい通知", more_notices, ctx["notice_offset"] - 30, intent="view")
-        if len(rows) == 30:
-            btn("以前の通知", more_notices, ctx.get("notice_offset", 0) + 30, intent="view")
+    offset = ctx.get("notice_offset", 0)
+    pagination(
+        "通知のページ",
+        (offset + 29) // 30 + 1,
+        page_limit(offset, 30, len(rows) == 30, ctx["notices"].get("total")),
+        lambda n: more_notices((n - 1) * 30),
+        previous="新しい通知",
+        following="以前の通知",
+    )
 
 
 def notice_create() -> None:

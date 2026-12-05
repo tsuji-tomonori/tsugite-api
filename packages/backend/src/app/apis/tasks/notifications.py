@@ -2,6 +2,7 @@
 
 from app.apis.organization.members import projects
 from app.core.catalog import event, record
+from app.core.pagination import include_total
 from app.core.workspace import private_project
 from app.dependencies import DB, User
 from app.outputs.common import Identifier
@@ -9,7 +10,7 @@ from app.outputs.notifications import Inbox, Read, Unread
 from app.schemas.base import database_time
 from app.schemas.errors import domain_errors
 from app.schemas.notifications import Message, TaskReview
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
@@ -49,8 +50,14 @@ def inbox(
         .offset(offset)
         .limit(30)
     )
+    total, unseen = db.execute(
+        select(func.count(Notice.id), func.count(Notice.id).filter(unread_query(actor))).where(
+            mailbox(actor)
+        )
+    ).one()
     return {
-        "unread": unread(db, actor),
+        "total": total,
+        "unread": unseen,
         "items": [
             {
                 "id": n.id,
@@ -144,10 +151,17 @@ def mark_read(
 def task_reviews(
     actor: User,
     db: DB,
+    response: Response,
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
+    #: ページ選択用の総件数を応答ヘッダーに含めるか
+    numbered: bool = False,
 ):
-    return db.execute(personal_reviews(actor).offset(offset).limit(21)).mappings().all()
+    statement = personal_reviews(actor)
+    rows = db.execute(statement.offset(offset).limit(21)).mappings().all()
+    if numbered:
+        include_total(db, response, statement.with_only_columns(Event.id), offset, 21, len(rows))
+    return rows
 
 
 def personal_reviews(actor):

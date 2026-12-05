@@ -12,6 +12,14 @@ MUTATIONS = (
         "packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method",
     ),
     Mutation(
+        "frontend",
+        "末尾のページ番号を候補から外す",
+        "packages/frontend/src/web_app/components/pagination.py",
+        "pages = {1, last, *range",
+        "pages = {1, *range",
+        "packages/frontend/tests/test_portal_usability.py::test_graded_page_numbers",
+    ),
+    Mutation(
         "task-board",
         "要対応と担当中の絞り込みを取り違える",
         "packages/frontend/src/web_app/components/task_board.py",

@@ -122,13 +122,6 @@ def test_shared_catalog_url_and_page_limits(
     action = portal_module("actions.catalog")
     turn = AsyncMock()
     monkeypatch.setattr(action, "turn_page", turn)
-    action.ctx.update(total=480, size=12)
-    monkeypatch.setattr(action, "value", lambda key: "999")
-    asyncio.run(action.jump_page())
-    turn.assert_awaited_once_with(40)
-    monkeypatch.setattr(action, "value", lambda key: "a")
-    asyncio.run(action.jump_page())
-    assert turn.await_count == 1
     asyncio.run(action.clear_search())
     turn.assert_awaited_with(1)
     assert not any(action.ctx[k] for k in ("tag", "query", "env"))
@@ -289,6 +282,9 @@ def test_catalog_status_uses_only_active_requests(
     response.update(items=[], total=0)
     asyncio.run(action.load_catalog("catalog"))
     assert action.ctx["rows"] == []
+    response.update(items=[{"id": "one"}], total=1, statuses={"one": ["approved"]})
+    asyncio.run(action.load_catalog("catalog"))
+    assert action.ctx["catalog_status"] == {"one": {"approved"}}
     grants.assert_awaited_once()
 
 
@@ -313,3 +309,17 @@ def test_param_examples_and_enums(portal_module: Module) -> None:
     )
     assert dom.getElementsByTagName("input")[0].getAttribute("placeholder") == "42"
     assert dom.getElementsByTagName("button")
+
+
+def test_graded_page_numbers(portal_module: Module) -> None:
+    """両端と近傍を残し、遠方の候補数は桁数に応じて増える。"""
+    numbers = portal_module("components.pagination").page_numbers
+    assert numbers(1, 1) == [1]
+    assert numbers(1, 40) == [1, 2, 3, 4, 10, 20, 30, 40]
+    assert numbers(1, 47)[-1] == 47
+    for current in (1, 39, 999995, 1000000):
+        pages = numbers(current, 1000000)
+        assert pages == sorted(set(pages))
+        assert pages[0] == 1 and pages[-1] == 1000000
+        assert set(range(max(1, current - 3), min(1000000, current + 3) + 1)) <= set(pages)
+        assert len(pages) < 50

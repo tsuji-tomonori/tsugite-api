@@ -327,11 +327,11 @@
 | 登録・編集したタグで検索でき、候補と件数には閲覧できる商品だけが反映される。 | — | [test_catalog_tag_selection](../../../packages/backend/tests/test_catalog_tags.py#L8) |
 | 空白だけのタグ、区切り文字、文字数や件数の上限超過を登録時に拒否する。 | — | [test_invalid_catalog_tags](../../../packages/backend/tests/test_catalog_tags.py#L59) |
 | 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L66) |
-| 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L76) |
-| 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L99) |
-| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L119) |
-| 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L157) |
-| 未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。 | — | [test_tag_preview](../../../packages/backend/tests/test_catalog_tags.py#L195) |
+| 管理者が定義を更新でき、古い版、重複名、不正な定義を拒否する。 | — | [test_classification_metadata](../../../packages/backend/tests/test_catalog_tags.py#L85) |
+| 商品名、説明、OpenAPIのタイトルと内部参照先の操作から独立した分類を学習する。 | — | [test_classifier_input_fields](../../../packages/backend/tests/test_catalog_tags.py#L108) |
+| 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L128) |
+| 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L166) |
+| 未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。 | — | [test_tag_preview](../../../packages/backend/tests/test_catalog_tags.py#L204) |
 | 画面とAPIが管理権限に従い、他の提供元の商品を変更できない。 | — | [test_portal_policy_boundary](../../../packages/backend/tests/test_cedar_authorization.py#L10) |
 | 新しいAPIに対応する認可定義がなければ起動時に検出する。 | — | [test_unbound_operation_fails_at_startup](../../../packages/backend/tests/test_cedar_authorization.py#L30) |
 | 公開・デモ・専用認証の全経路を実際の登録と照合し、匿名呼び出しの境界を確認する。 | — | [test_routes_outside_cedar_have_dedicated_boundaries](../../../packages/backend/tests/test_cedar_authorization.py#L38) |
@@ -366,7 +366,7 @@
 | 管理者・提供者の通知先を制御し、同じプロジェクトでも既読状態を利用者ごとに保持する | — | [test_notification_scope](../../../packages/backend/tests/test_governance.py#L103) |
 | 同時実行の上限、通知のみ・停止・解除、次期間の回復、メトリクス集計とログの閲覧範囲を確認する | — | [test_alert_window_and_access_logs](../../../packages/backend/tests/test_governance.py#L143) |
 | 同じ時刻の251件を複数ページに分けて全件取得し、重複・欠落と時差を確認する | — | [test_log_download_pages](../../../packages/backend/tests/test_governance.py#L215) |
-| 管理者が同時刻の501件をカーソル非対応のDBで集計しても、失敗や二重計上が起きない。 | — | [test_admin_metrics_across_pages](../../../packages/backend/tests/test_governance.py#L264) |
+| 管理者が同時刻の501件をカーソル非対応のDBで集計しても、失敗や二重計上が起きない。 | — | [test_admin_metrics_across_pages](../../../packages/backend/tests/test_governance.py#L294) |
 | 公開操作ごとに認証・入力検査・内部障害を再現し、契約のステータスと本文を返す。 | — | [test_backend_contract_responses](../../../packages/backend/tests/test_http_contract.py#L13) |
 | カタログ検索中に内部障害が起きるとリクエストIDと共通エラーコードを受け取れる。 | — | [test_catalog_search_failure](../../../packages/backend/tests/test_http_contract.py#L63) |
 | 稼働状態とログイン設定を取得し、登録済みの商品を管理者が停止できる。 | — | [test_health_config_and_suspension](../../../packages/backend/tests/test_http_contract.py#L74) |
@@ -435,7 +435,7 @@
 | アプリ・システムの交換条件を照合し、失効したシークレットや本人資格の過不足を拒否する。 | — | [test_exchange_contract](../../../packages/backend/tests/test_quint_grants.py#L215) |
 | 部署の閲覧設定とリーダーの変更直後から、同じ利用者の照会結果が形式仕様と一致する。 | — | [test_department_interest_history](../../../packages/backend/tests/test_quint_interest.py#L12) |
 | 未申請の閲覧者・複数閲覧・検索再取得を区別し、提供プロジェクトのリーダーだけに明細を返す。 | — | [test_product_interest](../../../packages/backend/tests/test_quint_interest.py#L42) |
-| 全ページの有効利用者を数え、削除済み・無効・識別子のない利用者を除き、取得障害は503を返す。 | — | [test_interest_population_pages](../../../packages/backend/tests/test_quint_interest.py#L97) |
+| 全ページの有効利用者を数え、削除済み・無効・識別子のない利用者を除き、取得障害は503を返す。 | — | [test_interest_population_pages](../../../packages/backend/tests/test_quint_interest.py#L99) |
 | 部署の配下で兼務する人のプロジェクトだけを表示し、設定・所属・リーダー権限の解除を反映する。 | — | [test_metadata_supervisor_visibility](../../../packages/backend/tests/test_quint_metadataview.py#L10) |
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |
@@ -512,15 +512,15 @@
 | 招待のロール付与と後片付けがともに失敗したら、復旧対象を運用担当者がログから確認できる。 | — | [test_incomplete_external_invitation_reports_required_recovery](../../../packages/backend/tests/test_required_member_directory.py#L584) |
 | 既存の管理者を全ページから引き継ぎ、同じメールでも識別子が異なる利用者には付与しない。 | — | [test_external_admin_handover](../../../packages/backend/tests/test_required_member_directory.py#L616) |
 | 同じ所属先の二人が通知を受け、一人が複数回開いても既読件数は本人の一件分だけ変わる。 | — | [test_independent_notification_counts](../../../packages/backend/tests/test_required_messages.py#L10) |
-| 問い合わせを同じ受付番号で再送すると一件だけ残り、運営の回答は本人の履歴に反映される。 | 本文と回答が最短の二文字でも同じ受付に記録される<br>本文と回答が各二千文字でも全文を保持する | [test_retry_and_reply_in_inquiry_history](../../../packages/backend/tests/test_required_messages.py#L67) |
-| 短すぎる問い合わせを訂正すると、元の受付番号で送信し直せる。 | — | [test_invalid_inquiry_does_not_consume_receipt](../../../packages/backend/tests/test_required_messages.py#L94) |
-| 異なる質問を同じ受付番号に送っても元の質問を保持し、運営はその受付に回答できる。 | — | [test_receipt_reuse_and_answer_retry](../../../packages/backend/tests/test_required_messages.py#L108) |
-| 二人が別々に相談すると各自の履歴には本人の受付だけが載り、管理者は双方を確認できる。 | — | [test_inquiry_history_separates_requesters](../../../packages/backend/tests/test_required_messages.py#L133) |
-| 受付の確認が回答後になった場合も、同じ本文の再送は既存の回答を保持する。 | — | [test_response_retry_after_an_inquiry_has_been_answered](../../../packages/backend/tests/test_required_messages.py#L155) |
-| 空白だけの問い合わせ・回答は本文として受理せず、利用者が本文を書き直すまでは履歴を変えない。 | — | [test_blank_question_and_reply_leave_history_unchanged](../../../packages/backend/tests/test_required_messages.py#L180) |
-| 提供者が申請元のプロジェクトに連絡すると、利用者は対象プロジェクトと提供者を確認して既読にできる。 | — | [test_provider_notifies_an_applicant_project](../../../packages/backend/tests/test_required_messages.py#L198) |
-| 同じ時刻の問い合わせも受付番号で順序を固定し、閲覧者ごとに各列のページを独立して取得する。 | — | [test_inquiry_board_pages](../../../packages/backend/tests/test_required_messages.py#L221) |
-| 新しい完了履歴に埋もれた確認待ちを本人の初期ページに表示し、状態ごとの件数と順序を保つ。 | — | [test_confirmation_pages](../../../packages/backend/tests/test_required_messages.py#L274) |
+| 問い合わせを同じ受付番号で再送すると一件だけ残り、運営の回答は本人の履歴に反映される。 | 本文と回答が最短の二文字でも同じ受付に記録される<br>本文と回答が各二千文字でも全文を保持する | [test_retry_and_reply_in_inquiry_history](../../../packages/backend/tests/test_required_messages.py#L70) |
+| 短すぎる問い合わせを訂正すると、元の受付番号で送信し直せる。 | — | [test_invalid_inquiry_does_not_consume_receipt](../../../packages/backend/tests/test_required_messages.py#L97) |
+| 異なる質問を同じ受付番号に送っても元の質問を保持し、運営はその受付に回答できる。 | — | [test_receipt_reuse_and_answer_retry](../../../packages/backend/tests/test_required_messages.py#L111) |
+| 二人が別々に相談すると各自の履歴には本人の受付だけが載り、管理者は双方を確認できる。 | — | [test_inquiry_history_separates_requesters](../../../packages/backend/tests/test_required_messages.py#L136) |
+| 受付の確認が回答後になった場合も、同じ本文の再送は既存の回答を保持する。 | — | [test_response_retry_after_an_inquiry_has_been_answered](../../../packages/backend/tests/test_required_messages.py#L158) |
+| 空白だけの問い合わせ・回答は本文として受理せず、利用者が本文を書き直すまでは履歴を変えない。 | — | [test_blank_question_and_reply_leave_history_unchanged](../../../packages/backend/tests/test_required_messages.py#L183) |
+| 提供者が申請元のプロジェクトに連絡すると、利用者は対象プロジェクトと提供者を確認して既読にできる。 | — | [test_provider_notifies_an_applicant_project](../../../packages/backend/tests/test_required_messages.py#L201) |
+| 同じ時刻の問い合わせも受付番号で順序を固定し、閲覧者ごとに各列のページを独立して取得する。 | — | [test_inquiry_board_pages](../../../packages/backend/tests/test_required_messages.py#L224) |
+| 新しい完了履歴に埋もれた確認待ちを本人の初期ページに表示し、状態ごとの件数と順序を保つ。 | — | [test_confirmation_pages](../../../packages/backend/tests/test_required_messages.py#L277) |
 | 兼務する任意属性の値を追加・訂正・解除しても既存のプロジェクトと部署の権限を保つ。 | — | [test_metadata_assignments_can_be_corrected_without_adding_projects](../../../packages/backend/tests/test_required_metadata.py#L30) |
 | 任意属性の名称を公開しても所属名簿を開示せず、値のリーダーは配下の名簿のみを確認できる。 | — | [test_public_value_names_do_not_expose_rosters_and_leader_scope_stays_in_tree](../../../packages/backend/tests/test_required_metadata.py#L76) |
 | 分類値の名称が公開されていても一般利用者は定義・値・所属権限を変更できない。 | 非管理者による項目の公開設定と表示名変更を拒否する<br>非管理者による新しい分類値の作成を拒否する<br>非管理者による自身への分類値のリーダー付与を拒否する | [test_non_admin_cannot_change_metadata_definition_or_grant_roles](../../../packages/backend/tests/test_required_metadata.py#L137) |
@@ -577,7 +577,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（319項目）
+### フロントエンド（320項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -651,12 +651,13 @@
 | 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L43) |
 | 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L72) |
 | 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L105) |
-| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L137) |
-| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L169) |
-| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L214) |
-| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L249) |
-| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L273) |
-| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L295) |
+| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L130) |
+| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L162) |
+| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L207) |
+| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L242) |
+| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L266) |
+| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L291) |
+| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L314) |
 | 表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。 | — | [test_description_uses_text_nodes](../../../packages/frontend/tests/test_product_description.py#L9) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L53) |
@@ -967,11 +968,11 @@
 | 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L101) |
 | 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L157) |
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L211) |
-| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L318) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L441) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L631) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L704) |
-| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L773) |
+| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L320) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L443) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L633) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L706) |
+| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L775) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L143) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L213) |

@@ -56,3 +56,7 @@ class InterestReport(TypedDict):
     history: list[InterestEntry]
     #: 続きの利用記録があるか
     more_history: bool
+    #: 集計対象の商品総数
+    product_count: int
+    #: 選んだ商品の履歴総件数
+    history_count: int

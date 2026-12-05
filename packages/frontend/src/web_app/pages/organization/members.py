@@ -14,9 +14,14 @@ from runtime.portal_ui import ctx
 async def load_members(_page: str) -> None:
     """管理者向けの利用者一覧を取得する。"""
     if ctx["me"]["admin"]:
-        ctx["members"] = await organization_api.members(
-            urlencode({"cursor": ctx.get("member_cursor", "")})
-        )
+        cursor = ctx.get("member_cursor", "")
+        cursors = ctx.get("member_cursors", [""])
+        ctx["members"] = await organization_api.members(urlencode({"cursor": cursor}))
+        index = cursors.index(cursor) if cursor in cursors else 0
+        following = ctx["members"]["next"]
+        if not following or cursors[index + 1 : index + 2] != [following]:
+            cursors = [*cursors[:index], cursor, *([following] if following else [])]
+        ctx["member_cursors"] = cursors
 
 
 SCREENS = (

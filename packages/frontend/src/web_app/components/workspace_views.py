@@ -15,6 +15,7 @@ from runtime.portal_ui import ctx, value
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
+from components.pagination import pagination
 
 PAGE_SIZE = 10
 
@@ -100,14 +101,14 @@ def list_view(
                 if not custom:
                     t.td(unit_state(row, by_id))
                 t.td("所属" if row["id"] in own else "—")
-    with t.nav(classes="pager", aria_label=label + "一覧のページ"):
-        if number > 1:
-            link("前へ", url(root, "page", number - 1), button=True)
-        t.span(
-            f"{start + 1}–{min(start + PAGE_SIZE, len(rows))} 件 / 全 {len(rows)} 件（{number} / {pages} ページ）"
-        )
-        if number < pages:
-            link("次へ", url(root, "page", number + 1), button=True)
+    pagination(
+        label + "一覧のページ",
+        number,
+        pages,
+        lambda n: go(url(root, "page", n)),
+        href=lambda n: "#/" + url(root, "page", n),
+        status=f"{start + 1}–{min(start + PAGE_SIZE, len(rows))} 件 / 全 {len(rows)} 件（{number} / {pages} ページ）",
+    )
 
 
 def unit_editor(

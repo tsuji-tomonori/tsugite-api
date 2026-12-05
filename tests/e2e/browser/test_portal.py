@@ -261,8 +261,10 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             desktop.get_by_role("button", name="次へ").click()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
             assert "page=2" in desktop.url
-            desktop.get_by_label("ページ番号").fill("40")
-            desktop.get_by_role("button", name="移動", exact=True).click()
+            pager = desktop.get_by_role("navigation", name="API一覧のページ")
+            expect(pager.get_by_role("button", name="20", exact=True)).to_be_visible()
+            pager.get_by_role("button", name="40", exact=True).click()
+            expect(pager.locator('[aria-current="page"]')).to_have_text("40")
             expect(desktop.get_by_text("40 / 40 ページ")).to_be_visible()
             desktop.go_back()
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()

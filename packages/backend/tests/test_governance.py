@@ -216,6 +216,7 @@ def test_log_download_pages(portal):
     """同じ時刻の251件を複数ページに分けて全件取得し、重複・欠落と時差を確認する"""
     from datetime import UTC, datetime, timedelta, timezone
 
+    from sqlalchemy import event
     from sqlalchemy.orm import Session
     from tsugite_db.models import AccessLog
     from tsugite_db.session import engine
@@ -249,6 +250,35 @@ def test_log_download_pages(portal):
         "start": (stamp - timedelta(seconds=1)).astimezone(jst).isoformat(),
         "end": (stamp + timedelta(seconds=1)).astimezone(jst).isoformat(),
     }
+    reads = []
+    database = engine()
+
+    def observe(_connection, _cursor, statement, parameters, _context, _many):
+        if "FROM invocation_logs" in statement:
+            reads.append(parameters)
+
+    event.listen(database, "before_cursor_execute", observe)
+    try:
+        for offset in (0, 20, 200, 240, 260):
+            reads.clear()
+            page = portal.get(
+                "/api/access-logs",
+                headers=user,
+                params={**params, "numbered": True, "offset": offset, "limit": 21},
+            ).raise_for_status()
+            assert page.headers["x-total-count"] == "251"
+            assert [row["request_id"] for row in page.json()] == [
+                f"req{n:03}" for n in range(offset, min(251, offset + 21))
+            ]
+            assert len(reads) == (1 if offset >= 251 else 2)
+            if offset == 240:
+                assert reads[-1][-1] == 0
+    finally:
+        event.remove(database, "before_cursor_execute", observe)
+    other = portal.get(
+        "/api/access-logs", headers=headers(portal, "provider"), params={**params, "numbered": True}
+    ).raise_for_status()
+    assert other.headers["x-total-count"] == "0" and other.json() == []
     path = "/api/access-logs/download"
     first = portal.get(path, headers=user, params=params).raise_for_status()
     second = portal.get(
