@@ -6,7 +6,7 @@ GET `/api/catalog-page`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalogPage` · [catalog_page:36](../../../packages/backend/src/app/apis/discover/catalog.py#L36)
+共通 · `catalogPage` · [catalog_page:39](../../../packages/backend/src/app/apis/discover/catalog.py#L39)
 
 ## 入力
 
@@ -38,6 +38,7 @@ GET `/api/catalog-page`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| このページの商品に対する本人と所属プロジェクトの利用申請状態 | statuses | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
 | このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
 | カタログ掲載APIの識別子 | items[].id | 必須 | 文字列 |
@@ -98,9 +99,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [catalog_page:85](../../../packages/backend/src/app/apis/discover/catalog.py#L85) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_collection:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [catalog_statement:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -116,7 +118,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.discover.catalog.catalog_page`
-- `app.apis.discover.catalog.collection`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`
@@ -125,6 +126,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
 - `app.core.access_token.signer`
+- `app.core.access_visibility.own_grants`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -145,6 +147,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_rank.normalize`
 - `app.core.catalog_rank.rank_assets`
 - `app.core.catalog_rank.terms`
+- `app.core.catalog_visibility.catalog_statement`
+- `app.core.catalog_visibility.page_candidates`
 - `app.core.catalog_visibility.visible_collection`
 - `app.core.config.local_demo`
 - `app.core.config.settings`

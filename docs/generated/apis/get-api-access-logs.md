@@ -6,7 +6,7 @@ GET `/api/access-logs`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `access_logs_api_access_logs_get` · [access_logs:127](../../../packages/backend/src/app/apis/consumer/access_logs.py#L127)
+共通 · `access_logs_api_access_logs_get` · [access_logs:128](../../../packages/backend/src/app/apis/consumer/access_logs.py#L128)
 
 ## 入力
 
@@ -17,6 +17,7 @@ GET `/api/access-logs`
 | クエリ | 一度に取得する履歴の件数 | limit | 任意 | 整数、最小値 `1`、最大値 `50`、既定値 `50` | form / true | — |
 | クエリ | 先頭から読み飛ばす件数 | offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
 | クエリ | リクエスト識別子 | request_id | 任意 | 文字列、既定値 `""` | form / true | — |
+| クエリ | ページ選択用の総件数を応答ヘッダーに含めるか | numbered | 任意 | 真偽値、既定値 `false` | form / true | — |
 | クエリ | 本人のアクセスログまたは権限内の監査履歴 | scope | 任意 | 文字列、既定値 `"personal"`、指定値 本人のアクセスログまたは権限内の監査履歴（`personal`）、本人のアクセスログまたは権限内の監査履歴（`audit`） | form / true | — |
 | クエリ | 監査対象の部署・プロジェクト識別子 | unit | 任意 | 文字列、既定値 `""` | form / true | — |
 | クエリ | 集計開始日時 | start | 任意 | 文字列、形式 `"date-time"` または 空値 | form / true | — |
@@ -103,7 +104,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [interval:102](../../../packages/backend/src/app/apis/consumer/access_logs.py#L102) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [interval:103](../../../packages/backend/src/app/apis/consumer/access_logs.py#L103) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [history_page:43](../../../packages/backend/src/app/core/pagination.py#L43) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/organization/directory.py#L315) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
@@ -146,6 +148,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.log_visibility.led_calls`
+- `app.core.pagination.history_page`
+- `app.core.pagination.include_total`
+- `app.core.pagination.row_count`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

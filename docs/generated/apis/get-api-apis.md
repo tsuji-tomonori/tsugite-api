@@ -6,7 +6,7 @@ GET `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalog` · [catalog:21](../../../packages/backend/src/app/apis/discover/catalog.py#L21)
+共通 · `catalog` · [catalog:24](../../../packages/backend/src/app/apis/discover/catalog.py#L24)
 
 ## 入力
 
@@ -93,7 +93,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_collection:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [catalog_statement:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -138,6 +138,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_rank.normalize`
 - `app.core.catalog_rank.rank_assets`
 - `app.core.catalog_rank.terms`
+- `app.core.catalog_visibility.catalog_statement`
 - `app.core.catalog_visibility.visible_collection`
 - `app.core.config.local_demo`
 - `app.core.config.settings`

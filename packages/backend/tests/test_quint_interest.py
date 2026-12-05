@@ -73,6 +73,7 @@ def test_product_interest(portal, monkeypatch):
             .json()
         )
         assert report["registered"] == count and report["active"] == (2 if scope == "*" else 1)
+        assert (report["product_count"], report["history_count"]) == (1, 3)
         assert report["products"] == [
             {"id": key, "name": FORM["name"], "views": 2, "visitors": 1, "searches": 1}
         ]
@@ -92,6 +93,7 @@ def test_product_interest(portal, monkeypatch):
         .json()
     )
     assert report["products"] == report["history"] == []
+    assert (report["product_count"], report["history_count"]) == (0, 0)
 
 
 def test_interest_population_pages(portal, monkeypatch):

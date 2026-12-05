@@ -6,7 +6,7 @@ GET `/api/access-logs/dimensions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:241](../../../packages/backend/src/app/apis/consumer/access_logs.py#L241)
+共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:252](../../../packages/backend/src/app/apis/consumer/access_logs.py#L252)
 
 ## 入力
 
@@ -81,13 +81,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dimension_rows:232](../../../packages/backend/src/app/apis/consumer/access_logs.py#L232) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dimension_rows:243](../../../packages/backend/src/app/apis/consumer/access_logs.py#L243) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:232](../../../packages/backend/src/app/apis/consumer/access_logs.py#L232) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:242](../../../packages/backend/src/app/apis/consumer/access_logs.py#L242) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:243](../../../packages/backend/src/app/apis/consumer/access_logs.py#L243) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:253](../../../packages/backend/src/app/apis/consumer/access_logs.py#L253) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/organization/directory.py#L315) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |

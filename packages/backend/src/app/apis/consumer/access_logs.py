@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from app.apis.organization.directory import manages, unit_condition
 from app.core.diagnostics import exported_invocation
 from app.core.log_visibility import led_calls
+from app.core.pagination import history_page
 from app.core.workspace import private_project, units
 from app.dependencies import DB, User
 from app.outputs.observability import AccessLog as AccessLogOutput
@@ -127,6 +128,7 @@ def log_data(row):
 def access_logs(
     condition: LogCondition,
     db: DB,
+    response: Response,
     period: Range,
     #: 一度に取得する履歴の件数
     limit: int = Query(50, ge=1, le=50),
@@ -134,16 +136,25 @@ def access_logs(
     offset: int = Query(0, ge=0),
     #: リクエスト識別子
     request_id: str = "",
+    #: ページ選択用の総件数を応答ヘッダーに含めるか
+    numbered: bool = False,
 ):
     stmt = period[2].where(condition)
     if request_id:
         stmt = stmt.where(AccessLog.request_id == request_id)
-    return [
-        log_data(r)
-        for r in db.scalars(
-            stmt.order_by(AccessLog.at.desc(), AccessLog.request_id).offset(offset).limit(limit)
-        )
-    ]
+    rows = history_page(
+        db,
+        response,
+        stmt,
+        AccessLog,
+        AccessLog.request_id,
+        (AccessLog.at.desc(), AccessLog.request_id.asc()),
+        (AccessLog.at.asc(), AccessLog.request_id.desc()),
+        offset,
+        limit,
+        numbered,
+    )
+    return [log_data(row) for row in rows]
 
 
 #: リクエスト識別子からAPI呼び出しの詳細を取得する

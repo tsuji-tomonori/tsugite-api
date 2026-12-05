@@ -87,7 +87,7 @@ class LambdaAlerts(Construct):
         bucket = private_bucket(
             self,
             "Buffer",
-            notifications_handler_role=setup,
+            notifications_handler_role=cast(iam.IRole, setup),
             lifecycle_rules=[s3.LifecycleRule(expiration=Duration.days(7))],
         )
         delivery = service_role(self, "Delivery", "firehose")
@@ -214,7 +214,7 @@ class LambdaAlerts(Construct):
                 str(ROOT / "packages/infra/src/ops"), exclude=["__pycache__", "*.pyc"]
             ),
             handler="notify.notify",
-            role=runner,
+            role=cast(iam.IRole, runner),
             environment={"ALERT_TOPIC": topic.topic_arn},
             log_group=diagnostic_logs,
             logging_format=fn.LoggingFormat.JSON,
@@ -223,7 +223,7 @@ class LambdaAlerts(Construct):
         )
         bucket.add_event_notification(
             s3.EventType.OBJECT_CREATED,
-            notifications.LambdaDestination(notifier),
+            notifications.LambdaDestination(cast(fn.IFunction, notifier)),
             s3.NotificationKeyFilter(prefix="errors/"),
         )
         cw.Alarm(

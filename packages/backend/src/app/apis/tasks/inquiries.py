@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from app.apis.organization.directory import audit
+from app.core.pagination import include_total
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
 from app.schemas.inquiries import (
@@ -12,7 +13,7 @@ from app.schemas.inquiries import (
     InquiryReply,
     InquirySubmission,
 )
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from sqlalchemy import func, select, true, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
@@ -61,14 +62,21 @@ def submit_inquiry(data: InquirySubmission, actor: User, db: DB):
 def get_inquiries(
     actor: User,
     db: DB,
+    response: Response,
     #: すべての利用者の問い合わせを表示するか
     incoming: bool = False,
     #: 回答済みまたは未回答の問い合わせだけを取得するか
     answered: bool | None = None,
     #: 先頭から読み飛ばす件数
     offset: int = Query(0, ge=0),
+    #: ページ選択用の総件数を応答ヘッダーに含めるか
+    numbered: bool = False,
 ):
-    return [result(row, actor) for row in db.scalars(inquiry_page(actor, incoming, answered, offset))]
+    statement = inquiry_page(actor, incoming, answered, offset)
+    rows = list(db.scalars(statement))
+    if numbered:
+        include_total(db, response, statement.with_only_columns(Inquiry.id), offset, 21, len(rows))
+    return [result(row, actor) for row in rows]
 
 
 def visible_inquiries(actor, incoming):
@@ -115,7 +123,19 @@ def inquiry_board(
         answered = visible_inquiries(actor, incoming).where(Inquiry.answer.is_not(None))
         waiting = answered.where(Inquiry.awaiting_confirmation.is_(True))
         completed = answered.where(Inquiry.awaiting_confirmation.is_not(True))
-        count = waiting.with_only_columns(func.count(Inquiry.id).label("total")).subquery()
+        count = (
+            visible_inquiries(actor, incoming)
+            .with_only_columns(
+                func.count(Inquiry.id).filter(Inquiry.answer.is_(None)).label("open"),
+                func.count(Inquiry.id)
+                .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_(True))
+                .label("waiting"),
+                func.count(Inquiry.id)
+                .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_not(True))
+                .label("completed"),
+            )
+            .subquery()
+        )
         order = (Inquiry.answered_at.desc(), Inquiry.id.desc())
         pages = union_all(
             select(pending),
@@ -124,13 +144,15 @@ def inquiry_board(
         ).subquery()
         item = aliased(Inquiry, pages)
         snapshot = (
-            select(count.c.total, item)
+            select(count.c.open, count.c.waiting, count.c.completed, item)
             .select_from(count.outerjoin(pages, true()))
             .order_by(func.coalesce(item.answered_at, item.at).desc(), item.id.desc())
         )
         board = InquiryBoardLanes(unanswered=[], awaiting=[], completed=[], awaiting_count=0)
-        for total, row in db.execute(snapshot):
-            board.awaiting_count = total
+        for opened, waiting_count, completed_count, row in db.execute(snapshot):
+            board.open_count = opened
+            board.awaiting_count = waiting_count
+            board.completed_count = completed_count
             if row is not None:
                 lane = (
                     board.unanswered
