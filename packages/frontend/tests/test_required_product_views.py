@@ -1006,7 +1006,7 @@ def test_mock_responses_require_publication(portal_module: Module, product: dict
     """応答例を閲覧できる公開操作だけに模擬実行を表示する。"""
     docs = portal_module("components.api_docs")
 
-    def view():
+    def view() -> None:
         docs.view(product, [], [], subject="u1", personal_project="private-u1")
 
     product["published"] = False
