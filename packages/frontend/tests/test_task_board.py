@@ -162,8 +162,16 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     assert len(all_rows) == 3
     assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
     (peer,) = cards("project/all")
-    assert "担当者を変更" not in peer and "同僚" not in peer
+    assert "担当者を変更" not in peer and "第1段階 · 同僚" in peer
     assert len(cards("project/supply")) == 1
+    asyncio.run(view.show_lane("担当中"))
+    (mine,) = cards("mine")
+    assert "第3段階 · 自分の担当" in mine
+    asyncio.run(view.show_lane("要対応"))
+    (direct,) = cards("mine")
+    assert "第2段階 · 自分の担当" in direct
+    asyncio.run(view.show_lane("すべて"))
+    cards("project/supply")
     row = board["publications"][0]
     asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][0]))
     detail = render(view.task_board)[1].toxml()

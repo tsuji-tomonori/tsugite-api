@@ -612,7 +612,8 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
         "link", name="タスク"
     ).click()
-    expect(page.get_by_text("このページのタスク 2件", exact=True)).to_be_visible()
+    filters = page.get_by_role("group", name="状態で絞り込み（このページの件数）")
+    expect(filters.get_by_role("button", name=re.compile("要対応"))).to_contain_text("2件")
     pending = page.get_by_role("region", name="要対応", exact=True)
     done = page.get_by_role("region", name="完了", exact=True)
     approval = pending.get_by_role("article").filter(has_text="公開承認依頼")
@@ -620,7 +621,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     detail = page.get_by_role("region", name="タスク詳細")
     expect(approval.get_by_role("button")).to_have_count(1)
     expect(inquiry.get_by_label("回答")).to_have_count(0)
-    capture(page, "pending-tasks", "種別と概要だけで見渡せる要対応のチケット")
+    capture(page, "pending-tasks", "状態別の表示件数と審査段階を確認できるタスクボード")
     approval.get_by_role("button").press("Enter")
     expect(detail).to_contain_text("管理者")
     review_url = page.url
@@ -807,6 +808,14 @@ def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
     page.set_viewport_size({"width": 390, "height": 600})
     scope = page.get_by_label("審査タスクの表示")
     scope.select_option("mine")
+    filters = page.get_by_role("group", name="状態で絞り込み（このページの件数）")
+    completed_filter = filters.get_by_role("button", name=re.compile("^完了"))
+    completed_filter.press("Enter")
+    expect(completed_filter).to_have_attribute("aria-pressed", "true")
+    expect(completed_filter).to_contain_text("1件")
+    expect(waiting).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture(page, "mobile-task-filter", "完了の2ページ目に絞り、状態別の表示件数を確認する")
     card = completed.get_by_role("button", name=re.compile("質問01"))
     card.evaluate("el => el.scrollIntoView({block:'center'})")
     top = card.evaluate("el => el.getBoundingClientRect().top")
@@ -823,10 +832,14 @@ def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
     page.get_by_role("button", name="タスクボードに戻る").click()
     expect(card).to_be_focused()
     assert abs(card.evaluate("el => el.getBoundingClientRect().top") - top) <= 2
+    expect(completed_filter).to_have_attribute("aria-pressed", "true")
+    filters.get_by_role("button", name=re.compile("^利用者確認待ち")).click()
     original.click()
     page.get_by_role("button", name="回答を確認して完了").click()
     expect(waiting).to_contain_text("確認待ち 0件")
     expect(waiting.get_by_role("article")).to_have_count(0)
+    expect(completed).to_have_count(0)
+    filters.get_by_role("button", name="すべて").click()
     expect(completed.get_by_role("article")).to_have_count(2)
     expect(completed).to_contain_text("質問00")
 
