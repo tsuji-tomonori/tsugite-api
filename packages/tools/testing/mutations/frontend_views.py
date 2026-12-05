@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "task-board",
+        "タスクが0件の列も一覧に並べる",
+        "packages/frontend/src/web_app/components/task_board.py",
+        "counts[title] > 0",
+        "counts[title] >= 0",
+        "packages/frontend/tests/test_task_board.py::test_task_age_and_empty_lanes",
+    ),
+    Mutation(
         "list-return",
         "詳細画面の戻り先をホームに置き換える",
         "packages/frontend/src/web_app/components/list_return.py",

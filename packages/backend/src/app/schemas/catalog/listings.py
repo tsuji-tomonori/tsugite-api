@@ -57,6 +57,10 @@ class CatalogPage(BaseModel):
 
 #: 閲覧者が審査できる公開申請
 class ReviewListing(Listing):
+    #: 公開申請を提出した利用者
+    applicant: str | None = None
+    #: 公開申請の受付日時
+    submitted_at: str | None = None
     #: 現在の審査段階ごとの宛先と担当者
     tasks: list[TaskStage] = Field(default_factory=list[TaskStage])
     #: 公開審査中の各段階の担当と状態

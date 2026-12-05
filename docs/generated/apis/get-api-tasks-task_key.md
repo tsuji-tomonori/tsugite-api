@@ -109,6 +109,8 @@ GET `/api/tasks/{task_key}`
 | 現在の承認段階（1始まり） | (ReviewListing).publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | (ReviewListing).published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | (ReviewListing).revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | (ReviewListing).applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | (ReviewListing).submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | (ReviewListing).tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
 | チャットで共有できる段階固有のタスク識別子 | (ReviewListing).tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | (ReviewListing).tasks[].node | 必須 | 整数 |

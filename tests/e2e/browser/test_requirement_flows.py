@@ -608,6 +608,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     open_portal(api, page, "管理者")
     page.get_by_role("button", name=re.compile("通知を開く")).click()
     page.get_by_role("link", name="タスクボードを開く").click()
+    expect(page.get_by_role("link", name="通知一覧に戻る")).to_be_visible()
     page.get_by_role("navigation", name="目的別メニュー").get_by_role("link", name="自分の申請").click()
     page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
         "link", name="タスク"
@@ -619,6 +620,9 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     approval = pending.get_by_role("article").filter(has_text="公開承認依頼")
     inquiry = pending.get_by_role("article").filter(has_text=question)
     detail = page.get_by_role("region", name="タスク詳細")
+    expect(page.get_by_role("link", name="通知一覧に戻る")).to_have_count(0)
+    expect(done).to_have_count(0)
+    expect(approval).to_contain_text("申請者 provider")
     expect(approval.get_by_role("button")).to_have_count(1)
     expect(inquiry.get_by_label("回答")).to_have_count(0)
     capture(page, "pending-tasks", "状態別の表示件数と審査段階を確認できるタスクボード")
@@ -645,6 +649,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     expect(approval).to_have_count(0)
     done.get_by_role("button", name=re.compile("公開承認依頼")).click()
     expect(detail).to_contain_text("仕様と接続先を確認")
+    expect(detail.locator(".task-drop")).to_have_count(0)
     page.get_by_role("link", name="タスクボードへ戻る").click()
     inquiry.get_by_role("button").click()
     detail.get_by_label("回答", exact=False).fill("本日から利用できます")
@@ -875,3 +880,26 @@ def test_mobile_department_directory(portal_session: PortalSession) -> None:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if count == 1:
             capture(page, "mobile-department-directory", "幅320pxで1件の部署と作成操作を表示")
+
+
+def test_compact_task_board(portal_session: PortalSession) -> None:
+    """12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。"""
+    api, page, capture = portal_session
+    user = headers(api, "consumer")
+    for index in range(12):
+        api.post(
+            "/api/inquiries",
+            headers=user,
+            json={"inquiry_id": f"{index + 1:032x}", "question": f"確認したい作業 {index + 1}"},
+        ).raise_for_status()
+    open_portal(api, page, "管理者")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(str(api.base_url) + "/#/tasks")
+    pending = page.get_by_role("region", name="要対応", exact=True)
+    expect(pending.get_by_role("article")).to_have_count(12)
+    expect(page.get_by_role("region", name="担当中", exact=True)).to_have_count(0)
+    expect(page.get_by_role("link", name="通知一覧に戻る")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture(page, "compact-mobile", "要対応12件と空の状態を区別する390px幅のタスクボード")
+    page.locator("#task-filter-担当中").press("Enter")
+    expect(page.get_by_role("region", name="担当中", exact=True)).to_contain_text("タスクはありません")

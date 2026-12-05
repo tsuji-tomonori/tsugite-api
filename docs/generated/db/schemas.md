@@ -1626,6 +1626,8 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
@@ -1674,6 +1676,17 @@
         }
       ],
       "title": "許可されたAPI操作"
+    },
+    "applicant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請を提出した利用者"
     },
     "base_path": {
       "default": "",
@@ -1857,6 +1870,17 @@
       "additionalProperties": true,
       "title": "提供者が登録したOpenAPI仕様",
       "type": "object"
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請の受付日時"
     },
     "summary": {
       "title": "APIの用途・概要",
@@ -5843,6 +5867,8 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
@@ -5852,6 +5878,17 @@
 ```json
 {
   "properties": {
+    "applicant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請を提出した利用者"
+    },
     "environments": {
       "items": {
         "enum": [
@@ -5956,6 +5993,17 @@
         }
       ],
       "title": "呼び出しURLで使うAPI識別名"
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請の受付日時"
     },
     "summary": {
       "title": "APIの用途・概要",

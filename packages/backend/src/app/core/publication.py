@@ -119,9 +119,11 @@ def reviewer(asset, actor):
 
 
 def review_progress(pending, actor, owner):
+    submission = {"applicant": pending.get("applicant"), "submitted_at": pending.get("submitted_at")}
     if not pending.get("flow"):
-        return {}
+        return submission
     return {
+        **submission,
         "publication_nodes": [
             {"reviewer": node["reviewer"], "state": state}
             for node, state in zip(pending["flow"], node_states(pending), strict=True)

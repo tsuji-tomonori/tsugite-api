@@ -132,6 +132,14 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             review_node_field(row, publication)
         if publication:
             t.p(publication_status(row))
+            if row.get("applicant"):
+                t.p("申請者　" + row["applicant"])
+            if row.get("submitted_at"):
+                t.p("申請日　" + local_time(row["submitted_at"]))
+            t.small("受付番号 " + key)
+            if row.get("summary"):
+                t.p(row["summary"])
+            t.p("接続確認は最終承認時に実行します。")
             t.a("申請の詳細", href="#/api/" + key)
         else:
             t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
