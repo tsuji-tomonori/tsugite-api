@@ -68,6 +68,10 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
         page.get_by_role("navigation", name="ポータル").get_by_role(
             "link", name="APIを探す", exact=True
         ).click()
+    rail = page.get_by_role("navigation", name="ポータル")
+    expect(rail.get_by_role("link", name="APIカタログ", exact=True)).to_have_attribute(
+        "aria-current", "page"
+    )
     page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("キーワードで検索").fill(sample["name"])
     with page.expect_response(origin + "/api/catalog-page?*") as catalog:

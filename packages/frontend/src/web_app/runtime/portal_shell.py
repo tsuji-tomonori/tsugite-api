@@ -74,23 +74,25 @@ async def global_search() -> None:
 
 def section_links(entries: list[Screen], active: str, page: str) -> None:
     """選択した目的で利用できる画面を表示する。"""
-    with t.nav(classes="section-links", aria_label="目的別メニュー"):
-        for entry in entries:
-            selected = (
-                entry.path == active
-                or entry.menu_paths
-                and (page == entry.path or page.startswith(entry.path + "/"))
-            )
-            t.a(
-                entry.menu_label or entry.page_title(),
-                href="#/" + entry.path,
-                aria_current="page" if selected else "false",
-                on_click=action(go, entry.path),
-            )
+    for entry in entries:
+        selected = (
+            entry.path == active
+            or entry.menu_paths
+            and (page == entry.path or page.startswith(entry.path + "/"))
+        )
+        t.a(
+            entry.menu_label or entry.page_title(),
+            href="#/" + entry.path,
+            aria_current="page" if selected else "false",
+            on_click=action(go, entry.path),
+        )
 
 
-async def open_section(path: str) -> None:
+async def toggle_section(path: str, expanded: bool) -> None:
     """目的の先頭画面を開き、狭い画面でも次の操作を選べるようにする。"""
+    if expanded:
+        ctx["section_open"] = False
+        return
     await go(path, show_section=True)
 
 
@@ -194,7 +196,8 @@ class Portal(Page):
                     t.span("›", aria_hidden="true")
                 t.strong(title)
             if current:
-                section_links(groups[current], active, page)
+                with t.nav(classes="section-links", aria_label="目的別メニュー"):
+                    section_links(groups[current], active, page)
             if active != "guide":
                 t.a(
                     "使い方ガイド",
@@ -206,13 +209,19 @@ class Portal(Page):
             with t.nav(id="portal-nav", classes="rail", aria_label="ポータル"):
                 t.strong("継手API", classes="rail-title")
                 for label, entries in groups.items():
-                    t.a(
-                        label,
-                        href="#/" + entries[0].path,
-                        classes="nav-item active" if label == current else "nav-item",
-                        aria_current="location" if label == current else "false",
-                        on_click=action(open_section, entries[0].path),
-                    )
+                    expanded = label == current and bool(ctx.get("section_open"))
+                    with t.div(classes="rail-group"):
+                        t.a(
+                            label,
+                            href="#/" + entries[0].path,
+                            classes="nav-item active" if label == current else "nav-item",
+                            aria_current="location" if label == current else "false",
+                            aria_expanded="true" if expanded else "false",
+                            on_click=action(toggle_section, entries[0].path, expanded),
+                        )
+                        if expanded:
+                            with t.div(classes="rail-links"):
+                                section_links(entries, active, page)
             with t.section(classes="content"):
                 if screen:
                     list_return(screen.path, screen.parent, visible_title)

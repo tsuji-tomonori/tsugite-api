@@ -22,7 +22,7 @@ def test_header_and_current_page_for_an_authenticated_reader(
     portal_module: PortalModule,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """ログインした利用者に所属名・ガイドの現在地とログアウトを表示する。"""
+    """所属とログアウトを表示し、ヘッダーと展開した分類に閲覧可能な画面と現在地を示す。"""
     shell = portal_module("runtime.portal_shell")
     ui = portal_module("runtime.portal_ui")
     window = Mock()
@@ -30,8 +30,11 @@ def test_header_and_current_page_for_an_authenticated_reader(
     window.localStorage.getItem.return_value = None
     monkeypatch.setattr(shell, "window", window)
     monkeypatch.setattr(ui, "window", window)
-    monkeypatch.setitem(ui.ctx, "me", profile())
-    monkeypatch.setitem(ui.ctx, "config", CONFIG)
+    ui.ctx.update(
+        config=CONFIG,
+        me={**profile(), "allowed_screens": ["catalog", "guide", "keys"]},
+        section_open=True,
+    )
     _, dom = render(shell.Portal.populate, Mock())
     headings = dom.getElementsByTagName("h1")
     assert len(headings) == 1 and visible_text(headings[0]) == "使い方ガイド"
@@ -40,8 +43,21 @@ def test_header_and_current_page_for_an_authenticated_reader(
     assert "継手API" in content and "reader-project" in content and "ログアウト" in content
     assert any(
         node.getAttribute("aria-current") == "page" and "使い方ガイド" in visible_text(node)
-        for node in dom.getElementsByTagName("*")
+        for nav in dom.getElementsByTagName("nav")
+        if nav.getAttribute("aria-label") == "目的別メニュー"
+        for node in nav.getElementsByTagName("a")
     )
+    groups = [
+        node for node in dom.getElementsByTagName("div") if node.getAttribute("class") == "rail-group"
+    ]
+    expanded, collapsed = groups
+    assert expanded.getElementsByTagName("a")[0].getAttribute("aria-expanded") == "true"
+    assert [
+        (link.getAttribute("href"), link.getAttribute("aria-current"))
+        for link in expanded.getElementsByTagName("a")[1:]
+    ] == [("#/catalog", "false"), ("#/guide", "page")]
+    assert len(collapsed.getElementsByTagName("a")) == 1
+    assert collapsed.getElementsByTagName("a")[0].getAttribute("aria-expanded") == "false"
 
 
 def test_header_offers_signin_for_anonymous_reader(
