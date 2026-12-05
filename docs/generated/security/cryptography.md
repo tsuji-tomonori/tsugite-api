@@ -121,7 +121,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | 移行対象・判断 | SigV4 は共通鍵 MAC。TLS の鍵交換・証明書は別の評価対象で、この区間の PQC 利用は未確認。 |
 | AWS 側の依存 | 署名と TLS 接続は CloudFront と S3 が管理する。OAC の always では S3 への通信に HTTPS を使う。 |
 | 変更容易性・影響 | アプリでの変更余地は小さい。OAC・バケットポリシーの変更は静的配信の可用性に影響する。 |
-| 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13)、[private_bucket](../../../packages/infra/src/components/storage.py#L9) |
+| 実装原本 | [PortalDelivery](../../../packages/infra/src/components/delivery.py#L13)、[private_bucket](../../../packages/infra/src/components/storage.py#L10) |
 | 既存の回帰テスト | [test_access_boundaries](../../../packages/infra/tests/test_stack.py#L15) |
 | 移行時の追加検証 | 合成時の OAC 署名と配信先の対応、配備後の静的ファイル取得および S3 の匿名取得拒否を確認する。 |
 | 公式資料 | [S3 オリジンアクセス制御](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)、[SigV4 の仕様](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html) |
