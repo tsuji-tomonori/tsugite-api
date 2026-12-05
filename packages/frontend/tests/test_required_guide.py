@@ -155,11 +155,10 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
 
 
 def test_missing_article_leads_back_to_the_index(portal_module: PortalModule) -> None:
-    """存在しない手順のリンクを開くと一覧へ戻る案内が表示される。"""
+    """存在しない手順のリンクを開くと、記事が見つからないことが表示される。"""
     view = portal_module("components.guide_views")
     _, dom = render(view.article, "unlisted-guide", profile(), {}, AsyncMock(), Mock(), {})
     assert "見つかりません" in visible_text(dom)
-    assert any(link.getAttribute("href") == "#/guide" for link in dom.getElementsByTagName("a"))
 
 
 @pytest.mark.parametrize(

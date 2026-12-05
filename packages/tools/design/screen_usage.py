@@ -69,7 +69,7 @@ class ScreenCalls:
             ):
                 kinds = self.constant("actions.workspace", "KINDS")
                 roots = self.value(scope, node.left, env)
-                if isinstance(kinds, dict) and len(roots) == 1 and UNKNOWN not in roots:
+                if isinstance(kinds, set) and len(roots) == 1 and UNKNOWN not in roots:
                     return next(iter(roots)) in kinds
         if isinstance(node, (ast.Name, ast.Attribute)):
             values = self.value(scope, node, env)
@@ -246,10 +246,10 @@ class ScreenCalls:
             if isinstance(n, ast.Assign) and any(
                 isinstance(t, ast.Name) and t.id == key for t in n.targets
             ):
-                try:
-                    return ast.literal_eval(n.value)
-                except ValueError, TypeError:
-                    return None
+                if isinstance(n.value, ast.Dict):
+                    keys = {literal(k) for k in n.value.keys}
+                    return keys if all(isinstance(k, str) for k in keys) else None
+                return literal(n.value)
         return None
 
     def arguments(self, scope, nodes, env):

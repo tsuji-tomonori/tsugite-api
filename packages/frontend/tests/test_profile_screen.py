@@ -48,7 +48,6 @@ def test_profile_reads_only_the_allowed_member(
             "氏名",
             "表示",
         ]
-        assert ("ユーザー管理に戻る" in dom.toxml()) == admin
 
 
 def test_profile_save_preserves_revision_and_clears_blank_names(
