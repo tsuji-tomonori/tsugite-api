@@ -215,7 +215,8 @@ def delivery_plan(s3, logs, region, target, marker, resume):
         mail = batch_mail(body.read(), region, target["Bucket"], target["Key"], logs)
     if mail is None:
         return []
-    parts = mail_parts(*mail, target)
+    subject, message = mail
+    parts = mail_parts(subject, message, target)
     if len(parts) > 1:
         s3.put_object(**plan, Body=gzip.compress(json.dumps(parts, ensure_ascii=False).encode()))
     return parts
