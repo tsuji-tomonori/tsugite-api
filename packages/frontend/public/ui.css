@@ -136,6 +136,7 @@ a:hover, summary:hover { color: var(--primary-hover); text-decoration-thickness:
 .rail-links a[aria-current="page"] { font-weight: 700; background: var(--rollover); }
 .nav-item:hover { color: var(--link); text-decoration: underline; }
 .nav-item.active { color: var(--ink); font-weight: 700; background: var(--rollover); box-shadow: inset 3px 0 var(--ink); }
+.list-return { display: block; width: fit-content; margin-bottom: 8px; text-decoration: underline; text-underline-offset: 0.2em; }
 .content { font-size: max(1.0625rem, var(--cs-font-size-body-m)); line-height: 1.65; width: 100%; max-width: 1540px; min-width: 0; margin: 0 auto; padding: 24px clamp(20px, 3vw, 48px) 64px; }
 .page-heading, .results-head, .audit-top, .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .page-heading { margin-bottom: var(--section-space); }

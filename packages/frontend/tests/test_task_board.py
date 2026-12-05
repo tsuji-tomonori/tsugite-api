@@ -173,12 +173,13 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
     asyncio.run(view.show_lane("すべて"))
     cards("project/supply")
     row = board["publications"][0]
-    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][0]))
+    actions = portal_module("actions.task_board")
+    asyncio.run(actions.select_task(view.review_detail, row, True, row["tasks"][0]))
     detail = render(view.task_board)[1].toxml()
     assert "同僚" in detail and "担当者を変更" in detail and "この段階を承認" not in detail
-    asyncio.run(view.select_task())
+    asyncio.run(actions.select_task())
     assert board["scope"] == "project/supply" and "selected" not in board
-    asyncio.run(view.select_task(view.review_detail, row, True, row["tasks"][2]))
+    asyncio.run(actions.select_task(view.review_detail, row, True, row["tasks"][2]))
     detail = render(view.task_board)[1].toxml()
     assert "自分の担当" in detail and "この段階を承認" in detail
 
