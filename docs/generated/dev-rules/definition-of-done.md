@@ -571,7 +571,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（316項目）
+### フロントエンド（317項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -688,9 +688,10 @@
 | 認証アプリに渡す利用者名・発行元・設定コードが一致し、手入力欄は閉じている。 | — | [test_registration_qr_matches_manual_code](../../../packages/frontend/tests/test_required_guide_home.py#L628) |
 | 利用状況の表と棒は、指定した表示指標とUTCの時間帯を示す。 | 件数の表と棒に呼び出し総数を示す。<br>エラーを選ぶと失敗した件数を示す。<br>拒否を選ぶと拒否された件数を示す。<br>平均応答時間をミリ秒で示す。 | [test_metrics_show_the_selected_measure_for_each_utc_bucket](../../../packages/frontend/tests/test_required_guide_metrics.py#L49) |
 | 利用実績がない期間はUTCの範囲と空の結果を表示する。 | — | [test_empty_period_identifies_the_absence_of_calls](../../../packages/frontend/tests/test_required_guide_metrics.py#L74) |
-| 日付をまたぐ棒を選ぶと、APIとプロジェクトの条件を保ってその区間のログへ移る。 | — | [test_drilldown_carries_only_the_selected_utc_interval](../../../packages/frontend/tests/test_required_guide_metrics.py#L88) |
-| API・環境・プロジェクトと応答コードを選ぶと、指定の条件・期間・間隔で集計を取得する。 | 開始・終了を指定したらその区間を集計する。<br>相対期間を選んだら指定時間数のUTC区間を集計する。 | [test_selected_metric_filters_reach_the_api](../../../packages/frontend/tests/test_required_guide_metrics.py#L125) |
-| 集計条件の変更と商品選択で期間・ページを保持し、氏名・所属・検索時の質問を表示する。 | — | [test_catalog_interest_filters_and_history](../../../packages/frontend/tests/test_required_guide_metrics.py#L177) |
+| 全期間の件数と最大値を示し、選択期間に収まる調査先を提示する。 | エラー最多の同数の時間帯から直近を選ぶ。<br>エラーがないときは最も遅い応答を含む時間帯を選ぶ。 | [test_metrics_investigation](../../../packages/frontend/tests/test_required_guide_metrics.py#L110) |
+| 日付をまたぐ棒を選ぶと、APIとプロジェクトの条件を保ってその区間のログへ移る。 | — | [test_drilldown_carries_only_the_selected_utc_interval](../../../packages/frontend/tests/test_required_guide_metrics.py#L133) |
+| API・環境・プロジェクトと応答コードを選ぶと、指定の条件・期間・間隔で集計を取得する。 | 開始・終了を指定したらその区間を集計する。<br>相対期間を選んだら指定時間数のUTC区間を集計する。 | [test_selected_metric_filters_reach_the_api](../../../packages/frontend/tests/test_required_guide_metrics.py#L172) |
+| 集計条件の変更と商品選択で期間・ページを保持し、氏名・所属・検索時の質問を表示する。 | — | [test_catalog_interest_filters_and_history](../../../packages/frontend/tests/test_required_guide_metrics.py#L224) |
 | ログインした利用者に所属名・ガイドの現在地とログアウトを表示する。 | — | [test_header_and_current_page_for_an_authenticated_reader](../../../packages/frontend/tests/test_required_guide_navigation.py#L21) |
 | 未ログインでガイドを開くと、製品名が分かるログインフォームで案内する。 | — | [test_header_offers_signin_for_anonymous_reader](../../../packages/frontend/tests/test_required_guide_navigation.py#L47) |
 | モバイルメニューの開閉は利用者と支援技術の両方に同じ状態を伝える。 | — | [test_small_screen_menu_exposes_expanded_and_collapsed_states](../../../packages/frontend/tests/test_required_guide_navigation.py#L66) |
@@ -959,9 +960,9 @@
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L206) |
 | 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L308) |
 | 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L431) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L606) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L679) |
-| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L748) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L608) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L681) |
+| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L750) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L18) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L143) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L213) |
