@@ -29,5 +29,6 @@ SCREENS = (
         group="組織・管理",
         order=90,
         examples={"audit-download": audit_download_button, "audit": lambda: audit_search("", "approve")},
+        purpose="申請や承認などの業務操作を検索し、履歴を確認します。",
     ),
 )

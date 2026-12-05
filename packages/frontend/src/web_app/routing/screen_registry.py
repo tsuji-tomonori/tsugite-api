@@ -32,6 +32,8 @@ class Screen:
 
     restore_history: Callable[[], bool] | None = None
 
+    purpose: str = ""
+
     def visible(self, user: dict[str, Any]) -> bool:
         """サーバーが許可した画面を表示する。"""
         return self.path in user.get("allowed_screens", ())

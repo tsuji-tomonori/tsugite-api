@@ -28,5 +28,6 @@ SCREENS = (
                 inventory=False,
             )
         },
+        purpose="用途や条件からAPIを検索し、利用したい商品の詳細を開きます。",
     ),
 )

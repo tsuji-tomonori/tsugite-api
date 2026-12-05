@@ -11,5 +11,6 @@ SCREENS = (
         lambda: view(affiliation_panel),
         load_workspace,
         parent="departments",
+        purpose="選んだ部署の利用者の所属と役割を設定します。",
     ),
 )

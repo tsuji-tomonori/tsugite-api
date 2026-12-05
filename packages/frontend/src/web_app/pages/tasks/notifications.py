@@ -25,5 +25,6 @@ SCREENS = (
         group="タスク",
         order=40,
         examples={"notice": lambda: notice_form(example.USER, example.TARGETS, expanded=True)},
+        purpose="届いた通知を確認し、関連する操作を開きます。",
     ),
 )

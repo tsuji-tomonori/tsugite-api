@@ -37,6 +37,14 @@ MUTATIONS = (
     ),
     Mutation(
         "generated-docs",
+        "画面仕様書へのリンクから詳細パスの末尾を落とす",
+        "packages/tools/design/cedar_permissions.py",
+        "screen_anchor(path)",
+        "screen_anchor(path.rstrip('/'))",
+        "packages/tools/tests/test_design.py::test_cedar_permissions_match_openapi_and_routes",
+    ),
+    Mutation(
+        "generated-docs",
         "Cedarの画面割り当てを掲載しない",
         "packages/tools/design/cedar_permissions.py",
         'screens = contract["screenActions"]',

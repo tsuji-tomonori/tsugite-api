@@ -41,5 +41,6 @@ SCREENS = (
             "invoke": lambda: invocation_example(issued=True),
             "trial": lambda: invocation_example(issued=False),
         },
+        purpose="APIの仕様、利用条件、操作ごとの呼び出し方法を確認します。",
     ),
 )

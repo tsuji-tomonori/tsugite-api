@@ -16,5 +16,6 @@ SCREENS = (
         own_heading=True,
         restore_history=restore_board_history,
         clear_on_load=("board",),
+        purpose="自分が対応するタスクを探し、進捗を確認します。",
     ),
 )

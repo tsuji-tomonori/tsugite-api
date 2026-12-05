@@ -25,5 +25,6 @@ SCREENS = (
         group="組織・管理",
         order=80,
         examples={"alerts": lambda: rule_form(example.TARGETS, expanded=True)},
+        purpose="監視対象と通知条件を設定し、アラートを管理します。",
     ),
 )

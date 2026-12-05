@@ -13,5 +13,6 @@ SCREENS = (
         parent="tasks",
         restore_history=restore_board_history,
         clear_on_load=("board",),
+        purpose="選んだタスクの内容、担当、進捗を確認します。",
     ),
 )

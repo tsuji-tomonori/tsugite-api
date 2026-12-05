@@ -4,7 +4,9 @@
 
 ポータルAPI 84操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
-メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。
+メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
+
+画面一覧は画面を開くための権限を示します。画面内で行う操作には各APIの権限が適用されます。パス末尾の `…` は対象を指定する可変部分です。
 
 `principal` は呼び出し元、`resource` は対象、`context` は判定に使う追加情報です。`when` がある場合はその条件も満たす必要があります。操作によっては、対象データや業務状態もハンドラーで確認します。
 
@@ -14,11 +16,25 @@
 
 ### `admin`
 
+ポータル管理者が、利用者や組織、公開方針などを管理できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"admin", resource is Portal) when { principal.admin };
 ```
 
-対象画面　`departments/create`、`member-profile/`、`members`、`metadata/`、`projects/create`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/departments/create`](../screens.md#screen-departments/create) | 新しい部署の情報を入力して登録します。 |
+| [`#/member-profile/…`](../screens.md#screen-member-profile/) | 選んだ利用者のプロフィールを確認・編集します。 |
+| [`#/members`](../screens.md#screen-members) | 利用者を招待し、登録状況や管理者権限を管理します。 |
+| [`#/metadata/…`](../screens.md#screen-metadata/) | メタデータ項目の表示名や選択肢の公開範囲を設定します。 |
+| [`#/projects/create`](../screens.md#screen-projects/create) | 新しいプロジェクトの情報を入力して登録します。 |
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -41,9 +57,19 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 
 ### `asset_owner`
 
+対象APIの提供元プロジェクトを管理する利用者が、そのAPIの掲載内容や利用条件を管理できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"asset_owner", resource is Portal) when { (principal.owners).contains(context.owner) };
 ```
+
+#### 画面一覧
+
+対象画面なし。
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -60,19 +86,42 @@ permit(principal is User, action == Action::"asset_owner", resource is Portal) w
 
 ### `audit`
 
+管理者、監査担当者、組織のリーダーが監査履歴を閲覧できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"audit", resource is Portal) when { ((principal.admin) || (principal.auditor)) || (principal.leader) };
 ```
 
-対象画面　`audit-logs`、`audit-logs/`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/audit-logs`](../screens.md#screen-audit-logs) | 監査対象のアクセス履歴を検索して確認します。 |
+| [`#/audit-logs/…`](../screens.md#screen-audit-logs/) | 選んだ監査対象のリクエストについて記録の詳細を確認します。 |
+
+#### API一覧
+
+対象APIなし。
 
 ### `interest`
+
+商品利用状況を閲覧できる範囲を持つ利用者が、その範囲の閲覧数や検索内容を確認できます。
+
+#### 許可条件（Cedar）
 
 ```cedar
 permit(principal is User, action == Action::"interest", resource is Portal) when { principal.interest };
 ```
 
-対象画面　`catalog-interest`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/catalog-interest`](../screens.md#screen-catalog-interest) | 商品別の閲覧状況とチャット検索の質問を確認します。 |
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -80,19 +129,76 @@ permit(principal is User, action == Action::"interest", resource is Portal) when
 
 ### `manage_grants`
 
+提供元プロジェクトの管理者または組織のリーダーが、利用権限の管理画面を開けます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"manage_grants", resource is Portal) when { (principal.provider) || (principal.leader) };
 ```
 
-対象画面　`managed-grants`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/managed-grants`](../screens.md#screen-managed-grants) | 提供するAPIと担当組織で利用中の権限を確認し、理由を記録して取り消せます。 |
+
+#### API一覧
+
+対象APIなし。
 
 ### `member`
+
+認証済みのポータル利用者が、共通の画面とAPIを利用できます。
+
+#### 許可条件（Cedar）
 
 ```cedar
 permit(principal is User, action == Action::"member", resource is Portal);
 ```
 
-対象画面　`alerts`、`api/`、`apply/`、`attributes/`、`audit`、`catalog`、`console`、`console-history`、`console/`、`dashboard`、`departments`、`departments/`、`departments/edit/`、`departments/member/`、`departments/monitor/`、`guide`、`guide/`、`home`、`inbox`、`inquiries`、`keys`、`logs`、`logs/`、`metadata`、`metrics`、`mine`、`notifications`、`profile`、`projects`、`projects/`、`projects/edit/`、`projects/member/`、`projects/monitor/`、`tasks`、`tasks/`、`workspace`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/alerts`](../screens.md#screen-alerts) | 監視対象と通知条件を設定し、アラートを管理します。 |
+| [`#/api/…`](../screens.md#screen-api/) | APIの仕様、利用条件、操作ごとの呼び出し方法を確認します。 |
+| [`#/apply/…`](../screens.md#screen-apply/) | 利用する環境と目的を指定して、APIの利用を申請します。 |
+| [`#/attributes/…`](../screens.md#screen-attributes/) | 選んだ属性の値を確認します。 |
+| [`#/audit`](../screens.md#screen-audit) | 申請や承認などの業務操作を検索し、履歴を確認します。 |
+| [`#/catalog`](../screens.md#screen-catalog) | 用途や条件からAPIを検索し、利用したい商品の詳細を開きます。 |
+| [`#/console`](../screens.md#screen-console) | HTTPメソッドと送信先を指定してリクエストを送り、応答を確認します。 |
+| [`#/console-history`](../screens.md#screen-console-history) | APIクライアントで実行したリクエストの履歴を確認します。 |
+| [`#/console/…`](../screens.md#screen-console/) | 選んだAPIをクライアントで開き、リクエストを実行します。 |
+| [`#/dashboard`](../screens.md#screen-dashboard) | APIの利用状況と直近の呼び出し結果を確認します。 |
+| [`#/departments`](../screens.md#screen-departments) | 部署を一覧し、対象を選んで詳細を開きます。 |
+| [`#/departments/…`](../screens.md#screen-departments/) | 選んだ部署の情報と所属状況を確認します。 |
+| [`#/departments/edit/…`](../screens.md#screen-departments/edit/) | 選んだ部署の登録内容を編集します。 |
+| [`#/departments/member/…`](../screens.md#screen-departments/member/) | 選んだ部署の利用者の所属と役割を設定します。 |
+| [`#/departments/monitor/…`](../screens.md#screen-departments/monitor/) | 選んだ部署のAPI利用状況と制限を確認します。 |
+| [`#/guide`](../screens.md#screen-guide) | 目的に合った操作ガイドを探します。 |
+| [`#/guide/…`](../screens.md#screen-guide/) | 選んだガイドで手順と画面例を確認し、操作先を開きます。 |
+| [`#/home`](../screens.md#screen-home) | チャットで質問し、目的に合ったAPIを探します。 |
+| [`#/inbox`](../screens.md#screen-inbox) | 利用目的と環境を確認し、チームに届いた申請を判断します。 |
+| [`#/inquiries`](../screens.md#screen-inquiries) | 問い合わせを送り、回答と対応状況を確認します。 |
+| [`#/keys`](../screens.md#screen-keys) | APIキーなどの認証情報を発行し、有効な認証情報を管理します。 |
+| [`#/logs`](../screens.md#screen-logs) | APIの呼び出し履歴を検索し、対象のリクエストを開きます。 |
+| [`#/logs/…`](../screens.md#screen-logs/) | 1件のAPI呼び出しについて、結果とリクエストの詳細を確認します。 |
+| [`#/metadata`](../screens.md#screen-metadata) | 登録されているメタデータ項目を一覧で確認します。 |
+| [`#/metrics`](../screens.md#screen-metrics) | API呼び出しの件数や応答時間を条件別に集計して確認します。 |
+| [`#/mine`](../screens.md#screen-mine) | 利用申請のステータスと承認経路を確認できます。 |
+| [`#/notifications`](../screens.md#screen-notifications) | 届いた通知を確認し、関連する操作を開きます。 |
+| [`#/profile`](../screens.md#screen-profile) | 自分のプロフィールを確認・編集します。 |
+| [`#/projects`](../screens.md#screen-projects) | プロジェクトを一覧し、対象を選んで詳細を開きます。 |
+| [`#/projects/…`](../screens.md#screen-projects/) | 選んだプロジェクトの情報と所属状況を確認します。 |
+| [`#/projects/edit/…`](../screens.md#screen-projects/edit/) | 選んだプロジェクトの登録内容を編集します。 |
+| [`#/projects/member/…`](../screens.md#screen-projects/member/) | 選んだプロジェクトの利用者の所属と役割を設定します。 |
+| [`#/projects/monitor/…`](../screens.md#screen-projects/monitor/) | 選んだプロジェクトのAPI利用状況と制限を確認します。 |
+| [`#/tasks`](../screens.md#screen-tasks) | 自分が対応するタスクを探し、進捗を確認します。 |
+| [`#/tasks/…`](../screens.md#screen-tasks/) | 選んだタスクの内容、担当、進捗を確認します。 |
+| [`#/workspace`](../screens.md#screen-workspace) | 部署を一覧し、対象の部署を選んで詳細を開きます。 |
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -152,11 +258,23 @@ permit(principal is User, action == Action::"member", resource is Portal);
 
 ### `provider`
 
+提供元プロジェクトを持つ利用者が、APIの登録・編集画面と入力内容の検証を利用できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"provider", resource is Portal) when { principal.provider };
 ```
 
-対象画面　`edit/`、`inventory`、`register`
+#### 画面一覧
+
+| 画面パス（画面仕様書） | 画面の役割 |
+| --- | --- |
+| [`#/edit/…`](../screens.md#screen-edit/) | 登録済みAPIの掲載内容や仕様を編集します。 |
+| [`#/inventory`](../screens.md#screen-inventory) | 自分が提供するAPIを一覧し、登録や編集に進みます。 |
+| [`#/register`](../screens.md#screen-register) | 提供するAPIの基本情報と仕様を登録します。 |
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -165,9 +283,19 @@ permit(principal is User, action == Action::"provider", resource is Portal) when
 
 ### `register`
 
+登録先の提供元プロジェクトを管理する利用者が、そのプロジェクトのAPIを登録できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"register", resource is Portal) when { (principal.owners).contains(context.owner) };
 ```
+
+#### 画面一覧
+
+対象画面なし。
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -175,9 +303,19 @@ permit(principal is User, action == Action::"register", resource is Portal) when
 
 ### `review_trial`
 
+公開申請の承認フローはポータル管理者が、利用申請の承認フローは指定した提供元の管理者が試行できます。
+
+#### 許可条件（Cedar）
+
 ```cedar
 permit(principal is User, action == Action::"review_trial", resource is Portal) when { if (context.publication) then (principal.admin) else ((principal.owners).contains(context.owner)) };
 ```
+
+#### 画面一覧
+
+対象画面なし。
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
@@ -185,11 +323,23 @@ permit(principal is User, action == Action::"review_trial", resource is Portal) 
 
 ## 商品API呼び出し
 
+Lambdaを転送先に登録した商品も、この呼び出し権限を通じて利用します。[転送先のIAM設定](../../../packages/infra/src/components/bindings.py)
+
 ### `invoke`
+
+指定環境の利用が承認され、所属先または自分用のプロジェクトを使う呼び出し元が、公開範囲内で利用停止中でない場合に商品APIを呼び出せます。
+
+#### 許可条件（Cedar）
 
 ```cedar
 permit(principal is Caller, action == Action::"invoke", resource is Product) when { ((context.approved) && ((context.member) || (context.personal))) && ((context.audience) && (!(context.stopped))) };
 ```
+
+#### 画面一覧
+
+対象画面なし。
+
+#### API一覧
 
 | メソッド・パス | APIの操作名 |
 | --- | --- |
