@@ -146,6 +146,7 @@ def test_screen_api_usage_in_both_directions(tmp_path):
     assert "自分の申請（`mine`）" not in callers["/api/publication-requests", "GET"]
     assert not callers["/api/health", "GET"]
     assert "ログイン後の共通操作" in callers["/api/notifications/count", "GET"]
+    assert "ログイン後の共通操作" in callers["/api/catalog-page", "GET"]
     assert "ポータル起動" in callers["/api/config", "GET"]
     assert "APIクライアント（`console`）" in dynamic and "manual_request.send" in dynamic
 

@@ -320,7 +320,15 @@ def screen_usage(routes, root=WEB):
 
     for label, functions in (
         ("ログイン", ("pages.organization.login.login_page", "apis.portal_auth.PortalLogin.submit")),
-        ("ログイン後の共通操作", (NAVIGATION, "app.poll_badge", "runtime.portal_session.logout")),
+        (
+            "ログイン後の共通操作",
+            (
+                NAVIGATION,
+                "app.poll_badge",
+                "runtime.portal_session.logout",
+                "components.header_search.header_search",
+            ),
+        ),
         ("ポータル起動", ("app.start",)),
     ):
         scan = ScreenCalls(index, routes, label)
