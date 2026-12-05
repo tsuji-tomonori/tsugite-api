@@ -100,6 +100,7 @@
 | [Build screenshot report](../../../.github/workflows/check.yml#L692) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
 | [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L707) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
 | [JavaScriptの命名規則を検査](../../../.github/workflows/check.yml#L739) | JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。 | `${{ !cancelled() }}` |
+| [NumPy更新前後の日本語検索を比較](../../../.github/workflows/check.yml#L745) | 同じ日本語入力と固定した実モデルでNumPy更新前後の埋め込み、検索順位、キャッシュを照合する。 | `${{ !cancelled() }}` |
 
 ### 静的解析の設定
 
@@ -167,7 +168,7 @@
 | 対象外の埋め込みが優勢なときは商品を示す語があっても検索しない。 | — | [test_outside_model_score_stops_before_any_search](../../../packages/agent/tests/test_agent_retrieval.py#L97) |
 | 埋め込みの件数が合わない場合は不完全なクエリや文書を候補に入れない。 | — | [test_semantic_disregards_incomplete_model_batches](../../../packages/agent/tests/test_agent_retrieval.py#L113) |
 
-### 推論モデル（17項目）
+### 推論モデル（18項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -179,6 +180,7 @@
 | 埋め込みモデルと長さ制限付きトークナイザーを初回だけ読み込む。 | — | [test_embedding_load_reuses_cpu_model_and_tokenizer](../../../packages/model/tests/test_model_workers.py#L128) |
 | 成功時は戻り値を保ち、重みの検証エラーは診断ログを出して呼び出し元へ伝える。 | — | [test_model_runtime_logs_failures_and_preserves_exceptions](../../../packages/model/tests/test_model_workers.py#L151) |
 | 起動中に終了したプロセスと応答期限を超えたプロセスを区別して後片付けする。 | — | [test_completion_startup_handles_crash_and_timeout](../../../packages/model/tests/test_model_workers.py#L172) |
+| 同じ観測結果は合格し、許容値を超えた数値や検索・キャッシュの差があると失敗する。 | 許容値を超える成分差<br>候補との類似度の変化<br>検索結果の入れ替わり<br>推論バッチの呼び出し差<br>追い出し後の再計算の差 | [test_numpy_comparison_detects_regression](../../../packages/model/tests/test_numpy_compatibility.py#L18) |
 | 重複する文章は一度だけ推論し、ウォーム実行でも入力順に対応する埋め込みを返す。 | — | [test_embedding_worker_reuses_each_text_and_preserves_batch_order](../../../packages/model/tests/test_required_model.py#L43) |
 | 各モデルは質問をデータとして送り、温度・シードと出力形式を固定して同じ構造の応答を返す。 | 検索語モデルの選択肢をカタログと手順の検索に限定する<br>回答モデルの見出しと出典番号を渡された候補だけに限定する | [test_generation_workers_request_reproducible_schema_constrained_output](../../../packages/model/tests/test_required_model.py#L85) |
 | 業務更新だけが指定されて検索先が残らなければ、モデルを起動せず空の選択を返す。 | — | [test_no_permitted_search_target_skips_inference](../../../packages/model/tests/test_required_model.py#L116) |

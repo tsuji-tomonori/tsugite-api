@@ -53,6 +53,14 @@ MUTATIONS = (
     ),
     Mutation(
         "model",
+        "埋め込みの最大絶対差を互換性の判定から外す",
+        "packages/model/tests/numpy_compatibility.py",
+        "max_abs <= TOLERANCE and min_cos",
+        "min_cos",
+        "packages/model/tests/test_numpy_compatibility.py::test_numpy_comparison_detects_regression",
+    ),
+    Mutation(
+        "model",
         "取得したモデルのチェックサムを検証しない",
         "packages/model/src/model_runtime.py",
         'if "sha256" in item:',
