@@ -141,7 +141,7 @@
 
 - メニュー　アクセスログ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L24)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L32)
 - 初期読込　[閲覧範囲を確認して一覧を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L51)
 
 **関連する操作例**
@@ -154,7 +154,7 @@
 
 - 親画面　`#/logs`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L89)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/access_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L101)
 - 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L77)
 
 ## APIを提供する
@@ -307,7 +307,7 @@
 
 - 親画面　`#/audit-logs`
 - 閲覧権限　[audit](apis/authorization.md#audit)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L89)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/audit_log_detail.py) · [描画](../../packages/frontend/src/web_app/components/logs.py#L101)
 - 初期読込　[遷移先のリクエスト一件を読み込む。](../../packages/frontend/src/web_app/actions/logs.py#L77)
 
 ### 商品利用状況　`#/catalog-interest`
