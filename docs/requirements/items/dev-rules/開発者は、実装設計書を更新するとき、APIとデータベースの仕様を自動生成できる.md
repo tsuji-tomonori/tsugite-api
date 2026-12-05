@@ -46,11 +46,17 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 > 実装検証 test_screen_api_usage_in_both_directions test_workspace_actions_and_manual_destinations — 開発工程：全画面と全APIの掲載、双方向の一致、共有処理と送信先未特定の表示を確認する。
 
+<!-- AC-10 -->
+画面仕様書からフロントエンドの起動・ビルドの実装を参照できる。各画面の入力・API応答から共有状態のキー、表示する部品までをコードから生成した表で確認できる。静的に特定できない箇所は区別する。
+
+> 実装検証 test_screen_specs_cover_registered_routes_and_guide_steps test_screen_state_sources_and_components — 開発工程：全画面の表を確認し、検索入力・応答と並列取得したプロフィールの表示先を照合する。
+
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_screen_usage.py::test_observed_screen_usage` / `observed-audit.png`
 
 - 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_steps`
+- 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_state_sources_and_components`
 
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_crypto_inventory_matches_published_page`
 - 受入テスト `packages/tools/tests/test_crypto_inventory.py::test_unreviewed_algorithm_requires_reassessment`
@@ -90,3 +96,4 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 - 2026-12-05 AC-09 規則変更なし：画面ごとの操作条件と手動送信の範囲を区別し、既存のブラウザー通信記録で組織操作の検出漏れを照合する。
 - 2026-12-05 AC-06 規則変更なし：権限の説明をCedarコメントと共有し、対象画面の役割と画面仕様書へのリンクを掲載する。
 - 2026-12-05 規則変更なし：画面仕様書の操作例はマニュアルのパス、手順番号と画面定義からたどる。
+- 2026-12-06 AC-10 入力から画面表示までの対応と起動経路を実装から確認できるようにした。
