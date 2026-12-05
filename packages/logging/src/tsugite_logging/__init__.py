@@ -26,10 +26,10 @@ RESOURCE_IDS = frozenset(
 )
 NUMBERS = frozenset(
     """
-    limit offset page node revision status open_offset answered_offset awaiting_offset completed_offset detail_offset minutes maximum days
+    limit offset page size node revision status open_offset answered_offset awaiting_offset completed_offset detail_offset minutes maximum days
     """.split()
 )
-FLAGS = frozenset("incoming published suspended answered inventory numbered".split())
+FLAGS = frozenset("incoming published suspended answered inventory actionable numbered".split())
 DATES = frozenset("start end until business_date on_or_after".split())
 CHOICES = {
     "scope": {"personal", "audit"},
