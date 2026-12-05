@@ -3,10 +3,9 @@
 import gzip
 import json
 
-from tests.e2e.aws.failure_logs import failure_logs
-
 from packages.infra.src.components.alerts import ERROR_FILTER
 from packages.infra.src.ops.notify import notify
+from tests.e2e.aws.failure_logs import failure_logs
 
 
 def test_lambda_error_filter(aws, record_property):
