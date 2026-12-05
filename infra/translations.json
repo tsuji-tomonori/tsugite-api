@@ -131,7 +131,6 @@
     "The namespace of the metric associated with the alarm.": "警報に関連付けられるメトリックの名前空間。",
     "The number of days to retain the log events in the specified log group.": "指定したロググループでログイベントを保持する日数。",
     "The number of periods over which data is compared to the specified threshold.": "指定した閾値と比較してデータが比較される期間の数。",
-    "The number of simultaneous executions to reserve for the function.": "関数のリザーブを行う同時実行数。",
     "The parameter value.": "パラメータ値。",
     "The pattern (for example, images/*.jpg) that specifies which requests to apply the behavior to.": "動作を適用するリクエストを指定するパターン(例:image/*.jpg)。",
     "The period, in seconds, over which the statistic is applied.": "統計が適用される期間、秒単位。",

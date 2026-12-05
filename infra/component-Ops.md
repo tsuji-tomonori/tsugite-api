@@ -71,12 +71,11 @@
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher-DefaultPolicy` |
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `0c1fd3596441efa082cc1f645aeca1f55387afd7813d2e616294243223761512.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `0b8b572314024405035f1017ed11e0858a5b37e4c299fe47591ca0ce6c5c3476.zip` |
 | `Environment.Variables.ALERT_TOPIC` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Ops-Topic}` |
 | `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `notify.notify` |
 | `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
 | `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-MailLogs}` |
-| `ReservedConcurrentExecutions` | 関数のリザーブを行う同時実行数。 | `1` |
 | `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Ops-Publisher.Arn}` |
 | `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
 | `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `120` |
@@ -464,20 +463,24 @@
 | `PolicyDocument.Statement[0].Action[2]` | ポリシー文書。 | `s3:PutObjectTagging` |
 | `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}/errors/*` |
-| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `sns:Publish` |
+| `PolicyDocument.Statement[1].Action[0]` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[1].Action[1]` | ポリシー文書。 | `s3:PutObject` |
 | `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
-| `PolicyDocument.Statement[2].Action[0]` | ポリシー文書。 | `kms:GenerateDataKey` |
-| `PolicyDocument.Statement[2].Action[1]` | ポリシー文書。 | `kms:Decrypt` |
-| `PolicyDocument.Statement[2].Condition.ForAnyValue:StringEquals.kms:ResourceAliases` | ポリシー文書。 | `alias/aws/sns` |
-| `PolicyDocument.Statement[2].Condition.StringEquals.kms:EncryptionContext:aws:sns:topicArn` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
-| `PolicyDocument.Statement[2].Condition.StringEquals.kms:ViaService` | ポリシー文書。 | `sns.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` |
+| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}/mail-locks/errors/*` |
+| `PolicyDocument.Statement[2].Action` | ポリシー文書。 | `sns:Publish` |
 | `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:kms:${Ref:AWS::Region}:${Ref:AWS::AccountId}:key/*` |
-| `PolicyDocument.Statement[3].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
-| `PolicyDocument.Statement[3].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
+| `PolicyDocument.Statement[3].Action[0]` | ポリシー文書。 | `kms:GenerateDataKey` |
+| `PolicyDocument.Statement[3].Action[1]` | ポリシー文書。 | `kms:Decrypt` |
+| `PolicyDocument.Statement[3].Condition.ForAnyValue:StringEquals.kms:ResourceAliases` | ポリシー文書。 | `alias/aws/sns` |
+| `PolicyDocument.Statement[3].Condition.StringEquals.kms:EncryptionContext:aws:sns:topicArn` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
+| `PolicyDocument.Statement[3].Condition.StringEquals.kms:ViaService` | ポリシー文書。 | `sns.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` |
 | `PolicyDocument.Statement[3].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-MailLogs.Arn}` |
+| `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:kms:${Ref:AWS::Region}:${Ref:AWS::AccountId}:key/*` |
+| `PolicyDocument.Statement[4].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[4].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[4].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[4].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-MailLogs.Arn}` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `OpsPublisherDefaultPolicy48A08347` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Ops-Publisher}` |
