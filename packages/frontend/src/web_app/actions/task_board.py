@@ -67,6 +67,7 @@ async def fetch_board(offsets: dict[str, int]) -> None:
             offsets.get("history", 0),
             offsets.get("awaiting", 0),
             offsets.get("completed", 0),
+            **({"actionable": True} if (ctx.get("board") or {}).get("scope") == "actionable" else {}),
         ),
         messages.task_reviews(offsets.get("review", 0)),
     )
@@ -158,7 +159,14 @@ async def show_lane(lane: str) -> None:
 
 async def change_review_scope() -> None:
     """閲覧中の審査を選択した宛先に絞る。"""
-    ctx["board"]["scope"] = value("review-scope")
+    previous = ctx["board"].get("scope", "all")
+    scope = value("review-scope")
+    ctx["board"]["scope"] = scope
+    if "actionable" in (previous, scope):
+        window.history.replaceState(
+            None, "", "#/tasks?scope=actionable" if scope == "actionable" else "#/tasks"
+        )
+        await fetch_board({})
 
 
 async def select_task(detail: Callable[..., None] | None = None, *args: Any) -> None:

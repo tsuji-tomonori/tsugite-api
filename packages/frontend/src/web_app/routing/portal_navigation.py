@@ -82,6 +82,8 @@ async def load(*, restore_history: bool = False) -> None:
     ctx.pop("section_open", None)
     target_hash = str(window.location.hash)
     page = route()
+    if page == "tasks" and parse_qs(target_hash.partition("?")[2]).get("scope") == ["actionable"]:
+        ctx["board"] = {**(ctx.get("board") or {}), "scope": "actionable", "lane": "すべて"}
     if page in ("catalog", "inventory"):
         params = parse_qs(target_hash.partition("?")[2])
         number = params.get("page", ["1"])[0]
@@ -107,6 +109,7 @@ async def load(*, restore_history: bool = False) -> None:
         return
     ctx["me"] = user
     ctx["badge"] = badge["unread"]
+    ctx["actionable"] = badge.get("actionable", 0)
     if (
         screen
         and restore_history

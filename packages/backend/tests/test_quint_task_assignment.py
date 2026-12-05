@@ -94,6 +94,10 @@ def test_project_task_assignment(states, portal):
                     )
                 assert response.status_code == step["code"], response.text
             rows = portal.get(inbox, headers=tokens["second"]).raise_for_status().json()
+            for person, token in tokens.items():
+                state = portal.get("/api/notifications/count", headers=token).raise_for_status().json()
+                expected = not step["done"] and step["assignee"] in ("", "none", person)
+                assert state["actionable"] == int(expected), step
             if step["done"]:
                 assert not any(r["id"] == key and r["tasks"] for r in rows)
             else:

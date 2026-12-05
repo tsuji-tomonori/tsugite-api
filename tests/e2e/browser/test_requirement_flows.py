@@ -606,8 +606,13 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
         "/api/inquiries", headers=user, json={"inquiry_id": inquiry_id, "question": question}
     ).raise_for_status()
     open_portal(api, page, "管理者")
-    page.get_by_role("button", name=re.compile("通知を開く")).click()
-    page.get_by_role("link", name="タスクボードを開く").click()
+    bell = page.get_by_role("button", name=re.compile("通知を開く"))
+    expect(bell).to_have_accessible_name("通知を開く（未読0件、要対応2件）")
+    bell.press("Enter")
+    expect(page.get_by_text("未読通知 0件")).to_be_visible()
+    page.get_by_role("link", name="自分が対応できるタスク 2件").press("Enter")
+    expect(page.get_by_label("審査タスクの表示")).to_have_value("actionable")
+    page.get_by_label("審査タスクの表示").select_option("all")
     page.get_by_role("navigation", name="目的別メニュー").get_by_role("link", name="自分の申請").click()
     page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
         "link", name="タスク"

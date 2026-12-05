@@ -15,6 +15,7 @@ GET `/api/inquiry-board`
 | 場所 | 項目の和名 | 物理名 | 指定 | 型・制約 | シリアライズ形式 / 展開（style / explode） | 補足 |
 | --- | --- | --- | --- | --- | --- | --- |
 | クエリ | すべての利用者の問い合わせを表示するか | incoming | 任意 | 真偽値、既定値 `false` | form / true | — |
+| クエリ | 本人の作業に該当する問い合わせだけを集計するか | actionable | 任意 | 真偽値、既定値 `false` | form / true | — |
 | クエリ | 未回答列で読み飛ばす件数 | open_offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
 | クエリ | 回答済み列で読み飛ばす件数 | answered_offset | 任意 | 整数、最小値 `0`、既定値 `0` | form / true | — |
 | クエリ | 確認待ち列で読み飛ばす件数。指定すると状態別の三列を返す | awaiting_offset | 任意 | 整数、最小値 `0` または 空値 | form / true | — |
@@ -128,7 +129,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:169](../../../packages/backend/src/app/apis/tasks/inquiries.py#L169) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:174](../../../packages/backend/src/app/apis/tasks/inquiries.py#L174) |
 | [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |

@@ -88,7 +88,7 @@
 | 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/metrics/monthly`](../apis/get-api-metrics-monthly.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | — | R | — | — |
 | 受信した通知を一覧する<br>[GET `/api/notifications`](../apis/get-api-notifications.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — | — |
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | C | — | R | — | — |
-| 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — | — |
+| 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | R | R | — | — | — | — | R | — | — | — | — | R | R | — | — | — | R | — | R | — | — |
 | 通知を既読にする<br>[PUT `/api/notifications/{key}/read`](../apis/put-api-notifications-key-read.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | C/R | R | — | R | — | — |
 | 提供ガイドラインと公開に必要な承認順を取得する<br>[GET `/api/publication-policy`](../apis/get-api-publication-policy.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |

@@ -809,6 +809,40 @@
 
 </details>
 
+<a id="badge"></a>
+
+## 通知ベルに表示する件数（Badge）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 未読通知件数 | unread | 必須 | 整数 |
+| 現在の閲覧者が判断、回答または確認できるタスクの件数 | actionable | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "actionable": {
+      "title": "現在の閲覧者が判断、回答または確認できるタスクの件数",
+      "type": "integer"
+    },
+    "unread": {
+      "title": "未読通知件数",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "unread",
+    "actionable"
+  ],
+  "title": "通知ベルに表示する件数",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="byapi"></a>
 
 ## API別の呼び出し件数（ByAPI）
@@ -7111,34 +7145,6 @@
     "minutes"
   ],
   "title": "組織ごとのトークン有効期間上限",
-  "type": "object"
-}
-```
-
-</details>
-
-<a id="unread"></a>
-
-## 未読通知の件数（Unread）
-
-| 項目の和名 | 物理名 | 指定 | 型・制約 |
-| --- | --- | --- | --- |
-| 未読通知件数 | unread | 必須 | 整数 |
-
-<details><summary>JSON Schema</summary>
-
-```json
-{
-  "properties": {
-    "unread": {
-      "title": "未読通知件数",
-      "type": "integer"
-    }
-  },
-  "required": [
-    "unread"
-  ],
-  "title": "未読通知の件数",
   "type": "object"
 }
 ```

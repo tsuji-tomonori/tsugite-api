@@ -153,7 +153,7 @@ def task_board() -> None:
     scope = board.get("scope", "all")
     projects = sorted({stage["project"] for _, _, stage in tasks if stage.get("project")})
     names = ctx["me"].get("known_project_labels", {})
-    if scope not in {"all", "mine"} and scope.removeprefix("project/") not in projects:
+    if scope not in {"all", "mine", "actionable"} and scope.removeprefix("project/") not in projects:
         scope = "all"
     if scope == "mine":
         viewer = ctx["me"].get("subject", "")
@@ -162,6 +162,12 @@ def task_board() -> None:
             for card in tasks
             if card[2].get("subject") == viewer or card[2].get("reviewer") == "person/" + viewer
         ]
+    elif scope == "actionable":
+        viewer = ctx["me"].get("subject", "")
+        tasks = [card for card in tasks if not card[2].get("subject") or card[2]["subject"] == viewer]
+        unanswered = unanswered if admin else []
+        awaiting = [row for row in awaiting if row.get("own")]
+        completed, reviews = [], []
     elif scope.startswith("project/"):
         tasks = [card for card in tasks if card[2].get("project") == scope.removeprefix("project/")]
     pending = [card for card in tasks if not card[2].get("subject")]
@@ -181,6 +187,7 @@ def task_board() -> None:
             options=[
                 ("all", "すべての宛先"),
                 ("mine", "自分の担当"),
+                ("actionable", "自分が対応できるタスク"),
                 *[("project/" + key, names.get(key, key)) for key in projects],
             ],
             text=scope,

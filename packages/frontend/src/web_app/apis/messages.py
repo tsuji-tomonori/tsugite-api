@@ -28,6 +28,7 @@ async def inquiry_board(
     history_offset: int,
     awaiting_offset: int = 0,
     completed_offset: int = 0,
+    actionable: bool = False,
 ) -> dict[str, Any]:
     """同じ時点の未回答と回答済みのページを取得する。"""
     params = {
@@ -37,6 +38,8 @@ async def inquiry_board(
         "awaiting_offset": awaiting_offset,
         "completed_offset": completed_offset,
     }
+    if actionable:
+        params["actionable"] = "true"
     try:
         return await client.request_object("/inquiry-board?" + urlencode(params))
     except client.ResponseError as error:

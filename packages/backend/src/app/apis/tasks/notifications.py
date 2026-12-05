@@ -1,12 +1,13 @@
 """ポータルの通知を配信・取得する。"""
 
 from app.apis.organization.members import projects
+from app.core.actionable_tasks import actionable_count
 from app.core.catalog import event, record
 from app.core.pagination import include_total
 from app.core.workspace import private_project
 from app.dependencies import DB, User
 from app.outputs.common import Identifier
-from app.outputs.notifications import Inbox, Read, Unread
+from app.outputs.notifications import Badge, Inbox, Read
 from app.schemas.base import database_time
 from app.schemas.errors import domain_errors
 from app.schemas.notifications import Message, TaskReview
@@ -74,9 +75,9 @@ def inbox(
 
 
 #: 未読の通知件数を取得する
-@router.get("/notifications/count", responses={200: {"model": Unread}})
+@router.get("/notifications/count", responses={200: {"model": Badge}})
 def badge(actor: User, db: DB):
-    return {"unread": unread(db, actor)}
+    return {"unread": unread(db, actor), "actionable": actionable_count(db, actor)}
 
 
 #: 利用者に通知を送る

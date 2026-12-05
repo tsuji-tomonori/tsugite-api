@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "actionable-badge",
+        "自分が確認する問い合わせを要対応から除外する",
+        "packages/backend/src/app/core/actionable_tasks.py",
+        "Inquiry.awaiting_confirmation.is_(True)",
+        "Inquiry.awaiting_confirmation.is_(False)",
+        "packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state",
+    ),
+    Mutation(
         "cedar",
         "呼び出しの対象からPATCHを落とす",
         "packages/backend/src/app/authorization/contract.py",
