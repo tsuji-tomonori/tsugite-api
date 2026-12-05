@@ -9,23 +9,28 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Ops-AlertFilter`](#r-opsalertfiltere091cd21) | `AWS::Logs::SubscriptionFilter` |
+| [`TsugiteApi-Ops-BatchMail`](#r-opsbatchmaila5f41c26) | `AWS::Lambda::Function` |
 | [`TsugiteApi-Ops-Buffer`](#r-opsbuffere2f098f8) | `AWS::S3::Bucket` |
+| [`TsugiteApi-Ops-Buffer-AllowBatchMail`](#r-opsbufferallowbucketnotificationstotsugiteapiopsbatchmail207d45280006f0d6) | `AWS::Lambda::Permission` |
+| [`TsugiteApi-Ops-Buffer-Notifications`](#r-opsbuffernotifications24fb1f8d) | `Custom::S3BucketNotifications` |
+| [`TsugiteApi-Ops-Buffer-Notifications-HandlerPolicy`](#r-opsbuffernotificationshandlerpolicyca94e2db) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Ops-Buffer-Policy`](#r-opsbufferpolicyd60ed05f) | `AWS::S3::BucketPolicy` |
 | [`TsugiteApi-Ops-Delivery`](#r-opsdeliverya2bc8f11) | `AWS::IAM::Role` |
 | [`TsugiteApi-Ops-Delivery-DefaultPolicy`](#r-opsdeliverydefaultpolicye8e9033b) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Ops-FunctionLogs`](#r-opsfunctionlogs4963ff38) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Ops-LogsWriter`](#r-opslogswritera807f1cf) | `AWS::IAM::Role` |
 | [`TsugiteApi-Ops-LogsWriter-DefaultPolicy`](#r-opslogswriterdefaultpolicyeefbf5df) | `AWS::IAM::Policy` |
-| [`TsugiteApi-Ops-Notify`](#r-opsnotify7662d95f) | `AWS::SSM::Document` |
-| [`TsugiteApi-Ops-OnBatch`](#r-opsonbatch6aad37dc) | `AWS::Events::Rule` |
+| [`TsugiteApi-Ops-MailFailures`](#r-opsmailfailuresc277d95c) | `AWS::CloudWatch::Alarm` |
+| [`TsugiteApi-Ops-MailLogs`](#r-opsmaillogs03937946) | `AWS::Logs::LogGroup` |
 | [`TsugiteApi-Ops-Publisher`](#r-opspublisherdc0febed) | `AWS::IAM::Role` |
 | [`TsugiteApi-Ops-Publisher-DefaultPolicy`](#r-opspublisherdefaultpolicy48a08347) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Ops-Recipient`](#r-opsrecipient7d3c9206) | `AWS::SNS::Subscription` |
+| [`TsugiteApi-Ops-SetupRole`](#r-opssetuprole4a545777) | `AWS::IAM::Role` |
+| [`TsugiteApi-Ops-SetupRole-DefaultPolicy`](#r-opssetuproledefaultpolicyf5051777) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Ops-Stream`](#r-opsstream5235ae9f) | `AWS::KinesisFirehose::DeliveryStream` |
 | [`TsugiteApi-Ops-Topic`](#r-opstopicca671fe6) | `AWS::SNS::Topic` |
 | [`TsugiteApi-Ops-Topic-Policy`](#r-opstopicpolicy9fc2901b) | `AWS::SNS::TopicPolicy` |
-| [`TsugiteApi-Ops-Trigger`](#r-opstriggercba30985) | `AWS::IAM::Role` |
-| [`TsugiteApi-Ops-Trigger-DefaultPolicy`](#r-opstriggerdefaultpolicyf8ac6277) | `AWS::IAM::Policy` |
+| [`TsugiteApi-S3NotificationSetup`](#r-bucketnotificationshandler050a0587b7544547bf325f094a3db8347ecc3691) | `AWS::Lambda::Function` |
 
 <a id="r-opsalertfiltere091cd21"></a>
 
@@ -51,6 +56,40 @@
 | --- | --- |
 | — | タグなし |
 
+<a id="r-opsbatchmaila5f41c26"></a>
+
+## `TsugiteApi-Ops-BatchMail`
+
+リソースタイプ　`AWS::Lambda::Function`
+
+用途　障害ログをS3ファイルごとに整形してメールで送る。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher-DefaultPolicy` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher` |
+| `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `0c1fd3596441efa082cc1f645aeca1f55387afd7813d2e616294243223761512.zip` |
+| `Environment.Variables.ALERT_TOPIC` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Ops-Topic}` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `notify.notify` |
+| `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-MailLogs}` |
+| `ReservedConcurrentExecutions` | 関数のリザーブを行う同時実行数。 | `1` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Ops-Publisher.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.15` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `120` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Ops` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Ops-BatchMail` |
+
 <a id="r-opsbuffere2f098f8"></a>
 
 ## `TsugiteApi-Ops-Buffer`
@@ -67,7 +106,6 @@
 | `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | デフォルトの暗号化に使用するサーバー側の暗号化アルゴリズム。 | `AES256` |
 | `LifecycleConfiguration.Rules[0].ExpirationInDays` | Amazon S3とAmazon S3 Gracierからオブジェクトが削除されると、作成後の日数を示します。 | `7` |
 | `LifecycleConfiguration.Rules[0].Status` | 有効にすると、現在規則が適用されます。 | `Enabled` |
-| `NotificationConfiguration.EventBridgeConfiguration.EventBridgeEnabled` | Amazon EventBridge へのイベントの配信を有効にします。 | `true` |
 | `PublicAccessBlockConfiguration.BlockPublicAcls` | Amazon S3 がこの Bucket のパブリックアクセス制御リスト (ACLs) をブロックし、この Bucket 内のオブジェクトをブロックするかどうかを指定します。 | `true` |
 | `PublicAccessBlockConfiguration.BlockPublicPolicy` | Amazon S3 がこの Bucket のパブリック Bucket ポリシーをブロックすべきかどうかを指定します。 | `true` |
 | `PublicAccessBlockConfiguration.IgnorePublicAcls` | Amazon S3 が、この Bucket の Bucket と object のパブリック ACL を無視すべきかどうかを指定します。 | `true` |
@@ -82,6 +120,85 @@
 | `Component` | `Ops` |
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Ops-Buffer` |
+
+<a id="r-opsbufferallowbucketnotificationstotsugiteapiopsbatchmail207d45280006f0d6"></a>
+
+## `TsugiteApi-Ops-Buffer-AllowBatchMail`
+
+リソースタイプ　`AWS::Lambda::Permission`
+
+用途　障害ログを保存したS3バケットからの通知関数の起動を許可する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Action` | プリンシパルが関数上で使用できる動作。 | `lambda:InvokeFunction` |
+| `FunctionName` | Lambda関数、バージョン、またはaliasの名前またはARN。**名前の形式** + *関数名* - my-function(name-only)、my-function:v1(alias)。 + *Function ARN* - arn:aws:lambda:us-west-2:123456789012:function:my-function。 + *Partial ARN* - 123456789012:function:my-function:function:my-function:my-function:my-function:my-function:my-function | `${GetAtt:TsugiteApi-Ops-BatchMail.Arn}` |
+| `Principal` | AWS-service, AWS-account, IAM ユーザ, または IAM 関数を呼び出します。 | `s3.amazonaws.com` |
+| `SourceAccount` | AWS-service では、リソースを所有する AWS-account の ID を指定します。 | `${Ref:AWS::AccountId}` |
+| `SourceArn` | AWS-services では、関数を呼び出した AWS リソースの ARN です。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-opsbuffernotifications24fb1f8d"></a>
+
+## `TsugiteApi-Ops-Buffer-Notifications`
+
+リソースタイプ　`Custom::S3BucketNotifications`
+
+用途　errors/に作成されたファイルを通知関数に渡す。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-Buffer-AllowBatchMail` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-Buffer-Notifications-HandlerPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-Buffer-Policy` |
+| `BucketName` | AWS公開仕様に説明なし | `${Ref:TsugiteApi-Ops-Buffer}` |
+| `Managed` | AWS公開仕様に説明なし | `true` |
+| `NotificationConfiguration.LambdaFunctionConfigurations[0].Events[0]` | AWS公開仕様に説明なし | `s3:ObjectCreated:*` |
+| `NotificationConfiguration.LambdaFunctionConfigurations[0].Filter.Key.FilterRules[0].Name` | AWS公開仕様に説明なし | `prefix` |
+| `NotificationConfiguration.LambdaFunctionConfigurations[0].Filter.Key.FilterRules[0].Value` | AWS公開仕様に説明なし | `errors/` |
+| `NotificationConfiguration.LambdaFunctionConfigurations[0].LambdaFunctionArn` | AWS公開仕様に説明なし | `${GetAtt:TsugiteApi-Ops-BatchMail.Arn}` |
+| `ServiceToken` | AWS公開仕様に説明なし | `${GetAtt:TsugiteApi-S3NotificationSetup.Arn}` |
+| `SkipDestinationValidation` | AWS公開仕様に説明なし | `false` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-opsbuffernotificationshandlerpolicyca94e2db"></a>
+
+## `TsugiteApi-Ops-Buffer-Notifications-HandlerPolicy`
+
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　errors/に作成されたファイルを通知関数に渡すために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `s3:PutBucketNotification` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `OpsBufferNotificationsHandlerPolicyCA94E2DB` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Ops-SetupRole}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
 
 <a id="r-opsbufferpolicyd60ed05f"></a>
 
@@ -246,34 +363,29 @@
 | --- | --- |
 | — | タグなし |
 
-<a id="r-opsnotify7662d95f"></a>
+<a id="r-opsmailfailuresc277d95c"></a>
 
-## `TsugiteApi-Ops-Notify`
+## `TsugiteApi-Ops-MailFailures`
 
-リソースタイプ　`AWS::SSM::Document`
+リソースタイプ　`AWS::CloudWatch::Alarm`
 
-用途　ログストリームのURLとエラー全文をSNSへ転送する。
+用途　通知処理の失敗を業務ログとは独立に検知する。
 
 ### 設定値
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `Content.assumeRole` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `${GetAtt:TsugiteApi-Ops-Publisher.Arn}` |
-| `Content.description` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `Lambda障害のログ全文をメールで通知する` |
-| `Content.mainSteps[0].action` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `aws:executeScript` |
-| `Content.mainSteps[0].inputs.Handler` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `notify` |
-| `Content.mainSteps[0].inputs.InputPayload.bucket` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `${Ref:TsugiteApi-Ops-Buffer}` |
-| `Content.mainSteps[0].inputs.InputPayload.key` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `{{ Key }}` |
-| `Content.mainSteps[0].inputs.InputPayload.region` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `${Ref:AWS::Region}` |
-| `Content.mainSteps[0].inputs.InputPayload.topic` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `${Ref:TsugiteApi-Ops-Topic}` |
-| `Content.mainSteps[0].inputs.Runtime` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `python3.11` |
-| `Content.mainSteps[0].inputs.Script` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | <code>"""CloudWatch Logsの障害イベントをストリームへのリンクとともにSNSで転送する。"""<br><br>import json<br>import time<br>import zlib<br>from urllib.parse import quote<br><br>import boto3<br><br>SNS&#95;BYTES = 256 &#42; 1024<br><br><br>def envelopes(data):<br>    while data:<br>        member = zlib.decompressobj(16 + zlib.MAX&#95;WBITS)<br>        payload = member.decompress(data)<br>        if not member.eof:<br>            raise ValueError("ログのgzipデータが途中で終了しました")<br>        batch = json.loads(payload)<br>        if batch&#91;"messageType"&#93; == "DATA&#95;MESSAGE":<br>            yield batch<br>        data = member.unused&#95;data<br><br><br>def stream&#95;url(region, group, stream):<br>    def fragment(value):<br>        return quote(quote(value, safe=""), safe="").replace("%", "$")<br><br>    return (<br>        f"https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}"<br>        f"#logsV2:log-groups/log-group/{fragment(group)}/log-events/{fragment(stream)}"<br>    )<br><br><br>def messages(region, batch):<br>    url = stream&#95;url(region, batch&#91;"logGroup"&#93;, batch&#91;"logStream"&#93;)<br>    for event in batch&#91;"logEvents"&#93;:<br>        header = f"{url}&#92;nイベントID {event&#91;'id'&#93;}&#92;n"<br>        payload = event&#91;"message"&#93;.encode("utf-8")<br>        limit = SNS&#95;BYTES - len(header.encode("utf-8")) - 64<br>        offset = 0<br>        while offset &lt; len(payload):<br>            end = min(offset + limit, len(payload))<br>            while end &lt; len(payload) and payload&#91;end&#93; &amp; 0xC0 == 0x80:<br>                end -= 1<br>            text = payload&#91;offset:end&#93;.decode("utf-8")<br>            yield f"{header}UTF-8 {offset + 1}–{end}/{len(payload)} bytes&#92;n&#92;n{text}"<br>            offset = end<br><br><br>def notify(event, context):<br>    sns = boto3.client("sns", region&#95;name=event&#91;"region"&#93;)<br>    response = boto3.client("s3", region&#95;name=event&#91;"region"&#93;).get&#95;object(<br>        Bucket=event&#91;"bucket"&#93;, Key=event&#91;"key"&#93;<br>    )<br>    with response&#91;"Body"&#93; as body:<br>        for batch in envelopes(body.read()):<br>            for message in messages(event&#91;"region"&#93;, batch):<br>                sns.publish(TopicArn=event&#91;"topic"&#93;, Subject="継手API Lambda障害", Message=message)<br>                time.sleep(0.15)<br></code> |
-| `Content.mainSteps[0].maxAttempts` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `3` |
-| `Content.mainSteps[0].name` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `Notify` |
-| `Content.parameters.Key.type` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `String` |
-| `Content.schemaVersion` | JSON、YAML、または文字列形式のシステムマネージャ文書のコンテンツ。 | `0.3` |
-| `DocumentType` | 作成するドキュメントの種類。 | `Automation` |
-| `UpdateMethod` | 更新方法 - 'Replace' に設定すると、更新は既存のドキュメントを置き換えます。'NewVersion' に設定すると、更新は新しいバージョンを作成します。 | `NewVersion` |
+| `AlarmDescription` | 警報の記述。 | `継手APIの障害メールを送信するLambdaでエラーが発生しました。` |
+| `ComparisonOperator` | 指定された統計としきい値を比較するときに使用する算術操作。 | `GreaterThanOrEqualToThreshold` |
+| `Dimensions[0].Name` | 寸法の名称は、長さ1〜255文字から。 | `FunctionName` |
+| `Dimensions[0].Value` | 寸法の値は、長さ1〜255文字から。 | `${Ref:TsugiteApi-Ops-BatchMail}` |
+| `EvaluationPeriods` | 指定した閾値と比較してデータが比較される期間の数。 | `1` |
+| `MetricName` | 警報に関連付けられるメトリックの名前。 | `Errors` |
+| `Namespace` | 警報に関連付けられるメトリックの名前空間。 | `AWS/Lambda` |
+| `Period` | 統計が適用される期間、秒単位。 | `60` |
+| `Statistic` | アラームに関連付けられたメトリックの統計, パーセンシー以外の. | `Sum` |
+| `Threshold` | 指定された統計値と比較する値。 | `1` |
+| `TreatMissingData` | このアラームが不足しているデータポイントを処理する方法を設定します。 | `notBreaching` |
 
 ### タグ
 
@@ -282,32 +394,23 @@
 | `Application` | `TsugiteAPI` |
 | `Component` | `Ops` |
 | `ManagedBy` | `AWS-CDK` |
-| `Name` | `TsugiteApi-Ops-Notify` |
+| `Name` | `TsugiteApi-Ops-MailFailures` |
 
-<a id="r-opsonbatch6aad37dc"></a>
+<a id="r-opsmaillogs03937946"></a>
 
-## `TsugiteApi-Ops-OnBatch`
+## `TsugiteApi-Ops-MailLogs`
 
-リソースタイプ　`AWS::Events::Rule`
+リソースタイプ　`AWS::Logs::LogGroup`
 
-用途　一時保管されたバッチごとに運用通知を開始する。
+用途　通知処理の診断ログを再通知せずに保存する。
 
 ### 設定値
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher-DefaultPolicy` |
-| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-Publisher` |
-| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-Trigger-DefaultPolicy` |
-| `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Ops-Trigger` |
-| `EventPattern.detail.bucket.name[0]` | ルールのイベントパターン。 | `${Ref:TsugiteApi-Ops-Buffer}` |
-| `EventPattern.detail-type[0]` | ルールのイベントパターン。 | `Object Created` |
-| `EventPattern.source[0]` | ルールのイベントパターン。 | `aws.s3` |
-| `Targets[0].Arn` | ターゲットのAmazonリソース名(ARN)。 | `arn:${Ref:AWS::Partition}:ssm:${Ref:AWS::Region}:${Ref:AWS::AccountId}:automation-definition/${Ref:TsugiteApi-Ops-Notify}` |
-| `Targets[0].Id` | 指定されたルール内のターゲットのID。 | `Notify` |
-| `Targets[0].InputTransformer.InputPathsMap.key` | イベントから抽出するJSONパスのマップ。 | `$.detail.object.key` |
-| `Targets[0].InputTransformer.InputTemplate` | InputPathsMap のキーの値で満たされるプレースホルダーを指定して、ターゲットに送信されたデータをカスタマイズするテンプレートを入力します。 | `{"Key":[<key>]}` |
-| `Targets[0].RoleArn` | ルールがトリガーされたときに、このターゲットに使用する IAM の役割の Amazon リソース名 (ARN) です。 | `${GetAtt:TsugiteApi-Ops-Trigger.Arn}` |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `RetentionInDays` | 指定したロググループでログイベントを保持する日数。 | `30` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
 ### タグ
 
@@ -316,7 +419,7 @@
 | `Application` | `TsugiteAPI` |
 | `Component` | `Ops` |
 | `ManagedBy` | `AWS-CDK` |
-| `Name` | `TsugiteApi-Ops-OnBatch` |
+| `Name` | `TsugiteApi-Ops-MailLogs` |
 
 <a id="r-opspublisherdc0febed"></a>
 
@@ -332,7 +435,7 @@
 | --- | --- | --- |
 | `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
 | `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `ssm.amazonaws.com` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
 | `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
 
 ### タグ
@@ -356,12 +459,25 @@
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `s3:GetObjectTagging` |
+| `PolicyDocument.Statement[0].Action[2]` | ポリシー文書。 | `s3:PutObjectTagging` |
 | `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}/errors/*` |
 | `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `sns:Publish` |
 | `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
+| `PolicyDocument.Statement[2].Action[0]` | ポリシー文書。 | `kms:GenerateDataKey` |
+| `PolicyDocument.Statement[2].Action[1]` | ポリシー文書。 | `kms:Decrypt` |
+| `PolicyDocument.Statement[2].Condition.ForAnyValue:StringEquals.kms:ResourceAliases` | ポリシー文書。 | `alias/aws/sns` |
+| `PolicyDocument.Statement[2].Condition.StringEquals.kms:EncryptionContext:aws:sns:topicArn` | ポリシー文書。 | `${Ref:TsugiteApi-Ops-Topic}` |
+| `PolicyDocument.Statement[2].Condition.StringEquals.kms:ViaService` | ポリシー文書。 | `sns.${Ref:AWS::Region}.${Ref:AWS::URLSuffix}` |
+| `PolicyDocument.Statement[2].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[2].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:kms:${Ref:AWS::Region}:${Ref:AWS::AccountId}:key/*` |
+| `PolicyDocument.Statement[3].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[3].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[3].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[3].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-MailLogs.Arn}` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `OpsPublisherDefaultPolicy48A08347` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Ops-Publisher}` |
@@ -387,6 +503,59 @@
 | `Endpoint` | サブスクリプションのエンドポイント。 | `${Ref:LambdaAlertEmail}` |
 | `Protocol` | サブスクリプションのプロトコル。 | `email` |
 | `TopicArn` | 購読するトピックのARN。 | `${Ref:TsugiteApi-Ops-Topic}` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
+<a id="r-opssetuprole4a545777"></a>
+
+## `TsugiteApi-Ops-SetupRole`
+
+リソースタイプ　`AWS::IAM::Role`
+
+用途　障害バケットのイベント通知設定を配備する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
+| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
+| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `lambda.amazonaws.com` |
+| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `ManagedPolicyArns` | IAM管理ポリシーのAmazon Resource Names(ARNs)の一覧で、その役割を紐付けたい。 | `（空の配列）` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Ops` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Ops-SetupRole` |
+
+<a id="r-opssetuproledefaultpolicyf5051777"></a>
+
+## `TsugiteApi-Ops-SetupRole-DefaultPolicy`
+
+リソースタイプ　`AWS::IAM::Policy`
+
+用途　障害バケットのイベント通知設定を配備するために許可する操作と対象リソースを限定する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `PolicyDocument.Statement[0].Action[0]` | ポリシー文書。 | `logs:CreateLogStream` |
+| `PolicyDocument.Statement[0].Action[1]` | ポリシー文書。 | `logs:PutLogEvents` |
+| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-FunctionLogs.Arn}` |
+| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
+| `PolicyName` | ポリシー文書の名前。 | `OpsSetupRoleDefaultPolicyF5051777` |
+| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Ops-SetupRole}` |
 
 ### タグ
 
@@ -476,22 +645,31 @@
 | --- | --- |
 | — | タグなし |
 
-<a id="r-opstriggercba30985"></a>
+<a id="r-bucketnotificationshandler050a0587b7544547bf325f094a3db8347ecc3691"></a>
 
-## `TsugiteApi-Ops-Trigger`
+## `TsugiteApi-S3NotificationSetup`
 
-リソースタイプ　`AWS::IAM::Role`
+リソースタイプ　`AWS::Lambda::Function`
 
-用途　バッチ到着時に運用通知を起動する。
+用途　S3の通知先を配備時に設定する。
 
 ### 設定値
 
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
-| `AssumeRolePolicyDocument.Statement[0].Action` | この役割に関連付けられている信頼ポリシー。 | `sts:AssumeRole` |
-| `AssumeRolePolicyDocument.Statement[0].Effect` | この役割に関連付けられている信頼ポリシー。 | `Allow` |
-| `AssumeRolePolicyDocument.Statement[0].Principal.Service` | この役割に関連付けられている信頼ポリシー。 | `events.amazonaws.com` |
-| `AssumeRolePolicyDocument.Version` | この役割に関連付けられている信頼ポリシー。 | `2012-10-17` |
+| `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
+| `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Ops-SetupRole-DefaultPolicy` |
+| `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-SetupRole` |
+| `Code.ZipFile` | (Node.js と Python) Lambda 関数のソースコード。 | <code>import boto3  # type: ignore<br>import json<br>import logging<br>import urllib.request<br><br>s3 = boto3.client("s3")<br><br>EVENTBRIDGE&#95;CONFIGURATION = 'EventBridgeConfiguration'<br>CONFIGURATION&#95;TYPES = &#91;"TopicConfigurations", "QueueConfigurations", "LambdaFunctionConfigurations"&#93;<br><br>def handler(event: dict, context):<br>  response&#95;status = "SUCCESS"<br>  error&#95;message = ""<br>  try:<br>    props = event&#91;"ResourceProperties"&#93;<br>    notification&#95;configuration = props&#91;"NotificationConfiguration"&#93;<br>    managed = props.get('Managed', 'true').lower() == 'true'<br>    skipDestinationValidation = props.get('SkipDestinationValidation', 'false').lower() == 'true'<br>    stack&#95;id = event&#91;'StackId'&#93;<br>    old = event.get("OldResourceProperties", {}).get("NotificationConfiguration", {})<br>    if managed:<br>      config = handle&#95;managed(event&#91;"RequestType"&#93;, notification&#95;configuration)<br>    else:<br>      config = handle&#95;unmanaged(props&#91;"BucketName"&#93;, stack&#95;id, event&#91;"RequestType"&#93;, notification&#95;configuration, old)<br>    s3.put&#95;bucket&#95;notification&#95;configuration(Bucket=props&#91;"BucketName"&#93;, NotificationConfiguration=config, SkipDestinationValidation=skipDestinationValidation)<br>  except Exception as e:<br>    logging.exception("Failed to put bucket notification configuration")<br>    response&#95;status = "FAILED"<br>    error&#95;message = f"Error: {str(e)}. "<br>  finally:<br>    submit&#95;response(event, context, response&#95;status, error&#95;message)<br><br>def handle&#95;managed(request&#95;type, notification&#95;configuration):<br>  if request&#95;type == 'Delete':<br>    return {}<br>  return notification&#95;configuration<br><br>def handle&#95;unmanaged(bucket, stack&#95;id, request&#95;type, notification&#95;configuration, old):<br>  def get&#95;id(n):<br>    n&#91;'Id'&#93; = ''<br>    sorted&#95;notifications = sort&#95;filter&#95;rules(n)<br>    strToHash=json.dumps(sorted&#95;notifications, sort&#95;keys=True).replace('"Name": "prefix"', '"Name": "Prefix"').replace('"Name": "suffix"', '"Name": "Suffix"')<br>    return f"{stack&#95;id}-{hash(strToHash)}"<br>  def with&#95;id(n):<br>    n&#91;'Id'&#93; = get&#95;id(n)<br>    return n<br><br>  external&#95;notifications = {}<br>  existing&#95;notifications = s3.get&#95;bucket&#95;notification&#95;configuration(Bucket=bucket)<br>  for t in CONFIGURATION&#95;TYPES:<br>    if request&#95;type == 'Update':<br>        old&#95;incoming&#95;ids = &#91;get&#95;id(n) for n in old.get(t, &#91;&#93;)&#93;<br>        external&#95;notifications&#91;t&#93; = &#91;n for n in existing&#95;notifications.get(t, &#91;&#93;) if not get&#95;id(n) in old&#95;incoming&#95;ids&#93;      <br>    elif request&#95;type == 'Delete':<br>        external&#95;notifications&#91;t&#93; = &#91;n for n in existing&#95;notifications.get(t, &#91;&#93;) if not n&#91;'Id'&#93;.startswith(f"{stack&#95;id}-")&#93;<br>    elif request&#95;type == 'Create':<br>        external&#95;notifications&#91;t&#93; = &#91;n for n in existing&#95;notifications.get(t, &#91;&#93;)&#93;<br>  if EVENTBRIDGE&#95;CONFIGURATION in existing&#95;notifications:<br>    external&#95;notifications&#91;EVENTBRIDGE&#95;CONFIGURATION&#93; = existing&#95;notifications&#91;EVENTBRIDGE&#95;CONFIGURATION&#93;<br><br>  if request&#95;type == 'Delete':<br>    return external&#95;notifications<br><br>  notifications = {}<br>  for t in CONFIGURATION&#95;TYPES:<br>    external = external&#95;notifications.get(t, &#91;&#93;)<br>    incoming = &#91;with&#95;id(n) for n in notification&#95;configuration.get(t, &#91;&#93;)&#93;<br>    notifications&#91;t&#93; = external + incoming<br><br>  if EVENTBRIDGE&#95;CONFIGURATION in notification&#95;configuration:<br>    notifications&#91;EVENTBRIDGE&#95;CONFIGURATION&#93; = notification&#95;configuration&#91;EVENTBRIDGE&#95;CONFIGURATION&#93;<br>  elif EVENTBRIDGE&#95;CONFIGURATION in external&#95;notifications:<br>    notifications&#91;EVENTBRIDGE&#95;CONFIGURATION&#93; = external&#95;notifications&#91;EVENTBRIDGE&#95;CONFIGURATION&#93;<br><br>  return notifications<br><br>def submit&#95;response(event: dict, context, response&#95;status: str, error&#95;message: str):<br>  response&#95;body = json.dumps(<br>    {<br>      "Status": response&#95;status,<br>      "Reason": f"{error&#95;message}See the details in CloudWatch Log Stream: {context.log&#95;stream&#95;name}",<br>      "PhysicalResourceId": event.get("PhysicalResourceId") or event&#91;"LogicalResourceId"&#93;,<br>      "StackId": event&#91;"StackId"&#93;,<br>      "RequestId": event&#91;"RequestId"&#93;,<br>      "LogicalResourceId": event&#91;"LogicalResourceId"&#93;,<br>      "NoEcho": False,<br>    }<br>  ).encode("utf-8")<br>  headers = {"content-type": "", "content-length": str(len(response&#95;body))}<br>  try:<br>    req = urllib.request.Request(url=event&#91;"ResponseURL"&#93;, headers=headers, data=response&#95;body, method="PUT")<br>    with urllib.request.urlopen(req) as response:<br>      print(response.read().decode("utf-8"))<br>    print("Status code: " + response.reason)<br>  except Exception as e:<br>      print("send(..) failed executing request.urlopen(..): " + str(e))<br><br>def sort&#95;filter&#95;rules(json&#95;obj):<br>  if not isinstance(json&#95;obj, dict):<br>      return json&#95;obj<br>  for key, value in json&#95;obj.items():<br>      if isinstance(value, dict):<br>          json&#95;obj&#91;key&#93; = sort&#95;filter&#95;rules(value)<br>      elif isinstance(value, list):<br>          json&#95;obj&#91;key&#93; = &#91;sort&#95;filter&#95;rules(item) for item in value&#93;<br>  if "Filter" in json&#95;obj and "Key" in json&#95;obj&#91;"Filter"&#93; and "FilterRules" in json&#95;obj&#91;"Filter"&#93;&#91;"Key"&#93;:<br>      filter&#95;rules = json&#95;obj&#91;"Filter"&#93;&#91;"Key"&#93;&#91;"FilterRules"&#93;<br>      sorted&#95;filter&#95;rules = sorted(filter&#95;rules, key=lambda x: x&#91;"Name"&#93;)<br>      json&#95;obj&#91;"Filter"&#93;&#91;"Key"&#93;&#91;"FilterRules"&#93; = sorted&#95;filter&#95;rules<br>  return json&#95;obj</code> |
+| `Description` | 関数の説明。 | `AWS CloudFormation handler for "Custom::S3BucketNotifications" resources (@aws-cdk/aws-s3)` |
+| `Handler` | Lambda が関数を実行するために呼び出すコード内のメソッドの名前。 | `index.handler` |
+| `LoggingConfig.ApplicationLogLevel` | このプロパティを設定して、LambdaがCloudWatchに送信する機能のアプリケーションログをフィルタリングします。 | `INFO` |
+| `LoggingConfig.LogFormat` | Lambdaが機能のアプリケーションとシステムログをCloudWatchに送信するフォーマット。 | `JSON` |
+| `LoggingConfig.LogGroup` | Amazon CloudWatch のロググループの名前は、関数がログを送信します。 | `${Ref:TsugiteApi-Ops-FunctionLogs}` |
+| `LoggingConfig.SystemLogLevel` | このプロパティを設定して、ランバダがCloudWatchに送信する機能のシステムログをフィルタリングします。 | `INFO` |
+| `Role` | 関数の実行ロールのAmazon Resource Name(ARN)。 | `${GetAtt:TsugiteApi-Ops-SetupRole.Arn}` |
+| `Runtime` | 関数のランタイムの識別子。 | `python3.13` |
+| `Timeout` | Lambda が実行できるようにする時間(秒単位)の量は、停止する前に実行できます。 | `300` |
 
 ### タグ
 
@@ -500,32 +678,4 @@
 | `Application` | `TsugiteAPI` |
 | `Component` | `Ops` |
 | `ManagedBy` | `AWS-CDK` |
-| `Name` | `TsugiteApi-Ops-Trigger` |
-
-<a id="r-opstriggerdefaultpolicyf8ac6277"></a>
-
-## `TsugiteApi-Ops-Trigger-DefaultPolicy`
-
-リソースタイプ　`AWS::IAM::Policy`
-
-用途　バッチ到着時に運用通知を起動するために許可する操作と対象リソースを限定する。
-
-### 設定値
-
-| 設定項目 | 定義 | 設定値 |
-| --- | --- | --- |
-| `PolicyDocument.Statement[0].Action` | ポリシー文書。 | `ssm:StartAutomationExecution` |
-| `PolicyDocument.Statement[0].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[0].Resource` | ポリシー文書。 | `arn:${Ref:AWS::Partition}:ssm:${Ref:AWS::Region}:${Ref:AWS::AccountId}:automation-definition/${Ref:TsugiteApi-Ops-Notify}:$DEFAULT` |
-| `PolicyDocument.Statement[1].Action` | ポリシー文書。 | `iam:PassRole` |
-| `PolicyDocument.Statement[1].Effect` | ポリシー文書。 | `Allow` |
-| `PolicyDocument.Statement[1].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Publisher.Arn}` |
-| `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
-| `PolicyName` | ポリシー文書の名前。 | `OpsTriggerDefaultPolicyF8AC6277` |
-| `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Ops-Trigger}` |
-
-### タグ
-
-| キー | 値 |
-| --- | --- |
-| — | タグなし |
+| `Name` | `TsugiteApi-S3NotificationSetup` |
