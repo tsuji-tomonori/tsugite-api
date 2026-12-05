@@ -30,7 +30,10 @@ def application_page() -> None:
         t.p("申請状態または利用条件が変わったため、この申請を再開できません。")
         return
     if previous:
-        t.p("前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし"), classes="decision")
+        t.p(
+            "前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし"),
+            classes="decision",
+        )
     application_panel(a, ctx["me"], ctx.get("application_env", ""), previous)
 
 
