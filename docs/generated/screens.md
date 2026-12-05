@@ -165,7 +165,7 @@
 
 - メニュー　届いた申請
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L141)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L143)
 - 初期読込　[提出済みまたは受信した申請を取得する。](../../packages/frontend/src/web_app/actions/requests.py#L44)
 
 **関連する操作例**
