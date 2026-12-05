@@ -15,4 +15,3 @@ def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str,
     case.user_properties.append(
         ("screenshot", path.relative_to(ROOT / "artifacts").as_posix() + "|" + caption)
     )
-

@@ -110,7 +110,9 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
 def check_pages(folder: Path) -> None:
     """全手順に対応する閲覧用HTMLがあり、対象の操作箇所が記録されたことを確認する。"""
     expected = {
-        f"{guide.id}-{number}.html" for guide in GUIDES for number in range(1, len(guide.walkthrough) + 1)
+        f"{guide.id}-{number}.html"
+        for guide in GUIDES
+        for number in range(1, len(guide.walkthrough) + 1)
     }
     assert {path.name for path in folder.iterdir()} == expected
     for name in sorted(expected):
