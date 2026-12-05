@@ -390,6 +390,6 @@ MUTATIONS = (
         "packages/frontend/src/web_app/runtime/portal_shell.py",
         "section_links(entries, active, page)",
         "section_links(entries[:-1], active, page)",
-        "packages/frontend/tests/test_required_guide_navigation.py::test_expanded_rail_shows_only_permitted_destinations",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
     ),
 )

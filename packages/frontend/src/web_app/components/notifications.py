@@ -12,38 +12,40 @@ from content.button_style import button_classes
 from puepy import t
 from runtime.portal_ui import ctx
 
-from components.controls import btn, field
-from components.list_layout import disclosure, result_table
+from components.controls import btn, field, link
+from components.list_layout import result_table
 from components.pagination import page_limit, pagination
 
 
-def notice_form(
-    me: dict[str, Any], targets: Sequence[tuple[str, str]], *, expanded: bool = False
-) -> None:
+def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
     """閲覧者に応じた送信先の選択欄を描画する。"""
-    with disclosure("利用者に通知を送る", expanded=expanded):
-        if me["admin"]:
-            names = me.get("known_project_labels", {})
-            field(
-                "送信先",
-                "notify-project",
-                options=[("*", "全プロジェクト")] + [(p, names.get(p, p)) for p in me["known_projects"]],
-            )
-        else:
-            field("送信先のAPIと利用プロジェクト", "notify-target", options=targets)
-        field("件名", "notify-title")
-        field("お知らせ本文", "notify-body", textarea=True)
-        btn("通知を送信", send_notice, intent="execute")
+    if me["admin"]:
+        names = me.get("known_project_labels", {})
+        field(
+            "送信先",
+            "notify-project",
+            options=[("*", "全プロジェクト")] + [(p, names.get(p, p)) for p in me["known_projects"]],
+        )
+    else:
+        field("送信先のAPIと利用プロジェクト", "notify-target", options=targets)
+    field("件名", "notify-title")
+    field("お知らせ本文", "notify-body", textarea=True)
+    btn("通知を送信", send_notice, intent="execute")
+
+
+def create_link() -> None:
+    """通知を作成する画面への入口を表示する。"""
+    link("利用者に通知を送る", "notifications/create", button=True)
 
 
 def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
     me = ctx["me"]
     rows = ctx["notices"]["items"]
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools"), t.div(classes="btn-grouping"):
         t.a("タスクボードを開く", href="#/tasks", classes=button_classes("view"))
         if me["admin"] or me["owners"] and ctx.get("targets"):
-            notice_form(me, target_options())
+            create_link()
     if not rows:
         t.p("届いている通知はありません。", classes="empty")
     else:
@@ -69,3 +71,13 @@ def notices_view() -> None:
         previous="新しい通知",
         following="以前の通知",
     )
+
+
+def notice_create() -> None:
+    """一覧へ戻るリンクと入力欄を表示する。"""
+    link("キャンセル", "notifications", button=True)
+    me = ctx["me"]
+    if me["admin"] or me["owners"] and ctx.get("targets"):
+        notice_form(me, target_options())
+    else:
+        t.p("通知を送信できる宛先がありません。")

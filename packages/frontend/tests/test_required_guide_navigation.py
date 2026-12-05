@@ -22,36 +22,12 @@ def test_header_and_current_page_for_an_authenticated_reader(
     portal_module: PortalModule,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """ログインした利用者に所属名・ガイドの現在地とログアウトを表示する。"""
+    """所属とログアウトを表示し、ヘッダーと展開した分類に閲覧可能な画面と現在地を示す。"""
     shell = portal_module("runtime.portal_shell")
     ui = portal_module("runtime.portal_ui")
     window = Mock()
     window.location.hash = "#/guide"
     window.localStorage.getItem.return_value = None
-    monkeypatch.setattr(shell, "window", window)
-    monkeypatch.setattr(ui, "window", window)
-    monkeypatch.setitem(ui.ctx, "me", profile())
-    monkeypatch.setitem(ui.ctx, "config", CONFIG)
-    _, dom = render(shell.Portal.populate, Mock())
-    headings = dom.getElementsByTagName("h1")
-    assert len(headings) == 1 and visible_text(headings[0]) == "使い方ガイド"
-    assert headings[0].parentNode.parentNode.getAttribute("class") == "page-heading"
-    content = visible_text(dom)
-    assert "継手API" in content and "reader-project" in content and "ログアウト" in content
-    assert any(
-        node.getAttribute("aria-current") == "page" and "使い方ガイド" in visible_text(node)
-        for node in dom.getElementsByTagName("*")
-    )
-
-
-def test_expanded_rail_shows_only_permitted_destinations(
-    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """展開中の分類には許可された移動先だけを順に表示し、今いる画面を示す。"""
-    shell = portal_module("runtime.portal_shell")
-    ui = portal_module("runtime.portal_ui")
-    window = Mock()
-    window.location.hash = "#/guide"
     monkeypatch.setattr(shell, "window", window)
     monkeypatch.setattr(ui, "window", window)
     ui.ctx.update(
@@ -60,6 +36,17 @@ def test_expanded_rail_shows_only_permitted_destinations(
         section_open=True,
     )
     _, dom = render(shell.Portal.populate, Mock())
+    headings = dom.getElementsByTagName("h1")
+    assert len(headings) == 1 and visible_text(headings[0]) == "使い方ガイド"
+    assert headings[0].parentNode.parentNode.getAttribute("class") == "page-heading"
+    content = visible_text(dom)
+    assert "継手API" in content and "reader-project" in content and "ログアウト" in content
+    assert any(
+        node.getAttribute("aria-current") == "page" and "使い方ガイド" in visible_text(node)
+        for nav in dom.getElementsByTagName("nav")
+        if nav.getAttribute("aria-label") == "目的別メニュー"
+        for node in nav.getElementsByTagName("a")
+    )
     groups = [
         node for node in dom.getElementsByTagName("div") if node.getAttribute("class") == "rail-group"
     ]

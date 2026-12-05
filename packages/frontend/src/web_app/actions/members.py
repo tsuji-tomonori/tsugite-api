@@ -27,7 +27,7 @@ async def member_add() -> None:
             "project": value("member-project"),
         }
     )
-    await load()
+    await go("members")
     ctx["message"] = "ユーザーを追加しました"
 
 
