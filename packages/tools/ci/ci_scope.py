@@ -122,6 +122,8 @@ def affected(path, suites):
         return {AGENT, FRONTEND, BROWSER, BACKEND, "types"}
     if path == "packages/tools/packaging/build_frontend.py":
         return {FRONTEND, BROWSER, TOOLS, "aws_portal"}
+    if path == "packages/frontend/src/web_app/routing/workspace_path.py":
+        return {FRONTEND, BROWSER, TOOLS, "design", "types", "aws_portal"}
     if path.startswith("packages/frontend/typings/"):
         return {FRONTEND, "types"}
     if path.startswith("packages/frontend/src/web_app/") and path.endswith(".py"):

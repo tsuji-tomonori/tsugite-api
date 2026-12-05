@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from typing import Any
-from urllib.parse import unquote
 
 from apis import organization as organization_api
 from components import workspace_views as directory
 from js import window
 from routing.portal_navigation import load
+from routing.workspace_path import split_location
 from runtime.portal_ui import ctx, route
 
 KINDS = {"departments": ("department", "部署"), "projects": ("project", "プロジェクト")}
@@ -16,10 +16,7 @@ KINDS = {"departments": ("department", "部署"), "projects": ("project", "プ�
 
 def location() -> tuple[str, list[str]]:
     """現在のURLから対象の種類と操作を取り出す。"""
-    root, *parts = route().split("/")
-    if root == "attributes" and parts:
-        return "attributes/" + parts[0], [unquote(part) for part in parts[1:]]
-    return ("departments" if root == "workspace" else root), [unquote(part) for part in parts]
+    return split_location(route())
 
 
 def kind_label(root: str) -> tuple[str, str]:
