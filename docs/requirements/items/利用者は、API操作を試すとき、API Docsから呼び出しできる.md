@@ -33,7 +33,14 @@
 
 > 実装検証 test_oauth_exchange_form_accepts_only_documented_token_types — 実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。
 
+<!-- AC-06 -->
+閲覧できる公開商品から、公開版番号と操作を含むPython SDKを取得できる。利用者は接続先ポータル、環境、プロジェクト、短期Bearerを実行時に指定する。
+
+> 実装検証 test_generated_product_client test_openapi_key_console — 表示のみ：公開仕様のダウンロード形式を検証し、生成物も同じ利用権判定を通ることを実測する。
+
 ### 受入テスト
+
+- 受入テスト `packages/backend/tests/test_product_sdk.py::test_generated_product_client`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows` / `console-actions-wrapped.png`
 
@@ -74,3 +81,4 @@
 - 2026-12-02 AC-02 規則変更なし：入力例を使うボタンとAPIを実行するボタンに異なる配色を割り当て、待機中も各操作の色を保つことを検査する。
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
 - 2026-12-04 操作列の折り返しを、分類配下に移したスタイルシートで確認する。
+- 2026-12-05 公開商品の画面からPython SDKを取得し、公開版と操作を照合する。

@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "product-sdk",
+        "公開操作の制限を生成対象から外す",
+        "packages/frontend/src/web_app/content/product_sdk.py",
+        "if method not in item or (allowed is not None and key not in allowed):",
+        "if method not in item:",
+        "packages/backend/tests/test_product_sdk.py::test_generated_product_client",
+    ),
+    Mutation(
         "frontend",
         "キー作成のリンクを一覧自身に戻す",
         "packages/frontend/src/web_app/components/credential_views.py",

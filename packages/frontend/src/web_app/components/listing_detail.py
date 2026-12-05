@@ -10,6 +10,7 @@ from content.application_status import active_applications, application_targets
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
+from content.product_sdk import generate
 from js import window
 from puepy import t
 from routing.portal_navigation import go, load
@@ -101,6 +102,13 @@ def download_spec(asset: dict[str, Any]) -> None:
     save_blob(window.Blob.new(parts, options), asset["name"] + ".openapi.yaml")
 
 
+def download_sdk(asset: dict[str, Any]) -> None:
+    """公開版のPython SDKを保存する。"""
+    parts = window.Array.new()
+    parts.push(generate(asset))
+    save_blob(window.Blob.new(parts), "tsugite_client.py")
+
+
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
     with t.div(classes="btn-grouping"):
@@ -125,6 +133,13 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
         if a["published"] and any(target not in active for target in application_targets(a, me)):
             label = "別の環境・申請対象を選ぶ" if active else "利用申請へ進む"
             t.a(label, href="#/apply/" + a["id"], classes=button_classes("view"))
+        if a["published"] and a.get("releases"):
+            t.button(
+                "Python SDKをダウンロード",
+                type="button",
+                classes=button_classes("view"),
+                on_click=lambda event: download_sdk(a),
+            )
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",

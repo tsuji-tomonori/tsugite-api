@@ -280,6 +280,12 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     assert spec_file.value.suggested_filename.endswith(".openapi.yaml")
                     source = spec_file.value.path().read_text(encoding="utf8")
                     assert source.startswith("openapi:") and yaml.safe_load(source) == delivery_spec()
+                    with page.expect_download() as sdk_file:
+                        page.get_by_role("button", name="Python SDKをダウンロード").click()
+                    assert sdk_file.value.suggested_filename == "tsugite_client.py"
+                    sdk_source = sdk_file.value.path().read_text(encoding="utf8")
+                    compile(sdk_source, "tsugite_client.py", "exec")
+                    assert "def post_parcels_" in sdk_source
                     expect(page.get_by_label("利用目的")).to_have_count(0)
                     # 画面幅の変更に伴うスクロールの影響を避け、両方の座標を同時に読む。
                     check_layout = """stacked => {
