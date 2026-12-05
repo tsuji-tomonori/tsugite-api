@@ -111,3 +111,15 @@ async def trial_flow(data: dict[str, Any]) -> list[dict[str, Any]]:
     """申請を作成せず、入力中の承認経路を判定する。"""
     result: list[dict[str, Any]] = await client.api("/review-flow-trial", "POST", data)
     return result
+
+
+async def traffic_limits(asset_id: str) -> dict[str, Any]:
+    """提供者の共有送信枠を環境別に取得する。"""
+    return await client.request_object("/apis/" + quote(asset_id, safe="") + "/traffic-limits")
+
+
+async def configure_traffic(asset_id: str, env: str, data: dict[str, int] | None) -> None:
+    """環境ごとの送信枠を設定する。"""
+    await client.api(
+        "/apis/" + quote(asset_id, safe="") + "/traffic-limits/" + quote(env, safe=""), "PUT", data
+    )

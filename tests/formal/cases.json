@@ -2111,11 +2111,13 @@
           "DELETE /api/apis/{key}",
           "GET /api/apis/{key}/operation-policy",
           "GET /api/apis/{key}/policy",
+          "GET /api/apis/{key}/traffic-limits",
           "POST /api/apis/{key}/change-preview",
           "PUT /api/apis/{key}",
           "PUT /api/apis/{key}/operation-policy",
           "PUT /api/apis/{key}/policy",
-          "PUT /api/apis/{key}/publication"
+          "PUT /api/apis/{key}/publication",
+          "PUT /api/apis/{key}/traffic-limits/{environment}"
         ]
       },
       "axes": {
@@ -5771,6 +5773,56 @@
       "operation": "decide",
       "stale": false,
       "whom": "second"
+    }
+  ],
+  "upstreamquota.sharedTest": [
+    {
+      "forwarded": 0,
+      "now": 0,
+      "operation": "init",
+      "outcome": "idle",
+      "project": "",
+      "tat": 0
+    },
+    {
+      "forwarded": 1,
+      "now": 0,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "project": "finance",
+      "tat": 1
+    },
+    {
+      "forwarded": 2,
+      "now": 0,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "project": "personal",
+      "tat": 2
+    },
+    {
+      "forwarded": 2,
+      "now": 0,
+      "operation": "invoke",
+      "outcome": "limited",
+      "project": "finance",
+      "tat": 2
+    },
+    {
+      "forwarded": 2,
+      "now": 1,
+      "operation": "tick",
+      "outcome": "idle",
+      "project": "",
+      "tat": 2
+    },
+    {
+      "forwarded": 3,
+      "now": 1,
+      "operation": "invoke",
+      "outcome": "allowed",
+      "project": "personal",
+      "tat": 3
     }
   ],
   "usagereview.orderedTest": [
