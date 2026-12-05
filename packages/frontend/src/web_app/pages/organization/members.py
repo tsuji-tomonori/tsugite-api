@@ -16,7 +16,15 @@ async def load_members(_page: str) -> None:
     if ctx["me"]["admin"]:
         cursor = ctx.get("member_cursor", "")
         cursors = ctx.get("member_cursors", [""])
-        ctx["members"] = await organization_api.members(urlencode({"cursor": cursor}))
+        ctx["members"] = await organization_api.members(
+            urlencode(
+                {
+                    "cursor": cursor,
+                    **({"prefix": ctx["member_prefix"]} if ctx.get("member_prefix") else {}),
+                    **({"admins_only": "true"} if ctx.get("member_admins") else {}),
+                }
+            )
+        )
         index = cursors.index(cursor) if cursor in cursors else 0
         following = ctx["members"]["next"]
         if not following or cursors[index + 1 : index + 2] != [following]:

@@ -8,7 +8,7 @@ from apis import client
 from apis import messages as messages_api
 from apis.messages import post_inquiry
 from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, route_params, value
 
 
 async def inquiry_page(incoming: bool, offset: int) -> None:
@@ -37,6 +37,8 @@ async def reply_inquiry(key: str) -> None:
 
 async def load_inquiries(_page: str) -> None:
     """表示中の問い合わせ一覧を取得する。"""
+    if "inquiry_incoming" not in ctx or route_params().get("scope") == "incoming":
+        ctx["inquiry_incoming"] = bool((ctx.get("me") or {}).get("admin"))
     params = {
         "incoming": str(ctx.get("inquiry_incoming", False)).lower(),
         "offset": ctx.get("inquiry_offset", 0),

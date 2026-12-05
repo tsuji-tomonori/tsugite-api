@@ -83,6 +83,10 @@ async def load(*, restore_history: bool = False) -> None:
     ctx.pop("section_open", None)
     target_hash = str(window.location.hash)
     page = route()
+    if page.startswith("tasks/") and target_hash != ctx.get("loaded_hash"):
+        previous = str(ctx.get("loaded_hash", "")).removeprefix("#/")
+        if not previous.startswith("api/"):
+            ctx["ticket_origin"] = "inbox" if previous == "inbox" else "tasks"
     if page == "tasks" and parse_qs(target_hash.partition("?")[2]).get("scope") == ["actionable"]:
         ctx["board"] = {**(ctx.get("board") or {}), "scope": "actionable", "lane": "すべて"}
     if page in ("catalog", "inventory"):
@@ -124,7 +128,13 @@ async def load(*, restore_history: bool = False) -> None:
     if screen and screen.path == "api/" and target_hash != ctx.get("loaded_hash"):
         origin = ctx.get("loaded_hash", "").removeprefix("#/")
         ctx["api_list_origin"] = (
-            origin if origin.partition("?")[0] in ("catalog", "inventory") else "catalog"
+            origin
+            if origin.partition("?")[0] in ("catalog", "inventory")
+            or (
+                origin.startswith("tasks/REV-")
+                and origin.endswith("/publication/" + page.split("/", 1)[1])
+            )
+            else "catalog"
         )
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"

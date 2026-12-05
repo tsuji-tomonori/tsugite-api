@@ -31,6 +31,11 @@ def browser_evidence(
 
 
 def navigate(page: Page, label: str) -> None:
+    if label == "自分のプロフィール":
+        page.get_by_text("個人メニュー", exact=True).click()
+        page.get_by_role("link", name=label, exact=True).click()
+        expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
+        return
     toggle = page.get_by_role("button", name="ナビゲーション", exact=True)
     expect(toggle).to_be_visible()
     if toggle.get_attribute("aria-expanded") == "false":
@@ -40,7 +45,7 @@ def navigate(page: Page, label: str) -> None:
     target = links.get_by_role("link", name=label, exact=True)
     if not target.is_visible():
         groups = {
-            "APIを探す": ("APIカタログ", "チャット", "使い方ガイド"),
+            "APIを探す": ("ホーム", "APIカタログ", "チャット", "使い方ガイド"),
             "APIを使う": ("APIクライアント", "APIキー", "利用状況", "アクセスログ"),
             "APIを提供する": ("提供するAPI", "届いた申請"),
             "タスク": ("自分の対応待ち", "自分の申請", "通知", "問い合わせ"),
@@ -103,9 +108,9 @@ def approve_in_browser(browser, owner, url, title, tokens=None, cookies=None):
         admin.get_by_role("button", name="管理者", exact=True).click()
     navigate(admin, "届いた申請")
     admin.get_by_role("link", name=title, exact=True).click()
-    admin.get_by_label("公開判断の理由").fill("用途と接続仕様を確認")
-    admin.get_by_role("button", name="公開申請を承認", exact=True).click()
-    expect(admin.get_by_role("button", name="公開申請を承認")).to_have_count(0)
+    admin.get_by_label("判断理由").fill("用途と接続仕様を確認")
+    admin.get_by_role("button", name="この段階を承認", exact=True).click()
+    expect(admin.get_by_role("button", name="この段階を承認")).to_have_count(0)
     admin.close()
     owner.reload()
 
@@ -220,7 +225,7 @@ def catalog_journey(
             navigate(consumer, "自分の申請")
             guide_page(consumer.get_by_role("button", name="APIを開く"), "status-3", "invoke-1")
             consumer.get_by_role("button", name="APIを開く").click()
-            expect(consumer.get_by_role("heading", name="API Docs")).to_be_visible()
+            expect(consumer.get_by_role("heading", name="API仕様")).to_be_visible()
             item = consumer.locator(".doc-operation").filter(
                 has=consumer.locator("summary", has_text="GET /items/{sku}")
             )
@@ -245,7 +250,7 @@ def catalog_journey(
             capture(
                 output,
                 "06-invoked",
-                "SKUを指定し、API Docs内で短期認証を発行して得たHTTPステータスと応答本文",
+                "SKUを指定し、API仕様内で短期認証を発行して得たHTTPステータスと応答本文",
             )
             contrast = output.evaluate(r"""element => {
                 const style = getComputedStyle(element);

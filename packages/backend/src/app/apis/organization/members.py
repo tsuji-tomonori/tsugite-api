@@ -88,6 +88,12 @@ def list_members(
     db: DB,
     #: 次のページの開始位置
     cursor: str = "",
+    #: ユーザー名の前方一致
+    prefix: str = "",
+    #: 詳細画面で表示する利用者の識別子
+    subject_id: str = "",
+    #: 管理者権限を持つ利用者に絞るか
+    admins_only: bool = False,
     #: 取得件数の上限
     limit: int = Query(40, ge=1, le=60),
 ):
@@ -104,13 +110,35 @@ def list_members(
             for m in accounts.values()
             if not m.deleted
         )
-        next_cursor = ""
+        rows = sorted(
+            (
+                row
+                for row in rows
+                if row["username"].startswith(prefix)
+                and (not subject_id or row["subject"] == subject_id)
+            ),
+            key=lambda row: row["username"],
+        )
+        if cursor:
+            rows = [row for row in rows if row["username"] > cursor]
+        next_cursor = rows[limit - 1]["username"] if len(rows) > limit else ""
+        rows = rows[:limit]
     else:
         try:
             idp = boto3.client("cognito-idp")
+            selector = (
+                {"Filter": "sub = " + json.dumps(subject_id)}
+                if subject_id
+                else (
+                    {"Filter": "username ^= " + json.dumps(prefix, ensure_ascii=False)} if prefix else {}
+                )
+            )
             #: 利用者・グループの管理（Cognitoユーザープール） / 利用者の一覧を取得
             page = idp.list_users(
-                UserPoolId=pool(), Limit=limit, **({"PaginationToken": cursor} if cursor else {})
+                UserPoolId=pool(),
+                Limit=limit,
+                **selector,
+                **({"PaginationToken": cursor} if cursor else {}),
             )
         except ClientError, BotoCoreError:
             raise HTTPException(
@@ -143,6 +171,7 @@ def list_members(
             **directory_fields(profiles.get(row["subject"]), accounts.get(row["subject"])),
         }
         for row in rows
+        if not admins_only or row["subject"] in admins
     ]
     return {"items": items, "next": next_cursor, "projects": projects(db)}
 

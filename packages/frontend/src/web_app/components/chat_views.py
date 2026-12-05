@@ -271,7 +271,9 @@ def home(
             t.a(
                 "運営に問い合わせる",
                 href="#/"
-                + (path.replace("view=chat", "view=inquiry") if log else "inquiries/create?from=home"),
+                + (
+                    path.replace("view=chat", "view=inquiry") if log else "inquiries/create?from=" + path
+                ),
                 classes=button_classes("view"),
             )
             t.a("自分の問い合わせ", href="#/inquiries")

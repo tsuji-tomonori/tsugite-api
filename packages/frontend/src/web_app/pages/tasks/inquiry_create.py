@@ -9,7 +9,8 @@ from runtime.portal_ui import action, ctx, route_params
 
 def inquiry_create() -> None:
     """入力元を考慮してキャンセル先を表示する。"""
-    back = "home" if route_params().get("from") == "home" else "inquiries"
+    origin = route_params().get("from")
+    back = origin if origin in ("home", "chat") else "inquiries"
     link("キャンセル", back, button=True)
     inquiry_form(ctx.setdefault("inquiry_form", {}), action(submit_inquiry))
 

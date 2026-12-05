@@ -2162,6 +2162,7 @@
           "member-profile/",
           "members",
           "members/create",
+          "members/manage/",
           "metadata/",
           "projects/create"
         ]
@@ -3213,6 +3214,7 @@
           "attributes/",
           "audit",
           "catalog",
+          "chat",
           "console",
           "console-history",
           "console/",

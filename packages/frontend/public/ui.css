@@ -304,7 +304,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .catalog-search .list-disclosure { display: contents; }
 .catalog-search .disclosure-body { grid-column: 1 / -1; }
 @media (max-width: 780px) {
-  .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 8px; }
+  .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 12px; }
   .catalog-search { display: contents; }
   .catalog-keyword { grid-column: 1; grid-row: 2; }
   .catalog-keyword .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -315,3 +315,9 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 
 .operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: 4px; }
 .operation-area legend { font-weight: 600; padding-inline: .25rem; }
+
+.method-badge { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: .3em; font-weight: 700; }
+
+.personal-menu { position: relative; margin-block: 4px; }
+.personal-menu > summary { min-height: 32px; padding: 4px; }
+.personal-menu > a { display: block; margin-top: 6px; padding: 4px; color: inherit; white-space: nowrap; }

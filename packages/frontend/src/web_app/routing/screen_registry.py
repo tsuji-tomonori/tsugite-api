@@ -26,6 +26,7 @@ class Screen:
     own_heading: bool = False
     clear_on_load: tuple[str, ...] = ()
 
+    personal_menu: bool = False
     menu_label: str = ""
     menu_paths: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None
     examples: dict[str, Callable[[], None]] = field(default_factory=dict)
@@ -83,7 +84,7 @@ def menu(user: dict[str, Any]) -> dict[str, list[Screen]]:
     """閲覧者に表示するメニューを順序どおりにまとめる。"""
     groups: dict[str, list[Screen]] = {}
     for screen in sorted(screens().values(), key=lambda item: (item.order, item.path)):
-        if screen.group and screen.visible(user):
+        if screen.group and not screen.personal_menu and screen.visible(user):
             entries = groups.setdefault(screen.group, [])
             if screen.menu_paths:
                 entries.extend(

@@ -24,6 +24,7 @@ module portalaccess {
         "member-profile/",
         "members",
         "members/create",
+        "members/manage/",
         "metadata/",
         "projects/create"
       )},
@@ -104,6 +105,7 @@ module portalaccess {
         "attributes/",
         "audit",
         "catalog",
+        "chat",
         "console",
         "console-history",
         "console/",

@@ -297,6 +297,7 @@ def test_task_detail_history(
     window, document = Mock(), Mock()
     monkeypatch.setattr(actions, "window", window)
     monkeypatch.setattr(actions, "document", document)
+    window.location.hash = "#/tasks"
     window.scrollY = 640
     button = document.getElementById.return_value
     button.getBoundingClientRect.return_value.top = 175

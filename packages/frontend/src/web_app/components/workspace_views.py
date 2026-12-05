@@ -95,6 +95,8 @@ def list_view(
         for row in rows[start : start + PAGE_SIZE]:
             with t.tr():
                 with t.th(scope="row"):
+                    if root == "departments" and row.get("parent") in by_id:
+                        t.small(paths[row["parent"]] + " ／ ", classes="muted")
                     link(row["name"], url(root, "detail", row["id"]))
                 t.td(row["id"], classes="mono")
                 t.td(paths.get(row.get("parent") or "", "—"))

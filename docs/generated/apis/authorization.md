@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 84操作と画面 53件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 84操作と画面 55件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -32,6 +32,7 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 | [`#/member-profile/…`](../screens.md#screen-member-profile/) | 選んだ利用者のプロフィールを確認・編集します。 |
 | [`#/members`](../screens.md#screen-members) | 登録済みの利用者と管理者権限を確認・管理します。 |
 | [`#/members/create`](../screens.md#screen-members/create) | 新しい利用者の情報を入力してポータルに招待します。 |
+| [`#/members/manage/…`](../screens.md#screen-members/manage/) | 対象の利用者の管理者権限とアカウントを管理します。 |
 | [`#/metadata/…`](../screens.md#screen-metadata/) | メタデータ項目の表示名や選択肢の公開範囲を設定します。 |
 | [`#/projects/create`](../screens.md#screen-projects/create) | 新しいプロジェクトの情報を入力して登録します。 |
 
@@ -163,12 +164,13 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | 画面パス（画面仕様書） | 画面の役割 |
 | --- | --- |
 | [`#/alerts`](../screens.md#screen-alerts) | 監視対象に設定した利用件数のルールを確認・管理します。 |
-| [`#/alerts/create`](../screens.md#screen-alerts/create) | 監視する対象と通知条件を指定し、利用件数のルールを登録します。 |
+| [`#/alerts/create`](../screens.md#screen-alerts/create) | 監視する対象と通知条件を指定し、利用件数のアラートを設定を登録します。 |
 | [`#/api/…`](../screens.md#screen-api/) | APIの仕様、利用条件、操作ごとの呼び出し方法を確認します。 |
 | [`#/apply/…`](../screens.md#screen-apply/) | 利用する環境と目的を指定して、APIの利用を申請します。 |
 | [`#/attributes/…`](../screens.md#screen-attributes/) | 選んだ属性の値を確認します。 |
 | [`#/audit`](../screens.md#screen-audit) | 申請や承認などの業務操作を検索し、履歴を確認します。 |
 | [`#/catalog`](../screens.md#screen-catalog) | 用途や条件からAPIを検索し、利用したい商品の詳細を開きます。 |
+| [`#/chat`](../screens.md#screen-chat) | チャットで質問し、目的に合ったAPIを探します。 |
 | [`#/console`](../screens.md#screen-console) | HTTPメソッドと送信先を指定してリクエストを送り、応答を確認します。 |
 | [`#/console-history`](../screens.md#screen-console-history) | APIクライアントで実行したリクエストの履歴を確認します。 |
 | [`#/console/…`](../screens.md#screen-console/) | 選んだAPIをクライアントで開き、リクエストを実行します。 |
@@ -180,7 +182,7 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | [`#/departments/monitor/…`](../screens.md#screen-departments/monitor/) | 選んだ部署のAPI利用状況と制限を確認します。 |
 | [`#/guide`](../screens.md#screen-guide) | 目的に合った操作ガイドを探します。 |
 | [`#/guide/…`](../screens.md#screen-guide/) | 選んだガイドで手順と画面例を確認し、操作先を開きます。 |
-| [`#/home`](../screens.md#screen-home) | チャットで質問し、目的に合ったAPIを探します。 |
+| [`#/home`](../screens.md#screen-home) | 利用・提供・管理の作業と、自分の通知を確認します。 |
 | [`#/inbox`](../screens.md#screen-inbox) | 利用目的と環境を確認し、チームに届いた申請を判断します。 |
 | [`#/inquiries`](../screens.md#screen-inquiries) | 問い合わせと回答を確認し、対応状況を追跡します。 |
 | [`#/inquiries/create`](../screens.md#screen-inquiries/create) | 問い合わせの内容を入力して送信します。 |

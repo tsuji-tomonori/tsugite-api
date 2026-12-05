@@ -21,6 +21,7 @@ def profile(*, admin: bool = False, owner: bool = False, auditor: bool = False) 
         "allowed_screens": [
             "catalog",
             "home",
+            "chat",
             "guide",
             "guide/",
             "console",

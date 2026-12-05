@@ -284,7 +284,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     page.get_by_role("button", name="利用チーム", exact=True).click()
                     navigate(page, "APIカタログ")
                     page.get_by_role("link", name="配送見積API").click()
-                    docs = page.get_by_role("heading", name="API Docs", exact=True).locator("..")
+                    docs = page.get_by_role("heading", name="API仕様", exact=True).locator("..")
                     preview = docs.get_by_text("模擬実行（送信しない）", exact=True)
                     preview.click()
                     for status, expected in (
@@ -589,6 +589,6 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             request.node.user_properties.append(
                 (
                     "finding",
-                    "ブラウザーのAPI Docsで個人キーを選び、パス・クエリ・JSON本文を入力。HTTPS接続先で受け取った3個に対し1,050円を計算。応答と接続先のリクエストIDを照合し、キー失効後の転送が0件であることを確認。",
+                    "ブラウザーのAPI仕様で個人キーを選び、パス・クエリ・JSON本文を入力。HTTPS接続先で受け取った3個に対し1,050円を計算。応答と接続先のリクエストIDを照合し、キー失効後の転送が0件であることを確認。",
                 )
             )

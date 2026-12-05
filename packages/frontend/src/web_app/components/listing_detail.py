@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
@@ -16,6 +17,7 @@ from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
 from runtime.portal_ui import ctx
+from runtime.request_history import console_url
 
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field
@@ -113,7 +115,7 @@ def download_sdk(asset: dict[str, Any]) -> None:
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
     with t.div(classes="btn-grouping"):
-        btn("内容を編集", go, "edit/" + a["id"], intent="view")
+        btn("内容を編集", go, "edit/" + a["id"], intent="execute" if a["published"] else "view")
         if not a["published"] and not a.get("publication_stage"):
             btn("公開申請する", publication, a, intent="execute")
     with operation_area("掲載の取下げ・削除"):
@@ -131,11 +133,49 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
     """利用申請と定義の取得を案内する。"""
     with t.div(classes="btn-grouping docs-actions"):
         active = active_applications(a, rights, me["subject"])
-        if active:
-            t.a("申請の状況を確認する", href="#/mine", classes=button_classes("view"))
-        if a["published"] and any(target not in active for target in application_targets(a, me)):
-            label = "別の環境・申請対象を選ぶ" if active else "利用申請へ進む"
-            t.a(label, href="#/apply/" + a["id"], classes=button_classes("view"))
+        provider = ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
+        primary = "view" if provider else "execute"
+        targets = set(application_targets(a, me))
+        rejected = {}
+        for row in rights:
+            target = (row["project"], bool(row.get("subject")), row["environment"])
+            if (
+                row["asset_id"] == a["id"]
+                and row["status"] == "rejected"
+                and (row.get("applicant") or row.get("subject")) == me["subject"]
+                and target in targets
+                and target not in active
+            ):
+                rejected.setdefault(target, row)
+        for (project, personal, env), status in active.items():
+            if (project, personal, env) not in targets:
+                continue
+            label = f"{project}・{'個人' if personal else '共有'}・{LABEL.get(env, env)}"
+            if status == "approved" and not a.get("suspended"):
+                t.a(
+                    label + "で試す",
+                    href="#/" + console_url(a["id"], "", env, project),
+                    classes=button_classes(primary),
+                )
+            elif status == "pending":
+                t.a(label + "の審査状況を確認する", href="#/mine", classes=button_classes(primary))
+        for (project, personal, env), row in rejected.items():
+            if a["published"]:
+                label = f"{project}・{'個人' if personal else '共有'}・{LABEL.get(env, env)}"
+                if row.get("decision_reason"):
+                    t.p(label + "の却下理由　" + row["decision_reason"])
+                t.a(
+                    label + "の内容を修正して再申請",
+                    href="#/apply/" + a["id"] + "?" + urlencode({"reapply": row["id"]}),
+                    classes=button_classes(primary),
+                )
+        if a["published"] and targets.difference(active, rejected):
+            label = "別の環境・申請対象を選ぶ" if active or rejected else "利用申請へ進む"
+            t.a(
+                label,
+                href="#/apply/" + a["id"],
+                classes=button_classes("view" if active or rejected else primary),
+            )
         if a["published"] and a.get("releases"):
             t.button(
                 "Python SDKをダウンロード",
@@ -146,7 +186,7 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",
-            classes=button_classes("execute"),
+            classes=button_classes("view"),
             on_click=lambda event: download_spec(a),
         )
 
@@ -175,7 +215,7 @@ def detail_page() -> None:
 
     if a.get("publication_stage"):
         t.p(product_views.publication_status(a))
-    if a.get("can_review_publication"):
+    if a.get("can_review_publication") and not str(ctx.get("api_list_origin", "")).startswith("tasks/"):
         t.p(a.get("publication_guidelines", ""), classes="terms-text")
         product_views.review_node_field(a, True)
         field(

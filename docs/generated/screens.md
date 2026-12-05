@@ -2,7 +2,7 @@
 
 # 画面仕様書
 
-ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
+ログイン後の55画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
 
 ## ログイン
 
@@ -32,7 +32,7 @@
 **関連する操作例**
 
 - ［APIカタログ］の［キーワードで検索］に用途や操作名を入力します。環境を絞る場合は［詳細な検索条件］で［提供環境］を選び、［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
-- 一覧のAPI名を開き、［API Docs］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
+- 一覧のAPI名を開き、［API仕様］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
 
 <a name="screen-api/"></a>
 
@@ -40,16 +40,16 @@
 
 - 親画面　`#/catalog`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L154)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L194)
 - 初期読込　[詳細・権限・利用申請を読み込む。](../../packages/frontend/src/web_app/actions/listing_data.py#L74)
 
 **関連する操作例**
 
 - APIの詳細で［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［API Docs］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API Docsからリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API Docsからリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 利用できる認証情報がある場合は［認証して実行］を押します。 API Docsからリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API Docsからリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- ［API仕様］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API仕様からリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API仕様からリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 利用できる認証情報がある場合は［認証して実行］を押します。 API仕様からリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API仕様からリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
 - 公開範囲を限定するときは下書きで保存し、詳細画面の［公開範囲と承認ルール］を設定してから［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
 - ［公開範囲と承認ルール］を開きます。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 公開先を絞る・承認を自動化する・手順1（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
 - 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 公開先を絞る・承認を自動化する・手順2（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
@@ -74,6 +74,14 @@
 - 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
 - 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 APIを探して利用を申請する・手順5（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
 
+<a name="screen-chat"></a>
+
+### チャット　`#/chat`
+
+- メニュー　チャット
+- 閲覧権限　[member](apis/authorization.md#member)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/chat.py) · [描画](../../packages/frontend/src/web_app/pages/discover/chat.py#L11)
+
 <a name="screen-guide"></a>
 
 ### 使い方ガイド　`#/guide`
@@ -93,11 +101,11 @@
 
 <a name="screen-home"></a>
 
-### チャット　`#/home`
+### ホーム　`#/home`
 
-- メニュー　チャット
+- メニュー　ホーム
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/pages/discover/home.py#L11)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/pages/discover/home.py#L9)
 
 ## APIを使う
 
@@ -202,7 +210,7 @@
 
 - メニュー　届いた申請
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L147)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L149)
 - 初期読込　[提出済みまたは受信した申請を取得する。](../../packages/frontend/src/web_app/actions/requests.py#L56)
 
 **関連する操作例**
@@ -278,7 +286,7 @@
 
 - メニュー　自分の申請
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L25)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [描画](../../packages/frontend/src/web_app/components/requests.py#L27)
 - 初期読込　[提出済みまたは受信した申請を取得する。](../../packages/frontend/src/web_app/actions/requests.py#L56)
 
 **関連する操作例**
@@ -287,7 +295,7 @@
 - ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 申請の結果を確認する・取り下げる・手順2（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
 - ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
 - 承認待ちの行で［取下げ理由］を入力し、［申請を取り下げる］を押します。確認画面で対象のAPIを確かめて取り下げます。 申請の結果を確認する・取り下げる・手順4（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
-- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API Docsからリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API仕様からリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
 
 <a name="screen-notifications"></a>
 
@@ -319,7 +327,7 @@
 - メニュー　自分の対応待ち
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_board.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L144)
-- 初期読込　[閲覧者に許可された申請と問い合わせを一緒に取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L13)
+- 初期読込　[閲覧者に許可された申請と問い合わせを一緒に取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L14)
 
 <a name="screen-tasks/"></a>
 
@@ -328,7 +336,7 @@
 - 親画面　`#/tasks`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L111)
-- 初期読込　[直接開いたタスクを現在の閲覧権限で取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L23)
+- 初期読込　[直接開いたタスクを現在の閲覧権限で取得する。](../../packages/frontend/src/web_app/actions/task_board.py#L34)
 
 ## 組織・管理
 
@@ -343,13 +351,13 @@
 
 **関連する操作例**
 
-- ［アラート］の［利用件数のルール］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 呼び出し回数が上限に達したら通知する・手順1（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
+- ［アラート］の［利用件数のアラートを設定］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 呼び出し回数が上限に達したら通知する・手順1（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
 - 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 呼び出し回数が上限に達したら通知する・手順2（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
 - ［ルールを保存］を押します。保存時にカウンターがリセットされます。 呼び出し回数が上限に達したら通知する・手順3（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
 
 <a name="screen-alerts/create"></a>
 
-### 利用件数のルール　`#/alerts/create`
+### 利用件数のアラートを設定　`#/alerts/create`
 
 - 親画面　`#/alerts`
 - 閲覧権限　[member](apis/authorization.md#member)
@@ -514,7 +522,6 @@
 - ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
 - 所属プロジェクトを選び、［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
 - ［登録ユーザー］で追加したアドレスと所属を確認します。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
-- 管理を担当する人の行で［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
 
 <a name="screen-member-profile/"></a>
 
@@ -533,6 +540,19 @@
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_invite.py) · [描画](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L15)
 - 初期読込　[招待時に選択できる所属先を取得する。](../../packages/frontend/src/web_app/pages/organization/member_invite.py#L10)
+
+<a name="screen-members/manage/"></a>
+
+### ユーザーの管理　`#/members/manage/…`
+
+- 親画面　`#/members`
+- 閲覧権限　[admin](apis/authorization.md#admin)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [描画](../../packages/frontend/src/web_app/pages/organization/member_management.py#L21)
+- 初期読込　[詳細を開くたびに対象と管理者権限を再確認する。](../../packages/frontend/src/web_app/pages/organization/member_management.py#L13)
+
+**関連する操作例**
+
+- 対象の［権限・アカウントの詳細］を開き、［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py)
 
 <a name="screen-metadata"></a>
 

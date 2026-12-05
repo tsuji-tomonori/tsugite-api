@@ -21,12 +21,13 @@ def test_manage_admin_role(tmp_path, request):
         page.get_by_role("button", name="管理者", exact=True).click()
         menu(page, "ユーザー管理")
         row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name="provider"))
-        guide_page(row.get_by_role("button", name="管理者権限を付与"), "member-4")
-        row.get_by_role("button", name="管理者権限を付与").click()
-        expect(row.get_by_role("cell", name="あり", exact=True)).to_be_visible()
+        row.get_by_role("link", name="権限・アカウントの詳細").click()
+        guide_page(page.get_by_role("button", name="管理者権限を付与"), "member-4")
+        page.get_by_role("button", name="管理者権限を付与").click()
+        expect(page.get_by_text("管理者権限　あり", exact=True)).to_be_visible()
         capture_image(
             request.node, "admin-roles", page, "multiple-admins", "二人の管理者に権限ありと表示"
         )
-        row.get_by_role("button", name="管理者権限を剥奪").click()
-        expect(row.get_by_role("cell", name="なし", exact=True)).to_be_visible()
+        page.get_by_role("button", name="管理者権限を剥奪").click()
+        expect(page.get_by_text("管理者権限　なし", exact=True)).to_be_visible()
         browser.close()

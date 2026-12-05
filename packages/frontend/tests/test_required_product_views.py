@@ -1007,7 +1007,13 @@ def test_existing_application_links(
     for status in ("withdrawn", "rejected", "revoked"):
         portal["rights"] = [{**grant, "status": status}]
         detail = render(portal_module("components.listing_detail").detail_page)[1]
-        assert "利用申請へ進む" in visible(detail)
+        if status == "rejected":
+            assert "内容を修正して再申請" in visible(detail)
+            assert "#/apply/s1?reapply=r1" in [
+                item.getAttribute("href") for item in detail.getElementsByTagName("a")
+            ]
+        else:
+            assert "利用申請へ進む" in visible(detail)
 
 
 def test_mock_responses_require_publication(portal_module: Module, product: dict[str, Any]) -> None:

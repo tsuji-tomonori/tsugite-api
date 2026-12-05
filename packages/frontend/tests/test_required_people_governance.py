@@ -197,7 +197,7 @@ def test_member_directory_and_invitation(portal_module: Module) -> None:
     row = content(row_with(dom, "mail@example.test"))
     for text in ("hayashi", "林明", "棚卸窓口", "stock"):
         assert text in row
-    assert not dom.getElementsByTagName("input")
+    assert [item.getAttribute("id") for item in dom.getElementsByTagName("input")] == ["member-prefix"]
     form = render(view.invite_form, ["stock"])[1]
     ids = {el.getAttribute("id") for el in form.getElementsByTagName("input")}
     assert {"member-email", "member-full-name", "member-display-name"} <= ids
@@ -333,6 +333,7 @@ def test_confirm_member_removal(
     service = portal_module("apis.organization")
     monkeypatch.setattr(portal_module("js").window, "confirm", lambda _: confirm, raising=False)
     monkeypatch.setattr(actions, "load", AsyncMock())
+    monkeypatch.setattr(actions, "go", AsyncMock())
     delete = AsyncMock(return_value={})
     monkeypatch.setattr(service, "remove_member", delete)
     asyncio.run(actions.member_remove(person("former", "suzuki", "former@example.test")))
@@ -362,7 +363,10 @@ def test_identify_members_without_optional_names(portal_module: Module) -> None:
     dom = render(view.members_view)[1]
     first = row_with(dom, "new@example.test")
     removed_row = row_with(dom, "retired@example.test")
-    assert any("削除" in content(b) for b in first.getElementsByTagName("button"))
+    assert not any("削除" in content(b) for b in first.getElementsByTagName("button"))
+    assert any(
+        a.getAttribute("href") == "#/members/manage/u-active" for a in first.getElementsByTagName("a")
+    )
     assert "suzuki" in content(first) and "利用者" not in content(first)
     assert "yamada" in content(removed_row) and "提供者" not in content(removed_row)
 
