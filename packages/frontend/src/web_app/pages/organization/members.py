@@ -33,12 +33,12 @@ SCREENS = (
         group="組織・管理",
         order=50,
         examples={
-            "member": lambda: invite_form([example.PROJECT["id"]], expanded=True),
+            "member": lambda: invite_form([example.PROJECT["id"]]),
             "registered": lambda: member_rows(
                 [{**example.USER, "username": "reader@example.com", "project": example.PROJECT["name"]}],
                 "admin",
             ),
         },
-        purpose="利用者を招待し、登録状況や管理者権限を管理します。",
+        purpose="登録済みの利用者と管理者権限を確認・管理します。",
     ),
 )

@@ -12,9 +12,9 @@ from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.member_identity import full_name_cell, person_label
-from components.workspace_views import link, url
+from components.workspace_views import url
 
 
 def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:

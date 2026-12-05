@@ -61,8 +61,23 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             page.add_style_tag(
                 content="#credential-value-secret,#credential-value-token{color:transparent!important}"
             )
+            create = page.get_by_role("link", name="APIキーを作成", exact=True)
+            create.click()
+            expect(page).to_have_url(url + "/#/keys/create")
+            expect(page.get_by_role("heading", name="APIキー一覧")).to_have_count(0)
+            page.get_by_role("button", name="発行条件を確認").click()
+            page.get_by_label("APIキーの名前").fill("中止したキー")
+            page.get_by_role("link", name="キャンセル").click()
+            expect(page).to_have_url(url + "/#/keys")
+            expect(page.get_by_label("発行先プロジェクト")).to_have_count(0)
+            expect(page.get_by_text("中止したキー")).to_have_count(0)
+            page.go_back()
+            expect(page.get_by_label("発行先プロジェクト")).to_be_visible()
+            expect(page.get_by_label("APIキーの名前")).to_have_count(0)
+            page.go_forward()
+            expect(create).to_be_visible()
             for mode, label in result_labels.items():
-                page.locator("summary").filter(has_text="APIキーを作成").click()
+                page.get_by_role("link", name="APIキーを作成", exact=True).click()
                 page.get_by_label("発行先プロジェクト").select_option("finance")
                 if mode == "bearer":
                     guide_image(page.get_by_role("button", name="発行条件を確認"), "credential-1")
@@ -154,7 +169,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             )
             guide_image(page.get_by_role("rowheader", name="試用トークン", exact=True), "keys-1")
             page.set_viewport_size({"width": 1440, "height": 1440})
-            guide_image(page.locator("summary").filter(has_text="APIキーを作成"), "keys-3")
+            guide_image(page.get_by_role("link", name="APIキーを作成", exact=True), "keys-3")
             capture(page, "credentials", "短期Bearer・アプリ・システム認証の一覧と対象操作、更新条件")
             live = page.get_by_role("row").filter(
                 has=page.get_by_role("rowheader", name="試用トークン", exact=True)

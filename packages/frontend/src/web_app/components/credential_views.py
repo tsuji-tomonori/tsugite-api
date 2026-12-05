@@ -13,7 +13,8 @@ from content.input_rules import input_rule
 from js import document, window
 from puepy import t
 
-from components.list_layout import disclosure, result_table
+from components.controls import link
+from components.list_layout import result_table
 from components.member_identity import person_label
 
 MODES = {
@@ -238,6 +239,7 @@ def render_form(
                 raise client.InputError("利用者を1人以上選んでください")
         if not val("cred-name"):
             raise client.InputError("APIキーの名前を入力してください")
+        issuer = ctx["me"]["subject"]
         result = await access_api.issue(
             {
                 "name": val("cred-name"),
@@ -251,9 +253,12 @@ def render_form(
                 "users": people,
             }
         )
-        remember(ctx, result, mode)
         ctx.pop("credential_options", None)
-        await reload()
+        try:
+            await reload()
+        finally:
+            if (ctx.get("me") or {}).get("subject") == issuer:
+                remember(ctx, result, mode)
         ctx["message"] = "APIキーを発行しました"
 
     t.h3("認証方式と利用条件")
@@ -359,9 +364,41 @@ def remember(ctx: dict[str, Any], result: dict[str, Any], mode: str) -> None:
     }
 
 
-def credentials_view(
+def creation_form(
     ctx: dict[str, Any],
     field: Callable[..., None],
+    btn: Callable[..., object],
+    reload: Callable[[], Awaitable[None]],
+    projects: Sequence[tuple[str, str]],
+) -> None:
+    """プロジェクトを選び、その発行条件を入力する。"""
+    owner = ctx["me"]["subject"]
+    named = dict(projects)
+    opts = ctx.get("credential_options", {})
+    loaded = opts.get("owner") == owner and opts.get("project") in named
+
+    async def prepare() -> None:
+        selected = val("credential-project")
+        response = await access_api.options(selected)
+        ctx["credential_options"] = {"owner": owner, "project": selected, "data": response}
+
+    if not projects:
+        t.p("発行先のプロジェクトがありません。")
+        return
+    field(
+        "発行先プロジェクト",
+        "credential-project",
+        options=projects,
+        text=opts["project"] if loaded else "",
+    )
+    btn("発行条件を確認", prepare, intent="view")
+    if loaded:
+        t.p("発行先　" + named[opts["project"]], classes="muted")
+        render_form(ctx, opts["project"], opts["data"], field, btn, reload)
+
+
+def credentials_view(
+    ctx: dict[str, Any],
     btn: Callable[..., object],
     reload: Callable[[], Awaitable[None]],
     projects: Sequence[tuple[str, str]],
@@ -405,15 +442,6 @@ def credentials_view(
             t.p("この表示を閉じる前に、必要な値を保管してください。")
             btn("秘密の表示を閉じる", clear, intent="view")
     named = dict(projects)
-    opts = ctx.get("credential_options", {})
-    loaded = opts.get("owner") == owner and opts.get("project") in named
-
-    async def prepare() -> None:
-        selected = val("credential-project")
-        response = await access_api.options(selected)
-        ctx["credential_options"] = {"owner": owner, "project": selected, "data": response}
-        ctx.pop("issued_key", None)
-
     rows = ctx.get("keys", [])
     t.p(
         "新しく発行したAPIキーは失効まで使えます。呼び出しには有効期限のあるアクセストークンを使い、期限に合わせて再取得してください。"
@@ -421,17 +449,7 @@ def credentials_view(
     with t.div(classes="list-tools"):
         t.h2("APIキー一覧")
         if projects:
-            with disclosure("APIキーを作成", expanded=loaded):
-                field(
-                    "発行先プロジェクト",
-                    "credential-project",
-                    options=projects,
-                    text=opts["project"] if loaded else "",
-                )
-                btn("発行条件を確認", prepare, intent="view")
-                if loaded:
-                    t.p("発行先　" + named[opts["project"]], classes="muted")
-                    render_form(ctx, opts["project"], opts["data"], field, btn, reload)
+            link("APIキーを作成", "keys/create", button=True)
 
     if not rows:
         t.p("表示できるAPIキーはありません。", classes="empty")

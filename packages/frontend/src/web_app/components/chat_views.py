@@ -72,9 +72,7 @@ def home(
     key = log["request_id"] if log else None
     if ctx.get(state_key, {}).get("request_id") != key:
         ctx.pop(state_key, None)
-    state: dict[str, Any] = ctx.setdefault(
-        state_key, {"turns": [], "busy": False, "contact": False, "request_id": key}
-    )
+    state: dict[str, Any] = ctx.setdefault(state_key, {"turns": [], "busy": False, "request_id": key})
     prefix = f"リクエストID　{key}\n" if log else ""
     turns = state["turns"]
 
@@ -124,8 +122,6 @@ def home(
             state.pop("task", None)
             turn["reply"] = reply
             state["busy"] = False
-            if reply["kind"] == "contact":
-                state["contact"] = True
             refresh(render, path)
 
     def submit(event: Any) -> None:
@@ -142,12 +138,6 @@ def home(
 
         return submit_suggestion
 
-    def contact(event: Any) -> None:
-        state["contact"] = not state["contact"]
-        refresh(render, path)
-        if state["contact"]:
-            document.getElementById("inquiry-question").focus()
-
     async def send_inquiry(question: str, turn: dict[str, Any] | None = None) -> None:
         draft = state if turn is None else turn
         if draft.get("sending") or (turn is not None and turn.get("receipt")):
@@ -163,7 +153,7 @@ def home(
             if turn is not None:
                 turn["receipt"] = receipt
             else:
-                state.update(contact=False, receipt=receipt)
+                state["receipt"] = receipt
                 turns.append(
                     {
                         "question": question,
@@ -274,13 +264,10 @@ def home(
                 )
             t.button("送信", type="submit", disabled=state["busy"], classes=button_classes("execute"))
         with t.div(classes="chat-actions"):
-            t.button(
+            t.a(
                 "運営に問い合わせる",
-                type="button",
+                href="#/"
+                + (path.replace("view=chat", "view=inquiry") if log else "inquiries/create?from=home"),
                 classes=button_classes("view"),
-                on_click=contact,
-                aria_expanded="true" if state["contact"] else "false",
             )
             t.a("自分の問い合わせ", href="#/inquiries")
-        if state["contact"]:
-            inquiry_form(state, submit_inquiry, max_length=2000 - len(prefix))

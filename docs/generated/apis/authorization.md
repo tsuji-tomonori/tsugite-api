@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 84操作と画面 48件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 84操作と画面 53件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -30,7 +30,8 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 | --- | --- |
 | [`#/departments/create`](../screens.md#screen-departments/create) | 新しい部署の情報を入力して登録します。 |
 | [`#/member-profile/…`](../screens.md#screen-member-profile/) | 選んだ利用者のプロフィールを確認・編集します。 |
-| [`#/members`](../screens.md#screen-members) | 利用者を招待し、登録状況や管理者権限を管理します。 |
+| [`#/members`](../screens.md#screen-members) | 登録済みの利用者と管理者権限を確認・管理します。 |
+| [`#/members/create`](../screens.md#screen-members/create) | 新しい利用者の情報を入力してポータルに招待します。 |
 | [`#/metadata/…`](../screens.md#screen-metadata/) | メタデータ項目の表示名や選択肢の公開範囲を設定します。 |
 | [`#/projects/create`](../screens.md#screen-projects/create) | 新しいプロジェクトの情報を入力して登録します。 |
 
@@ -161,7 +162,8 @@ permit(principal is User, action == Action::"member", resource is Portal);
 
 | 画面パス（画面仕様書） | 画面の役割 |
 | --- | --- |
-| [`#/alerts`](../screens.md#screen-alerts) | 監視対象と通知条件を設定し、アラートを管理します。 |
+| [`#/alerts`](../screens.md#screen-alerts) | 監視対象に設定した利用件数のルールを確認・管理します。 |
+| [`#/alerts/create`](../screens.md#screen-alerts/create) | 監視する対象と通知条件を指定し、利用件数のルールを登録します。 |
 | [`#/api/…`](../screens.md#screen-api/) | APIの仕様、利用条件、操作ごとの呼び出し方法を確認します。 |
 | [`#/apply/…`](../screens.md#screen-apply/) | 利用する環境と目的を指定して、APIの利用を申請します。 |
 | [`#/attributes/…`](../screens.md#screen-attributes/) | 選んだ属性の値を確認します。 |
@@ -180,14 +182,17 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | [`#/guide/…`](../screens.md#screen-guide/) | 選んだガイドで手順と画面例を確認し、操作先を開きます。 |
 | [`#/home`](../screens.md#screen-home) | チャットで質問し、目的に合ったAPIを探します。 |
 | [`#/inbox`](../screens.md#screen-inbox) | 利用目的と環境を確認し、チームに届いた申請を判断します。 |
-| [`#/inquiries`](../screens.md#screen-inquiries) | 問い合わせを送り、回答と対応状況を確認します。 |
-| [`#/keys`](../screens.md#screen-keys) | APIキーなどの認証情報を発行し、有効な認証情報を管理します。 |
+| [`#/inquiries`](../screens.md#screen-inquiries) | 問い合わせと回答を確認し、対応状況を追跡します。 |
+| [`#/inquiries/create`](../screens.md#screen-inquiries/create) | 問い合わせの内容を入力して送信します。 |
+| [`#/keys`](../screens.md#screen-keys) | 発行済みのAPIキーや認証情報を一覧し、更新や失効を管理します。 |
+| [`#/keys/create`](../screens.md#screen-keys/create) | 利用先や有効期限などを指定してAPIキーや認証情報を作成します。 |
 | [`#/logs`](../screens.md#screen-logs) | APIの呼び出し履歴を検索し、対象のリクエストを開きます。 |
 | [`#/logs/…`](../screens.md#screen-logs/) | 1件のAPI呼び出しについて、結果とリクエストの詳細を確認します。 |
 | [`#/metadata`](../screens.md#screen-metadata) | 登録されているメタデータ項目を一覧で確認します。 |
 | [`#/metrics`](../screens.md#screen-metrics) | API呼び出しの件数や応答時間を条件別に集計して確認します。 |
 | [`#/mine`](../screens.md#screen-mine) | 利用申請のステータスと承認経路を確認できます。 |
 | [`#/notifications`](../screens.md#screen-notifications) | 届いた通知を確認し、関連する操作を開きます。 |
+| [`#/notifications/create`](../screens.md#screen-notifications/create) | 通知先と本文を指定して利用者に通知を送ります。 |
 | [`#/profile`](../screens.md#screen-profile) | 自分のプロフィールを確認・編集します。 |
 | [`#/projects`](../screens.md#screen-projects) | プロジェクトを一覧し、対象を選んで詳細を開きます。 |
 | [`#/projects/…`](../screens.md#screen-projects/) | 選んだプロジェクトの情報と所属状況を確認します。 |

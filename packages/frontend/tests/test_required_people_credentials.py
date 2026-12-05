@@ -176,8 +176,11 @@ def test_key_directory_explains_each_method(portal_module: Module) -> None:
     dom = render(keys.keys_view)[1]
     tables = dom.getElementsByTagName("table")
     assert len(tables) == 1 and tables[0].getAttribute("aria-label") == "APIキー一覧"
-    summaries = [content(el) for el in dom.getElementsByTagName("summary")]
-    assert summaries.count("APIキーを作成") == 1
+    assert any(
+        a.getAttribute("href") == "#/keys/create" and content(a) == "APIキーを作成"
+        for a in dom.getElementsByTagName("a")
+    )
+    assert not dom.getElementsByTagName("select")
     assert "従来のAPIキー" not in content(dom)
     for mode in ("bearer", "app", "system"):
         row = content(row_with(dom, f"棚卸-{mode}"))
@@ -245,7 +248,7 @@ def test_manage_issued_credential(
 
     refresh = AsyncMock()
     projects = [("stock", "在庫管理")]
-    render(views.credentials_view, ui.ctx, controls.field, buttons, refresh, projects)
+    render(views.credentials_view, ui.ctx, buttons, refresh, projects)
     buttons.click(button)
     perform.assert_awaited_once_with(f"key-{mode}")
     page = portal_module("components.keys")
@@ -280,10 +283,10 @@ def test_refresh_project_conditions(portal_module: Module, monkeypatch: pytest.M
 
     projects = [("stock", "在庫管理")]
     reload = AsyncMock()
-    render(views.credentials_view, ui.ctx, controls.field, buttons, reload, projects)
+    render(views.creation_form, ui.ctx, controls.field, buttons, reload, projects)
     buttons.click("発行条件を確認")
     request.assert_awaited_once_with("stock")
-    dom = render(views.credentials_view, ui.ctx, controls.field, buttons, reload, projects)[1]
+    dom = render(views.creation_form, ui.ctx, controls.field, buttons, reload, projects)[1]
     for label in ("在庫照会", "GET /items", "配送本部", "20分"):
         assert label in content(dom)
 

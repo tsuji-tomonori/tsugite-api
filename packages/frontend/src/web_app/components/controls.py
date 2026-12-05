@@ -9,6 +9,7 @@ from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from puepy import t
 from puepy.core import Tag
+from routing.portal_navigation import go
 from runtime.portal_ui import action
 
 
@@ -25,6 +26,12 @@ def btn(
         classes=button_classes(intent),
         **({"on_click": action(fn, *args)} if fn is not None else {}),
     )
+
+
+def link(label: str, path: str, *, button: bool = False) -> None:
+    """ポータル画面へのリンクを描画する。"""
+    attrs = {"classes": button_classes("view")} if button else {}
+    t.a(label, href="#/" + path, on_click=action(go, path), **attrs)
 
 
 def field(

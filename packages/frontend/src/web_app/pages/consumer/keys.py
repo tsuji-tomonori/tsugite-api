@@ -29,7 +29,6 @@ def example_list(mode: str = "bearer") -> None:
             "workspace": {"admin": False, "leads": []},
             "keys": [{**example.CREDENTIAL, "mode": mode}],
         },
-        field,
         btn,
         load,
         example.PROJECTS,
@@ -46,12 +45,15 @@ SCREENS = (
         order=20,
         examples={
             "keys": example_list,
+            "credential-project": lambda: credential_views.creation_form(
+                {"me": example.USER}, field, btn, load, example.PROJECTS
+            ),
             "credential": lambda: credential_views.render_form(
                 {"me": example.USER}, example.PROJECT["id"], example.OPTIONS, field, btn, load
             ),
             "rotate": example_list,
             "app-key": lambda: example_list("app"),
         },
-        purpose="APIキーなどの認証情報を発行し、有効な認証情報を管理します。",
+        purpose="発行済みのAPIキーや認証情報を一覧し、更新や失効を管理します。",
     ),
 )

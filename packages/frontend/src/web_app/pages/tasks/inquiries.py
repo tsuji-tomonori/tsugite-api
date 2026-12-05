@@ -12,6 +12,6 @@ SCREENS = (
         load_inquiries,
         group="タスク",
         order=30,
-        purpose="問い合わせを送り、回答と対応状況を確認します。",
+        purpose="問い合わせと回答を確認し、対応状況を追跡します。",
     ),
 )
