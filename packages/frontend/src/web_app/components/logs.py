@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from actions.logs import PAGE_SIZE, can_audit, detail_path, download_logs, log_page
 from content.access_log_display import detail_fields, local_time, result_label
 from content.portal_labels import DEVICE_TIME
@@ -19,6 +21,12 @@ from components.list_layout import download_button
 def request_link(request_id: str, path: str) -> None:
     """リクエストIDから呼び出しの詳細を開く。"""
     t.a(request_id, href="#/" + path, classes="mono")
+
+
+def follow_row(path: str, event: Any) -> None:
+    """行内の明示的なリンクやボタンに詳細遷移が重ならないようにする。"""
+    if not event.target.closest("a, button"):
+        action(go, path)(event)
 
 
 def logs_view(scope: str = "personal") -> None:
@@ -57,12 +65,13 @@ def logs_view(scope: str = "personal") -> None:
                         "操作",
                         "リクエストID",
                         "処理時間",
+                        *(("照合",) if scope == "audit" else ()),
                     ):
                         t.th(title, scope="col")
             with t.tbody():
                 for row in rows[:PAGE_SIZE]:
                     path = detail_path(row["request_id"], ctx["filters"]["unit"], audit=scope == "audit")
-                    with t.tr(on_click=action(go, path)):
+                    with t.tr(on_click=lambda event, target=path: follow_row(target, event)):
                         t.td(assets.get(row.get("asset_id", ""), row.get("asset_id")) or "未記録")
                         status = row["status"]
                         t.td(
@@ -77,6 +86,9 @@ def logs_view(scope: str = "personal") -> None:
                         with t.td():
                             request_link(row["request_id"], path)
                         t.td(f"{row['duration_ms']} ms")
+                        if scope == "audit":
+                            with t.td():
+                                btn("業務操作履歴で照合", trace_lookup, row["request_id"], intent="view")
     offset = ctx.get("log_offset", 0)
     with t.nav(classes="pager", aria_label="アクセスログのページ"):
         if offset:

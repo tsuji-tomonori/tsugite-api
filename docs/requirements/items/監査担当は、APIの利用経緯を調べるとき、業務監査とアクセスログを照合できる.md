@@ -23,7 +23,14 @@
 > Quint audit.auditLogTest — 監査画面は役割と呼び出し時点の帰属を照合する。
 > 実装検証 test_auditor_cross_checks_exports — 同じリクエストIDに属する実際のログと業務監査を突き合わせる。
 
+<!-- AC-03 -->
+監査担当はPC幅とスマートフォン幅のどちらでも、ログイン後ホームから5操作以内で既知のリクエストIDのHTTPステータスと同じIDの開始・終了を照合できる。
+
+> 実装検証 test_five_action_trace — 表示のみ：2件の呼び出しのうち選んだ1件の記録を照合する。
+
 ### 受入テスト
+
+- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -59,3 +66,4 @@
 - 2026-12-03 規則変更なし：業務操作履歴の表示時刻を、元の記録を東京時刻に換算した値と照合する。
 - 2026-12-04 AC-02 認可の要件から生成した同じ判定を単体と結合で再生する。
 - 2026-12-04 受入テスト「auditor_cross_checks_exports」で、マニュアルに掲載する操作時点の画面を撮影する。
+- 2026-12-05 AC-03 規則変更なし：既存の監査範囲で一覧から対象の業務操作を直接選べるようにした。
