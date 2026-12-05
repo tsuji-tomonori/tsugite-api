@@ -44,6 +44,7 @@ def test_region_and_quota_drift():
 def test_stack_and_policy_select_sources(tmp_path, monkeypatch):
     """テンプレートと許可操作から必要な公式表だけを読み、取得失敗時には掲載版を維持する。"""
     resources = {
+        "CDK": {"Type": "AWS::CDK::Metadata"},
         "Hook": {"Type": "Custom::Hook"},
         "Role": {
             "Type": "AWS::IAM::Role",
@@ -72,7 +73,7 @@ def test_stack_and_policy_select_sources(tmp_path, monkeypatch):
                 html = table(["Name", "Default", "Adjustable"], [[key, "7", "No"] for key in entries])
             sources[quotas.DOCS + path] = html
     page = quotas.document(resources, "ap-northeast-1", sources.__getitem__)
-    assert "2リソース" in page and "500 resources | 公式表に欄なし" in page
+    assert "3リソース" in page and "500 resources | 公式表に欄なし" in page
     assert "## KMS" in page and "IAM操作（kms）" in page and "| 7 | 不可 |" in page
     assert "## Lambda" not in page
     with pytest.raises(ValueError, match="NewService"):

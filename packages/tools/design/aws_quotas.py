@@ -56,7 +56,7 @@ def services(resources):
     used["CloudFormation"].add(f"スタック全体（{len(resources)}リソース）")
     for resource in resources.values():
         kind = resource["Type"]
-        if kind.startswith("AWS::"):
+        if kind.startswith("AWS::") and kind != "AWS::CDK::Metadata":
             used[kind.split("::")[1]].add(kind)
         if kind.startswith("AWS::IAM::"):
             properties = resource["Properties"]
