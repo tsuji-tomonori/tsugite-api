@@ -478,10 +478,9 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     trace = api.get(path, headers=call).raise_for_status().headers["x-request-id"]
     open_portal(api, page, "監査担当")
     navigate(page, "監査履歴")
-    page.locator("summary").filter(has_text="検索条件").click()
     guide_image(page.get_by_label("照合するリクエストID"), "logs-2")
     page.get_by_label("照合するリクエストID").fill(trace)
-    page.get_by_role("button", name="条件を適用").click()
+    page.get_by_role("button", name="IDで検索").click()
     row = page.get_by_role("row").filter(has_text=trace)
     expect(row).to_contain_text("200")
     guide_image(row, "logs-3")
@@ -492,7 +491,7 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     ]
     assert [(r["request_id"], r["actor"], r["status"]) for r in access] == [(trace, "consumer", 200)]
     capture(page, "access-export", "監査担当が保存したアクセス記録")
-    row.click()
+    row.get_by_role("link", name=trace).click()
     detail = page.get_by_role("table", name="呼び出しの詳細")
     for value in (trace, "consumer", "HTTP 200"):
         expect(detail).to_contain_text(value)
