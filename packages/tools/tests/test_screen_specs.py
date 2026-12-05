@@ -48,3 +48,8 @@ def test_screen_state_sources_and_components():
     assert "apis.session.me()" in row("profile", "me")
     assert "runtime.portal_shell.result_banner" in row("profile", "message")
     assert "apis.products.catalog()" not in str(tables["profile"])
+    assert "入力 chat-question" in row("home", "chat")
+    assert "apis.messages.wait_for_result()" in row("home", "chat")
+    assert "components.chat_views.show_result" in row("home", "chat")
+    assert "log_chat" not in row("home", "chat")
+    assert "URL location.hash.q" not in str(tables["profile"])

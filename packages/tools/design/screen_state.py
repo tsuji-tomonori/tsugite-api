@@ -8,6 +8,7 @@ from .screen_usage import NAVIGATION, UNKNOWN, WEB, ScreenCalls, registered_call
 
 # 通常の文字列や画面パスの確定値と区別し、既存の条件判定では未知として扱う。
 STATE = UNKNOWN + "辞書"
+REF = UNKNOWN + "別名 "
 KEY = UNKNOWN + "状態 "
 API = UNKNOWN + "応答 "
 INPUT = UNKNOWN + "入力 "
@@ -19,7 +20,10 @@ def field_values(values, field):
     fields = set()
     for source in values:
         if source == STATE:
-            fields.add(KEY + (field if isinstance(field, str) else "〈動的キー〉"))
+            key = field if isinstance(field, str) else "〈動的キー〉"
+            fields.update((KEY + key, REF + key))
+        elif source.startswith(REF):
+            fields.add(source)
         elif source.startswith(ORIGINS):
             if isinstance(field, str) and (source.endswith("()") or source == URL + "location.hash"):
                 source += "." + field
@@ -33,6 +37,20 @@ class StateCalls(ScreenCalls):
         self.writes = defaultdict(set)
         self.reads = defaultdict(set)
         self.displays = defaultdict(set)
+
+    def follow(self, name, args=(), captured=None, keywords=None):
+        if name == "routing.portal_navigation.go" and self.page != "共通":
+            return {UNKNOWN}
+        return super().follow(name, args, captured, keywords)
+
+    def fields(self, scope, values, key, env):
+        if isinstance(key, ast.Constant):
+            return field_values(values, key.value)
+        if isinstance(key, ast.Name):
+            names = self.value(scope, key, env)
+            if names and all(UNKNOWN not in n for n in names):
+                return set().union(*(field_values(values, name) for name in names))
+        return field_values(values, None)
 
     def condition(self, scope, node, env):
         if (
@@ -66,7 +84,7 @@ class StateCalls(ScreenCalls):
         if isinstance(node, ast.Await):
             return self.value(scope, node.value, env)
         if isinstance(node, ast.Subscript):
-            values = field_values(self.value(scope, node.value, env), literal(node.slice))
+            values = self.fields(scope, self.value(scope, node.value, env), node.slice, env)
             if values:
                 return values
         if isinstance(node, ast.Call):
@@ -77,8 +95,12 @@ class StateCalls(ScreenCalls):
                 return {API + target + "()"}
             if target in ("runtime.portal_ui.value", "js.document.getElementById") and node.args:
                 return {INPUT + (str(literal(node.args[0]) or ast.unparse(node.args[0])))}
-            if isinstance(node.func, ast.Attribute) and node.func.attr == "get" and node.args:
-                fields = field_values(self.value(scope, node.func.value, env), literal(node.args[0]))
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("get", "setdefault")
+                and node.args
+            ):
+                fields = self.fields(scope, self.value(scope, node.func.value, env), node.args[0], env)
                 if fields:
                     return fields
             if target in self.index.functions:
@@ -121,6 +143,12 @@ class StateCalls(ScreenCalls):
         elif isinstance(target, ast.Name):
             bindings[target.id] = self.value(scope, expr, env)
         elif isinstance(target, ast.Subscript):
+            refs = self.value(scope, target.value, env)
+            for ref in refs:
+                if ref.startswith(REF):
+                    self.write(
+                        scope, target.lineno, ref.removeprefix(REF), expr, self.value(scope, expr, env)
+                    )
             root = target
             while isinstance(root, ast.Subscript):
                 if STATE in self.value(scope, root.value, env):
@@ -150,10 +178,14 @@ class StateCalls(ScreenCalls):
                 continue
             if super().block(scope, [node], env, returns):
                 return True
-            env.update(bindings)
+            for key, values in bindings.items():
+                if env.get(key) != {"<組織パス>"}:
+                    env[key] = values
         return False
 
     def visit(self, scope, node, env):
+        if isinstance(node, ast.NamedExpr):
+            self.assign(scope, node.target, node.value, env, env)
         if isinstance(node, ast.Call):
             target = self.index.resolve(scope, node.func)
             if isinstance(node.func, ast.Attribute) and node.func.attr == "update":
@@ -166,6 +198,34 @@ class StateCalls(ScreenCalls):
                             kw.value,
                             self.value(scope, kw.value, env),
                         )
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr == "setdefault"
+                and len(node.args) == 2
+            ):
+                if STATE in self.value(scope, node.func.value, env):
+                    for source in self.value(scope, node, env):
+                        if source.startswith(KEY):
+                            self.write(
+                                scope,
+                                node.lineno,
+                                source.removeprefix(KEY),
+                                node.args[1],
+                                self.value(scope, node.args[1], env),
+                            )
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "append" and node.args:
+                for source in self.value(scope, node.func.value, env):
+                    if source.startswith(REF):
+                        item = node.args[0]
+                        self.write(
+                            scope,
+                            node.lineno,
+                            source.removeprefix(REF),
+                            item,
+                            self.value(scope, item, env),
+                        )
+                        if isinstance(item, ast.Name):
+                            env[item.id] = env.get(item.id, set()) | {source}
             if target.startswith("puepy.t.") or target == "components.controls.field":
                 args = [
                     *node.args,
@@ -238,6 +298,9 @@ def state_table(index, scans, shared):
         )
         displays[key].update(
             item for item in common.displays.get(key, ()) if item[0].startswith("runtime.portal_shell.")
+        )
+        reads[key].update(
+            item for item in common.reads.get(key, ()) if item[0].startswith("runtime.portal_shell.")
         )
     rows = [
         "| 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |",

@@ -66,7 +66,7 @@ def reading_guide(frontend, source_link):
         + f"`{build_frontend.DIST.relative_to(root)}` に集めます。",
         "",
         "各画面の表は入力欄ID・URL・APIクライアントの応答・その他の代入式から、"
-        "ブラウザの共有辞書 `ctx` のキーと、その値を描く部品へ順に読めます。"
+        "ブラウザの共有辞書 `ctx` のキーと、その値を描く部品へ順に読めます。入れ子の更新は最上位のキーにまとめます。"
         "「代入」と部品名から根拠の行を開けます。APIのHTTPメソッドとパスは"
         "[画面とAPIの対応表](apis/screen-usage.md)を参照してください。",
         "",
