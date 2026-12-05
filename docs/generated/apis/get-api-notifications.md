@@ -36,6 +36,7 @@ GET `/api/notifications`
 | --- | --- | --- | --- |
 | 未読通知件数 | unread | 必須 | 整数 |
 | 受信した通知の明細 | items | 必須 | 配列 / [受信通知の明細（Notice）](../db/schemas.md#notice) |
+| 通知に関連する商品（設定時のみ） | items[].asset_id | 任意 | 文字列 |
 | 通知の識別子 | items[].id | 必須 | 文字列 |
 | 通知の件名 | items[].title | 必須 | 文字列 |
 | 通知本文 | items[].body | 必須 | 文字列 |

@@ -10,6 +10,7 @@ SCREENS = (
         dashboard,
         group="APIを探す",
         order=15,
+        primary_action="本人に許可された作業の入口を選ぶ。兼務者は複数の業務を担当するため、役割別に入口を並べる。",
         purpose="利用・提供・管理の作業と、自分の通知を確認します。",
     ),
 )

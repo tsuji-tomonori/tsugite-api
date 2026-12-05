@@ -114,7 +114,11 @@ def download_sdk(asset: dict[str, Any]) -> None:
 
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
-    with t.div(classes="btn-grouping"):
+    with t.div(
+        classes="btn-grouping publication-actions"
+        if a["published"] and ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
+        else "btn-grouping"
+    ):
         btn("内容を編集", go, "edit/" + a["id"], intent="view")
         if not a["published"] and not a.get("publication_stage"):
             btn("公開申請する", publication, a, intent="execute")
@@ -226,7 +230,18 @@ def detail_page() -> None:
         btn("公開申請を承認", review_publication, a, True, intent="execute")
         with operation_area("公開申請の却下"):
             btn("公開申請を却下", review_publication, a, False, intent="danger")
+    if a.get("version_root"):
+        t.p("版を指定する呼び出し識別子　" + a["version_root"] + "~" + (a.get("slug") or a["id"]))
+    for environment, retirement in a.get("retirements", {}).items():
+        with t.section(classes="box"):
+            t.h2(LABEL.get(environment, environment) + "の提供終了予定")
+            t.p("旧版の終了日時　" + retirement["ends_at"])
+            t.a("移行先の版を開く", href="#/api/" + retirement["successor"])
     if a["owner"] in ctx["me"]["owners"]:
+        if a["published"]:
+            t.a("同じ商品の新版を登録", href="#/register?version_of=" + a["id"])
+        if a.get("version_root"):
+            t.a("旧版の提供終了を予約", href="#/version-retirement/" + a["id"])
         product_views.publication_progress(a)
         publication_actions(a)
         policy_form(

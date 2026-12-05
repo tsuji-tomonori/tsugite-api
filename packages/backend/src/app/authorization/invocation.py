@@ -9,6 +9,7 @@ from tsugite_db.models import Access, PortalKey
 from app.authorization.load import policies
 from app.core.auth import check_member
 from app.core.catalog import right_id
+from app.core.version_lifecycle import expired
 from app.core.workspace import allowed_audience, private_project, stopped
 
 SCHEMA = Schema.from_str(
@@ -53,3 +54,5 @@ def authorize(db, asset, project, environment, actor):
     )
     if not result.allowed or result.diagnostics.errors:
         raise HTTPException(403, "この環境での利用が許可されていません")
+    if expired(asset, environment):
+        raise HTTPException(410, "この環境での旧版の提供は終了しました")

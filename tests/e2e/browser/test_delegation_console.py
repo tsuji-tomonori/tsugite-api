@@ -11,6 +11,7 @@ from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
+from tests.support.screenshots import capture_screen
 
 
 def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -91,9 +92,12 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             leader.get_by_text("追加したユーザーでログイン").click()
             leader.get_by_label("登録メールアドレス").fill("lead@example.org")
             leader.get_by_role("button", name="このユーザーでログイン").click()
+            expect(leader.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
+            capture_screen(request.node, leader, "leader", "開始", "委任審査")
             navigate(leader, "届いた申請")
             expect(leader.get_by_text("個人申請　申請者 consumer")).to_be_visible()
             leader.get_by_label("承認・却下理由").fill("対象環境を再確認してください")
+            capture_screen(request.node, leader, "leader", "判断前", "委任審査")
             capture(leader, "delegate", "提供者から委任された企画部リーダーが、個人申請と利用目的を確認")
             leader.once(
                 "dialog",
@@ -110,6 +114,7 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
                 leader.get_by_role("button", name="却下", exact=True).click()
             assert decision.value.ok
             expect(leader.get_by_text("申請状態を更新しました")).to_be_visible()
+            capture_screen(request.node, leader, "leader", "完了", "委任審査")
             assert api.get(f"/api/invoke/{asset}/sandbox/finance/items", headers=user).status_code == 403
             api.put(
                 "/api/workspace/memberships",

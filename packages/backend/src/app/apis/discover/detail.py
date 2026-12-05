@@ -116,6 +116,8 @@ def detail(
         publication_guidelines=json.loads(a.publication_request)["guidelines"]
         if a.publication_request
         else "",
+        version_root=a.version_root,
+        retirements=json.loads(a.retirements or "{}"),
         suspended=bool(a.suspended),
         spec=(spec := asset_object(a, "spec")),
         yaml_text=dump_spec(spec) if a.spec.lstrip().startswith("{") else a.spec,

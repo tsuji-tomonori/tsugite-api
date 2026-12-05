@@ -62,5 +62,7 @@ class Register(ListingInput):
 
 #: APIをカタログへ新規登録する入力
 class NewListing(ListingInput):
+    #: 並行提供を開始する公開済みの既存商品
+    version_of: str | None = Field(None, min_length=1, max_length=32)
     #: 呼び出しURLで使う一意なAPI識別名
     slug: ApiSlug

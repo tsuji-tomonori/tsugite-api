@@ -1,7 +1,7 @@
 """通知と既読状態の応答型を定義する。"""
 
 from datetime import datetime
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 
 #: 通知の既読登録結果
@@ -24,6 +24,8 @@ class Badge(Unread):
 
 #: 受信通知の明細
 class Notice(TypedDict):
+    #: 通知に関連する商品（設定時のみ）
+    asset_id: NotRequired[str]
     #: 通知の識別子
     id: str
     #: 通知の件名

@@ -30,6 +30,7 @@ SCREENS = (
                 {**example.USER, "username": "reader@example.com"}, "admin"
             )
         },
+        primary_action="対象者の権限を確認して変更する。権限と在籍状態の変更は別々に確認する。",
         purpose="対象の利用者の管理者権限とアカウントを管理します。",
     ),
 )

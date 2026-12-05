@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 from tests.e2e.browser.test_workspace_console import menu
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_screen
 
 
 def test_manage_admin_role(tmp_path, request):
@@ -21,10 +21,13 @@ def test_manage_admin_role(tmp_path, request):
         page.get_by_role("button", name="管理者", exact=True).click()
         menu(page, "ユーザー管理")
         row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name="provider"))
+        capture_screen(request.node, page, "admin", "開始", "管理者権限")
         row.get_by_role("link", name="権限・アカウントの詳細").click()
         guide_page(page.get_by_role("button", name="管理者権限を付与"), "member-4")
-        page.get_by_role("button", name="管理者権限を付与").click()
+        capture_screen(request.node, page, "admin", "判断前", "管理者権限")
+        page.get_by_role("button", name="管理者権限を付与").press("Enter")
         expect(page.get_by_text("管理者権限　あり", exact=True)).to_be_visible()
+        capture_screen(request.node, page, "admin", "完了", "管理者権限")
         capture_image(
             request.node, "admin-roles", page, "multiple-admins", "二人の管理者に権限ありと表示"
         )

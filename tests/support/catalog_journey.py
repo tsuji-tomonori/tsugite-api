@@ -242,7 +242,7 @@ def catalog_journey(
             ) as invoked:
                 run.click()
             assert invoked.value.status == 200
-            output = item.get_by_text("HTTP 200", exact=False)
+            output = item.locator("pre[aria-live]").filter(has_text="HTTP 200")
             expect(output).to_contain_text("TS-01")
             expect(item.locator("pre").filter(has_text="curl")).to_contain_text(
                 "/invoke/stock-lookup/sandbox/finance/items/TS-01"

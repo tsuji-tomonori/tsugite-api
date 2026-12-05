@@ -51,6 +51,7 @@ POST `/api/apis`
 | 回答が必須か | offers[任意のキー].fields[].required | 任意 | 真偽値、既定値 `true` |
 | 申請で受理する回答の候補 | offers[任意のキー].fields[].allowed_values | 任意 | 配列 / 文字列、最小文字数 `1`、最大文字数 `500`、最大要素数 `100` |
 | 公開版の変更説明 | release_note | 任意 | 文字列、最大文字数 `2000`、既定値 `""` |
+| 並行提供を開始する公開済みの既存商品 | version_of | 任意 | 文字列、最小文字数 `1`、最大文字数 `32` または 空値 |
 | 呼び出しURLで使う一意なAPI識別名 | slug | 必須 | 文字列、最小文字数 `1`、最大文字数 `63`、正規表現 `"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"` |
 
 ## レスポンス
@@ -138,8 +139,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:39](../../../packages/backend/src/app/apis/provider/register.py#L39) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:110](../../../packages/backend/src/app/apis/provider/register.py#L110) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:119](../../../packages/backend/src/app/apis/provider/register.py#L119) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 並行提供する版が共有する元商品の識別子を設定 | version_root に代入 | [register:115](../../../packages/backend/src/app/apis/provider/register.py#L115) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |

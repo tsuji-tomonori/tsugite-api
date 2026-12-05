@@ -292,4 +292,12 @@ MUTATIONS = (
         '        conn.exec_driver_sql("GRANT USAGE ON SCHEMA public TO tsugite_app")',
         "packages/backend/tests/test_migrate.py::test_grants_public_tables_without_altering_the_schema",
     ),
+    Mutation(
+        "version-migration",
+        "旧版を終了日時と同時に呼べる",
+        "packages/backend/src/app/core/version_lifecycle.py",
+        "now() >= datetime.fromisoformat",
+        "now() > datetime.fromisoformat",
+        "packages/backend/tests/test_concurrent_versions.py::test_version_migration_preserves_isolation",
+    ),
 )

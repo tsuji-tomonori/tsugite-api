@@ -79,6 +79,7 @@ PORTAL = {
             "PUT /api/apis/{key}/policy",
             "PUT /api/apis/{key}/publication",
             "PUT /api/apis/{key}/traffic-limits/{environment}",
+            "PUT /api/apis/{key}/version-retirement/{environment}",
         ),
     ),
     "audit": Permission(
@@ -213,6 +214,7 @@ PORTAL = {
             "edit/",
             "inventory",
             "register",
+            "version-retirement/",
         ),
     ),
     "register": Permission(

@@ -2,7 +2,7 @@
 
 # 画面仕様書
 
-ログイン後の55画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
+ログイン後の56画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
 
 ## ログイン
 
@@ -24,6 +24,7 @@
 
 ### APIカタログ　`#/catalog`
 
+- 主操作　条件に合う商品の詳細を開く。
 - メニュー　APIカタログ
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L22)
@@ -38,9 +39,10 @@
 
 ### APIの詳細　`#/api/…`
 
+- 主操作　利用対象ごとに、未申請は利用申請、承認待ちは審査状況、承認済みは試行、却下後は再申請へ進む。複数の対象で権限・状態が異なる場合は対象ごとに案内する。提供一覧から来た担当者は商品の編集または公開申請に進む。
 - 親画面　`#/catalog`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L194)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L198)
 - 初期読込　[詳細・権限・利用申請を読み込む。](../../packages/frontend/src/web_app/actions/listing_data.py#L74)
 
 **関連する操作例**
@@ -103,6 +105,7 @@
 
 ### ホーム　`#/home`
 
+- 主操作　本人に許可された作業の入口を選ぶ。兼務者は複数の業務を担当するため、役割別に入口を並べる。
 - メニュー　ホーム
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/components/home.py#L8)
@@ -113,6 +116,7 @@
 
 ### APIクライアント　`#/console`
 
+- 主操作　選択した実行モードでリクエストを送る。
 - メニュー　APIクライアント
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/api_client.py) · [描画](../../packages/frontend/src/web_app/components/console.py#L189)
@@ -223,6 +227,7 @@
 
 ### 提供するAPI　`#/inventory`
 
+- 主操作　担当商品の詳細を開く。新規提供に限り登録へ進む。
 - メニュー　提供するAPI
 - 閲覧権限　[provider](apis/authorization.md#provider)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L22)
@@ -249,7 +254,7 @@
 - 親画面　`#/inventory`
 - 閲覧権限　[provider](apis/authorization.md#provider)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [描画](../../packages/frontend/src/web_app/components/listing_editor.py#L252)
-- 初期読込　[編集で選択できる部署とプロジェクトを取得する。](../../packages/frontend/src/web_app/actions/listing_editor.py#L166)
+- 初期読込　[編集で選択できる部署とプロジェクトを取得する。](../../packages/frontend/src/web_app/actions/listing_editor.py#L168)
 
 **関連する操作例**
 
@@ -258,6 +263,15 @@
 - 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 APIを下書き登録して公開する・手順4（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
 - OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 APIを下書き登録して公開する・手順5（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
 - 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 公開中のAPIの説明や仕様を変更する・手順2（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+
+<a name="screen-version-retirement/"></a>
+
+### 旧版の提供終了を予約　`#/version-retirement/…`
+
+- 親画面　`#/inventory`
+- 閲覧権限　[provider](apis/authorization.md#provider)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/version_retirement.py) · [描画](../../packages/frontend/src/web_app/components/version_retirement.py#L36)
+- 初期読込　[対象商品の現在の版と終了予定を取得する。](../../packages/frontend/src/web_app/components/version_retirement.py#L13)
 
 ## タスク
 
@@ -317,7 +331,7 @@
 
 - 親画面　`#/notifications`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L78)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L80)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
 <a name="screen-tasks"></a>
@@ -333,6 +347,7 @@
 
 ### タスク詳細　`#/tasks/…`
 
+- 主操作　現在の段階で担当する操作を選ぶ。承認と却下では結果が異なるため、却下時は理由と対象を確認する。
 - 親画面　`#/tasks`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/task_detail.py) · [描画](../../packages/frontend/src/web_app/components/task_board.py#L111)
@@ -512,6 +527,7 @@
 
 ### ユーザー管理　`#/members`
 
+- 主操作　対象者を検索して詳細を開く。
 - メニュー　ユーザー管理
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L45)
@@ -545,6 +561,7 @@
 
 ### ユーザーの管理　`#/members/manage/…`
 
+- 主操作　対象者の権限を確認して変更する。権限と在籍状態の変更は別々に確認する。
 - 親画面　`#/members`
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L109)
