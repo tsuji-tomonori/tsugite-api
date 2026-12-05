@@ -304,14 +304,14 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .catalog-search .list-disclosure { display: contents; }
 .catalog-search .disclosure-body { grid-column: 1 / -1; }
 @media (max-width: 780px) {
-  .list-tools:has(.catalog-keyword) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 8px; }
   .catalog-search { display: contents; }
-  .catalog-keyword { grid-column: 1 / -1; grid-row: 2; }
+  .catalog-keyword { grid-column: 1; grid-row: 2; }
   .catalog-keyword .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .catalog-search summary { grid-column: 2; grid-row: 1; }
+  .catalog-search summary { grid-column: 2; grid-row: 2; align-self: center; }
 }
 .list-tools:has(.catalog-keyword) { margin-bottom: 0; }
-.list-tools:has(.catalog-keyword) + .result-table { margin-top: 2px; }
+.list-tools:has(.catalog-keyword) + .result-table { margin-top: 8px; }
 
 .operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: 4px; }
 .operation-area legend { font-weight: 600; padding-inline: .25rem; }
