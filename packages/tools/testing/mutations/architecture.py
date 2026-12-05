@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "public-assets",
+        "参照を外したスタイルシートを配布元に残す",
+        "packages/frontend/public/index.html",
+        '<link rel="stylesheet" href="/chat.css">',
+        "",
+        "tests/architecture/frontend/test_public_assets.py::test_public_files_match_portal_references",
+    ),
+    Mutation(
+        "public-assets",
+        "起動画面に存在しないスクリプトの参照を加える",
+        "packages/frontend/public/index.html",
+        '<script src="/portal-session.js">',
+        '<script src="/missing.js"></script><script src="/portal-session.js">',
+        "tests/architecture/frontend/test_public_assets.py::test_public_files_match_portal_references",
+    ),
+    Mutation(
         "manual-e2e",
         "業務操作の追試がスキップされても成功に数える",
         "tests/architecture/frontend/test_guide_coverage.py",
