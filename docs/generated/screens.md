@@ -26,8 +26,8 @@
 
 - メニュー　APIカタログ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L21)
-- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L32)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L22)
+- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L38)
 
 **関連する操作例**
 
@@ -217,8 +217,8 @@
 
 - メニュー　提供するAPI
 - 閲覧権限　[provider](apis/authorization.md#provider)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L21)
-- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L32)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py) · [描画](../../packages/frontend/src/web_app/components/catalog.py#L22)
+- 初期読込　[条件と閲覧権限に合う商品を取得する。](../../packages/frontend/src/web_app/actions/catalog.py#L38)
 - 見出しの操作　[提供APIの一覧から新規登録に進むボタンを表示する。](../../packages/frontend/src/web_app/pages/provider/inventory.py#L10)
 
 **関連する操作例**

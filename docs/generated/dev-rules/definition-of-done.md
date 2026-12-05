@@ -306,7 +306,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（268項目）
+### バックエンド（269項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -333,6 +333,7 @@
 | 既存商品の業務分類を確認し、共通のヘルスチェックによる営業日の誤分類を検出する。 | — | [test_default_dictionary_on_sample_products](../../../packages/backend/tests/test_catalog_tags.py#L128) |
 | 辞書限定後も既存のタグは保持でき、辞書内のタグと空欄を新規商品に指定できる。 | — | [test_tag_policy_keeps_existing_labels](../../../packages/backend/tests/test_catalog_tags.py#L166) |
 | 未登録のAPIでも一項目から分類でき、分類は提供者に限り、カタログを書き換えない。 | — | [test_tag_preview](../../../packages/backend/tests/test_catalog_tags.py#L204) |
+| 末尾の取得でもSQL回数は一定で、応答と更新日の集計は指定ページの商品に限られる。 | — | [test_catalog_page_transfer](../../../packages/backend/tests/test_catalog_tags.py#L221) |
 | 画面とAPIが管理権限に従い、他の提供元の商品を変更できない。 | — | [test_portal_policy_boundary](../../../packages/backend/tests/test_cedar_authorization.py#L10) |
 | 新しいAPIに対応する認可定義がなければ起動時に検出する。 | — | [test_unbound_operation_fails_at_startup](../../../packages/backend/tests/test_cedar_authorization.py#L30) |
 | 公開・デモ・専用認証の全経路を実際の登録と照合し、匿名呼び出しの境界を確認する。 | — | [test_routes_outside_cedar_have_dedicated_boundaries](../../../packages/backend/tests/test_cedar_authorization.py#L38) |
@@ -968,16 +969,16 @@
 | 管理者が部署リーダーへの公開を選ぶと、上長の一覧に部下の兼務先だけが追加される。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L56) |
 | 運用担当が検証環境の実呼び出し1件と本番環境の0件を選んで照合する。 | — | [test_monthly_latency_view](../../../tests/e2e/browser/test_monthly_latency.py#L14) |
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
-| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L28) |
-| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L33) |
-| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L102) |
-| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L158) |
-| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L212) |
-| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L334) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L457) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L647) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L720) |
-| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L789) |
+| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
+| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
+| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L103) |
+| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L159) |
+| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L213) |
+| 11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L338) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L461) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L651) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L724) |
+| 申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L793) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L19) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L144) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L214) |

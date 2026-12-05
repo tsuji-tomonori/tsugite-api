@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from actions.catalog import clear_search, search, turn_page
+from actions.catalog import change_size, clear_search, search, turn_page
+from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.guide_search import search as search_guides
 from content.portal_labels import LABEL
@@ -32,14 +33,16 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
         with t.div(classes="list-count"):
             t.h2(f"API一覧（{count}件）")
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
-        with disclosure("検索条件", status="絞り込み中" if filtered else ""):
-            with t.form(classes="searchbar catalog-search", on_submit=action(search)):
+        with t.form(on_submit=action(search), classes="catalog-search"):
+            with t.div(classes="catalog-keyword"):
                 field(
                     "キーワードで検索",
                     "search",
                     text=ctx["query"],
-                    placeholder="API名、用途、提供元、操作名",
+                    placeholder="API名・用途などで検索",
                 )
+                t.button("検索", type="submit", classes=button_classes("view"))
+            with disclosure("詳細な検索条件", status="絞り込み中" if filtered else ""):
                 field(
                     "提供環境",
                     "filter-env",
@@ -58,7 +61,13 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
                     options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)],
                     text=ctx["tag"],
                 )
-                t.button("検索", type="submit", classes=button_classes("view"))
+                field(
+                    "表示件数",
+                    "catalog-size",
+                    options=[(str(n), f"{n}件") for n in (12, 24, 48)],
+                    text=str(size),
+                    on_change=action(change_size),
+                )
     if not inventory and ctx["query"] and not ctx["env"]:
         matches = search_guides(ctx["query"])
         if matches:
@@ -71,11 +80,14 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
     if not count:
         with t.div(classes="empty"):
             t.h3("該当するAPIはありません。")
-            t.p("キーワード・提供環境・タグを変更して検索してください。")
+            if inventory and not filtered:
+                t.a("APIを登録する", href="#/register", classes=button_classes("execute"))
+            else:
+                t.p("キーワード・提供環境・タグを変更して検索してください。")
             if filtered:
                 btn("条件をクリア", clear_search, intent="view")
         return
-    headings = ["API名", "用途", "提供元", "提供環境"]
+    headings = ["API名", "用途", "更新日", "提供情報"]
     if inventory:
         headings.append("公開状態")
     with result_table("API一覧", headings):
@@ -83,13 +95,23 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
             with t.tr():
                 with t.th(scope="row"):
                     t.a(row["name"], href="#/api/" + row["id"], classes="asset-title")
+                    if row.get("sample"):
+                        t.small("サンプルAPI", classes="muted")
+                    elif row["environments"] == ["sandbox"]:
+                        t.small("検証環境のみ", classes="muted")
                     for status in sorted(ctx.get("catalog_status", {}).get(row["id"], [])):
                         t.small(LABEL[status], classes="request-status")
                     if row.get("tags"):
                         t.small("タグ　" + "、".join(row["tags"]), classes="muted")
                 t.td(description_excerpt(row["summary"]), classes="description")
-                t.td(row["owner"])
-                t.td("、".join(LABEL[env] for env in row["environments"]) or "—")
+                t.td(local_time(row["updated_at"]) if row.get("updated_at") else "—")
+                with t.td(), t.details():
+                    t.summary("提供元・環境")
+                    t.p(
+                        row["owner"]
+                        + " · "
+                        + ("、".join(LABEL[env] for env in row["environments"]) or "—")
+                    )
                 if inventory:
                     t.td(publication_status(row))
     if pages > 1:

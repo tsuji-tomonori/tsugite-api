@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "catalog-page",
+        "更新日の集計を先頭の商品だけに限る",
+        "packages/backend/src/app/apis/discover/catalog.py",
+        "Event.asset_id.in_(selected)",
+        "Event.asset_id.in_(selected[:1])",
+        "packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer",
+    ),
+    Mutation(
         "cedar",
         "呼び出しの対象からPATCHを落とす",
         "packages/backend/src/app/authorization/contract.py",

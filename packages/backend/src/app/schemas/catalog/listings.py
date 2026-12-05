@@ -4,6 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.base import DatabaseTime
 from app.schemas.catalog.fields import Env
 from app.schemas.catalog.tasks import TaskStage
 from app.schemas.product_contract import PublishedOffer, PublishedShape, ReleaseEntry
@@ -39,6 +40,14 @@ class Listing(BaseModel):
     revision: int
 
 
+#: 一覧で商品を比較するための公開情報
+class CatalogItem(Listing):
+    #: 登録、更新、公開のうち最後に記録された日時
+    updated_at: DatabaseTime | None = None
+    #: 同梱サンプルAPIを提供する商品か
+    sample: bool = False
+
+
 #: APIカタログの検索結果ページ
 class CatalogPage(BaseModel):
     #: このページの商品に対する本人と所属プロジェクトの利用申請状態
@@ -46,7 +55,7 @@ class CatalogPage(BaseModel):
     #: 検索条件に合う閲覧可能な商品に設定されたタグ候補
     available_tags: list[str] = Field(default_factory=list[str])
     #: このページの掲載API
-    items: list[Listing]
+    items: list[CatalogItem]
     #: ページ番号
     page: int
     #: 1ページの表示件数

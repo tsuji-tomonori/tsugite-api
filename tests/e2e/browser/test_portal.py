@@ -1,6 +1,7 @@
 """テストごとに新しいローカルDBを用意し、提供者と利用者が画面から公開・申請・承認・実行・利用権取消を完了できることを確かめる。"""
 
 import os
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -249,11 +250,18 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 expect(view.get_by_role("heading", name="API一覧（480件）")).to_be_visible()
                 expect(view.locator(".result-table tbody tr")).to_have_count(12)
                 assert visible_table_ratio(view.get_by_role("table", name="API一覧")) >= 0.70
-                expect(view.get_by_label("キーワードで検索")).to_be_hidden()
+                expect(view.get_by_label("キーワードで検索")).to_be_visible()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
+            desktop.get_by_label("表示件数").select_option("24")
+            expect(desktop.locator(".result-table tbody tr")).to_have_count(24)
+            expect(desktop).to_have_url(re.compile("size=24"))
+            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
+            desktop.get_by_label("表示件数").select_option("12")
+            expect(desktop.locator(".result-table tbody tr")).to_have_count(12)
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
             first = mobile.locator(".result-table tbody tr").first
-            for title in ("用途", "提供環境", "提供元"):
+            for title in ("用途", "更新日", "提供情報"):
                 cell = first.locator(f'[data-label="{title}"]')
                 expect(cell).to_be_visible()
                 bounds = cell.bounding_box()
@@ -289,11 +297,7 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             mobile.get_by_label("提供環境").select_option("production")
             mobile.get_by_label("提供環境").press("Tab")
             expect(mobile.get_by_label("タグ", exact=True)).to_be_focused()
-            mobile.keyboard.press("Tab")
-            assert mobile.get_by_role("button", name="検索", exact=True).evaluate(
-                "el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'"
-            )
-            mobile.keyboard.press("Enter")
+            mobile.get_by_label("キーワードで検索").press("Enter")
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(6)
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())
