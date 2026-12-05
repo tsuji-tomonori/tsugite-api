@@ -17,7 +17,7 @@ from chat_retrieval import dot, semantic
 from packages.tools.packaging.build_chat import MODELS, ROOT, download
 
 PROJECT = ROOT / "packages/model/decision-model"
-QUERIES = ["倉庫の在庫数を知りたい", "商品ごとの在庫照会"]
+QUERIES = ("倉庫の在庫数を知りたい", "商品ごとの在庫照会")
 DOCUMENTS = [
     ("stock", "在庫照会。商品番号を指定して、倉庫ごとの在庫数量と引当可能数を取得します。"),
     ("shipment", "配送中の注文について、追跡番号から配達予定日を調べます。"),
@@ -29,8 +29,8 @@ TOLERANCE = 1e-6
 
 def snapshot(directory):
     worker = import_module("decision")
-    worker.MODEL_DIR = directory
-    session, tokenizer = worker.load()
+    with patch.object(worker, "MODEL_DIR", directory):
+        session, tokenizer = worker.load()
     texts = ["検索クエリ: " + q for q in QUERIES] + ["検索文書: " + text for _, text in DOCUMENTS]
     tokens = tokenizer.encode_batch(texts)
     assert any(0 in item.attention_mask for item in tokens), "パディングを含む入力が必要"
@@ -70,11 +70,22 @@ def snapshot(directory):
         mixed = worker.encode_cached([texts[0], new, new])
         assert mixed[0] == cached[0] and mixed[1] == mixed[2]
         assert infer.call_args_list[2:] == [call([new])]
+    worker.vectors.clear()
+    keys = [f"在庫番号{i}" for i in range(512)]
+    for start in range(0, len(keys), 24):
+        worker.encode_cached(keys[start : start + 24])
+    with patch.object(worker, "encode", wraps=worker.encode) as eviction:
+        worker.encode_cached([keys[0]])
+        worker.encode_cached([new])
+        assert len(worker.vectors) == 512 and keys[0] in worker.vectors and keys[1] not in worker.vectors
+        restored = worker.encode_cached([keys[0], keys[1]])
+        assert eviction.call_args_list == [call([new]), call([keys[1]])]
     assert all(ranks), "元の質問と言い換えの両方に候補が必要"
     scores = [[dot(q, d) for d in cached[2:]] for q in cached[:2]]
     return {
         "numpy": version("numpy"),
-        "vectors": vectors + cached + mixed,
+        "vectors": vectors + cached + mixed + restored,
+        "eviction_misses": [c.args[0] for c in eviction.call_args_list],
         "scores": scores,
         "ranks": ranks,
         "cache_calls": [c.args[0] for c in infer.call_args_list],
@@ -96,14 +107,22 @@ def compare(old, new):
         "max_abs": max_abs,
         "min_cosine": min_cos,
         "max_score_delta": score_delta,
+        "queries": QUERIES,
+        "documents": [key for key, _ in DOCUMENTS],
+        "dimensions": len(pairs[0][0]),
+        "baseline_scores": old["scores"],
+        "candidate_scores": new["scores"],
         "baseline_ranks": old["ranks"],
         "candidate_ranks": new["ranks"],
         "baseline_cache_batches": old["cache_calls"],
         "candidate_cache_batches": new["cache_calls"],
+        "baseline_eviction_misses": old["eviction_misses"],
+        "candidate_eviction_misses": new["eviction_misses"],
     }
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     assert max_abs <= TOLERANCE and min_cos >= 1 - TOLERANCE and score_delta <= TOLERANCE
     assert old["ranks"] == new["ranks"] and old["cache_calls"] == new["cache_calls"]
+    assert old["eviction_misses"] == new["eviction_misses"]
     return report
 
 
