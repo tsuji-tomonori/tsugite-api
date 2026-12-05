@@ -26,9 +26,15 @@ def classify(page_url, outgoing):
     elif reported and reported != fragment.partition("/")[0]:
         fragment = reported
     method = outgoing.method
-    screen = fragment if fragment in candidates else fragment.partition("/")[0] + "/"
-    if screen not in candidates:
-        screen = "画面未特定"
+    screen = (
+        fragment
+        if fragment in candidates
+        else max(
+            (key for key in candidates if key.endswith("/") and fragment.startswith(key)),
+            key=len,
+            default="画面未特定",
+        )
+    )
     for (path, verb), (route, _) in routes.items():
         if verb == method and route.path_regex.fullmatch(target.path):
             if (path, verb) in candidates.get(screen, ()):
