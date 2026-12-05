@@ -7,7 +7,6 @@ from types import SimpleNamespace
 import httpx
 from app.core.config import Target
 from app.integrations import upstream
-from fastapi import HTTPException
 
 
 def test_lambda_adapter(monkeypatch):
@@ -72,20 +71,61 @@ def test_https_adapter(monkeypatch):
 
 def test_failed_probe_keeps_draft(portal, monkeypatch):
     """接続確認に失敗したAPIは下書きのまま残る"""
-    import importlib
+    import asyncio
+    from runpy import run_path
 
-    module = importlib.import_module("app.apis.provider.publish")
+    from app.core.config import settings
+    from sample_api import main
+
     from tests.support.catalog import FORM, headers, publish_asset
 
+    target = settings()["targets"]["sample-sandbox"]
+    target.update(kind="https", address="https://sample.invalid/sandbox")
     owner = headers(portal, "provider")
     key = portal.post("/api/apis", json=FORM, headers=owner).json()["id"]
+    calls = []
 
-    def unavailable(target):
-        raise HTTPException(502, "接続先を確認してください")
+    def redirect(request):
+        calls.append((request.method, str(request.url)))
+        return httpx.Response(307, headers={"location": "https://elsewhere.invalid/"})
 
-    monkeypatch.setattr(module, "probe", unavailable)
+    client = httpx.Client
+    monkeypatch.setattr(
+        upstream, "https_client", lambda _: client(transport=httpx.MockTransport(redirect))
+    )
     assert publish_asset(portal, f"/api/apis/{key}", owner).status_code == 502
-    assert not portal.get("/api/apis/" + key, headers=owner).json()["published"]
+    assert calls == [("HEAD", target["address"])]
+    current = portal.get("/api/apis/" + key, headers=owner).raise_for_status().json()
+    assert not current["published"]
+
+    monkeypatch.setenv("SAMPLE_GATEWAY_PREFIX", "/sandbox")
+    sample = run_path(main.__file__)["handler"]
+
+    def recovered(request):
+        path = request.url.path
+        event = {
+            "version": "2.0",
+            "rawPath": path,
+            "headers": {},
+            "requestContext": {
+                "http": {"method": request.method, "path": path, "sourceIp": "127.0.0.1"}
+            },
+        }
+        with asyncio.Runner() as runner:
+            runner.get_loop()
+            result = sample(event, None)
+        assert result["statusCode"] == 204
+        return httpx.Response(result["statusCode"])
+
+    monkeypatch.setattr(
+        upstream, "https_client", lambda _: client(transport=httpx.MockTransport(recovered))
+    )
+    accepted = portal.post(
+        f"/api/apis/{key}/publication-decisions",
+        headers=headers(portal, "admin"),
+        json={"approved": True, "reason": "接続の復旧を確認", "revision": current["revision"]},
+    )
+    assert accepted.raise_for_status().json()["published"]
 
 
 def test_sample_gateway_signed_forwarding(monkeypatch):

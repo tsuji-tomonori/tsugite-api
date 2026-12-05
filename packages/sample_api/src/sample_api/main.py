@@ -2,7 +2,7 @@
 
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from mangum import Mangum
 from tsugite_logging import bind_identity, lambda_entry, parameters, write_event
 from tsugite_logging.record import log_record
@@ -65,6 +65,13 @@ PRODUCTS = {
 }
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.head("/", include_in_schema=False)
+def publication_probe() -> Response:
+    return Response(status_code=204)
+
+
 for slug, product in PRODUCTS.items():
     app.mount("/" + slug, product)
 
@@ -77,6 +84,8 @@ adapter = Mangum(app, lifespan="off", api_gateway_base_path=os.getenv("SAMPLE_GA
 async def sample_access(request: Request, call_next):
     if "aws.event" not in request.scope:
         return await call_next(request)
+    # Mangumが環境名を取り除くと、環境直下のパスは空になる。
+    request.scope["path"] = request.scope["path"] or "/"
     event = request.scope["aws.event"]
     headers = request.headers
     gateway = event.get("requestContext", {})
