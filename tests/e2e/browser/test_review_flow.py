@@ -60,7 +60,12 @@ def test_design_review_flow(tmp_path, request):
         owner.get_by_role("link", name="在庫", exact=True).click()
         owner.get_by_role("button", name="内容を編集").click()
         expect(owner.locator("#app")).not_to_have_attribute("aria-busy", "true")
-        owner.on("dialog", lambda dialog: dialog.accept())
+        owner.on(
+            "dialog",
+            lambda dialog: (
+                dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
+            ),
+        )
         owner.locator("#approval-summary").click()
         editor = owner.locator(".offer-editor").first
         editor.locator("summary").first.click()

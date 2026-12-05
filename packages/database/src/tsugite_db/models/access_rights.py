@@ -18,6 +18,7 @@ class Access(Base):
 
     __tablename__ = "access_rights"
     __table_args__ = (
+        Index("ix_access_rights_status_asset_id", "status", "asset_id"),
         Index("ix_access_rights_project_status", "project", "status"),
         Index("ix_access_rights_asset_id_status", "asset_id", "status"),
     )

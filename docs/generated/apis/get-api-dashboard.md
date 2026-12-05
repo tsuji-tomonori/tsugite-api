@@ -80,7 +80,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dashboard:38](../../../packages/backend/src/app/apis/consumer/dashboard.py#L38) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/organization/directory.py#L315) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:35](../../../packages/backend/src/app/apis/tasks/notifications.py#L35) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:36](../../../packages/backend/src/app/apis/tasks/notifications.py#L36) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

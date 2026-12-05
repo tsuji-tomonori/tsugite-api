@@ -24,12 +24,20 @@ async def poll_badge() -> None:
         if not ctx["me"] or ctx["busy"] or document.hidden:
             continue
         try:
-            count = (await messages_api.unread())["unread"]
+            counts = await messages_api.unread()
+            count = counts["unread"]
+            pending = counts.get("actionable", 0)
             indicator = document.getElementById("unread-count")
             if indicator:
                 ctx["badge"] = count
                 indicator.textContent = str(count) if count else ""
-                indicator.parentElement.setAttribute("aria-label", f"通知を開く（未読{count}件）")
+                ctx["actionable"] = pending
+                work = document.getElementById("actionable-count")
+                if work:
+                    work.textContent = f"要対応{pending}" if pending else ""
+                indicator.parentElement.setAttribute(
+                    "aria-label", f"通知を開く（未読{count}件、要対応{pending}件）"
+                )
         except Exception:
             continue
 

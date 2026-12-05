@@ -332,9 +332,17 @@ def test_console_shows_approved_operations_and_manual_url(
     portal_module: Module, portal: dict[str, Any]
 ) -> None:
     """クライアントには承認商品と操作の選択肢があり、手動URL送信用の独立した入力欄もある。"""
+    portal["console_keys"] = [
+        dict(id="test", name="棚卸", project="finance", kind="personal", creator="u1", mode="bearer")
+    ]
     doc = render(portal_module("components.console").console_view)[1]
     assert choices(control(doc, "select", "console-asset")) == ["", "s1"]
     assert choices(control(doc, "select", "console-operation")) == ["GET /items", "GET /items/{sku}"]
+    assert control(doc, "div", "console-panel-direct").hasAttribute("hidden")
+    assert "GET /api/invoke/" in visible(control(doc, "code", "console-destination"))
+    portal["console_mode"] = "direct"
+    doc = render(portal_module("components.console").console_view)[1]
+    assert control(doc, "div", "console-panel-approved").hasAttribute("hidden")
     methods = choices(control(doc, "select", "manual-method"))
     assert {"GET", "POST", "PATCH", "DELETE"} <= set(methods)
     for tag, identifier in [
@@ -1000,3 +1008,19 @@ def test_existing_application_links(
         portal["rights"] = [{**grant, "status": status}]
         detail = render(portal_module("components.listing_detail").detail_page)[1]
         assert "利用申請へ進む" in visible(detail)
+
+
+def test_mock_responses_require_publication(portal_module: Module, product: dict[str, Any]) -> None:
+    """応答例を閲覧できる公開操作だけに模擬実行を表示する。"""
+    docs = portal_module("components.api_docs")
+
+    def view() -> None:
+        docs.view(product, [], [], subject="u1", personal_project="private-u1")
+
+    product["published"] = False
+    assert "模擬実行" not in visible(render(view)[1])
+    product["published"] = True
+    product["allowed_operations"] = []
+    assert "模擬実行" not in visible(render(view)[1])
+    del product["allowed_operations"]
+    assert "模擬実行" in visible(render(view)[1])

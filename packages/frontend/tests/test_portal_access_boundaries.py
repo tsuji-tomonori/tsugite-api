@@ -86,7 +86,9 @@ def test_publication_review_only_submits_confirmed_stage(
     fields = {"detail-reason": "", "publication-node-stock": "2"}
     asset = {"id": "stock", "revision": 7, "reviewable": True}
     monkeypatch.setattr(page, "value", fields.get)
-    monkeypatch.setattr(page, "window", SimpleNamespace(confirm=Mock(side_effect=[False, True])))
+    monkeypatch.setattr(
+        portal_module("js").window, "prompt", Mock(side_effect=[None, "確認後の理由"]), raising=False
+    )
     monkeypatch.setattr(page.products_api, "decide_publication", send)
     monkeypatch.setattr(page, "load", reload)
     with pytest.raises(page.client.FieldError, match="公開判断の理由"):
@@ -97,7 +99,7 @@ def test_publication_review_only_submits_confirmed_stage(
     send.assert_not_awaited()
     asyncio.run(page.review_publication(asset, False, "detail-reason"))
     send.assert_awaited_once_with(
-        "stock", {"node": 2, "revision": 7, "approved": False, "reason": "提供条件を再確認"}
+        "stock", {"node": 2, "revision": 7, "approved": False, "reason": "確認後の理由"}
     )
     reload.assert_awaited_once()
 

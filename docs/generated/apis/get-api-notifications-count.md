@@ -6,7 +6,7 @@ GET `/api/notifications/count`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `badge_api_notifications_count_get` · [badge:78](../../../packages/backend/src/app/apis/tasks/notifications.py#L78)
+共通 · `badge_api_notifications_count_get` · [badge:79](../../../packages/backend/src/app/apis/tasks/notifications.py#L79)
 
 ## 入力
 
@@ -22,7 +22,7 @@ GET `/api/notifications/count`
 
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
-| 200 | 正常に処理できました | application/json | [未読通知の件数（Unread）](../db/schemas.md#unread) |
+| 200 | 正常に処理できました | application/json | [通知ベルに表示する件数（Badge）](../db/schemas.md#badge) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
@@ -32,6 +32,7 @@ GET `/api/notifications/count`
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 未読通知件数 | unread | 必須 | 整数 |
+| 現在の閲覧者が判断、回答または確認できるタスクの件数 | actionable | 必須 | 整数 |
 
 ### 403 application/json の項目
 
@@ -62,12 +63,19 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [actionable_count:29](../../../packages/backend/src/app/core/actionable_tasks.py#L29) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:35](../../../packages/backend/src/app/apis/tasks/notifications.py#L35) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [actionable_count:21](../../../packages/backend/src/app/core/actionable_tasks.py#L21) |
+| [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:36](../../../packages/backend/src/app/apis/tasks/notifications.py#L36) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -91,6 +99,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.authorization.policy.allowed`
 - `app.authorization.policy.principal`
 - `app.core.access_token.signer`
+- `app.core.actionable_tasks.actionable_count`
+- `app.core.actionable_tasks.actionable_count.eligible`
 - `app.core.admin_roles.assigned_admins`
 - `app.core.admin_roles.role_record`
 - `app.core.auth.check_member`
@@ -105,8 +115,21 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.offers.can_review`
+- `app.core.publication.assigned`
+- `app.core.publication.reviewable`
+- `app.core.publication.reviewer`
+- `app.core.review_flow.node_states`
+- `app.core.review_flow.pending_nodes`
+- `app.core.task_assignment.access_tasks`
+- `app.core.task_assignment.publication_position`
+- `app.core.task_assignment.publication_tasks`
+- `app.core.task_assignment.review_id`
+- `app.core.task_assignment.task_stages`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
+- `app.core.workspace.delegated`
+- `app.core.workspace.policy`
 - `app.core.workspace.populate`
 - `app.core.workspace.private_project`
 - `app.core.workspace.project_ids`

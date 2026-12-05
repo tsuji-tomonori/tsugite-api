@@ -6,7 +6,7 @@ GET `/api/catalog-page`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `catalogPage` · [catalog_page:39](../../../packages/backend/src/app/apis/discover/catalog.py#L39)
+共通 · `catalogPage` · [catalog_page:40](../../../packages/backend/src/app/apis/discover/catalog.py#L40)
 
 ## 入力
 
@@ -19,6 +19,7 @@ GET `/api/catalog-page`
 | クエリ | 提供環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 | form / true | — |
 | クエリ | 完全一致で検索する商品タグ | tag | 任意 | 文字列、最大文字数 `40`、既定値 `""` | form / true | — |
 | クエリ | ページ番号 | page | 任意 | 整数、最小値 `1`、最大値 `1000000`、既定値 `1` | form / true | — |
+| クエリ | 1ページに表示する件数 | size | 任意 | 整数、最小値 `1`、最大値 `48`、既定値 `12` | form / true | — |
 
 ### リクエストボディ
 
@@ -40,7 +41,7 @@ GET `/api/catalog-page`
 | --- | --- | --- | --- |
 | このページの商品に対する本人と所属プロジェクトの利用申請状態 | statuses | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
-| このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](../db/schemas.md#listing) |
+| このページの掲載API | items | 必須 | 配列 / [一覧で商品を比較するための公開情報（CatalogItem）](../db/schemas.md#catalogitem) |
 | カタログ掲載APIの識別子 | items[].id | 必須 | 文字列 |
 | 呼び出しURLで使うAPI識別名 | items[].slug | 任意 | 文字列 または 空値 |
 | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | items[].responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
@@ -54,6 +55,8 @@ GET `/api/catalog-page`
 | 現在の承認段階（1始まり） | items[].publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | items[].published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | items[].revision | 必須 | 整数 |
+| 登録、更新、公開のうち最後に記録された日時 | items[].updated_at | 任意 | 文字列、形式 `"date-time"` または 空値 |
+| 同梱サンプルAPIを提供する商品か | items[].sample | 任意 | 真偽値、既定値 `false` |
 | ページ番号 | page | 必須 | 整数 |
 | 1ページの表示件数 | page_size | 必須 | 整数 |
 | 検索結果の総件数 | total | 必須 | 整数 |
@@ -99,10 +102,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [catalog_page:85](../../../packages/backend/src/app/apis/discover/catalog.py#L85) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [catalog_page:98](../../../packages/backend/src/app/apis/discover/catalog.py#L98) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [catalog_statement:11](../../../packages/backend/src/app/core/catalog_visibility.py#L11) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [catalog_page:82](../../../packages/backend/src/app/apis/discover/catalog.py#L82) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |

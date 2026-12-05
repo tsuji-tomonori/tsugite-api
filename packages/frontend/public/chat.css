@@ -1,6 +1,6 @@
 /* チャット欄とメッセージの配置を定義する。 */
-.chat { max-width: 900px; margin: 0 auto; padding: clamp(14px, 3vw, 28px); }
-.chat-welcome { margin-block: 6px 28px; }
+.chat { max-width: 58rem; min-width: 0; margin-block: var(--section-space); }
+.chat-welcome { margin-block: 0 1rem; }
 .chat-history { display: grid; gap: 20px; }
 .chat-history:not(:empty) { max-height: min(60vh, 700px); overflow-y: auto; padding: 2px 8px 20px 0; }
 .chat-turn { display: grid; gap: 12px; }
@@ -45,3 +45,6 @@
   .chat-composer { grid-template-columns: minmax(0, 1fr); }
   .chat-composer .btn { justify-self: end; }
 }
+
+.chat-suggestion.btn { border: 1px solid var(--field-edge); border-radius: 1.25rem; background: var(--surface); color: var(--ink); }
+.chat-suggestion.btn:hover { background: var(--rollover); }

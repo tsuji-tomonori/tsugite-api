@@ -652,3 +652,19 @@ def test_registration_qr_matches_manual_code(
     assert not details.hasAttribute("open")
     assert visible_text(details.getElementsByTagName("code")[0]) == secret
     assert details.getElementsByTagName("button")[0].getAttribute("type") == "button"
+
+
+def test_chat_validates_trimmed_question(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """空白だけの質問に理由を表示し、入力し直すと送信できる状態に戻す。"""
+    chat = portal_module("components.chat_views")
+    events = BrowserEvents(monkeypatch)
+    _, dom = render(chat.home, {}, Mock())
+    element = dom.getElementsByTagName("input")[0]
+    field = Mock(value="　 ")
+    events.dispatch(element, "input", Mock(target=field))
+    field.setCustomValidity.assert_called_with("質問を2文字以上入力してください。")
+    field.value = "在庫"
+    events.dispatch(element, "input", Mock(target=field))
+    field.setCustomValidity.assert_called_with("")

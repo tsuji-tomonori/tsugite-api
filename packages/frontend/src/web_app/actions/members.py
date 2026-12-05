@@ -33,7 +33,10 @@ async def member_add() -> None:
 
 async def member_remove(row: dict[str, Any]) -> None:
     """確認済みの利用者を削除する。"""
-    if not window.confirm(row["username"] + " を削除してログインを停止しますか？"):
+    if not window.confirm(
+        row["username"]
+        + " を削除してログインを停止しますか？\n同じメールアドレスを再登録しても既存の利用権は復元されません。"
+    ):
         return
     await organization_api.remove_member(row["subject"])
     ctx.update(member_cursor="", member_cursors=[""])
@@ -50,7 +53,9 @@ async def change_admin_role(row: dict[str, Any]) -> None:
     """対象者と操作を確認して管理者権限を更新する。"""
     grant = not row.get("admin")
     action = "付与" if grant else "剥奪"
-    if not window.confirm(f"{row['username']} の管理者権限を{action}しますか？"):
+    if not window.confirm(
+        f"{row['username']} の管理者権限を{action}しますか？\n管理操作の可否が変わります。管理者が再設定できます。"
+    ):
         return
     await organization_api.set_admin_role(row["subject"], grant)
     if not grant and row["subject"] == ctx["me"]["subject"]:

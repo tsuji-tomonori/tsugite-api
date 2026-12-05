@@ -97,7 +97,6 @@ def view() -> None:
         field(
             "リクエストURL",
             "manual-url",
-            required=input_rule("manual-url"),
             text=entry.get("url", ""),
             placeholder="https://api.example.jp/items?limit=10",
         )

@@ -43,7 +43,7 @@
 | ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | R | R | — | — | R | — | — | C | — | C/R/U | R | R | — | — | — | — | — | — | R | — | — |
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | R | — | — | — | — | R | — | R | — | — | R | — | — | — | — | — | R | R | — | — |
-| カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | R | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
+| カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | R | R | — | — | — | — | R | R | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | R | — | — | — | — | R | — | C | — | — | R | — | — | — | — | — | — | R | — | — |
 | チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -88,7 +88,7 @@
 | 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/metrics/monthly`](../apis/get-api-metrics-monthly.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | — | R | — | — |
 | 受信した通知を一覧する<br>[GET `/api/notifications`](../apis/get-api-notifications.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — | — |
 | 利用者に通知を送る<br>[POST `/api/notifications`](../apis/post-api-notifications.md) | R | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | C | — | R | — | — |
-| 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | R | — | R | — | — |
+| 未読の通知件数を取得する<br>[GET `/api/notifications/count`](../apis/get-api-notifications-count.md) | R | R | — | — | — | — | R | — | — | — | — | R | R | — | — | — | R | — | R | — | — |
 | 通知を既読にする<br>[PUT `/api/notifications/{key}/read`](../apis/put-api-notifications-key-read.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | C/R | R | — | R | — | — |
 | 提供ガイドラインと公開に必要な承認順を取得する<br>[GET `/api/publication-policy`](../apis/get-api-publication-policy.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |

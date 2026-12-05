@@ -21,6 +21,7 @@ from puepy import t
 from runtime.portal_ui import action, ctx
 
 from components.controls import btn, field
+from components.operation_area import operation_area
 from components.product_views import publication_status, review_node_field, step_label
 from components.request_progress import request_progress, request_status
 
@@ -132,6 +133,14 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             review_node_field(row, publication)
         if publication:
             t.p(publication_status(row))
+            if row.get("applicant"):
+                t.p("申請者　" + row["applicant"])
+            if row.get("submitted_at"):
+                t.p("申請日　" + local_time(row["submitted_at"]))
+            t.small("受付番号 " + key)
+            if row.get("summary"):
+                t.p(row["summary"])
+            t.p("接続確認は最終承認時に実行します。")
             t.a("申請の詳細", href="#/api/" + key)
         else:
             t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
@@ -146,32 +155,35 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
                 field("判断理由", reason, required=input_rule("publication-reason"))
                 with t.div(classes="btn-grouping"):
                     submit("この段階を承認", review_publication, row, True, reason, node)
-                    btn(
-                        "却下",
-                        process_card,
-                        ctx["board"],
-                        review_publication,
-                        row,
-                        False,
-                        reason,
-                        node,
-                        intent="danger",
-                    )
+                    with operation_area("申請の却下"):
+                        btn(
+                            "却下",
+                            process_card,
+                            ctx["board"],
+                            review_publication,
+                            row,
+                            False,
+                            reason,
+                            node,
+                            intent="danger",
+                        )
+
             else:
                 field("判断理由", reason, required=input_rule("decision-reason"))
                 with t.div(classes="btn-grouping"):
                     submit("この段階を承認", decide, row, "approve", reason, node)
-                    btn(
-                        "却下",
-                        process_card,
-                        ctx["board"],
-                        decide,
-                        row,
-                        "reject",
-                        reason,
-                        node,
-                        intent="danger",
-                    )
+                    with operation_area("申請の却下"):
+                        btn(
+                            "却下",
+                            process_card,
+                            ctx["board"],
+                            decide,
+                            row,
+                            "reject",
+                            reason,
+                            node,
+                            intent="danger",
+                        )
 
     if actionable:
         drop_target()

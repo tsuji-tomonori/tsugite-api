@@ -13,9 +13,22 @@ from js import window
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
+from actions.decision_confirmation import confirmed_reason
+
 
 async def publication(asset: dict[str, Any]) -> None:
     """商品の公開状態を切り替える。"""
+    if asset["published"] or asset.get("publication_stage"):
+        effect = (
+            "新しい利用申請の受付を止めます。既存の利用権は継続します。再公開には公開申請が必要です。"
+            if asset["published"]
+            else "現在の公開審査を終了し、下書きに戻します。再度申請できます。"
+        )
+        if not window.confirm(
+            f"{asset.get('name') or asset['id']}の掲載手続きを取り下げますか？\n{effect}"
+        ):
+            ctx["keep_form"] = True
+            return
     await products_api.publication(
         asset["id"], not (asset["published"] or asset.get("publication_stage"))
     )
@@ -30,9 +43,16 @@ async def review_publication(
     reason = value(field_id)
     if not reason:
         raise client.FieldError({field_id: "公開判断の理由を入力してください。"})
-    if not approved and not window.confirm("公開申請を却下しますか？"):
-        ctx["keep_form"] = True
-        return
+    if not approved:
+        confirmed = confirmed_reason(
+            f"{asset.get('name') or asset['id']}の公開申請を却下しますか？\n"
+            "公開されず、提供者が修正して再申請できます。",
+            reason,
+            field_id,
+        )
+        if confirmed is None:
+            return
+        reason = confirmed
     if node is None and asset.get("reviewable"):
         node = int(value("publication-node-" + asset["id"]))
     await products_api.decide_publication(

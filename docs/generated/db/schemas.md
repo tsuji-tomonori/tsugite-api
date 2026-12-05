@@ -809,6 +809,40 @@
 
 </details>
 
+<a id="badge"></a>
+
+## 通知ベルに表示する件数（Badge）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 未読通知件数 | unread | 必須 | 整数 |
+| 現在の閲覧者が判断、回答または確認できるタスクの件数 | actionable | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "actionable": {
+      "title": "現在の閲覧者が判断、回答または確認できるタスクの件数",
+      "type": "integer"
+    },
+    "unread": {
+      "title": "未読通知件数",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "unread",
+    "actionable"
+  ],
+  "title": "通知ベルに表示する件数",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="byapi"></a>
 
 ## API別の呼び出し件数（ByAPI）
@@ -883,6 +917,166 @@
 
 </details>
 
+<a id="catalogitem"></a>
+
+## 一覧で商品を比較するための公開情報（CatalogItem）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| カタログ掲載APIの識別子 | id | 必須 | 文字列 |
+| 呼び出しURLで使うAPI識別名 | slug | 任意 | 文字列 または 空値 |
+| 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト） | responsible | 任意 | 文字列、最大文字数 `180` または 空値 |
+| API名 | name | 必須 | 文字列 |
+| 提供プロジェクトの識別子 | owner | 必須 | 文字列 |
+| APIの用途・概要 | summary | 必須 | 文字列 |
+| 商品を分類するタグ | tags | 任意 | 配列 / 文字列 |
+| 利用できる提供環境 | environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 公開を待っている承認段階 | publication_stage | 任意 | 文字列 または 空値 |
+| 申請時の承認段階数 | publication_total | 任意 | 整数 または 空値 |
+| 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
+| カタログで公開中か | published | 必須 | 真偽値 |
+| 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 登録、更新、公開のうち最後に記録された日時 | updated_at | 任意 | 文字列、形式 `"date-time"` または 空値 |
+| 同梱サンプルAPIを提供する商品か | sample | 任意 | 真偽値、既定値 `false` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "environments": {
+      "items": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "利用できる提供環境",
+      "type": "array"
+    },
+    "id": {
+      "title": "カタログ掲載APIの識別子",
+      "type": "string"
+    },
+    "name": {
+      "title": "API名",
+      "type": "string"
+    },
+    "owner": {
+      "title": "提供プロジェクトの識別子",
+      "type": "string"
+    },
+    "publication_position": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "現在の承認段階（1始まり）"
+    },
+    "publication_stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開を待っている承認段階"
+    },
+    "publication_total": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "申請時の承認段階数"
+    },
+    "published": {
+      "title": "カタログで公開中か",
+      "type": "boolean"
+    },
+    "responsible": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）"
+    },
+    "revision": {
+      "title": "更新時の競合検出に使う版番号",
+      "type": "integer"
+    },
+    "sample": {
+      "default": false,
+      "title": "同梱サンプルAPIを提供する商品か",
+      "type": "boolean"
+    },
+    "slug": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "呼び出しURLで使うAPI識別名"
+    },
+    "summary": {
+      "title": "APIの用途・概要",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "商品を分類するタグ",
+      "type": "array"
+    },
+    "updated_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "登録、更新、公開のうち最後に記録された日時"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "owner",
+    "summary",
+    "environments",
+    "published",
+    "revision"
+  ],
+  "title": "一覧で商品を比較するための公開情報",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="catalogpage"></a>
 
 ## APIカタログの検索結果ページ（CatalogPage）
@@ -891,7 +1085,7 @@
 | --- | --- | --- | --- |
 | このページの商品に対する本人と所属プロジェクトの利用申請状態 | statuses | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 検索条件に合う閲覧可能な商品に設定されたタグ候補 | available_tags | 任意 | 配列 / 文字列 |
-| このページの掲載API | items | 必須 | 配列 / [カタログ掲載APIの概要（Listing）](#listing) |
+| このページの掲載API | items | 必須 | 配列 / [一覧で商品を比較するための公開情報（CatalogItem）](#catalogitem) |
 | ページ番号 | page | 必須 | 整数 |
 | 1ページの表示件数 | page_size | 必須 | 整数 |
 | 検索結果の総件数 | total | 必須 | 整数 |
@@ -910,7 +1104,7 @@
     },
     "items": {
       "items": {
-        "$ref": "#/components/schemas/Listing"
+        "$ref": "#/components/schemas/CatalogItem"
       },
       "title": "このページの掲載API",
       "type": "array"
@@ -1626,6 +1820,8 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
@@ -1674,6 +1870,17 @@
         }
       ],
       "title": "許可されたAPI操作"
+    },
+    "applicant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請を提出した利用者"
     },
     "base_path": {
       "default": "",
@@ -1857,6 +2064,17 @@
       "additionalProperties": true,
       "title": "提供者が登録したOpenAPI仕様",
       "type": "object"
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請の受付日時"
     },
     "summary": {
       "title": "APIの用途・概要",
@@ -5843,6 +6061,8 @@
 | 現在の承認段階（1始まり） | publication_position | 任意 | 整数 または 空値 |
 | カタログで公開中か | published | 必須 | 真偽値 |
 | 更新時の競合検出に使う版番号 | revision | 必須 | 整数 |
+| 公開申請を提出した利用者 | applicant | 任意 | 文字列 または 空値 |
+| 公開申請の受付日時 | submitted_at | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
@@ -5852,6 +6072,17 @@
 ```json
 {
   "properties": {
+    "applicant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請を提出した利用者"
+    },
     "environments": {
       "items": {
         "enum": [
@@ -5956,6 +6187,17 @@
         }
       ],
       "title": "呼び出しURLで使うAPI識別名"
+    },
+    "submitted_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "公開申請の受付日時"
     },
     "summary": {
       "title": "APIの用途・概要",
@@ -7111,34 +7353,6 @@
     "minutes"
   ],
   "title": "組織ごとのトークン有効期間上限",
-  "type": "object"
-}
-```
-
-</details>
-
-<a id="unread"></a>
-
-## 未読通知の件数（Unread）
-
-| 項目の和名 | 物理名 | 指定 | 型・制約 |
-| --- | --- | --- | --- |
-| 未読通知件数 | unread | 必須 | 整数 |
-
-<details><summary>JSON Schema</summary>
-
-```json
-{
-  "properties": {
-    "unread": {
-      "title": "未読通知件数",
-      "type": "integer"
-    }
-  },
-  "required": [
-    "unread"
-  ],
-  "title": "未読通知の件数",
   "type": "object"
 }
 ```

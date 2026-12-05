@@ -49,6 +49,7 @@ def inputs(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> dict[str, 
         SimpleNamespace(getElementById=element, querySelectorAll=lambda selector: Nodes()),
     )
     monkeypatch.setattr(js.window, "confirm", Mock(return_value=True), raising=False)
+    monkeypatch.setattr(js.window, "prompt", lambda message, reason: reason, raising=False)
     monkeypatch.setattr(js.window, "location", SimpleNamespace(hash="#/catalog"), raising=False)
 
     async def preview(source: str, json_file: bool) -> dict[str, Any]:
@@ -180,6 +181,7 @@ def test_publication_updates_listing_acceptance(
     backend, reload = AsyncMock(), AsyncMock()
     monkeypatch.setattr(portal_module("apis.client"), "api", backend)
     monkeypatch.setattr(action, "load", reload)
+    monkeypatch.setattr(action.window, "confirm", lambda _: True, raising=False)
     asyncio.run(action.publication({"id": "stock", "published": initial}))
     backend.assert_awaited_once_with(f"/apis/stock/publication?published={requested}", "PUT")
     reload.assert_awaited_once_with()
@@ -804,9 +806,9 @@ def test_review_requires_reason_and_confirmation(
     client = portal_module("apis.client")
     row = {"id": "r1", "revision": 3, "asset_name": "棚卸"}
     review = AsyncMock()
-    confirm = Mock(return_value=False)
+    confirm = Mock(return_value=None)
     monkeypatch.setattr(action.access_api, "review", review)
-    monkeypatch.setattr(action.window, "confirm", confirm)
+    monkeypatch.setattr(portal_module("js").window, "prompt", confirm)
     with pytest.raises(client.FieldError) as error:
         asyncio.run(action.decide(row, "revoke"))
     assert "reason-r1" in error.value.fields

@@ -1,6 +1,7 @@
 """テストごとに新しいローカルDBを用意し、提供者と利用者が画面から公開・申請・承認・実行・利用権取消を完了できることを確かめる。"""
 
 import os
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -45,12 +46,30 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         page.goto(demo_url)
         page.get_by_role("button", name="利用チーム", exact=True).click()
         expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
-        expect(page.get_by_label("質問", exact=True)).to_be_visible()
+        question_box = page.get_by_label("質問", exact=True)
+        expect(question_box).to_be_visible()
+        for width in (1280, 390):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.wait_for_function(
+                """width => {
+                const heading = document.querySelector(".content h1");
+                const field = document.getElementById("chat-question");
+                return innerWidth === width && heading && field &&
+                    Math.abs(heading.getBoundingClientRect().x - field.getBoundingClientRect().x) <= 1;
+            }""",
+                arg=width,
+            )
+        question_box.fill("　 ")
+        question_box.press("Enter")
+        expect(question_box).to_be_focused()
+        assert not question_box.evaluate("el => el.checkValidity()")
+        expect(page.get_by_role("log", name="会話")).to_be_empty()
+        question_box.fill("")
         expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
         # 初回の受付応答を保留し、処理速度に依存せず待機中の表示を確認する。
         held: list[Route] = []
         page.route("**/api/chat", lambda route: held.append(route), times=1)
-        page.get_by_role("button", name="在庫を確認できるAPIを探して").click()
+        page.get_by_role("button", name="在庫を確認できるAPIを探して").press("Enter")
         history = page.get_by_role("log", name="会話")
         pending = history.get_by_role("status")
         expect(pending).to_have_text("回答を準備しています…")
@@ -88,7 +107,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         capture_image(
             request.node, "chat", page, "unmatched", "質問に合う商品がなく運営へ送信できる状態"
         )
-        send.click()
+        send.press("Enter")
         expect(turn.get_by_role("status")).to_contain_text("問い合わせを受け付けました。受付番号")
         expect(send).to_have_count(0)
         assert [item["question"] for item in sent] == [question]
@@ -249,11 +268,18 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 expect(view.get_by_role("heading", name="API一覧（480件）")).to_be_visible()
                 expect(view.locator(".result-table tbody tr")).to_have_count(12)
                 assert visible_table_ratio(view.get_by_role("table", name="API一覧")) >= 0.70
-                expect(view.get_by_label("キーワードで検索")).to_be_hidden()
+                expect(view.get_by_label("キーワードで検索")).to_be_visible()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
+            desktop.get_by_label("表示件数").select_option("24")
+            expect(desktop.locator(".result-table tbody tr")).to_have_count(24)
+            expect(desktop).to_have_url(re.compile("size=24"))
+            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
+            desktop.get_by_label("表示件数").select_option("12")
+            expect(desktop.locator(".result-table tbody tr")).to_have_count(12)
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
             first = mobile.locator(".result-table tbody tr").first
-            for title in ("用途", "提供環境", "提供元"):
+            for title in ("用途", "更新日", "提供情報"):
                 cell = first.locator(f'[data-label="{title}"]')
                 expect(cell).to_be_visible()
                 bounds = cell.bounding_box()
@@ -289,11 +315,7 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             mobile.get_by_label("提供環境").select_option("production")
             mobile.get_by_label("提供環境").press("Tab")
             expect(mobile.get_by_label("タグ", exact=True)).to_be_focused()
-            mobile.keyboard.press("Tab")
-            assert mobile.get_by_role("button", name="検索", exact=True).evaluate(
-                "el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'"
-            )
-            mobile.keyboard.press("Enter")
+            mobile.get_by_label("キーワードで検索").press("Enter")
             expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
             expect(mobile.locator(".result-table tbody tr")).to_have_count(6)
             assert all("岐阜" in name for name in mobile.locator(".asset-title").all_text_contents())

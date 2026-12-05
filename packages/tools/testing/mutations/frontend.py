@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "product-sdk",
+        "公開操作の制限を生成対象から外す",
+        "packages/frontend/src/web_app/content/product_sdk.py",
+        "if method not in item or (allowed is not None and key not in allowed):",
+        "if method not in item:",
+        "packages/backend/tests/test_product_sdk.py::test_generated_product_client",
+    ),
+    Mutation(
+        "client-mode",
+        "直接入力を選んでも承認済みAPIのパネルを開いたままにする",
+        "packages/frontend/src/web_app/components/console.py",
+        'hidden=mode != "approved"',
+        "hidden=False",
+        "packages/frontend/tests/test_required_product_views.py::test_console_shows_approved_operations_and_manual_url",
+    ),
+    Mutation(
         "frontend",
         "キー作成のリンクを一覧自身に戻す",
         "packages/frontend/src/web_app/components/credential_views.py",
@@ -23,8 +39,8 @@ MUTATIONS = (
         "task-board",
         "要対応と担当中の絞り込みを取り違える",
         "packages/frontend/src/web_app/components/task_board.py",
-        'if lane not in ("すべて", title):',
-        'if lane != "すべて" and lane == title:',
+        "if not visible_lane(title):",
+        'if not visible_lane("担当中" if title == "要対応" else "要対応"):',
         "packages/frontend/tests/test_task_board.py::test_assigned_review_scope",
     ),
     Mutation(
@@ -273,8 +289,8 @@ MUTATIONS = (
         "portal-usability",
         "理由の入力後に利用権取消の確認を省く",
         "packages/frontend/src/web_app/actions/requests.py",
-        "if verb and not window.confirm(",
-        "if False and not window.confirm(",
+        "if verb:",
+        "if False:",
         "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
     ),
 )

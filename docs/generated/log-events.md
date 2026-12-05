@@ -346,7 +346,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
 | [request_logs.py:78](../../packages/backend/src/app/core/request_logs.py#L78) | `source='api', status=result.status_code, operation=getattr(request.state, 'operation', None)` |
-| [main.py:96](../../packages/sample_api/src/sample_api/main.py#L96) | `source='sample', status=result.status_code` |
+| [main.py:105](../../packages/sample_api/src/sample_api/main.py#L105) | `source='sample', status=result.status_code` |
 
 <a id="event-invoke-authorization"></a>
 

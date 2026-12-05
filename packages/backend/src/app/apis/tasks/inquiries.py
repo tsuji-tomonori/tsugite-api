@@ -14,7 +14,7 @@ from app.schemas.inquiries import (
     InquirySubmission,
 )
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from sqlalchemy import func, select, true, union_all
+from sqlalchemy import false, func, or_, select, true, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
 from tsugite_db.models import Inquiry, now
@@ -109,6 +109,8 @@ def inquiry_board(
     db: DB,
     #: すべての利用者の問い合わせを表示するか
     incoming: bool = False,
+    #: 本人の作業に該当する問い合わせだけを集計するか
+    actionable: bool = False,
     #: 未回答列で読み飛ばす件数
     open_offset: int = Query(0, ge=0),
     #: 回答済み列で読み飛ばす件数
@@ -118,24 +120,27 @@ def inquiry_board(
     #: 完了列で読み飛ばす件数
     completed_offset: int | None = Query(None, ge=0),
 ):
-    pending = inquiry_page(actor, incoming, False, open_offset).subquery()
+    opened = inquiry_page(actor, incoming, False, open_offset)
+    pending = (opened.where(false()) if actionable and not incoming else opened).subquery()
     if awaiting_offset is not None or completed_offset is not None:
-        answered = visible_inquiries(actor, incoming).where(Inquiry.answer.is_not(None))
+        visible = visible_inquiries(actor, incoming)
+        if actionable:
+            own_waiting = (Inquiry.subject == actor.subject) & Inquiry.awaiting_confirmation.is_(True)
+            visible = visible.where(
+                or_(Inquiry.answer.is_(None), own_waiting) if incoming else own_waiting
+            )
+        answered = visible.where(Inquiry.answer.is_not(None))
         waiting = answered.where(Inquiry.awaiting_confirmation.is_(True))
         completed = answered.where(Inquiry.awaiting_confirmation.is_not(True))
-        count = (
-            visible_inquiries(actor, incoming)
-            .with_only_columns(
-                func.count(Inquiry.id).filter(Inquiry.answer.is_(None)).label("open"),
-                func.count(Inquiry.id)
-                .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_(True))
-                .label("waiting"),
-                func.count(Inquiry.id)
-                .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_not(True))
-                .label("completed"),
-            )
-            .subquery()
-        )
+        count = visible.with_only_columns(
+            func.count(Inquiry.id).filter(Inquiry.answer.is_(None)).label("open"),
+            func.count(Inquiry.id)
+            .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_(True))
+            .label("waiting"),
+            func.count(Inquiry.id)
+            .filter(Inquiry.answer.is_not(None), Inquiry.awaiting_confirmation.is_not(True))
+            .label("completed"),
+        ).subquery()
         order = (Inquiry.answered_at.desc(), Inquiry.id.desc())
         pages = union_all(
             select(pending),
