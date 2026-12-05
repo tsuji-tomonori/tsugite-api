@@ -1,7 +1,6 @@
 """検証画面を撮影して保存する。"""
 
 import json
-import os
 import subprocess
 from functools import cache
 from urllib.parse import urlsplit
@@ -29,10 +28,7 @@ def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str,
 @cache
 def source_sha() -> str:
     """撮影したチェックアウトのコミットを記録する。"""
-    return (
-        os.environ.get("GITHUB_SHA")
-        or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    )
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 
 
 def capture_screen(case: pytest.Item, page: Page, role: str, phase: str, name: str) -> None:
