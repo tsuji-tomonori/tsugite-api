@@ -17,7 +17,7 @@ ORIGINS = (KEY, API, INPUT, URL)
 
 
 def field_values(values, field):
-    fields = set()
+    fields: set[str] = set()
     for source in values:
         if source == STATE:
             key = field if isinstance(field, str) else "〈動的キー〉"
@@ -111,7 +111,7 @@ class StateCalls(ScreenCalls):
             node, (ast.Name, ast.Constant)
         ):
             parts = ast.iter_child_nodes(node)
-            origins = set()
+            origins: set[str] = set()
             for part in parts:
                 if isinstance(part, ast.keyword):
                     part = part.value
@@ -149,7 +149,7 @@ class StateCalls(ScreenCalls):
                     self.write(
                         scope, target.lineno, ref.removeprefix(REF), expr, self.value(scope, expr, env)
                     )
-            root = target
+            root: ast.expr = target
             while isinstance(root, ast.Subscript):
                 if STATE in self.value(scope, root.value, env):
                     key = literal(root.slice)
@@ -165,7 +165,7 @@ class StateCalls(ScreenCalls):
 
     def block(self, scope, statements, env, returns):
         for node in statements:
-            bindings = {}
+            bindings: dict[str, set[str]] = {}
             if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
                 targets = node.targets if isinstance(node, ast.Assign) else [node.target]
                 for target in targets:
@@ -274,7 +274,7 @@ def state_table(index, scans, shared):
         return f"[{label}](../../{path}#L{line})"
 
     def consumers(values):
-        first = {}
+        first: dict[str, int] = {}
         for scope, line in sorted(values):
             first.setdefault(scope, line)
         return "<br>".join(link(scope, line, scope) for scope, line in first.items())
@@ -282,7 +282,9 @@ def state_table(index, scans, shared):
     def code(value):
         return "`" + value.replace("|", r"\|").replace("`", "′") + "`"
 
-    writes, reads, displays = (defaultdict(set) for _ in range(3))
+    writes: defaultdict[str, set[tuple[str, int, str]]] = defaultdict(set)
+    reads: defaultdict[str, set[tuple[str, int]]] = defaultdict(set)
+    displays: defaultdict[str, set[tuple[str, int]]] = defaultdict(set)
     for scan in scans:
         for dest, source in ((writes, scan.writes), (reads, scan.reads), (displays, scan.displays)):
             for key, values in source.items():
