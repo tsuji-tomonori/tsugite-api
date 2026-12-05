@@ -135,8 +135,8 @@ MUTATIONS = (
         "frontend",
         "初期画面のメニュー名を旧名称に戻す",
         "packages/frontend/src/web_app/pages/discover/home.py",
-        'Screen("home", "チャット",',
-        'Screen("home", "ホーム",',
+        '"チャット",',
+        '"ホーム",',
         "packages/frontend/tests/test_screen_registry.py::test_existing_routes_and_role_menus",
     ),
     Mutation(
