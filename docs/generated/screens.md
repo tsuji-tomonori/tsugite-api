@@ -108,7 +108,7 @@
 - 主操作　本人に許可された作業の入口を選ぶ。兼務者は複数の業務を担当するため、役割別に入口を並べる。
 - メニュー　ホーム
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/components/home.py#L8)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/components/home.py#L9)
 
 ## APIを使う
 

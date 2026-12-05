@@ -82,6 +82,17 @@ def test_version_migration_preserves_isolation(portal, monkeypatch):
     change = {"successor": "stock-v2", "revision": old_row["revision"], "ends_at": deadline.isoformat()}
     schedule = url + "/version-retirement/sandbox"
     assert portal.put(schedule, headers=finance, json=change).status_code == 403
+    assert (
+        portal.put(schedule, headers=owner, json={**change, "successor": "unknown"}).status_code == 404
+    )
+    assert portal.put(schedule, headers=owner, json={**change, "ends_at": "tomorrow"}).status_code == 422
+    for invalid in (
+        {**change, "successor": old},
+        {**change, "revision": old_row["revision"] + 1},
+        {**change, "ends_at": (datetime.now(UTC) - timedelta(seconds=1)).isoformat()},
+    ):
+        assert portal.put(schedule, headers=owner, json=invalid).status_code == 409
+    assert portal.get(newer.replace(old + "~", new + "~"), headers=finance_auth).status_code == 404
     portal.put(schedule, headers=owner, json=change).raise_for_status()
     assert portal.put(schedule, headers=owner, json=change).status_code == 409
     assert portal.get(url, headers=finance).json()["retirements"]["sandbox"]["successor"] == new

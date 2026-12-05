@@ -106,7 +106,8 @@
 @media (max-width: 780px) {
   .mast:has(.global-search) { gap: 6px; padding-inline: 8px; }
   .mast:has(.global-search) .brand-mark { display: none; }
-  .mast:has(.global-search) .identity { flex: 0 0 auto; }
+  .mast:has(.personal-menu) .identity, .mast:has(.personal-menu) .mode-label { display: none; }
+  .mast:has(.personal-menu) .global-search { min-width: 4.5rem; }
   .mast .global-search { order: 0; flex: 1 1 4rem; min-width: 0; margin: 0; }
   .mast .global-search input { min-width: 0; }
   .mast .mode-control { gap: 3px; margin: 0; }

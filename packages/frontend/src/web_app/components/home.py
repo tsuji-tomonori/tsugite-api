@@ -1,8 +1,9 @@
 """ログイン後の作業入口を、現在の利用者に許された画面から組み立てる。"""
 
-from components.controls import link
 from puepy import t
 from runtime.portal_ui import ctx
+
+from components.controls import link
 
 
 def dashboard() -> None:

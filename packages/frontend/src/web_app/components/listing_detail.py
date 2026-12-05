@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
 from content.application_status import active_applications, application_targets
-from content.button_style import button_classes
+from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from content.product_sdk import generate
@@ -20,7 +20,7 @@ from runtime.portal_ui import ctx
 from runtime.request_history import console_url
 
 from components import api_docs, operation_views, product_views
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.operation_area import operation_area
 from components.page_heading import page_heading
 from components.product_description import asset_description
@@ -138,9 +138,9 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
     with t.div(classes="btn-grouping docs-actions"):
         active = active_applications(a, rights, me["subject"])
         provider = ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
-        primary = "view" if provider else "execute"
+        primary: ButtonIntent = "view" if provider else "execute"
         targets = set(application_targets(a, me))
-        rejected = {}
+        rejected: dict[tuple[str, bool, str], dict[str, Any]] = {}
         for row in rights:
             target = (row["project"], bool(row.get("subject")), row["environment"])
             if (
@@ -236,12 +236,12 @@ def detail_page() -> None:
         with t.section(classes="box"):
             t.h2(LABEL.get(environment, environment) + "の提供終了予定")
             t.p("旧版の終了日時　" + retirement["ends_at"])
-            t.a("移行先の版を開く", href="#/api/" + retirement["successor"])
+            link("移行先の版を開く", "api/" + retirement["successor"])
     if a["owner"] in ctx["me"]["owners"]:
         if a["published"]:
-            t.a("同じ商品の新版を登録", href="#/register?version_of=" + a["id"])
+            link("同じ商品の新版を登録", "register?version_of=" + a["id"])
         if a.get("version_root"):
-            t.a("旧版の提供終了を予約", href="#/version-retirement/" + a["id"])
+            link("旧版の提供終了を予約", "version-retirement/" + a["id"])
         product_views.publication_progress(a)
         publication_actions(a)
         policy_form(

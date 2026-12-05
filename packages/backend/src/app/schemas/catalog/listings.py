@@ -84,7 +84,7 @@ class Detail(ReviewListing):
     #: 並行提供する版の共通商品識別子
     version_root: str | None = None
     #: 環境ごとの公開版の終了予定と移行先
-    retirements: dict[Env, Retirement] = Field(default_factory=dict)
+    retirements: dict[Env, Retirement] = Field(default_factory=dict[Env, Retirement])
     #: 編集・保存用のOpenAPI定義のYAML本文
     yaml_text: str
     #: 提供者に表示する環境・状態別の利用権と申請の件数
