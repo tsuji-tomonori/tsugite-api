@@ -40,8 +40,6 @@ def view() -> None:
         with t.div(classes="btn-grouping"):
             btn("保存する", save, profile_endpoint(page), profile["revision"], intent="execute")
             btn("再読み込み", load_profile, page, intent="view")
-            if page != "profile":
-                t.a("ユーザー管理に戻る", href="#/members")
 
     directory = ctx.get("profile_directory")
     if directory:

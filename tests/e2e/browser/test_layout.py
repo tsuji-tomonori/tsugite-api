@@ -149,7 +149,7 @@ def assert_layout(page: Page) -> None:
     if not page.locator(".content > .notice").count():
         page.wait_for_function(
             """() => {
-            const el = document.querySelector('.content > .page-heading');
+            const el = document.querySelector('.content > :is(.list-return, .page-heading):first-child');
             if (!el || !el.getClientRects().length) return false;
             const inset = el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top;
             return inset === (innerWidth <= 780 ? 16 : 24);
@@ -256,7 +256,12 @@ def inspect_details(page: Page, label: str, case: pytest.Item, role: str) -> Non
         expect(page.locator(".content h1")).to_have_text(expected)
         expect(page.locator(".notice.error")).to_have_count(0)
         inspect_screen(page, case, role, path.replace("/", "-").lstrip("#-"))
-        navigate(page, label)
+        back = page.locator(".content > a:first-child").filter(
+            has_text={"部署": "部署一覧", "プロジェクト": "プロジェクト一覧"}.get(label, label)
+            + "へ戻る"
+        )
+        expect(back).to_have_css("text-decoration-line", "underline")
+        back.press("Enter")
         expect(page.locator(selector).first).to_be_visible()
 
 

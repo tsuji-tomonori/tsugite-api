@@ -115,6 +115,11 @@ async def load(*, restore_history: bool = False) -> None:
         and screen.restore_history()
     ):
         return
+    if screen and screen.path == "api/" and target_hash != ctx.get("loaded_hash"):
+        origin = ctx.get("loaded_hash", "").removeprefix("#/")
+        ctx["api_list_origin"] = (
+            origin if origin.partition("?")[0] in ("catalog", "inventory") else "catalog"
+        )
     ctx["loaded_hash"] = target_hash
     if screen:
         for key in screen.clear_on_load:
