@@ -17,6 +17,8 @@ module assets {
     "removed_at|DATETIME|nullable",
     "published|BOOLEAN|required",
     "suspended|BOOLEAN|nullable",
+    "version_root|VARCHAR(32)|nullable",
+    "retirements|TEXT|nullable",
     "revision|INTEGER|required"
   ]
   pure val secondaryIndexes = [["published", "removed_at"]]
@@ -34,7 +36,9 @@ module assets {
     (13, "publication_request"),
     (13, "responsible"),
     (14, "tags"),
-    (16, "auto_classified")
+    (16, "auto_classified"),
+    (21, "version_root"),
+    (21, "retirements")
   ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"

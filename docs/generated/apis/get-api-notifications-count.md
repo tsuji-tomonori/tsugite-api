@@ -6,7 +6,7 @@ GET `/api/notifications/count`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `badge_api_notifications_count_get` · [badge:79](../../../packages/backend/src/app/apis/tasks/notifications.py#L79)
+共通 · `badge_api_notifications_count_get` · [badge:80](../../../packages/backend/src/app/apis/tasks/notifications.py#L80)
 
 ## 入力
 

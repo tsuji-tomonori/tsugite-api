@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 84操作と画面 53件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 85操作と画面 54件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -84,6 +84,7 @@ permit(principal is User, action == Action::"asset_owner", resource is Portal) w
 | `PUT /api/apis/{key}/policy` | [APIの公開範囲と申請の承認条件を設定する](put-api-apis-key-policy.md) |
 | `PUT /api/apis/{key}/publication` | [APIの公開・掲載取り下げを切り替える](put-api-apis-key-publication.md) |
 | `PUT /api/apis/{key}/traffic-limits/{environment}` | [商品の環境別の共有送信枠を設定または解除する](put-api-apis-key-traffic-limits-environment.md) |
+| `PUT /api/apis/{key}/version-retirement/{environment}` | [同一商品の新版を指定し、環境別の提供終了を予約する](put-api-apis-key-version-retirement-environment.md) |
 
 ### `audit`
 
@@ -278,6 +279,7 @@ permit(principal is User, action == Action::"provider", resource is Portal) when
 | [`#/edit/…`](../screens.md#screen-edit/) | 登録済みAPIの掲載内容や仕様を編集します。 |
 | [`#/inventory`](../screens.md#screen-inventory) | 自分が提供するAPIを一覧し、登録や編集に進みます。 |
 | [`#/register`](../screens.md#screen-register) | 提供するAPIの基本情報と仕様を登録します。 |
+| [`#/version-retirement/…`](../screens.md#screen-version-retirement/) | 環境別の提供終了日時と移行先を設定し、該当する利用者に通知します。 |
 
 #### API一覧
 

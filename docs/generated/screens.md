@@ -2,7 +2,7 @@
 
 # 画面仕様書
 
-ログイン後の53画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
+ログイン後の54画面をナビゲーションの分類順に掲載します。URLの末尾の `…` には対象を指定するパスが続きます。操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。
 
 ## ログイン
 
@@ -241,7 +241,7 @@
 - 親画面　`#/inventory`
 - 閲覧権限　[provider](apis/authorization.md#provider)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [描画](../../packages/frontend/src/web_app/components/listing_editor.py#L252)
-- 初期読込　[編集で選択できる部署とプロジェクトを取得する。](../../packages/frontend/src/web_app/actions/listing_editor.py#L166)
+- 初期読込　[編集で選択できる部署とプロジェクトを取得する。](../../packages/frontend/src/web_app/actions/listing_editor.py#L168)
 
 **関連する操作例**
 
@@ -250,6 +250,15 @@
 - 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 APIを下書き登録して公開する・手順4（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
 - OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 APIを下書き登録して公開する・手順5（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
 - 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 公開中のAPIの説明や仕様を変更する・手順2（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+
+<a name="screen-version-retirement/"></a>
+
+### 旧版の提供終了を予約　`#/version-retirement/…`
+
+- 親画面　`#/inventory`
+- 閲覧権限　[provider](apis/authorization.md#provider)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/provider/version_retirement.py) · [描画](../../packages/frontend/src/web_app/components/version_retirement.py#L35)
+- 初期読込　[対象商品の現在の版と終了予定を取得する。](../../packages/frontend/src/web_app/components/version_retirement.py#L12)
 
 ## タスク
 
@@ -309,7 +318,7 @@
 
 - 親画面　`#/notifications`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L78)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L80)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
 <a name="screen-tasks"></a>

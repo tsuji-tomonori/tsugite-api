@@ -56,6 +56,10 @@ class Asset(Base):
     published: Mapped[bool] = mapped_column(default=False)
     #: 管理者による全環境の呼び出し停止
     suspended: Mapped[bool | None] = mapped_column()
+    #: 並行提供する版が共有する元商品の識別子
+    version_root: Mapped[str | None] = mapped_column(String(32))
+    #: 環境ごとの移行先と提供終了日時（JSON）
+    retirements: Mapped[str | None] = mapped_column(Text)
     #: 更新時の競合検出に使う版番号
     revision: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": revision}

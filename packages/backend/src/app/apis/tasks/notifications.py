@@ -66,6 +66,7 @@ def inbox(
                 "body": n.body,
                 "project": n.project,
                 "sender": n.sender,
+                **({"asset_id": n.asset_id} if n.asset_id else {}),
                 "at": database_time(n.at),
                 "unread": is_new,
             }
