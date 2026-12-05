@@ -152,7 +152,8 @@ def test_screen_api_usage_in_both_directions(tmp_path):
     assert set(callers) == set(routes)
     for operation, names in callers.items():
         assert names == {name for name, calls in screens.items() if operation in calls}
-    assert {("/api/chat", "GET"), ("/api/chat", "POST")} <= screens["チャット（`home`）"]
+    assert {("/api/chat", "GET"), ("/api/chat", "POST")} <= screens["チャット（`chat`）"]
+    assert screens["ホーム（`home`）"] == set()
     assert screens["利用状況（`dashboard`）"] == {
         ("/api/dashboard", "GET"),
         ("/api/metrics", "GET"),

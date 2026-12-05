@@ -2162,6 +2162,7 @@
           "member-profile/",
           "members",
           "members/create",
+          "members/manage/",
           "metadata/",
           "projects/create"
         ]
@@ -2225,7 +2226,8 @@
           "PUT /api/apis/{key}/operation-policy",
           "PUT /api/apis/{key}/policy",
           "PUT /api/apis/{key}/publication",
-          "PUT /api/apis/{key}/traffic-limits/{environment}"
+          "PUT /api/apis/{key}/traffic-limits/{environment}",
+          "PUT /api/apis/{key}/version-retirement/{environment}"
         ]
       },
       "axes": {
@@ -3213,6 +3215,7 @@
           "attributes/",
           "audit",
           "catalog",
+          "chat",
           "console",
           "console-history",
           "console/",
@@ -3439,7 +3442,8 @@
         "#set": [
           "edit/",
           "inventory",
-          "register"
+          "register",
+          "version-retirement/"
         ]
       }
     }

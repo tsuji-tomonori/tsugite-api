@@ -6,6 +6,8 @@ from typing import Any
 from urllib.parse import urlencode
 
 from actions.requests import decide, save_guidelines
+from actions.task_board import task_path
+from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS
@@ -199,7 +201,19 @@ def inbox() -> None:
     with t.ul():
         for asset in ctx.get("publication_requests", []):
             with t.li():
-                t.a(asset["name"], href="#/api/" + asset["id"])
+                stages = [stage for stage in asset.get("tasks", []) if stage.get("task_id")]
+                for stage in stages:
+                    t.a(
+                        asset["name"],
+                        href=task_path("REV-" + stage["task_id"], "publication/" + asset["id"]),
+                    )
+                    t.small(f"第{stage['node'] + 1}段階")
+                if not stages:
+                    t.a(asset["name"], href="#/api/" + asset["id"])
+                if asset.get("applicant"):
+                    t.span("申請者　" + asset["applicant"])
+                if asset.get("submitted_at"):
+                    t.span("申請日　" + local_time(asset["submitted_at"]))
     if not ctx.get("publication_requests"):
         t.p("現在、判断を待っている公開申請はありません。")
     t.h2("利用申請")

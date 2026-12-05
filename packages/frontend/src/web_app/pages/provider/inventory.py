@@ -22,6 +22,7 @@ SCREENS = (
         order=10,
         heading_action=register_link,
         examples={"register-link": register_link},
+        primary_action="担当商品の詳細を開く。新規提供に限り登録へ進む。",
         purpose="自分が提供するAPIを一覧し、登録や編集に進みます。",
     ),
 )

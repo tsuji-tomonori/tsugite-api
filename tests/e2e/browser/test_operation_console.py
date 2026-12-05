@@ -139,7 +139,7 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 user.get_by_role("button", name="利用チーム", exact=True).click()
                 navigate(user, "APIカタログ")
                 user.get_by_role("link", name="配送見積", exact=True).click()
-                docs = user.get_by_role("heading", name="API Docs", exact=True).locator("..")
+                docs = user.get_by_role("heading", name="API仕様", exact=True).locator("..")
                 expect(docs.locator("summary").filter(has_text="GET " + path)).to_have_count(0)
                 expect(docs.locator("summary").filter(has_text="DELETE " + path)).to_have_count(0)
                 docs.get_by_label("parcel（path）").fill("JP17")
@@ -199,6 +199,6 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
             request.node.user_properties.append(
                 (
                     "finding",
-                    "利用者に参照・計算、アプリに計算・削除を許可し、両方の範囲内である計算だけをAPI Docsに表示。新しいBearerで4個分1,400円を取得。提供者が全操作を外した後は発行済みトークンを403で拒否し、追加のHTTPS転送は0件。",
+                    "利用者に参照・計算、アプリに計算・削除を許可し、両方の範囲内である計算だけをAPI仕様に表示。新しいBearerで4個分1,400円を取得。提供者が全操作を外した後は発行済みトークンを403で拒否し、追加のHTTPS転送は0件。",
                 )
             )

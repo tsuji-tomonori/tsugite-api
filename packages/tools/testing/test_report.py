@@ -357,12 +357,13 @@ def build():
                 if not image.is_relative_to((OUT / "screenshots").resolve()) or not image.is_file():
                     missing.append(caption)
                     continue
+                mime = "image/jpeg" if image.suffix == ".jpg" else "image/png"
                 encoded = base64.b64encode(image.read_bytes()).decode()
                 shots.append(
                     f"<figure><figcaption>{escape(caption)}</figcaption>"
                     f"<button type='button' class='shot-open' aria-haspopup='dialog' aria-controls='shot-viewer' "
                     f"aria-label='{escape(caption, quote=True)}を拡大'>"
-                    f"<img loading='lazy' alt='{escape(caption, quote=True)}' src='data:image/png;base64,{encoded}'>"
+                    f"<img loading='lazy' alt='{escape(caption, quote=True)}' src='data:{mime};base64,{encoded}'>"
                     "<span class='zoom-label' aria-hidden='true'>拡大</span></button></figure>"
                 )
             if name in GALLERIES and status == "成功" and len(shots) < GALLERIES[name][1]:

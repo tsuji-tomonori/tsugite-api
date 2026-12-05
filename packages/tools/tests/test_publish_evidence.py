@@ -56,6 +56,7 @@ def test_publish_each_merged_pull_once(tmp_path: Path) -> None:
         for n, (merge, head) in enumerate(checked.items(), 1)
     ]
     pulls += [
+        {**pulls[0], "number": 98, "head": {"sha": midway}},
         {**pulls[0], "merged_at": None, "merge_commit_sha": direct},
         {
             **pulls[1],

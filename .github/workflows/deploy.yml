@@ -39,9 +39,12 @@ jobs:
               any(.[][]; .merged_at != null and .merge_commit_sha == $sha and
                 .base.ref == "main" and .base.repo.full_name == $repo)
             ' <<< "$pulls" > /dev/null; then
-              match=$(jq -ce --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              parent=$(git rev-parse --verify --quiet "$GITHUB_SHA^2") || parent=
+              match=$(jq -ce --arg sha "$GITHUB_SHA" --arg parent "$parent" --arg repo "$GITHUB_REPOSITORY" '
                 [.[][] | select(.merged_at and .merge_commit_sha == $sha and
-                  .base.ref == "main" and .base.repo.full_name == $repo)] | select(length == 1) | first' <<< "$pulls")
+                  .base.ref == "main" and .base.repo.full_name == $repo)]
+                | if length > 1 then map(select(.head.sha == $parent)) else . end
+                | select(length == 1) | first' <<< "$pulls")
               export PR_NUMBER PR_HEAD PR_BRANCH PR_REPO
               PR_NUMBER=$(jq -er .number <<< "$match")
               PR_HEAD=$(jq -er .head.sha <<< "$match")

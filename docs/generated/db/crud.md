@@ -23,7 +23,7 @@
 | 呼び出し件数の監視ルールを一覧する<br>[GET `/api/alerts`](../apis/get-api-alerts.md) | — | R | — | R | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | 呼び出し件数の通知・停止条件を設定する<br>[PUT `/api/alerts`](../apis/put-api-alerts.md) | R | R | — | C/R/U | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | カタログのAPIを検索する<br>[GET `/api/apis`](../apis/get-api-apis.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — |
-| APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | — | R | — | — | — | R | C/R | C | — | — | — | R | — | — | — | — | — | — | R | — | — |
+| APIをカタログに登録する<br>[POST `/api/apis`](../apis/post-api-apis.md) | — | R | — | — | — | R | C/R/U | C | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | APIをカタログから削除する（論理削除）<br>[DELETE `/api/apis/{key}`](../apis/delete-api-apis-key.md) | R/U | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | R | R | — | — | — | — | R | R | C | — | R | R | — | — | — | — | — | R | R | R | — |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R/U | R | — | — | — | R | R/U | C | — | — | — | R | — | — | — | — | — | — | R | C/R | — |
@@ -38,6 +38,7 @@
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | R | — | — | — | — | R/U | C | — | — | — | R | — | — | — | — | — | — | R | — | — |
 | 商品に設定された環境別の共有送信枠を取得する<br>[GET `/api/apis/{key}/traffic-limits`](../apis/get-api-apis-key-traffic-limits.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | R |
 | 商品の環境別の共有送信枠を設定または解除する<br>[PUT `/api/apis/{key}/traffic-limits/{environment}`](../apis/put-api-apis-key-traffic-limits-environment.md) | — | R | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — | C/R/U/D |
+| 同一商品の新版を指定し、環境別の提供終了を予約する<br>[PUT `/api/apis/{key}/version-retirement/{environment}`](../apis/put-api-apis-key-version-retirement-environment.md) | R | R | — | — | — | R | R/U | C | — | — | — | R | — | — | — | — | C | — | R | — | — |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | R | — | — | — | — | R | R | — | — | — | R | — | R | R | — | — | — | R | — | — |
 | ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
@@ -143,6 +144,7 @@
 | 管理者が対象APIの呼び出しを全環境で停止または再開する<br>[PUT `/api/apis/{key}/suspension`](../apis/put-api-apis-key-suspension.md) | — | — | — | — | R |
 | 商品に設定された環境別の共有送信枠を取得する<br>[GET `/api/apis/{key}/traffic-limits`](../apis/get-api-apis-key-traffic-limits.md) | — | — | — | — | R |
 | 商品の環境別の共有送信枠を設定または解除する<br>[PUT `/api/apis/{key}/traffic-limits/{environment}`](../apis/put-api-apis-key-traffic-limits-environment.md) | — | — | — | — | R |
+| 同一商品の新版を指定し、環境別の提供終了を予約する<br>[PUT `/api/apis/{key}/version-retirement/{environment}`](../apis/put-api-apis-key-version-retirement-environment.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
 | ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — |
 | ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | 実行 | — | — | — | R |

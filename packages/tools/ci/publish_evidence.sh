@@ -25,9 +25,14 @@ fi
 pulls=$(mktemp)
 gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&per_page=100" > "$pulls"
 match_pull() {
-  jq -er --arg merge "$1" --arg repo "$GITHUB_REPOSITORY" '
+  local parent
+  parent=$(git rev-parse --verify --quiet "$1^2") || parent=
+  jq -er --arg merge "$1" --arg parent "$parent" --arg repo "$GITHUB_REPOSITORY" '
     [.[][] | select(.merged_at != null and .merge_commit_sha == $merge and
                     .base.ref == "main" and .base.repo.full_name == $repo)]
+    | if length > 1 and $parent != "" then map(select(.head.sha == $parent))
+        | if length != 1 then error("統合元の PR を特定できません") else . end
+      else . end
     | if length == 0 then "skip"
       elif length == 1 and (.[0].head.sha | test("^[a-f0-9]{40}$")) then
         .[0] | [.number, .head.sha] | @tsv

@@ -46,7 +46,9 @@ def test_quint_screen_navigation(
             menu = {
                 registry.resolve(s.path).path for group in registry.menu(user).values() for s in group
             }
-            assert menu == {path for path in permitted if entries[path].group}
+            assert menu == {
+                path for path in permitted if entries[path].group and not entries[path].personal_menu
+            }
             for path, load in loads.items():
                 route = path + "example" if path.endswith("/") else path
                 nav.window.location.hash = "#/" + route

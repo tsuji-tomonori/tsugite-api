@@ -2,7 +2,7 @@
 /// 画面の入力項目を列挙し、条件の切替後も未入力を許さない項目だけに先頭記号が付くことを確認する。
 module inputlabels {
   pure val mandatory = [
-    "alert-action", "alert-minutes", "alert-target", "alert-threshold",
+    "retirement-env", "retirement-successor", "retirement-date", "alert-action", "alert-minutes", "alert-target", "alert-threshold",
     "application-field-name", "approval-target", "chat-question",
     "console-asset", "console-operation", "cred-actions", "cred-kind", "cred-mode",
     "cred-name", "cred-refresh", "cred-scope", "cred-ttl", "cred-user-scope",
@@ -26,7 +26,7 @@ module inputlabels {
     "offer-instructions", "offer-target", "offer-terms", "org-parent", "org-title",
     "policy-metadata", "policy-titles", "policy-unit", "product-tag-dictionary", "profile-display-name",
     "publication-guidelines", "release-note", "responsible", "review-attribute",
-    "review-parents", "review-scope", "task-assignee", "search", "spec-file", "summary", "theme", "trial-history"
+    "review-parents", "review-scope", "member-prefix", "member-scope", "task-assignee", "search", "spec-file", "summary", "theme", "trial-history"
   ]
   pure val conditional = [
     "api-slug", "application-answer", "approval-identifier", "public-base-url", "review-comparison", "trial-body",

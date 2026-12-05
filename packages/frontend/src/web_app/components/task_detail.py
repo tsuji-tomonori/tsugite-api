@@ -15,6 +15,7 @@ from actions.task_board import (
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.input_rules import input_rule
+from content.openapi_fields import resolve
 from content.portal_labels import ACTIONS, LABEL
 from js import document
 from puepy import t
@@ -116,6 +117,34 @@ def assignment_field(row: dict[str, Any], stage: dict[str, Any], kind: str, fiel
         t.p("承認先　" + step_label(stage["reviewer"]))
 
 
+def publication_material(row: dict[str, Any]) -> None:
+    """閲覧可能な仕様と公開審査時点で確認できる接続状態を表示する。"""
+    detail = (ctx.get("board") or {}).get("review_asset", {})
+    failed = (ctx.get("board") or {}).get("failed_check")
+    if failed and failed[0] == row["id"]:
+        t.p("直前の最終承認時に接続を確認できませんでした。" + failed[1])
+    else:
+        t.p("接続確認は最終承認時に実行します。成功した結果はまだ記録されていません。")
+    if detail.get("id") != row["id"]:
+        t.p("このタスクから参照できるAPI仕様はありません。")
+        return
+    t.p("公開責任者　" + (detail.get("responsible_label") or detail["owner"]))
+    if detail.get("publication_guidelines"):
+        t.p(detail["publication_guidelines"])
+    with t.details(classes="box"):
+        t.summary("API仕様と操作一覧")
+        spec = detail["spec"]
+        allowed = detail.get("allowed_operations")
+        for path, raw in spec.get("paths", {}).items():
+            item = resolve(spec, raw)
+            if isinstance(item, dict):
+                for method in ("get", "post", "put", "patch", "delete", "head", "options", "trace"):
+                    name = method.upper() + " " + path
+                    if method in item and (allowed is None or name in allowed):
+                        t.p(name + "　" + str(item[method].get("summary", "")))
+    t.a("申請の詳細", href="#/api/" + row["id"])
+
+
 def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any]) -> None:
     """宛先と現在の段階を示し、担当者が判断できるカードを表示する。"""
     key = row["id"]
@@ -140,8 +169,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             t.small("受付番号 " + key)
             if row.get("summary"):
                 t.p(row["summary"])
-            t.p("接続確認は最終承認時に実行します。")
-            t.a("申請の詳細", href="#/api/" + key)
+            publication_material(row)
         else:
             t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
             request_status(row)

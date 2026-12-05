@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from app.schemas.base import DatabaseTime
 from app.schemas.catalog.fields import Env
 from app.schemas.catalog.tasks import TaskStage
+from app.schemas.catalog.versions import Retirement
 from app.schemas.product_contract import PublishedOffer, PublishedShape, ReleaseEntry
 
 
@@ -80,6 +81,10 @@ class ReviewListing(Listing):
 
 #: カタログ掲載APIの詳細
 class Detail(ReviewListing):
+    #: 並行提供する版の共通商品識別子
+    version_root: str | None = None
+    #: 環境ごとの公開版の終了予定と移行先
+    retirements: dict[Env, Retirement] = Field(default_factory=dict[Env, Retirement])
     #: 編集・保存用のOpenAPI定義のYAML本文
     yaml_text: str
     #: 提供者に表示する環境・状態別の利用権と申請の件数

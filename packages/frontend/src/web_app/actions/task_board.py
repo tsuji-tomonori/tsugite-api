@@ -7,6 +7,7 @@ from urllib.parse import quote, unquote
 
 from apis import access, client, messages, products
 from js import document, window
+from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
 
 
@@ -18,6 +19,16 @@ async def load_board(_page: str) -> None:
 def task_path(key: str, source: str = "") -> str:
     """審査中の申請だけ検索先を添えて詳細URLを作る。"""
     return "#/tasks/" + key + ("/" + quote(source, safe="/") if source else "")
+
+
+async def review_material(board: dict[str, Any], source: str) -> None:
+    """公開審査を開いたときだけ閲覧可能な商品仕様を取得する。"""
+    if source.startswith("publication/"):
+        try:
+            board["review_asset"] = await products.asset(source.split("/", 1)[1])
+        except client.ResponseError as exc:
+            if exc.status not in (403, 404):
+                raise
 
 
 async def load_ticket(page: str) -> None:
@@ -39,6 +50,7 @@ async def load_ticket(page: str) -> None:
     else:
         board["remote_task"] = (key, row)
         board["share_path"] = task_path(key, source)
+        await review_material(board, source)
 
 
 async def copy_task(path: str, summary: str) -> None:
@@ -103,6 +115,8 @@ async def process_card(
     try:
         await operation(*args)
     except client.ResponseError as exc:
+        if exc.status == 502 and args and isinstance(args[0], dict):
+            board["failed_check"] = (args[0].get("id"), str(exc))
         if exc.status not in (403, 409):
             raise
         offsets = board["offsets"]
@@ -123,14 +137,20 @@ async def process_card(
                 lane=board.get("lane", "すべて"),
                 scope=board.get("scope", "all"),
                 anchor=board["anchor"],
+                list_hash=board.get("list_hash", "#/tasks"),
                 share_path=board.get("share_path", "#/tasks"),
             )
             if ctx["message"]:
                 updated["return_notice"] = (ctx["message"], ctx["error"])
             window.history.back()
         elif updated is not None and updated is not board and "remote_task" in board:
-            window.history.replaceState(None, "", "#/tasks")
-            ctx["loaded_hash"] = "#/tasks"
+            origin = ctx.get("ticket_origin", "tasks")
+            if origin == "inbox":
+                window.history.replaceState(None, "", "#/inbox")
+                await load()
+            else:
+                window.history.replaceState(None, "", "#/tasks")
+                ctx["loaded_hash"] = "#/tasks"
 
 
 async def choose_assignee(params: dict[str, Any], field_id: str) -> None:
@@ -202,7 +222,11 @@ def restore_board_history() -> bool:
     if target == path and window.history.state == "ticket-" + key and "last_detail" in board:
         board["selected"] = board["last_detail"]
         window.scrollTo(0, 0)
-    elif target == "#/tasks" and ctx.get("loaded_hash") == path and not window.history.state:
+    elif (
+        target == board.get("list_hash", "#/tasks")
+        and ctx.get("loaded_hash") == path
+        and not window.history.state
+    ):
         board.pop("selected", None)
         if notice := board.pop("return_notice", None):
             ctx["message"], ctx["error"] = notice
@@ -220,8 +244,11 @@ async def open_ticket(
     board = ctx["board"]
     button = document.getElementById("ticket-" + key)
     board["anchor"] = (key, button.getBoundingClientRect().top, window.scrollY)
+    board.pop("review_asset", None)
+    await review_material(board, unquote(path.removeprefix("#/tasks/").partition("/")[2]))
     await select_task(detail, *args)
     board.update(last_detail=board["selected"], share_path=path, summary=summary)
+    board["list_hash"] = str(window.location.hash)
     window.history.replaceState(None, "", window.location.hash)
     window.history.pushState("ticket-" + key, "", path)
     ctx["loaded_hash"] = path

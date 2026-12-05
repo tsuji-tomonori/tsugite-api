@@ -12,6 +12,7 @@ SCREENS = (
         load_console,
         group="APIを使う",
         order=10,
+        primary_action="選択した実行モードでリクエストを送る。",
         purpose="HTTPメソッドと送信先を指定してリクエストを送り、応答を確認します。",
     ),
 )

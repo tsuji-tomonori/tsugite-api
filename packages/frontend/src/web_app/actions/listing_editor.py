@@ -13,7 +13,7 @@ from components.tag_picker import merged_tags
 from content.portal_labels import DRAFT_SAVED, PUBLISHED_SAVED
 from js import document, window
 from routing.portal_navigation import go
-from runtime.portal_ui import ctx, route, value
+from runtime.portal_ui import ctx, route, route_params, value
 
 from actions.definition_preview import DefinitionEditor
 from actions.listing_data import publication
@@ -154,6 +154,8 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
                     return
         asset = await products_api.update_asset(row["id"], row["revision"], data)
     else:
+        if original := route_params().get("version_of"):
+            data["version_of"] = original
         asset = await products_api.create_asset(data)
     ctx.pop("editor_dirty", None)
     await go("api/" + asset["id"])

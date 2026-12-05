@@ -113,9 +113,10 @@ def test_existing_routes_and_role_menus(portal_module: Callable[[str], ModuleTyp
         "プロジェクト",
     ]
     menus = registry.menu(user)
-    assert registry.resolve("home").page_title() == "チャット"
+    assert registry.resolve("home").page_title() == "ホーム"
+    assert registry.resolve("chat").page_title() == "チャット"
     assert list(menus) == ["APIを探す", "APIを使う", "APIを提供する", "タスク", "組織・管理"]
-    assert [s.path for s in menus["APIを探す"]] == ["catalog", "home", "guide"]
+    assert [s.path for s in menus["APIを探す"]] == ["catalog", "home", "chat", "guide"]
     assert [s.path for s in menus["APIを使う"]] == ["console", "keys", "dashboard", "logs"]
     assert [s.path for s in menus["タスク"]] == ["tasks", "mine", "inquiries", "notifications"]
     assert [s.path for s in menus["APIを提供する"]] == ["inbox"]

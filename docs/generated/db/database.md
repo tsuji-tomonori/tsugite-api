@@ -177,6 +177,8 @@
 | カタログから削除した日時 | removed_at | DATETIME | — | 可 |
 | カタログで公開中か | published | BOOLEAN | — | 不可 |
 | 管理者による全環境の呼び出し停止 | suspended | BOOLEAN | — | 可 |
+| 並行提供する版が共有する元商品の識別子 | version_root | VARCHAR(32) | — | 可 |
+| 環境ごとの移行先と提供終了日時（JSON） | retirements | TEXT | — | 可 |
 | 更新時の競合検出に使う版番号 | revision | INTEGER | — | 不可 |
 
 <a id="audit_events"></a>

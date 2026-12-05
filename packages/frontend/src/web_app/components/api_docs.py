@@ -683,7 +683,7 @@ def view(
     trial = trial_bindings(rights, personal_project) if not bindings else []
     issue_key = trial_key_issuer(asset) if trial else None
     with t.section(classes="box api-docs"):
-        t.h2("API Docs")
+        t.h2("API仕様")
         info = spec.get("info", {})
         t.p(
             f"{info.get('title', asset['name'])} · {info.get('version', '')} · OpenAPI {spec.get('openapi', '')}"
@@ -716,7 +716,9 @@ def view(
                 body = resolve(spec, operation.get("requestBody", {}))
                 with t.details(classes="doc-operation", open=index == 0):
                     summary = operation.get("summary") or operation.get("operationId", "")
-                    t.summary(f"{name}　{summary}".rstrip())
+                    with t.summary(aria_label=f"{name}　{summary}".rstrip()):
+                        t.span(method.upper(), classes="method-badge")
+                        t.span(" " + (path + "　" + summary).rstrip())
                     with t.div(classes="operation-columns"):
                         with t.div(classes="operation-definition"):
                             operation_definition(spec, operation, params, body)

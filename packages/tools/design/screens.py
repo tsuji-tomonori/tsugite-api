@@ -102,6 +102,8 @@ def screen_page(registry, groups, actions, guides, login_steps):
                 lines.extend([description, ""])
             if not fixed:
                 lines.append("- 表示時の見出し　" + source_link(screen.title, "見出しの決定処理"))
+            if screen.primary_action:
+                lines.append(f"- 主操作　{screen.primary_action}")
             if screen.group:
                 menu = screen.menu_label or (screen.title if fixed else "表示時の見出し")
                 if screen.menu_paths:

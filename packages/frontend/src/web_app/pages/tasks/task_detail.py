@@ -13,6 +13,7 @@ SCREENS = (
         parent="tasks",
         restore_history=restore_board_history,
         clear_on_load=("board",),
+        primary_action="現在の段階で担当する操作を選ぶ。承認と却下では結果が異なるため、却下時は理由と対象を確認する。",
         purpose="選んだタスクの内容、担当、進捗を確認します。",
     ),
 )

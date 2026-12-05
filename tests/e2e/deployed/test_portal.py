@@ -5,6 +5,7 @@ import time
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
@@ -164,7 +165,11 @@ def test_deployed_monthly_latency(signed_in_consumer) -> None:
     response = reply.value
     assert response.status == 200 and response.header_value("x-amz-cf-id")
     result = response.json()
-    assert result["month"] == month and result["environment"] == "sandbox"
+    conditions = parse_qs(urlsplit(response.url).query)
+    assert conditions["month"] == [month]
+    assert conditions["environment"] == ["sandbox"]
+    assert result["month"] == month
+    assert result["environment"] == "sandbox"
     calls, p95 = result["calls"], result["p95_ms"]
     assert isinstance(calls, int) and calls >= 0
     assert (p95 is None) if calls == 0 else isinstance(p95, int) and p95 >= 0

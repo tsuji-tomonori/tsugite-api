@@ -317,3 +317,15 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: 4px; }
 .operation-area { display: flex; flex-wrap: wrap; gap: 16px; }
 .operation-area legend { font-weight: 600; padding-inline: .25rem; }
+
+.method-badge { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: .3em; font-weight: 700; }
+
+.personal-menu { position: relative; margin-block: 4px; }
+.personal-menu > summary { min-height: 32px; padding: 4px; }
+.personal-menu > a { display: block; margin-top: 6px; padding: 4px; color: inherit; white-space: nowrap; }
+
+.personal-menu-short { display: none; }
+@media (max-width: 780px) {
+  .personal-menu-label { display: none; }
+  .personal-menu-short { display: inline; }
+}

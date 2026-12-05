@@ -28,6 +28,7 @@ SCREENS = (
                 inventory=False,
             )
         },
+        primary_action="条件に合う商品の詳細を開く。",
         purpose="用途や条件からAPIを検索し、利用したい商品の詳細を開きます。",
     ),
 )

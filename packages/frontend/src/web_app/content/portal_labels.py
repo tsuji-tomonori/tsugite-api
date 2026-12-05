@@ -42,6 +42,7 @@ ACTIONS = {
     "inquiry.confirm": "問い合わせの完了",
     "inquiry.reply": "問い合わせ回答",
     "notify": "通知送信",
+    "version.retirement": "公開版の提供終了を予約",
     "traffic.configure": "共有送信枠の変更",
     "alert.configure": "ルール変更",
     "alert.trigger": "しきい値到達",
