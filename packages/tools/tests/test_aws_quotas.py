@@ -11,10 +11,14 @@ from packages.tools.design import aws_quotas as quotas
 
 
 def table(headers, rows):
-    return "<table>" + "".join(
-        "<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>"
-        for row in [headers, *rows]
-    ) + "</table>"
+    return (
+        "<table>"
+        + "".join(
+            "<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in row) + "</tr>"
+            for row in [headers, *rows]
+        )
+        + "</table>"
+    )
 
 
 def test_region_and_quota_drift():
@@ -41,15 +45,29 @@ def test_stack_and_policy_select_sources(tmp_path, monkeypatch):
     """テンプレートと許可操作から必要な公式表だけを読み、取得失敗時には掲載版を維持する。"""
     resources = {
         "Hook": {"Type": "Custom::Hook"},
-        "Role": {"Type": "AWS::IAM::Role", "Properties": {"Policies": [
-            {"PolicyDocument": {"Statement": [{"Action": "kms:Decrypt"}]}}
-        ]}},
+        "Role": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+                "Policies": [
+                    {
+                        "PolicyDocument": {
+                            "Statement": [
+                                {"Effect": "Allow", "Action": ["kms:Decrypt"]},
+                                {"Effect": "Deny", "Action": "unused:Delete"},
+                            ]
+                        }
+                    }
+                ]
+            },
+        },
     }
     sources = {}
     for service, path, entries in quotas.PAGES:
         if service in {"CloudFormation", "KMS", "IAM"}:
             if service == "CloudFormation":
-                html = table(["Quotas", "Description", "Value"], [["Resources", "件数", "500 resources"]])
+                html = table(
+                    ["Quotas", "Description", "Value"], [["Resources", "件数", "500 resources"]]
+                )
             else:
                 html = table(["Name", "Default", "Adjustable"], [[key, "7", "No"] for key in entries])
             sources[quotas.DOCS + path] = html

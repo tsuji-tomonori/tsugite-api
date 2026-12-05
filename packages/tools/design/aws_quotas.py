@@ -63,6 +63,8 @@ def services(resources):
             policies = [properties, *properties.get("Policies", [])]
             for policy in policies:
                 for statement in policy.get("PolicyDocument", {}).get("Statement", []):
+                    if statement.get("Effect") != "Allow":
+                        continue
                     actions = statement.get("Action", [])
                     for action in [actions] if isinstance(actions, str) else actions:
                         prefix = action.split(":")[0]
@@ -101,7 +103,10 @@ def quota_rows(html, names, region, url):
             if not value or row[0] in found:
                 raise ValueError(f"既定値を一意に特定できません: {row[0]} {url}")
             adjustable = next((record[key] for key in ADJUST_COLUMNS if key in record), "公式表に欄なし")
-            found[row[0]] = regional(value, region), {"Yes": "可", "No": "不可"}.get(adjustable, adjustable)
+            found[row[0]] = (
+                regional(value, region),
+                {"Yes": "可", "No": "不可"}.get(adjustable, adjustable),
+            )
     missing = sorted(names.keys() - found.keys())
     if missing:
         raise ValueError(f"公式表に該当行がありません: {', '.join(missing)} {url}")
@@ -110,27 +115,49 @@ def quota_rows(html, names, region, url):
 
 def download(url):
     return subprocess.run(
-        ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "2",
-         "--max-time", "30", url],
-        check=True, stdout=subprocess.PIPE, encoding="utf-8",
+        [
+            "curl",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--retry",
+            "2",
+            "--max-time",
+            "30",
+            url,
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+        encoding="utf-8",
     ).stdout
 
 
 def document(resources, region, fetch=download):
     used = services(resources)
     lines = [
-        "<!-- task docs:quotas で生成 -->", "", "# AWSサービスのクォータ", "",
+        "<!-- task docs:quotas で生成 -->",
+        "",
+        "# AWSサービスのクォータ",
+        "",
         f"対象リージョンは `{region}`。値はAWS公式ドキュメントの既定値です。"
-        "アカウントに適用された個別の緩和値や現在の使用量は含みません。", "",
+        "アカウントに適用された個別の緩和値や現在の使用量は含みません。",
+        "",
         "合成済みCloudFormationのリソースとIAMポリシーの許可操作を対象とします。"
-        "カスタムリソースもスタックのリソース数に含みます。", "",
+        "カスタムリソースもスタックのリソース数に含みます。",
+        "",
     ]
     for service in sorted(used):
-        lines.extend([
-            f"## {service}", "", "構成上の根拠　" + "、".join(sorted(used[service])), "",
-            "| 考慮する場面 | 公式Quota名 | 既定値 | 引き上げ |",
-            "| --- | --- | --- | --- |",
-        ])
+        lines.extend(
+            [
+                f"## {service}",
+                "",
+                "構成上の根拠　" + "、".join(sorted(used[service])),
+                "",
+                "| 考慮する場面 | 公式Quota名 | 既定値 | 引き上げ |",
+                "| --- | --- | --- | --- |",
+            ]
+        )
         for name, path, entries in PAGES:
             if name != service:
                 continue
