@@ -37,7 +37,7 @@ CHOICES = {
     "kind": {"api", "organization", "unit", "access", "publication"},
 }
 PRIVATE = frozenset({"q", "username", "tag", "cursor", "source", "persona", "tail", "action"})
-REVIEWED = RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE
+REVIEWED = {"month"} | RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE
 
 
 def resource_id(value):
@@ -65,6 +65,8 @@ def parameters(items, declared):
         elif key in FLAGS and value.lower() in {"true", "false", "1", "0"}:
             safe = value.lower()
         elif value in CHOICES.get(key, ()):
+            safe = value
+        elif key == "month" and re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", value):
             safe = value
         elif key in DATES and len(value) <= 35:
             try:

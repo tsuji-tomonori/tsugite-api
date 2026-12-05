@@ -10,7 +10,7 @@ module inputlabels {
     "inquiry-reply", "interest-days", "interest-scope", "listing-owner", "listing-targets", "login-code",
     "login-email", "login-password", "login-repeat", "login-user", "manual-method",
     "manual-url", "member-email", "member-full-name", "member-project", "metadata-key",
-    "metadata-label", "metadata-scope", "name", "notify-body", "notify-project", "notify-target",
+    "metric-month", "metric-environment", "metadata-label", "metadata-scope", "name", "notify-body", "notify-project", "notify-target",
     "notify-title", "offer-route", "op-person", "org-interest", "org-leader", "org-subject", "org-unit-id",
     "org-unit-name", "period-date", "period-time", "policy-visibility", "profile-full-name",
     "product-tag-policy", "project", "publication-mode", "publication-reason", "reason", "review-focus",
