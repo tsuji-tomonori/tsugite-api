@@ -432,13 +432,13 @@
 
 - メニュー　メトリクス
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [描画](../../packages/frontend/src/web_app/components/metrics.py#L26)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [描画](../../packages/frontend/src/web_app/components/metrics.py#L27)
 - 初期読込　[指定期間の時系列を取得する。](../../packages/frontend/src/web_app/pages/organization/metrics.py#L14)
 
 **関連する操作例**
 
-- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 [利用件数を確認し、増減した時間帯を調べる・手順1の画面](../../packages/frontend/public/guide-screens/metrics-1.jpg)
-- グラフの棒を選びます。表で時刻を指定する場合は［データを表で確認］を開き、該当行の［ログを見る］を押します。 [利用件数を確認し、増減した時間帯を調べる・手順2の画面](../../packages/frontend/public/guide-screens/metrics-2.jpg)
+- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 [呼び出し結果から調べる時間帯を選び、ログを確認する・手順1の画面](../../packages/frontend/public/guide-screens/metrics-1.jpg)
+- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 [呼び出し結果から調べる時間帯を選び、ログを確認する・手順2の画面](../../packages/frontend/public/guide-screens/metrics-2.jpg)
 
 ### 自分のプロフィール　`#/profile`
 

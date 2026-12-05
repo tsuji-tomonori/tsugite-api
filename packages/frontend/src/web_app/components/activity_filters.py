@@ -79,6 +79,17 @@ def filters_view(chart: bool, *, scope: str = "metrics") -> None:
     request_id = "" if chart else ctx.get("access_id", "")
     period = "日時指定" if f["start"] or f["end"] else PERIODS[f["hours"]]
     status = "・".join(filter(None, (period, "絞り込み中" if count or request_id else "")))
+    if chart:
+        names = {item["asset_id"]: item["name"] for item in ctx.get("dims", [])}
+        units = {item["id"]: item["name"] for item in ctx.get("workspace", {}).get("units", [])}
+        scope_labels = [
+            units.get(f["unit"], f["unit"]),
+            names.get(f["asset"], f["asset"]),
+            f["project"],
+            {"production": "本番", "staging": "準本番", "sandbox": "検証"}.get(f["env"], f["env"]),
+            "HTTP " + f["status"] if f["status"] else "",
+        ]
+        status = "・".join([period, *filter(None, scope_labels)])
     if scope == "audit":
         with t.form(
             classes="searchbar audit-id-search", on_submit=lambda event: submit_filters(False, event)
@@ -174,16 +185,29 @@ def filter_form(
         t.button("条件を適用", type="submit", classes=button_classes("view"))
 
 
-async def inspect_bucket(at: str, minutes: int) -> None:
-    """選択した時間帯のログを開く。"""
+def bucket_interval(at: str, minutes: int, period: tuple[str, str] | None) -> tuple[str, str]:
+    """集計枠と検索期間が重なる部分の開始・終了日時を返す。"""
     begin = datetime.fromisoformat(at)
-    ctx["filters"].update(start=begin.isoformat(), end=(begin + timedelta(minutes=minutes)).isoformat())
+    end = begin + timedelta(minutes=minutes)
+    if period:
+        begin = max(begin, datetime.fromisoformat(period[0]))
+        end = min(end, datetime.fromisoformat(period[1]))
+    return begin.isoformat(), end.isoformat()
+
+
+async def inspect_bucket(at: str, minutes: int, period: tuple[str, str] | None = None) -> None:
+    """選択した時間帯のログを開く。"""
+    start, end = bucket_interval(at, minutes, period)
+    ctx["filters"].update(start=start, end=end)
+    ctx["access_id"] = ""
     ctx["log_offset"] = 0
     me = ctx["me"]
     await go("audit-logs" if me.get("leads") or me["admin"] or me.get("auditor") else "logs")
 
 
-def graph(pts: list[dict[str, Any]], key: str, minutes: int) -> None:
+def graph(
+    pts: list[dict[str, Any]], key: str, minutes: int, period: tuple[str, str] | None = None
+) -> None:
     """時間帯別の集計値を棒グラフで描画する。"""
     maximum = max([1] + [p[key] for p in pts])
     t.small("最大目盛 " + str(maximum))
@@ -201,7 +225,7 @@ def graph(pts: list[dict[str, Any]], key: str, minutes: int) -> None:
                         aria_label=label,
                         classes="time-bar",
                         style=f"--height:{100 * p[key] / maximum:.2f}%",
-                        on_click=action(inspect_bucket, p["at"], minutes),
+                        on_click=action(inspect_bucket, p["at"], minutes, period),
                     )
             with t.div(classes="chart-axis"):
                 for p in (pts[0], pts[len(pts) // 2], pts[-1]):

@@ -83,6 +83,51 @@ def test_empty_period_identifies_the_absence_of_calls(
     content = visible_text(dom)
     assert "2026-02-11 23:55" in content and "2026-02-12 00:10" in content and "UTC" in content
     assert "記録はありません" in content
+    assert "この時間帯のログを開く" not in content
+
+
+@pytest.mark.parametrize(
+    ("errors", "heading", "time", "error_count"),
+    [
+        pytest.param(
+            3,
+            "エラーが最も多い時間帯",
+            "00:00:00",
+            "6 件",
+            id="errors",
+            marks=pytest.mark.case_detail("エラー最多の同数の時間帯から直近を選ぶ。"),
+        ),
+        pytest.param(
+            0,
+            "応答に最も時間がかかった時間帯",
+            "23:55:00",
+            "0 件",
+            id="latency",
+            marks=pytest.mark.case_detail("エラーがないときは最も遅い応答を含む時間帯を選ぶ。"),
+        ),
+    ],
+)
+def test_metrics_investigation(
+    portal_module: PortalModule, errors: int, heading: str, time: str, error_count: str
+) -> None:
+    """全期間の件数と最大値を示し、選択期間に収まる調査先を提示する。"""
+    page = portal_module("components.metrics")
+    points = [
+        dict(POINT, at="2026-02-11T23:50:00Z", errors=errors, denied=int(bool(errors)), max_ms=94),
+        dict(POINT, at="2026-02-12T00:00:00Z", errors=errors, denied=0, max_ms=20),
+        dict(POINT, at="2026-02-12T00:10:00Z", calls=0, errors=0, denied=0, max_ms=0),
+    ]
+    data = {"start": START, "end": "2026-02-12T00:11:00Z", "minutes": 10, "points": points}
+    _, dom = render(lambda: page.metrics_result(data, "calls"))
+    assert [visible_text(el) for el in dom.getElementsByTagName("strong")] == [
+        "26 件",
+        error_count,
+        f"{int(bool(errors))} 件",
+        "94 ms",
+    ]
+    assert visible_text(dom.getElementsByTagName("h3")[0]) == heading
+    line = next(visible_text(el) for el in dom.getElementsByTagName("p") if " · " in visible_text(el))
+    assert line.split(" ～ ")[0].endswith(time + " UTC")
 
 
 def test_drilldown_carries_only_the_selected_utc_interval(
@@ -97,12 +142,14 @@ def test_drilldown_carries_only_the_selected_utc_interval(
     monkeypatch.setitem(ui.ctx, "filters", filters)
     navigate = AsyncMock()
     monkeypatch.setattr(chart, "go", navigate)
-    asyncio.run(chart.inspect_bucket(START, 15))
+    monkeypatch.setitem(ui.ctx, "access_id", "old-id")
+    asyncio.run(chart.inspect_bucket(START, 60, ("2026-02-11T23:58:00Z", END)))
     selected = ui.ctx["filters"]
     start = datetime.fromisoformat(selected["start"])
     end = datetime.fromisoformat(selected["end"])
-    assert start.replace(tzinfo=None) == datetime(2026, 2, 11, 23, 55)
-    assert end - start == timedelta(minutes=15)
+    assert start.replace(tzinfo=None) == datetime(2026, 2, 11, 23, 58)
+    assert end - start == timedelta(minutes=12)
+    assert ui.ctx["access_id"] == ""
     assert selected["project"] == "fulfillment" and selected["asset"] == "stock"
     navigate.assert_awaited_once_with("logs")
 

@@ -32,7 +32,15 @@ SCREENS = (
                     "start": "2026-01-01T00:00:00Z",
                     "end": "2026-01-01T01:00:00Z",
                     "minutes": 60,
-                    "points": [{"at": "2026-01-01T00:00:00Z", "calls": 2}],
+                    "points": [
+                        {
+                            "at": "2026-01-01T00:00:00Z",
+                            "calls": 2,
+                            "errors": 1,
+                            "denied": 0,
+                            "max_ms": 75,
+                        }
+                    ],
                 },
                 "calls",
             ),

@@ -535,7 +535,6 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             user.get_by_role("button", name="条件を適用").click()
             expect(user.get_by_role("heading", name="拒否件数")).to_be_visible()
             user.get_by_text("データを表で確認", exact=True).click()
-            guide_image(user.get_by_role("button", name="ログを見る").first, "metrics-2")
             first_bucket = user.locator("td[title]").first
             local = expect_tokyo_time(first_bucket)
             expect(user.locator(".time-bar").first).to_have_attribute(
@@ -543,7 +542,10 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             )
             user.get_by_text("データを表で確認", exact=True).click()
             capture(user, "metrics", "利用者の拒否件数。直近1時間を5分間隔で表示")
-            user.locator(".time-chart").get_by_role("button", name=re.compile(r" · 1$")).click()
+            expect(user.get_by_role("heading", name="エラーが最も多い時間帯")).to_be_visible()
+            investigate = user.get_by_role("button", name="この時間帯のログを開く")
+            guide_image(investigate, "metrics-2")
+            investigate.click()
             denied = user.get_by_role("row").filter(
                 has=user.get_by_role("cell", name="429 クライアントエラー", exact=True)
             )
