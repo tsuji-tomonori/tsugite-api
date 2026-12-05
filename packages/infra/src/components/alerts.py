@@ -160,7 +160,7 @@ class LambdaAlerts(Construct):
                 function.add_resource_dependency(subscription)
                 configured_paths.add(function.node.path)
         publisher, notifier = self.forward(bucket, topic)
-        configured_paths.add(notifier.node.default_child.node.path)
+        configured_paths.add(cast(fn.CfnFunction, notifier.node.default_child).node.path)
         cast(iam.CfnRole, setup.node.default_child).managed_policy_arns = []
         Aspects.of(stack).add(FunctionLogRouting(self.group, subscription, configured_paths))
         for role in (delivery, publisher):
