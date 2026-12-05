@@ -980,3 +980,23 @@ def test_request_body_example_uses_declared_values_and_nested_types(portal_modul
     }
     assert docs.body_example(spec, {"example": False}) is False
     assert docs.body_example(spec, {"examples": {"plain": {"value": "棚卸"}}}) == "棚卸"
+
+
+def test_existing_application_links(
+    portal_module: Module, portal: dict[str, Any], right: dict[str, Any]
+) -> None:
+    """個人ワークスペースの全環境が利用中・承認待ちなら詳細にも申請画面にも新規申請の入口を出さない。"""
+    me = portal["me"]
+    me["projects"] = []
+    grant = {**right, "project": me["personal_project"], "subject": me["subject"]}
+    portal["rights"] = [grant, {**grant, "environment": "production", "status": "pending"}]
+    detail = render(portal_module("components.listing_detail").detail_page)[1]
+    links = [link.getAttribute("href") for link in detail.getElementsByTagName("a")]
+    assert "#/mine" in links and not any(link.startswith("#/apply/") for link in links)
+    application = render(portal_module("components.application").application_page)[1]
+    assert "承認待ち" in visible(application) and "利用中" in visible(application)
+    assert not application.getElementsByTagName("button")
+    for status in ("withdrawn", "rejected", "revoked"):
+        portal["rights"] = [{**grant, "status": status}]
+        detail = render(portal_module("components.listing_detail").detail_page)[1]
+        assert "利用申請へ進む" in visible(detail)

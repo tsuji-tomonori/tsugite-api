@@ -16,13 +16,15 @@ async def load_application(page: str) -> None:
     ctx["detail"] = None
     key = page.split("/", 1)[1]
     asset = await products_api.asset(key)
+    rights = await access_api.asset_requests(key)
+    ctx["rights"] = rights
     ctx["detail"] = asset
     ctx.pop("reapply_source", None)
     if previous := route_params().get("reapply"):
         ctx["reapply_source"] = next(
             (
                 row
-                for row in await access_api.request_list(False)
+                for row in rights
                 if row["id"] == previous
                 and row["asset_id"] == key
                 and row["status"] == "rejected"
