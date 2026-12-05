@@ -170,7 +170,10 @@ class LambdaAlerts(Construct):
                     {
                         "id": "AwsSolutions-IAM5",
                         "reason": "配信時に生成するバッチのキーだけは事前に確定しない。",
-                        "appliesTo": ["Resource::<OpsBufferE2F098F8.Arn>/errors/*"],
+                        "appliesTo": [
+                            "Resource::<OpsBufferE2F098F8.Arn>/errors/*",
+                            "Resource::<OpsBufferE2F098F8.Arn>/mail-locks/errors/*",
+                        ],
                     }
                 ],
                 apply_to_children=True,
@@ -182,6 +185,12 @@ class LambdaAlerts(Construct):
             iam.PolicyStatement(
                 actions=["s3:GetObject", "s3:GetObjectTagging", "s3:PutObjectTagging"],
                 resources=[bucket.arn_for_objects("errors/*")],
+            )
+        )
+        runner.add_to_policy(
+            iam.PolicyStatement(
+                actions=["s3:GetObject", "s3:PutObject"],
+                resources=[bucket.arn_for_objects("mail-locks/errors/*")],
             )
         )
         topic.grant_publish(runner)
@@ -231,7 +240,6 @@ class LambdaAlerts(Construct):
             log_group=diagnostic_logs,
             logging_format=fn.LoggingFormat.JSON,
             timeout=Duration.minutes(2),
-            reserved_concurrent_executions=1,
         )
         bucket.add_event_notification(
             s3.EventType.OBJECT_CREATED,

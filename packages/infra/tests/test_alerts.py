@@ -3,12 +3,14 @@
 import gzip
 import json
 import tomllib
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from unittest.mock import Mock
 
 import pytest
 from aws_cdk import App
 from aws_cdk.assertions import Template
+from botocore.exceptions import ClientError
 
 from packages.infra.src.components.alerts import ROOT
 from packages.infra.src.ops import notify
@@ -43,7 +45,7 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     config = tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())
     assert template["Parameters"][subscription["Endpoint"]["Ref"]]["Default"] == config["email"]
     assert mail["Environment"]["Variables"]["ALERT_TOPIC"] == {"Ref": topic}
-    assert mail["ReservedConcurrentExecutions"] == 1
+    assert "ReservedConcurrentExecutions" not in mail
     (notification,) = items("Custom::S3BucketNotifications").values()
     (target,) = notification["NotificationConfiguration"]["LambdaFunctionConfigurations"]
     assert target["Events"] == ["s3:ObjectCreated:*"]
@@ -86,6 +88,7 @@ def test_alert_batch_email(monkeypatch):
     monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
     monkeypatch.setenv("ALERT_TOPIC", "topic")
     event = {"Records": [{"s3": {"bucket": {"name": "buffer"}, "object": {"key": "errors/a+b"}}}]}
+    s3.put_object.return_value = {"ETag": "mine"}
     s3.get_object_tagging.return_value = {"TagSet": []}
     s3.get_object.side_effect = lambda **kwargs: {"Body": BytesIO(data)}
     sns.publish.side_effect = RuntimeError("SNS")
@@ -109,3 +112,23 @@ def test_alert_batch_email(monkeypatch):
     assert notify.batch_mail(control, "region", "bucket", "key") is None
     with pytest.raises(gzip.BadGzipFile):
         notify.batch_mail(data[:-1], "region", "bucket", "key")
+
+    target = {"Bucket": "buffer", "Key": "errors/one"}
+    occupied = ClientError(
+        {"Error": {"Code": "PreconditionFailed"}, "ResponseMetadata": {"HTTPStatusCode": 412}},
+        "PutObject",
+    )
+    s3.put_object.side_effect = occupied
+    current = {"ETag": "old", "LastModified": datetime.now(UTC), "Metadata": {}}
+    s3.head_object.return_value = current
+    with pytest.raises(RuntimeError, match="処理中"):
+        notify.claim_file(s3, target)
+    for state in (
+        {"Metadata": {"retry": "yes"}},
+        {"LastModified": datetime.now(UTC) - timedelta(minutes=3)},
+    ):
+        s3.head_object.return_value = current | state
+        s3.put_object.side_effect = [occupied, {"ETag": "new"}]
+        marker, etag = notify.claim_file(s3, target)
+        assert marker == {"Bucket": "buffer", "Key": "mail-locks/errors/one"} and etag == "new"
+        assert s3.put_object.call_args.kwargs["IfMatch"] == "old"
