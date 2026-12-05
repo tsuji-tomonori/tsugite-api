@@ -85,14 +85,13 @@ def monthly_form() -> None:
                     type="month",
                     id="metric-month",
                     value=result.get("month", datetime.now(UTC).strftime("%Y-%m")),
-                    required=input_rule("period-date"),
+                    required=input_rule("metric-month"),
                 )
             field(
                 "提供環境",
                 "metric-environment",
                 options=[("sandbox", "検証"), ("staging", "準本番"), ("production", "本番")],
                 text=result.get("environment", "production"),
-                rule="environment",
             )
             t.button("月間p95を集計", type="submit", classes=button_classes("view"))
         if result:
