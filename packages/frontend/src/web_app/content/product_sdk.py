@@ -37,6 +37,7 @@ class Client:
 
 
 def identifier(value: str) -> str:
+    """OpenAPIの操作名をPython識別子に変換する。"""
     name = re.sub("[^a-z0-9]+", "_", value.lower()).strip("_") or "value"
     return "p_" + name if name[0].isdigit() or keyword.iskeyword(name) else name
 

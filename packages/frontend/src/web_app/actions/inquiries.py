@@ -37,8 +37,9 @@ async def reply_inquiry(key: str) -> None:
 
 async def load_inquiries(_page: str) -> None:
     """表示中の問い合わせ一覧を取得する。"""
-    if "inquiry_incoming" not in ctx or route_params().get("scope") == "incoming":
-        ctx["inquiry_incoming"] = bool((ctx.get("me") or {}).get("admin"))
+    scope = route_params().get("scope")
+    if scope in ("incoming", "mine") or "inquiry_incoming" not in ctx:
+        ctx["inquiry_incoming"] = scope != "mine" and bool((ctx.get("me") or {}).get("admin"))
     params = {
         "incoming": str(ctx.get("inquiry_incoming", False)).lower(),
         "offset": ctx.get("inquiry_offset", 0),
@@ -49,4 +50,5 @@ async def load_inquiries(_page: str) -> None:
 
 async def change_scope() -> None:
     """表示対象を切り替え、先頭の問い合わせから取得する。"""
-    await inquiry_page(value("inquiry-scope") == "incoming", 0)
+    ctx["inquiry_offset"] = 0
+    await go("inquiries?scope=" + ("incoming" if value("inquiry-scope") == "incoming" else "mine"))

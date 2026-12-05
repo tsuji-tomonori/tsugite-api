@@ -115,7 +115,7 @@ def download_sdk(asset: dict[str, Any]) -> None:
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
     with t.div(classes="btn-grouping"):
-        btn("内容を編集", go, "edit/" + a["id"], intent="execute" if a["published"] else "view")
+        btn("内容を編集", go, "edit/" + a["id"], intent="view")
         if not a["published"] and not a.get("publication_stage"):
             btn("公開申請する", publication, a, intent="execute")
     with operation_area("掲載の取下げ・削除"):

@@ -298,6 +298,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .page-current { display: inline-grid; place-items: center; min-height: var(--control-height); border-radius: 4px; background: var(--primary); color: var(--primary-ink); font-weight: 700; }
 
 .list-tools:has(.catalog-keyword) { align-items: end; }
+.content:has(> .list-tools .catalog-keyword) > .page-heading { margin-bottom: 4px; }
 .catalog-search { flex: 1 1 28rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
 .catalog-keyword { display: flex; align-items: end; gap: .4rem; }
 .catalog-keyword .field { flex: 1; min-width: 0; margin: 0; }
@@ -314,6 +315,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .list-tools:has(.catalog-keyword) + .result-table { margin-top: 8px; }
 
 .operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: 4px; }
+.operation-area { display: flex; flex-wrap: wrap; gap: 16px; }
 .operation-area legend { font-weight: 600; padding-inline: .25rem; }
 
 .method-badge { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: .3em; font-weight: 700; }

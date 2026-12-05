@@ -104,3 +104,11 @@ def manage_member(row: dict[str, Any], subject: str) -> None:
             )
         if row["subject"] != subject:
             btn("削除", member_remove, row, intent="danger")
+
+
+def management_view() -> None:
+    """現在も閲覧・管理できる利用者だけを表示する。"""
+    if row := ctx.get("managed_member"):
+        manage_member(row, ctx["me"]["subject"])
+    else:
+        t.p("対象の利用者を確認できません。")

@@ -105,7 +105,7 @@
 
 - メニュー　ホーム
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/pages/discover/home.py#L9)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/home.py) · [描画](../../packages/frontend/src/web_app/components/home.py#L8)
 
 ## APIを使う
 
@@ -547,8 +547,8 @@
 
 - 親画面　`#/members`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [描画](../../packages/frontend/src/web_app/pages/organization/member_management.py#L21)
-- 初期読込　[詳細を開くたびに対象と管理者権限を再確認する。](../../packages/frontend/src/web_app/pages/organization/member_management.py#L13)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [描画](../../packages/frontend/src/web_app/components/members.py#L109)
+- 初期読込　[詳細を開くたびに対象と管理者権限を再確認する。](../../packages/frontend/src/web_app/pages/organization/member_management.py#L12)
 
 **関連する操作例**
 
