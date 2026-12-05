@@ -107,17 +107,21 @@ def test_alert_batch_email(monkeypatch):
     sns.publish.reset_mock(side_effect=True)
     notify.notify(event, None)
     s3.get_object.assert_called_with(Bucket="buffer", Key="errors/a b")
-    sent = sns.publish.call_args.kwargs
-    assert sent["Subject"] == "【継手API】障害ログ 3件" and sent["TopicArn"] == "topic"
-    message = sent["Message"]
+    sent = [call.kwargs for call in sns.publish.call_args_list]
+    assert len(sent) > 1
+    for index, part in enumerate(sent, 1):
+        assert part["Subject"].startswith("【継手API】障害ログ 3件 [")
+        assert part["Subject"].endswith(f" {index}/{len(sent)}]") and part["TopicArn"] == "topic"
+        assert len(part["Message"].encode()) <= notify.SNS_BYTES
+    message = "".join(part["Message"] for part in sent)
     assert "HTTPステータス　502" in message and "例外　HTTPStatusError" in message
-    assert "1件の詳細を省略" in message and "日本語のエラー" in message
-    assert "secret" not in message and "JST" in message and len(message.encode()) <= 262144
+    assert "長" * 100000 in message and "日本語のエラー" in message
+    assert "secret" not in message and "JST" in message
     assert "log-events/first" in message and "log-events/second" in message
     assert "prefix=errors%2Fa%20b" in message
     s3.get_object_tagging.return_value = {"TagSet": [{"Key": "notified", "Value": "true"}]}
     notify.notify(event, None)
-    sns.publish.assert_called_once()
+    assert sns.publish.call_count == len(sent)
     assert notify.batch_mail(control, "region", "bucket", "key") is None
     with pytest.raises(gzip.BadGzipFile):
         notify.batch_mail(data[:-1], "region", "bucket", "key")
@@ -138,8 +142,9 @@ def test_alert_batch_email(monkeypatch):
     ):
         s3.head_object.return_value = current | state
         s3.put_object.side_effect = [occupied, {"ETag": "new"}]
-        marker, etag = notify.claim_file(s3, target)
+        marker, etag, resume = notify.claim_file(s3, target)
         assert marker == {"Bucket": "buffer", "Key": "mail-locks/errors/one"} and etag == "new"
+        assert resume is None
         assert s3.put_object.call_args.kwargs["IfMatch"] == "old"
 
 
@@ -189,3 +194,36 @@ def test_alert_contains_invocation_history():
         f'{field} = "{rid}"' in query["filterPattern"]
         for field in ("$.lambda_request_id", "$.requestId", "$.record.requestId")
     )
+
+
+def test_resume_split_alert(monkeypatch):
+    """2通目の一時失敗後は確定済みの本文と連番を使い、未送信部分だけを再送する。"""
+    parts = [("障害 1/3", "一"), ("障害 2/3", "二"), ("障害 3/3", "三")]
+    target = {"Bucket": "bucket", "Key": "errors/file"}
+    event = {"Records": [{"s3": {"bucket": {"name": "bucket"}, "object": {"key": "errors/file"}}}]}
+    s3, sns = Mock(), Mock()
+    clients = {"sns": sns, "s3": s3, "logs": Mock()}
+    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: clients[name])
+    monkeypatch.setenv("AWS_REGION", "region")
+    monkeypatch.setenv("ALERT_TOPIC", "topic")
+    s3.get_object_tagging.return_value = {"TagSet": []}
+    s3.put_object.return_value = {"ETag": "tag"}
+    marker = {"Bucket": "bucket", "Key": "mail-locks/errors/file"}
+    monkeypatch.setattr(
+        notify, "claim_file", Mock(side_effect=[(marker, "tag", None), (marker, "tag", 1)])
+    )
+    s3.get_object.side_effect = [
+        {"Body": BytesIO(b"source")},
+        {"Body": BytesIO(gzip.compress(json.dumps(parts).encode()))},
+    ]
+    monkeypatch.setattr(notify, "batch_mail", Mock(return_value=("subject", "body")))
+    monkeypatch.setattr(notify, "mail_parts", Mock(return_value=parts))
+    sns.publish.side_effect = [None, RuntimeError("SNS"), None, None]
+    with pytest.raises(RuntimeError, match="SNS"):
+        notify.notify(event, None)
+    assert s3.put_object.call_args.kwargs["Metadata"] == {"next": "1", "retry": "yes"}
+    s3.put_object_tagging.assert_not_called()
+    notify.notify(event, None)
+    assert [c.kwargs["Message"] for c in sns.publish.call_args_list] == ["一", "二", "二", "三"]
+    s3.get_object.assert_called_with(Bucket=target["Bucket"], Key=marker["Key"] + "/parts.json.gz")
+    s3.put_object_tagging.assert_called_once()
