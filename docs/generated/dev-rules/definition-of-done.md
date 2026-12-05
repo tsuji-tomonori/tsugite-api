@@ -905,8 +905,8 @@
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| CDKの補助関数を含む全LambdaがJSONで記録し、同じ通知経路で購読される。 | — | [test_lambda_alert_coverage](../../../packages/infra/tests/test_alerts.py#L17) |
-| 複数gzipバッチから制御イベントを除き、長い日本語のエラーを欠落なく転送する。 | — | [test_alert_batch_email](../../../packages/infra/tests/test_alerts.py#L51) |
+| 業務ログの購読からS3・通知関数・SNSまでの接続と通知関数の独立監視を照合する。 | — | [test_lambda_alert_coverage](../../../packages/infra/tests/test_alerts.py#L18) |
+| 複数ストリームを日本語の1通にまとめ、サイズ超過、重複配送、送信失敗を区別する。 | — | [test_alert_batch_email](../../../packages/infra/tests/test_alerts.py#L64) |
 | 各リソース型の全件に空白以外の用途が合成されることをCDKで検査する。 | — | [test_every_resource_has_description](../../../packages/infra/tests/test_cdk_regression.py#L29) |
 | 標準構成のリソース型と論理ID、スタック出力をスナップショットと照合する。 | — | [test_cloudformation_structure_matches_snapshot](../../../packages/infra/tests/test_cdk_regression.py#L40) |
 | AWS Solutionsの全ルールを実行し、記録済み以外の指摘がないことを確認する。 | — | [test_cdk_nag_detects_no_new_findings](../../../packages/infra/tests/test_cdk_regression.py#L62) |
@@ -1228,8 +1228,8 @@
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | AWS EmulatorのCognito利用者とシステムのトークンを発行し、HTTPS到達・拒否・秘密更新を確認する | — | [test_client_tokens_reach_https](../../../tests/e2e/aws/test_credential_tokens.py#L40) |
-| HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L11) |
-| 5種類の障害の実ログをフィルタからSNS購読先まで照合し、識別子と原因を追跡する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L38) |
+| HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L12) |
+| 5種類の障害の実ログをフィルタからSNS購読先まで照合し、識別子と原因を追跡する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L39) |
 | 合成したテンプレートから移行 Lambda を構築し、関数 ZIP と依存 Layer を登録できる | — | [test_deploy_migration_lambda](../../../tests/e2e/aws/test_migration_deployment.py#L29) |
 | 配布する関数 ZIP と依存 Layer の組み合わせで移行処理が DSQL 方言で全リビジョンを適用し、再実行できる | — | [test_run_packaged_migration_on_postgresql](../../../tests/e2e/aws/test_migration_deployment.py#L84) |
 | 配備用コードとLayerだけでモデルを読み込み、外部パッケージの読み込み元を確認する。 | 判定用の依存からネイティブ推論ライブラリを読み込む<br>生成用の依存からモデル取得用SDKを読み込む | [test_model_imports_from_deployment_packages](../../../tests/e2e/aws/test_model_packages.py#L31) |

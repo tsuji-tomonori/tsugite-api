@@ -16,7 +16,7 @@ from packages.infra.src.stack import CatalogStack
 
 
 def test_lambda_alert_coverage(tmp_path, record_property):
-    """CDKの補助関数を含む全LambdaがJSONで記録し、同じ通知経路で購読される。"""
+    """業務ログの購読からS3・通知関数・SNSまでの接続と通知関数の独立監視を照合する。"""
     template = Template.from_stack(CatalogStack(App(outdir=str(tmp_path)), "TsugiteApi")).to_json()
     resources = template["Resources"]
 
