@@ -25,12 +25,21 @@ def application_page() -> None:
     if not a["published"]:
         t.p("このAPIは現在、新規の利用申請を受け付けていません。")
         return
-    application_panel(a, ctx["me"], ctx.get("application_env", ""))
+    previous = ctx.get("reapply_source")
+    if previous == {}:
+        t.p("申請状態または利用条件が変わったため、この申請を再開できません。")
+        return
+    if previous:
+        t.p("前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし"), classes="decision")
+    application_panel(a, ctx["me"], ctx.get("application_env", ""), previous)
 
 
-def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = "") -> None:
+def application_panel(
+    a: dict[str, Any], me: dict[str, Any], environment: str = "", previous: dict[str, Any] | None = None
+) -> None:
     """対象と利用条件を入力する欄を組み立てる。"""
 
+    previous = previous or {}
     projects = [p for p in me["projects"] if p != me["personal_project"]]
 
     def project_changed(event: Any) -> None:
@@ -44,6 +53,7 @@ def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = 
         field(
             "利用プロジェクト",
             "project",
+            text=previous.get("project", ""),
             on_change=project_changed,
             required=input_rule("project"),
             options=[(p, p) for p in projects] + [(me["personal_project"], "個人ワークスペース")],
@@ -51,11 +61,17 @@ def application_panel(a: dict[str, Any], me: dict[str, Any], environment: str = 
         field(
             "申請対象",
             "grant-kind",
-            disabled=not projects,
-            text="project" if projects else "personal",
+            disabled=not projects or previous.get("project") == me["personal_project"],
+            text="personal" if previous.get("subject") or not projects else "project",
             required=input_rule("grant-kind"),
             options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
         )
-        product_views.application_form(a, field, environment)
-        field("利用目的", "reason", textarea=True, required=input_rule("reason"))
+        product_views.application_form(a, field, previous.get("environment", environment))
+        field(
+            "利用目的",
+            "reason",
+            text=previous.get("reason", ""),
+            textarea=True,
+            required=input_rule("reason"),
+        )
         btn("申請する", apply, a, intent="execute")

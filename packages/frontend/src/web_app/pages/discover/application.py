@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from apis import access as access_api
 from apis import products as products_api
 from components.application import application_page, application_panel
 from content import guide_examples as example
@@ -13,7 +14,24 @@ async def load_application(page: str) -> None:
     """対象商品の申請条件を読み込む。"""
     ctx["application_env"] = route_params().get("env", "")
     ctx["detail"] = None
-    ctx["detail"] = await products_api.asset(page.split("/", 1)[1])
+    key = page.split("/", 1)[1]
+    asset = await products_api.asset(key)
+    ctx["detail"] = asset
+    ctx.pop("reapply_source", None)
+    if previous := route_params().get("reapply"):
+        ctx["reapply_source"] = next(
+            (
+                row
+                for row in await access_api.request_list(False)
+                if row["id"] == previous
+                and row["asset_id"] == key
+                and row["status"] == "rejected"
+                and (row.get("applicant") or row.get("subject")) == ctx["me"]["subject"]
+                and row["project"] in {*ctx["me"]["projects"], ctx["me"]["personal_project"]}
+                and row["environment"] in asset["environments"]
+            ),
+            {},
+        )
 
 
 SCREENS = (

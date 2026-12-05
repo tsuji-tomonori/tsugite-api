@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 from actions.requests import decide, save_guidelines
 from content.button_style import button_classes
@@ -119,6 +120,15 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                                     op,
                                     intent="danger" if op != "approve" else "execute",
                                 )
+                    if (
+                        not incoming
+                        and row["status"] == "rejected"
+                        and (row.get("applicant") or row.get("subject")) == ctx["me"]["subject"]
+                    ):
+                        t.a(
+                            "内容を修正して再申請",
+                            href="#/apply/" + row["asset_id"] + "?" + urlencode({"reapply": row["id"]}),
+                        )
                     if not incoming and row["status"] == "approved":
                         with t.div(classes="btn-grouping"):
                             btn("APIを開く", go, "api/" + row["asset_id"], intent="view")
