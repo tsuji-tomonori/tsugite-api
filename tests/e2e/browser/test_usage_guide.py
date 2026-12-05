@@ -45,7 +45,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
                 if number < len(path):
                     page.get_by_role("link", name="次の手順へ", exact=False).click()
             expect(page.get_by_text(f"{role}のクイックスタートはここまでです。")).to_be_visible()
-            page.get_by_role("link", name="使い方ガイドの一覧に戻る").click()
+            page.get_by_role("link", name="使い方ガイドへ戻る").click()
             page.locator("summary").filter(has_text="検索条件").click()
             user_input = page.get_by_role("searchbox", name="何をしたいですか？")
             user_input.fill(query)
@@ -95,7 +95,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             if role == "利用者":
                 page.locator('#guide-grid [href="#/guide/member"]').click()
                 expect(page.get_by_role("button", name="「ユーザー管理」を開く")).to_have_count(0)
-                page.get_by_role("link", name="使い方ガイドの一覧に戻る").click()
+                page.get_by_role("link", name="使い方ガイドへ戻る").click()
             page.locator(f'#guide-grid [href="#/guide/{article}"]').click()
             page.get_by_role("button", name=f"「{target}」を開く").click()
             expect(page.get_by_role("heading", name=target, exact=True).first).to_be_visible()

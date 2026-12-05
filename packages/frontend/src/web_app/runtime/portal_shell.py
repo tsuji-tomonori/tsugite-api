@@ -6,6 +6,7 @@ from typing import Any
 
 from components.controls import btn
 from components.header_search import header_search
+from components.list_return import list_return
 from components.page_heading import page_heading
 from content.input_rules import input_rule
 from js import document, window
@@ -208,6 +209,8 @@ class Portal(Page):
                         on_click=action(open_section, entries[0].path),
                     )
             with t.section(classes="content"):
+                if screen:
+                    list_return(screen, user)
                 result_banner()
                 if denied:
                     with t.div(role="alert"):

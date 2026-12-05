@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "list-return",
+        "詳細画面の戻り先をホームに置き換える",
+        "packages/frontend/src/web_app/components/list_return.py",
+        'href="#/" + target',
+        'href="#/home"',
+        "packages/frontend/tests/test_list_return.py::test_detail_list_return",
+    ),
+    Mutation(
         "metrics-investigation",
         "エラーがある期間も最大応答時間で調査先を選ぶ",
         "packages/frontend/src/web_app/components/metrics.py",

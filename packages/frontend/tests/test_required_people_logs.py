@@ -42,7 +42,6 @@ def test_log_detail_navigation_and_actions(
     table = dom.getElementsByTagName("table")[0]
     assert "table-scroll" not in table.parentNode.getAttribute("class").split()
     assert {content(el): el.getAttribute("href") for el in dom.getElementsByTagName("a")} == {
-        "監査履歴一覧へ戻る": "#/audit-logs",
         "対象APIを開く": "#/api/inventory",
     }
     assert [content(el) for el in dom.getElementsByTagName("button")] == [
