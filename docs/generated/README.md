@@ -15,6 +15,7 @@
 | 運用ログ | [項目と値域](logging.md) | `task docs:api` |
 | 運用ログ | [API・Lambda別の出力一覧](log-events.md) | `task docs:infra` |
 | インフラ | [CDKコンポーネント別の設計書](infra/README.md) | `task docs:infra` |
+| AWSクォータ | [サービス別の既定値・引き上げ可否と考慮する場面](https://github.com/tsuji-tomonori/tsugite-api/blob/evidence/infra/quotas.md) | `task docs:quotas` |
 | 暗号技術 | [ポスト量子暗号への移行台帳](security/cryptography.md) | `task docs:crypto` |
 | 形式仕様 | [ドメインと不変条件](formal/domains.md) | `task docs:formal` |
 | 開発ルール | [完了の定義](dev-rules/definition-of-done.md) | `task docs:quality` |

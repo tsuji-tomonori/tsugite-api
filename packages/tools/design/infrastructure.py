@@ -246,6 +246,8 @@ def generate(
         "",
         f"設定の定義は {cell(region)} のCloudFormationスキーマとAWS CDKのリソース仕様をもとに表示します。参照式は配備時に解決されます。",
         "",
+        "[AWSサービスのクォータ](quotas.md)",
+        "",
         "![継手APIのアーキテクチャ全体図](architecture.svg)",
         "",
         "| コンポーネント | リソース数 |",
