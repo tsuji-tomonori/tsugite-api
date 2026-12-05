@@ -85,7 +85,7 @@ def batch_mail(data, region, bucket, key):
             count += 1
             try:
                 record = json.loads(entry["message"])
-            except ValueError, TypeError:
+            except json.JSONDecodeError:
                 record = entry["message"]
             when = datetime.fromtimestamp(entry["timestamp"] / 1000, UTC).astimezone(JST)
             summary = [
