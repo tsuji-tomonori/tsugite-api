@@ -45,6 +45,14 @@ def test_lambda_alert_coverage(tmp_path, record_property):
     config = tomllib.loads((ROOT / "deploy/config/alerts.toml").read_text())
     assert template["Parameters"][subscription["Endpoint"]["Ref"]]["Default"] == config["email"]
     assert mail["Environment"]["Variables"]["ALERT_TOPIC"] == {"Ref": topic}
+    role = mail["Role"]["Fn::GetAtt"][0]
+    assert any(
+        "logs:FilterLogEvents" in [statement["Action"]]
+        and statement["Resource"] == {"Fn::GetAtt": [next(iter(groups)), "Arn"]}
+        for policy in items("AWS::IAM::Policy").values()
+        if {"Ref": role} in policy["Roles"]
+        for statement in policy["PolicyDocument"]["Statement"]
+    )
     assert "ReservedConcurrentExecutions" not in mail
     (notification,) = items("Custom::S3BucketNotifications").values()
     (target,) = notification["NotificationConfiguration"]["LambdaFunctionConfigurations"]
@@ -84,7 +92,8 @@ def test_alert_batch_email(monkeypatch):
     data += member("second", [(2, "日本語のエラー"), (3, "長" * 100000)])
     assert notify.notify({"Event": "s3:TestEvent"}, None) is None
     sns, s3 = Mock(), Mock()
-    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: {"sns": sns, "s3": s3}[name])
+    clients = {"sns": sns, "s3": s3, "logs": Mock()}
+    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: clients[name])
     monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
     monkeypatch.setenv("ALERT_TOPIC", "topic")
     event = {"Records": [{"s3": {"bucket": {"name": "buffer"}, "object": {"key": "errors/a+b"}}}]}
@@ -98,17 +107,21 @@ def test_alert_batch_email(monkeypatch):
     sns.publish.reset_mock(side_effect=True)
     notify.notify(event, None)
     s3.get_object.assert_called_with(Bucket="buffer", Key="errors/a b")
-    sent = sns.publish.call_args.kwargs
-    assert sent["Subject"] == "【継手API】障害ログ 3件" and sent["TopicArn"] == "topic"
-    message = sent["Message"]
+    sent = [call.kwargs for call in sns.publish.call_args_list]
+    assert len(sent) > 1
+    for index, part in enumerate(sent, 1):
+        assert part["Subject"].startswith("【継手API】障害ログ 3件 [")
+        assert part["Subject"].endswith(f" {index}/{len(sent)}]") and part["TopicArn"] == "topic"
+        assert len(part["Message"].encode()) <= notify.SNS_BYTES
+    message = "".join(part["Message"] for part in sent)
     assert "HTTPステータス　502" in message and "例外　HTTPStatusError" in message
-    assert "1件の詳細を省略" in message and "日本語のエラー" in message
-    assert "secret" not in message and "JST" in message and len(message.encode()) <= 262144
+    assert "長" * 100000 in message and "日本語のエラー" in message
+    assert "secret" not in message and "JST" in message
     assert "log-events/first" in message and "log-events/second" in message
     assert "prefix=errors%2Fa%20b" in message
     s3.get_object_tagging.return_value = {"TagSet": [{"Key": "notified", "Value": "true"}]}
     notify.notify(event, None)
-    sns.publish.assert_called_once()
+    assert sns.publish.call_count == len(sent)
     assert notify.batch_mail(control, "region", "bucket", "key") is None
     with pytest.raises(gzip.BadGzipFile):
         notify.batch_mail(data[:-1], "region", "bucket", "key")
@@ -129,6 +142,88 @@ def test_alert_batch_email(monkeypatch):
     ):
         s3.head_object.return_value = current | state
         s3.put_object.side_effect = [occupied, {"ETag": "new"}]
-        marker, etag = notify.claim_file(s3, target)
+        marker, etag, resume = notify.claim_file(s3, target)
         assert marker == {"Bucket": "buffer", "Key": "mail-locks/errors/one"} and etag == "new"
+        assert resume is None
         assert s3.put_object.call_args.kwargs["IfMatch"] == "old"
+
+
+def test_alert_contains_invocation_history():
+    """同一セッションの別要求を混ぜず、空ページの後の関連ログと上流の応答を本文で確認できる。"""
+    rid = "00000000-0000-4000-8000-000000000001"
+    error = {
+        "lambda_request_id": rid,
+        "status": 502,
+        "upstream_http": {"method": "HEAD", "status": "307", "location": "https://sample.test/sandbox/"},
+    }
+    stamp = 1796467600000
+    batch = {
+        "messageType": "DATA_MESSAGE",
+        "logGroup": "unified",
+        "logStream": "stream",
+        "logEvents": [{"id": "failure", "timestamp": stamp, "message": json.dumps(error)}],
+    }
+    client = Mock()
+    pages = client.get_paginator.return_value.paginate
+    pages.return_value = [
+        {"events": []},
+        {
+            "events": [
+                {"eventId": key, "timestamp": stamp, "message": json.dumps(record)}
+                for key, record in [
+                    ("start", {"record": {"requestId": rid}, "type": "platform.start"}),
+                    ("info", {"lambda_request_id": rid, "level": "INFO", "token": "private"}),
+                    ("other", {"lambda_request_id": "other", "message": "foreign"}),
+                    ("failure", error),
+                ]
+            ]
+        },
+    ]
+    subject, message = notify.batch_mail(
+        gzip.compress(json.dumps(batch).encode()), "r", "b", "k", client
+    )
+    assert subject == "【継手API】障害ログ 1件"
+    assert message.count("イベントID　failure") == 1 and "HTTPステータス　307" in message
+    assert "転送先　https://sample.test/sandbox/" in message and "HTTPステータス　502" in message
+    assert "platform.start" in message and "level　INFO" in message
+    assert "private" not in message and "foreign" not in message
+    client.get_paginator.assert_called_once_with("filter_log_events")
+    query = pages.call_args.kwargs
+    assert query["logGroupName"] == "unified" and query["logStreamNames"] == ["stream"]
+    assert all(
+        f'{field} = "{rid}"' in query["filterPattern"]
+        for field in ("$.lambda_request_id", "$.requestId", "$.record.requestId")
+    )
+
+
+def test_resume_split_alert(monkeypatch):
+    """2通目の一時失敗後は確定済みの本文と連番を使い、未送信部分だけを再送する。"""
+    parts = [("障害 1/3", "一"), ("障害 2/3", "二"), ("障害 3/3", "三")]
+    target = {"Bucket": "bucket", "Key": "errors/file"}
+    event = {"Records": [{"s3": {"bucket": {"name": "bucket"}, "object": {"key": "errors/file"}}}]}
+    s3, sns = Mock(), Mock()
+    clients = {"sns": sns, "s3": s3, "logs": Mock()}
+    monkeypatch.setattr(notify.boto3, "client", lambda name, **kwargs: clients[name])
+    monkeypatch.setenv("AWS_REGION", "region")
+    monkeypatch.setenv("ALERT_TOPIC", "topic")
+    s3.get_object_tagging.return_value = {"TagSet": []}
+    s3.put_object.return_value = {"ETag": "tag"}
+    marker = {"Bucket": "bucket", "Key": "mail-locks/errors/file"}
+    monkeypatch.setattr(
+        notify, "claim_file", Mock(side_effect=[(marker, "tag", None), (marker, "tag", 1)])
+    )
+    s3.get_object.side_effect = [
+        {"Body": BytesIO(b"source")},
+        {"Body": BytesIO(gzip.compress(json.dumps(parts).encode()))},
+    ]
+    monkeypatch.setattr(notify, "batch_mail", Mock(return_value=("subject", "body")))
+    monkeypatch.setattr(notify, "mail_parts", Mock(return_value=parts))
+    sns.publish.side_effect = [None, RuntimeError("SNS"), None, None]
+    with pytest.raises(RuntimeError, match="SNS"):
+        notify.notify(event, None)
+    assert s3.put_object.call_args.kwargs["Metadata"] == {"next": "1", "retry": "yes"}
+    s3.put_object_tagging.assert_not_called()
+    notify.notify(event, None)
+    assert [c.kwargs["Message"] for c in sns.publish.call_args_list] == ["一", "二", "二", "三"]
+    s3.get_object.assert_called_with(Bucket=target["Bucket"], Key=marker["Key"] + "/parts.json.gz")
+    s3.put_object_tagging.assert_called_once()
