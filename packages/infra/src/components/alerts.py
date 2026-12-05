@@ -34,15 +34,15 @@ def service_role(scope, name, service, **options):
 
 @jsii.implements(IAspect)
 class FunctionLogRouting:
-    def __init__(self, group, subscription, diagnostic_function):
+    def __init__(self, group, subscription, configured_paths):
         self.group = group
         self.subscription = subscription
-        self.diagnostic_path = diagnostic_function.node.default_child.node.path
+        self.configured_paths = configured_paths
 
     def visit(self, node):
         if not isinstance(node, CfnResource) or node.cfn_resource_type != "AWS::Lambda::Function":
             return
-        if node.node.path == self.diagnostic_path:
+        if node.node.path in self.configured_paths:
             return
         node.add_property_override(
             "LoggingConfig",
@@ -148,9 +148,21 @@ class LambdaAlerts(Construct):
             filter_pattern=ERROR_FILTER,
         )
         grant.apply_before(subscription)
+        configured_paths = set()
+        for function in stack.node.find_all():
+            if isinstance(function, fn.CfnFunction):
+                function.logging_config = fn.CfnFunction.LoggingConfigProperty(
+                    log_format="JSON",
+                    log_group=self.group.log_group_name,
+                    application_log_level="INFO",
+                    system_log_level="INFO",
+                )
+                function.add_resource_dependency(subscription)
+                configured_paths.add(function.node.path)
         publisher, notifier = self.forward(bucket, topic)
+        configured_paths.add(notifier.node.default_child.node.path)
         cast(iam.CfnRole, setup.node.default_child).managed_policy_arns = []
-        Aspects.of(stack).add(FunctionLogRouting(self.group, subscription, notifier))
+        Aspects.of(stack).add(FunctionLogRouting(self.group, subscription, configured_paths))
         for role in (delivery, publisher):
             NagSuppressions.add_resource_suppressions(
                 role,
