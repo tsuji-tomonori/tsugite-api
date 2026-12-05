@@ -155,7 +155,9 @@ class Portal(Page):
                 )
                 if visible_title("profile"):
                     with t.details(classes="personal-menu"):
-                        t.summary("個人メニュー")
+                        with t.summary(aria_label="個人メニュー"):
+                            t.span("個人メニュー", classes="personal-menu-label")
+                            t.span("個人", classes="personal-menu-short", aria_hidden="true")
                         t.a("自分のプロフィール", href="#/profile")
                 btn("ログアウト", logout, intent="execute")
         if not ctx["config"] or not user:

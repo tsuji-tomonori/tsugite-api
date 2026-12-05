@@ -32,7 +32,7 @@ def browser_evidence(
 
 def navigate(page: Page, label: str) -> None:
     if label == "自分のプロフィール":
-        page.get_by_text("個人メニュー", exact=True).click()
+        page.get_by_label("個人メニュー", exact=True).click()
         page.get_by_role("link", name=label, exact=True).click()
         expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
         return

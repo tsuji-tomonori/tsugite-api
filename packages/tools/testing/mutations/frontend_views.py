@@ -165,10 +165,10 @@ MUTATIONS = (
     ),
     Mutation(
         "frontend",
-        "初期画面のメニュー名を旧名称に戻す",
+        "初期画面のメニュー名をチャットに戻す",
         "packages/frontend/src/web_app/pages/discover/home.py",
-        '"チャット",',
         '"ホーム",',
+        '"チャット",',
         "packages/frontend/tests/test_screen_registry.py::test_existing_routes_and_role_menus",
     ),
     Mutation(

@@ -323,3 +323,9 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .personal-menu { position: relative; margin-block: 4px; }
 .personal-menu > summary { min-height: 32px; padding: 4px; }
 .personal-menu > a { display: block; margin-top: 6px; padding: 4px; color: inherit; white-space: nowrap; }
+
+.personal-menu-short { display: none; }
+@media (max-width: 780px) {
+  .personal-menu-label { display: none; }
+  .personal-menu-short { display: inline; }
+}
