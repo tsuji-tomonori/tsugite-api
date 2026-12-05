@@ -87,9 +87,9 @@ def section_links(entries: list[Screen], active: str, page: str) -> None:
         )
 
 
-async def open_section(path: str) -> None:
+async def toggle_section(path: str, expanded: bool) -> None:
     """目的の先頭画面を開き、狭い画面でも次の操作を選べるようにする。"""
-    if ctx.get("section_open") and route() == path:
+    if expanded:
         ctx["section_open"] = False
         return
     await go(path, show_section=True)
@@ -211,7 +211,7 @@ class Portal(Page):
                             classes="nav-item active" if label == current else "nav-item",
                             aria_current="location" if label == current else "false",
                             aria_expanded="true" if expanded else "false",
-                            on_click=action(open_section, entries[0].path),
+                            on_click=action(toggle_section, entries[0].path, expanded),
                         )
                         if expanded:
                             with t.div(classes="rail-links"):
