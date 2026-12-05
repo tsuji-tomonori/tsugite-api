@@ -1,0 +1,44 @@
+"""実際の通信を画面ルートとAPIテンプレートに正規化し、静的解析の候補と照合する。"""
+
+from functools import cache
+from urllib.parse import urlsplit
+
+from packages.tools.design.generate import catalog
+from packages.tools.design.screen_usage import screen_usage
+
+
+@cache
+def contract():
+    _, routes = catalog(True)
+    _, candidates, _, _ = screen_usage(routes)
+    return routes, candidates
+
+
+def classify(page_url, outgoing):
+    address, target = urlsplit(page_url), urlsplit(outgoing.url)
+    if address.netloc != target.netloc or not target.path.startswith("/api/"):
+        return None
+    routes, candidates = contract()
+    fragment = address.fragment.removeprefix("/").partition("?")[0] or "home"
+    reported = outgoing.headers.get("x-tsugite-screen")
+    if reported == "login":
+        fragment = "ログイン"
+    elif reported and reported != fragment.partition("/")[0]:
+        fragment = reported
+    method = outgoing.method
+    screen = fragment if fragment in candidates else fragment.partition("/")[0] + "/"
+    if screen not in candidates:
+        screen = "画面未特定"
+    for (path, verb), (route, _) in routes.items():
+        if verb == method and route.path_regex.fullmatch(target.path):
+            if (path, verb) in candidates.get(screen, ()):
+                kind = "画面の候補"
+            elif any(
+                (path, verb) in candidates[group]
+                for group in ("ログイン後の共通操作", "ポータル起動", "ログイン")
+            ):
+                kind = "共通の候補"
+            else:
+                kind = "静的候補外"
+            return screen, method, path, kind
+    return screen, method, "未登録のAPI", "動的送信先"
