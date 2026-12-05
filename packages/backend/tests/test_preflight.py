@@ -127,3 +127,35 @@ def test_trial_review_flow(portal, monkeypatch):
     )
     failed = portal.post(path, headers=admin, json=scenario)
     assert failed.status_code == 503 and "承認候補の所属" in failed.json()["detail"]
+
+
+def test_schema_contract_direction():
+    """同じ参照のenum縮小は入力だけに警告し、応答の必須保証消失と成功応答削除も示す。"""
+    old = deepcopy(FORM["spec"])
+    schema = {"type": "object", "required": ["sku"], "properties": {"sku": {"enum": ["A", "B"]}}}
+    old["components"] = {"schemas": {"Item": schema}}
+    body = {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}
+    op = old["paths"]["/items"]["get"]
+    op["requestBody"] = body
+    op["responses"] = {"200": body, "204": {"description": "空"}}
+    new = deepcopy(old)
+    item = new["components"]["schemas"]["Item"]
+    item.pop("required")
+    item["properties"]["sku"]["enum"] = ["A"]
+    item["properties"]["name"] = {"type": "string"}
+    del new["paths"]["/items"]["get"]["responses"]["204"]
+    assert definition_changes(old, new)["warnings"] == [
+        "GET /items の入力enumの縮小：application/json.sku",
+        "GET /items の必須応答項目の保証終了：応答200.application/json.sku",
+        "GET /items の成功応答削除：204",
+    ]
+    assert definition_changes(new, old)["warnings"] == [
+        "GET /items の必須入力追加：application/json.sku",
+        "GET /items の応答enumの拡大：応答200.application/json.sku",
+    ]
+    item["properties"]["sku"] = {"oneOf": [{"type": "string"}]}
+    assert (
+        "GET /items の要確認：application/json.sku（oneOf）" in definition_changes(old, new)["warnings"]
+    )
+    item["properties"]["sku"] = {"$ref": "#/components/schemas/Missing"}
+    assert any("参照またはスキーマ" in line for line in definition_changes(old, new)["warnings"])

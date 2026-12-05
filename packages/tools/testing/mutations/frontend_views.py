@@ -4,6 +4,22 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "reapply-shortcut",
+        "他人の却下理由でも再申請に復元する",
+        "packages/frontend/src/web_app/pages/discover/application.py",
+        '(row.get("applicant") or row.get("subject")) == ctx["me"]["subject"]',
+        "True",
+        "packages/frontend/tests/test_required_product_actions.py::test_reapply_source_visibility",
+    ),
+    Mutation(
+        "audit-shortcut",
+        "一覧から照合するリクエストIDを実行者に置き換える",
+        "packages/frontend/src/web_app/components/logs.py",
+        'trace_lookup, row["request_id"]',
+        'trace_lookup, row["actor"]',
+        "packages/frontend/tests/test_required_people_logs.py::test_audit_shortcut_uses_selected_id",
+    ),
+    Mutation(
         "frontend",
         "手順に対応する操作対象の赤枠を取り除く",
         "packages/frontend/src/web_app/components/guide_preview.py",
