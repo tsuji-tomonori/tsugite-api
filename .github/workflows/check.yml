@@ -139,6 +139,7 @@ jobs:
           name: formal-verification
           path: |
             artifacts/formal/*.log
+            tests/formal/sample.py
             artifacts/formal/replay.xml
             artifacts/formal/*-*.xml
             artifacts/formal/coverage.md
