@@ -9,7 +9,7 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Chat-Decision`](#r-chatdecision5371bbb2) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Chat-Decision-CurrentVersion`](#r-chatdecisioncurrentversion07af862fc2e10d44cdcb64a65d174690e11f9f40) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Chat-Decision-CurrentVersion`](#r-chatdecisioncurrentversion07af862f86d442a61028cd3121e105b83d128063) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Chat-Decision-decision`](#r-chatdecisiondecision6ec4d701) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Chat-DecisionDependencies`](#r-chatdecisiondependencies749f360c) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Chat-DecisionRole`](#r-chatdecisionrole0e801db4) | `AWS::IAM::Role` |
@@ -77,7 +77,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Chat-Decision` |
 
-<a id="r-chatdecisioncurrentversion07af862fc2e10d44cdcb64a65d174690e11f9f40"></a>
+<a id="r-chatdecisioncurrentversion07af862f86d442a61028cd3121e105b83d128063"></a>
 
 ## `TsugiteApi-Chat-Decision-CurrentVersion`
 
@@ -90,7 +90,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatDecisionCurrentVersion07AF862Fc2e10d44cdcb64a65d174690e11f9f40Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:ChatDecisionCurrentVersion07AF862F86d442a61028cd3121e105b83d128063Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Chat-Decision}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -137,7 +137,7 @@
 | `CompatibleArchitectures[0]` | 互換性のある指示セットアーキテクチャのリスト。 | `x86_64` |
 | `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
 | `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `213a3cbc3e7b9d24baaf64bf15f477613944b3b514a06ee603d57d550a8367ac.zip` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `004222b90824abad89459dced1b22e133b115d1ee176ba4e15d30e51f69ee61e.zip` |
 
 ### タグ
 
