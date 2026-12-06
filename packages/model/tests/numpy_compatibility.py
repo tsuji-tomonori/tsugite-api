@@ -160,6 +160,8 @@ def quality(python, directory):
     )
     manifest = json.loads((MODELS / "manifest.json").read_text())["decision"]
     report = {
+        "requirement": "REQ-033",
+        "criteria": ["AC-01", "AC-04"],
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "decision": manifest,
         "documents": [key for key, _ in documents],
@@ -211,6 +213,31 @@ def quality(python, directory):
     target = ROOT / "artifacts/decision-search-quality.json"
     target.parent.mkdir(exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if commit := os.environ.get("EVIDENCE_COMMIT"):
+        page = ROOT / "evidence/items/REQ-033.md"
+        body = page.read_text(encoding="utf-8")
+        if commit != report["commit"] or f"対象コミット　`{commit}`" not in body.splitlines():
+            raise ValueError("REQ-033の要件証跡と実モデルの対象コミットが一致しません")
+        lines = [
+            "## AC-01・AC-04の実モデル検証",
+            "",
+            "配備用の判定モデルを使用し、生成とツール選択は既定応答に固定した。",
+            f"比較した商品　{', '.join(report['documents'])}",
+            f"入力のSHA-256　`{report['input_sha256']}`",
+            "",
+            "| 質問 | 期待する先頭候補 | 取得した候補（順位順） | 引用した手順 | 推論バッチ数 |",
+            "| --- | --- | --- | --- | ---: |",
+        ]
+        for row in report["cases"]:
+            lines.append(
+                f"| {row['question']} | {row['expected'] or '該当なし'} | "
+                f"{', '.join(row['keys']) or '該当なし'} | {row.get('step', '対象外')} | "
+                f"{row['decision_batches']} |"
+            )
+        lines.extend(["", "| 配布物 | リビジョン | SHA-256 |", "| --- | --- | --- |"])
+        for item in manifest:
+            lines.append(f"| {item['name']} | `{item['revision']}` | `{item['sha256']}` |")
+        page.write_text(body.rstrip() + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
 
 def numpy_version(lock):
