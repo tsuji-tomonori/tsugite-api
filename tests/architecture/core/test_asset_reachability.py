@@ -228,11 +228,7 @@ def resource_errors(files, contents):
             ):
                 graph[source].add(sibling)
 
-    reachable = {
-        path
-        for path in paths
-        if path.suffix in {".py", ".pyi"} or conventional_resource(path)
-    }
+    reachable = {path for path in paths if path.suffix in {".py", ".pyi"} or conventional_resource(path)}
     pending = list(reachable)
     while pending:
         source = pending.pop()
@@ -250,9 +246,7 @@ def test_all_non_python_files_have_consumers():
     """Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。"""
     names = [
         path
-        for path in subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
-        .decode()
-        .split("\0")
+        for path in subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
         if path
     ]
     contents = {}

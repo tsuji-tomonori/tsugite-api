@@ -206,9 +206,9 @@
 | 登録された再利用ワークフロー・アクションとサンプルが、実行入口から参照されることを確かめる。 | — | [test_local_actions_and_samples_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L77) |
 | 孤立した循環参照と呼出先の削除を検出し、イベントを持つ入口から到達する連鎖を認める。 | — | [test_reusable_workflows_require_reachable_callers](../../../tests/architecture/core/test_asset_reachability.py#L117) |
 | 単なる文字列・出力専用・別の一時ファイルをサンプルの利用実績に含めない。 | — | [test_sample_references_require_real_input_operations](../../../tests/architecture/core/test_asset_reachability.py#L133) |
-| Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。 | — | [test_all_non_python_files_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L249) |
-| 参照のない資材と相互参照だけの孤立群を拒否し、Pythonから読む資材だけを認める。 | — | [test_unreferenced_and_cyclic_resources_are_rejected](../../../tests/architecture/core/test_asset_reachability.py#L267) |
-| 形式ケースJSONを拒否し、ワークフロー・静的入口・ロックファイルを必要資材として認める。 | — | [test_model_intermediates_are_rejected_and_tool_inputs_remain](../../../tests/architecture/core/test_asset_reachability.py#L282) |
+| Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。 | — | [test_all_non_python_files_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L245) |
+| 参照のない資材と相互参照だけの孤立群を拒否し、Pythonから読む資材だけを認める。 | — | [test_unreferenced_and_cyclic_resources_are_rejected](../../../tests/architecture/core/test_asset_reachability.py#L261) |
+| 形式ケースJSONを拒否し、ワークフロー・静的入口・ロックファイルを必要資材として認める。 | — | [test_model_intermediates_are_rejected_and_tool_inputs_remain](../../../tests/architecture/core/test_asset_reachability.py#L276) |
 | 全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。 | — | [test_test_cases_have_japanese_descriptions](../../../tests/architecture/core/test_case_descriptions.py#L20) |
 | 各パッケージの依存宣言から逆依存をたどり、変更元と利用側の単体テストを選ぶ。 | — | [test_workspace_dependency_changes_verify_consumers](../../../tests/architecture/core/test_ci_scope.py#L17) |
 | 実装が他の配布単位から読み込むモジュールを解析し、変更時に利用側のテストが選ばれる。 | — | [test_imported_modules_verify_their_actual_consumers](../../../tests/architecture/core/test_ci_scope.py#L45) |
