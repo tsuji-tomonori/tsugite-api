@@ -1,6 +1,7 @@
 """変更した方針を、参照するQuintケースの定義と生成した操作・期待状態の差分に照合する。"""
 
 import argparse
+import ast
 import json
 import re
 import subprocess
@@ -108,6 +109,30 @@ def relevant_declarations(declarations: dict, case: str) -> dict:
     return reached
 
 
+def python_histories(source: str) -> dict:
+    """Python正本から副作用なしに名前付き操作列を読み取る。"""
+    tree = ast.parse(source)
+    values = [
+        node.value
+        for node in tree.body
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "CASES"
+        )
+        or (
+            isinstance(node, ast.Assign)
+            and any(isinstance(target, ast.Name) and target.id == "CASES" for target in node.targets)
+        )
+    ]
+    if len(values) != 1:
+        raise ValueError("cases.pyにはCASESを1件定義してください")
+    cases = ast.literal_eval(values[0])
+    if not isinstance(cases, dict):
+        raise ValueError("CASESは辞書で定義してください")
+    return cases
+
+
 def model_changes(base: str) -> Callable[[str], bool]:
     changed = set(git("diff", "--name-only", "-z", base, "HEAD", "--", str(FORMAL)).split("\0"))
 
@@ -120,10 +145,12 @@ def model_changes(base: str) -> Callable[[str], bool]:
 
     @cache
     def histories(revision: str) -> dict:
-        path = (FORMAL / "cases.json").as_posix()
-        if not git("ls-tree", "--name-only", revision, "--", str(path)):
-            return {}
-        return json.loads(git("show", f"{revision}:{path}"))
+        for name in ("cases.py", "cases.json"):
+            path = (FORMAL / name).as_posix()
+            if git("ls-tree", "--name-only", revision, "--", path):
+                source = git("show", f"{revision}:{path}")
+                return python_histories(source) if name.endswith(".py") else json.loads(source)
+        return {}
 
     @cache
     def changed_case(ref: str) -> bool:

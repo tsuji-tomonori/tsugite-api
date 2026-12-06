@@ -11,6 +11,7 @@ import yaml
 from packages.tools.design.policies import policies
 from packages.tools.design.requirements import TERM, read_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
+from tests.formal.cases import CASES
 
 from .project import ROOT
 
@@ -19,7 +20,7 @@ FORMAL = ROOT / "tests/formal"
 
 def test_formal_requirement_coverage():
     """各方針から実在する受入テストや再生ケースを参照し、モデルの全ケースを使用する。"""
-    cases = json.loads((FORMAL / "cases.json").read_text())
+    cases = CASES
     drivers = replay_functions(ROOT)
     assert set(drivers) == {path.stem for path in FORMAL.glob("*.qnt")}
     used = set()

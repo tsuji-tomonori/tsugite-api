@@ -1,16 +1,13 @@
 """Quintが生成した確定履歴をpytestの入力にする。"""
 
-import json
 import os
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 
 import pytest
 
+from tests.formal.cases import CASES
 from tests.formal.sample import sample
-
-CASES = json.loads((Path(__file__).parents[1] / "formal/cases.json").read_text())
 
 
 HTTP_STATUS = {
