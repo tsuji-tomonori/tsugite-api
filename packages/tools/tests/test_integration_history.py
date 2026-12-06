@@ -36,7 +36,7 @@ def test_first_parent_changes_and_deleted_requirement(tmp_path, monkeypatch):
     Path("logic.py").write_text("VALUE = 1\n", encoding="utf-8")
     audit.git("add", ".")
     audit.git("commit", "-qm", "直接統合")
-    audit.git("merge", "--no-ff", "-qm", "機能を統合", "feature")
+    audit.git("merge", "--no-ff", "-qm", "Merge pull request #42 from project/feature", "feature")
     merge = audit.git("rev-parse", "HEAD").strip()
     audit.git("rm", "-q", str(path))
     audit.git("commit", "-qm", "要件を廃止")
@@ -47,6 +47,7 @@ def test_first_parent_changes_and_deleted_requirement(tmp_path, monkeypatch):
     assert "統合差分 4 件（マージ 1 件、初回・直接 3 件）" in report
     assert f"/commit/{side}" not in report
     section = report.split(f"### [{merge[:12]}]", 1)[1].split("### ", 1)[0]
+    assert "[PR #42](" in section and "/pull/42)" in section
     assert "REQ-001（AC-02）" in section and "AC-01" not in section
     deleted = report.rsplit("### ", 1)[1]
     assert "| D | 要件原本 |" in deleted and f"/blob/{merge}/" in deleted

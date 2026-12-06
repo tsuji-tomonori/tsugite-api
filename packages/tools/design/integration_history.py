@@ -2,7 +2,6 @@
 
 import argparse
 import os
-import re
 import subprocess
 from functools import cache
 from pathlib import Path, PurePosixPath
@@ -19,8 +18,19 @@ def git(*args: str) -> str:
 def conditions(blob: str) -> tuple[str, dict[str, str]]:
     body = git("cat-file", "blob", blob).replace("\r\n", "\n")
     section = body.partition("## 決めた方針\n")[2].partition("### 受入テスト")[0]
-    parts = re.split(r"^<!-- (AC-\d{2,}) -->$", section, flags=re.MULTILINE)
-    return requirement_id(body), dict(zip(parts[1::2], parts[2::2], strict=True))
+    clauses: dict[str, list[str]] = {}
+    current = ""
+    for line in section.splitlines(keepends=True):
+        marker = line.rstrip("\n")
+        if marker.startswith("<!-- AC-") and marker.endswith(" -->"):
+            number = marker[8:-4]
+            if number.isascii() and number.isdigit() and len(number) >= 2:
+                current = f"AC-{number}"
+                clauses[current] = []
+                continue
+        if current:
+            clauses[current].append(line)
+    return requirement_id(body), {key: "".join(lines) for key, lines in clauses.items()}
 
 
 def changes(commit, parent):
@@ -63,13 +73,18 @@ def render(head, repository):
         ancestry = parents.split()
         if (ancestry[0] if ancestry else "") != last:
             raise ValueError(f"第一親の連続性を確認できません: {sha}")
+        title = escape(subject)
         if len(ancestry) > 1:
             merges += 1
+            prefix = "Merge pull request #"
+            number = subject.removeprefix(prefix).partition(" ")[0]
+            if subject.startswith(prefix) and number.isascii() and number.isdigit():
+                title = f"[PR #{number}]({repository}/pull/{number}) {title}"
         else:
             direct += 1
         sections.extend(
             [
-                f"### [{sha[:12]}]({repository}/commit/{sha}) {escape(subject)}",
+                f"### [{sha[:12]}]({repository}/commit/{sha}) {title}",
                 "",
                 "| 差分 | 対象 | 変更ファイル | 本文・検証先が変わった受入条件 |",
                 "| --- | --- | --- | --- |",
