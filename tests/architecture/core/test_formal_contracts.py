@@ -1,6 +1,5 @@
 """要件の各方針が実在の検査につながり、Quintに孤立したケースが残らないことを確認する。"""
 
-import json
 import os
 import re
 from fnmatch import fnmatchcase
@@ -9,6 +8,7 @@ from pathlib import Path
 import yaml
 
 from packages.tools.design.policies import policies
+from packages.tools.design.requirement_terms import VOCABULARY
 from packages.tools.design.requirements import TERM, read_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
 from tests.formal.cases import CASES
@@ -32,7 +32,7 @@ def test_formal_requirement_coverage():
         "用語は共通語彙と要件から取得する。各行の方針と検証範囲を併せて確認する。",
     ]
     term_sources = {}
-    dictionary = json.loads((ROOT / "docs/requirements/terms.json").read_text(encoding="utf-8"))
+    dictionary = VOCABULARY
     nested = {
         p.relative_to(FORMAL).as_posix()
         for p in FORMAL.rglob("*.qnt")
