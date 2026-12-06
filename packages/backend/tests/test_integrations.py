@@ -70,43 +70,56 @@ def test_https_adapter(monkeypatch):
 
 
 def test_failed_probe_keeps_draft(portal, monkeypatch):
-    """接続確認に失敗したAPIは下書きのまま残る"""
+    """公開済み商品のスキーマ更新後、307で同じ申請と旧版を保ち、復旧後だけ新版を掲載する。"""
     import asyncio
     from runpy import run_path
 
     from app.core.config import settings
     from sample_api import main
 
-    from tests.support.catalog import FORM, headers, publish_asset
+    from tests.support.catalog import FORM, SPEC, headers, publish_asset
 
-    target = settings()["targets"]["sample-sandbox"]
-    target.update(kind="https", address="https://sample.invalid/sandbox")
-    owner = headers(portal, "provider")
-    key = portal.post("/api/apis", json=FORM, headers=owner).json()["id"]
-    calls = []
+    owner, admin, reader = (headers(portal, who) for who in ("provider", "admin", "consumer"))
+    row = portal.post("/api/apis", json=FORM, headers=owner).raise_for_status().json()
+    url = "/api/apis/" + row["id"]
+    published = publish_asset(portal, url, owner, admin).raise_for_status().json()
+    spec = {**SPEC, "paths": {**SPEC["paths"], "/stock": SPEC["paths"]["/items"]}}
+    portal.put(
+        url, params={"revision": published["revision"]}, headers=owner, json={**FORM, "spec": spec}
+    ).raise_for_status()
+    pending = portal.put(url + "/publication?published=true", headers=owner).raise_for_status().json()
+    decision = {"approved": True, "reason": "更新した仕様を確認", "revision": pending["revision"]}
 
-    def redirect(request):
-        calls.append((request.method, str(request.url)))
-        return httpx.Response(307, headers={"location": "https://elsewhere.invalid/"})
-
-    client = httpx.Client
-    monkeypatch.setattr(
-        upstream, "https_client", lambda _: client(transport=httpx.MockTransport(redirect))
+    monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "testing")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "testing")
+    address = "https://abc1234567.execute-api.ap-northeast-1.amazonaws.com/sandbox"
+    monkeypatch.setitem(
+        settings()["targets"],
+        "sample-sandbox",
+        {
+            "kind": "https",
+            "environment": "sandbox",
+            "owner": "supply",
+            "address": address,
+            "sign_gateway": True,
+        },
     )
-    assert publish_asset(portal, f"/api/apis/{key}", owner).status_code == 502
-    assert calls == [("HEAD", target["address"])]
-    current = portal.get("/api/apis/" + key, headers=owner).raise_for_status().json()
-    assert not current["published"]
-
     monkeypatch.setenv("SAMPLE_GATEWAY_PREFIX", "/sandbox")
     sample = run_path(main.__file__)["handler"]
+    calls = []
+    redirecting = True
 
-    def recovered(request):
+    def gateway(request):
+        calls.append((request.method, str(request.url)))
+        assert "/ap-northeast-1/execute-api/aws4_request" in request.headers["authorization"]
+        if redirecting:
+            return httpx.Response(307, headers={"location": "https://elsewhere.invalid/"})
         path = request.url.path
         event = {
             "version": "2.0",
             "rawPath": path,
-            "headers": {},
+            "headers": dict(request.headers),
             "requestContext": {
                 "http": {"method": request.method, "path": path, "sourceIp": "127.0.0.1"}
             },
@@ -115,17 +128,25 @@ def test_failed_probe_keeps_draft(portal, monkeypatch):
             runner.get_loop()
             result = sample(event, None)
         assert result["statusCode"] == 204
-        return httpx.Response(result["statusCode"])
+        return httpx.Response(result["statusCode"], headers=result["headers"])
 
+    client = httpx.Client
     monkeypatch.setattr(
-        upstream, "https_client", lambda _: client(transport=httpx.MockTransport(recovered))
+        upstream.httpx, "Client", lambda **opts: client(transport=httpx.MockTransport(gateway), **opts)
     )
-    accepted = portal.post(
-        f"/api/apis/{key}/publication-decisions",
-        headers=headers(portal, "admin"),
-        json={"approved": True, "reason": "接続の復旧を確認", "revision": current["revision"]},
-    )
-    assert accepted.raise_for_status().json()["published"]
+    approve = url + "/publication-decisions"
+    assert portal.post(approve, headers=admin, json=decision).status_code == 502
+    assert calls == [("HEAD", address)]
+    draft = portal.get(url, headers=owner).raise_for_status().json()
+    assert not draft["published"] and draft["publication_stage"] == pending["publication_stage"]
+    assert draft["revision"] == pending["revision"] and [r["number"] for r in draft["releases"]] == [1]
+
+    redirecting = False
+    assert portal.post(approve, headers=admin, json=decision).raise_for_status().json()["published"]
+    assert calls == [("HEAD", address), ("HEAD", address)]
+    catalog = portal.get(url, headers=reader).raise_for_status().json()
+    assert catalog["spec"] == spec and [r["number"] for r in catalog["releases"]] == [2, 1]
+    assert catalog["releases"][0]["added"] == ["GET /stock"]
 
 
 def test_sample_gateway_signed_forwarding(monkeypatch):
