@@ -1028,7 +1028,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（223項目）
+### 開発ツール（224項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1038,6 +1038,7 @@
 | 商品台帳の整形だけなら通り、テストを変えずに商品を追加した場合も参照元の理由を求める。 | — | [test_implementation_change_without_test_change_requires_history](../../../packages/tools/tests/test_acceptance_history.py#L100) |
 | 組織処理の説明だけの変更は許可し、実行条件の変更と原本指定の解除には理由を求める。 | — | [test_source_binding_survives_formatting_and_requires_reason_to_remove](../../../packages/tools/tests/test_acceptance_history.py#L116) |
 | PRの必須計画ジョブは取得した全履歴とPRのベースSHAから受入テストを逆引きする。 | — | [test_verify_requires_history_comparison](../../../packages/tools/tests/test_acceptance_history.py#L133) |
+| 別モジュールの判定と上位fixtureの変更を検出し、未使用関数と説明だけの変更を除外する。 | — | [test_shared_imports_and_fixtures_follow_each_git_revision](../../../packages/tools/tests/test_acceptance_history.py#L148) |
 | 標準構成の接続を描き、認可経路の変更と生成モデルの切り離しを反映する。 | — | [test_overview_tracks_deployed_routes_and_models](../../../packages/tools/tests/test_architecture_overview.py#L16) |
 | 地域別の値を対象地域とその他に分け、公式値の変更・行の欠落・重複を検出する。 | — | [test_region_and_quota_drift](../../../packages/tools/tests/test_aws_quotas.py#L24) |
 | テンプレートと許可操作から必要な公式表だけを読み、取得失敗時には掲載版を維持する。 | — | [test_stack_and_policy_select_sources](../../../packages/tools/tests/test_aws_quotas.py#L44) |
