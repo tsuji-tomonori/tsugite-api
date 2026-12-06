@@ -13,6 +13,11 @@ from tempfile import TemporaryDirectory
 from textwrap import dedent
 from unittest.mock import patch
 
+if __package__:
+    from .route_contract import hidden_contract
+else:
+    from route_contract import hidden_contract
+
 ITEMS = Path("docs/requirements/items")
 
 
@@ -34,24 +39,6 @@ def linked_components(document, value):
                 found[ref] = target
                 pending.append(target)
     return found
-
-
-def hidden_contract(route, method):
-    from fastapi import APIRouter
-    from fastapi.openapi.utils import get_openapi
-
-    router = APIRouter()
-    router.add_api_route(
-        route.path,
-        route.endpoint,
-        methods=[method],
-        dependencies=route.dependencies,
-        response_model=route.response_model,
-        responses=route.responses,
-        status_code=route.status_code,
-        openapi_extra=route.openapi_extra,
-    )
-    return get_openapi(title="design", version="1", routes=router.routes), router.routes
 
 
 def application_operations(scope, app):

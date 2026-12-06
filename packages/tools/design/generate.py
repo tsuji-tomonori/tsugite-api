@@ -23,7 +23,7 @@ from tsugite_logging.schema import LogRecord, ServerLogRecord, field_definitions
 
 from .cedar_permissions import permission_page
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
-from .operation_requirements import hidden_contract
+from .route_contract import hidden_contract
 from .screen_usage import usage_page
 
 OUT = ROOT / "docs/generated"
