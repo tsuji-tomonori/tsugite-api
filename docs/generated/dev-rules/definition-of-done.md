@@ -340,11 +340,11 @@
 | 画面とAPIが管理権限に従い、他の提供元の商品を変更できない。 | — | [test_portal_policy_boundary](../../../packages/backend/tests/test_cedar_authorization.py#L10) |
 | 新しいAPIに対応する認可定義がなければ起動時に検出する。 | — | [test_unbound_operation_fails_at_startup](../../../packages/backend/tests/test_cedar_authorization.py#L30) |
 | 公開・デモ・専用認証の全経路を実際の登録と照合し、匿名呼び出しの境界を確認する。 | — | [test_routes_outside_cedar_have_dedicated_boundaries](../../../packages/backend/tests/test_cedar_authorization.py#L38) |
-| チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L17) |
-| 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L35) |
-| ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L44) |
-| 問い合わせの案内だけでは未送信で、送信後の回答は本人と管理者にだけ表示する。 | — | [test_inquiry_requires_explicit_submission_and_private_reply](../../../packages/backend/tests/test_chat_api.py#L59) |
-| APIが受け付けた質問をワーカーがDBで検索し、本人の受付番号で公開商品を取得できる。 | — | [test_async_chat_resolves_public_product_through_worker](../../../packages/backend/tests/test_chat_api.py#L82) |
+| チャットが公開中の商品だけを勧め、別の利用者や取り下げ後の閲覧を拒む。 | — | [test_chat_only_returns_currently_visible_products](../../../packages/backend/tests/test_chat_api.py#L18) |
+| 操作の質問に実際の手順を返し、使い方ガイドを参照できる。 | — | [test_chat_cites_authored_guide_steps](../../../packages/backend/tests/test_chat_api.py#L36) |
+| ワーカーの手順番号が文字列でも、閲覧できるガイドの最初の手順を案内する。 | — | [test_invalid_worker_step_returns_first_visible_guide_step](../../../packages/backend/tests/test_chat_api.py#L54) |
+| 問い合わせの案内だけでは未送信で、送信後の回答は本人と管理者にだけ表示する。 | — | [test_inquiry_requires_explicit_submission_and_private_reply](../../../packages/backend/tests/test_chat_api.py#L69) |
+| APIが受け付けた質問をワーカーがDBで検索し、本人の受付番号で公開商品を取得できる。 | — | [test_async_chat_resolves_public_product_through_worker](../../../packages/backend/tests/test_chat_api.py#L92) |
 | 同じ受付番号の再送はワーカーを増やさず、本人が有効期間内に結果を取得できる。 | — | [test_worker_dispatch_and_result_lifecycle](../../../packages/backend/tests/test_chat_jobs.py#L11) |
 | モデルの辞書応答を返し、設定漏れ・関数エラー・壊れた応答では空の候補で処理を続ける。 | — | [test_worker_model_result_and_unavailable_model](../../../packages/backend/tests/test_chat_jobs.py#L51) |
 | 期限ちょうどのジョブは失敗として返し、遅れて届いたワーカーが上書きしない。 | — | [test_expired_job_returns_error_without_invoking_models](../../../packages/backend/tests/test_chat_jobs.py#L72) |
