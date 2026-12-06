@@ -45,6 +45,21 @@ __all__ = ["_exported"]
     assert "テスト側" in found["packages/app.py", "_tested"].reason
 
 
+def test_private_imports_respect_owner_and_reachability():
+    """別モジュール間の孤立した循環を検出し、同名関数の別名利用を正しい所有元に結ぶ。"""
+    sources = {
+        "packages/left.py": "from right import _back as again\ndef _step(): return again()",
+        "packages/right.py": "import left as other\ndef _back(): return other._step()",
+        "packages/live.py": "def _step(): return 1",
+        "packages/entry.py": "from .live import _step as run\ndef api(): return run()",
+    }
+    found = python_usage.inspect_sources(sources)
+    assert set(found) == {("packages/left.py", "_step"), ("packages/right.py", "_back")}
+    assert all(not item.blocking for item in found.values())
+    sources["packages/entry.py"] += "\nfrom left import _step\nactive = _step"
+    assert not python_usage.inspect_sources(sources)
+
+
 def test_git_diff_reports_only_newly_isolated_functions(tmp_path, monkeypatch, capsys):
     """Git差分から追加と最後の参照削除を検出し、既存警告の行移動を無視する。"""
     monkeypatch.chdir(tmp_path)

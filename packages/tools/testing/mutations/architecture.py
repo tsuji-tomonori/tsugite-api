@@ -8,7 +8,7 @@ MUTATIONS = (
         "孤立した相互参照をすべて到達可能にする",
         "tests/architecture/core/python_usage.py",
         "reached = set(pending)",
-        "reached = set(candidates)",
+        "reached = set(edges)",
         "tests/architecture/core/test_python_usage.py::test_local_cycles_and_registered_functions",
     ),
     Mutation(
