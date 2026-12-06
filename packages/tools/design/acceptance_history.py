@@ -93,7 +93,10 @@ def helper_resolver(tree):
                             for arg in decorator.keywords
                             if isinstance(arg.value, ast.Constant)
                         }
-                    found.setdefault(options.get("name", name), ((source, name), options.get("autouse") is True))
+                    fixture_name = options.get("name")
+                    if not isinstance(fixture_name, str):
+                        fixture_name = name
+                    found.setdefault(fixture_name, ((source, name), options.get("autouse") is True))
         return found
 
     def dependencies(path, node):
