@@ -18,6 +18,16 @@ jobs:
       suites: ${{ steps.plan.outputs.suites }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 初回から今回のmainまでの要件変更を集計
+        run: python3 -m packages.tools.design.integration_history --output artifacts/requirement-history.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: requirement-history
+          path: artifacts/requirement-history.md
+          if-no-files-found: error
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
