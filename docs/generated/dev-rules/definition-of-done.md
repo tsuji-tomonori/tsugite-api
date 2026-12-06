@@ -192,7 +192,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（110項目）
+### アーキテクチャ（112項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -252,6 +252,8 @@
 | 各テーブルと同名のファイルにモデルを1件置き、全モデルを共通のメタデータに登録する。 | — | [test_model_files_match_registered_tables](../../../tests/architecture/database/test_persistence.py#L16) |
 | 登録済みの全表で主キーと繰り返し列を調べ、所属・既読・集計・公開版の業務キーを照合する。 | — | [test_tables_preserve_relational_keys](../../../tests/architecture/database/test_relational_design.py#L53) |
 | 代理キーだけでは関係の重複を許すこと、連番列と利用者属性の転記を検出できることを確認する。 | — | [test_relational_rules_detect_redundancy](../../../tests/architecture/database/test_relational_design.py#L59) |
+| 各パッケージの配布コードとDB移行にSQL文字列を組み立てる変更があれば失敗する。 | — | [test_sql_strings_are_parameterized](../../../tests/architecture/database/test_sql_injection.py#L13) |
+| 生SQLの入口とサンプル商品の問い合わせには固定のSQL文を渡す。 | — | [test_raw_sql_uses_fixed_templates](../../../tests/architecture/database/test_sql_injection.py#L71) |
 | 業務テーブルと移行版管理テーブルに同名のQuint仕様が一つずつある。 | — | [test_each_physical_table_has_one_model](../../../tests/architecture/database/test_table_contracts.py#L11) |
 | 全表のモデル検査、移行の往復とCRUD観測の失敗が変更提案の合否に伝わる。 | — | [test_table_verification_blocks_merge](../../../tests/architecture/database/test_table_contracts.py#L18) |
 | 監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。 | — | [test_query_plan_regressions](../../../tests/architecture/database/test_table_contracts.py#L52) |
