@@ -1031,7 +1031,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（223項目）
+### 開発ツール（225項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1151,6 +1151,8 @@
 | ネストした定義と設定値を同じ行に掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。 | — | [test_schema_translation_delta](../../../packages/tools/tests/test_infrastructure_docs.py#L97) |
 | 東京用の索引でスキーマを解決し、取得済みの配布物を検証して再利用する。 | — | [test_region_schemas_and_verified_download](../../../packages/tools/tests/test_infrastructure_docs.py#L170) |
 | AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。 | — | [test_documentation_fills_missing_nested_descriptions](../../../packages/tools/tests/test_infrastructure_docs.py#L192) |
+| 直接変更とマージを一度ずつ数え、変更した条件と削除直前に読めた原本を表示する。 | — | [test_first_parent_changes_and_deleted_requirement](../../../packages/tools/tests/test_integration_history.py#L28) |
+| 識別子導入前の原本を区別し、履歴を途中まで取得した作業ツリーで全件とは判定しない。 | — | [test_pre_identifier_and_incomplete_checkout](../../../packages/tools/tests/test_integration_history.py#L56) |
 | 二件のIssueが同じ失敗から回復し、既存の成功を維持する候補だけを採用する。 | — | [test_accepts_shared_reproduction](../../../packages/tools/tests/test_issue_feedback.py#L8) |
 | 対象が直っても元の成功が失敗や未実行になった場合は候補を棄却する。 | — | [test_rejects_lost_success](../../../packages/tools/tests/test_issue_feedback.py#L27) |
 | 再現失敗・既存の成功・一意なケース識別子が欠ける証跡を拒否する。 | — | [test_requires_comparable_observations](../../../packages/tools/tests/test_issue_feedback.py#L35) |
