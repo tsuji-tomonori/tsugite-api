@@ -1,28 +1,33 @@
-"""有限モデルから固定seedで操作列を採取し、実装が再生する期待状態を保存する。"""
+"""固定seedで採取した操作列を実装テストに直接渡し、再生結果を照合する。"""
 
-import argparse
 import json
 import subprocess
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
-from generate import ROOT, decode
+from tests.formal.generate import ROOT, decode
+
+SEED = 37
+COUNT = 8
+DOMAINS = (
+    "audience",
+    "credentials",
+    "entitlement",
+    "email",
+    "exchange",
+    "notifications",
+    "quota",
+    "retirement",
+)
 
 
-def sample(quint: str, seed: int, count: int) -> dict:
+@cache
+def sample(quint: str, seed: int = SEED, count: int = COUNT) -> dict[str, list[dict[str, Any]]]:
     cases = {}
-    domains = (
-        "audience",
-        "credentials",
-        "entitlement",
-        "email",
-        "exchange",
-        "notifications",
-        "quota",
-        "retirement",
-    )
     with TemporaryDirectory() as tmp:
-        for domain in domains:
+        for domain in DOMAINS:
             directory = Path(tmp) / domain
             directory.mkdir()
             subprocess.run(
@@ -50,15 +55,3 @@ def sample(quint: str, seed: int, count: int) -> dict:
                     raise ValueError(f"{domain}: 操作のない履歴です")
                 cases[f"{domain}.seed{seed}-{i}"] = states
     return cases
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quint", required=True)
-    parser.add_argument("--seed", type=int, default=37)
-    parser.add_argument("--count", type=int, default=8)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    args.output.write_text(
-        json.dumps(sample(args.quint, args.seed, args.count), indent=2) + "\n", encoding="utf-8"
-    )
