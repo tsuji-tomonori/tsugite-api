@@ -16,8 +16,6 @@ from unittest.mock import patch
 from app.authorization.contract import EXTENSION
 from app.design_names import declarations, localize
 from app.main import create_app
-from fastapi import APIRouter
-from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, iter_route_contexts
 from tsugite_db.design_names import design_tables, table_names
 from tsugite_db.source_docs import read_source
@@ -25,6 +23,7 @@ from tsugite_logging.schema import LogRecord, ServerLogRecord, field_definitions
 
 from .cedar_permissions import permission_page
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
+from .operation_requirements import hidden_contract
 from .screen_usage import usage_page
 
 OUT = ROOT / "docs/generated"
@@ -177,20 +176,8 @@ def catalog(demo):
             for method in sorted(route.methods):
                 op = schema["paths"].get(path, {}).get(method.lower())
                 if op is None:
-                    # Standalone route keeps the runtime app's publication settings intact.
-                    router = APIRouter()
-                    router.add_api_route(
-                        route.path,
-                        route.endpoint,
-                        methods=[method],
-                        dependencies=route.dependencies,
-                        response_model=route.response_model,
-                        responses=route.responses,
-                        status_code=route.status_code,
-                        openapi_extra=route.openapi_extra,
-                    )
-                    hidden = get_openapi(title="design", version="1", routes=router.routes)
-                    localize(hidden, router.routes, strict=True)
+                    hidden, routes = hidden_contract(route, method)
+                    localize(hidden, routes, strict=True)
                     op = hidden["paths"][path][method.lower()]
                     for kind, entries in hidden.get("components", {}).items():
                         schema.setdefault("components", {}).setdefault(kind, {}).update(entries)

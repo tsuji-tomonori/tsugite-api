@@ -1028,7 +1028,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（223項目）
+### 開発ツール（224項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1157,8 +1157,9 @@
 | 共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。 | — | [test_logging_wheel_layer_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L103) |
 | 認可・アクセス・非同期処理・モデル・DB移行のイベントが正しい出力元に対応する。 | — | [test_route_and_lambda_log_inventory](../../../packages/tools/tests/test_log_inventory.py#L8) |
 | 二つ目の操作の要件欠落を検出し、廃止操作にも変更原本内の受入先を求める。 | — | [test_each_changed_operation_requires_its_acceptance](../../../packages/tools/tests/test_operation_requirements.py#L15) |
-| 参照モデルの制約と公開関数の処理を識別し、公開対象外のルートを除外する。 | — | [test_contract_includes_referenced_schema_and_handler](../../../packages/tools/tests/test_operation_requirements.py#L32) |
-| 両コミットを別の作業ツリーで読み取り、未対応の追加操作で失敗しても比較元を片付ける。 | — | [test_compare_uses_the_merge_base_and_cleans_worktree](../../../packages/tools/tests/test_operation_requirements.py#L58) |
+| スキーマの制約変更と、非掲載ルートの処理変更の影響先を区別する。 | — | [test_contract_includes_referenced_schema_and_handler](../../../packages/tools/tests/test_operation_requirements.py#L32) |
+| 五つの転送メソッド、接続確認、旧在庫パスを実際のアプリの登録から取得する。 | — | [test_registered_gateway_probe_and_default_mount](../../../packages/tools/tests/test_operation_requirements.py#L62) |
+| 両コミットを別の作業ツリーで読み取り、未対応の追加操作で失敗しても比較元を片付ける。 | — | [test_compare_uses_the_merge_base_and_cleans_worktree](../../../packages/tools/tests/test_operation_requirements.py#L75) |
 | 標準構成の上限件数が税込500円に収まり、もう1件で予算を超える。 | — | [test_monthly_performance_budget](../../../packages/tools/tests/test_performance_budget.py#L11) |
 | 予算・p95・成功率・母数を満たす試行だけから最大の成功件数毎秒を表示する。 | — | [test_measured_performance_budget](../../../packages/tools/tests/test_performance_budget.py#L25) |
 | 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L13) |

@@ -36,13 +36,31 @@ def linked_components(document, value):
     return found
 
 
+def hidden_contract(route, method):
+    from fastapi import APIRouter
+    from fastapi.openapi.utils import get_openapi
+
+    router = APIRouter()
+    router.add_api_route(
+        route.path,
+        route.endpoint,
+        methods=[method],
+        dependencies=route.dependencies,
+        response_model=route.response_model,
+        responses=route.responses,
+        status_code=route.status_code,
+        openapi_extra=route.openapi_extra,
+    )
+    return get_openapi(title="design", version="1", routes=router.routes), router.routes
+
+
 def application_operations(scope, app):
     from fastapi.routing import APIRoute, iter_route_contexts
 
     document = app.openapi()
     operations = {}
     for route in iter_route_contexts(app.routes):
-        if not isinstance(route.original_route, APIRoute) or not route.include_in_schema:
+        if not isinstance(route.original_route, APIRoute):
             continue
         if route.endpoint is None or route.methods is None:
             raise ValueError("公開操作にエンドポイントとメソッドが必要です")
@@ -51,13 +69,20 @@ def application_operations(scope, app):
             raise ValueError("公開操作の関数定義を取得できません")
         handler.decorator_list = []
         for method in route.methods:
-            path = document["paths"][route.path_format]
+            if route.include_in_schema:
+                specification = document
+            else:
+                specification, _ = hidden_contract(route, method)
+            path = specification["paths"][route.path_format]
             operation = path[method.lower()]
-            name = f"{scope}/{operation['operationId']}"
+            identifier = (
+                operation["operationId"] if route.include_in_schema else f"{method} {route.path}"
+            )
+            name = f"{scope}/{identifier}"
             if name in operations:
                 raise ValueError(f"公開操作の識別子が重複しています: {name}")
-            security = operation.get("security", document.get("security", []))
-            schemes = document.get("components", {}).get("securitySchemes", {})
+            security = operation.get("security", specification.get("security", []))
+            schemes = specification.get("components", {}).get("securitySchemes", {})
             contract = {
                 "method": method,
                 "path": route.path_format,
@@ -66,7 +91,7 @@ def application_operations(scope, app):
                 "security": {key: schemes[key] for group in security for key in group},
                 "handler": ast.dump(handler),
             }
-            contract["components"] = linked_components(document, contract)
+            contract["components"] = linked_components(specification, contract)
             payload = json.dumps(contract, sort_keys=True, ensure_ascii=False).encode()
             operations[name] = hashlib.sha256(payload).hexdigest()
     return operations
@@ -74,7 +99,8 @@ def application_operations(scope, app):
 
 def snapshot():
     from app.main import create_app
-    from sample_api.main import PRODUCTS
+    from sample_api.main import app as sample_app
+    from starlette.routing import Mount
 
     operations: dict[str, dict[str, str] | str] = {}
     portal: dict[str, dict[str, str]] = {}
@@ -83,8 +109,11 @@ def snapshot():
             for name, digest in application_operations("portal", create_app()).items():
                 portal.setdefault(name, {})[mode] = digest
     operations.update(portal)
-    for slug, app in PRODUCTS.items():
-        operations.update(application_operations(slug, app))
+    operations.update(application_operations("sample", sample_app))
+    for mount in sample_app.routes:
+        if isinstance(mount, Mount):
+            scope = mount.path.strip("/") or "sample-root"
+            operations.update(application_operations(scope, mount.app))
     return operations
 
 
