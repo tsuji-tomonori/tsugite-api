@@ -139,7 +139,10 @@ def quality(python, directory):
     actor = SimpleNamespace(owners=set(), leads=set(), admin=False)
     assets = [
         SimpleNamespace(
-            id=key, name=content.partition("。")[0], summary=content, owner="team",
+            id=key,
+            name=content.partition("。")[0],
+            summary=content,
+            owner="team",
             spec=json.dumps({"info": {"title": key}, "paths": {}}),
         )
         for key, content in DOCUMENTS
@@ -167,15 +170,22 @@ def quality(python, directory):
             batches.append(tuple(payload["texts"]))
             encoded = subprocess.run(
                 [python, __file__, "--embed", str(directory)],
-                input=json.dumps(payload), text=True, capture_output=True, check=True,
+                input=json.dumps(payload),
+                text=True,
+                capture_output=True,
+                check=True,
             )
             return {"vectors": json.loads(encoded.stdout)}
 
         result = ask(question, lambda: assets, actor, model)
         keys = result.get("keys", [])
         observed = {
-            "question": question, "kind": result["kind"], "keys": keys,
-            "expected": expected, "focus": result.get("focus"), "decision_batches": len(batches),
+            "question": question,
+            "kind": result["kind"],
+            "keys": keys,
+            "expected": expected,
+            "focus": result.get("focus"),
+            "decision_batches": len(batches),
         }
         print(json.dumps(observed, ensure_ascii=False), flush=True)
         assert batches and any(batch[0].startswith("トピック:") for batch in batches), observed
@@ -183,7 +193,9 @@ def quality(python, directory):
             assert result["kind"] in {"empty", "outside"} and not keys, observed
         else:
             assert result["kind"] == kind and keys[0] == expected, observed
-            assert any(len(batch) >= 4 and batch[0].startswith("検索文書:") for batch in batches), observed
+            assert any(len(batch) >= 4 and batch[0].startswith("検索文書:") for batch in batches), (
+                observed
+            )
             if kind == "catalog":
                 assert keys == [expected], observed
             else:
@@ -229,8 +241,15 @@ def verify(base, directory):
     candidate = measure("candidate", current)
     subprocess.run(
         [
-            "uv", "run", "--locked", "--all-packages", "python", __file__,
-            "--quality", python, str(directory),
+            "uv",
+            "run",
+            "--locked",
+            "--all-packages",
+            "python",
+            __file__,
+            "--quality",
+            python,
+            str(directory),
         ],
         check=True,
     )
