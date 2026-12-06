@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from textwrap import dedent
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-if __package__:
+if TYPE_CHECKING or __package__:
     from .route_contract import hidden_contract
 else:
     from route_contract import hidden_contract
