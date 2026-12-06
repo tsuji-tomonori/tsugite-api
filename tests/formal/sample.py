@@ -1,28 +1,36 @@
-"""有限モデルから固定seedで操作列を採取し、実装が再生する期待状態を保存する。"""
+"""固定seedで採取した操作列を実装テストに直接渡し、再生結果を照合する。"""
 
 import argparse
 import json
 import subprocess
+from collections import Counter
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 
-from generate import ROOT, decode
+from packages.tools.testing.requirement_evidence import replay_functions
+from tests.formal.generate import ROOT, decode
+
+SEED = 37
+COUNT = 8
+DOMAINS = (
+    "audience",
+    "credentials",
+    "entitlement",
+    "email",
+    "exchange",
+    "notifications",
+    "quota",
+    "retirement",
+)
 
 
-def sample(quint: str, seed: int, count: int) -> dict:
+@cache
+def sample(quint: str, seed: int = SEED, count: int = COUNT) -> dict:
     cases = {}
-    domains = (
-        "audience",
-        "credentials",
-        "entitlement",
-        "email",
-        "exchange",
-        "notifications",
-        "quota",
-        "retirement",
-    )
     with TemporaryDirectory() as tmp:
-        for domain in domains:
+        for domain in DOMAINS:
             directory = Path(tmp) / domain
             directory.mkdir()
             subprocess.run(
@@ -52,13 +60,33 @@ def sample(quint: str, seed: int, count: int) -> dict:
     return cases
 
 
+def verify_samples(report: Path) -> None:
+    drivers = replay_functions(ROOT.parents[1])
+    expected = {
+        f"{node}[{domain}.seed{SEED}-{index}]"
+        for domain in DOMAINS
+        for node in drivers[domain]
+        for index in range(COUNT)
+    }
+    observed = Counter()
+    for case in ElementTree.parse(report).iter("testcase"):
+        prop = case.find("./properties/property[@name='nodeid']")
+        name = case.get("name", "")
+        if ".seed" not in name:
+            continue
+        if prop is None or any(case.find(tag) is not None for tag in ("error", "failure", "skipped")):
+            raise ValueError(f"採取ケースが成功していません　{name}")
+        node = prop.attrib["value"]
+        if node.rsplit("::", 1)[-1] != name:
+            raise ValueError(f"テスト名と実行IDが一致しません　{name} {node}")
+        observed[node] += 1
+    if observed != Counter(expected):
+        missing = Counter(expected) - observed
+        extra = observed - Counter(expected)
+        raise ValueError(f"採取ケースの実行件数が一致しません　不足 {dict(missing)}／過剰 {dict(extra)}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quint", required=True)
-    parser.add_argument("--seed", type=int, default=37)
-    parser.add_argument("--count", type=int, default=8)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
-    args.output.write_text(
-        json.dumps(sample(args.quint, args.seed, args.count), indent=2) + "\n", encoding="utf-8"
-    )
+    parser.add_argument("--report", type=Path, required=True)
+    verify_samples(parser.parse_args().report)
