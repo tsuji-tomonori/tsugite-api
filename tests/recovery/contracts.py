@@ -1,7 +1,8 @@
 """形式仕様の操作列を実装の観測点と対応付ける。"""
 
-import json
 from pathlib import Path
+
+from tests.recovery.scenarios import recovery_cases
 
 HERE = Path(__file__).resolve().parent
 CASES = {
@@ -25,4 +26,4 @@ CASES = {
 
 
 def states(case):
-    return json.loads((HERE / "cases.json").read_text())[case]
+    return recovery_cases()[case]

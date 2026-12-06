@@ -1,13 +1,13 @@
 """障害時の各形式仕様と実装観測の対応、および必須CIの失敗判定を検査する。"""
 
 import ast
-import json
 from xml.etree import ElementTree
 
 import pytest
 import yaml
 
 from tests.recovery.contracts import CASES, HERE
+from tests.recovery.scenarios import recovery_cases
 from tests.recovery.verify import FORMAL, INVALID, verify_report
 
 from .project import ROOT
@@ -18,7 +18,7 @@ def test_recovery_contracts():
     expected = {"reviewrace", "jobdeadline", "specwrite", "boarddelivery", "releasepair", "inquiryrace"}
     assert set(INVALID) == expected == {key.split(".")[0] for key in CASES}
     assert {path.stem for path in (FORMAL / "recovery").glob("*.qnt")} == expected
-    assert set(CASES) == json.loads((HERE / "cases.json").read_text()).keys()
+    assert set(CASES) == recovery_cases().keys()
     for nodes in CASES.values():
         assert nodes
         for path, name in (node.split("::") for node in nodes):
