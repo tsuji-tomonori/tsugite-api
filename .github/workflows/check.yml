@@ -548,6 +548,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          test -s evidence/items/REQ-033.md
           if ! git diff --quiet "$BASE_SHA...HEAD" -- uv.lock packages/logging packages/model/decision-model/uv.lock packages/tools/packaging/build_backend.py packages/tools/packaging/build_chat.py; then
             sha256sum build/logging-layer.zip build/sample-api-layer.zip build/runtime-layer.zip build/decision-model-layer.zip build/model-sdk-layer.zip > "$RUNNER_TEMP/runtime-layer.sha256"
             uv run --locked --all-packages python packages/tools/packaging/build_backend.py
@@ -663,6 +664,31 @@ jobs:
           python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json --replay artifacts/formal/replay.xml
           printf '%s\n' "$EVIDENCE_PR" > evidence/source-pr
           python3 -m tests.architecture.tools.test_item_evidence
+      #: 同じ日本語入力と固定した実モデルでNumPy更新前後の埋め込み、検索順位、キャッシュを照合する。
+      - name: NumPy更新前後の日本語検索を比較
+        env:
+          EVIDENCE_COMMIT: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PYTHONPATH: .:packages/model/src:packages/agent/src
+        run: |
+          if ! git diff --quiet "$BASE_SHA...HEAD" -- packages/model/decision-model packages/model/src/decision.py packages/model/src/manifest.json packages/model/tests/numpy_compatibility.py packages/agent/src/chat_retrieval.py packages/backend/src/app/core packages/backend/src/app/apis/discover/chat.py 'packages/backend/tests/test_chat*' 'packages/frontend/src/web_app/content/guide*' 'docs/requirements/items/*チャットで候補*' .github/workflows/check.yml; then
+            if ! python3 packages/model/tests/numpy_compatibility.py "$BASE_SHA"; then
+              printf '\n実モデル検証に失敗しました。実行ログを確認してください。\n' >> evidence/items/REQ-033.md
+              exit 1
+            fi
+            test -s artifacts/decision-search-quality.json
+            grep -Fxq '## AC-01・AC-04の実モデル検証' evidence/items/REQ-033.md
+          else
+            printf '\n## AC-01・AC-04の実モデル検証\n\n今回の差分では実モデル検証を実行していません。\n' >> evidence/items/REQ-033.md
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: hashFiles('artifacts/decision-numpy.json') != ''
+        with:
+          name: decision-numpy
+          path: |
+            artifacts/decision-numpy.json
+            artifacts/decision-search-quality.json
+          if-no-files-found: error
       #: 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。
       - name: アップロード前に証跡の認証情報をマスク
         id: mask_evidence
@@ -740,22 +766,3 @@ jobs:
         run: |
           npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
           node tests/architecture/frontend/javascript_names.cjs
-
-      #: 同じ日本語入力と固定した実モデルでNumPy更新前後の埋め込み、検索順位、キャッシュを照合する。
-      - name: NumPy更新前後の日本語検索を比較
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PYTHONPATH: .:packages/model/src:packages/agent/src
-        run: |
-          if ! git diff --quiet "$BASE_SHA...HEAD" -- packages/model/decision-model packages/model/src/decision.py packages/model/src/manifest.json packages/model/tests/numpy_compatibility.py packages/agent/src/chat_retrieval.py packages/backend/src/app/core packages/backend/src/app/apis/discover/chat.py 'packages/backend/tests/test_chat*' 'packages/frontend/src/web_app/content/guide*' 'docs/requirements/items/*チャットで候補*' .github/workflows/check.yml; then
-            python3 packages/model/tests/numpy_compatibility.py "$BASE_SHA"
-            test -s artifacts/decision-search-quality.json
-          fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: hashFiles('artifacts/decision-numpy.json') != ''
-        with:
-          name: decision-numpy
-          path: |
-            artifacts/decision-numpy.json
-            artifacts/decision-search-quality.json
-          if-no-files-found: error
