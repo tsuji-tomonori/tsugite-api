@@ -316,7 +316,10 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.branch:
-            if not CREATION_PAGE.exists() or CREATION_PAGE.read_bytes() != creation_requirements.render().encode():
+            if (
+                not CREATION_PAGE.exists()
+                or CREATION_PAGE.read_bytes() != creation_requirements.render().encode()
+            ):
                 raise ValueError(f"{CREATION_PAGE}: Pythonの作成中止要件から再生成してください")
         else:
             CREATION_PAGE.write_bytes(creation_requirements.render().encode())
