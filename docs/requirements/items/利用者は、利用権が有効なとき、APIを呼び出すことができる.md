@@ -19,6 +19,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。
 
 > Quint invocationaccess.invocationTest — 承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで、GET・POST・PUT・PATCH・DELETEの各操作を転送できる。
+> 実装検証 test_distributed_invocation_matches_requirement — 配布するCedarが参照する5つの真偽値の全32通りで、過剰許可・不足許可・評価エラーがないことを確認する。
 > Quint grants.lifecycleTest — 掲載停止後も既存の利用権を使え、取消以降の転送が止まることを観測する。
 
 <!-- AC-11 -->
