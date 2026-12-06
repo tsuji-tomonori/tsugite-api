@@ -50,7 +50,7 @@ def dynamic_sql_lines(path, source):
             "packages/database/src/tsugite_db/migration_indexes.py",
         }:
             index, keys = 0, {"statement"}
-        elif path.startswith("packages/sample_api/src/") and method in {"one", "all"}:
+        elif dot and path.startswith("packages/sample_api/src/") and method in {"one", "all"}:
             index, keys = 1, {"query"}
         elif (
             path.startswith("packages/sample_api/src/")
