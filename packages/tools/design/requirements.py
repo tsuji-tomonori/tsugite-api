@@ -11,7 +11,14 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
+if __package__:
+    from . import creation_requirements
+else:
+    import creation_requirements
+
+
 ITEMS = Path("docs/requirements/items")
+CREATION_PAGE = ITEMS / (creation_requirements.IDENTIFIER + ".md")
 SECTIONS = ("背景", "なぜ必要か", "決めた方針", "却下した方針")
 TERM = re.compile(r"\*\*([^*\n]+)\*\*")
 DEFINITION = re.compile(r"\*\*([^*\n]+)\*\*（([^（）\n]+)）")
@@ -38,7 +45,11 @@ def requirement_id(body: str) -> str:
 def read_requirement(path: Path) -> Requirement:
     if path.is_symlink() or not path.is_file():
         raise ValueError(f"{path}: 通常のMarkdownファイルを置いてください")
-    body = path.read_text(encoding="utf-8")
+    body = (
+        creation_requirements.render()
+        if path.resolve() == CREATION_PAGE.resolve()
+        else path.read_text(encoding="utf-8")
+    )
     heading, _, rest = body.partition("\n")
     title = heading.removeprefix("# ")
     identifier = requirement_id(body)
@@ -302,6 +313,11 @@ def main() -> None:
     parser.add_argument("--base")
     args = parser.parse_args()
     try:
+        if args.branch:
+            if not CREATION_PAGE.exists() or CREATION_PAGE.read_bytes() != creation_requirements.render().encode():
+                raise ValueError(f"{CREATION_PAGE}: Pythonの作成中止要件から再生成してください")
+        else:
+            CREATION_PAGE.write_bytes(creation_requirements.render().encode())
         items = generate(ITEMS, Path("artifacts/requirements"))
         for name in ("index.md", "glossary.md", "dev-rules.md", "decisions.md"):
             artifact = Path("artifacts/requirements") / name
