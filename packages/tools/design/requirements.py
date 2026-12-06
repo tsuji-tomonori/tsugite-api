@@ -8,13 +8,15 @@ import subprocess
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
+from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import quote
 
-if __package__:
+if TYPE_CHECKING or __package__:
     from . import creation_requirements
 else:
-    import creation_requirements
+    creation_requirements = import_module("creation_requirements")
 
 
 ITEMS = Path("docs/requirements/items")
