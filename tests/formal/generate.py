@@ -6,12 +6,13 @@ import json
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 CASES = ROOT / "cases.json"
 
 
-def decode(value):
+def decode(value: Any) -> Any:
     if isinstance(value, dict):
         if set(value) == {"#set"}:
             return {
@@ -27,7 +28,7 @@ def decode(value):
     return value
 
 
-def generate(quint, directory):
+def generate(quint: str, directory: Path) -> str:
     cases = {}
     for model in sorted(ROOT.glob("*.qnt")):
         work = directory / model.stem

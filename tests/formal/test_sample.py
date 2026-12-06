@@ -4,15 +4,15 @@ from xml.etree import ElementTree
 
 import pytest
 
-from tests.formal import sample
+from tests.formal import sample_report
 
 
 def test_sample_replay_evidence(tmp_path, monkeypatch):
     """同じseedの全操作列が正しい再生先で一度ずつ成功した場合だけ受理する。"""
-    monkeypatch.setattr(sample, "DOMAINS", ("quota",))
-    monkeypatch.setattr(sample, "COUNT", 2)
+    monkeypatch.setattr(sample_report, "DOMAINS", ("quota",))
+    monkeypatch.setattr(sample_report, "COUNT", 2)
     driver = "packages/backend/tests/test_quint_policy.py::test_quota"
-    monkeypatch.setattr(sample, "replay_functions", lambda root: {"quota": (driver,)})
+    monkeypatch.setattr(sample_report, "replay_functions", lambda root: {"quota": (driver,)})
     path = tmp_path / "replay.xml"
     suite = ElementTree.Element("testsuite")
 
@@ -25,7 +25,7 @@ def test_sample_replay_evidence(tmp_path, monkeypatch):
 
     def check():
         ElementTree.ElementTree(suite).write(path)
-        sample.verify_samples(path)
+        sample_report.verify_samples(path)
 
     first = add(0)
     with pytest.raises(ValueError, match="不足"):
