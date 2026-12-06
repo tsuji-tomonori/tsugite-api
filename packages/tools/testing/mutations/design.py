@@ -165,6 +165,22 @@ MUTATIONS = (
     ),
     Mutation(
         "operation-requirements",
+        "OpenAPIに掲載しない操作を要件差分から除外する",
+        "packages/tools/design/operation_requirements.py",
+        "if not isinstance(route.original_route, APIRoute):",
+        "if not isinstance(route.original_route, APIRoute) or not route.include_in_schema:",
+        "packages/tools/tests/test_operation_requirements.py::test_registered_gateway_probe_and_default_mount",
+    ),
+    Mutation(
+        "operation-requirements",
+        "条件を追加・削除せず検証先だけ変更した履歴を落とす",
+        "packages/tools/design/integration_history.py",
+        "if before.get(key) != after.get(key)",
+        "if key not in before or key not in after",
+        "packages/tools/tests/test_integration_history.py::test_first_parent_changes_and_deleted_requirement",
+    ),
+    Mutation(
+        "operation-requirements",
         "二つ目の公開操作の要件が欠けても許可する",
         "packages/tools/design/operation_requirements.py",
         "missing = expected - covered",

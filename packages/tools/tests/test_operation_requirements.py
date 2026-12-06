@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-from packages.tools.design.operation_requirements import application_operations, check_links
+from packages.tools.design.operation_requirements import application_operations, check_links, snapshot
 
 ITEM = Path("docs/requirements/items/操作.md")
 CASE = "packages/backend/tests/test_api.py::test_use"
@@ -30,7 +30,7 @@ def test_each_changed_operation_requires_its_acceptance():
 
 
 def test_contract_includes_referenced_schema_and_handler():
-    """参照モデルの制約と公開関数の処理を識別し、公開対象外のルートを除外する。"""
+    """スキーマの制約変更と、非掲載ルートの処理変更の影響先を区別する。"""
 
     class PublicResult(BaseModel):
         count: int
@@ -41,18 +41,35 @@ def test_contract_includes_referenced_schema_and_handler():
     def other():
         return {"count": 2}
 
-    def operations(handler):
+    def operations(handler, hidden=other):
         app = FastAPI()
         app.get("/visible", operation_id="count", response_model=PublicResult)(handler)
-        app.get("/hidden", include_in_schema=False)(other)
+        app.api_route("/hidden", methods=["GET", "POST"], include_in_schema=False)(hidden)
         first = application_operations("portal", app)
         app.openapi()["components"]["schemas"]["PublicResult"]["properties"]["count"]["minimum"] = 3
         return first, application_operations("portal", app)
 
     first, changed = operations(count)
-    assert first.keys() == {"portal/count"}
-    assert first != changed
-    assert first != operations(other)[0]
+    hidden_names = {"portal/GET /hidden", "portal/POST /hidden"}
+    assert first.keys() == {"portal/count"} | hidden_names
+    assert {key for key in first if first[key] != changed[key]} == {"portal/count"}
+    different_visible, _ = operations(other)
+    different_hidden, _ = operations(count, count)
+    assert {key for key in first if first[key] != different_visible[key]} == {"portal/count"}
+    assert {key for key in first if first[key] != different_hidden[key]} == hidden_names
+
+
+def test_registered_gateway_probe_and_default_mount():
+    """五つの転送メソッド、接続確認、旧在庫パスを実際のアプリの登録から取得する。"""
+    operations = snapshot()
+    gateway = "/api/invoke/{key}/{environment}/{project}/{tail:path}"
+    assert {key for key in operations if key.endswith(f" {gateway}")} == {
+        f"portal/{method} {gateway}" for method in ("GET", "POST", "PUT", "PATCH", "DELETE")
+    }
+    assert "sample/HEAD /" in operations
+    original = {key.split("/", 1)[1] for key in operations if key.startswith("warehouse-stock/")}
+    default = {key.split("/", 1)[1] for key in operations if key.startswith("sample-root/")}
+    assert original == default and "list_items_items_get" in original
 
 
 def test_compare_uses_the_merge_base_and_cleans_worktree(tmp_path, monkeypatch):

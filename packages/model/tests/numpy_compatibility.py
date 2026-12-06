@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tomllib
+from hashlib import sha256
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
@@ -81,6 +82,7 @@ def snapshot(directory):
         restored = worker.encode_cached([keys[0], keys[1]])
         assert eviction.call_args_list == [call([new]), call([keys[1]])]
     assert all(ranks), "元の質問と言い換えの両方に候補が必要"
+    assert [row[0] for row in ranks] == ["stock", "stock"], ranks
     scores = [[dot(q, d) for d in cached[2:]] for q in cached[:2]]
     return {
         "numpy": version("numpy"),
@@ -126,6 +128,91 @@ def compare(old, new):
     return report
 
 
+def quality(python, directory):
+    """本番の検索処理へ固定した判定モデルを接続し、候補順と参照した手順を照合する。"""
+    from types import SimpleNamespace
+
+    from app.core.chat_search import ask
+
+    from packages.frontend.src.web_app.content.guide_content import GUIDES
+
+    actor = SimpleNamespace(owners=set(), leads=set(), admin=False)
+    documents = [
+        *DOCUMENTS,
+        ("shipping-cost", "配送運賃の見積もり。荷物の重量と届け先から配送料を計算します。"),
+    ]
+    assets = [
+        SimpleNamespace(
+            id=key,
+            name=content.partition("。")[0],
+            summary=content,
+            owner="team",
+            spec=json.dumps({"info": {"title": key}, "paths": {}}),
+        )
+        for key, content in documents
+    ]
+    cases = (
+        ("在庫のAPIを探して", "catalog", "stock"),
+        ("棚卸のAPIを探して", "catalog", "stock"),
+        ("配送中の注文を追跡するAPIを探して", "catalog", "shipment"),
+        ("月面探査車の走行距離のAPIを探して", "empty", None),
+        ("APIキーを発行する手順を教えて", "manual", "credential"),
+    )
+    manifest = json.loads((MODELS / "manifest.json").read_text())["decision"]
+    report = {
+        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "decision": manifest,
+        "documents": [key for key, _ in documents],
+        "input_sha256": sha256(json.dumps([documents, cases], ensure_ascii=False).encode()).hexdigest(),
+        "cases": [],
+    }
+    for question, kind, expected in cases:
+        batches = []
+
+        def model(role, payload):
+            if role != "decision":
+                return {}
+            batches.append(tuple(payload["texts"]))
+            encoded = subprocess.run(
+                [python, __file__, "--embed", str(directory)],
+                input=json.dumps(payload),
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            return {"vectors": json.loads(encoded.stdout)}
+
+        result = ask(question, lambda: assets, actor, model)
+        keys = result.get("keys", [])
+        observed = {
+            "question": question,
+            "kind": result["kind"],
+            "keys": keys,
+            "expected": expected,
+            "focus": result.get("focus"),
+            "decision_batches": len(batches),
+        }
+        print(json.dumps(observed, ensure_ascii=False), flush=True)
+        assert batches and any(batch[0].startswith("トピック:") for batch in batches), observed
+        if expected is None:
+            assert result["kind"] in {"empty", "outside"} and not keys, observed
+        else:
+            assert result["kind"] == kind and keys[0] == expected, observed
+            assert any(len(batch) >= 4 and batch[0].startswith("検索文書:") for batch in batches), (
+                observed
+            )
+            if kind == "catalog":
+                assert keys == [expected], observed
+            else:
+                guide = next(item for item in GUIDES if item.id == expected)
+                assert result["focus"] == [expected, 0] and guide.start == "keys", observed
+                observed["step"] = guide.steps[0]
+        report["cases"].append(observed)
+    target = ROOT / "artifacts/decision-search-quality.json"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def numpy_version(lock):
     return next(p["version"] for p in tomllib.loads(lock)["package"] if p["name"] == "numpy")
 
@@ -158,6 +245,20 @@ def verify(base, directory):
 
     candidate = measure("candidate", current)
     subprocess.run(
+        [
+            "uv",
+            "run",
+            "--locked",
+            "--all-packages",
+            "python",
+            __file__,
+            "--quality",
+            python,
+            str(directory),
+        ],
+        check=True,
+    )
+    subprocess.run(
         ["uv", "pip", "install", "--python", python, "--no-deps", f"numpy=={baseline}"], check=True
     )
     report = compare(measure("baseline", baseline), candidate)
@@ -167,7 +268,13 @@ def verify(base, directory):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--snapshot":
+    if sys.argv[1] == "--embed":
+        worker = import_module("decision")
+        with patch.object(worker, "MODEL_DIR", Path(sys.argv[2])):
+            print(json.dumps(worker.encode_cached(json.load(sys.stdin)["texts"]), allow_nan=False))
+    elif sys.argv[1] == "--quality":
+        quality(sys.argv[2], Path(sys.argv[3]))
+    elif sys.argv[1] == "--snapshot":
         Path(sys.argv[3]).write_text(json.dumps(snapshot(Path(sys.argv[2])), allow_nan=False))
     else:
         with TemporaryDirectory() as folder:
