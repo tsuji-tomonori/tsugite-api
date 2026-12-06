@@ -1,8 +1,8 @@
 """要件由来の名前付き操作列と、各操作直後に観測する期待状態。"""
 
-from typing import Final
+from typing import Any, Final
 
-CaseState = dict[str, object]
+CaseState = dict[str, Any]
 CASES: Final[dict[str, list[CaseState]]] = {
     "administrators.handoverTest": [
         {

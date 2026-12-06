@@ -141,7 +141,7 @@ def test_verify_runs_models_and_replays():
     script = (FORMAL / "check.sh").read_text()
     for command in (
         'python3 tests/formal/document.py --quint "$quint" --check',
-        "tests/formal/generate.py",
+        "-m tests.formal.generate",
         "--backend=tlc --invariant=safe",
         "packages/backend/tests/test_quint",
     ):

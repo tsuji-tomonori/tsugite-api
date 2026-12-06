@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from tests.formal.cases import CASES
+from tests.formal.cases import CASES as CASES
 from tests.formal.sample import sample
 
 
