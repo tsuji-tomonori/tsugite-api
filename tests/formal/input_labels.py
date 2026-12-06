@@ -147,9 +147,7 @@ GROUPS = {
         "trial-body",
         "trial-media",
     ),
-    "parameters": (
-        "trial-param",
-    ),
+    "parameters": ("trial-param",),
 }
 
 
