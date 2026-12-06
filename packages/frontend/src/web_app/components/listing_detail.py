@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 from actions.listing_data import publication, review_publication
 from actions.listing_detail import change_suspension, delete_listing, save_policy
 from content.application_status import active_applications, application_targets
-from content.button_style import button_classes
+from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from content.product_sdk import generate
@@ -16,9 +17,10 @@ from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
 from runtime.portal_ui import ctx
+from runtime.request_history import console_url
 
 from components import api_docs, operation_views, product_views
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.operation_area import operation_area
 from components.page_heading import page_heading
 from components.product_description import asset_description
@@ -112,7 +114,11 @@ def download_sdk(asset: dict[str, Any]) -> None:
 
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
-    with t.div(classes="btn-grouping"):
+    with t.div(
+        classes="btn-grouping publication-actions"
+        if a["published"] and ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
+        else "btn-grouping"
+    ):
         btn("内容を編集", go, "edit/" + a["id"], intent="view")
         if not a["published"] and not a.get("publication_stage"):
             btn("公開申請する", publication, a, intent="execute")
@@ -131,11 +137,49 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
     """利用申請と定義の取得を案内する。"""
     with t.div(classes="btn-grouping docs-actions"):
         active = active_applications(a, rights, me["subject"])
-        if active:
-            t.a("申請の状況を確認する", href="#/mine", classes=button_classes("view"))
-        if a["published"] and any(target not in active for target in application_targets(a, me)):
-            label = "別の環境・申請対象を選ぶ" if active else "利用申請へ進む"
-            t.a(label, href="#/apply/" + a["id"], classes=button_classes("view"))
+        provider = ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
+        primary: ButtonIntent = "view" if provider else "execute"
+        targets = set(application_targets(a, me))
+        rejected: dict[tuple[str, bool, str], dict[str, Any]] = {}
+        for row in rights:
+            target = (row["project"], bool(row.get("subject")), row["environment"])
+            if (
+                row["asset_id"] == a["id"]
+                and row["status"] == "rejected"
+                and (row.get("applicant") or row.get("subject")) == me["subject"]
+                and target in targets
+                and target not in active
+            ):
+                rejected.setdefault(target, row)
+        for (project, personal, env), status in active.items():
+            if (project, personal, env) not in targets:
+                continue
+            label = f"{project}・{'個人' if personal else '共有'}・{LABEL.get(env, env)}"
+            if status == "approved" and not a.get("suspended"):
+                t.a(
+                    label + "で試す",
+                    href="#/" + console_url(a["id"], "", env, project),
+                    classes=button_classes(primary),
+                )
+            elif status == "pending":
+                t.a(label + "の審査状況を確認する", href="#/mine", classes=button_classes(primary))
+        for (project, personal, env), row in rejected.items():
+            if a["published"]:
+                label = f"{project}・{'個人' if personal else '共有'}・{LABEL.get(env, env)}"
+                if row.get("decision_reason"):
+                    t.p(label + "の却下理由　" + row["decision_reason"])
+                t.a(
+                    label + "の内容を修正して再申請",
+                    href="#/apply/" + a["id"] + "?" + urlencode({"reapply": row["id"]}),
+                    classes=button_classes(primary),
+                )
+        if a["published"] and targets.difference(active, rejected):
+            label = "別の環境・申請対象を選ぶ" if active or rejected else "利用申請へ進む"
+            t.a(
+                label,
+                href="#/apply/" + a["id"],
+                classes=button_classes("view" if active or rejected else primary),
+            )
         if a["published"] and a.get("releases"):
             t.button(
                 "Python SDKをダウンロード",
@@ -146,7 +190,7 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
         t.button(
             "OpenAPI定義をダウンロード（YAML）",
             type="button",
-            classes=button_classes("execute"),
+            classes=button_classes("view"),
             on_click=lambda event: download_spec(a),
         )
 
@@ -175,7 +219,7 @@ def detail_page() -> None:
 
     if a.get("publication_stage"):
         t.p(product_views.publication_status(a))
-    if a.get("can_review_publication"):
+    if a.get("can_review_publication") and not str(ctx.get("api_list_origin", "")).startswith("tasks/"):
         t.p(a.get("publication_guidelines", ""), classes="terms-text")
         product_views.review_node_field(a, True)
         field(
@@ -186,7 +230,18 @@ def detail_page() -> None:
         btn("公開申請を承認", review_publication, a, True, intent="execute")
         with operation_area("公開申請の却下"):
             btn("公開申請を却下", review_publication, a, False, intent="danger")
+    if a.get("version_root"):
+        t.p("版を指定する呼び出し識別子　" + a["version_root"] + "~" + (a.get("slug") or a["id"]))
+    for environment, retirement in a.get("retirements", {}).items():
+        with t.section(classes="box"):
+            t.h2(LABEL.get(environment, environment) + "の提供終了予定")
+            t.p("旧版の終了日時　" + retirement["ends_at"])
+            link("移行先の版を開く", "api/" + retirement["successor"])
     if a["owner"] in ctx["me"]["owners"]:
+        if a["published"]:
+            link("同じ商品の新版を登録", "register?version_of=" + a["id"])
+        if a.get("version_root"):
+            link("旧版の提供終了を予約", "version-retirement/" + a["id"])
         product_views.publication_progress(a)
         publication_actions(a)
         policy_form(

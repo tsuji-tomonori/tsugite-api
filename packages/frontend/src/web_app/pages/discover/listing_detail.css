@@ -55,3 +55,4 @@
 #summary { min-height: 8rem; resize: vertical; }
 
 .mock-responses[open] > details { margin-block-start: var(--action-gap); }
+.publication-actions > .btn-view:first-child { font-weight: 700; border-width: 2px; }

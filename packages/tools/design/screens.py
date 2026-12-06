@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 from app.authorization.contract import bindings
 
+from .frontend_reading import reading_guide
 from .screen_links import screen_anchor, screen_role
+from .screen_state import state_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = ROOT / "packages/frontend"
@@ -51,6 +53,7 @@ def screen_page(registry, groups, actions, guides, login_steps):
                 f"- {step.instruction} {guide.title}・手順{number}（`#/guide/{guide.id}`） · {definition}"
             )
 
+    tables = state_tables()
     lines = [
         "<!-- task docs:screens で生成 -->",
         "",
@@ -60,6 +63,12 @@ def screen_page(registry, groups, actions, guides, login_steps):
         "URLの末尾の `…` には対象を指定するパスが続きます。"
         "操作例にはポータル内のガイドのパスと手順番号、画面定義へのリンクを示します。",
         "",
+        *reading_guide(FRONTEND, source_link),
+        "",
+        "**起動・共通レイアウトの値**",
+        "",
+        *tables["共通"],
+        "",
         "## ログイン",
         "",
         "未ログイン時はポータルの入口にログイン画面を表示します。社内アカウントでの認証手順は次のとおりです。",
@@ -68,6 +77,7 @@ def screen_page(registry, groups, actions, guides, login_steps):
         "| --- | --- | --- |",
         *(f"| {title} | {message} | {submit} |" for title, message, submit in login_steps.values()),
     ]
+    lines.extend(["", "**ログイン画面の値**", "", *tables["ログイン"]])
     for group, label in groups.items():
         lines.extend(["", f"## {label}"])
         members = [s for s in routes.values() if modules[s.path].__package__ == f"pages.{group}"]
@@ -92,6 +102,8 @@ def screen_page(registry, groups, actions, guides, login_steps):
                 lines.extend([description, ""])
             if not fixed:
                 lines.append("- 表示時の見出し　" + source_link(screen.title, "見出しの決定処理"))
+            if screen.primary_action:
+                lines.append(f"- 主操作　{screen.primary_action}")
             if screen.group:
                 menu = screen.menu_label or (screen.title if fixed else "表示時の見出し")
                 if screen.menu_paths:
@@ -118,6 +130,7 @@ def screen_page(registry, groups, actions, guides, login_steps):
                         inspect.getdoc(screen.heading_action) or screen.heading_action.__name__,
                     )
                 )
+            lines.extend(["", "**入力・API応答から表示まで**", "", *tables[screen.path]])
             if steps := examples[screen.path]:
                 lines.extend(["", "**関連する操作例**", "", *steps])
     return "\n".join(lines) + "\n"

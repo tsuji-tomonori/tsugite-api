@@ -40,6 +40,17 @@ async def member_remove(row: dict[str, Any]) -> None:
         return
     await organization_api.remove_member(row["subject"])
     ctx.update(member_cursor="", member_cursors=[""])
+    await go("members")
+
+
+async def filter_members() -> None:
+    """検索条件を変えるときは先頭のページに戻す。"""
+    ctx.update(
+        member_cursor="",
+        member_cursors=[""],
+        member_prefix=value("member-prefix"),
+        member_admins=value("member-scope") == "admin",
+    )
     await load()
 
 

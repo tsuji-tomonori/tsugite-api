@@ -271,8 +271,8 @@ MUTATIONS = (
         "api-slug",
         "呼び出し先のAPI識別名をUUIDに解決しない",
         "packages/backend/src/app/apis/consumer/gateway.py",
-        "return record(db, asset_id or key)",
-        "return record(db, key)",
+        "asset = record(db, asset_id or edition)",
+        "asset = record(db, edition)",
         "packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named",
     ),
     Mutation(

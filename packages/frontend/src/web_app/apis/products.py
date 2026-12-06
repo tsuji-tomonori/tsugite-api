@@ -123,3 +123,8 @@ async def configure_traffic(asset_id: str, env: str, data: dict[str, int] | None
     await client.api(
         "/apis/" + quote(asset_id, safe="") + "/traffic-limits/" + quote(env, safe=""), "PUT", data
     )
+
+
+async def schedule_retirement(key: str, environment: str, data: dict[str, Any]) -> dict[str, Any]:
+    """指定した版と環境の提供終了予定を保存する。"""
+    return await client.request_object(f"/apis/{key}/version-retirement/{environment}", "PUT", data)

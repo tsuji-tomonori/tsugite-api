@@ -41,6 +41,7 @@ SCREENS = (
             "invoke": lambda: invocation_example(issued=True),
             "trial": lambda: invocation_example(issued=False),
         },
+        primary_action="利用対象ごとに、未申請は利用申請、承認待ちは審査状況、承認済みは試行、却下後は再申請へ進む。複数の対象で権限・状態が異なる場合は対象ごとに案内する。提供一覧から来た担当者は商品の編集または公開申請に進む。",
         purpose="APIの仕様、利用条件、操作ごとの呼び出し方法を確認します。",
     ),
 )

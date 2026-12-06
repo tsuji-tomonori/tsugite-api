@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "screen-docs",
+        "並列に受け取ったAPI応答を逆の画面状態に結び付ける",
+        "packages/tools/design/screen_state.py",
+        "parts = source.args",
+        "parts = list(reversed(source.args))",
+        "packages/tools/tests/test_screen_specs.py::test_screen_state_sources_and_components",
+    ),
+    Mutation(
         "generated-docs",
         "リージョン固有値の代わりにその他の地域の値を掲載する",
         "packages/tools/design/aws_quotas.py",

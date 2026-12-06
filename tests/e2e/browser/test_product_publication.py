@@ -13,7 +13,7 @@ from tests.support.catalog import SPEC
 from tests.support.catalog_journey import approve_in_browser, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_screen
 
 
 def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -21,7 +21,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        owner, user = browser.new_page(), browser.new_page()
+        owner, user = browser.new_page(), browser.new_page(viewport={"width": 390, "height": 844})
         admin = browser.new_page()
         admin.goto(url)
         admin.get_by_role("button", name="管理者", exact=True).click()
@@ -43,6 +43,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.locator("#approval-summary").click()
         owner.locator("#connection-summary").click()
         expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
+        capture_screen(request.node, owner, "provider", "開始", "公開申請")
         owner.get_by_label("公開責任者", exact=False).fill("consumer")
         owner.locator("#name").fill("在庫")
         guide_page(owner.locator("#name"), "publish-2")
@@ -84,16 +85,27 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         )
         expect(owner.locator("#name")).to_have_value(SPEC["info"]["title"])
         guide_page(owner.get_by_role("button", name="保存して公開申請"), "publish-5")
+        capture_screen(request.node, owner, "provider", "判断前", "公開申請")
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
+        capture_screen(request.node, owner, "provider", "完了", "公開申請")
         user.goto(url)
         user.get_by_role("button", name="利用チーム", exact=True).click()
         navigate(user, "届いた申請")
+        capture_screen(request.node, user, "consumer", "開始", "公開審査")
         user.get_by_role("link", name="在庫", exact=True).click()
         expect(user.get_by_text("公開責任者　consumer")).to_be_visible()
-        user.get_by_label("公開判断の理由").fill("提供規約を確認")
-        user.get_by_role("button", name="公開申請を承認").click()
+        user.get_by_text("API仕様と操作一覧", exact=True).click()
+        expect(user.get_by_text("POST /orders", exact=False)).to_be_visible()
+        user.get_by_role("link", name="申請の詳細").click()
+        expect(user.get_by_role("button", name="公開申請を承認")).to_have_count(0)
+        user.get_by_role("link", name="タスク詳細へ戻る").press("Enter")
+        expect(user.get_by_role("button", name="この段階を承認")).to_be_visible()
+        capture_screen(request.node, user, "consumer", "判断前", "公開審査")
+        user.get_by_label("判断理由").fill("提供規約を確認")
+        user.get_by_role("button", name="この段階を承認").click()
         expect(user.get_by_text("公開申請の判断を記録しました")).to_be_visible()
+        capture_screen(request.node, user, "consumer", "完了", "公開審査")
         owner.reload()
         expect(owner.get_by_text("公開承認待ち（2/2段階）　管理者", exact=True)).to_be_visible(
             timeout=30000
@@ -123,6 +135,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         guide_page(orders.get_by_role("heading", name="レスポンス"), "apply-2")
         capture_image(request.node, "publication", user, "operations", "選んだ操作の入力と応答仕様")
         guide_page(user.get_by_role("link", name="利用申請へ進む"), "apply-3")
+        capture_screen(request.node, user, "consumer", "開始", "利用申請")
         user.get_by_role("link", name="利用申請へ進む").click()
         guide_page(user.locator("#project"), "apply-4")
         user.locator("#environment").select_option("staging")
@@ -132,12 +145,14 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         user.get_by_label("テスト実施ID（必須）").fill("QA-882")
         user.get_by_label("利用目的").fill("受注連携")
         guide_page(user.get_by_label("利用目的"), "apply-5")
+        capture_screen(request.node, user, "consumer", "判断前", "利用申請")
         user.get_by_role("button", name="申請する").click()
         expect(
             user.get_by_role("row").filter(has_text="finance · 本番").get_by_text("利用中", exact=True)
         ).to_be_visible()
         expect(user.get_by_text("テスト実施ID　QA-882", exact=True)).to_be_visible()
         capture_image(request.node, "publication", user, "terms", "本番の利用条件と受理された申請内容")
+        capture_screen(request.node, user, "consumer", "完了", "利用申請")
         browser.close()
 
 

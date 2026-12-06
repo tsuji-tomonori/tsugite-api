@@ -50,7 +50,7 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
         with browser_evidence(request.node, "workspace", admin, leader) as capture:
             admin.goto(url)
             admin.get_by_role("button", name="管理者", exact=True).click()
-            expect(admin.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+            expect(admin.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
             for name, identifier, parent, kind in (
                 ("事業本部", "business", "", "department"),
                 ("経理部", "accounts", "business", "department"),
@@ -136,7 +136,7 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             capture(admin, "hierarchy", "事業本部・経理部・決算チームの下に新規プロジェクトを配置")
             leader.goto(url)
             leader.get_by_role("button", name="利用チーム", exact=True).click()
-            expect(leader.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+            expect(leader.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
             for name, kind, scopes in (
                 ("在庫試験用", "personal", [asset]),
                 ("経理共有", "shared", []),
@@ -220,7 +220,7 @@ def test_consumer_project_directory(tmp_path: Path, request: pytest.FixtureReque
         page = browser.new_page()
         page.goto(url)
         page.get_by_role("button", name="利用チーム", exact=True).click()
-        expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+        expect(page.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
         menu(page, "プロジェクト")
         projects = page.get_by_role("table", name="プロジェクト一覧")
         expect(projects.locator("tbody tr")).to_have_count(1)

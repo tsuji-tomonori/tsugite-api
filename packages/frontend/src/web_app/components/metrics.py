@@ -104,6 +104,7 @@ async def measure_month() -> None:
 def monthly_form() -> None:
     """UTCの集計月・環境と集計対象件数を示す。"""
     result = ctx.get("monthly_latency", {})
+    selection = ctx.setdefault("monthly_selection", {})
     with t.section(classes="box"):
         t.h2("月間p95応答時間")
         t.p(
@@ -115,14 +116,16 @@ def monthly_form() -> None:
                 t.input(
                     type="month",
                     id="metric-month",
-                    value=result.get("month", datetime.now(UTC).strftime("%Y-%m")),
+                    value=selection.get("month", datetime.now(UTC).strftime("%Y-%m")),
+                    on_change=lambda event: selection.update(month=str(event.target.value)),
                     required=input_rule("metric-month"),
                 )
             field(
                 "提供環境",
                 "metric-environment",
                 options=[("sandbox", "検証"), ("staging", "準本番"), ("production", "本番")],
-                text=result.get("environment", "production"),
+                text=selection.get("environment", "production"),
+                on_change=lambda event: selection.update(environment=str(event.target.value)),
             )
             t.button("月間p95を集計", type="submit", classes=button_classes("view"))
         if result:

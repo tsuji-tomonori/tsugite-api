@@ -15,6 +15,9 @@ GET `/api/members`
 | 場所 | 項目の和名 | 物理名 | 指定 | 型・制約 | シリアライズ形式 / 展開（style / explode） | 補足 |
 | --- | --- | --- | --- | --- | --- | --- |
 | クエリ | 次のページの開始位置 | cursor | 任意 | 文字列、既定値 `""` | form / true | — |
+| クエリ | ユーザー名の前方一致 | prefix | 任意 | 文字列、既定値 `""` | form / true | — |
+| クエリ | 詳細画面で表示する利用者の識別子 | subject_id | 任意 | 文字列、既定値 `""` | form / true | — |
+| クエリ | 管理者権限を持つ利用者に絞るか | admins_only | 任意 | 真偽値、既定値 `false` | form / true | — |
 | クエリ | 取得件数の上限 | limit | 任意 | 整数、最小値 `1`、最大値 `60`、既定値 `40` | form / true | — |
 
 ### リクエストボディ
@@ -101,7 +104,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [list_members:96](../../../packages/backend/src/app/apis/organization/members.py#L96) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [list_members:102](../../../packages/backend/src/app/apis/organization/members.py#L102) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -110,7 +113,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の一覧を取得 | list_users | [list_members:112](../../../packages/backend/src/app/apis/organization/members.py#L112) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の一覧を取得 | list_users | [list_members:137](../../../packages/backend/src/app/apis/organization/members.py#L137) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:71](../../../packages/backend/src/app/apis/organization/members.py#L71) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
 

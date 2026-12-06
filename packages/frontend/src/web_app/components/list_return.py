@@ -1,9 +1,11 @@
 """詳細画面の本文先頭に、対応する一覧へのリンクを表示する。"""
 
 from collections.abc import Callable
+from typing import Any
 
 from actions.task_board import select_task
 from actions.workspace import kind_label, location
+from js import window
 from puepy import t
 from runtime.portal_ui import action, ctx
 
@@ -14,6 +16,8 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
     selected_task = screen_path in ("tasks", "tasks/") and ("anchor" in board or "selected" in board)
     if screen_path == "tasks" and board.get("selected"):
         target = "tasks"
+    if screen_path == "tasks/" and not selected_task and ctx.get("ticket_origin") == "inbox":
+        target = "inbox"
     if screen_path == "workspace":
         return
     if screen_path == "attributes/" or target in ("departments", "projects"):
@@ -33,4 +37,12 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
     elif path in ("logs", "audit-logs", "departments", "projects"):
         label += "一覧"
     attrs = {"on_click": action(select_task)} if selected_task else {}
+    if screen_path == "api/" and target.startswith("tasks/REV-"):
+
+        def back_to_task(event: Any) -> None:
+            if not (event.ctrlKey or event.metaKey or event.shiftKey or event.altKey):
+                event.preventDefault()
+                window.history.back()
+
+        attrs = {"on_click": back_to_task}
     t.a(label + "へ戻る", href="#/" + target, classes="list-return", **attrs)

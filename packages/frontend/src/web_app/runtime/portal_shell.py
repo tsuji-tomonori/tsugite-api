@@ -114,6 +114,10 @@ class Portal(Page):
             return parent.page_title() if parent and parent.visible(user) else None
 
         active = (screen.parent or screen.path) if screen else ""
+        if screen and screen.path == "api/":
+            origin = str(ctx.get("api_list_origin", "")).partition("?")[0]
+            if origin and visible_title(origin):
+                active = origin
         nav_open = ctx.get("nav_open", not window.matchMedia("(max-width: 780px)").matches)
         groups = menu(user) if user else {}
         with t.header(classes="mast"):
@@ -149,6 +153,12 @@ class Portal(Page):
                     " / ".join(sorted(set(user["owners"] + user["projects"]))) or role_title(),
                     classes="project",
                 )
+                if visible_title("profile"):
+                    with t.details(classes="personal-menu"):
+                        with t.summary(aria_label="個人メニュー"):
+                            t.span("個人メニュー", classes="personal-menu-label")
+                            t.span("個人", classes="personal-menu-short", aria_hidden="true")
+                        t.a("自分のプロフィール", href="#/profile")
                 btn("ログアウト", logout, intent="execute")
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
@@ -190,11 +200,14 @@ class Portal(Page):
                 if (
                     screen
                     and screen.parent
-                    and (parent := resolve(screen.parent))
+                    and (parent := resolve(active))
                     and parent.path != screen.path
                     and parent.visible(user)
                 ):
-                    t.a(parent.page_title(), href="#/" + parent.path)
+                    if screen.path == "api/":
+                        t.span(parent.page_title())
+                    else:
+                        t.a(parent.page_title(), href="#/" + parent.path)
                     t.span("›", aria_hidden="true")
                 t.strong(title)
             if current:

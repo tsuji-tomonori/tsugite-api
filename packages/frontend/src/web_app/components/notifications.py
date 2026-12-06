@@ -57,6 +57,8 @@ def notices_view() -> None:
                     with t.td():
                         t.strong(n["title"])
                         t.div(n["body"])
+                        if n.get("asset_id"):
+                            t.a("関連するAPIを開く", href="#/api/" + n["asset_id"])
                     t.td("未読" if n["unread"] else "既読")
                     t.td(local_time(n["at"]), title=n["at"])
                     t.td(n["sender"])

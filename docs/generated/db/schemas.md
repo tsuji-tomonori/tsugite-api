@@ -1825,6 +1825,8 @@
 | 現在の審査段階ごとの宛先と担当者 | tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](#taskstage) |
 | 公開審査中の各段階の担当と状態 | publication_nodes | 任意 | 配列 / オブジェクト（キーに対応する値は文字列） |
 | 現在の利用者が判断できる段階番号 | reviewable | 任意 | 配列 / 整数 |
+| 並行提供する版の共通商品識別子 | version_root | 任意 | 文字列 または 空値 |
+| 環境ごとの公開版の終了予定と移行先 | retirements | 任意 | オブジェクト（キーに対応する値は[公開版の提供終了日時と移行先（Retirement）](#retirement)） |
 | 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
@@ -2038,6 +2040,20 @@
       "title": "公開責任者または提供プロジェクトの表示名",
       "type": "string"
     },
+    "retirements": {
+      "additionalProperties": {
+        "$ref": "#/components/schemas/Retirement"
+      },
+      "propertyNames": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ]
+      },
+      "title": "環境ごとの公開版の終了予定と移行先",
+      "type": "object"
+    },
     "reviewable": {
       "items": {
         "type": "integer"
@@ -2098,6 +2114,17 @@
       },
       "title": "現在の審査段階ごとの宛先と担当者",
       "type": "array"
+    },
+    "version_root": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "並行提供する版の共通商品識別子"
     },
     "yaml_text": {
       "title": "編集・保存用のOpenAPI定義のYAML本文",
@@ -4706,6 +4733,7 @@
 | 提供者が登録したOpenAPI仕様 | spec | 必須 | オブジェクト |
 | 提供環境ごとの利用条件 | offers | 任意 | オブジェクト（キーに対応する値は[環境別の利用条件・承認設定（Offer）](#offer)） または 空値 |
 | 公開版の変更説明 | release_note | 任意 | 文字列、最大文字数 `2000`、既定値 `""` |
+| 並行提供を開始する公開済みの既存商品 | version_of | 任意 | 文字列、最小文字数 `1`、最大文字数 `32` または 空値 |
 | 呼び出しURLで使う一意なAPI識別名 | slug | 必須 | 文字列、最小文字数 `1`、最大文字数 `63`、正規表現 `"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"` |
 
 <details><summary>JSON Schema</summary>
@@ -4816,6 +4844,19 @@
       },
       "title": "環境別の接続先",
       "type": "object"
+    },
+    "version_of": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "並行提供を開始する公開済みの既存商品"
     }
   },
   "required": [
@@ -4839,6 +4880,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 通知に関連する商品（設定時のみ） | asset_id | 任意 | 文字列 |
 | 通知の識別子 | id | 必須 | 文字列 |
 | 通知の件名 | title | 必須 | 文字列 |
 | 通知本文 | body | 必須 | 文字列 |
@@ -4852,6 +4894,10 @@
 ```json
 {
   "properties": {
+    "asset_id": {
+      "title": "通知に関連する商品（設定時のみ）",
+      "type": "string"
+    },
     "at": {
       "format": "date-time",
       "title": "通知の送信日時",
@@ -5988,6 +6034,89 @@
     "removed"
   ],
   "title": "所属の解除結果",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="retirement"></a>
+
+## 公開版の提供終了日時と移行先（Retirement）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移行先となる公開版の識別子またはAPI識別名 | successor | 必須 | 文字列、最小文字数 `1`、最大文字数 `100` |
+| この時刻から旧版の転送を停止する日時 | ends_at | 必須 | 文字列、形式 `"date-time"` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ends_at": {
+      "format": "date-time",
+      "title": "この時刻から旧版の転送を停止する日時",
+      "type": "string"
+    },
+    "successor": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "移行先となる公開版の識別子またはAPI識別名",
+      "type": "string"
+    }
+  },
+  "required": [
+    "successor",
+    "ends_at"
+  ],
+  "title": "公開版の提供終了日時と移行先",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="retirementchange"></a>
+
+## 公開版の提供終了予約（RetirementChange）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移行先となる公開版の識別子またはAPI識別名 | successor | 必須 | 文字列、最小文字数 `1`、最大文字数 `100` |
+| この時刻から旧版の転送を停止する日時 | ends_at | 必須 | 文字列、形式 `"date-time"` |
+| 設定画面で読み取った変更前の版番号 | revision | 必須 | 整数、最小値 `1.0` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "ends_at": {
+      "format": "date-time",
+      "title": "この時刻から旧版の転送を停止する日時",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1.0,
+      "title": "設定画面で読み取った変更前の版番号",
+      "type": "integer"
+    },
+    "successor": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "移行先となる公開版の識別子またはAPI識別名",
+      "type": "string"
+    }
+  },
+  "required": [
+    "successor",
+    "ends_at",
+    "revision"
+  ],
+  "title": "公開版の提供終了予約",
   "type": "object"
 }
 ```

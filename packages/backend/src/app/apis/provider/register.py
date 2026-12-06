@@ -26,7 +26,7 @@ from app.schemas.catalog.registration import NewListing, Register
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
-from tsugite_db.models import Access, Asset, AssetRoute, now
+from tsugite_db.models import Access, Asset, AssetRoute, SpecRelease, now
 
 router = APIRouter()
 
@@ -106,6 +106,15 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
         release_note=data.release_note,
         published=False,
     )
+    if data.version_of:
+        parent = record(db, data.version_of)
+        if parent.owner != data.owner or parent.owner not in actor.owners:
+            raise HTTPException(403, "同じ提供プロジェクトの商品を選んでください")
+        if not parent.published:
+            raise HTTPException(409, "公開済みの商品を選んでください")
+        parent.version_root = parent.version_root or parent.id
+        row.version_root = parent.version_root
+        row.policy = parent.policy
     assign_slug(db, row, data.slug)
     db.add(row)
     db.flush()
@@ -178,6 +187,14 @@ def edit(
         assign_slug(db, row, data.slug)
         db.flush()
     structural, changed, offers = edit_scope(row, data)
+    if (
+        structural
+        and row.version_root
+        and db.scalar(select(SpecRelease.number).where(SpecRelease.asset_id == row.id).limit(1))
+    ):
+        raise HTTPException(
+            409, "並行提供中の公開版は仕様・接続先を固定しています。新版を登録してください"
+        )
     if row.published and (structural or data.release_note != (row.release_note or "")):
         record_release(db, row)
     if structural:

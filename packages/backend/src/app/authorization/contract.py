@@ -60,6 +60,7 @@ PORTAL = {
             "member-profile/",
             "members",
             "members/create",
+            "members/manage/",
             "metadata/",
             "projects/create",
         ),
@@ -78,6 +79,7 @@ PORTAL = {
             "PUT /api/apis/{key}/policy",
             "PUT /api/apis/{key}/publication",
             "PUT /api/apis/{key}/traffic-limits/{environment}",
+            "PUT /api/apis/{key}/version-retirement/{environment}",
         ),
     ),
     "audit": Permission(
@@ -165,6 +167,7 @@ PORTAL = {
             "attributes/",
             "audit",
             "catalog",
+            "chat",
             "console",
             "console-history",
             "console/",
@@ -211,6 +214,7 @@ PORTAL = {
             "edit/",
             "inventory",
             "register",
+            "version-retirement/",
         ),
     ),
     "register": Permission(

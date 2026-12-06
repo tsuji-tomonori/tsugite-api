@@ -51,3 +51,4 @@
 - 2026-12-04 受入テスト「credentials_console」、「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
 - 2026-12-05 受入テスト「credentials_console・workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。

@@ -24,6 +24,7 @@ module portalaccess {
         "member-profile/",
         "members",
         "members/create",
+        "members/manage/",
         "metadata/",
         "projects/create"
       )},
@@ -37,6 +38,7 @@ module portalaccess {
         "PUT /api/apis/{key}/operation-policy",
         "PUT /api/apis/{key}/policy",
         "PUT /api/apis/{key}/traffic-limits/{environment}",
+        "PUT /api/apis/{key}/version-retirement/{environment}",
         "PUT /api/apis/{key}/publication"
       ), screens: Set()},
     "audit" -> {apis: Set(), screens: Set("audit-logs", "audit-logs/")},
@@ -104,6 +106,7 @@ module portalaccess {
         "attributes/",
         "audit",
         "catalog",
+        "chat",
         "console",
         "console-history",
         "console/",
@@ -138,7 +141,7 @@ module portalaccess {
         "tasks/",
         "workspace"
       )},
-    "provider" -> {apis: Set("POST /api/definition-preview", "POST /api/tag-preview"), screens: Set("edit/", "inventory", "register")},
+    "provider" -> {apis: Set("POST /api/definition-preview", "POST /api/tag-preview"), screens: Set("edit/", "inventory", "register", "version-retirement/")},
     "register" -> {apis: Set("POST /api/apis"), screens: Set()},
     "review_trial" -> {apis: Set("POST /api/review-flow-trial"), screens: Set()}
   )

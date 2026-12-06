@@ -10,7 +10,7 @@ from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import document
 from puepy import t
-from runtime.portal_ui import ctx, route
+from runtime.portal_ui import ctx, route, route_params
 
 from components import product_views
 from components.controls import btn, field, link
@@ -252,6 +252,10 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
 def editor() -> None:
     """新規または既存商品の編集欄を表示する。"""
     if ctx["me"]["owners"]:
+        if route() == "register" and route_params().get("version_of"):
+            t.p(
+                "同じ商品の新版を登録します。旧版の利用権と接続先は維持され、新版は公開後に個別の利用申請が必要です。"
+            )
         if route() == "register":
             link("キャンセル", "inventory", button=True)
         inventory_form(ctx["detail"] if route().startswith("edit/") else None)

@@ -11,7 +11,7 @@ from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import ROOT, serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_screen, measure_home
 
 
 def assert_button_markers(page: Page) -> None:
@@ -213,6 +213,8 @@ def inspect_screen(page: Page, case: pytest.Item, role: str, label: str) -> None
                 expect(
                     page.get_by_role("table", name="APIキー一覧").get_by_text("余白検証用", exact=True)
                 ).to_be_visible()
+            if width in (320, 1440):
+                capture_screen(case, page, role, "表示", label)
             assert_layout(page)
             if role == "consumer" and label == "APIキー":
                 capture_image(
@@ -335,6 +337,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 page.reload()
                 nav = page.get_by_role("navigation", name="ポータル")
                 expect(nav).to_be_visible(timeout=30000)
+                measure_home(request.node, page, role)
                 purposes = nav.locator(".nav-item").all_text_contents()
                 assert len(purposes) == 5
                 section = page.get_by_role("navigation", name="目的別メニュー")

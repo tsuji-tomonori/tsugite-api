@@ -43,7 +43,7 @@ def alerts_view() -> None:
     targets = target_options()
     if targets:
         with t.div(classes="list-tools"):
-            link("利用件数のルール", "alerts/create", button=True)
+            link("利用件数のアラートを設定", "alerts/create", button=True)
     if not ctx["rules"]:
         t.p("設定済みのルールはありません。", classes="empty")
         return

@@ -16,6 +16,7 @@ def test_screen_specs_cover_registered_routes_and_guide_steps():
     actions = bindings("screens")
     assert sections.keys() == actions.keys()
     for path, action in actions.items():
+        assert "| ctx のキー |" in sections[path]
         assert f"[{action}](apis/authorization.md#{action})" in sections[path]
     assert "親画面　`#/catalog`" in sections["apply/"]
     assert "手順3（`#/guide/apply`）" in sections["api/"]
@@ -25,3 +26,30 @@ def test_screen_specs_cover_registered_routes_and_guide_steps():
         for number in range(1, len(guide.walkthrough) + 1):
             assert page.count(f"{guide.title}・手順{number}（`#/guide/{guide.id}`）") == 1
     assert screens.DOCUMENT.read_bytes() == page.encode()
+
+
+def test_screen_state_sources_and_components():
+    """検索入力と検索結果、並列取得した本人情報と所属の対応を、それぞれの描画部品まで照合する。"""
+    tables = screens.state_tables()
+
+    def row(page, key):
+        return next(line for line in tables[page] if f"| `{key}` |" in line)
+
+    assert "入力 search" in row("catalog", "query")
+    assert "URL location.hash.q" in row("catalog", "query")
+    assert "apis.products.catalog().items" in row("catalog", "rows")
+    assert "components.catalog.catalog_results" in row("catalog", "rows")
+    assert "apis.products.catalog().total" in row("catalog", "total")
+    assert "状態 size" not in row("catalog", "query")
+    assert "apis.organization.profile()" in row("profile", "member_profile")
+    assert "apis.organization.workspace()" not in row("profile", "member_profile")
+    assert "apis.organization.workspace()" in row("profile", "profile_directory")
+    assert "components.profile.person_metadata" in row("profile", "profile_directory")
+    assert "apis.session.me()" in row("profile", "me")
+    assert "runtime.portal_shell.result_banner" in row("profile", "message")
+    assert "apis.products.catalog()" not in str(tables["profile"])
+    assert "入力 chat-question" in row("chat", "chat")
+    assert "apis.messages.wait_for_result()" in row("chat", "chat")
+    assert "components.chat_views.show_result" in row("chat", "chat")
+    assert "log_chat" not in row("chat", "chat")
+    assert "URL location.hash.q" not in str(tables["profile"])

@@ -36,6 +36,7 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | PUT `/api/apis/{key}/suspension` | 管理者が対象APIの呼び出しを全環境で停止または再開する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/apis/{key}/traffic-limits` | 商品に設定された環境別の共有送信枠を取得する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/apis/{key}/traffic-limits/{environment}` | 商品の環境別の共有送信枠を設定または解除する | 本番 | [`http.access`](#event-http-access) | — |
+| PUT `/api/apis/{key}/version-retirement/{environment}` | 同一商品の新版を指定し、環境別の提供終了を予約する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/audit` | 監査履歴を検索する | 本番 | [`http.access`](#event-http-access) | — |
 | DELETE `/api/auth/session` | ブラウザーの画面用セッションを終了する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/auth/session` | ログインしたブラウザーに画面用セッションを発行する | 本番 | [`http.access`](#event-http-access) | — |
@@ -337,7 +338,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [__init__.py:125](../../packages/logging/src/tsugite_logging/__init__.py#L125) | `source='dependency'` |
+| [__init__.py:129](../../packages/logging/src/tsugite_logging/__init__.py#L129) | `source='dependency'` |
 
 <a id="event-http-access"></a>
 
