@@ -4,6 +4,30 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "sql-injection",
+        "SQLiteの検索条件をバインドから文字列補間に変える",
+        "packages/sample_api/src/sample_api/apis/warehouse_stock.py",
+        '"SELECT sku, stock FROM records WHERE sku = ?", sku',
+        'f"SELECT sku, stock FROM records WHERE sku = {sku}"',
+        "tests/architecture/database/test_sql_injection.py::test_sql_strings_are_parameterized",
+    ),
+    Mutation(
+        "sql-injection",
+        "サンプル商品の問い合わせ文を変数から受け付ける",
+        "packages/sample_api/src/sample_api/apis/warehouse_stock.py",
+        '"SELECT sku, stock FROM records WHERE sku = ?", sku',
+        "sku",
+        "tests/architecture/database/test_sql_injection.py::test_raw_sql_uses_fixed_templates",
+    ),
+    Mutation(
+        "sql-injection",
+        "SQLAlchemyに表名をSQL文として直接渡す",
+        "packages/database/src/tsugite_db/migration_columns.py",
+        '"SELECT a.attname FROM pg_catalog.pg_attribute AS a "',
+        'table + " " +',
+        "tests/architecture/database/test_sql_injection.py::test_raw_sql_uses_fixed_templates",
+    ),
+    Mutation(
         "recovery",
         "問い合わせ回答の版による排他制御を外す",
         "packages/database/src/tsugite_db/models/inquiries.py",
