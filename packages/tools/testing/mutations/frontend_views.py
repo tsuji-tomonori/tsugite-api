@@ -424,4 +424,23 @@ MUTATIONS = (
         "section_links(entries[:-1], active, page)",
         "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
     ),
+    Mutation(
+        "cancel-creation",
+        "招待画面の中止時に入力内容を送信する",
+        "packages/frontend/src/web_app/pages/organization/member_invite.py",
+        'link("キャンセル", "members", button=True)',
+        "from actions.members import member_add\n"
+        "    from puepy import t\n"
+        "    from runtime.portal_ui import action\n"
+        '    t.a("キャンセル", href="#/members", on_click=action(member_add))',
+        "tests/e2e/browser/test_cancel_creation.py::test_cancel_creation[members]",
+    ),
+    Mutation(
+        "cancel-creation",
+        "通知の下書きを中止したときだけホームに戻る",
+        "packages/frontend/src/web_app/components/notifications.py",
+        'link("キャンセル", "notifications", button=True)',
+        'link("キャンセル", "home", button=True)',
+        "tests/e2e/browser/test_cancel_creation.py::test_cancel_creation[notifications]",
+    ),
 )
