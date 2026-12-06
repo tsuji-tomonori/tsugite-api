@@ -4,6 +4,7 @@ import json
 from unittest.mock import Mock
 from uuid import uuid4
 
+from packages.frontend.src.web_app.content.guide_content import GUIDES, audiences
 from tests.support.catalog import FORM, headers, publish_asset
 
 
@@ -37,8 +38,17 @@ def test_chat_cites_authored_guide_steps(portal):
     _, result = ask(portal, headers(portal, "consumer"), "APIキーを発行する手順を教えて")
     assert result["kind"] == "manual"
     source = result["guides"][0]
-    assert result["answer"] in [*source["steps"], source["result"]]
-    assert "キー" in source["title"]
+    guide = next(item for item in GUIDES if item.id == "credential")
+    assert "利用者" in audiences(guide) and guide.start == "keys"
+    assert source == {
+        "id": guide.id,
+        "title": guide.title,
+        "steps": list(guide.steps),
+        "result": guide.result,
+    }
+    assert result["answer"] == guide.steps[0]
+    visible = {item.id for item in GUIDES if "利用者" in audiences(item)}
+    assert all(item["id"] in visible for item in result["guides"])
 
 
 def test_invalid_worker_step_returns_first_visible_guide_step(portal, monkeypatch):

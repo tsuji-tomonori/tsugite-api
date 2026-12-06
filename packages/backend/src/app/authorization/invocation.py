@@ -12,10 +12,11 @@ from app.core.catalog import right_id
 from app.core.version_lifecycle import expired
 from app.core.workspace import allowed_audience, private_project, stopped
 
-SCHEMA = Schema.from_str(
+SCHEMA_TEXT = (
     'entity Caller; entity Product; action "invoke" appliesTo { principal: Caller, resource: Product, '
     "context: { approved: Bool, member: Bool, personal: Bool, audience: Bool, stopped: Bool } };"
 )
+SCHEMA = Schema.from_str(SCHEMA_TEXT)
 
 
 def authorize(db, asset, project, environment, actor):

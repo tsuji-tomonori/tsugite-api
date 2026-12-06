@@ -747,12 +747,15 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PYTHONPATH: .:packages/model/src:packages/agent/src
         run: |
-          if ! git diff --quiet "$BASE_SHA...HEAD" -- packages/model/decision-model packages/model/src/decision.py packages/model/src/manifest.json packages/model/tests/numpy_compatibility.py packages/agent/src/chat_retrieval.py; then
+          if ! git diff --quiet "$BASE_SHA...HEAD" -- packages/model/decision-model packages/model/src/decision.py packages/model/src/manifest.json packages/model/tests/numpy_compatibility.py packages/agent/src/chat_retrieval.py packages/backend/src/app/core packages/backend/src/app/apis/discover/chat.py 'packages/backend/tests/test_chat*' 'packages/frontend/src/web_app/content/guide*' 'docs/requirements/items/*チャットで候補*' .github/workflows/check.yml; then
             python3 packages/model/tests/numpy_compatibility.py "$BASE_SHA"
+            test -s artifacts/decision-search-quality.json
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: hashFiles('artifacts/decision-numpy.json') != ''
         with:
           name: decision-numpy
-          path: artifacts/decision-numpy.json
+          path: |
+            artifacts/decision-numpy.json
+            artifacts/decision-search-quality.json
           if-no-files-found: error
