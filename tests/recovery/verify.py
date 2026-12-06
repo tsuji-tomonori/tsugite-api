@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 
 from tests.formal.generate import decode
 from tests.recovery.contracts import CASES, HERE
+from tests.recovery.scenarios import recovery_cases
 
 FORMAL = HERE.parent / "formal"
 QUINT = FORMAL / "node_modules/.bin/quint"
@@ -76,14 +77,14 @@ def verify_report(report):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     if args.report:
         verify_report(args.report)
     else:
-        generated = json.dumps(generate(), indent=2, sort_keys=True) + "\n"
-        snapshots = HERE / "cases.json"
-        if args.write:
-            snapshots.write_text(generated)
-        elif snapshots.read_text() != generated:
-            raise SystemExit("障害時の操作列を再生成してください")
+        observed = generate()
+        expected = recovery_cases()
+        if observed.keys() != expected.keys():
+            raise SystemExit(f"復旧ケースの過不足　{sorted(observed.keys() ^ expected.keys())}")
+        for name, trace in expected.items():
+            if observed[name] != trace:
+                raise SystemExit(f"{name}: QuintとPythonの期待状態が一致しません")
