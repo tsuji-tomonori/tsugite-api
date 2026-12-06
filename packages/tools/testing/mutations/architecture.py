@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "python-usage",
+        "孤立した相互参照をすべて到達可能にする",
+        "tests/architecture/core/python_usage.py",
+        "reached = set(pending)",
+        "reached = set(edges)",
+        "tests/architecture/core/test_python_usage.py::test_local_cycles_and_registered_functions",
+    ),
+    Mutation(
         "public-assets",
         "参照を外したスタイルシートを配布元に残す",
         "packages/frontend/public/index.html",
