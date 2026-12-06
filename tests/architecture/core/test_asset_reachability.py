@@ -307,9 +307,7 @@ def test_unreferenced_and_cyclic_resources_are_rejected():
     ]
 
     files = {"build.py", "assets/direct.css", "assets/nested/bundled.css", "outside.css"}
-    contents = {
-        "build.py": 'source = ROOT / "assets"\nfor path in source.rglob("*.css"): pass'
-    }
+    contents = {"build.py": 'source = ROOT / "assets"\nfor path in source.rglob("*.css"): pass'}
     assert resource_errors(files, contents) == [
         "outside.css: 起動・ビルド・配備・テスト・生成元から到達できません",
     ]
