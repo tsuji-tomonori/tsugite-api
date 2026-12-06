@@ -43,13 +43,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           uv run --locked --only-group quality-docs python -m tests.architecture.core.python_usage --base "$BASE_SHA"
-          uv run --locked --only-group quality-docs python -m tests.architecture.core.python_usage --base 3257ae794acda9932d0b8ab6b053d223cb484ee0 --head 1ba96ad569604a3029bd811078a1050737b472a0
-          uv run --locked --only-group dev python -m pytest -q tests/architecture/core/test_python_usage.py
-          printf 'import os\ndef sample():\n    unused = 1\n    def helper(): pass\n' > "$RUNNER_TEMP/usage_probe.py"
-          uv run --locked --only-group dev ruff check --select F401,F841 --output-format concise "$RUNNER_TEMP/usage_probe.py" > "$RUNNER_TEMP/usage_lint" || test "$?" = 1
-          uv run --locked --only-group dev ruff format --diff tests/architecture/core/{python_usage,test_python_usage}.py || true
-          cat "$RUNNER_TEMP/usage_lint"
-          grep -q F401 "$RUNNER_TEMP/usage_lint" && grep -q F841 "$RUNNER_TEMP/usage_lint"
       #: 文書の生成元・リンク・起動手順・配備環境の設定一覧が掲載版と一致する。
       - name: 文書と生成元の対応を検査
         run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_document_sources

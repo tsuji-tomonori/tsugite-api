@@ -83,9 +83,15 @@ def local_findings(node, prefix=""):
                     effects.add(name)
             for name in unreachable(edges, roots):
                 if dynamic or name in effects:
-                    yield qualified + name, Finding(defs[name].lineno, "名前空間参照や宣言時の評価を確認")
+                    yield (
+                        qualified + name,
+                        Finding(defs[name].lineno, "名前空間参照や宣言時の評価を確認"),
+                    )
                 else:
-                    yield qualified + name, Finding(defs[name].lineno, "外側の処理から到達できない", True)
+                    yield (
+                        qualified + name,
+                        Finding(defs[name].lineno, "外側の処理から到達できない", True),
+                    )
         yield from local_findings(child, qualified)
 
 
