@@ -37,6 +37,12 @@ jobs:
       #: Git管理下の全ファイルについて、ディレクトリの用途、拡張子、配布禁止資材を検査する。
       - name: ファイルの配置を検査
         run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_layout
+      #: PRで孤立したローカル関数を検出し、間接利用があり得る定義をレビューに示す。
+      - name: Pythonコードの必要性を検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          uv run --locked --only-group quality-docs python -m tests.architecture.core.python_usage --base "$BASE_SHA"
       #: 文書の生成元・リンク・起動手順・配備環境の設定一覧が掲載版と一致する。
       - name: 文書と生成元の対応を検査
         run: uv run --locked --only-group quality-docs python -m tests.architecture.core.test_document_sources
