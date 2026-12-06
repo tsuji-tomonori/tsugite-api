@@ -58,9 +58,9 @@ def test_history_requires_each_owning_requirement(repository):
     file = node.partition("::")[0]
     first, second = (f"docs/requirements/items/{n}.md" for n in ("商品", "環境"))
     code = (
-        'def expected_count():\n    return 12\n\n'
+        "def expected_count():\n    return 12\n\n"
         'def test_contracts():\n    """商品数を確認する。"""\n'
-        '    assert len(products) == expected_count()\n'
+        "    assert len(products) == expected_count()\n"
     )
     base = repository({file: code, first: item("001", node), second: item("002", node)})
     head = repository({file: code.replace("商品数", "登録件数") + "\n"})

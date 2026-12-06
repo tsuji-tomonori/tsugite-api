@@ -40,12 +40,10 @@ def test_bodies(blob):
     def dependencies(node):
         """同じモジュールの共通関数とfixtureを再帰的に追跡する。"""
         pending = [node]
-        reached = {}
+        reached: dict[str, str] = {}
         while pending:
             current = pending.pop()
-            names = {
-                part.id for part in ast.walk(current) if isinstance(part, ast.Name)
-            } | {
+            names = {part.id for part in ast.walk(current) if isinstance(part, ast.Name)} | {
                 part.arg for part in ast.walk(current) if isinstance(part, ast.arg)
             }
             for name in sorted(names & helpers.keys() - reached.keys()):
@@ -161,7 +159,9 @@ def findings(before, after):
             current = after.owners.get(node, set())
             for key in sorted(previous ^ current):
                 if key in after.reasons and not after.reasons[key] - before.reasons.get(key, set()):
-                    errors.append(f"{key}: 受入テストの参照変更を要件の変更履歴に記録してください　{node}")
+                    errors.append(
+                        f"{key}: 受入テストの参照変更を要件の変更履歴に記録してください　{node}"
+                    )
             continue
         for key in sorted(before.owners.get(node, set()) | after.owners.get(node, set())):
             if key in after.reasons and not after.reasons[key] - before.reasons.get(key, set()):
