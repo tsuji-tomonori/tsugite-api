@@ -18,7 +18,8 @@ class SampleDatabase:
         db.row_factory = sqlite3.Row
         db.execute(self.schema)
         placeholders = ", ".join("?" for _ in self.rows[0])
-        db.executemany(f"INSERT INTO records VALUES ({placeholders})", self.rows)
+        # 展開するのは列数分の ? だけで、値は別引数でバインドする。
+        db.executemany(f"INSERT INTO records VALUES ({placeholders})", self.rows)  # noqa: S608
         db.commit()
         db.execute("PRAGMA query_only = ON")
         return db
