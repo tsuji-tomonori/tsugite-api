@@ -1,5 +1,6 @@
 """CDKとLambdaに配布する依存パッケージの監査結果を保存する。"""
 
+import json
 import shutil
 import subprocess
 import sys
@@ -57,6 +58,15 @@ def audit_layers(build: Path, out: Path) -> None:
             )
             if result.returncode:
                 failures.append(name)
+                report = out / filename
+                if report.is_file():
+                    data = json.loads(report.read_text(encoding="utf-8"))
+                    for dependency in data["dependencies"]:
+                        for vulnerability in dependency.get("vulns", []):
+                            print(
+                                f"{name}: {dependency['name']}=={dependency['version']} "
+                                f"{vulnerability['id']} 修正版: {', '.join(vulnerability['fix_versions'])}"
+                            )
     if failures:
         raise SystemExit("依存パッケージの監査に失敗したレイヤー　" + "、".join(failures))
 
