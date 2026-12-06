@@ -45,6 +45,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 受入テスト
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
+- 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
@@ -71,3 +72,4 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 商品呼び出しの全HTTPメソッドで形式行列の可否と上流への転送回数を照合する。
 - 2026-12-05 AC-01 呼び出し対象メソッドをQuintに明示し、実装から操作が欠けても検証対象が同時に減らないようにした。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。
