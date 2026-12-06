@@ -8,7 +8,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from tests.formal.cases import CASES
+if __name__ == "__main__":
+    from cases import CASES
+else:
+    from tests.formal.cases import CASES
 
 ROOT = Path(__file__).resolve().parent
 

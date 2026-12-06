@@ -112,19 +112,19 @@ def relevant_declarations(declarations: dict, case: str) -> dict:
 def python_histories(source: str) -> dict:
     """Python正本から副作用なしに名前付き操作列を読み取る。"""
     tree = ast.parse(source)
-    values = [
-        node.value
-        for node in tree.body
+    values: list[ast.expr] = []
+    for node in tree.body:
         if (
             isinstance(node, ast.AnnAssign)
             and isinstance(node.target, ast.Name)
             and node.target.id == "CASES"
-        )
-        or (
-            isinstance(node, ast.Assign)
-            and any(isinstance(target, ast.Name) and target.id == "CASES" for target in node.targets)
-        )
-    ]
+            and node.value is not None
+        ):
+            values.append(node.value)
+        elif isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "CASES" for target in node.targets
+        ):
+            values.append(node.value)
     if len(values) != 1:
         raise ValueError("cases.pyにはCASESを1件定義してください")
     cases = ast.literal_eval(values[0])
