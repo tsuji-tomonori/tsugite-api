@@ -95,9 +95,13 @@ def test_local_actions_and_samples_have_consumers():
                 continue
             sample = json.loads((ROOT / path).read_text(encoding="utf-8"))
             if kind == "catalog":
-                valid = isinstance(sample, list) and sample and all(
-                    isinstance(row, dict) and {"name", "slug", "method", "path"} <= row.keys()
-                    for row in sample
+                valid = (
+                    isinstance(sample, list)
+                    and sample
+                    and all(
+                        isinstance(row, dict) and {"name", "slug", "method", "path"} <= row.keys()
+                        for row in sample
+                    )
                 )
             else:
                 valid = isinstance(sample, dict) and sample.get("openapi") and sample.get("paths")
@@ -125,11 +129,11 @@ def test_reusable_workflows_require_reachable_callers():
 
 def test_sample_references_require_real_input_operations():
     """単なる文字列・出力専用・別の一時ファイルをサンプルの利用実績に含めない。"""
-    source = '''
+    source = """
 label = "docs/examples/unused.json"
 (ROOT / "docs/examples/output.json").write_text("")
 (tmp / "docs/examples/bindings.json").read_text()
 content = (ROOT / "docs/examples/data.json").read_bytes()
 input.set_input_files(ROOT / "docs/examples/stock.json")
-'''
+"""
     assert sample_reads(source) == {"docs/examples/data.json", "docs/examples/stock.json"}
