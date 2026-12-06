@@ -90,6 +90,7 @@ def test_distributed_invocation_matches_requirement(request):
         [
             ("要件", "REQ-027"),
             ("配布ポリシーSHA256", sha256(policy).hexdigest()),
+            ("配布スキーマSHA256", sha256(invocation.SCHEMA_TEXT.encode()).hexdigest()),
             ("形式モデルSHA256", sha256(MODEL.read_bytes()).hexdigest()),
             ("参照規則SHA256", sha256(Path(__file__).read_bytes()).hexdigest()),
             ("探索範囲", f"Caller・invoke・Productの5真偽値、32通りのうち許可{allowed}件"),
