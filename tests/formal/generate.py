@@ -8,8 +8,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from tests.formal.cases import CASES
+
 ROOT = Path(__file__).resolve().parent
-CASES = ROOT / "cases.json"
 
 
 def decode(value: Any) -> Any:
@@ -28,7 +29,7 @@ def decode(value: Any) -> Any:
     return value
 
 
-def generate(quint: str, directory: Path) -> str:
+def generate(quint: str, directory: Path) -> dict[str, list[dict[str, Any]]]:
     cases = {}
     for model in sorted(ROOT.glob("*.qnt")):
         work = directory / model.stem
@@ -57,27 +58,26 @@ def generate(quint: str, directory: Path) -> str:
             if trace["#meta"]["status"] != "passed" or len(states) < 2:
                 raise ValueError(f"{model}:{name}: 完了した操作列がありません")
             cases[f"{model.stem}.{name}"] = states
-    return json.dumps(cases, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return cases
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quint", default="quint")
-    parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         generated = generate(args.quint, Path(tmp))
-    if args.write:
-        CASES.write_text(generated, encoding="utf-8")
-    elif generated != CASES.read_text(encoding="utf-8"):
+    if generated != CASES:
+        expected = json.dumps(CASES, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        actual = json.dumps(generated, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         print(
             "".join(
                 difflib.unified_diff(
-                    CASES.read_text(encoding="utf-8").splitlines(True),
-                    generated.splitlines(True),
-                    fromfile="a/tests/formal/cases.json",
-                    tofile="b/tests/formal/cases.json",
+                    expected.splitlines(True),
+                    actual.splitlines(True),
+                    fromfile="a/tests/formal/cases.py",
+                    tofile="b/Quintの実行結果",
                 )
             )
         )
-        raise SystemExit("Quintケースに差分があります。generate.py --write で更新してください")
+        raise SystemExit("Pythonの要件ケースとQuintの実行結果に差分があります")

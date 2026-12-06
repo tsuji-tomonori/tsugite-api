@@ -38,7 +38,7 @@ packages/tools/testing/openapi-lint/redocly.yaml packages/tools/vendor/git-secre
 packages/tools/vendor/git-secrets/LICENSE.txt packages/tools/vendor/git-secrets/NOTICE.txt
 tests/__init__.py tests/architecture/__init__.py tests/architecture/frontend/javascript_names.cjs
 tests/e2e/__init__.py tests/e2e/pyproject.toml tests/formal/**/*.qnt tests/formal/**/*.py
-tests/formal/check.sh tests/formal/tables/check.sh tests/formal/cases.json
+tests/formal/check.sh tests/formal/tables/check.sh
 tests/recovery/*.py tests/recovery/check.sh tests/recovery/rollback.sh
 tests/support/*.py tests/support/reviewed_index_scans.json
 """.split()
