@@ -52,6 +52,7 @@ def test_only_expected_consumer() -> None:
 
 def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
     """認証後試験の失敗で本文やローカル変数を出力せず、失敗した検査の行を識別できる。"""
+    import json
     import subprocess
     import sys
     from pathlib import Path
@@ -60,8 +61,12 @@ def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
 
     (tmp_path / "conftest.py").write_text(Path(conftest.__file__).read_text())
     (tmp_path / "test_probe.py").write_text(
-        'def test_probe():\n    raise ValueError("private-fixture-data")\n'
+        'def test_probe():\n    raise ValueError("private-fixture-data")\n\ndef test_ok():\n    pass\n'
     )
+    diagnostics = tmp_path / "diagnostics.jsonl"
+    monkeypatch.setenv("TSUGITE_DEPLOYED_DIAGNOSTICS", str(diagnostics))
+    monkeypatch.setenv("GITHUB_RUN_ID", "1234")
+    monkeypatch.setenv("GITHUB_SHA", "abc123")
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
     run = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-rN", "--tb=no", "--show-capture=no"],
@@ -72,3 +77,13 @@ def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
     assert run.returncode == 1
     assert "test_probe / call / test_probe.py:2" in run.stdout
     assert "private-fixture-data" not in run.stdout + run.stderr
+    assert diagnostics.is_file()
+    raw = diagnostics.read_text(encoding="utf-8")
+    assert "private-fixture-data" not in raw
+    records = [json.loads(line) for line in raw.splitlines()]
+    cases = {row["case"]: row for row in records if row["phase"] == "call"}
+    assert cases["test_probe.py::test_probe"]["outcome"] == "failed"
+    assert cases["test_probe.py::test_probe"]["line"] == 2
+    assert cases["test_probe.py::test_probe"]["exception_type"] == "ValueError"
+    assert cases["test_probe.py::test_ok"]["outcome"] == "passed"
+    assert all(row["run_id"] == "1234" and row["sha"] == "abc123" for row in records)

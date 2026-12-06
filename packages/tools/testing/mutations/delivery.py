@@ -52,6 +52,14 @@ MUTATIONS = (
         "packages/tools/tests/test_deployed_account.py::test_deployed_failure_reports_only_source_location",
     ),
     Mutation(
+        "deployed-board",
+        "配備後試験の診断証跡を保存しない",
+        "tests/e2e/deployed/conftest.py",
+        'if destination := os.environ.get("TSUGITE_DEPLOYED_DIAGNOSTICS"):',
+        "if False:",
+        "packages/tools/tests/test_deployed_account.py::test_deployed_failure_reports_only_source_location",
+    ),
+    Mutation(
         "table-spacing",
         "表と操作の最小余白を通常の操作同士と同じ値に下げる",
         "tests/e2e/browser/test_layout.py",

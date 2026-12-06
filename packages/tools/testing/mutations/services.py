@@ -28,6 +28,14 @@ MUTATIONS = (
         "packages/backend/tests/test_gateway_event.py::test_gateway_authorizer_rechecks_each_invocation",
     ),
     Mutation(
+        "publication-probe",
+        "再公開の接続確認で署名付きHEADを商品取得のGETに置き換える",
+        "packages/backend/src/app/integrations/upstream.py",
+        "client.head(target.address, headers=headers, auth=sign_gateway_request)",
+        "client.get(target.address, headers=headers, auth=sign_gateway_request)",
+        "packages/backend/tests/test_integrations.py::test_failed_probe_keeps_draft",
+    ),
+    Mutation(
         "stock-lambda",
         "環境名を除いた空パスを補正せず接続確認を転送させる",
         "packages/sample_api/src/sample_api/main.py",
