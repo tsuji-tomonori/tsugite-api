@@ -37,6 +37,13 @@ def run_test(workspace, target):
     report = workspace / "mutation-test.xml"
     report.unlink(missing_ok=True)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+    if target.startswith("tests/e2e/browser/"):
+        subprocess.run(
+            [sys.executable, "packages/tools/packaging/build_frontend.py"],
+            cwd=workspace,
+            env=env,
+            check=True,
+        )
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", f"--junitxml={report}", target],
         cwd=workspace,
