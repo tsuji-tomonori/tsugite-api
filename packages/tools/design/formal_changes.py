@@ -11,7 +11,7 @@ from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from packages.tools.design.formal_cases import python_histories
+from packages.tools.design.formal_cases import read_histories
 from packages.tools.design.policies import policies
 from packages.tools.design.requirements import DEFINITION, read_vocabulary
 
@@ -121,12 +121,7 @@ def model_changes(base: str) -> Callable[[str], bool]:
 
     @cache
     def histories(revision: str) -> dict:
-        for name in ("cases.py", "cases.json"):
-            path = (FORMAL / name).as_posix()
-            if git("ls-tree", "--name-only", revision, "--", path):
-                source = git("show", f"{revision}:{path}")
-                return python_histories(source) if name.endswith(".py") else json.loads(source)
-        return {}
+        return read_histories(git, FORMAL, revision)
 
     @cache
     def changed_case(ref: str) -> bool:
