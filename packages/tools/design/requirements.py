@@ -14,12 +14,14 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 if TYPE_CHECKING or __package__:
-    from . import creation_requirements
+    from . import creation_requirements, requirement_terms
 else:
     creation_requirements = import_module("creation_requirements")
+    requirement_terms = import_module("requirement_terms")
 
 
 ITEMS = Path("docs/requirements/items")
+REPOSITORY_ITEMS = Path(__file__).resolve().parents[3] / ITEMS
 CREATION_PAGE = ITEMS / (creation_requirements.IDENTIFIER + ".md")
 SECTIONS = ("背景", "なぜ必要か", "決めた方針", "却下した方針")
 TERM = re.compile(r"\*\*([^*\n]+)\*\*")
@@ -40,7 +42,9 @@ class Requirement:
 
 
 def requirement_id(body: str) -> str:
-    marker = re.fullmatch(r"<!-- (REQ-\d{3,}) -->", body.partition("\n")[2].partition("\n")[0])
+    marker = re.fullmatch(
+        r"<!-- (REQ-\d{3,}) -->", body.partition("\n")[2].partition("\n")[0]
+    )
     return marker[1] if marker else ""
 
 
@@ -57,7 +61,9 @@ def read_requirement(path: Path) -> Requirement:
     identifier = requirement_id(body)
     if identifier:
         rest = rest.partition("\n")[2]
-    if not heading.startswith("# ") or (not identifier and TERM.sub(r"\1", title) != path.stem):
+    if not heading.startswith("# ") or (
+        not identifier and TERM.sub(r"\1", title) != path.stem
+    ):
         raise ValueError(f"{path}: 要件文をそのままファイル名にしてください")
     sentence = re.fullmatch(r"(.+?)は、(?:([^、]+?とき)、)?([^、]+?)できる", title)
     if title.startswith("品質目標　"):
@@ -86,7 +92,37 @@ def link(item: Requirement) -> str:
     return f"[{item.title}](items/{quote(subpath.as_posix())})"
 
 
+def validate_vocabulary(vocabulary: dict, source: Path) -> dict:
+    """Python正本または外部入力の語彙が一意で完全であることを確かめる。"""
+    if not isinstance(vocabulary, dict) or not vocabulary:
+        raise ValueError(f"{source}: 共通語彙が必要です")
+    owners: dict[str, str] = {}
+    for term, entry in vocabulary.items():
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("meaning"), str)
+            or not entry["meaning"].strip()
+        ):
+            raise ValueError(f"{source}: {term} の定義が必要です")
+        aliases = entry.get("aliases", [])
+        if not isinstance(aliases, list):
+            raise ValueError(f"{source}: {term} の別名は配列で指定してください")
+        for spelling in [entry.get("english"), *aliases]:
+            if not isinstance(spelling, str) or not re.fullmatch(
+                r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", spelling
+            ):
+                raise ValueError(f"{source}: {term} の英語名が不正です")
+            if spelling in owners:
+                raise ValueError(
+                    f"{source}: {spelling} が {owners[spelling]} と {term} で重複しています"
+                )
+            owners[spelling] = term
+    return vocabulary
+
+
 def read_vocabulary(path: Path) -> dict:
+    """外部入力のJSON語彙を重複キーも含めて検査する。"""
+
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -96,28 +132,7 @@ def read_vocabulary(path: Path) -> dict:
         return result
 
     vocabulary = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
-    if not isinstance(vocabulary, dict) or not vocabulary:
-        raise ValueError(f"{path}: 共通語彙が必要です")
-    owners: dict[str, str] = {}
-    for term, entry in vocabulary.items():
-        if (
-            not isinstance(entry, dict)
-            or not isinstance(entry.get("meaning"), str)
-            or not entry["meaning"].strip()
-        ):
-            raise ValueError(f"{path}: {term} の定義が必要です")
-        aliases = entry.get("aliases", [])
-        if not isinstance(aliases, list):
-            raise ValueError(f"{path}: {term} の別名は配列で指定してください")
-        for spelling in [entry.get("english"), *aliases]:
-            if not isinstance(spelling, str) or not re.fullmatch(
-                r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", spelling
-            ):
-                raise ValueError(f"{path}: {term} の英語名が不正です")
-            if spelling in owners:
-                raise ValueError(f"{path}: {spelling} が {owners[spelling]} と {term} で重複しています")
-            owners[spelling] = term
-    return vocabulary
+    return validate_vocabulary(vocabulary, path)
 
 
 def generate(source: Path, output: Path) -> list[Requirement]:
@@ -126,28 +141,43 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
     registry = source.parent / "terms.json"
-    vocabulary = read_vocabulary(registry) if registry.is_file() else {}
+    if source.resolve() == REPOSITORY_ITEMS:
+        vocabulary = validate_vocabulary(
+            requirement_terms.VOCABULARY, Path(requirement_terms.__file__).resolve()
+        )
+    else:
+        vocabulary = read_vocabulary(registry) if registry.is_file() else {}
     identifiers = set()
     definitions: dict[str, tuple[str, Requirement]] = {}
     groups: dict[str, list[Requirement]] = defaultdict(list)
     for item in items:
-        if registry.is_file() and (not item.identifier or item.identifier in identifiers):
+        if vocabulary and (not item.identifier or item.identifier in identifiers):
             raise ValueError(f"{item.path}: 一意の要件IDが必要です")
         identifiers.add(item.identifier)
         groups[item.actor].append(item)
-        for term, english in re.findall(r"\*\*([^*\n]+)\*\*\s+`([a-z][a-z0-9_]*)`", item.body):
+        for term, english in re.findall(
+            r"\*\*([^*\n]+)\*\*\s+`([a-z][a-z0-9_]*)`", item.body
+        ):
             if vocabulary.get(term, {}).get("english") != english:
-                raise ValueError(f"{item.path}: {term} の英語名 {english} が terms.json と一致しません")
+                raise ValueError(
+                    f"{item.path}: {term} の英語名 {english} がPython語彙正本と一致しません"
+                )
         for term, meaning in DEFINITION.findall(item.body.partition("\n")[2]):
-            if registry.is_file():
-                raise ValueError(f"{item.path}: {term} の定義は terms.json に記載してください")
+            if vocabulary:
+                raise ValueError(
+                    f"{item.path}: {term} の定義はPython語彙正本に記載してください"
+                )
             if term in definitions:
-                raise ValueError(f"{item.path}: {term} は {definitions[term][1].path} で定義済みです")
+                raise ValueError(
+                    f"{item.path}: {term} は {definitions[term][1].path} で定義済みです"
+                )
             definitions[term] = (meaning, item)
     for item in items:
         unknown = item.terms - definitions.keys() - vocabulary.keys()
         if unknown:
-            raise ValueError(f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}")
+            raise ValueError(
+                f"{item.path}: 未定義の共通語彙 {', '.join(sorted(unknown))}"
+            )
 
     index = [
         "# 要件一覧",
@@ -156,14 +186,26 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         "",
         f"全{len(items)}件。",
     ]
-    decisions = ["# 設計判断", "", "[構成図とコンポーネント](../generated/infra/README.md)"]
+    decisions = [
+        "# 設計判断",
+        "",
+        "[構成図とコンポーネント](../generated/infra/README.md)",
+    ]
     for item in items:
         for decision in re.findall(r"^<!-- ADR (.+?) -->$", item.body, re.MULTILINE):
-            reason = item.body.partition("## なぜ必要か\n")[2].partition("\n## ")[0].strip()
-            excluded = item.body.partition("## 却下した方針\n")[2].partition("### 変更履歴")[0].strip()
+            reason = (
+                item.body.partition("## なぜ必要か\n")[2].partition("\n## ")[0].strip()
+            )
+            excluded = (
+                item.body.partition("## 却下した方針\n")[2]
+                .partition("### 変更履歴")[0]
+                .strip()
+            )
             context = item.body.partition("## 背景\n")[2].partition("\n## ")[0]
             context = re.sub(r"<!-- ADR .+? -->", "", context).strip()
-            decisions.extend(["", f"## {decision}", "", context, "", reason, "", link(item)])
+            decisions.extend(
+                ["", f"## {decision}", "", context, "", reason, "", link(item)]
+            )
             if excluded:
                 decisions.extend(["", f"比較した案　{excluded}"])
     dev = ["# 開発規約", "", "[製品要件](index.md)"]
@@ -177,9 +219,20 @@ def generate(source: Path, output: Path) -> list[Requirement]:
             target.extend([link(item), ""])
     glossary = ["# 用語一覧", "", "[要件一覧](index.md)"]
     for term, entry in sorted(vocabulary.items()):
-        glossary.extend(["", f"## {term}", "", f"英語名　`{entry['english']}`", "", entry["meaning"]])
+        glossary.extend(
+            [
+                "",
+                f"## {term}",
+                "",
+                f"英語名　`{entry['english']}`",
+                "",
+                entry["meaning"],
+            ]
+        )
         if aliases := entry.get("aliases"):
-            glossary.extend(["", "旧表記・別名　" + "、".join(f"`{alias}`" for alias in aliases)])
+            glossary.extend(
+                ["", "旧表記・別名　" + "、".join(f"`{alias}`" for alias in aliases)]
+            )
     for term, (meaning, item) in sorted(definitions.items()):
         glossary.extend(["", f"## {term}", "", meaning, "", f"定義元　{link(item)}"])
 
@@ -198,7 +251,9 @@ def generate(source: Path, output: Path) -> list[Requirement]:
         ("decisions.md", decisions),
         ("glossary.md", glossary),
     ):
-        (output / name).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n")
+        (output / name).write_text(
+            "\n".join(lines).rstrip() + "\n", encoding="utf-8", newline="\n"
+        )
     return items
 
 
@@ -208,9 +263,20 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
     if not base:
         raise ValueError("featブランチの新規要件を検査するには --base が必要です")
     if any(item.identifier for item in items):
-        ancestor = subprocess.check_output(["git", "merge-base", base, "HEAD"], text=True).strip()
+        ancestor = subprocess.check_output(
+            ["git", "merge-base", base, "HEAD"], text=True
+        ).strip()
         previous = subprocess.run(
-            ["git", "grep", "-h", "-E", "^<!-- (REQ|AC)-[0-9]+ -->", ancestor, "--", ITEMS.as_posix()],
+            [
+                "git",
+                "grep",
+                "-h",
+                "-E",
+                "^<!-- (REQ|AC)-[0-9]+ -->",
+                ancestor,
+                "--",
+                ITEMS.as_posix(),
+            ],
             capture_output=True,
             encoding="utf-8",
         )
@@ -227,7 +293,8 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
         for item in items:
             markers = set(re.findall(r"^<!-- AC-\d+ -->$", item.body, re.MULTILINE))
             if item.identifier and (
-                item.identifier not in conditions or markers - conditions[item.identifier]
+                item.identifier not in conditions
+                or markers - conditions[item.identifier]
             ):
                 return
         raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
@@ -253,7 +320,9 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
     raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
 
 
-def check_maintenance(branch: str, base: str, items: list[Requirement], title: str, body: str) -> None:
+def check_maintenance(
+    branch: str, base: str, items: list[Requirement], title: str, body: str
+) -> None:
     """PR差分に含まれる機能追加と要件原本の変更理由を検査する。"""
 
     def git(*args: str) -> str:
@@ -264,14 +333,19 @@ def check_maintenance(branch: str, base: str, items: list[Requirement], title: s
     signal = re.compile(r"^feat(?:ure)?(?:\([^()]+\))?!?[:：]", re.IGNORECASE)
     feature = (
         branch.split("/")[0].lower() in {"feat", "feature"}
-        or any(signal.match(line.lstrip("-* ")) for line in [title, *subjects, *body.splitlines()])
+        or any(
+            signal.match(line.lstrip("-* "))
+            for line in [title, *subjects, *body.splitlines()]
+        )
         or "要件への影響：機能追加" in body.splitlines()
     )
     if feature:
         check_feature("feat", base, items)
 
     diff = f"{base}...HEAD"
-    changed = set(git("diff", "--no-renames", "--name-only", "-z", diff, "--").split("\0"))
+    changed = set(
+        git("diff", "--no-renames", "--name-only", "-z", diff, "--").split("\0")
+    )
     updated = [item for item in items if item.path.as_posix() in changed]
     runtime = any(
         (path.startswith("packages/") and ("/src/" in path or "/public/" in path))
@@ -302,11 +376,15 @@ def check_maintenance(branch: str, base: str, items: list[Requirement], title: s
             if line.startswith("+- ")
         }
         for line in history:
-            if line in added and re.fullmatch(r"- [0-9]{4}-[0-9]{2}-[0-9]{2} \S.*", line):
+            if line in added and re.fullmatch(
+                r"- [0-9]{4}-[0-9]{2}-[0-9]{2} \S.*", line
+            ):
                 date.fromisoformat(line[2:12])
                 break
         else:
-            raise ValueError(f"{item.path}: 「### 変更履歴」に日付と今回の変更理由を追記してください")
+            raise ValueError(
+                f"{item.path}: 「### 変更履歴」に日付と今回の変更理由を追記してください"
+            )
 
 
 def main() -> None:
@@ -320,7 +398,9 @@ def main() -> None:
                 not CREATION_PAGE.exists()
                 or CREATION_PAGE.read_bytes() != creation_requirements.render().encode()
             ):
-                raise ValueError(f"{CREATION_PAGE}: Pythonの作成中止要件から再生成してください")
+                raise ValueError(
+                    f"{CREATION_PAGE}: Pythonの作成中止要件から再生成してください"
+                )
         else:
             CREATION_PAGE.write_bytes(creation_requirements.render().encode())
         items = generate(ITEMS, Path("artifacts/requirements"))
@@ -328,7 +408,8 @@ def main() -> None:
             artifact = Path("artifacts/requirements") / name
             published = ITEMS.parent / name
             if args.branch and (
-                not published.exists() or published.read_bytes() != artifact.read_bytes()
+                not published.exists()
+                or published.read_bytes() != artifact.read_bytes()
             ):
                 raise ValueError(f"{published}: 要件一覧を再生成してください")
             if not args.branch:
