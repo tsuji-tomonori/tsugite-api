@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from tests.formal.sample import sample
+
 CASES = json.loads((Path(__file__).parents[1] / "formal/cases.json").read_text())
 
 
@@ -35,8 +37,8 @@ def observations(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def histories(domain: str) -> list[pytest.ParameterSet]:
     cases = dict(CASES)
-    if source := os.getenv("QUINT_SAMPLES"):
-        cases.update(json.loads(Path(source).read_text(encoding="utf-8")))
+    if quint := os.getenv("QUINT_SAMPLE_EXECUTABLE"):
+        cases.update(sample(quint))
     selected = [
         pytest.param(
             observations(states),

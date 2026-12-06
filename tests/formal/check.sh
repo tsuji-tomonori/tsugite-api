@@ -26,5 +26,5 @@ done
 for spec in "$root/tests/formal/compositions/listing.qnt" "$root/tests/formal/compositions/versionmigration.qnt"; do
     "$quint" test "$spec" --backend=typescript --seed=1
 done
-python3 tests/formal/sample.py --quint "$quint" --output "$out/samples.json"
-QUINT_SAMPLES="$out/samples.json" FORMAL_COVERAGE_REPORT="$out/coverage.md" uv run --locked --package tsugite-backend --group dev python -m pytest -q tests/formal/test_policy_parser.py tests/architecture/core/test_formal_contracts.py packages/backend/tests/test_quint*.py --junitxml="$out/replay.xml"
+QUINT_SAMPLE_EXECUTABLE="$quint" FORMAL_COVERAGE_REPORT="$out/coverage.md" uv run --locked --package tsugite-backend --group dev python -m pytest -q tests/formal/test_sample.py tests/formal/test_policy_parser.py tests/architecture/core/test_formal_contracts.py packages/backend/tests/test_quint*.py --junitxml="$out/replay.xml"
+python3 -m tests.formal.sample_report --report "$out/replay.xml"
