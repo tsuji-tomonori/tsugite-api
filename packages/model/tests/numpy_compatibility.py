@@ -137,6 +137,10 @@ def quality(python, directory):
     from packages.frontend.src.web_app.content.guide_content import GUIDES
 
     actor = SimpleNamespace(owners=set(), leads=set(), admin=False)
+    documents = [
+        *DOCUMENTS,
+        ("shipping-cost", "配送運賃の見積もり。荷物の重量と届け先から配送料を計算します。"),
+    ]
     assets = [
         SimpleNamespace(
             id=key,
@@ -145,7 +149,7 @@ def quality(python, directory):
             owner="team",
             spec=json.dumps({"info": {"title": key}, "paths": {}}),
         )
-        for key, content in DOCUMENTS
+        for key, content in documents
     ]
     cases = (
         ("在庫のAPIを探して", "catalog", "stock"),
@@ -158,7 +162,8 @@ def quality(python, directory):
     report = {
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "decision": manifest,
-        "input_sha256": sha256(json.dumps([DOCUMENTS, cases], ensure_ascii=False).encode()).hexdigest(),
+        "documents": [key for key, _ in documents],
+        "input_sha256": sha256(json.dumps([documents, cases], ensure_ascii=False).encode()).hexdigest(),
         "cases": [],
     }
     for question, kind, expected in cases:

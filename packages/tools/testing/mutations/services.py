@@ -13,6 +13,22 @@ MUTATIONS = (
     ),
     Mutation(
         "chat-inquiry",
+        "関連する候補の検索順位を逆転する",
+        "packages/agent/src/chat_retrieval.py",
+        "keys = [key for key in ranked if key in grounded][:3]",
+        "keys = [key for key in reversed(ranked) if key in grounded][:3]",
+        "packages/backend/tests/test_chat_api.py::test_chat_cites_authored_guide_steps",
+    ),
+    Mutation(
+        "chat-inquiry",
+        "発行手順の引用先だけを既発行キーの一覧に変える",
+        "packages/agent/src/chat_retrieval.py",
+        '"focus": [key, step if type(step) is int else 0]',
+        '"focus": ["keys", step if type(step) is int else 0]',
+        "packages/backend/tests/test_chat_api.py::test_chat_cites_authored_guide_steps",
+    ),
+    Mutation(
+        "chat-inquiry",
         "モデルが類似と判定した商品をすべて候補に戻す",
         "packages/agent/src/chat_retrieval.py",
         "if key in grounded][:3]",
