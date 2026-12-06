@@ -1,23 +1,15 @@
-// JavaScriptの宣言名を構文木から取得して用語集と照合する。
+// JavaScriptの宣言名を構文木から取得する。
 const { readFileSync } = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const { parse } = require("acorn");
 
-const terms = JSON.parse(readFileSync("docs/requirements/terms.json", "utf8"));
 const errors = [];
+const declarations = [];
 
 function check(name, isClass, path, line) {
     const pattern = isClass ? /^[A-Z][A-Za-z0-9]*$/ : /^[a-z][A-Za-z0-9]*$/;
     if (!pattern.test(name)) errors.push(`${path}:${line} ${name} の表記を確認してください`);
-    const words = name.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
-        .replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
-    for (const { english, aliases = [] } of Object.values(terms)) {
-        for (const alias of aliases) {
-            if (("_" + words + "_").includes("_" + alias + "_")) {
-                errors.push(`${path}:${line} ${name} の ${alias} には ${english} を使用してください`);
-            }
-        }
-    }
+    declarations.push({ name, path, line });
 }
 
 function visit(node, path) {
@@ -51,3 +43,4 @@ for (const path of files.split("\0").filter(Boolean)) {
     visit(tree, path);
 }
 if (errors.length) throw new Error(errors.join("\n"));
+if (process.argv.includes("--list")) process.stdout.write(JSON.stringify(declarations));
