@@ -143,3 +143,32 @@ def test_verify_requires_history_comparison():
     assert checkout["with"]["ref"] == "${{ github.event.pull_request.head.sha }}"
     assert gate["env"]["BASE_SHA"] == "${{ github.event.pull_request.base.sha }}"
     assert gate["run"] == 'python3 -m packages.tools.design.acceptance_history --base "$BASE_SHA"'
+
+
+def test_shared_imports_and_fixtures_follow_each_git_revision(repository):
+    """別モジュールの判定と上位fixtureの変更を検出し、未使用関数と説明だけの変更を除外する。"""
+    path = "docs/requirements/items/操作.md"
+    test = "tests/e2e/browser/test_workspace.py"
+    helper = "tests/support/shared.py"
+    fixture = "tests/e2e/conftest.py"
+    code = "def allowed():\n    return True\n\ndef unused():\n    return False\n"
+    use = "import tests.support.shared as rules\n\ndef test_retire(actor):\n    assert rules.allowed() and actor\n"
+    base = repository({
+        path: item("001", NODE),
+        helper: code,
+        fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n",
+        test: use,
+    })
+    harmless = repository({helper: code.replace("return False", "return None")})
+    assert compare(base, harmless) == []
+    changed = repository({helper: code.replace("return True", "return False")})
+    assert compare(base, changed) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]
+    changed = repository({
+        helper: code,
+        fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return False\n",
+    })
+    assert compare(base, changed) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]
+    automatic = "import pytest\n\n@pytest.fixture(autouse=True)\ndef clock():\n    return 1\n"
+    fixture_source = "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n"
+    head = repository({fixture: fixture_source + "\n" + automatic})
+    assert compare(base, head) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]

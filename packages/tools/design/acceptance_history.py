@@ -23,36 +23,122 @@ def git(*args):
 
 @cache
 def contents(blob):
-    return git("cat-file", "blob", blob)
+    return git("cat-file", "blob", blob).replace("\r\n", "\n")
+
+
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 @cache
-def test_bodies(blob):
-    result = {}
+def test_module(blob):
     tree = ast.parse(contents(blob))
-    helpers = {
-        node.name: node
-        for node in tree.body
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and not node.name.startswith("test_")
-    }
+    functions = {node.name: node for node in tree.body if isinstance(node, FUNCTIONS)}
+    imports = [node for node in tree.body if isinstance(node, (ast.Import, ast.ImportFrom))]
+    for node in ast.walk(tree):
+        if isinstance(node, FUNCTIONS) and ast.get_docstring(node, clean=False) is not None:
+            node.body.pop(0)
+    return tree, functions, imports
+
+
+def helper_resolver(tree):
+    @cache
+    def module_path(current, module, level=0):
+        parent = PurePosixPath(current).parent
+        qualified = module.replace(".", "/")
+        if level:
+            roots = [parent.parents[level - 2] if level > 1 else parent]
+        else:
+            roots = [PurePosixPath("."), parent]
+        for root in roots:
+            prefix = (root / qualified).as_posix()
+            for path in (prefix + ".py", prefix + "/__init__.py"):
+                if path in tree and ("tests" in PurePosixPath(path).parts or path == "conftest.py"):
+                    return path
+        return None
+
+    @cache
+    def imports(path):
+        aliases = {}
+        for node in test_module(tree[path])[2]:
+            for alias in node.names:
+                if isinstance(node, ast.ImportFrom):
+                    base = node.module or ""
+                    target = module_path(path, base, node.level)
+                    nested = module_path(path, ".".join(filter(None, (base, alias.name))), node.level)
+                    if nested or target:
+                        aliases[alias.asname or alias.name] = (
+                            nested or target, None if nested else alias.name
+                        )
+                elif target := module_path(path, alias.name):
+                    aliases[alias.asname or alias.name] = (target, None)
+        return aliases
+
+    @cache
+    def fixtures(path):
+        found = {}
+        for directory in PurePosixPath(path).parents:
+            source = (directory / "conftest.py").as_posix()
+            if source not in tree:
+                continue
+            for name, function in test_module(tree[source])[1].items():
+                for decorator in function.decorator_list:
+                    target = decorator.func if isinstance(decorator, ast.Call) else decorator
+                    if ast.unparse(target).split(".")[-1] != "fixture":
+                        continue
+                    options = {}
+                    if isinstance(decorator, ast.Call):
+                        options = {
+                            arg.arg: arg.value.value for arg in decorator.keywords
+                            if isinstance(arg.value, ast.Constant)
+                        }
+                    found.setdefault(options.get("name", name), ((source, name), options.get("autouse")))
+        return found
+
+    def dependencies(path, node):
+        pending = [(path, node)]
+        reached = {}
+        while pending:
+            source, function = pending.pop()
+            _, local, _ = test_module(tree[source])
+            aliases = imports(source)
+            scoped = fixtures(path)
+            targets = {key for key, automatic in scoped.values() if automatic and function is node}
+            for part in ast.walk(function):
+                if isinstance(part, ast.Name):
+                    if part.id in local:
+                        targets.add((source, part.id))
+                    elif part.id in aliases and aliases[part.id][1]:
+                        targets.add(aliases[part.id])
+                elif isinstance(part, ast.Attribute):
+                    alias = aliases.get(ast.unparse(part.value))
+                    if alias and alias[1] is None:
+                        targets.add((alias[0], part.attr))
+            arguments = (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
+            for arg in arguments:
+                name = arg.arg
+                if name in local:
+                    targets.add((source, name))
+                elif name in aliases and aliases[name][1]:
+                    targets.add(aliases[name])
+                elif name in scoped and (function.name.startswith("test_") or function.decorator_list):
+                    targets.add(scoped[name][0])
+            for key in targets - reached.keys():
+                other, name = key
+                helper = test_module(tree[other])[1].get(name)
+                if helper is not None:
+                    reached[key] = ast.dump(helper)
+                    pending.append((other, helper))
+        return sorted(reached.items())
+
+    return dependencies
+
+
+def test_bodies(path, tree, resolve):
+    result = {}
+    module = test_module(tree[path])[0]
 
     def dependencies(node):
-        """同じモジュールの共通関数とfixtureを再帰的に追跡する。"""
-        pending = [node]
-        reached: dict[str, str] = {}
-        while pending:
-            current = pending.pop()
-            names = {part.id for part in ast.walk(current) if isinstance(part, ast.Name)} | {
-                part.arg for part in ast.walk(current) if isinstance(part, ast.arg)
-            }
-            for name in sorted(names & helpers.keys() - reached.keys()):
-                helper = helpers[name]
-                if ast.get_docstring(helper, clean=False) is not None:
-                    helper.body.pop(0)
-                reached[name] = ast.dump(helper)
-                pending.append(helper)
-        return sorted(reached.items())
+        return resolve(path, node)
 
     def collect(statements, prefix):
         for node in statements:
@@ -61,11 +147,9 @@ def test_bodies(blob):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith(
                 "test_"
             ):
-                if ast.get_docstring(node, clean=False) is not None:
-                    node.body.pop(0)
                 result[prefix + node.name] = repr((ast.dump(node), dependencies(node)))
 
-    collect(tree.body, "")
+    collect(module.body, "")
     return result
 
 
@@ -102,7 +186,7 @@ def read_revision(ref):
     owners = defaultdict(set)
     reasons = {}
     for path, blob in tree.items():
-        if path.startswith(f"{ITEMS}/") and path.endswith(".md"):
+        if path.startswith(f"{ITEMS.as_posix()}/") and path.endswith(".md"):
             body = contents(blob)
             key = requirement_id(body) or path
             reasons[key] = history(body)
@@ -127,10 +211,11 @@ def read_revision(ref):
         if path.startswith(E2E)
         and (PurePosixPath(path).match("test_*.py") or PurePosixPath(path).match("*_test.py"))
     )
+    resolve = helper_resolver(tree)
     tests = {
         f"{path}::{name}": body
         for path in sorted(paths & tree.keys())
-        for name, body in test_bodies(tree[path]).items()
+        for name, body in test_bodies(path, tree, resolve).items()
     }
     return Revision(owners, reasons, tests, sources, tree)
 
