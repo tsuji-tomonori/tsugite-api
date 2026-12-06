@@ -153,22 +153,34 @@ def test_shared_imports_and_fixtures_follow_each_git_revision(repository):
     fixture = "tests/e2e/conftest.py"
     code = "def allowed():\n    return True\n\ndef unused():\n    return False\n"
     use = "import tests.support.shared as rules\n\ndef test_retire(actor):\n    assert rules.allowed() and actor\n"
-    base = repository({
-        path: item("001", NODE),
-        helper: code,
-        fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n",
-        test: use,
-    })
+    base = repository(
+        {
+            path: item("001", NODE),
+            helper: code,
+            fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n",
+            test: use,
+        }
+    )
     harmless = repository({helper: code.replace("return False", "return None")})
     assert compare(base, harmless) == []
     changed = repository({helper: code.replace("return True", "return False")})
-    assert compare(base, changed) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]
-    changed = repository({
-        helper: code,
-        fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return False\n",
-    })
-    assert compare(base, changed) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]
+    assert compare(base, changed) == [
+        f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"
+    ]
+    changed = repository(
+        {
+            helper: code,
+            fixture: "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return False\n",
+        }
+    )
+    assert compare(base, changed) == [
+        f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"
+    ]
     automatic = "import pytest\n\n@pytest.fixture(autouse=True)\ndef clock():\n    return 1\n"
-    fixture_source = "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n"
+    fixture_source = (
+        "import pytest\n\n@pytest.fixture(name='actor')\ndef current_person():\n    return True\n"
+    )
     head = repository({fixture: fixture_source + "\n" + automatic})
-    assert compare(base, head) == [f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"]
+    assert compare(base, head) == [
+        f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"
+    ]

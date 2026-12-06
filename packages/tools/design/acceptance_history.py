@@ -67,7 +67,8 @@ def helper_resolver(tree):
                     nested = module_path(path, ".".join(filter(None, (base, alias.name))), node.level)
                     if nested or target:
                         aliases[alias.asname or alias.name] = (
-                            nested or target, None if nested else alias.name
+                            nested or target,
+                            None if nested else alias.name,
                         )
                 elif target := module_path(path, alias.name):
                     aliases[alias.asname or alias.name] = (target, None)
@@ -88,7 +89,8 @@ def helper_resolver(tree):
                     options = {}
                     if isinstance(decorator, ast.Call):
                         options = {
-                            arg.arg: arg.value.value for arg in decorator.keywords
+                            arg.arg: arg.value.value
+                            for arg in decorator.keywords
                             if isinstance(arg.value, ast.Constant)
                         }
                     found.setdefault(options.get("name", name), ((source, name), options.get("autouse")))
