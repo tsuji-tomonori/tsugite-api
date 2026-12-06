@@ -57,7 +57,11 @@ def test_history_requires_each_owning_requirement(repository):
     node = "packages/sample_api/tests/test_products.py::test_contracts"
     file = node.partition("::")[0]
     first, second = (f"docs/requirements/items/{n}.md" for n in ("商品", "環境"))
-    code = 'def test_contracts():\n    """商品数を確認する。"""\n    assert len(products) == 12\n'
+    code = (
+        'def expected_count():\n    return 12\n\n'
+        'def test_contracts():\n    """商品数を確認する。"""\n'
+        '    assert len(products) == expected_count()\n'
+    )
     base = repository({file: code, first: item("001", node), second: item("002", node)})
     head = repository({file: code.replace("商品数", "登録件数") + "\n"})
     assert compare(base, head) == []
@@ -68,6 +72,14 @@ def test_history_requires_each_owning_requirement(repository):
     ]
     head = repository({second: item("002", node) + reason})
     assert compare(base, head) == []
+    updated = head
+    removed = item("001", node).replace(f"- 受入テスト `{node}`\n", "") + reason
+    head = repository({first: removed})
+    assert compare(updated, head) == [
+        f"REQ-001: 受入テストの参照変更を要件の変更履歴に記録してください　{node}"
+    ]
+    head = repository({first: removed + "- 2026-12-06 受入先を変更した。\n"})
+    assert compare(updated, head) == []
 
 
 def test_deployed_test_requires_its_actual_deployment_link(repository):

@@ -125,6 +125,22 @@ MUTATIONS = (
     ),
     Mutation(
         "acceptance-history",
+        "受入テストから呼ぶ共通関数の変更を見逃す",
+        "packages/tools/design/acceptance_history.py",
+        "dependencies(node)))",
+        "[]))",
+        "packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement",
+    ),
+    Mutation(
+        "acceptance-history",
+        "受入テストの参照変更を見逃す",
+        "packages/tools/design/acceptance_history.py",
+        "sorted(previous ^ current)",
+        "sorted(set())",
+        "packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement",
+    ),
+    Mutation(
+        "acceptance-history",
         "要件から参照されていないE2Eを受け入れる",
         "packages/tools/design/acceptance_history.py",
         "if node.startswith(E2E) and node not in after.owners:",

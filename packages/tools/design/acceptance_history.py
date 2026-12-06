@@ -29,6 +29,32 @@ def contents(blob):
 @cache
 def test_bodies(blob):
     result = {}
+    tree = ast.parse(contents(blob))
+    helpers = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and not node.name.startswith("test_")
+    }
+
+    def dependencies(node):
+        """同じモジュールの共通関数とfixtureを再帰的に追跡する。"""
+        pending = [node]
+        reached = {}
+        while pending:
+            current = pending.pop()
+            names = {
+                part.id for part in ast.walk(current) if isinstance(part, ast.Name)
+            } | {
+                part.arg for part in ast.walk(current) if isinstance(part, ast.arg)
+            }
+            for name in sorted(names & helpers.keys() - reached.keys()):
+                helper = helpers[name]
+                if ast.get_docstring(helper, clean=False) is not None:
+                    helper.body.pop(0)
+                reached[name] = ast.dump(helper)
+                pending.append(helper)
+        return sorted(reached.items())
 
     def collect(statements, prefix):
         for node in statements:
@@ -39,9 +65,9 @@ def test_bodies(blob):
             ):
                 if ast.get_docstring(node, clean=False) is not None:
                     node.body.pop(0)
-                result[prefix + node.name] = ast.dump(node)
+                result[prefix + node.name] = repr((ast.dump(node), dependencies(node)))
 
-    collect(ast.parse(contents(blob)).body, "")
+    collect(tree.body, "")
     return result
 
 
@@ -131,6 +157,11 @@ def findings(before, after):
         if node not in after.tests and node in after.owners:
             errors.append(f"検証先が存在しません　{node}")
         if before.tests.get(node) == after.tests.get(node):
+            previous = before.owners.get(node, set())
+            current = after.owners.get(node, set())
+            for key in sorted(previous ^ current):
+                if key in after.reasons and not after.reasons[key] - before.reasons.get(key, set()):
+                    errors.append(f"{key}: 受入テストの参照変更を要件の変更履歴に記録してください　{node}")
             continue
         for key in sorted(before.owners.get(node, set()) | after.owners.get(node, set())):
             if key in after.reasons and not after.reasons[key] - before.reasons.get(key, set()):
