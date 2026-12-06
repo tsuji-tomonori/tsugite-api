@@ -1,6 +1,5 @@
 """入力仕様から生成した状態を実ブラウザーで描画し、必須記号の位置と配色を検査する。"""
 
-import json
 import os
 import shutil
 from xml.etree import ElementTree
@@ -10,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from packages.frontend.tests.conftest import portal_module as portal_module
 from packages.frontend.tests.test_components import render
 from packages.tools.packaging.build_frontend import bundle_styles
-from tests.formal.input_labels import EDITORS
+from tests.formal.input_labels import EDITORS, input_cases
 from tests.support.editor_labels import editor_view
 from tests.support.portal_server import ROOT
 from tests.support.screenshots import capture_image
@@ -18,7 +17,7 @@ from tests.support.screenshots import capture_image
 
 def test_required_label_colors(portal_module, request, tmp_path):
     """全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。"""
-    cases = json.loads((ROOT / "tests/formal/input_labels.json").read_text())
+    cases = input_cases()
     field = portal_module("components.controls").field
     rule = portal_module("content.input_rules").input_rule
     expected = {}

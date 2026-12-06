@@ -1,17 +1,15 @@
 """全入力のモデル登録と必須判定の伝播、形式検証ジョブでのテスト実行を検査する。"""
 
 import ast
-import json
 
 import pytest
 import yaml
 
-from tests.formal.input_labels import EDITORS, check_report
+from tests.formal.input_labels import EDITORS, check_report, input_cases
 
 from ..core.project import ROOT, project_files
 
 FRONTEND = ROOT / "packages/frontend/src/web_app"
-CASES = ROOT / "tests/formal/input_labels.json"
 ADAPTERS = {
     ("controls", "field"),
     ("console", "select"),
@@ -134,7 +132,7 @@ def check_inputs(path, source, cases):
 
 def test_inputs_have_model_cases():
     """画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。"""
-    cases = json.loads(CASES.read_text())
+    cases = input_cases()
     used, errors = set(), []
     for path in project_files(FRONTEND, ".py"):
         keys, problems = check_inputs(path, path.read_text(), cases)
@@ -201,7 +199,7 @@ def test_input_model_rejects_bypasses():
 
 def test_listing_required_fields_match_save_contract():
     """保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。"""
-    cases = json.loads(CASES.read_text())
+    cases = input_cases()
     from app.schemas.catalog.registration import NewListing, Register
 
     for schema, creating in ((NewListing, True), (Register, False)):

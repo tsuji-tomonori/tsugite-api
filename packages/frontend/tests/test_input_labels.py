@@ -1,18 +1,14 @@
 """形式モデルから列挙した項目と条件を、入力部品が生成したDOMに照合する。"""
 
-import json
 from collections.abc import Callable
-from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
 from test_components import elements, render
 
-from tests.formal.input_labels import EDITORS
+from tests.formal.input_labels import EDITORS, input_cases
 from tests.support.editor_labels import editor_view
-
-CASES = Path(__file__).resolve().parents[3] / "tests/formal/input_labels.json"
 
 
 @pytest.mark.parametrize(
@@ -21,7 +17,7 @@ CASES = Path(__file__).resolve().parents[3] / "tests/formal/input_labels.json"
         pytest.param(
             key, row, id=key, marks=pytest.mark.case_detail(f"入力項目 {key} の全条件を照合する")
         )
-        for key, row in json.loads(CASES.read_text()).items()
+        for key, row in input_cases().items()
     ],
 )
 def test_model_input_label(
@@ -52,7 +48,7 @@ def test_model_input_label(
 def test_openapi_parameter_requirement(portal_module: Callable[[str], ModuleType]) -> None:
     """パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。"""
     view = portal_module("components.api_docs").input_param
-    cases = json.loads(CASES.read_text())["trial-param"]
+    cases = input_cases()["trial-param"]
     for index, wanted in enumerate(cases):
         for schema in ({}, {"enum": ["x"]}):
             param: dict[str, Any] = {
