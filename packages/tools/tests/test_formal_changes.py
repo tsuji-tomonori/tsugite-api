@@ -194,7 +194,9 @@ def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
     base = commit()
     path.write_text(item(POLICY.replace("承認する。", "審査する。")))
     (gate.FORMAL / "review.qnt").write_text("module review { run approveTest = true }")
-    (gate.FORMAL / "cases.py").write_text("CASES = " + repr({"review.approveTest": [{"approved": True}]}))
+    (gate.FORMAL / "cases.py").write_text(
+        "CASES = " + repr({"review.approveTest": [{"approved": True}]})
+    )
     commit()
     monkeypatch.setattr(gate, "model_declarations", lambda source, domain: {"approveTest": source})
     gate.check(base)
