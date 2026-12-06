@@ -153,7 +153,7 @@
 | 全商品で5つの業務操作とヘルスチェックを実行し、商品境界とLambda応答を照合する。 | — | [test_each_product_operation_through_lambda](../../../packages/sample_api/tests/test_products.py#L32) |
 | 共通ヘルスチェックを除く操作と詳細レスポンスの項目で、全サンプル商品を区別できる。 | — | [test_catalog_business_operations_are_distinct](../../../packages/sample_api/tests/test_products.py#L75) |
 | 不良数の上限をゼロにすると、無欠点の検品ロットだけを取得できる。 | — | [test_inspection_defect_threshold_includes_zero](../../../packages/sample_api/tests/test_products.py#L93) |
-| 環境名だけの接続確認には転送先を示さず、本文なしの成功を返す。 | — | [test_sample_publication_probe](../../../packages/sample_api/tests/test_publication_probe.py#L7) |
+| 環境名だけの接続確認には転送先を示さず、本文なしの成功を返す。 | 検証環境の登録URLを確認する<br>準本番環境の登録URLを確認する<br>本番環境の登録URLを確認する<br>登録した末尾スラッシュなしのURLを使う<br>末尾スラッシュ付きでも直接応答する | [test_sample_publication_probe](../../../packages/sample_api/tests/test_publication_probe.py#L26) |
 | 在庫サンプルが操作に応じたステータスとJSON応答を返す。 | 登録されている商品の在庫一覧を返す<br>指定した商品の在庫を返す<br>未登録の商品は該当なしと返す | [test_stock_response](../../../packages/sample_api/tests/test_stock_lambda.py#L36) |
 | Gatewayから届いた環境付きの商品パスで在庫の詳細を取得する。 | 検証環境の接頭辞を外して転送する<br>準本番環境の接頭辞を外して転送する<br>本番環境の接頭辞を外して転送する | [test_sample_gateway_environment_path](../../../packages/sample_api/tests/test_stock_lambda.py#L61) |
 
@@ -192,7 +192,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（110項目）
+### アーキテクチャ（112項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -252,6 +252,8 @@
 | 各テーブルと同名のファイルにモデルを1件置き、全モデルを共通のメタデータに登録する。 | — | [test_model_files_match_registered_tables](../../../tests/architecture/database/test_persistence.py#L16) |
 | 登録済みの全表で主キーと繰り返し列を調べ、所属・既読・集計・公開版の業務キーを照合する。 | — | [test_tables_preserve_relational_keys](../../../tests/architecture/database/test_relational_design.py#L53) |
 | 代理キーだけでは関係の重複を許すこと、連番列と利用者属性の転記を検出できることを確認する。 | — | [test_relational_rules_detect_redundancy](../../../tests/architecture/database/test_relational_design.py#L59) |
+| 各パッケージの配布コードとDB移行にSQL文字列を組み立てる変更があれば失敗する。 | — | [test_sql_strings_are_parameterized](../../../tests/architecture/database/test_sql_injection.py#L13) |
+| 生SQLの入口とサンプル商品の問い合わせには固定のSQL文を渡す。 | — | [test_raw_sql_uses_fixed_templates](../../../tests/architecture/database/test_sql_injection.py#L71) |
 | 業務テーブルと移行版管理テーブルに同名のQuint仕様が一つずつある。 | — | [test_each_physical_table_has_one_model](../../../tests/architecture/database/test_table_contracts.py#L11) |
 | 全表のモデル検査、移行の往復とCRUD観測の失敗が変更提案の合否に伝わる。 | — | [test_table_verification_blocks_merge](../../../tests/architecture/database/test_table_contracts.py#L18) |
 | 監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。 | — | [test_query_plan_regressions](../../../tests/architecture/database/test_table_contracts.py#L52) |
@@ -381,10 +383,10 @@
 | チャット受付の送信制限で429を、ワーカーに接続できないときは503を返す。 | — | [test_chat_worker_failure_responses](../../../packages/backend/tests/test_http_contract.py#L149) |
 | 接続確認の後、呼び出し情報をLambdaへ渡して応答を返す | — | [test_lambda_adapter](../../../packages/backend/tests/test_integrations.py#L12) |
 | クエリと認証情報を保持してHTTPSの接続先に転送する | — | [test_https_adapter](../../../packages/backend/tests/test_integrations.py#L39) |
-| 接続確認に失敗したAPIは下書きのまま残る | — | [test_failed_probe_keeps_draft](../../../packages/backend/tests/test_integrations.py#L72) |
-| 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L131) |
-| 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L171) |
-| 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L187) |
+| 公開済み商品のスキーマ更新後、307で同じ申請と旧版を保ち、復旧後だけ新版を掲載する。 | — | [test_failed_probe_keeps_draft](../../../packages/backend/tests/test_integrations.py#L72) |
+| 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L152) |
+| 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L192) |
+| 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L208) |
 | 本人と全体管理者の変更を兼務先に反映し、IDと監査の閲覧範囲を保持する。 | — | [test_profile_edits_filter_directory_and_audit](../../../packages/backend/tests/test_member_profiles.py#L13) |
 | 既存のメール招待・アカウント行のない利用者は、必須の氏名を初回保存できる。 | — | [test_legacy_profile_first_edit](../../../packages/backend/tests/test_member_profiles.py#L134) |
 | Cognitoだけにある利用者は確認時のsubが一致し、かつ有効なときだけ管理者が編集できる。 | — | [test_managed_cognito_only_account_requires_matching_subject](../../../packages/backend/tests/test_member_profiles.py#L170) |
