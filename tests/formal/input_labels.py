@@ -1,4 +1,4 @@
-"""Quintで評価した入力項目ごとの真理値表を、表示テストの入力として保存・照合する。"""
+"""入力項目の要件から表示テストを列挙し、Quintと配布用の分類を照合する。"""
 
 import argparse
 import json
@@ -9,7 +9,164 @@ from xml.etree import ElementTree
 
 FORMAL = Path(__file__).resolve().parent
 MODEL = FORMAL / "compositions/inputlabels.qnt"
-CASES = FORMAL / "input_labels.json"
+GROUPS = {
+    "mandatory": (
+        "retirement-env",
+        "retirement-successor",
+        "retirement-date",
+        "alert-action",
+        "alert-minutes",
+        "alert-target",
+        "alert-threshold",
+        "application-field-name",
+        "approval-target",
+        "chat-question",
+        "console-asset",
+        "console-operation",
+        "cred-actions",
+        "cred-kind",
+        "cred-mode",
+        "cred-name",
+        "cred-refresh",
+        "cred-scope",
+        "cred-ttl",
+        "cred-user-scope",
+        "credential-project",
+        "decision-reason",
+        "environment",
+        "grant-kind",
+        "inquiry-question",
+        "inquiry-reply",
+        "interest-days",
+        "interest-scope",
+        "listing-owner",
+        "listing-targets",
+        "login-code",
+        "login-email",
+        "login-password",
+        "login-repeat",
+        "login-user",
+        "manual-method",
+        "manual-url",
+        "member-email",
+        "member-full-name",
+        "member-project",
+        "metadata-key",
+        "metric-month",
+        "metric-environment",
+        "metadata-label",
+        "metadata-scope",
+        "name",
+        "notify-body",
+        "notify-project",
+        "notify-target",
+        "notify-title",
+        "offer-route",
+        "op-person",
+        "org-interest",
+        "org-leader",
+        "org-subject",
+        "org-unit-id",
+        "org-unit-name",
+        "period-date",
+        "period-time",
+        "policy-visibility",
+        "profile-full-name",
+        "product-tag-policy",
+        "project",
+        "publication-mode",
+        "publication-reason",
+        "reason",
+        "review-focus",
+        "review-node",
+        "review-operator",
+        "spec",
+        "review-who",
+        "terms-consent",
+        "trial-binding",
+        "unit-destination",
+    ),
+    "optional": (
+        "access-id",
+        "activity-filter",
+        "application-required-toggle",
+        "application-values",
+        "audit-action",
+        "audit-id",
+        "base-path",
+        "catalog-tags",
+        "credential-check",
+        "f-hours",
+        "f-measure",
+        "f-minutes",
+        "f-unit",
+        "catalog-size",
+        "filter-env",
+        "filter-tag",
+        "global-query",
+        "guide-query",
+        "guide-role",
+        "inherited-token-limit",
+        "inquiry-scope",
+        "manual-body",
+        "manual-headers",
+        "manual-key",
+        "manual-save-inputs",
+        "member-display-name",
+        "offer-instructions",
+        "offer-target",
+        "offer-terms",
+        "org-parent",
+        "org-title",
+        "policy-metadata",
+        "policy-titles",
+        "policy-unit",
+        "product-tag-dictionary",
+        "profile-display-name",
+        "publication-guidelines",
+        "release-note",
+        "responsible",
+        "review-attribute",
+        "review-parents",
+        "review-scope",
+        "member-prefix",
+        "member-scope",
+        "task-assignee",
+        "search",
+        "spec-file",
+        "summary",
+        "theme",
+        "trial-history",
+    ),
+    "conditional": (
+        "api-slug",
+        "application-answer",
+        "approval-identifier",
+        "public-base-url",
+        "review-comparison",
+        "trial-body",
+        "trial-media",
+    ),
+    "parameters": ("trial-param",),
+}
+
+
+def input_cases() -> dict[str, list[bool]]:
+    rows = {
+        "mandatory": [True, True, True, True],
+        "optional": [False, False, False, False],
+        "conditional": [False, True, False, True],
+        "parameters": [False, True, True, True],
+    }
+    return dict(sorted((key, rows[group].copy()) for group, names in GROUPS.items() for key in names))
+
+
+def quint_groups() -> str:
+    blocks = []
+    for group, names in GROUPS.items():
+        keys = ",\n".join(f"    {json.dumps(key)}" for key in names)
+        blocks.append(f"  pure val {group} = [\n{keys}\n  ]\n")
+    return "".join(blocks)
 
 
 # 保存に必要な画面入力。表示実装とQuintの分類から独立して照合する。
@@ -65,7 +222,7 @@ def check_report(report: Path, browser: bool = False) -> None:
     if browser:
         expected = {"test_required_label_colors", "test_save_public_destination"}
     else:
-        expected = {f"test_model_input_label[{key}]" for key in json.loads(CASES.read_text())}
+        expected = {f"test_model_input_label[{key}]" for key in input_cases()}
         expected.update(f"test_editor_required_labels[{path}]" for path in EDITORS)
     passed = {
         case.get("name", "")
@@ -89,20 +246,26 @@ if __name__ == "__main__":
     if args.report:
         check_report(args.report)
         raise SystemExit(0)
-    rows = dict(zip(evaluate(args.quint, "inputKeys"), evaluate(args.quint, "examples"), strict=True))
-    generated = (
-        "{\n"
-        + ",\n".join(f"  {json.dumps(key)}: {json.dumps(row)}" for key, row in sorted(rows.items()))
-        + "\n}\n"
-    )
+    source = MODEL.read_text(encoding="utf-8")
+    start = source.index("  pure val mandatory = ")
+    end = source.index("  pure val inputKeys = ", start)
+    model = source[:start] + quint_groups() + source[end:]
+    if args.write:
+        MODEL.write_text(model, encoding="utf-8")
+    elif model != source:
+        raise SystemExit("入力項目のQuintモデルを --write で再生成してください")
+    keys = evaluate(args.quint, "inputKeys")
+    rows = dict(zip(keys, evaluate(args.quint, "examples"), strict=True))
+    if len(keys) != len(rows) or rows != input_cases():
+        raise SystemExit("入力項目の分類・必須条件がQuintの評価と一致しません")
     schema = ['"""Quintの入力項目仕様から生成した必須条件の分類。"""']
     for group in ("mandatory", "conditional", "parameters"):
         schema.extend(["", group.upper() + " = {"])
-        schema.extend(f'    "{name}",' for name in sorted(evaluate(args.quint, group)))
+        schema.extend(f'    "{name}",' for name in sorted(GROUPS[group]))
         schema.append("}")
     frontend = FORMAL.parents[1] / "packages/frontend/src/web_app/content/input_schema.py"
-    for path, content in ((CASES, generated), (frontend, "\n".join(schema) + "\n")):
-        if args.write:
-            path.write_text(content, encoding="utf-8")
-        elif path.read_text(encoding="utf-8") != content:
-            raise SystemExit(f"{path.name} を input_labels.py --write で再生成してください")
+    content = "\n".join(schema) + "\n"
+    if args.write:
+        frontend.write_text(content, encoding="utf-8")
+    elif content != frontend.read_text(encoding="utf-8"):
+        raise SystemExit(f"{frontend.name} を --write で再生成してください")
