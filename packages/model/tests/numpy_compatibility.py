@@ -265,8 +265,8 @@ def verify(base, directory):
 if __name__ == "__main__":
     if sys.argv[1] == "--embed":
         worker = import_module("decision")
-        worker.MODEL_DIR = Path(sys.argv[2])
-        print(json.dumps(worker.encode_cached(json.load(sys.stdin)["texts"]), allow_nan=False))
+        with patch.object(worker, "MODEL_DIR", Path(sys.argv[2])):
+            print(json.dumps(worker.encode_cached(json.load(sys.stdin)["texts"]), allow_nan=False))
     elif sys.argv[1] == "--quality":
         quality(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "--snapshot":
