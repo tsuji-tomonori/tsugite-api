@@ -3,7 +3,8 @@
 import ast
 import re
 
-from packages.tools.design.requirements import read_vocabulary
+from packages.tools.design.requirement_terms import VOCABULARY
+from tests.architecture.frontend.javascript_vocabulary import errors as javascript_errors
 
 from .project import ROOT, project_files
 
@@ -48,8 +49,9 @@ def identifier_errors(path, source, aliases):
 
 def test_python_identifiers_follow_vocabulary():
     """実装の関数・クラスは共通英語名を使い、テストと型定義を含む全宣言が命名規則に従う。"""
-    terms = read_vocabulary(ROOT / "docs/requirements/terms.json")
-    aliases = {alias: term["english"] for term in terms.values() for alias in term.get("aliases", [])}
+    aliases = {
+        alias: term["english"] for term in VOCABULARY.values() for alias in term.get("aliases", [])
+    }
     errors = [
         message
         for extension in (".py", ".pyi")
@@ -75,3 +77,13 @@ def test_identifier_rules_detect_nested_and_async_declarations():
     assert any("APIKeyBundle" in line and "portal_key" in line for line in errors)
     assert any("load_products" in line and "asset" in line for line in errors)
     assert not any("load_production" in line for line in errors)
+
+
+def test_javascript_identifier_rules_use_python_vocabulary():
+    """JavaScriptの宣言名もPython正本の旧表記を検出し、無関係な部分一致を除く。"""
+    declarations = [
+        {"name": "loadProducts", "path": "packages/example.js", "line": 3},
+        {"name": "loadProduction", "path": "packages/example.js", "line": 4},
+    ]
+    found = javascript_errors(declarations, {"products": "asset"})
+    assert found == ["packages/example.js:3 loadProducts の products には asset を使用してください"]

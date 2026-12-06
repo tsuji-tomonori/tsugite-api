@@ -772,3 +772,4 @@ jobs:
         run: |
           npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
           node tests/architecture/frontend/javascript_names.cjs
+          python -m tests.architecture.frontend.javascript_vocabulary

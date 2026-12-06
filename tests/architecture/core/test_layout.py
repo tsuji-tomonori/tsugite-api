@@ -16,7 +16,7 @@ AGENTS.md README.md Taskfile.yml pyproject.toml uv.lock
 .github/workflows/*.yml .github/pull_request_template.md .github/dependabot.yml
 deploy/README.md deploy/rollback.json deploy/aws/*.yml deploy/config/*.toml docs/examples/*.json
 docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-rules.md
-docs/requirements/decisions.md docs/requirements/template.md docs/requirements/terms.json
+docs/requirements/decisions.md docs/requirements/template.md
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
 docs/generated/README.md docs/generated/logging.md docs/generated/apis/*.md docs/generated/db/*.md
 docs/generated/security/cryptography.md docs/generated/screens.md

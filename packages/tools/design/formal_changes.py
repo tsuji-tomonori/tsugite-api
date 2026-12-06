@@ -13,7 +13,8 @@ from tempfile import TemporaryDirectory
 
 from packages.tools.design.formal_cases import read_histories
 from packages.tools.design.policies import policies
-from packages.tools.design.requirements import DEFINITION, read_vocabulary
+from packages.tools.design.requirement_terms import VOCABULARY
+from packages.tools.design.requirements import DEFINITION
 
 ITEMS = "docs/requirements/items"
 FORMAL = Path("tests/formal")
@@ -198,12 +199,7 @@ def check(base_ref: str) -> None:
     changed_case = model_changes(base)
     errors = []
     items = list(changed_items(base))
-    glossary = Path(ITEMS).parent / "terms.json"
-    terms = (
-        {key: term["meaning"] for key, term in read_vocabulary(glossary).items()}
-        if glossary.is_file()
-        else {}
-    )
+    terms = {key: term["meaning"] for key, term in VOCABULARY.items()}
     for path, before, after in items:
         old_id = re.search(r"^<!-- (REQ-\d+) -->$", before, re.MULTILINE)
         if old_id and after and old_id[0] not in after.splitlines():
