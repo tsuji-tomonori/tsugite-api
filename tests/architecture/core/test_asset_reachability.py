@@ -202,6 +202,38 @@ def model_intermediate(path):
     )
 
 
+def recursive_reads(source, candidates):
+    """ROOT配下をrglobで束ねるビルド処理が読み込む資材を列挙する。"""
+    roots = set()
+    patterns = set()
+    for node in ast.walk(ast.parse(source)):
+        if (
+            isinstance(node, ast.BinOp)
+            and isinstance(node.op, ast.Div)
+            and isinstance(node.left, ast.Name)
+            and node.left.id == "ROOT"
+            and isinstance(node.right, ast.Constant)
+            and isinstance(node.right.value, str)
+        ):
+            roots.add(PurePosixPath(node.right.value))
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "rglob"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            patterns.add(node.args[0].value)
+    return {
+        candidate
+        for root in roots
+        for candidate in candidates
+        if candidate.is_relative_to(root)
+        and any(candidate.relative_to(root).match(pattern) for pattern in patterns)
+    }
+
+
 def resource_errors(files, contents):
     """Python実装または外部入口から到達しない非Python資材と禁止中間物を返す。"""
     paths = {PurePosixPath(path) for path in files}
@@ -227,6 +259,8 @@ def resource_errors(files, contents):
                 f'with_suffix("{suffix}")' in text or f"with_suffix('{suffix}')" in text
             ):
                 graph[source].add(sibling)
+        if source.suffix in {".py", ".pyi"}:
+            graph[source].update(recursive_reads(text, non_python))
 
     reachable = {path for path in paths if path.suffix in {".py", ".pyi"} or conventional_resource(path)}
     pending = list(reachable)
@@ -270,6 +304,14 @@ def test_unreferenced_and_cyclic_resources_are_rejected():
         "first.css: 起動・ビルド・配備・テスト・生成元から到達できません",
         "second.css: 起動・ビルド・配備・テスト・生成元から到達できません",
         "unused.css: 起動・ビルド・配備・テスト・生成元から到達できません",
+    ]
+
+    files = {"build.py", "assets/direct.css", "assets/nested/bundled.css", "outside.css"}
+    contents = {
+        "build.py": 'source = ROOT / "assets"\nfor path in source.rglob("*.css"): pass'
+    }
+    assert resource_errors(files, contents) == [
+        "outside.css: 起動・ビルド・配備・テスト・生成元から到達できません",
     ]
 
 
