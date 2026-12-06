@@ -76,7 +76,7 @@ def helper_resolver(tree):
 
     @cache
     def fixtures(path):
-        found = {}
+        found: dict[str, tuple[tuple[str, str], bool]] = {}
         for directory in PurePosixPath(path).parents:
             source = (directory / "conftest.py").as_posix()
             if source not in tree:
@@ -93,12 +93,12 @@ def helper_resolver(tree):
                             for arg in decorator.keywords
                             if isinstance(arg.value, ast.Constant)
                         }
-                    found.setdefault(options.get("name", name), ((source, name), options.get("autouse")))
+                    found.setdefault(options.get("name", name), ((source, name), options.get("autouse") is True))
         return found
 
     def dependencies(path, node):
         pending = [(path, node)]
-        reached = {}
+        reached: dict[tuple[str, str], str] = {}
         while pending:
             source, function = pending.pop()
             _, local, _ = test_module(tree[source])
