@@ -7,9 +7,9 @@ from pathlib import Path
 
 import yaml
 
-from packages.tools.design.policies import policies
+from packages.tools.design.requirement_model import REQUIREMENTS
 from packages.tools.design.requirement_terms import VOCABULARY
-from packages.tools.design.requirements import TERM, read_requirement
+from packages.tools.design.requirements import TERM, parse_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
 from tests.formal.cases import CASES
 
@@ -39,8 +39,9 @@ def test_formal_requirement_coverage():
         if p.parent != FORMAL and "node_modules" not in p.parts
     }
     referenced = set()
-    for path in sorted((ROOT / "docs/requirements/items").rglob("*.md")):
-        requirement = read_requirement(path)
+    for declaration in sorted(REQUIREMENTS, key=lambda item: item.path):
+        path = ROOT / "docs/requirements/items" / declaration.path
+        requirement = parse_requirement(path, declaration.render())
         body = requirement.body
         terms = requirement.terms | (set(TERM.findall(body)) & dictionary.keys())
         for pattern in re.findall(r"^<!-- 形式モデル (\S+) -->$", body, re.MULTILINE):
@@ -61,18 +62,13 @@ def test_formal_requirement_coverage():
         nodes = {
             line.split(chr(96))[1] for line in tests.splitlines() if line.startswith("- 受入テスト ")
         }
-        for condition in policies(body):
+        for condition in declaration.conditions:
             assert condition.key, (path, "受入条件の識別子がありません")
             report.extend(["", f"### {condition.key}", "", condition.text, ""])
-            for line in condition.evidence:
-                prefix, sep, reason = line.partition(" — ")
-                assert sep and reason.strip(), (path, line)
-                kind, _, keys = prefix.partition(" ")
-                assert kind == ">", (path, line)
-                method, _, refs = keys.partition(" ")
-                assert method in ("Quint", "実装検証") and refs.strip(), (path, line)
-                for ref in refs.split():
-                    if method == "Quint":
+            for observation in condition.observations:
+                reason = observation.expected
+                for ref in observation.targets:
+                    if observation.method == "Quint":
                         assert ref in cases, (path, ref)
                         for driver in drivers[ref.split(".")[0]]:
                             assert driver in nodes, (path, ref, driver, "再生先の受入テストがありません")

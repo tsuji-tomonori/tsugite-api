@@ -6,6 +6,7 @@ from urllib.parse import unquote
 import pytest
 
 from packages.tools.design import requirements
+from packages.tools.design.policies import Observation, Policy
 from packages.tools.design.requirement_model import RequirementSource
 from packages.tools.design.requirements import ITEMS, check_feature, generate, read_vocabulary
 
@@ -56,7 +57,14 @@ def test_repository_markdown_follows_python_model(tmp_path, monkeypatch):
         title=FIRST,
         background="既存の商品を使う。",
         purpose="用途で探すため。",
-        policy="公開範囲で検索する。",
+        conditions=(
+            Policy(
+                "AC-01",
+                "公開範囲で検索する。",
+                (Observation("実装検証", ("test_scope",), "公開範囲で照合する。"),),
+            ),
+        ),
+        acceptance="- 受入テスト `tests/test_scope.py::test_scope`",
     )
     monkeypatch.setattr(requirements, "REPOSITORY_ITEMS", source.resolve())
     monkeypatch.setattr(requirements.requirement_model, "REQUIREMENTS", (declaration,))

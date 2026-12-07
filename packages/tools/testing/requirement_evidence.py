@@ -15,7 +15,8 @@ from urllib.parse import quote
 from xml.etree import ElementTree
 
 from packages.tools.design.policies import policies
-from packages.tools.design.requirements import requirement_id
+from packages.tools.design.requirement_model import REQUIREMENTS
+from packages.tools.design.requirements import REPOSITORY_ITEMS, requirement_id
 from packages.tools.testing.evidence_mask import mask_tree
 
 ITEMS = Path("docs/requirements/items")
@@ -69,19 +70,48 @@ def catalog(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]]
     errors = []
     functions: dict[Path, set[str]] = {}
     drivers = replay_functions(root)
-    for item in sorted((root / ITEMS).rglob("*.md")):
+    item_directory = root / ITEMS
+    if item_directory.resolve() == REPOSITORY_ITEMS:
+        entries = [
+            (
+                item_directory / requirement.path,
+                requirement.acceptance.splitlines(),
+                [
+                    target
+                    for condition in requirement.conditions
+                    for obs in condition.observations
+                    if obs.method == "Quint"
+                    for target in obs.targets
+                ],
+            )
+            for requirement in REQUIREMENTS
+        ]
+    else:
+        entries = []
+        for item in sorted(item_directory.rglob("*.md")):
+            lines = item.read_text(encoding="utf-8").splitlines()
+            entries.append(
+                (
+                    item,
+                    lines,
+                    [
+                        ref
+                        for line in lines
+                        if line.startswith("> Quint ")
+                        for ref in line.partition(" — ")[0].split()[2:]
+                    ],
+                )
+            )
+    for item, lines, refs in entries:
         checks = []
-        lines = item.read_text(encoding="utf-8").splitlines()
         replay_ids = defaultdict(set)
-        for line in lines:
-            if line.startswith("> Quint "):
-                for ref in line.partition(" — ")[0].split()[2:]:
-                    domain = ref.partition(".")[0]
-                    if domain in drivers:
-                        for driver in drivers[domain]:
-                            replay_ids[driver].add(ref)
-                    else:
-                        errors.append(f"{item.stem}　再生先がありません　{ref}")
+        for ref in refs:
+            domain = ref.partition(".")[0]
+            if domain in drivers:
+                for driver in drivers[domain]:
+                    replay_ids[driver].add(ref)
+            else:
+                errors.append(f"{item.stem}　再生先がありません　{ref}")
         for line in lines:
             if not line.startswith(PREFIX):
                 continue
@@ -265,13 +295,30 @@ def render(
     suite = ElementTree.Element("testsuite", name="要件別の受入テスト")
     verdicts: Counter[str] = Counter()
     failed = bool(errors)
-    source_items = {path.stem: path for path in ITEMS.rglob("*.md")}
+    models = (
+        {Path(item.path).stem: item for item in REQUIREMENTS}
+        if ITEMS.resolve() == REPOSITORY_ITEMS
+        else {}
+    )
+    source_items = {} if models else {path.stem: path for path in ITEMS.rglob("*.md")}
     for title, checks in requirements.items():
         source = source_items.get(title, ITEMS / (title + ".md"))
         criteria = []
         heading = title
         page_stem = title
-        if title in source_items:
+        if title in models:
+            model = models[title]
+            source = ITEMS / model.path
+            page_stem = model.identifier
+            heading = model.title.replace("**", "")
+            criteria = [f"業務目的　{model.purpose}", ""]
+            for condition in model.conditions:
+                criteria.extend([f"### {condition.key}", "", condition.text, ""])
+                for obs in condition.observations:
+                    targets = "、".join(f"`{target}`" for target in obs.targets)
+                    criteria.append(f"- {obs.method}　{targets}　{obs.expected}")
+                criteria.append("")
+        elif title in source_items:
             body = source.read_text(encoding="utf-8")
             if source_id := requirement_id(body):
                 page_stem = source_id
