@@ -33,7 +33,10 @@ def pytest_runtest_makereport(item, call):
                 source = Path(entry.path)
                 if source.is_relative_to(item.path.parent) and source.suffix == ".py":
                     frames.append(
-                        {"file": source.relative_to(item.path.parent).as_posix(), "line": entry.lineno + 1}
+                        {
+                            "file": source.relative_to(item.path.parent).as_posix(),
+                            "line": entry.lineno + 1,
+                        }
                     )
             if consumer := item.funcargs.get("signed_in_consumer"):
                 page, _ = consumer
