@@ -321,8 +321,8 @@
 | 同じ拡張子で混入した手書き文書、欠けた出力、本文だけを編集した出力を個別に報告する。 | — | [test_generation_rejects_extra_missing_and_edited_files](../../../tests/architecture/tools/test_generated_files.py#L40) |
 | 公開するOpenAPIをJSONで読み直し、再生成した全ポリシーと配備原本をバイト単位で照合する。 | — | [test_generated_cedar_matches_openapi](../../../tests/architecture/tools/test_generated_files.py#L50) |
 | OpenAPIの条件変更が出力に反映され、未定義の属性を使った変更では両ファイルを維持する。 | — | [test_cedar_generation_reads_conditions_and_rejects_unknown_attributes](../../../tests/architecture/tools/test_generated_files.py#L63) |
-| 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L66) |
-| 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L99) |
+| 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
+| 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
 ### バックエンド（281項目）
 
@@ -1061,7 +1061,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（267項目）
+### 開発ツール（268項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1305,6 +1305,7 @@
 | 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L436) |
 | 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L441) |
 | 分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。 | — | [test_assertions_follow_executed_branches](../../../packages/tools/tests/test_requirement_evidence.py#L475) |
+| 要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。 | — | [test_asserted_http_hides_credentials_and_preserves_response](../../../packages/tools/tests/test_requirement_evidence.py#L516) |
 | 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L61) |
 | 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L80) |
 | 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L88) |

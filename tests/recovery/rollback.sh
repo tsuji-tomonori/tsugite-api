@@ -19,7 +19,7 @@ contracts() (
     files=()
     for node in "$@"; do files+=("${node%%::*}"); done
     git -C "$root" archive HEAD -- "${files[@]}" ':(glob)packages/*/tests/conftest.py' \
-        tests/support docs/generated/sample-api | tar -x
+        tests/support packages/tools/testing/evidence_mask.py docs/generated/sample-api | tar -x
     uv run --locked --all-packages python -m pytest -q "$@" --junitxml="$reports/rollback-$label.xml"
     python3 - "$reports/rollback-$label.xml" <<'PY'
 import sys
