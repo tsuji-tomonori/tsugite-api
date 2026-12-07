@@ -145,9 +145,7 @@ def portal_cases(source):
     for row in portal_decisions():
         flags = dict(row.inputs)
         owners = [
-            owner
-            for name, owner in (("target_owner", "対象"), ("other_owner", "別組織"))
-            if flags[name]
+            owner for name, owner in (("target_owner", "対象"), ("other_owner", "別組織")) if flags[name]
         ]
         user = {
             "uid": {"type": "User", "id": "利用者"},

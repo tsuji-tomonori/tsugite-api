@@ -138,8 +138,7 @@ def test_portal_reference_rule_covers_every_action_and_attribute_boundary():
         and not row.value("target_owner")
     )
     assert all(
-        row.allowed
-        == (row.value("admin") if row.value("publication") else row.value("target_owner"))
+        row.allowed == (row.value("admin") if row.value("publication") else row.value("target_owner"))
         for row in rows
         if row.value("action") == "review_trial"
     )
