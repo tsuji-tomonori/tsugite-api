@@ -480,7 +480,7 @@
 | 共有枠で拒否した件は分単位枠を使わず、分単位枠で拒否した件も共有枠を使わない。 | — | [test_project_and_shared_limits_reserve_together](../../../packages/backend/tests/test_quint_upstream_quota.py#L106) |
 | DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。 | 最初の競合だけを再試行する<br>再試行を使い切った場合は転送しない<br>接続エラーを再試行可能な競合として扱わない | [test_reservation_retry_preserves_limits](../../../packages/backend/tests/test_quint_upstream_quota.py#L171) |
 | 旧版・新版の利用権と通知宛先を分離し、期限の瞬間から旧版だけの転送を止める。 | — | [test_version_migration_preserves_isolation](../../../packages/backend/tests/test_quint_versions.py#L69) |
-| 版移行モデルの操作をHTTPで再生し、通知、版別利用権、転送、成功記録を各状態に照合する。 | — | [test_version_trace](../../../packages/backend/tests/test_quint_versions.py#L137) |
+| 版移行モデルの操作をHTTPで再生し、通知、版別利用権、転送、成功記録を各状態に照合する。 | — | [test_version_trace](../../../packages/backend/tests/test_quint_versions.py#L141) |
 | 上流の307と転送前後の環境パスを識別し、個別パス・クエリ・資格情報を出力しない。 | — | [test_upstream_redirect_diagnostics](../../../packages/backend/tests/test_request_logs.py#L44) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L88) |
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L117) |

@@ -43,14 +43,14 @@ def versions(portal, monkeypatch):
     return old, url, legacy, new, next_url, owner, finance, next_reader
 
 
-def approve_new(portal, next_url, owner, reader, project):
+def approve_version(portal, url, owner, reader, project, environment="sandbox"):
     grant = (
         portal.post(
-            next_url + "/requests",
+            url + "/requests",
             headers=reader,
             json={
                 "project": project,
-                "environment": "sandbox",
+                "environment": environment,
                 "reason": "新版の検証",
                 "personal": False,
             },
@@ -70,7 +70,8 @@ def test_version_migration_preserves_isolation(portal, monkeypatch, versions):
     """旧版・新版の利用権と通知宛先を分離し、期限の瞬間から旧版だけの転送を止める。"""
     old, url, legacy, new, next_url, owner, finance, next_reader = versions
     second_project = "supply"
-    approve_new(portal, next_url, owner, next_reader, second_project)
+    approve_version(portal, next_url, owner, next_reader, second_project)
+    approve_version(portal, url, owner, finance, "finance", "production")
     finance_auth, test_auth = (
         invocation_headers(portal, finance),
         invocation_headers(portal, next_reader, second_project),
@@ -113,6 +114,9 @@ def test_version_migration_preserves_isolation(portal, monkeypatch, versions):
     assert portal.get(legacy, headers=finance_auth).json() == {"version": 1}
     monkeypatch.setattr(version_lifecycle, "now", lambda: deadline)
     assert portal.get(legacy, headers=finance_auth).status_code == 410
+    assert portal.get(legacy.replace("sandbox", "production"), headers=finance_auth).json() == {
+        "version": 1
+    }
     assert (
         portal.get(
             f"/api/invoke/{old}~stock-lookup/sandbox/finance/items", headers=finance_auth
@@ -122,7 +126,7 @@ def test_version_migration_preserves_isolation(portal, monkeypatch, versions):
     assert portal.get(newer.replace("finance", second_project), headers=test_auth).json() == {
         "version": 2
     }
-    assert sent == ["/items", "/new/items", "/items", "/new/items"]
+    assert sent == ["/items", "/new/items", "/items", "/items", "/new/items"]
     with Session(engine()) as db:
         assert db.scalars(select(Notice.project).where(Notice.title.endswith("の版移行"))).all() == [
             "finance"
@@ -138,9 +142,11 @@ def test_version_trace(portal, monkeypatch, versions, states):
     """版移行モデルの操作をHTTPで再生し、通知、版別利用権、転送、成功記録を各状態に照合する。"""
     old, url, legacy, new, next_url, owner, finance, supply = versions
     readers = {"finance": finance, "supply": supply}
+    approve_version(portal, url, owner, finance, "finance", "production")
+    approve_version(portal, url, owner, supply, "supply", "production")
     auth = {project: invocation_headers(portal, reader, project) for project, reader in readers.items()}
     asset_ids = {1: old, 2: new}
-    deadline = datetime.now(UTC) + timedelta(days=1)
+    anchor = datetime.now(UTC) + timedelta(days=1)
     forwarded = []
 
     def dispatch(target, method, path, query, body, headers):
@@ -151,26 +157,36 @@ def test_version_trace(portal, monkeypatch, versions, states):
     previous = states[0]
     successful = []
     for state in states:
-        instant = deadline + timedelta(microseconds=state["now"] - 2)
+        instant = anchor + timedelta(microseconds=state["now"] - 2)
         monkeypatch.setattr(version_lifecycle, "now", lambda: instant)
-        if state["announced"] and not previous["announced"]:
-            revision = portal.get(url, headers=owner).raise_for_status().json()["revision"]
-            portal.put(
-                url + "/version-retirement/sandbox",
-                headers=owner,
-                json={"successor": "stock-v2", "revision": revision, "ends_at": deadline.isoformat()},
-            ).raise_for_status()
+        for environment, field in (
+            ("sandbox", "sandboxDeadline"),
+            ("production", "productionDeadline"),
+        ):
+            if state[field] and not previous[field]:
+                revision = portal.get(url, headers=owner).raise_for_status().json()["revision"]
+                deadline = anchor + timedelta(microseconds=state[field] - 2)
+                portal.put(
+                    url + "/version-retirement/" + environment,
+                    headers=owner,
+                    json={
+                        "successor": "stock-v2",
+                        "revision": revision,
+                        "ends_at": deadline.isoformat(),
+                    },
+                ).raise_for_status()
         prior_grants = {tuple(pair["#tup"]) for pair in previous["grants"]["#set"]}
         grants = {tuple(pair["#tup"]) for pair in state["grants"]["#set"]}
-        for project, version in grants - prior_grants:
+        for project, version, environment in grants - prior_grants:
             assert version == 2
-            approve_new(portal, next_url, owner, readers[project], project)
+            approve_version(portal, next_url, owner, readers[project], project, environment)
         step = state["last"]
         if project := step["project"]:
+            environment = step["environment"]
             route = {
-                0: legacy,
-                1: f"/api/invoke/{old}~stock-lookup/sandbox/finance/items",
-                2: f"/api/invoke/{old}~stock-v2/sandbox/finance/items",
+                0: legacy.replace("/sandbox/", f"/{environment}/"),
+                1: f"/api/invoke/{old}~stock-lookup/{environment}/finance/items",
+                2: f"/api/invoke/{old}~stock-v2/{environment}/finance/items",
             }[step["requested"]]
             before = len(forwarded)
             response = portal.get(route.replace("/finance/", f"/{project}/"), headers=auth[project])
@@ -178,21 +194,27 @@ def test_version_trace(portal, monkeypatch, versions, states):
             expected = {"old": ["/items"], "new": ["/new/items"], "": []}[step["target"]]
             assert forwarded[before:] == expected
             if expected:
-                successful.append((project, asset_ids[step["resolved"]]))
+                successful.append((project, asset_ids[step["resolved"]], environment))
         with Session(engine()) as db:
             assert set(
                 db.execute(
-                    select(Access.project, Access.asset_id).where(
+                    select(Access.project, Access.asset_id, Access.environment).where(
                         Access.status == "approved",
                         Access.asset_id.in_((old, new)),
-                        Access.environment == "sandbox",
                     )
                 )
-            ) == {(project, asset_ids[version]) for project, version in grants}
+            ) == {(project, asset_ids[version], environment) for project, version, environment in grants}
+            notices = db.execute(
+                select(Notice.project, Notice.body).where(Notice.title.endswith("の版移行"))
+            )
+            assert sorted((project, body.split(" ", 1)[0]) for project, body in notices) == sorted(
+                tuple(pair["#tup"]) for pair in state["notified"]["#set"]
+            )
             assert sorted(
-                db.scalars(select(Notice.project).where(Notice.title.endswith("の版移行")))
-            ) == sorted(state["notified"]["#set"])
-            assert sorted(
-                db.execute(select(AccessLog.project, AccessLog.asset_id).where(AccessLog.status == 200))
+                db.execute(
+                    select(AccessLog.project, AccessLog.asset_id, AccessLog.environment).where(
+                        AccessLog.status == 200
+                    )
+                )
             ) == sorted(successful)
         previous = state

@@ -6078,158 +6078,579 @@ CASES: Final[dict[str, list[CaseState]]] = {
     ],
     "versionmigration.migrateTest": [
         {
-            "announced": False,
             "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
             "notified": {"#set": []},
             "now": 0,
+            "productionDeadline": 0,
+            "sandboxDeadline": 0,
         },
         {
-            "announced": True,
             "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 0,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 1,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
             "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 0,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": []},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": []},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
                 "project": "finance",
                 "requested": 0,
                 "resolved": 1,
                 "status": 200,
                 "target": "old",
             },
-            "notified": {"#set": ["finance"]},
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
             "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
         },
         {
-            "announced": True,
             "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
-            "last": {"project": "supply", "requested": 1, "resolved": 1, "status": 403, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 1,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": []},
-            "grants": {"#set": [{"#tup": ["finance", 1]}]},
-            "last": {"project": "finance", "requested": 2, "resolved": 2, "status": 403, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 1,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 1,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "supply", "requested": 2, "resolved": 2, "status": 200, "target": "new"},
-            "notified": {"#set": ["finance"]},
-            "now": 1,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 2,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "finance", "requested": 0, "resolved": 1, "status": 410, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 2,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "finance", "requested": 1, "resolved": 1, "status": 410, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 2,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "supply", "requested": 2, "resolved": 2, "status": 200, "target": "new"},
-            "notified": {"#set": ["finance"]},
-            "now": 2,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 3,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["supply", 2]}]},
-            "grants": {"#set": [{"#tup": ["finance", 1]}, {"#tup": ["supply", 2]}]},
-            "last": {"project": "finance", "requested": 0, "resolved": 1, "status": 410, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 3,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]},
             "grants": {
-                "#set": [{"#tup": ["finance", 1]}, {"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]
-            },
-            "last": {"project": "", "requested": 0, "resolved": 0, "status": 0, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 3,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]},
-            "grants": {
-                "#set": [{"#tup": ["finance", 1]}, {"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
             },
             "last": {
+                "environment": "production",
+                "project": "finance",
+                "requested": 0,
+                "resolved": 1,
+                "status": 200,
+                "target": "old",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": []},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "production",
+                "project": "supply",
+                "requested": 1,
+                "resolved": 1,
+                "status": 200,
+                "target": "old",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": []},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "supply",
+                "requested": 1,
+                "resolved": 1,
+                "status": 403,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": []},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "finance",
+                "requested": 2,
+                "resolved": 2,
+                "status": 403,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "supply",
+                "requested": 2,
+                "resolved": 2,
+                "status": 200,
+                "target": "new",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "production",
+                "project": "supply",
+                "requested": 2,
+                "resolved": 2,
+                "status": 403,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 1,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 2,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "finance",
+                "requested": 0,
+                "resolved": 1,
+                "status": 410,
+                "target": "",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 2,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "production",
+                "project": "finance",
+                "requested": 0,
+                "resolved": 1,
+                "status": 200,
+                "target": "old",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 2,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "supply",
+                "requested": 2,
+                "resolved": 2,
+                "status": 200,
+                "target": "new",
+            },
+            "notified": {"#set": [{"#tup": ["finance", "sandbox"]}]},
+            "now": 2,
+            "productionDeadline": 0,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 2,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 3,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "production",
+                "project": "finance",
+                "requested": 0,
+                "resolved": 1,
+                "status": 200,
+                "target": "old",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 3,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 4,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "production",
+                "project": "finance",
+                "requested": 1,
+                "resolved": 1,
+                "status": 410,
+                "target": "",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 4,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {"#set": [{"#tup": ["supply", 2, "sandbox"]}]},
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
+                "project": "supply",
+                "requested": 2,
+                "resolved": 2,
+                "status": 200,
+                "target": "new",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 4,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {
+                "#set": [{"#tup": ["finance", 2, "sandbox"]}, {"#tup": ["supply", 2, "sandbox"]}]
+            },
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["finance", 2, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "",
+                "project": "",
+                "requested": 0,
+                "resolved": 0,
+                "status": 0,
+                "target": "",
+            },
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
+            },
+            "now": 4,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
+        },
+        {
+            "approvals": {
+                "#set": [{"#tup": ["finance", 2, "sandbox"]}, {"#tup": ["supply", 2, "sandbox"]}]
+            },
+            "grants": {
+                "#set": [
+                    {"#tup": ["finance", 1, "production"]},
+                    {"#tup": ["finance", 1, "sandbox"]},
+                    {"#tup": ["finance", 2, "sandbox"]},
+                    {"#tup": ["supply", 1, "production"]},
+                    {"#tup": ["supply", 2, "sandbox"]},
+                ]
+            },
+            "last": {
+                "environment": "sandbox",
                 "project": "finance",
                 "requested": 2,
                 "resolved": 2,
                 "status": 200,
                 "target": "new",
             },
-            "notified": {"#set": ["finance"]},
-            "now": 3,
-        },
-        {
-            "announced": True,
-            "approvals": {"#set": [{"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]},
-            "grants": {
-                "#set": [{"#tup": ["finance", 1]}, {"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]
+            "notified": {
+                "#set": [
+                    {"#tup": ["finance", "production"]},
+                    {"#tup": ["finance", "sandbox"]},
+                    {"#tup": ["supply", "production"]},
+                ]
             },
-            "last": {"project": "supply", "requested": 0, "resolved": 1, "status": 403, "target": ""},
-            "notified": {"#set": ["finance"]},
-            "now": 3,
+            "now": 4,
+            "productionDeadline": 4,
+            "sandboxDeadline": 2,
         },
     ],
 }
