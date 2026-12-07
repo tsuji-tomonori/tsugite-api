@@ -67,9 +67,7 @@ class ObservedTrace(list[ObservedState]):
                 if dict.get(before, key) != dict.get(state, key)
             }
             witnesses = (
-                changed | {"operation", "outcome", "response"}
-                if changed
-                else set(dict.keys(state))
+                changed | {"operation", "outcome", "response"} if changed else set(dict.keys(state))
             )
             observed = witnesses & state.reads
             if not observed:
