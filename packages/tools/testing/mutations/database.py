@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "table-crud",
+        "公開審査だけを公開版の保存前に部分確定する",
+        "packages/backend/src/app/apis/provider/publish.py",
+        "        classify_publication(db, a)",
+        "        db.commit()\n        classify_publication(db, a)",
+        "packages/backend/tests/test_product_offers.py::test_publication_transaction_can_retry_after_failure[release]",
+    ),
+    Mutation(
         "sql-injection",
         "SQLiteの検索条件をバインドから文字列補間に変える",
         "packages/sample_api/src/sample_api/apis/warehouse_stock.py",

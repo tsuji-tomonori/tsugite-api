@@ -10,12 +10,13 @@ import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
 from packages.tools.design.policies import policies
-from packages.tools.design.requirement_model import REQUIREMENTS
+from packages.tools.design.requirement_model import REQUIREMENTS, RequirementSource
 from packages.tools.design.requirements import REPOSITORY_ITEMS, requirement_id
 from packages.tools.testing.evidence_mask import mask_tree
 
@@ -272,6 +273,52 @@ def outcome_priority(case: ElementTree.Element, shot: str) -> int:
     return 0
 
 
+def node_anchor(node: str) -> str:
+    return "test-" + sha256(node.encode()).hexdigest()[:16]
+
+
+def condition_evidence(
+    model: RequirementSource, results: dict[str, set[str]]
+) -> tuple[list[str], list[str]]:
+    """要件内で観測対象を実行したテストへ結び、未実行・誤対応を明示する。"""
+    targets: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for node in results:
+        function, _, case = node.partition("::")[2].partition("[")
+        targets["実装検証", function].add(node)
+        if case.endswith("]"):
+            targets["Quint", case[:-1]].add(node)
+    lines = [f"業務目的　{model.purpose}", ""]
+    missing = []
+    conditions_by_node: dict[str, set[str]] = defaultdict(set)
+    for condition in model.conditions:
+        lines.extend([f"### {condition.key}", "", condition.text, ""])
+        for obs in condition.observations:
+            lines.append(f"- {obs.method}　{obs.expected}")
+            for target in obs.targets:
+                nodes = sorted(targets[obs.method, target])
+                if not nodes or (
+                    obs.method == "実装検証" and len({node.split("[", 1)[0] for node in nodes}) != 1
+                ):
+                    message = f"{model.identifier} {condition.key} の検証先を特定できません　{target}"
+                    missing.append(message)
+                    lines.append(f"  - {message}")
+                    continue
+                for node in nodes:
+                    conditions_by_node[node].add(condition.key)
+                    status = "・".join(sorted(results[node]))
+                    lines.append(f"  - [`{node}`](#{node_anchor(node)})　{status}")
+            if obs.expected.startswith("運用実測："):
+                lines.append(
+                    "- 運用実績　PRの受入試験では未判定。対象月の試行記録と確定請求を別途集計する。"
+                )
+        lines.append("")
+    lines.extend(["### テストから受入条件を引く", ""])
+    for node in sorted(results):
+        links = "、".join(f"[{key}](#{key.lower()})" for key in sorted(conditions_by_node[node]))
+        lines.append(f"- [`{node}`](#{node_anchor(node)})　{links or '要件単位の受入テスト'}")
+    return lines, missing
+
+
 def render(
     requirements: dict[str, list[Check]],
     cases: dict[str, list[ElementTree.Element]],
@@ -311,15 +358,6 @@ def render(
             source = ITEMS / model.path
             page_stem = model.identifier
             heading = model.title.replace("**", "")
-            criteria = [f"業務目的　{model.purpose}", ""]
-            for condition in model.conditions:
-                criteria.extend([f"### {condition.key}", "", condition.text, ""])
-                for obs in condition.observations:
-                    targets = "、".join(f"`{target}`" for target in obs.targets)
-                    criteria.append(f"- {obs.method}　{targets}　{obs.expected}")
-                    if obs.expected.startswith("運用実測："):
-                        criteria.append("- 運用実績　PRの受入試験では未判定。対象月の試行記録と確定請求を別途集計する。")
-                criteria.append("")
         elif title in source_items:
             body = source.read_text(encoding="utf-8")
             if source_id := requirement_id(body):
@@ -332,13 +370,19 @@ def render(
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
         statuses = []
+        results_by_node: dict[str, set[str]] = {}
         for check in sorted(checks, key=lambda entry: not entry.shot):
+            if check.node not in results_by_node:
+                rows.extend([f'<a id="{node_anchor(check.node)}"></a>', ""])
+                results_by_node[check.node] = set()
+            start = len(statuses)
             scheduled = check.suite in selected and not (
                 portal_only and check.suite == AWS and not check.node.endswith("::test_cognito_browser")
             )
             replay_required = replay is not None and "[" in check.node
             if not scheduled and not replay_required:
                 statuses.append("対象外")
+                results_by_node[check.node].add("対象外")
                 rows.append(f"- 差分CIの対象外　`{check.node}`")
                 continue
             results = cases.get(check.node, []) if scheduled else []
@@ -436,6 +480,12 @@ def render(
                 if detail:
                     rows.extend([detail, ""])
                 statuses.append(status)
+            results_by_node[check.node].update(statuses[start:])
+        if title in models:
+            criteria, missing = condition_evidence(models[title], results_by_node)
+            if missing:
+                statuses.append("対応不足")
+                rows.extend(missing)
         if any(s in {"失敗", "エラー"} for s in statuses):
             verdict = "不合格"
             failed = True

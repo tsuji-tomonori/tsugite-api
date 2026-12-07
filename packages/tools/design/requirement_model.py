@@ -1223,6 +1223,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         "実装検証",
                         (
                             "test_unexecuted_requirement_fails",
+                            "test_acceptance_targets_link_to_exact_results",
                             "test_required_browser_capture",
                             "test_evidence_links_verified_requirement",
                         ),
@@ -1291,7 +1292,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
+- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
 
@@ -1305,6 +1307,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_required_parameter_ids_survive_collection_changes`
 
 ### 変更履歴
+
+- 2026-12-07 受入条件の観測先と実際のテスト結果を双方向に結び、他のテストしか成功していない場合を未完了とする。
 
 - 2026-11-25 #26・#59・#61 を踏まえ、マージ時点の要件原本と保存された証跡を相互にたどるため。
 - 2026-11-25 開発ツールとアーキテクチャテストをパッケージ構成に合わせて移設したため、受入テストの参照先を更新した。
@@ -5044,6 +5048,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_user_flow",
                             "test_failed_probe_keeps_draft",
+                            "test_publication_transaction_can_retry_after_failure",
                             "test_cognito_browser",
                             "test_registration_validation",
                         ),
@@ -5079,7 +5084,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_product_offers.py::test_publication_transaction_can_retry_after_failure`　必須条件 `publication.approve` `release` `publish`
+- 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
@@ -5097,6 +5103,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続を確認せずに公開する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 公開承認の審査・仕様版・掲載の各書込み後に障害を注入し、全表の変更が戻り、同じ承認を再送して一度だけ公開できることを検証する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 

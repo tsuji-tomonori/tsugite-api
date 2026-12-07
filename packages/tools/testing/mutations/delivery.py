@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "item-evidence",
+        "別テストの成功で受入条件の対応不足を見逃す",
+        "packages/tools/testing/requirement_evidence.py",
+        'statuses.append("対応不足")',
+        'statuses.append("成功")',
+        "packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results",
+    ),
+    Mutation(
         "performance-budget",
         "一回でも速ければ性能改善と判定する",
         "packages/tools/operations/compare_generation.py",

@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+import pytest
+
 from packages.backend.tests.test_org_access import setup_people
 from tests.support.catalog import FORM, headers, invocation_headers, publish_asset
 
@@ -152,3 +154,71 @@ def test_internal_path_item_reference_is_invokable(portal):
     }
     assert operation_template(spec, "GET", "/two") == "/two"
     assert {"GET /one", "GET /two"} <= entries(spec).keys()
+
+
+@pytest.mark.parametrize(
+    "checkpoint",
+    [
+        pytest.param(
+            "publication.approve", marks=pytest.mark.case_detail("審査の監査行を書いた直後に失敗する。")
+        ),
+        pytest.param("release", marks=pytest.mark.case_detail("新しい公開版を書いた直後に失敗する。")),
+        pytest.param(
+            "publish", marks=pytest.mark.case_detail("掲載状態と監査行を書いた直後に失敗する。")
+        ),
+    ],
+)
+def test_publication_transaction_can_retry_after_failure(portal, monkeypatch, checkpoint):
+    """審査・公開版・掲載の各書込後に例外があっても全表が元に戻り、同じ申請を一度だけ確定できる。"""
+    from app.apis.provider import publish
+
+    from tests.support.table_crud import snapshot
+
+    owner, reviewer = headers(portal, "provider"), headers(portal, "admin")
+    asset = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()["id"]
+    url = f"/api/apis/{asset}"
+    pending = portal.put(url + "/publication", params={"published": True}, headers=owner)
+    body = {
+        "approved": True,
+        "revision": pending.raise_for_status().json()["revision"],
+        "reason": "確認済み",
+    }
+    before = snapshot()
+
+    def decide():
+        return portal.post(url + "/publication-decisions", headers=reviewer, json=body)
+
+    record_event = publish.event
+    record_release = publish.record_release
+
+    interruptions = []
+
+    def interrupt(db):
+        db.flush()
+        interruptions.append(checkpoint)
+        raise RuntimeError("公開確定前の障害")
+
+    def observe_event(db, request, actor, row, action, *args, **kwargs):
+        record_event(db, request, actor, row, action, *args, **kwargs)
+        if action == checkpoint:
+            interrupt(db)
+
+    def observe_release(db, row):
+        record_release(db, row)
+        if checkpoint == "release":
+            interrupt(db)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(publish, "event", observe_event)
+        patch.setattr(publish, "record_release", observe_release)
+        assert decide().status_code == 500
+        assert interruptions == [checkpoint]
+    assert snapshot() == before, "公開確定前の例外で業務データが部分確定した"
+    assert decide().raise_for_status().json()["published"]
+    after = snapshot()
+    assert set(after["spec_releases"]) - set(before["spec_releases"]) == {(asset, 1)}
+    assert sorted(
+        row["action"] for key, row in after["audit_events"].items() if key not in before["audit_events"]
+    ) == ["publication.approve", "publish"]
+    assert decide().status_code == 409
+    assert snapshot() == after, "同じ承認の再送で業務データが変化した"

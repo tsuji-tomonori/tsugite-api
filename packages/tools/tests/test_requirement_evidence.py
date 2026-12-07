@@ -464,3 +464,37 @@ def test_http_capture_pairs_each_response_with_its_request():
 def test_complete_gate_rejects_excluded_suite(tmp_path):
     """必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。"""
     assert not render({"配備条件": [CHECK]}, {}, [], tmp_path, tmp_path, [], require_all=True)
+
+
+def test_acceptance_targets_link_to_exact_results(tmp_path, monkeypatch):
+    """同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。"""
+    from dataclasses import replace
+
+    from packages.tools.design.policies import Observation, Policy
+
+    model = replace(
+        requirement_evidence.REQUIREMENTS[0],
+        path="照合.md",
+        conditions=(
+            Policy(
+                "AC-01",
+                "状態を照合する。",
+                (Observation("実装検証", ("test_policy",), "確定した状態を照合する。"),),
+            ),
+        ),
+    )
+    monkeypatch.setattr(requirement_evidence, "REQUIREMENTS", (model,))
+    case = ElementTree.fromstring(
+        '<testcase name="test_policy"><properties><property name="observation" value="業務結果を確認"/>'
+        "</properties></testcase>"
+    )
+    assert render({"照合": [CHECK]}, {CASE: [case]}, {CHECK.suite}, tmp_path, tmp_path, [])
+    page = tmp_path / "items" / f"{model.identifier}.md"
+    body = page.read_text()
+    anchor = requirement_evidence.node_anchor(CASE)
+    assert f"#{anchor})　成功" in body and f'id="{anchor}"' in body
+    unrelated = replace(CHECK, node=CASE.replace("test_policy", "test_unrelated"))
+    assert not render(
+        {"照合": [unrelated]}, {unrelated.node: [case]}, {CHECK.suite}, tmp_path, tmp_path, []
+    )
+    assert "検証未完了" in page.read_text() and "検証先を特定できません" in page.read_text()
