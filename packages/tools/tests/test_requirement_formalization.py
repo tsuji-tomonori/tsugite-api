@@ -16,6 +16,8 @@ from packages.tools.design.requirement_formalization import (
     formalizations,
     invocation_decisions,
     portal_decisions,
+    quality_counterexamples,
+    render_quality_report,
     render_report,
     validate_decisions,
 )
@@ -187,3 +189,26 @@ def test_requirement_quality_rejects_empty_or_incomplete_classification():
     incomplete = replace(condition, observations=())
     with pytest.raises(ValueError, match="固定ID・業務規則・検証先"):
         replace(source, conditions=(incomplete,))
+
+
+def test_quality_counterexamples_cover_priority_domains():
+    """利用権・承認・認可の確定違反を具体的な入力付きで生成する。"""
+    findings = quality_counterexamples()
+    assert [item.identifier for item in findings] == [
+        "invocation.contradiction",
+        "invocation.missing-environment",
+        "invocation.vacuous-deny",
+        "invocation.environment-interference",
+        "invocation.ignores-stop",
+        "approval.accepts-self",
+        "portal.owner-reviews-publication",
+    ]
+    assert {item.domain for item in findings} == {"利用権", "承認", "ポータル認可"}
+    assert all(item.counterexample and not item.decision_required for item in findings)
+
+    report = render_quality_report(findings)
+    assert "確定違反 7件、要件判断待ち 0件" in report
+    assert "未知の業務目的が完全であることは保証しない" in report
+    assert all(item.identifier in report for item in findings)
+    if destination := os.getenv("FORMAL_QUALITY_REPORT"):
+        Path(destination).write_text(report, encoding="utf-8")

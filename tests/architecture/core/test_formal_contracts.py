@@ -114,6 +114,7 @@ def test_verify_runs_models_and_replays():
     assert {
         "artifacts/formal/replay.xml",
         "artifacts/formal/classification.md",
+        "artifacts/formal/requirement-quality.md",
         "docs/generated/formal/domains.md",
         "packages/tools/design/formal_case_model.py",
         "tests/formal/*.qnt",
@@ -142,6 +143,7 @@ def test_verify_runs_models_and_replays():
         'python3 tests/formal/document.py --quint "$quint" --check',
         "-m tests.formal.generate",
         'FORMAL_CLASSIFICATION_REPORT="$out/classification.md"',
+        'FORMAL_QUALITY_REPORT="$out/requirement-quality.md"',
         "--backend=tlc --invariant=safe",
         "packages/backend/tests/test_quint",
     ):

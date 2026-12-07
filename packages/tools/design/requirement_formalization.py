@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import product
 
@@ -15,6 +15,31 @@ class VerificationKind(StrEnum):
 
     FINITE_MODEL = "有限状態モデル"
     EXECUTABLE_CONTRACT = "実装適合性"
+
+
+class ViolationKind(StrEnum):
+    """要件品質の違反を区別する。"""
+
+    UNREACHABLE = "到達不能"
+    CONTRADICTION = "矛盾"
+    MISSING_BOUNDARY = "未分類境界"
+    VACUITY = "空虚"
+    INTERFERENCE = "環境間干渉"
+    REFERENCE_MISMATCH = "参照規則不一致"
+
+
+class QualityViolation(ValueError):
+    """具体的な反例を持つ要件品質違反。"""
+
+    def __init__(
+        self,
+        kind: ViolationKind,
+        message: str,
+        counterexample: tuple[tuple[str, object], ...] = (),
+    ) -> None:
+        super().__init__(message)
+        self.kind = kind
+        self.counterexample = counterexample
 
 
 @dataclass(frozen=True)
@@ -91,6 +116,19 @@ class Decision:
 
     def value(self, name: str) -> object:
         return dict(self.inputs)[name]
+
+
+@dataclass(frozen=True)
+class QualityFinding:
+    """注入した違反から得た決定的な反例。"""
+
+    identifier: str
+    requirement: str
+    domain: str
+    violation: ViolationKind
+    scope: str
+    counterexample: tuple[tuple[str, object], ...]
+    decision_required: bool = False
 
 
 @dataclass(frozen=True)
@@ -311,25 +349,219 @@ def validate_decisions(
     """矛盾、未分類境界、空虚な決定、環境間干渉を拒否する。"""
     rows = tuple(decisions)
     if not rows:
-        raise ValueError("到達可能な正常系がありません")
+        raise QualityViolation(ViolationKind.UNREACHABLE, "到達可能な正常系がありません")
     outcomes: dict[tuple[tuple[str, object], ...], bool] = {}
     for row in rows:
         if row.inputs in outcomes and outcomes[row.inputs] != row.allowed:
-            raise ValueError(f"同じ入力に矛盾した決定があります: {row.inputs}")
+            raise QualityViolation(
+                ViolationKind.CONTRADICTION,
+                f"同じ入力に矛盾した決定があります: {row.inputs}",
+                row.inputs,
+            )
         outcomes[row.inputs] = row.allowed
     for name, expected in boundaries.items():
         actual = {row.value(name) for row in rows}
         if actual != expected:
-            raise ValueError(f"{name} の境界が未分類です: {expected - actual}")
+            missing = tuple(sorted(expected - actual, key=repr))
+            raise QualityViolation(
+                ViolationKind.MISSING_BOUNDARY,
+                f"{name} の境界が未分類です: {missing}",
+                ((name, missing),),
+            )
     if {row.allowed for row in rows} != {False, True}:
-        raise ValueError("許可または禁止が空虚です")
+        raise QualityViolation(
+            ViolationKind.VACUITY,
+            "許可または禁止が空虚です",
+            (("allowed", tuple(sorted({row.allowed for row in rows}))),),
+        )
 
     groups: dict[tuple[tuple[str, object], ...], set[bool]] = defaultdict(set)
     for row in rows:
         key = tuple(item for item in row.inputs if item[0] not in isolation)
         groups[key].add(row.allowed)
     if conflicting := [key for key, values in groups.items() if len(values) != 1]:
-        raise ValueError(f"他環境の状態が決定へ干渉しています: {conflicting[0]}")
+        raise QualityViolation(
+            ViolationKind.INTERFERENCE,
+            f"他環境の状態が決定へ干渉しています: {conflicting[0]}",
+            conflicting[0],
+        )
+
+
+def validate_reference(
+    expected: Iterable[Decision],
+    actual: Iterable[Decision],
+) -> None:
+    """独立参照規則と候補規則の最初の不一致を反例として返す。"""
+    expected_rows = {row.inputs: row.allowed for row in expected}
+    actual_rows = {row.inputs: row.allowed for row in actual}
+    if expected_rows.keys() != actual_rows.keys():
+        missing = tuple(sorted(expected_rows.keys() - actual_rows.keys(), key=repr))
+        counterexample = missing[0] if missing else ()
+        raise QualityViolation(
+            ViolationKind.MISSING_BOUNDARY,
+            "参照規則の入力境界が候補規則にありません",
+            counterexample,
+        )
+    for inputs, allowed in expected_rows.items():
+        if actual_rows[inputs] != allowed:
+            raise QualityViolation(
+                ViolationKind.REFERENCE_MISMATCH,
+                f"参照規則と異なる決定です: {inputs}",
+                inputs,
+            )
+
+
+def _invocation_without_stop(**inputs: bool) -> bool:
+    return inputs["approved"] and inputs["audience"] and (inputs["member"] or inputs["personal"])
+
+
+def _approval_accepts_self(
+    state: ApprovalState,
+    node: int,
+    *,
+    self_decision: bool,
+    foreign_completed: bool = False,
+) -> bool:
+    _ = self_decision, foreign_completed
+    if state.finished:
+        return False
+    if node == 0:
+        return not state.first
+    if node == 1:
+        return state.required and not state.second
+    if node == 2:
+        return state.first and (state.second or not state.required)
+    return False
+
+
+def _portal_lets_owner_review_publication(action: str, **inputs: bool) -> bool:
+    if action == "review_trial":
+        return inputs["target_owner"]
+    return portal_allowed(action, **inputs)
+
+
+def _finding(
+    identifier: str,
+    requirement: str,
+    domain: str,
+    scope: str,
+    expected: ViolationKind,
+    check: Callable[[], None],
+) -> QualityFinding:
+    try:
+        check()
+    except QualityViolation as violation:
+        if violation.kind != expected:
+            raise AssertionError(
+                f"{identifier} は {expected.value} ではなく {violation.kind.value} を検出しました"
+            ) from violation
+        return QualityFinding(
+            identifier,
+            requirement,
+            domain,
+            violation.kind,
+            scope,
+            violation.counterexample,
+        )
+    raise AssertionError(f"{identifier} の違反を検出できませんでした")
+
+
+def quality_counterexamples() -> tuple[QualityFinding, ...]:
+    """利用権・承認・ポータル認可の品質違反と最小反例を生成する。"""
+    invocation = invocation_decisions()
+    first = invocation[0]
+    foreign = next(row for row in invocation if row.value("foreign_approved") is True)
+    return (
+        _finding(
+            "invocation.contradiction",
+            "REQ-027/AC-01",
+            "利用権",
+            "同じ入力に許可と拒否を定義した場合",
+            ViolationKind.CONTRADICTION,
+            lambda: validate_decisions(
+                (*invocation, replace(first, allowed=not first.allowed)),
+                boundaries=INVOCATION_BOUNDARIES,
+                isolation=frozenset({"foreign_approved"}),
+            ),
+        ),
+        _finding(
+            "invocation.missing-environment",
+            "REQ-027/AC-01",
+            "利用権",
+            "productionの入力を分類しなかった場合",
+            ViolationKind.MISSING_BOUNDARY,
+            lambda: validate_decisions(
+                tuple(row for row in invocation if row.value("environment") == "sandbox"),
+                boundaries=INVOCATION_BOUNDARIES,
+                isolation=frozenset({"foreign_approved"}),
+            ),
+        ),
+        _finding(
+            "invocation.vacuous-deny",
+            "REQ-027/AC-01",
+            "利用権",
+            "全入力を拒否して許可規則を空虚にした場合",
+            ViolationKind.VACUITY,
+            lambda: validate_decisions(
+                tuple(replace(row, allowed=False) for row in invocation),
+                boundaries=INVOCATION_BOUNDARIES,
+                isolation=frozenset({"foreign_approved"}),
+            ),
+        ),
+        _finding(
+            "invocation.environment-interference",
+            "REQ-027/AC-01",
+            "利用権",
+            "他環境の承認状態で決定を変えた場合",
+            ViolationKind.INTERFERENCE,
+            lambda: validate_decisions(
+                tuple(
+                    replace(row, allowed=not row.allowed) if row == foreign else row
+                    for row in invocation
+                ),
+                boundaries=INVOCATION_BOUNDARIES,
+                isolation=frozenset({"foreign_approved"}),
+            ),
+        ),
+        _finding(
+            "invocation.ignores-stop",
+            "REQ-027/AC-01",
+            "利用権",
+            "停止状態を参照しない候補規則",
+            ViolationKind.REFERENCE_MISMATCH,
+            lambda: validate_reference(invocation, invocation_decisions(_invocation_without_stop)),
+        ),
+        _finding(
+            "approval.accepts-self",
+            "REQ-106/AC-01",
+            "承認",
+            "申請者本人を拒否しない候補規則",
+            ViolationKind.REFERENCE_MISMATCH,
+            lambda: validate_reference(approval_decisions(), approval_decisions(_approval_accepts_self)),
+        ),
+        _finding(
+            "portal.owner-reviews-publication",
+            "REQ-025/AC-03",
+            "ポータル認可",
+            "公開審査を商品所有者にも許可する候補規則",
+            ViolationKind.REFERENCE_MISMATCH,
+            lambda: validate_reference(
+                portal_decisions(),
+                portal_decisions(_portal_lets_owner_review_publication),
+            ),
+        ),
+    )
+
+
+INVOCATION_BOUNDARIES: Mapping[str, frozenset[object]] = {
+    "environment": frozenset({"sandbox", "production"}),
+    "foreign_approved": frozenset({False, True}),
+    "approved": frozenset({False, True}),
+    "member": frozenset({False, True}),
+    "personal": frozenset({False, True}),
+    "audience": frozenset({False, True}),
+    "stopped": frozenset({False, True}),
+}
 
 
 def render_report(items: Iterable[Formalization]) -> str:
@@ -350,4 +582,29 @@ def render_report(items: Iterable[Formalization]) -> str:
     for item in rows:
         targets = "<br>".join(f"`{target}`" for target in item.targets)
         lines.append(f"| {item.identifier} | {item.kind.value} | {targets} | {item.reason} |")
+    return "\n".join(lines) + "\n"
+
+
+def render_quality_report(findings: Iterable[QualityFinding]) -> str:
+    """反例・適用範囲・判断待ちを閲覧用Markdownへ変換する。"""
+    rows = tuple(findings)
+    waiting = sum(item.decision_required for item in rows)
+    lines = [
+        "<!-- Generated by packages/tools/design/requirement_formalization.py. -->",
+        "",
+        "# 要件品質の反例",
+        "",
+        f"確定違反 {len(rows) - waiting}件、要件判断待ち {waiting}件。",
+        "未知の業務目的が完全であることは保証しない。ここでは列挙した入力境界だけを検査する。",
+        "",
+        "| ID | 要件 | 領域 | 違反 | 適用範囲 | 反例 | 判断待ち |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for item in rows:
+        counterexample = "<br>".join(f"`{name}={value!r}`" for name, value in item.counterexample)
+        lines.append(
+            f"| {item.identifier} | {item.requirement} | {item.domain} | "
+            f"{item.violation.value} | {item.scope} | {counterexample or '入力なし'} | "
+            f"{'はい' if item.decision_required else 'いいえ'} |"
+        )
     return "\n".join(lines) + "\n"
