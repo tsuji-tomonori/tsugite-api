@@ -1340,6 +1340,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""全要件について、関係者と達成したいこと、業務目的、受入条件、形式モデルまたは実装検証の対象、実行した観測結果を双方向にたどれるようにする。無関係なテスト、未実行、対象範囲の欠落、判断待ち、適用外を確認済みに数えない。適用外には実行計画上の理由を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_business_purpose_scope_covers_all_requirements_and_conditions",
+                            "test_trace_rejects_unrelated_missing_and_pending_evidence",
+                            "test_improved_requirements_keep_actor_purpose_scope_and_observation",
+                            "test_business_traceability_is_published_with_requirement_evidence",
+                        ),
+                        r"""Python要件正本とJUnitの指定済み観測だけから、全要件の業務目的レビュー範囲と要件別の達成判定を生成する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
@@ -1354,9 +1370,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_links_verified_requirement`
 
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_required_parameter_ids_survive_collection_changes`
+- 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_purpose_scope_covers_all_requirements_and_conditions`
+- 受入テスト `packages/tools/tests/test_business_traceability.py::test_trace_rejects_unrelated_missing_and_pending_evidence`
+- 受入テスト `packages/tools/tests/test_business_traceability.py::test_improved_requirements_keep_actor_purpose_scope_and_observation`
+- 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
 
+- 2026-12-08 AC-07 全要件の関係者・業務目的・成功条件・検証対象・観測結果を双方向に結び、欠測・判断待ち・適用外を達成と区別する。
 - 2026-12-08 AC-04・AC-06 準備通信を検証結果と取り違えず、実行したアサーションをケース単位で読めるようにする。
 - 2026-12-07 受入条件の観測先と実際のテスト結果を双方向に結び、他のテストしか成功していない場合を未完了とする。
 
@@ -1959,6 +1980,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-01 規則変更なし：REQ-082 AC-07を反映し、全250受入条件のうち91件を有限状態モデル、159件を実装適合性として照合する。
 
 - 2026-12-08 AC-01 規則変更なし：REQ-078 AC-06を反映し、全249受入条件のうち91件を有限状態モデル、158件を実装適合性として照合する。
 

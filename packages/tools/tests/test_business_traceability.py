@@ -1,0 +1,134 @@
+"""業務目的から受入条件と観測結果までの追跡を検査する。"""
+
+import os
+from pathlib import Path
+
+import yaml
+
+from packages.tools.design.business_traceability import (
+    TraceVerdict,
+    purpose_scope,
+    render_scope,
+    trace_requirement,
+)
+from packages.tools.design.requirement_model import REQUIREMENTS
+
+
+def _requirement(identifier):
+    return next(item for item in REQUIREMENTS if item.identifier == identifier)
+
+
+def _successful_results(requirement):
+    results = {}
+    for condition in requirement.conditions:
+        for observation in condition.observations:
+            for target in observation.targets:
+                suffix = f"[{target}]" if observation.method == "Quint" else ""
+                results[f"tests/{requirement.identifier}/{target}::{target}{suffix}"] = {"成功"}
+    return results
+
+
+def test_business_purpose_scope_covers_all_requirements_and_conditions():
+    """全要件の関係者・目的・成功条件をレビュー対象にし、運用判断待ちを分ける。"""
+    scope = purpose_scope()
+    assert (
+        scope.requirements,
+        scope.conditions,
+        scope.confirmed,
+        scope.waiting,
+        scope.not_applicable,
+        scope.operational_waiting,
+    ) == (98, 250, 98, 0, 0, 1)
+    assert {trace.requirement.identifier for trace in scope.traces} == {
+        item.identifier for item in REQUIREMENTS
+    }
+    assert all(
+        trace.stakeholder and trace.outcome and trace.requirement.purpose for trace in scope.traces
+    )
+
+    report = render_scope(scope)
+    assert "対象 98要件・250受入条件" in report
+    assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
+    assert "運用実績の判断待ち 1条件" in report
+    assert all(identifier in report for identifier in ("REQ-021", "REQ-033", "REQ-056", "REQ-091"))
+    if destination := os.getenv("BUSINESS_TRACEABILITY_REPORT"):
+        Path(destination).write_text(report, encoding="utf-8")
+
+
+def test_trace_rejects_unrelated_missing_and_pending_evidence():
+    """無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。"""
+    positive = _requirement("REQ-056")
+    results = _successful_results(positive)
+    assert trace_requirement(positive, results).verdict == TraceVerdict.CONFIRMED
+
+    first = next(iter(results))
+    missing = dict(results)
+    del missing[first]
+    assert trace_requirement(positive, missing).verdict == TraceVerdict.INCOMPLETE
+    assert (
+        trace_requirement(positive, {"tests/other.py::test_unrelated": {"成功"}}).verdict
+        == TraceVerdict.INCOMPLETE
+    )
+
+    outside = {node: {"対象外"} for node in results}
+    trace = trace_requirement(positive, outside)
+    assert trace.verdict == TraceVerdict.NOT_APPLICABLE
+    assert all(
+        "実行計画の対象外" in row.reason
+        for condition in trace.conditions
+        for row in condition.observations
+    )
+
+    operational = _requirement("REQ-091")
+    operational_trace = trace_requirement(operational, _successful_results(operational))
+    assert operational_trace.verdict == TraceVerdict.WAITING
+    assert (
+        next(
+            row.verdict
+            for condition in operational_trace.conditions
+            if condition.condition.key == "AC-10"
+            for row in condition.observations
+        )
+        == TraceVerdict.WAITING
+    )
+
+
+def test_improved_requirements_keep_actor_purpose_scope_and_observation():
+    """正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。"""
+    traces = {
+        identifier: trace_requirement(
+            _requirement(identifier), _successful_results(_requirement(identifier))
+        )
+        for identifier in ("REQ-021", "REQ-033", "REQ-056", "REQ-091")
+    }
+    assert traces["REQ-056"].stakeholder == "監査担当"
+    assert traces["REQ-091"].stakeholder == "運用担当者"
+    assert all(trace.requirement.purpose and trace.conditions for trace in traces.values())
+    assert all(
+        observation.nodes
+        for trace in traces.values()
+        for condition in trace.conditions
+        for observation in condition.observations
+    )
+    assert traces["REQ-021"].verdict == traces["REQ-033"].verdict == TraceVerdict.CONFIRMED
+    assert traces["REQ-091"].verdict == TraceVerdict.WAITING
+
+
+def test_business_traceability_is_published_with_requirement_evidence():
+    """同じコミットの全要件追跡表を要件別証跡と一緒に公開する。"""
+    root = Path(__file__).resolve().parents[3]
+    workflow = yaml.safe_load((root / ".github/workflows/check.yml").read_text(encoding="utf-8"))
+    jobs = workflow["jobs"]
+    aggregate = jobs["test"]
+    commands = "\n".join(step.get("run", "") for step in aggregate["steps"])
+    assert (
+        'cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/'
+        in commands
+    )
+    assert "cp artifacts/formal/business-traceability.md evidence/business-traceability.md" in commands
+    upload = next(
+        step["with"]["path"]
+        for step in aggregate["steps"]
+        if step.get("with", {}).get("name") == "requirement-evidence"
+    )
+    assert "evidence/business-traceability.md" in upload.splitlines()
