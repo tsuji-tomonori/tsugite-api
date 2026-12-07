@@ -1061,7 +1061,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（261項目）
+### 開発ツール（263項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1202,6 +1202,8 @@
 | AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。 | — | [test_documentation_fills_missing_nested_descriptions](../../../packages/tools/tests/test_infrastructure_docs.py#L192) |
 | 直接変更とマージを一度ずつ数え、変更した条件と削除直前に読めた原本を表示する。 | — | [test_first_parent_changes_and_deleted_requirement](../../../packages/tools/tests/test_integration_history.py#L28) |
 | 識別子導入前の原本を区別し、履歴を途中まで取得した作業ツリーで全件とは判定しない。 | — | [test_pre_identifier_and_incomplete_checkout](../../../packages/tools/tests/test_integration_history.py#L57) |
+| 固定AC導入後の業務実装変更だけを更新漏れとし、コメント変更は除外する。 | — | [test_semantic_runtime_change_without_requirement_is_unresolved](../../../packages/tools/tests/test_integration_history.py#L77) |
+| 業務実装と固定ACを同じ統合差分で変えた場合は整合と判定する。 | — | [test_semantic_runtime_change_with_requirement_is_aligned](../../../packages/tools/tests/test_integration_history.py#L103) |
 | 二件のIssueが同じ失敗から回復し、既存の成功を維持する候補だけを採用する。 | — | [test_accepts_shared_reproduction](../../../packages/tools/tests/test_issue_feedback.py#L8) |
 | 対象が直っても元の成功が失敗や未実行になった場合は候補を棄却する。 | — | [test_rejects_lost_success](../../../packages/tools/tests/test_issue_feedback.py#L27) |
 | 再現失敗・既存の成功・一意なケース識別子が欠ける証跡を拒否する。 | — | [test_requires_comparable_observations](../../../packages/tools/tests/test_issue_feedback.py#L35) |

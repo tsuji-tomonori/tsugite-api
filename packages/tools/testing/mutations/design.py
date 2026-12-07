@@ -189,6 +189,22 @@ MUTATIONS = (
     ),
     Mutation(
         "operation-requirements",
+        "業務実装の構文差分を影響なしにする",
+        "packages/tools/design/integration_history.py",
+        "return python_structure(change.previous) != python_structure(change.current)",
+        "return False",
+        "packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_without_requirement_is_unresolved",
+    ),
+    Mutation(
+        "operation-requirements",
+        "全履歴監査の未解決差分を成功にする",
+        "packages/tools/design/integration_history.py",
+        'if "未解決 0件。" not in report:',
+        "if False:",
+        "packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_without_requirement_is_unresolved",
+    ),
+    Mutation(
+        "operation-requirements",
         "二つ目の公開操作の要件が欠けても許可する",
         "packages/tools/design/operation_requirements.py",
         "missing = expected - covered",

@@ -72,3 +72,52 @@ def test_pre_identifier_and_incomplete_checkout(tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match="初回コミット"):
         audit.render("HEAD", "https://example.invalid")
+
+
+def test_semantic_runtime_change_without_requirement_is_unresolved(tmp_path, monkeypatch):
+    """固定AC導入後の業務実装変更だけを更新漏れとし、コメント変更は除外する。"""
+    requirement = repository(tmp_path, monkeypatch)
+    source = Path("packages/backend/src/app/core.py")
+    source.parent.mkdir(parents=True)
+    source.write_text('"""説明"""\nVALUE = 1\n', encoding="utf-8")
+    requirement.write_text(
+        requirement.read_text(encoding="utf-8").replace("test_a", "test_added"),
+        encoding="utf-8",
+    )
+    audit.git("add", ".")
+    audit.git("commit", "-qm", "実装を追加")
+    source.write_text('"""説明を更新"""\nVALUE = 1  # 補足\n', encoding="utf-8")
+    audit.git("commit", "-qam", "コメントを更新")
+    source.write_text('"""説明を更新"""\nVALUE = 2\n', encoding="utf-8")
+    audit.git("commit", "-qam", "業務実装だけを変更")
+    report = audit.render("HEAD", "https://example.invalid")
+    assert "影響なし（根拠あり） | 業務実装の構文差分なし" in report
+    assert "更新漏れ | 業務実装の構文差分に対応する要件原本の変更なし" in report
+    assert "未解決 1件" in report
+    output = Path("artifacts/history.md")
+    monkeypatch.setattr(sys, "argv", ["history", "--output", str(output)])
+    with pytest.raises(SystemExit, match="未解決差分"):
+        audit.main()
+
+
+def test_semantic_runtime_change_with_requirement_is_aligned(tmp_path, monkeypatch):
+    """業務実装と固定ACを同じ統合差分で変えた場合は整合と判定する。"""
+    requirement = repository(tmp_path, monkeypatch)
+    source = Path("packages/backend/src/app/core.py")
+    source.parent.mkdir(parents=True)
+    source.write_text("VALUE = 1\n", encoding="utf-8")
+    requirement.write_text(
+        requirement.read_text(encoding="utf-8").replace("test_a", "test_added"),
+        encoding="utf-8",
+    )
+    audit.git("add", ".")
+    audit.git("commit", "-qm", "実装を追加")
+    source.write_text("VALUE = 2\n", encoding="utf-8")
+    requirement.write_text(
+        requirement.read_text(encoding="utf-8").replace("test_added", "test_updated"),
+        encoding="utf-8",
+    )
+    audit.git("commit", "-qam", "要件と実装を変更")
+    report = audit.render("HEAD", "https://example.invalid")
+    assert "整合 | 同じ統合差分で要件原本を更新" in report
+    assert "未解決 0件" in report

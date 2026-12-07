@@ -873,6 +873,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-06",
+                r"""mainの初回コミットから第一親の統合差分を全件列挙し、要件原本と固定ACの導入時点を区別して、各差分を整合、更新漏れ、影響なしに分類する。固定AC導入後の業務実装はコメント、書式、docstringを除いたPython構文で比較し、要件原本を伴わない構文差分を未解決としてMain qualityを失敗させる。判定件数、対象SHA、変更理由、根拠、変更したREQ/ACと検証先をコードから成果物へ生成し、手動台帳やJSON/YAMLを正本にしない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_first_parent_changes_and_deleted_requirement",
+                            "test_pre_identifier_and_incomplete_checkout",
+                            "test_semantic_runtime_change_without_requirement_is_unresolved",
+                            "test_semantic_runtime_change_with_requirement_is_aligned",
+                        ),
+                        r"""開発工程：一時Git履歴で第一親、固定AC前後、要件同時更新、コメントだけの変更、業務実装だけの変更を再現し、最新mainの全履歴を必須CIで再集計する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_implementation_change_without_test_change_requires_history`
 
@@ -896,7 +912,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 実装原本 `tests/architecture/frontend/javascript_names.cjs`
 - 受入テスト `tests/architecture/core/test_identifiers.py::test_python_identifiers_follow_vocabulary`
 - 受入テスト `tests/architecture/core/test_identifiers.py::test_identifier_rules_detect_nested_and_async_declarations`
-- 受入テスト `packages/tools/tests/test_requirements.py::test_vocabulary_rejects_ambiguous_or_missing_names`""",
+- 受入テスト `packages/tools/tests/test_requirements.py::test_vocabulary_rejects_ambiguous_or_missing_names`
+
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_first_parent_changes_and_deleted_requirement`
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_pre_identifier_and_incomplete_checkout`
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_without_requirement_is_unresolved`
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_with_requirement_is_aligned`""",
         rejected=r"""一覧用のマップを手で更新する方法や、既存要件の編集だけでfeatブランチの条件を満たす運用は採用しない。
 
 ### 変更履歴
@@ -912,7 +933,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 ブラウザーに配布するJavaScriptの構文木検査で、コンソールへの直接出力も検出する。
 - 2026-12-06 AC-04 テスト関数外の共通処理の変更と受入先の参照変更を逆引き検査に含め、既存テストだけでは検出できなかった差分を拒否する。
 - 2026-12-07 用語のJSON中間物を廃止し、Python正本から用語一覧と命名規則を直接検査する。
-- 2026-12-07 AC-03・AC-04 公開・非掲載操作から直接・間接に呼ぶ共通関数と、別ファイルのfixture・helperを受入先へ逆引きする。""",
+- 2026-12-07 AC-03・AC-04 公開・非掲載操作から直接・間接に呼ぶ共通関数と、別ファイルのfixture・helperを受入先へ逆引きする。
+- 2026-12-08 AC-06を追加し、初回から最新mainまでの統合差分を固定ACの導入時点と業務実装の構文差分で分類し、未解決を必須CIで拒否する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を取り込むとき、配備を自動実行できる.md",
@@ -1937,6 +1959,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-01 規則変更なし：REQ-078 AC-06を反映し、全249受入条件のうち91件を有限状態モデル、158件を実装適合性として照合する。
 
 - 2026-12-08 AC-07を追加し、全248受入条件のうち91件を有限状態モデル、157件を実装適合性として照合する。全再生先の実行・観測・SHA・完走を検査して8種の証跡欠損を個別に拒否し、7種の必須非等価変異を実際に注入する。
 
