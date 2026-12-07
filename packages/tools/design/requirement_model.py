@@ -1352,7 +1352,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_improved_requirements_keep_actor_purpose_scope_and_observation",
                             "test_business_traceability_is_published_with_requirement_evidence",
                         ),
-                        r"""Python要件正本とJUnitの指定済み観測だけから、全要件の業務目的レビュー範囲と要件別の達成判定を生成する。""",
+                        r"""開発工程：Python要件正本とJUnitの指定済み観測だけから、全要件の業務目的レビュー範囲と要件別の達成判定を生成する。""",
                     ),
                 ),
             ),
@@ -1737,7 +1737,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-07 AC-01 規則変更なし：形式ケース正本の成果物パスをテスト層外へ移し、同じ64ケースを保存するため。
 - 2026-12-07 AC-01 規則変更なし：全受入条件の検証区分をコード生成したclassification.mdとして形式検証成果物へ保存するため。
 - 2026-12-07 AC-01 規則変更なし：要件品質の反例・適用範囲・判断待ちをコード生成したrequirement-quality.mdとして同じ形式検証成果物へ保存するため。
-- 2026-12-08 AC-01 規則変更なし：形式検証の再生証跡と必須変異の照合結果を同じ形式検証成果物へ保存するため。""",
+- 2026-12-08 AC-01 規則変更なし：形式検証の再生証跡と必須変異の照合結果を同じ形式検証成果物へ保存するため。
+- 2026-12-08 AC-01 規則変更なし：全要件の業務目的と観測結果の成果物を同じ形式検証実行へ追加したため。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、環境別の利用権を検証するとき、サンプル商品のAPIを呼び出すことができる.md",
