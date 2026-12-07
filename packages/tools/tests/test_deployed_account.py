@@ -60,8 +60,17 @@ def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
     from tests.e2e.deployed import conftest
 
     (tmp_path / "conftest.py").write_text(Path(conftest.__file__).read_text())
+    (tmp_path / "probe_helper.py").write_text(
+        'def fail():\n    raise ValueError("private-fixture-data")\n'
+    )
     (tmp_path / "test_probe.py").write_text(
-        'def test_probe():\n    raise ValueError("private-fixture-data")\n\ndef test_ok():\n    pass\n'
+        "def test_probe(signed_in_consumer):\n    from probe_helper import fail; fail()\n"
+        "\ndef test_ok():\n    pass\n"
+        "\nimport pytest\n"
+        "\nclass Page:\n    def locator(self, tag):\n        assert tag in ('main','nav','form','table')\n"
+        "        return self\n"
+        "    def count(self):\n        return 1\n"
+        "\n@pytest.fixture\ndef signed_in_consumer():\n    return Page(), None\n"
     )
     diagnostics = tmp_path / "diagnostics.jsonl"
     monkeypatch.setenv("TSUGITE_DEPLOYED_DIAGNOSTICS", str(diagnostics))
@@ -85,5 +94,17 @@ def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):
     assert cases["test_probe.py::test_probe"]["outcome"] == "failed"
     assert cases["test_probe.py::test_probe"]["line"] == 2
     assert cases["test_probe.py::test_probe"]["exception_type"] == "ValueError"
+    assert cases["test_probe.py::test_probe"]["frames"] == [
+        {"file": "test_probe.py", "line": 2},
+        {"file": "probe_helper.py", "line": 2},
+    ]
+    assert cases["test_probe.py::test_probe"]["screen_elements"] == {
+        "main": 1,
+        "nav": 1,
+        "form": 1,
+        "table": 1,
+    }
+    assert cases["test_probe.py::test_ok"]["frames"] == []
+    assert cases["test_probe.py::test_ok"]["screen_elements"] is None
     assert cases["test_probe.py::test_ok"]["outcome"] == "passed"
     assert all(row["run_id"] == "1234" and row["sha"] == "abc123" for row in records)

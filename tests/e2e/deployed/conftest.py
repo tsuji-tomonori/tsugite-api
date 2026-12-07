@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 
 
 @pytest.hookimpl(wrapper=True)
@@ -25,6 +26,21 @@ def pytest_runtest_makereport(item, call):
     if destination := os.environ.get("TSUGITE_DEPLOYED_DIAGNOSTICS"):
         path = Path(destination)
         path.parent.mkdir(parents=True, exist_ok=True)
+        frames = []
+        screen = None
+        if call.excinfo is not None and report.failed:
+            for entry in call.excinfo.traceback:
+                source = Path(entry.path)
+                if source.is_relative_to(item.path.parent) and source.suffix == ".py":
+                    frames.append(
+                        {"file": source.relative_to(item.path.parent).as_posix(), "line": entry.lineno + 1}
+                    )
+            if consumer := item.funcargs.get("signed_in_consumer"):
+                page, _ = consumer
+                try:
+                    screen = {tag: page.locator(tag).count() for tag in ("main", "nav", "form", "table")}
+                except PlaywrightError:
+                    screen = None
         evidence = {
             "run_id": os.environ.get("GITHUB_RUN_ID"),
             "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
@@ -34,6 +50,8 @@ def pytest_runtest_makereport(item, call):
             "phase": call.when,
             "outcome": report.outcome,
             "line": location,
+            "frames": frames,
+            "screen_elements": screen,
             "exception_type": call.excinfo.typename if call.excinfo is not None else None,
         }
         with path.open("a", encoding="utf-8") as stream:
