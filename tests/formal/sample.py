@@ -32,7 +32,7 @@ def trace_states(path: Path, model: Path) -> list[dict[str, Any]]:
         raise ValueError(f"{model.name}: 指定モデルの成功した履歴ではありません")
     if [state["#meta"]["index"] for state in states] != list(range(STEPS + 1)):
         raise ValueError(f"{model.name}: 初期状態から{STEPS}操作までの連続した履歴が必要です")
-    return decode(states)
+    return [decode(state) for state in states]
 
 
 @cache
