@@ -140,16 +140,16 @@ def repository_items(source: Path, write: bool) -> list[Requirement]:
     expected = {source / item.path: item.render() for item in declarations}
     actual = set(source.rglob("*.md"))
     if write:
-        for obsolete in actual - expected.keys():
-            obsolete.unlink()
+        for obsolete_path in actual - expected.keys():
+            obsolete_path.unlink()
         for path, body in expected.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body, encoding="utf-8", newline="\n")
     else:
-        if missing := expected.keys() - actual:
-            raise ValueError(f"{min(missing)}: Pythonの要件正本から再生成してください")
-        if obsolete := actual - expected.keys():
-            raise ValueError(f"{min(obsolete)}: Pythonの要件正本に存在しません")
+        if missing_paths := expected.keys() - actual:
+            raise ValueError(f"{min(missing_paths)}: Pythonの要件正本から再生成してください")
+        if obsolete_paths := actual - expected.keys():
+            raise ValueError(f"{min(obsolete_paths)}: Pythonの要件正本に存在しません")
         for path, body in expected.items():
             if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != body:
                 raise ValueError(f"{path}: Pythonの要件正本から再生成してください")
