@@ -298,6 +298,6 @@ MUTATIONS = (
         "packages/backend/src/app/core/version_lifecycle.py",
         "now() >= datetime.fromisoformat",
         "now() > datetime.fromisoformat",
-        "packages/backend/tests/test_concurrent_versions.py::test_version_migration_preserves_isolation",
+        "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
     ),
 )

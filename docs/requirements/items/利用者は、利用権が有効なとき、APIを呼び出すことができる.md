@@ -74,3 +74,4 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 AC-01 呼び出し対象メソッドをQuintに明示し、実装から操作が欠けても検証対象が同時に減らないようにした。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。
+- 2026-12-07 規則変更なし：test_audience_policy、test_entitlement_policy、test_grant_history、test_invocation_permissions_integration、test_invocation_permissions_unit、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。

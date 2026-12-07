@@ -94,3 +94,4 @@ OpenAPIの操作タグを商品分類に流用すると、提供者が商品を�
 - 2026-12-05 受入テスト「publish_and_apply_from_product_page」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit、test_publication_tag_search が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。

@@ -37,3 +37,4 @@
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
