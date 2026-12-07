@@ -6,7 +6,12 @@ from urllib.parse import unquote
 import pytest
 
 from packages.tools.design import requirements
-from packages.tools.design.requirement_model import RequirementSource
+from packages.tools.design.requirement_model import (
+    REQUIREMENTS,
+    AcceptanceCondition,
+    RequirementSource,
+    Verification,
+)
 from packages.tools.design.requirements import ITEMS, check_feature, generate, read_vocabulary
 
 FIRST = "**利用者**は、**商品**を探すとき、**検索**できる"
@@ -56,7 +61,20 @@ def test_repository_markdown_follows_python_model(tmp_path, monkeypatch):
         title=FIRST,
         background="既存の商品を使う。",
         purpose="用途で探すため。",
-        policy="公開範囲で検索する。",
+        conditions=(
+            AcceptanceCondition(
+                identifier="AC-01",
+                predicate="公開範囲で検索する。",
+                verification=(
+                    Verification(
+                        kind="実装検証",
+                        targets=("test_search",),
+                        observation="検索結果を確認する。",
+                    ),
+                ),
+            ),
+        ),
+        policy_tail="### 受入テスト\n\n- 受入テスト `tests/test_search.py::test_search`",
     )
     monkeypatch.setattr(requirements, "REPOSITORY_ITEMS", source.resolve())
     monkeypatch.setattr(requirements.requirement_model, "REQUIREMENTS", (declaration,))
@@ -81,6 +99,47 @@ def test_repository_markdown_follows_python_model(tmp_path, monkeypatch):
     (source / "不要.md").write_text(declaration.render(), encoding="utf-8")
     with pytest.raises(ValueError, match="Pythonの要件正本に存在しません"):
         generate(source, output)
+
+
+def test_python_model_types_all_acceptance_conditions():
+    """全要件の受入条件と検証先を安定ID付きのPython型で保持する。"""
+    assert len(REQUIREMENTS) == 98
+    conditions = [condition for item in REQUIREMENTS for condition in item.conditions]
+    assert len(conditions) == 243
+    assert all(condition.identifier and condition.predicate for condition in conditions)
+    assert all(
+        verification.targets and verification.observation
+        for condition in conditions
+        for verification in condition.verification
+    )
+
+
+def test_python_model_rejects_incomplete_declarations():
+    """受入条件のID・期待値・検証先と、要件内でのID重複を拒否する。"""
+    valid = Verification("実装検証", ("test_search",), "結果を確認する。")
+    with pytest.raises(ValueError, match="検証方法・対象・観測結果"):
+        Verification("不明", ("test_search",), "結果を確認する。")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="検証方法・対象・観測結果"):
+        Verification("実装検証", (), "結果を確認する。")
+    with pytest.raises(ValueError, match="検証方法・対象・観測結果"):
+        Verification("実装検証", ("test_search",), "")
+    with pytest.raises(ValueError, match="受入条件の安定ID"):
+        AcceptanceCondition("AC-1", "期待値", (valid,))
+    with pytest.raises(ValueError, match="受入条件の安定ID"):
+        AcceptanceCondition("AC-01", "", (valid,))
+    with pytest.raises(ValueError, match="受入条件の安定ID"):
+        AcceptanceCondition("AC-01", "期待値", ())
+    duplicate = AcceptanceCondition("AC-01", "期待値", (valid,))
+    with pytest.raises(ValueError, match="一意な受入条件"):
+        RequirementSource(
+            "REQ-501.md",
+            "REQ-501",
+            FIRST,
+            "背景",
+            "目的",
+            (duplicate, duplicate),
+            "### 受入テスト",
+        )
 
 
 def test_undefined_term_in_condition_or_result_fails(tmp_path):
