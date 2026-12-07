@@ -16,13 +16,16 @@ uv run --locked --package tsugite-frontend --group dev python -m pytest -q packa
 python3 tests/formal/input_labels.py --report "$out/input-labels.xml"
 python3 -m tests.formal.generate --quint "$quint"
 for spec in "$root"/tests/formal/*.qnt "$root"/tests/formal/compositions/*.qnt "$root"/tests/formal/recovery/*.qnt; do
-    model=$(basename "$spec" .qnt)
-    mkdir -p "$out/$model"
-    (cd "$out/$model" && "$quint" verify "$spec" --backend=tlc --invariant=safe) > "$out/$model.log" 2>&1 || {
-        cat "$out/$model.log"
+    relative=${spec#"$root/tests/formal/"}
+    model=${relative%.qnt}
+    key=${model//\//-}
+    mkdir -p "$out/work/$key"
+    (cd "$out/work/$key" && "$quint" verify "$spec" --backend=tlc --invariant=safe) > "$out/$key.log" 2>&1 || {
+        cat "$out/$key.log"
         exit 1
     }
 done
 "$quint" test "$root/tests/formal/compositions/listing.qnt" --backend=typescript --seed=1
 QUINT_SAMPLE_EXECUTABLE="$quint" FORMAL_COVERAGE_REPORT="$out/coverage.md" FORMAL_CLASSIFICATION_REPORT="$out/classification.md" FORMAL_QUALITY_REPORT="$out/requirement-quality.md" uv run --locked --package tsugite-backend --group dev python -m pytest -q -o "junit_suite_name=formal-$(git rev-parse HEAD)" -o xfail_strict=true tests/formal/test_sample.py tests/formal/test_policy_parser.py tests/architecture/core/test_formal_contracts.py packages/tools/tests/test_formal_case_generation.py packages/tools/tests/test_requirement_formalization.py packages/backend/tests/test_quint*.py --junitxml="$out/replay.xml"
+python3 -m packages.tools.testing.formal_verification --report "$out/replay.xml" --proof-dir "$out" --output "$out/verification.md"
 python3 -m tests.formal.sample_report --report "$out/replay.xml"

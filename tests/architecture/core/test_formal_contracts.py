@@ -115,6 +115,7 @@ def test_verify_runs_models_and_replays():
         "artifacts/formal/replay.xml",
         "artifacts/formal/classification.md",
         "artifacts/formal/requirement-quality.md",
+        "artifacts/formal/verification.md",
         "docs/generated/formal/domains.md",
         "packages/tools/design/formal_case_model.py",
         "tests/formal/*.qnt",
@@ -146,5 +147,6 @@ def test_verify_runs_models_and_replays():
         'FORMAL_QUALITY_REPORT="$out/requirement-quality.md"',
         "--backend=tlc --invariant=safe",
         "packages/backend/tests/test_quint",
+        "packages.tools.testing.formal_verification",
     ):
         assert command in script

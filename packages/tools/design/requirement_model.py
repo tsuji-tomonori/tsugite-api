@@ -1877,6 +1877,27 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""形式ケースの全再生先について、テストの存在・実行成功・実行アサーション・各操作直後の観測・完走数・固定seed・モデルSHA・期待値SHA・同一実装SHAを必須Verifyで照合する。テスト削除、別ケースへの付替え、skip、アサーション削除、観測削除、操作列打切り、証明省略、古い証跡を個別に拒否する。承認条件、Cedar権限、DB制約、環境分離、拒否時状態、期限境界、二重判断の非等価変異を実際に注入して全件検出し、範囲と未検証をコードから証跡へ生成する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_complete_replay_and_mutation_scope_passes",
+                            "test_replay_rejects_deleted_test",
+                            "test_replay_rejects_unrelated_reassignment",
+                            "test_replay_rejects_skip",
+                            "test_replay_rejects_assertion_removal",
+                            "test_replay_rejects_observation_removal",
+                            "test_replay_rejects_truncated_trace",
+                            "test_replay_rejects_omitted_proof",
+                            "test_replay_rejects_stale_commit",
+                        ),
+                        r"""開発工程：Python正本と再生JUnit・TLC証明ログ・変異カタログを同一コミットで照合し、欠損ごとの負例と7種の業務変異を必須CIで観測する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
@@ -1899,6 +1920,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_requirement_change_updates_expected_trace`
 - 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_replay_states_keep_generation_metadata`
 - 受入テスト `packages/tools/tests/test_formal_trace_contract.py::test_formal_trace_requires_each_changed_step_to_be_observed`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_complete_replay_and_mutation_scope_passes`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_deleted_test`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_unrelated_reassignment`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_skip`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_assertion_removal`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_observation_removal`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_truncated_trace`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_omitted_proof`
+- 受入テスト `packages/tools/tests/test_formal_verification.py::test_replay_rejects_stale_commit`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_referenced_run_requires_a_changed_history`
@@ -1906,6 +1936,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-07を追加し、全248受入条件のうち91件を有限状態モデル、157件を実装適合性として照合する。全再生先の実行・観測・SHA・完走を検査して8種の証跡欠損を個別に拒否し、7種の必須非等価変異を実際に注入する。
 
 - 2026-12-08 AC-06を追加し、固定seed・モデルSHA・期待値SHAを持つ全Pythonケースを中間ファイルなしで実装へ渡し、空生成・打切り・seedずれ・再生先欠落を拒否する。
 
