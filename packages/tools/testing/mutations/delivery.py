@@ -199,7 +199,7 @@ MUTATIONS = (
         "item-evidence",
         "観測結果のない成功ケースを受理する",
         "packages/tools/testing/requirement_evidence.py",
-        'status == "成功" and not proven',
+        'status == "成功" and not assertions',
         'status == "成功" and False',
         "tests/architecture/tools/test_item_evidence.py::test_item_requires_observed_evidence",
     ),

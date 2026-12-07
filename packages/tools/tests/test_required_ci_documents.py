@@ -138,7 +138,7 @@ def test_requirement_evidence_command(
             f'file="{SUITE}/test_docs.py" time="0.123"><properties><property name="nodeid" value="{NODE}"/>'
             f'<property name="variants" value="1"/><property name="case_description" value="結果を表示する。"/>'
             '<property name="command" value="python -m pytest packages/tools/tests"/>'
-            '<property name="observation" value="生成した要件ページ 1 件"/>'
+            '<property name="assertion" value="count == 1&#9;count=1&#9;1"/>'
             f"</properties>{outcome}</testcase></testsuite>"
         )
     monkeypatch.setattr(sys, "argv", ["evidence", "--plan", "artifacts/ci-plan.json"])

@@ -1,10 +1,10 @@
 """証跡を公開する前に、要件別Markdownの各ケースから実行結果を直接確認できることを検査する。"""
 
-import json
 import re
 import subprocess
 import sys
 import tomllib
+from html import escape
 from pathlib import Path
 from urllib.parse import unquote
 from xml.etree import ElementTree
@@ -42,97 +42,62 @@ def item_errors(output: Path, titles) -> list[str]:
                     for url in images
                 )
             )
-            blocks = [
-                (m[2], m[3])
-                for m in re.finditer(r"^(`{3,})(sh|text)\n([\s\S]*?)\n\1$", section, re.MULTILINE)
-            ]
-            exchanges = [
-                json.loads(p.attrib["value"]) for p in props if p.get("name") == "http_exchange"
-            ]
-            values = [
-                p.attrib["value"].strip()
-                for p in props
-                if p.get("name") in {"observation", "measurement", "finding"}
-                and p.get("value", "").strip()
-            ]
-            expected = [
-                block for command, result in exchanges for block in (("sh", command), ("text", result))
-            ]
-            if values:
-                recorded = blocks[-1][1].splitlines() if blocks and blocks[-1][0] == "text" else []
-                observed = all(line in recorded for value in values for line in value.splitlines())
-            else:
-                observed = True
-            if images or node.startswith("tests/e2e/browser/"):
-                has_proof = image_ok
-            else:
-                has_proof = (
-                    bool(exchanges or values)
-                    and observed
-                    and len(blocks) == len(expected) + bool(values)
-                    and blocks[: len(expected)] == expected
-                    and all(cmd.startswith("curl ") for cmd, _ in exchanges)
-                    and re.search(r"^結果　成功（[^\n]+ 秒）$", section, re.MULTILINE) is not None
-                )
-            samples = [
-                p.attrib["value"].strip()
-                for p in props
-                if p.get("name") in {"trace_sample", "access_sample"} and p.get("value", "").strip()
-            ]
-            visible_samples = re.findall(r"^(`{3,})json\n([\s\S]*?)\n\1$", section, re.MULTILINE)
-            samples_ok = sorted(samples) == sorted(value for _, value in visible_samples)
-            if not node or f"`{node}`" not in section or not has_proof or not samples_ok:
-                errors.append(
-                    f"{title}　{node} の操作後画像または実行コマンド・観測結果が本文にありません"
-                )
+            assertions = [p.attrib["value"].split("\t") for p in props if p.get("name") == "assertion"]
+            expected = []
+            for expr, measured, count in assertions:
+                cells = [
+                    escape(field, quote=False).replace("|", "&#124;").replace("\n", "<br>")
+                    for field in (expr, measured)
+                ]
+                expected.append(f"| <code>{cells[0]}</code> | {cells[1] or '—'} | {count} |")
+            displayed = [line for line in section.splitlines() if line.startswith("| <code>")]
+            if (
+                not node
+                or f"`{node}`" not in section
+                or not assertions
+                or displayed != expected
+                or re.search(r"^結果　成功（[^\n]+ 秒）$", section, re.MULTILINE) is None
+                or ((required or images) and not image_ok)
+            ):
+                errors.append(f"{title}　{node} の検査条件・画像が実行記録と一致しません")
     return errors
 
 
 def test_item_requires_observed_evidence(tmp_path):
-    """コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。"""
+    """通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。"""
     from packages.tools.testing.requirement_evidence import Check, render
 
     node = "packages/backend/tests/test_catalog.py::test_delete"
     check = Check(node, "packages/backend/tests", "")
     case = ElementTree.fromstring('<testcase name="test_delete"><properties/></testcase>')
     props = case.find("properties")
-    ElementTree.SubElement(props, "property", name="nodeid", value=node)
+    for name, value in (
+        ("nodeid", node),
+        ("command", "python -m pytest -q"),
+        ("http_exchange", '["curl -X POST /setup", "HTTP 201"]'),
+        ("observation", "データ準備"),
+        ("trace_sample", "監査ログの原文"),
+    ):
+        ElementTree.SubElement(props, "property", name=name, value=value)
     args = ({"削除": [check]}, {node: [case]}, {check.suite}, tmp_path, tmp_path, [])
     assert not render(*args)
-    ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
-    assert not render(*args)
-    legacy = ElementTree.SubElement(
-        props, "property", name="observation", value="DELETE /api/items/1 → HTTP 204"
+    prop = ElementTree.SubElement(
+        props, "property", name="assertion", value="status == 204\tstatus=204\t1"
     )
-    assert not render(*args)
-    props.remove(legacy)
-    command = "curl -X DELETE https://example.test/api/items/1"
-    ElementTree.SubElement(props, "property", name="http_count", value="2")
-    trace = '{"request_id": "call-1", "status": 204}'
-    ElementTree.SubElement(props, "property", name="trace_sample", value=trace)
-    for status in ("HTTP 204", "HTTP 404"):
-        ElementTree.SubElement(
-            props, "property", name="http_exchange", value=json.dumps([command, status])
-        )
     assert render(*args)
     assert item_errors(tmp_path, ["削除"]) == []
     page = tmp_path / "items/削除.md"
-    original = page.read_text(encoding="utf-8")
-    original = original.replace(
-        "## 実行したテストと証跡", "### AC-01\n\n削除後の状態を照合する。\n\n## 実行したテストと証跡"
-    )
-    page.write_text(original, encoding="utf-8")
-    assert item_errors(tmp_path, ["削除"]) == []
-    assert "pytest -q" not in original
-    for evidence in (command, "HTTP 204", "HTTP 404", trace):
-        page.write_text(original.replace(evidence, ""), encoding="utf-8")
-        assert item_errors(tmp_path, ["削除"])
-    props.remove(props.findall("property[@name='http_exchange']")[0])
+    body = page.read_text()
+    assert all(value not in body for value in ("curl -X", "pytest -q", "データ準備", "監査ログの原文"))
+    assert "| <code>status == 204</code> | status=204 | 1 |" in body
+    page.write_text(body.replace("status=204", "status=201"))
+    assert item_errors(tmp_path, ["削除"])
+    prop.set("value", "status == 204")
     assert not render(*args)
 
 
 def test_replay_result_on_requirement_page(tmp_path):
-    """差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。"""
+    """差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。"""
     from packages.tools.testing.requirement_evidence import AWS, catalog, read_results, render
 
     root = Path(__file__).resolve().parents[3]
@@ -155,8 +120,8 @@ def test_replay_result_on_requirement_page(tmp_path):
     assert item_errors(tmp_path, [name]) == []
     page = (tmp_path / "items" / f"{name}.md").read_text(encoding="utf-8")
     assert "判定　部分実行" in page and f"`{node}`" in page
-    assert "curl " in page and "/api/invoke/" in page
-    assert "HTTP 403" in page and "HTTP 200" in page
+    assert "resp.status_code == step['response']" in page
+    assert "curl -sS" not in page and "http_exchange" not in junit.read_text()
 
 
 if __name__ == "__main__":

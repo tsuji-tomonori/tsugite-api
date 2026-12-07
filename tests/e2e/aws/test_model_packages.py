@@ -61,7 +61,7 @@ else:
 for name in names:
     assert Path(importlib.import_module(name).__file__).is_relative_to(dependencies), name
 """
-    subprocess.run(
+    result = subprocess.run(
         [
             "uv",
             "run",
@@ -78,8 +78,8 @@ for name in names:
             handler,
         ],
         cwd=tmp_path,
-        check=True,
     )
+    assert result.returncode == 0
 
 
 def test_agent_imports_from_worker_deployment_package(tmp_path):
@@ -103,7 +103,7 @@ viewer = Actor("consumer", frozenset(), frozenset(), False, False)
 result = jobs.ask("APIキーを発行する手順を教えて", lambda: [], viewer, lambda *_: {})
 assert result["kind"] == "manual" and result["keys"]
 """
-    subprocess.run(
+    result = subprocess.run(
         [
             "uv",
             "run",
@@ -119,6 +119,6 @@ assert result["kind"] == "manual" and result["keys"]
             str(tmp_path / "python"),
         ],
         cwd=tmp_path,
-        check=True,
         timeout=120,
     )
+    assert result.returncode == 0
