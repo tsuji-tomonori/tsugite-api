@@ -426,10 +426,10 @@
 | 審査・公開版・掲載の各書込後に例外があっても全表が元に戻り、同じ申請を一度だけ確定できる。 | 審査の監査行を書いた直後に失敗する。<br>新しい公開版を書いた直後に失敗する。<br>掲載状態と監査行を書いた直後に失敗する。 | [test_publication_transaction_can_retry_after_failure](../../../packages/backend/tests/test_product_offers.py#L171) |
 | 公開仕様から同一コードを生成し、承認済み環境だけ在庫照会が成功する。 | — | [test_generated_product_client](../../../packages/backend/tests/test_product_sdk.py#L10) |
 | 管理者が交代しても同じログインで権限が切り替わり、最後の一人は残る。 | — | [test_admin_role_handover](../../../packages/backend/tests/test_quint_administrators.py#L10) |
-| 依存する全段階が揃うまでは合流できず、済んだ段階と条件対象外の段階は選択できない。 | — | [test_review_nodes_unit](../../../packages/backend/tests/test_quint_approval_flow.py#L28) |
-| 本人・重複・早すぎる判断を拒否し、指定の担当が承認した段階だけを両APIに記録する。 | — | [test_parallel_review_integration](../../../packages/backend/tests/test_quint_approval_flow.py#L48) |
-| 不正な依存や担当先を拒否し、該当段階がない公開申請を未掲載に保つ。 | — | [test_invalid_review_graph](../../../packages/backend/tests/test_quint_approval_flow.py#L153) |
-| 条件対象外の中間段階を介しても先行承認を待ち、同一担当の二段階を別々の判断として扱う。 | — | [test_skipped_stage_keeps_its_predecessor](../../../packages/backend/tests/test_quint_approval_flow.py#L175) |
+| 依存する全段階が揃うまでは合流できず、済んだ段階と条件対象外の段階は選択できない。 | — | [test_review_nodes_unit](../../../packages/backend/tests/test_quint_approval_flow.py#L33) |
+| 本人・重複・早すぎる判断を拒否し、指定の担当が承認した段階だけを両APIに記録する。 | — | [test_parallel_review_integration](../../../packages/backend/tests/test_quint_approval_flow.py#L62) |
+| 不正な依存や担当先を拒否し、該当段階がない公開申請を未掲載に保つ。 | — | [test_invalid_review_graph](../../../packages/backend/tests/test_quint_approval_flow.py#L167) |
+| 条件対象外の中間段階を介しても先行承認を待ち、同一担当の二段階を別々の判断として扱う。 | — | [test_skipped_stage_keeps_its_predecessor](../../../packages/backend/tests/test_quint_approval_flow.py#L189) |
 | 経路や画面の認可アクションを追加したときは要件由来の再生ケースを必須とする。 | — | [test_all_portal_actions_have_formal_cases](../../../packages/backend/tests/test_quint_cedar.py#L51) |
 | 担当範囲、兼務と審査種別の全組合せでCedarの単体判定が形式仕様に一致する。 | — | [test_portal_permissions_unit](../../../packages/backend/tests/test_quint_cedar.py#L60) |
 | 全経路の登録先、本人照会の画面集合、代表APIの応答を同じ権限行列に照合する。 | — | [test_portal_permissions_integration](../../../packages/backend/tests/test_quint_cedar.py#L162) |
@@ -1057,7 +1057,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（241項目）
+### 開発ツール（242項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1279,10 +1279,11 @@
 | 同期と非同期の呼び出しを再送せず、認証情報を伏せたcurlと実測ステータスを対にする。 | — | [test_http_capture_pairs_each_response_with_its_request](../../../packages/tools/tests/test_requirement_evidence.py#L434) |
 | 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L464) |
 | 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L469) |
-| 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L29) |
-| 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L48) |
-| 矛盾・未分類境界・空虚な許可禁止・環境間干渉の各変異を区別して拒否する。 | — | [test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference](../../../packages/tools/tests/test_requirement_formalization.py#L56) |
-| 到達可能な決定と受入条件の検証先がないモデルを合格にしない。 | — | [test_requirement_quality_rejects_empty_or_incomplete_classification](../../../packages/tools/tests/test_requirement_formalization.py#L89) |
+| 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L44) |
+| 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L63) |
+| 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L71) |
+| 矛盾・未分類境界・空虚な許可禁止・環境間干渉の各変異を区別して拒否する。 | — | [test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference](../../../packages/tools/tests/test_requirement_formalization.py#L100) |
+| 到達可能な決定と受入条件の検証先がないモデルを合格にしない。 | — | [test_requirement_quality_rejects_empty_or_incomplete_classification](../../../packages/tools/tests/test_requirement_formalization.py#L133) |
 | 本文の定義を一度だけ掲載し、両方の一覧から日本語名の要件を開ける。 | — | [test_indexes_follow_sources](../../../packages/tools/tests/test_requirements.py#L29) |
 | リポジトリの閲覧用MarkdownはPython正本から再生成し、直接編集を拒否する。 | — | [test_repository_markdown_follows_python_model](../../../packages/tools/tests/test_requirements.py#L51) |
 | Python要件の出力先、固定ID、業務規則、観測点と検証先を宣言時に検査する。 | — | [test_python_model_rejects_incomplete_declarations](../../../packages/tools/tests/test_requirements.py#L95) |
