@@ -51,3 +51,31 @@ def test_requires_comparable_observations(tmp_path):
     report.write_text("<")
     with pytest.raises(SystemExit, match="2"):
         main([str(report), str(report), "--issue", "1", "a"])
+
+
+def test_requires_observed_assertion(tmp_path, capsys):
+    """修正前に指定した観測点のアサーションだけが失敗したときに修正候補を採用する。"""
+    suite = (
+        '<testsuite><testcase><properties><property name="nodeid" value="target"/></properties>'
+        '{outcome}</testcase><testcase><properties><property name="nodeid" value="keep"/>'
+        "</properties></testcase></testsuite>"
+    )
+    base, candidate = tmp_path / "base.xml", tmp_path / "next.xml"
+    candidate.write_text(suite.format(outcome=""))
+    args = [str(base), str(candidate), "--issue", "316", "target", "approval.denied"]
+    base.write_text(suite.format(outcome='<failure message="AssertionError: [approval.denied] 状態"/>'))
+    assert main(args) == 0
+    assert "approval.denied" in capsys.readouterr().out
+    for outcome in (
+        '<failure message="AssertionError: [approval.pending] 状態"/>',
+        '<failure message="TimeoutError: [approval.denied]"/>',
+        '<failure message="AssertionError: [approval.denied.extra]"/>',
+        "<failure/>",
+        "<error/>",
+        "<skipped/>",
+    ):
+        base.write_text(suite.format(outcome=outcome))
+        assert main(args) == 1, "[junit.failure-observation] 誤った失敗理由を採用した"
+    for extra in (["--issue", "1"], ["--issue", "1", "target", "other"], ["--issue", "1", "n", "*"]):
+        with pytest.raises(SystemExit, match="2"):
+            main([*args, *extra])

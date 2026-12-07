@@ -36,6 +36,14 @@ MUTATIONS = (
         "packages/tools/tests/test_issue_feedback.py::test_rejects_lost_success",
     ),
     Mutation(
+        "issue-feedback",
+        "同じケースの異なる失敗理由を採用する",
+        "packages/tools/testing/issue_feedback.py",
+        'results[node] = "failure（観測点不一致）"',
+        'results[node] = "failure"',
+        "packages/tools/tests/test_issue_feedback.py::test_requires_observed_assertion",
+    ),
+    Mutation(
         "ci-scope",
         "ブラウザー分割のJUnit欠落を合格扱いにする",
         "packages/tools/ci/ci_browser_shards.py",

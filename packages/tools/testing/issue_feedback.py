@@ -1,12 +1,13 @@
 """Issueに対応する失敗の解消と、同時に実行した成功ケースの維持をJUnitから判定する。"""
 
 import argparse
+import re
 from collections import defaultdict
 from pathlib import Path
 from xml.etree import ElementTree
 
 
-def outcomes(report: Path) -> dict[str, str]:
+def outcomes(report: Path, observations: dict[str, str] | None = None) -> dict[str, str]:
     results = {}
     for case in ElementTree.parse(report).iter("testcase"):
         nodes = case.findall("properties/property[@name='nodeid']")
@@ -15,6 +16,13 @@ def outcomes(report: Path) -> dict[str, str]:
         results[node] = next(
             (tag for tag in ("error", "skipped", "failure") if case.find(tag) is not None), "pass"
         )
+        if observations and node in observations and results[node] == "failure":
+            failure = case.find("failure")
+            assert failure is not None
+            marker = f"AssertionError: [{observations[node]}]"
+            message = failure.get("message", "").splitlines()
+            if not message or not (message[0] == marker or message[0].startswith(marker + " ")):
+                results[node] = "failure（観測点不一致）"
     if not results:
         raise ValueError(f"{report}: テストの実行記録がありません")
     return results
@@ -46,22 +54,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--issue",
         action="append",
-        nargs=2,
+        nargs="+",
         required=True,
-        metavar=("番号", "失敗ケースのnodeid"),
-        help="同じ原因を調べる複数のIssueや失敗ケースは繰り返し指定する",
+        metavar="値",
+        help="番号 nodeid [観測点ID]。観測点を指定した場合は AssertionError: [ID] を照合する",
     )
     args = parser.parse_args(argv)
     try:
-        before = outcomes(args.baseline)
-        feedback = evaluate(before, outcomes(args.candidate), args.issue)
+        observations: dict[str, str] = {}
+        links = []
+        for link in args.issue:
+            if len(link) not in (2, 3):
+                raise ValueError("--issue は番号 nodeid [観測点ID] の順に指定してください")
+            number, node = link[:2]
+            links.append([number, node])
+            if len(link) == 3:
+                marker = link[2]
+                if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", marker):
+                    raise ValueError(f"観測点IDが不正です: {marker}")
+                if observations.setdefault(node, marker) != marker:
+                    raise ValueError(f"{node}: 同じ失敗に異なる観測点が指定されています")
+        before = outcomes(args.baseline, observations)
+        feedback = evaluate(before, outcomes(args.candidate), links)
     except (ValueError, OSError, ElementTree.ParseError) as exc:
         parser.error(str(exc))
     if feedback:
         print("\n".join(feedback))
         return 1
-    for number, node in args.issue:
-        print(f"#{number} {node}: failure → pass")
+    for number, node in links:
+        reason = observations.get(node, "結果種別のみ照合")
+        print(f"#{number} {node}: failure → pass ({reason})")
+    print(f"JUnit: {args.baseline} → {args.candidate}")
     print(f"回帰確認: {sum(value == 'pass' for value in before.values())}件の成功を維持")
     return 0
 
