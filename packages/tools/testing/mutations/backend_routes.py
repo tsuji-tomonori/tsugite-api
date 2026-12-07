@@ -85,6 +85,14 @@ MUTATIONS = (
     ),
     Mutation(
         "cedar",
+        "解除済みの所属を古いトークンからCedar主体へ戻す",
+        "packages/backend/src/app/core/workspace.py",
+        "projects.discard(m.unit_id)",
+        "pass",
+        "packages/backend/tests/test_cedar_authorization.py::test_stale_provider_token_uses_current_membership",
+    ),
+    Mutation(
+        "cedar",
         "商品呼び出しの本人専用プロジェクトを所属必須にする",
         "packages/backend/src/app/authorization/invocation.cedar",
         "((context.member) || (context.personal))",
