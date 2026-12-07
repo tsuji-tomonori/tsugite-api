@@ -9,8 +9,12 @@ import pytest
 from app.authorization import invocation, policy
 from cedarpy import PolicySet, is_authorized, policies_to_json_str, validate_policies
 
-from packages.tools.design.requirement_formalization import invocation_allowed
-from tests.support.quint import CASES, decisions
+from packages.tools.design import requirement_formalization
+from packages.tools.design.requirement_formalization import (
+    PORTAL_ACTIONS,
+    invocation_allowed,
+    portal_decisions,
+)
 
 FIELDS = ("approved", "member", "personal", "audience", "stopped")
 MODEL = Path(__file__).resolve().parents[3] / "tests/formal/invocationaccess.qnt"
@@ -134,57 +138,60 @@ def test_equivalence_rejects_overgrant_undergrant_and_unclassified_expression():
 
 
 def portal_cases(source):
-    states = [history[-1] for name, history in CASES.items() if name.startswith("portalaccess.")]
-    actions = {state["operation"] for state in states}
-    assert len(states) == len(actions) and actions == set(policy.PORTAL)
+    actions = set(PORTAL_ACTIONS)
+    assert actions == set(policy.PORTAL)
     rules = distributed_rules(source, policy.SCHEMA, "User", "Portal", actions, PORTAL_ATOMS)
     checked = 0
-    for state in states:
-        for _, flags, expected_result in decisions(state):
-            owners = [
-                owner
-                for role, owner in (("targetOwner", "対象"), ("otherOwner", "別組織"))
-                if role in flags
-            ]
-            user = {
-                "uid": {"type": "User", "id": "利用者"},
-                "attrs": {
-                    "owners": owners,
-                    "provider": bool(owners),
-                    "interest": bool({"scope", "admin"} & flags),
-                    **{name: name in flags for name in ("admin", "leader", "auditor")},
-                },
-                "parents": [],
-            }
-            request = {
-                "principal": user["uid"],
-                "action": {"type": "Action", "id": state["operation"]},
-                "resource": {"type": "Portal", "id": "対象ポータル"},
-                "context": {"owner": "対象", "publication": "publication" in flags},
-            }
-            result = is_authorized(request, rules, [user], policy.SCHEMA)
-            assert not result.diagnostics.errors, (request, user, result.diagnostics.errors)
-            if result.allowed != expected_result:
-                difference = "過剰許可" if result.allowed else "不足許可"
-                raise AssertionError(f"{difference}: {request} {user}")
-            checked += 1
+    for row in portal_decisions():
+        flags = dict(row.inputs)
+        owners = [
+            owner
+            for name, owner in (("target_owner", "対象"), ("other_owner", "別組織"))
+            if flags[name]
+        ]
+        user = {
+            "uid": {"type": "User", "id": "利用者"},
+            "attrs": {
+                "owners": owners,
+                "provider": bool(owners),
+                "interest": flags["admin"] or flags["scope"],
+                **{name: flags[name] for name in ("admin", "leader", "auditor")},
+            },
+            "parents": [],
+        }
+        cedar_request = {
+            "principal": user["uid"],
+            "action": {"type": "Action", "id": flags["action"]},
+            "resource": {"type": "Portal", "id": "対象ポータル"},
+            "context": {"owner": "対象", "publication": flags["publication"]},
+        }
+        result = is_authorized(cedar_request, rules, [user], policy.SCHEMA)
+        assert not result.diagnostics.errors, (cedar_request, user, result.diagnostics.errors)
+        if result.allowed != row.allowed:
+            difference = "過剰許可" if result.allowed else "不足許可"
+            raise AssertionError(f"{difference}: {cedar_request} {user}")
+        checked += 1
     return checked
 
 
 def test_distributed_portal_matches_requirement(request):
-    """ポータルの属性射影に含まれる全状態と実配布ポリシーを照合し、再現用の入力とハッシュを残す。"""
+    """独立Python規則の全状態と実配布ポリシーを照合し、再現用の入力とハッシュを残す。"""
     folder = Path(policy.__file__).parent
     assert {path.stem for path in folder.glob("*.cedar")} == {"portal", "invocation"}
     source = (folder / "portal.cedar").read_bytes()
     checked = portal_cases(source.decode())
+    assert checked == 1152
     request.node.user_properties.extend(
         [
             ("要件", "REQ-025"),
             ("配布ポリシーSHA256", sha256(source).hexdigest()),
             ("配布スキーマSHA256", sha256(policy.SCHEMA_TEXT.encode()).hexdigest()),
             ("形式モデルSHA256", sha256(MODEL.with_name("portalaccess.qnt").read_bytes()).hexdigest()),
-            ("参照規則SHA256", sha256(Path(__file__).read_bytes()).hexdigest()),
-            ("探索範囲", f"認証済み主体・所有と閲覧範囲を射影したポータル入力{checked}通り"),
+            (
+                "参照規則SHA256",
+                sha256(Path(requirement_formalization.__file__).read_bytes()).hexdigest(),
+            ),
+            ("探索範囲", f"独立Python規則の9操作・7真偽属性、{checked}通り"),
         ]
     )
 
