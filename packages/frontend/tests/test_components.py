@@ -76,7 +76,12 @@ def test_chat_product_and_guide_are_linked(portal_module: Callable[[str], Module
 def test_guide_results_render_matching_cards_only(portal_module: Callable[[str], ModuleType]) -> None:
     """提供者の検索結果で一致したガイドを先頭に表示し、件数を読み上げる。"""
     guide = portal_module("components.guide_views")
-    _, dom = render(guide.index, {"guide_query": "読み取りだけ許可したい", "guide_role": "提供者"})
+    routes = portal_module("routing.screen_registry").screens()
+    _, dom = render(
+        guide.index,
+        {"guide_query": "読み取りだけ許可したい", "guide_role": "提供者"},
+        routes,
+    )
     by_id = elements(dom)
     cards = by_id["guide-grid"].getElementsByTagName("tr")
     visible = [card for card in cards if not card.hasAttribute("hidden")]
@@ -90,7 +95,7 @@ def test_guide_results_render_matching_cards_only(portal_module: Callable[[str],
 def test_guide_indexes_authorized_screens(portal_module: Callable[[str], ModuleType]) -> None:
     """登録された画面を権限で絞り、実在する入口・操作例・業務目的を掲載する。"""
     guide = portal_module("components.guide_views")
-    routes = guide.screens()
+    routes = portal_module("routing.screen_registry").screens()
     user = {
         "allowed_screens": list(routes),
         "metadata_fields": [{"key": "unit", "label": "部署区分", "builtin": False}],
@@ -126,7 +131,8 @@ def test_guide_reset_restores_role_and_keyboard_focus(
     """ガイドの条件をクリアすると全件に戻り、検索欄にフォーカスする。"""
     guide = portal_module("components.guide_views")
     ctx = {"guide_query": "unmatchedXYZ", "guide_role": "提供者"}
-    page, dom = render(guide.index, ctx)
+    routes = portal_module("routing.screen_registry").screens()
+    page, dom = render(guide.index, ctx, routes)
     assert not elements(dom)["guide-empty"].hasAttribute("hidden")
     assert elements(dom)["guide-count"].firstChild.data == "0件"
     query = SimpleNamespace(value=ctx["guide_query"], focus=Mock(), closest=Mock())

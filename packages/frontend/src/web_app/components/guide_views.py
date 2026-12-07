@@ -11,7 +11,6 @@ from content.guide_search import search
 from content.input_rules import input_rule
 from js import document
 from puepy import t
-from routing.screen_registry import Screen, screens
 
 from components.guide_preview import step_preview
 from components.list_layout import disclosure, result_table
@@ -19,7 +18,7 @@ from components.list_layout import disclosure, result_table
 ROLES = ("すべて", "利用者", "提供者", "管理者")
 
 
-def index(ctx: dict[str, Any]) -> None:
+def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
     """検索可能なガイド一覧を表示する。"""
     query = ctx.get("guide_query", "")
     role = ctx.get("guide_role", ROLES[0])
@@ -126,10 +125,10 @@ def index(ctx: dict[str, Any]) -> None:
                 t.td("・".join(audiences(g)))
 
     if user := ctx.get("me"):
-        screen_index(user, screens())
+        screen_index(user, routes)
 
 
-def screen_index(user: dict[str, Any], routes: dict[str, Screen]) -> None:
+def screen_index(user: dict[str, Any], routes: dict[str, Any]) -> None:
     """許可された全画面の業務目的、操作の入口、画面例を持つ関連記事を表示する。"""
     with disclosure("画面別の操作先"):
         with t.ul(id="guide-screen-index"):

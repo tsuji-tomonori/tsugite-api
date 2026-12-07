@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
+from packages.tools.design.guide_operations import OPERATIONS
 from tests.architecture.core.project import ROOT
 from tests.architecture.core.test_case_descriptions import case_functions
-from tests.support.guide_cases import OPERATIONS
 
 BROWSER = "tests/e2e/browser/"
 ARTICLE = "test_usage_guide.py::test_guide_walkthrough"

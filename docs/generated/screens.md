@@ -191,9 +191,9 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
-| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L30) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
-| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L143)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
+| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L28) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
+| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L142)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
 
 <a name="screen-guide/"></a>
 

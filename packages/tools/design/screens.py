@@ -11,9 +11,8 @@ from unittest.mock import patch
 
 from app.authorization.contract import bindings
 
-from tests.support.guide_cases import OPERATIONS
-
 from .frontend_reading import reading_guide
+from .guide_operations import OPERATIONS
 from .screen_links import screen_anchor, screen_role
 from .screen_state import state_tables
 
