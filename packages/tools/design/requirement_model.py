@@ -1987,6 +1987,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
+
 - 2026-11-25 afe1cbe で検証している資格更新の失効範囲を明記した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -2218,6 +2220,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 発行操作に対応する認証方式の条件別の実行結果を証跡に求める。
@@ -2642,6 +2646,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""更新開始時刻を過ぎた時点で一律に失効させる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-25 標準の45分を画面の初期値としても検証し、発行時の設定とのずれを防ぐ。
 
@@ -3106,6 +3112,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""本人への承認を共有キーでプロジェクト全体に広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -3731,6 +3739,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         (
                             "test_new_screen_is_packaged_loaded_and_rendered",
                             "test_portal_policy_boundary",
+                            "test_distributed_portal_matches_requirement",
                             "test_old_profile_uses_projection_only_for_missing_field",
                         ),
                         r"""表示のみ：利用者に許可された画面と直接遷移時の結果を照合する。""",
@@ -3740,6 +3749,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_routes_outside_cedar_have_dedicated_boundaries`
 
+- 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_portal_matches_requirement`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_projected_screen_permissions`
@@ -3759,6 +3769,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部の汎用ログイン画面への転送は、ログイン中に表示や操作の言語が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 ポータル認可の全操作で配布規則が観測できる属性を検査し、要件と異なる判定の入力を記録する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -3904,6 +3916,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""認証に成功しただけで対象環境へ転送する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 商品の配布規則と独立した32条件の照合で、ポータルと同じ構文検査を使い、未定義の操作を検出する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -4548,6 +4562,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""アプリの資格だけで利用者本人として実行する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 発行操作に対応する認証方式の条件別の実行結果を証跡に求める。

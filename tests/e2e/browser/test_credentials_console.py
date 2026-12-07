@@ -183,6 +183,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             assert hashlib.sha256(renewed.encode()).digest() != hashlib.sha256(value.encode()).digest()
             assert api.get(path, headers={"Authorization": "Bearer " + renewed}).is_success
             page.get_by_role("button", name="秘密の表示を閉じる").click()
+            expect(display).to_have_count(0)
             guide_page(live.get_by_role("button", name="APIキーを失効"), "rotate-3")
             live.get_by_role("button", name="APIキーを失効").click()
             expect(live.get_by_text("失効済み", exact=False)).to_be_visible()

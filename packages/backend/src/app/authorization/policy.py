@@ -6,12 +6,13 @@ from app.authorization.contract import PORTAL, bindings
 from app.authorization.load import policies
 from app.core.auth import Actor
 
-SCHEMA = Schema.from_str(
+SCHEMA_TEXT = (
     "entity User { owners: Set<String>, admin: Bool, provider: Bool, leader: Bool, auditor: Bool, interest: Bool };"
     "entity Portal; action "
     + ", ".join(f'"{action}"' for action in PORTAL)
     + " appliesTo { principal: User, resource: Portal, context: {owner: String, publication: Bool} };"
 )
+SCHEMA = Schema.from_str(SCHEMA_TEXT)
 API_ACTIONS = bindings("apis")
 SCREEN_ACTIONS = bindings("screens")
 
