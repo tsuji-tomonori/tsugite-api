@@ -319,7 +319,7 @@ MUTATIONS = (
         "requirements",
         "運用実績の判断待ちを境界値テストの成功だけで確認済みにする",
         "packages/tools/design/business_traceability.py",
-        "if observation.expected.startswith(\"運用実測：\"):",
+        'if observation.expected.startswith("運用実測："):',
         "if False:",
         "packages/tools/tests/test_business_traceability.py::test_trace_rejects_unrelated_missing_and_pending_evidence",
     ),
