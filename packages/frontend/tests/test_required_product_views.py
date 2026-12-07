@@ -1030,3 +1030,29 @@ def test_mock_responses_require_publication(portal_module: Module, product: dict
     assert "模擬実行" not in visible(render(view)[1])
     del product["allowed_operations"]
     assert "模擬実行" in visible(render(view)[1])
+
+
+def test_catalog_recommends_guides_and_distinguishes_empty_inventory(
+    portal_module: Module, portal: dict[str, Any]
+) -> None:
+    """検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。"""
+    catalog = portal_module("components.catalog")
+    product = portal["rows"][0]
+    portal.update(total=0, rows=[], query="夜間バッチから呼びたい", env="", tag="")
+
+    def show(inventory=False):
+        return render(lambda: catalog.catalog_results(portal, inventory=inventory))[1]
+
+    doc = show()
+    assert "関連するマニュアル" in visible(doc)
+    assert "#/guide/credential" in {link.getAttribute("href") for link in doc.getElementsByTagName("a")}
+    assert "条件をクリア" in visible(doc)
+    portal["query"] = "qzxnotaguide"
+    assert "関連するマニュアル" not in visible(show())
+    portal["query"] = ""
+    assert "APIを登録する" in visible(show(True))
+    portal.update(
+        total=1, rows=[{**product, "sample": True}], catalog_status={product["id"]: ["approved"]}
+    )
+    text = visible(show())
+    assert "サンプルAPI" in text and catalog.LABEL["approved"] in text

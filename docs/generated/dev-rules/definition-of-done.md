@@ -321,7 +321,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（275項目）
+### バックエンド（277項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -419,6 +419,7 @@
 | 共有スキーマの必須化と操作の削除が該当操作に表示され、再帰参照は終了する。 | — | [test_required_body_reference](../../../packages/backend/tests/test_preflight.py#L57) |
 | 分岐と自己承認除外を実申請に照合し、試行が商品・利用申請・業務監査を書き換えないことを確認する。 | — | [test_trial_review_flow](../../../packages/backend/tests/test_preflight.py#L78) |
 | 同じ参照のenum縮小は入力だけに警告し、応答の必須保証消失と成功応答削除も示す。 | — | [test_schema_contract_direction](../../../packages/backend/tests/test_preflight.py#L132) |
+| 本体や項目の必須化、配列の型縮小、形式の廃止と解決不能な参照を別々に示す。 | — | [test_contract_review_for_changed_body_and_unresolved_inputs](../../../packages/backend/tests/test_preflight.py#L164) |
 | 環境別の承認条件を守り、複数の承認を指定の順序で行う | — | [test_three_environments_and_ordered_reviews](../../../packages/backend/tests/test_product_offers.py#L9) |
 | 公開仕様の履歴を保持し、保管に失敗した公開を確定しない | — | [test_publication_history_and_archive_failures](../../../packages/backend/tests/test_product_offers.py#L86) |
 | 同じ内部参照を使う複数のOpenAPIパスで操作を解決できる | — | [test_internal_path_item_reference_is_invokable](../../../packages/backend/tests/test_product_offers.py#L142) |
@@ -590,6 +591,7 @@
 | 移管元で既に解除した所属があっても、後継部署で現在有効な役職とリーダー設定は保持される。 | — | [test_department_transfer_preserves_successor_leadership](../../../packages/backend/tests/test_required_workspace.py#L306) |
 | 移管済みの旧組織を再度指定しても、後継組織に引き継いだ所属を二重に移管しない。 | — | [test_repeated_transfer_keeps_successor_membership](../../../packages/backend/tests/test_required_workspace.py#L333) |
 | 二つのプロジェクトに別々の有効期間上限があるとき、移管競合によってどちらの設定も失われない。 | — | [test_transfer_conflicting_token_lifetime_settings](../../../packages/backend/tests/test_required_workspace.py#L358) |
+| 移管元に属する承認者・分岐条件・残りの段階だけを移し、別部署と任意属性を維持する。 | — | [test_unit_transfer_preserves_review_branches_and_other_units](../../../packages/backend/tests/test_required_workspace.py#L376) |
 | 旧版の出品を同じIDで更新し、再実行後も承認済みの商品がSQLiteの配送状況を返す。 | — | [test_seed_replaces_old_contract_and_calls_product](../../../packages/backend/tests/test_sample_catalog.py#L7) |
 | 語句・意味の両方で業務APIを検索し、同義語を含めて順位付けする | — | [test_hybrid_retrieval](../../../packages/backend/tests/test_search_rank.py#L19) |
 | 閲覧可能なOpenAPIタグの説明だけを意味検索に使う | — | [test_visible_openapi_tags_supply_custom_meaning](../../../packages/backend/tests/test_search_rank.py#L36) |
@@ -601,7 +603,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（330項目）
+### フロントエンド（337項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -637,6 +639,7 @@
 | 公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。 | — | [test_publication_button_intents](../../../packages/frontend/tests/test_components.py#L396) |
 | 日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。 | — | [test_tag_picker_respects_input_and_policy](../../../packages/frontend/tests/test_components.py#L417) |
 | 現在の入力だけを分類し、手入力・重複・20件の上限を尊重してフォームに追加する。 | — | [test_generate_tags_before_save](../../../packages/frontend/tests/test_components.py#L472) |
+| 停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。 | — | [test_published_api_reference_distinguishes_example_and_suspension](../../../packages/frontend/tests/test_components.py#L535) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L63) |
@@ -896,8 +899,10 @@
 | 明示した例の値を保ち、例がないJSON本文では参照先の型と列挙値を使う。 | — | [test_request_body_example_uses_declared_values_and_nested_types](../../../packages/frontend/tests/test_required_product_views.py#L974) |
 | 個人ワークスペースの全環境が利用中・承認待ちなら詳細にも申請画面にも新規申請の入口を出さない。 | — | [test_existing_application_links](../../../packages/frontend/tests/test_required_product_views.py#L993) |
 | 応答例を閲覧できる公開操作だけに模擬実行を表示する。 | — | [test_mock_responses_require_publication](../../../packages/frontend/tests/test_required_product_views.py#L1019) |
+| 検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。 | — | [test_catalog_recommends_guides_and_distinguishes_empty_inventory](../../../packages/frontend/tests/test_required_product_views.py#L1035) |
 | 図を選択して条件と依存を変更し、再認証後の復元と中間段階の削除で誤った合流を作らない。 | — | [test_edit_restore_and_remove_review_node](../../../packages/frontend/tests/test_review_flow_editor.py#L14) |
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
+| 最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。 | — | [test_trial_result_respects_visibility_and_current_form](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |
 | 兼務時にも現在の権限を持つ作業だけに移動できる。 | 利用者は探索へ進む<br>提供者は担当作業へ進む<br>管理者は運営に進む<br>兼務者は双方の作業へ進む | [test_home_exposes_only_permitted_work](../../../packages/frontend/tests/test_role_workflows.py#L47) |
 | 公開審査に現在の商品だけの接続確認結果・責任者・許可操作を表示する。 | 許可操作を制限しない<br>照会の操作だけを許可する<br>すべての操作を非表示にする | [test_review_material_obeys_visible_operations](../../../packages/frontend/tests/test_role_workflows.py#L67) |
 | 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L107) |
@@ -930,6 +935,10 @@
 | プロジェクト担当の候補と未割当を表示し、個人・役割宛てには変更欄を出さない。 | — | [test_assignment_choices_and_direct_reviewer](../../../packages/frontend/tests/test_task_board.py#L456) |
 | 処理中はボードの再取得に委ね、空の共有キーでは他のタスクを取得しない。 | — | [test_shared_task_refresh_uses_board_only_with_offsets](../../../packages/frontend/tests/test_task_board.py#L472) |
 | 日・時間・分単位の経過を区別し、0件の列は選択した場合だけ開く。 | — | [test_task_age_and_empty_lanes](../../../packages/frontend/tests/test_task_board.py#L490) |
+| 公開審査では閲覧可能な商品だけを受け取り、担当者、未割当、審査待ちを区別する。 | — | [test_review_material_and_current_owner](../../../packages/frontend/tests/test_task_board.py#L506) |
+| 要対応への切替と解除でURLと一覧を更新し、他の絞り込みでは取得済みの列を保つ。 | — | [test_actionable_scope_history](../../../packages/frontend/tests/test_task_board.py#L538) |
+| 共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。 | — | [test_shared_task_opens_matching_detail](../../../packages/frontend/tests/test_task_board.py#L558) |
+| 本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。 | — | [test_personal_requests_groups_own_before_shared](../../../packages/frontend/tests/test_task_board.py#L585) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |
@@ -1045,7 +1054,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（235項目）
+### 開発ツール（236項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1266,15 +1275,16 @@
 | 今回収集できた一条件が成功しても、要件に指定した別の条件が消えたら未完了とする。 | — | [test_required_parameter_ids_survive_collection_changes](../../../packages/tools/tests/test_requirement_evidence.py#L400) |
 | 同期と非同期の呼び出しを再送せず、認証情報を伏せたcurlと実測ステータスを対にする。 | — | [test_http_capture_pairs_each_response_with_its_request](../../../packages/tools/tests/test_requirement_evidence.py#L434) |
 | 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L464) |
-| 本文の定義を一度だけ掲載し、両方の一覧から日本語名の要件を開ける。 | — | [test_indexes_follow_sources](../../../packages/tools/tests/test_requirements.py#L28) |
-| リポジトリの閲覧用MarkdownはPython正本から再生成し、直接編集を拒否する。 | — | [test_repository_markdown_follows_python_model](../../../packages/tools/tests/test_requirements.py#L50) |
-| 条件または操作で未定義の用語を使うと、その用語を示して失敗する。 | — | [test_undefined_term_in_condition_or_result_fails](../../../packages/tools/tests/test_requirements.py#L94) |
-| 標準名・別名の衝突と必須項目の欠落、同一キーの重複を検出する。 | — | [test_vocabulary_rejects_ambiguous_or_missing_names](../../../packages/tools/tests/test_requirements.py#L102) |
-| 別々の要件で同じ用語を再定義すると失敗する。 | — | [test_duplicate_definition_fails](../../../packages/tools/tests/test_requirements.py#L125) |
-| 見出しと異なるファイル名と、理由が空欄の要件をそれぞれ拒否する。 | — | [test_wrong_filename_and_empty_section_fail](../../../packages/tools/tests/test_requirements.py#L133) |
-| 実際のPR相当の差分で編集・改名・テンプレートを除外し、新規要件だけを受け付ける。 | — | [test_feature_requires_added_requirement](../../../packages/tools/tests/test_requirements.py#L145) |
-| 表題を直しても要件IDで索引を開け、開発規約と品質目標を別の一覧から参照できる。 | — | [test_stable_requirement_and_development_indexes](../../../packages/tools/tests/test_requirements.py#L181) |
-| 既存の要件IDで受入条件を増やすと機能追加を記録でき、同じ条件の移動だけでは通らない。 | — | [test_existing_requirement_can_add_an_acceptance_condition](../../../packages/tools/tests/test_requirements.py#L222) |
+| 本文の定義を一度だけ掲載し、両方の一覧から日本語名の要件を開ける。 | — | [test_indexes_follow_sources](../../../packages/tools/tests/test_requirements.py#L29) |
+| リポジトリの閲覧用MarkdownはPython正本から再生成し、直接編集を拒否する。 | — | [test_repository_markdown_follows_python_model](../../../packages/tools/tests/test_requirements.py#L51) |
+| Python要件の出力先、固定ID、業務規則、観測点と検証先を宣言時に検査する。 | — | [test_python_model_rejects_incomplete_declarations](../../../packages/tools/tests/test_requirements.py#L95) |
+| 条件または操作で未定義の用語を使うと、その用語を示して失敗する。 | — | [test_undefined_term_in_condition_or_result_fails](../../../packages/tools/tests/test_requirements.py#L123) |
+| 標準名・別名の衝突と必須項目の欠落、同一キーの重複を検出する。 | — | [test_vocabulary_rejects_ambiguous_or_missing_names](../../../packages/tools/tests/test_requirements.py#L131) |
+| 別々の要件で同じ用語を再定義すると失敗する。 | — | [test_duplicate_definition_fails](../../../packages/tools/tests/test_requirements.py#L154) |
+| 見出しと異なるファイル名と、理由が空欄の要件をそれぞれ拒否する。 | — | [test_wrong_filename_and_empty_section_fail](../../../packages/tools/tests/test_requirements.py#L162) |
+| 実際のPR相当の差分で編集・改名・テンプレートを除外し、新規要件だけを受け付ける。 | — | [test_feature_requires_added_requirement](../../../packages/tools/tests/test_requirements.py#L174) |
+| 表題を直しても要件IDで索引を開け、開発規約と品質目標を別の一覧から参照できる。 | — | [test_stable_requirement_and_development_indexes](../../../packages/tools/tests/test_requirements.py#L210) |
+| 既存の要件IDで受入条件を増やすと機能追加を記録でき、同じ条件の移動だけでは通らない。 | — | [test_existing_requirement_can_add_an_acceptance_condition](../../../packages/tools/tests/test_requirements.py#L251) |
 | 全登録ルートの権限、親画面、認証手順、ガイド手順を掲載し、再生成すると同じ仕様書になる。 | — | [test_screen_specs_cover_registered_routes_and_guide_steps](../../../packages/tools/tests/test_screen_specs.py#L9) |
 | 検索入力と検索結果、並列取得した本人情報と所属の対応を、それぞれの描画部品まで照合する。 | — | [test_screen_state_sources_and_components](../../../packages/tools/tests/test_screen_specs.py#L31) |
 | 部署・プロジェクトの各画面で許可される操作と手動送信の条件を実装から区別する。 | — | [test_workspace_actions_and_manual_destinations](../../../packages/tools/tests/test_screen_usage.py#L12) |

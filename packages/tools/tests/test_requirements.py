@@ -1,5 +1,6 @@
 """本文の定義を一度だけ掲載し、両方の一覧から日本語名の要件を開ける。"""
 
+from dataclasses import replace
 from subprocess import check_output
 from urllib.parse import unquote
 
@@ -7,7 +8,7 @@ import pytest
 
 from packages.tools.design import requirements
 from packages.tools.design.policies import Observation, Policy
-from packages.tools.design.requirement_model import RequirementSource
+from packages.tools.design.requirement_model import REQUIREMENTS, RequirementSource
 from packages.tools.design.requirements import ITEMS, check_feature, generate, read_vocabulary
 
 FIRST = "**利用者**は、**商品**を探すとき、**検索**できる"
@@ -89,6 +90,34 @@ def test_repository_markdown_follows_python_model(tmp_path, monkeypatch):
     (source / "不要.md").write_text(declaration.render(), encoding="utf-8")
     with pytest.raises(ValueError, match="Pythonの要件正本に存在しません"):
         generate(source, output)
+
+
+def test_python_model_rejects_incomplete_declarations():
+    """Python要件の出力先、固定ID、業務規則、観測点と検証先を宣言時に検査する。"""
+    source = REQUIREMENTS[0]
+    condition = source.conditions[0]
+    for field in (
+        {"identifier": "REQ-3"},
+        {"path": "../outer.md"},
+        {"path": "/outer.md"},
+        {"path": "source.txt"},
+    ):
+        with pytest.raises(ValueError, match="要件IDと出力先"):
+            replace(source, **field)
+    for conditions in ((), (condition, condition)):
+        with pytest.raises(ValueError, match="重複または欠落"):
+            replace(source, conditions=conditions)
+    for bad in (
+        replace(condition, key="AC-1"),
+        replace(condition, text=" "),
+        replace(condition, observations=()),
+    ):
+        with pytest.raises(ValueError, match="固定ID・業務規則・検証先"):
+            replace(source, conditions=(bad,))
+    observation = condition.observations[0]
+    for field in ({"method": "未分類"}, {"targets": ()}, {"expected": " "}):
+        with pytest.raises(ValueError, match="観測点"):
+            replace(observation, **field)
 
 
 def test_undefined_term_in_condition_or_result_fails(tmp_path):

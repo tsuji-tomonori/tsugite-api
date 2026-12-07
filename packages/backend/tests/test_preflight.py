@@ -159,3 +159,46 @@ def test_schema_contract_direction():
     )
     item["properties"]["sku"] = {"$ref": "#/components/schemas/Missing"}
     assert any("参照またはスキーマ" in line for line in definition_changes(old, new)["warnings"])
+
+
+def test_contract_review_for_changed_body_and_unresolved_inputs():
+    """本体や項目の必須化、配列の型縮小、形式の廃止と解決不能な参照を別々に示す。"""
+    old = deepcopy(FORM["spec"])
+    op = old["paths"]["/items"]["get"]
+    op["requestBody"] = {
+        "content": {
+            "application/json": {
+                "schema": {"type": "array", "items": {"type": "string", "nullable": True}}
+            },
+            "text/plain": {"schema": {"type": "string"}},
+        }
+    }
+    op["parameters"] = [{"in": "query", "name": "term", "schema": {"type": "number"}}]
+    op["responses"]["400"] = {"description": "入力エラー"}
+    new = deepcopy(old)
+    newer = new["paths"]["/items"]["get"]
+    newer["requestBody"]["required"] = True
+    del newer["requestBody"]["content"]["text/plain"]
+    newer["requestBody"]["content"]["application/json"]["schema"]["items"] = {"type": "string"}
+    newer["parameters"][0].update(required=True, schema={"type": "integer"})
+    newer["parameters"].extend([{"$ref": "#/components/unknown"}, {"description": "名前のない入力"}])
+    warnings = definition_changes(old, new)["warnings"]
+    assert set(warnings) == {
+        "GET /items の要確認：パラメーター参照",
+        "GET /items の必須入力追加：query.term",
+        "GET /items の型変更：query.term",
+        "GET /items の必須入力追加：本文",
+        "GET /items のメディア型削除：text/plain",
+        "GET /items の型変更：application/json[]",
+    }
+    for reference in (
+        {"$ref": "#/missing"},
+        {"$ref": "#/components/loop"},
+        {"$ref": "#/components/schema", "oneOf": []},
+    ):
+        newer["requestBody"] = reference
+        new["components"] = {"loop": {"$ref": "#/components/loop"}, "schema": {}}
+        assert (
+            "GET /items の要確認：本文（参照を解決できません）"
+            in definition_changes(old, new)["warnings"]
+        )

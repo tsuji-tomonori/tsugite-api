@@ -530,3 +530,37 @@ def test_generate_tags_before_save(
     asyncio.run(generate(definition))
     assert "入力内容が変わりました" in status.textContent
     assert "古い候補" not in [chip.value for chip in selected]
+
+
+def test_published_api_reference_distinguishes_example_and_suspension(portal_module):
+    """停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。"""
+    docs = portal_module("components.api_docs")
+    response = {
+        "description": "結果説明",
+        "content": {"application/json": {"schema": {"type": "string"}}},
+    }
+    op = {
+        "description": "操作説明",
+        "responses": {"200": response, "x-note": {"description": "非公開の拡張"}},
+    }
+    asset = {
+        "id": "stock",
+        "name": "在庫",
+        "published": True,
+        "suspended": True,
+        "spec": {
+            "info": {"description": "全体説明"},
+            "paths": {"/items": {"get": op, "trace": op}},
+        },
+    }
+    _, dom = render(lambda: docs.view(asset, [], [], subject="person", personal_project="one"))
+    output = dom.toxml()
+    for label in (
+        "全体説明",
+        "操作説明",
+        "結果説明",
+        "この形式の応答例は仕様に登録されていません。",
+        "このAPIは一時停止中です。",
+    ):
+        assert label in output
+    assert "非公開の拡張" not in output

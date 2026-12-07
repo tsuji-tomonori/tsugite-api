@@ -1,7 +1,9 @@
 """要件をMarkdownから独立したPython宣言として保持する。"""
 
+import re
 from dataclasses import dataclass
 from importlib import import_module
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
@@ -26,11 +28,28 @@ class RequirementSource:
     acceptance: str
     rejected: str | None = None
 
+    def __post_init__(self) -> None:
+        path = Path(self.path)
+        if (
+            not re.fullmatch(r"REQ-[0-9]{3,}", self.identifier)
+            or path.is_absolute()
+            or ".." in path.parts
+            or path.suffix != ".md"
+        ):
+            raise ValueError(f"{self.identifier}: 要件IDと出力先を確認してください")
+        keys = [condition.key for condition in self.conditions]
+        if not keys or len(set(keys)) != len(keys):
+            raise ValueError(f"{self.identifier}: 固定の受入条件IDが重複または欠落しています")
+        for condition in self.conditions:
+            if (
+                not re.fullmatch(r"AC-[0-9]{2,}", condition.key)
+                or not condition.text.strip()
+                or not condition.observations
+            ):
+                raise ValueError(f"{self.identifier}: 受入条件の固定ID・業務規則・検証先が必要です")
+
     def render(self) -> str:
         """人が閲覧するMarkdownを決定的に生成する。"""
-        keys = [condition.key for condition in self.conditions]
-        if not keys or len(set(keys)) != len(keys) or not all(keys):
-            raise ValueError(f"{self.identifier}: 固定の受入条件IDが重複または欠落しています")
         sections = [
             ("背景", self.background),
             ("なぜ必要か", self.purpose),
@@ -1836,7 +1855,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-07 AC-01 規則変更なし：形式ケースの正本をJSONからPythonオブジェクトへ移し、同じ63ケースを再生するため。
 - 2026-12-07 AC-01 規則変更なし：形式検証の用語索引をJSON読込からPython語彙正本の直接利用へ移すため。
 - 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。
-- 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。""",
+- 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。
+- 2026-12-07 AC-01 規則変更なし：Python要件と受入条件のID形式、出力先、空の検証先と観測点を正本の初期化時に検査する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",

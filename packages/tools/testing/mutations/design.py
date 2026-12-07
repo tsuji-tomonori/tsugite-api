@@ -228,6 +228,22 @@ MUTATIONS = (
         "packages/tools/tests/test_requirements.py::test_repository_markdown_follows_python_model",
     ),
     Mutation(
+        "requirements",
+        "検証先のない受入条件をPython正本に許可する",
+        "packages/tools/design/requirement_model.py",
+        "or not condition.observations",
+        "or False",
+        "packages/tools/tests/test_requirements.py::test_python_model_rejects_incomplete_declarations",
+    ),
+    Mutation(
+        "requirements",
+        "要件内で重複する受入条件IDをPython正本に許可する",
+        "packages/tools/design/requirement_model.py",
+        "or len(set(keys)) != len(keys)",
+        "or False",
+        "packages/tools/tests/test_requirements.py::test_python_model_rejects_incomplete_declarations",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",

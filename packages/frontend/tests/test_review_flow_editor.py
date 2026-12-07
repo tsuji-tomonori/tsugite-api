@@ -111,3 +111,51 @@ def test_parallel_progress_labels(portal_module: Module) -> None:
     }
     assert product.publication_status(asset) == "公開承認待ち　管理者"
     assert "公開申請の進捗" in visible(render(lambda: product.publication_progress(asset))[1])
+
+
+def test_trial_result_respects_visibility_and_current_form(portal_module: Module, monkeypatch):
+    """最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。"""
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    module = portal_module("components.review_flow")
+    panel = SimpleNamespace(isConnected=True, textContent="")
+    module.ctx.update(me={"subject": "user", "owners": ["team"]}, policy_directory={})
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=lambda key: panel))
+    monkeypatch.setattr(module, "value", lambda key: "team" if key.endswith("-owner") else "sandbox")
+    flow = [
+        {"reviewer": "admin", "after": []},
+        {"reviewer": "provider", "after": [0], "when": {"field": "project", "value": "team"}},
+    ]
+    monkeypatch.setattr(module, "read_flow", lambda prefix: flow)
+    trigger = Mock()
+    monkeypatch.setattr(module, "btn", trigger)
+    render(lambda: module.flow_trial("publication", {"admin": "管理者", "provider": "提供者"}))
+    run = trigger.call_args.args[1]
+    result = AsyncMock(
+        return_value=[
+            {"state": "ready", "undisclosed": 1, "recipients": ["担当A"]},
+            {"state": "waiting", "undisclosed": 0, "recipients": []},
+        ]
+    )
+    monkeypatch.setattr(module.products, "trial_flow", result)
+    asyncio.run(run())
+    assert all(
+        word in panel.textContent
+        for word in (
+            "管理者",
+            "提供者",
+            "担当A",
+            "閲覧範囲外の候補 1人",
+            "先行段階 1",
+            "担当者がいません",
+        )
+    )
+    result.return_value = [{"state": "skipped", "undisclosed": 0, "recipients": []}] * 2
+    asyncio.run(run())
+    assert "該当段階がなく、この条件では申請できません。" in panel.textContent
+    assert "担当者がいません" not in panel.textContent
+    panel.textContent = "編集中"
+    panel.isConnected = False
+    asyncio.run(run())
+    assert panel.textContent == "編集中"

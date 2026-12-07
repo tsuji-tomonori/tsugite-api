@@ -371,3 +371,31 @@ def test_transfer_conflicting_token_lifetime_settings(portal):
     for key, minutes in (("monthly", 30), ("daily", 15)):
         actual = portal.get(f"/api/credential-limits/units/{key}", headers=admin)
         assert actual.status_code == 200 and actual.json()["max_minutes"] == minutes
+
+
+def test_unit_transfer_preserves_review_branches_and_other_units():
+    """移管元に属する承認者・分岐条件・残りの段階だけを移し、別部署と任意属性を維持する。"""
+    from app.apis.organization.unit_lifecycle import move_review_route
+
+    config = {
+        "steps": ["unit/A", "admin"],
+        "remaining": ["member/A", "unit/B"],
+        "flow": [
+            {"reviewer": "member/A", "when": {"field": "department", "value": "A"}},
+            {"reviewer": "unit/B", "when": {"field": "project", "value": "A"}},
+            {"reviewer": "admin", "when": {"field": "attribute", "value": "A"}},
+            {"reviewer": "unit/B"},
+        ],
+    }
+    assert move_review_route(config, "A", "C")
+    assert config == {
+        "steps": ["unit/C", "admin"],
+        "remaining": ["member/C", "unit/B"],
+        "flow": [
+            {"reviewer": "member/C", "when": {"field": "department", "value": "C"}},
+            {"reviewer": "unit/B", "when": {"field": "project", "value": "C"}},
+            {"reviewer": "admin", "when": {"field": "attribute", "value": "A"}},
+            {"reviewer": "unit/B"},
+        ],
+    }
+    assert not move_review_route(config, "A", "C")
