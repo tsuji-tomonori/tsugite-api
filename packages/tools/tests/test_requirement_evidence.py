@@ -472,7 +472,7 @@ def test_acceptance_targets_link_to_exact_results(tmp_path, monkeypatch):
     assert "検証未完了" in page.read_text() and "検証先を特定できません" in page.read_text()
 
 
-def test_assertions_follow_executed_branches(tmp_path, monkeypatch):
+def test_assertions_follow_executed_branches(tmp_path):
     """分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。"""
     import importlib.util
     from types import SimpleNamespace
@@ -498,7 +498,10 @@ def test_assertions_follow_executed_branches(tmp_path, monkeypatch):
     item = SimpleNamespace(
         nodeid=CASE, path=path, config=SimpleNamespace(rootpath=tmp_path), user_properties=[]
     )
-    monkeypatch.setattr(item_observations, "acceptance_cases", lambda: {CASE})
+    assert not item_observations.acceptance_cases(tmp_path / "旧版")
+    items = tmp_path / ITEMS
+    items.mkdir(parents=True)
+    (items / "検査.md").write_text(f"- 受入テスト `{CASE}` / `screen.png`\n")
     observer = item_observations.pytest_runtest_call(item)
     next(observer)
     module.run()

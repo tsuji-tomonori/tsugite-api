@@ -11,13 +11,11 @@ import pytest
 
 
 @cache
-def acceptance_cases() -> set[str]:
-    from packages.tools.design.requirement_model import REQUIREMENTS
-
+def acceptance_cases(root: Path) -> set[str]:
     return {
         line.split("`")[1]
-        for requirement in REQUIREMENTS
-        for line in requirement.acceptance.splitlines()
+        for path in (root / "docs/requirements/items").rglob("*.md")
+        for line in path.read_text(encoding="utf-8").splitlines()
         if line.startswith("- 受入テスト ")
     }
 
@@ -102,7 +100,7 @@ def numeric_operands(operands, local):
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call(item):
-    if item.nodeid.partition("[")[0] not in acceptance_cases():
+    if item.nodeid.partition("[")[0] not in acceptance_cases(item.config.rootpath):
         return (yield)
 
     observed = Counter()
