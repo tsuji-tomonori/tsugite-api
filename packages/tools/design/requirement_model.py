@@ -1803,10 +1803,6 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_quality_counterexamples_cover_priority_domains",
                             "test_quality_scope_covers_every_acceptance_condition_and_formal_domain",
                             "test_formal_trace_requires_each_changed_step_to_be_observed",
-                            "test_python_case_generation_is_deterministic_and_direct",
-                            "test_generation_rejects_empty_truncated_seed_and_missing_driver",
-                            "test_requirement_change_updates_expected_trace",
-                            "test_replay_states_keep_generation_metadata",
                         ),
                         r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
                     ),
@@ -1865,6 +1861,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-06",
+                r"""独立したPython正本から固定seedでケースID、操作列、各操作直後の期待状態、モデルSHAと期待値SHAを決定的に生成し、中間JSON/YAMLを介さず実装ドライバーへ渡す。空生成、一状態への打切り、seedずれ、再生先欠落、期待値の不追従を必須CIで拒否し、各操作の観測と実装SHAをJUnitへ記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_python_case_generation_is_deterministic_and_direct",
+                            "test_generation_rejects_empty_truncated_seed_and_missing_driver",
+                            "test_requirement_change_updates_expected_trace",
+                            "test_replay_states_keep_generation_metadata",
+                        ),
+                        r"""開発工程：Python正本の全ケースを再生成して実装へ再生し、生成条件の負例と観測メタデータを照合する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
@@ -1895,7 +1907,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-08 AC-01を追加検証し、固定seed・モデルSHA・期待値SHAを持つ全Pythonケースを中間ファイルなしで実装へ渡し、空生成・打切り・seedずれ・再生先欠落を拒否する。
+- 2026-12-08 AC-06を追加し、固定seed・モデルSHA・期待値SHAを持つ全Pythonケースを中間ファイルなしで実装へ渡し、空生成・打切り・seedずれ・再生先欠落を拒否する。
+
+- 2026-12-08 AC-01 規則変更なし：AC-06を反映し、全247受入条件のうち91件を有限状態モデル、156件を実装適合性として双方向に照合する。
 
 - 2026-12-08 AC-01 規則変更なし：REQ-074の詳細化証跡を追加した結果を反映し、全246受入条件のうち91件を有限状態モデル、155件を実装適合性として双方向に照合する。
 
