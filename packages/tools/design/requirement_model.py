@@ -2413,7 +2413,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `portal/publish` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
 - 公開操作 `portal/register` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
-- 公開操作 `portal/publication_requests_api_publication_requests_get` → `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+- 公開操作 `portal/publication_requests_api_publication_requests_get` → `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page`
 - 公開操作 `portal/key_assets_api_key_assets_get` → `packages/backend/tests/test_required_credentials.py::test_legacy_credential_inventory_and_independent_revocation`
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`""",
