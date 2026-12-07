@@ -5,6 +5,8 @@ from urllib.parse import unquote
 
 import pytest
 
+from packages.tools.design import requirements
+from packages.tools.design.requirement_model import RequirementSource
 from packages.tools.design.requirements import ITEMS, check_feature, generate, read_vocabulary
 
 FIRST = "**利用者**は、**商品**を探すとき、**検索**できる"
@@ -42,6 +44,43 @@ def test_indexes_follow_sources(tmp_path):
     generate(source, output)
     assert second.stem not in (output / "index.md").read_text(encoding="utf-8")
     assert not (output / "items" / second.name).exists()
+
+
+def test_repository_markdown_follows_python_model(tmp_path, monkeypatch):
+    """リポジトリの閲覧用MarkdownはPython正本から再生成し、直接編集を拒否する。"""
+    source = tmp_path / "items"
+    source.mkdir()
+    declaration = RequirementSource(
+        path="REQ-501.md",
+        identifier="REQ-501",
+        title=FIRST,
+        background="既存の商品を使う。",
+        purpose="用途で探すため。",
+        policy="公開範囲で検索する。",
+    )
+    monkeypatch.setattr(requirements, "REPOSITORY_ITEMS", source.resolve())
+    monkeypatch.setattr(requirements.requirement_model, "REQUIREMENTS", (declaration,))
+    monkeypatch.setattr(
+        requirements.requirement_terms,
+        "VOCABULARY",
+        {
+            "利用者": {"meaning": "利用する人", "english": "consumer"},
+            "商品": {"meaning": "利用するAPI", "english": "product"},
+            "検索": {"meaning": "探す操作", "english": "search"},
+        },
+    )
+    output = tmp_path / "output"
+    generated = source / declaration.path
+    generate(source, output, write_sources=True)
+    assert generated.read_text(encoding="utf-8") == declaration.render()
+
+    generated.write_text(declaration.render().replace("公開範囲", "全範囲"), encoding="utf-8")
+    with pytest.raises(ValueError, match="Pythonの要件正本"):
+        generate(source, output)
+    generate(source, output, write_sources=True)
+    (source / "不要.md").write_text(declaration.render(), encoding="utf-8")
+    with pytest.raises(ValueError, match="Pythonの要件正本に存在しません"):
+        generate(source, output)
 
 
 def test_undefined_term_in_condition_or_result_fails(tmp_path):

@@ -220,6 +220,14 @@ MUTATIONS = (
         "tests/architecture/core/test_requirement_maintenance.py::test_changed_item_requires_new_reason",
     ),
     Mutation(
+        "requirements",
+        "Python正本と異なる閲覧用Markdownを許可する",
+        "packages/tools/design/requirements.py",
+        'if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != body:',
+        "if False:",
+        "packages/tools/tests/test_requirements.py::test_repository_markdown_follows_python_model",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",

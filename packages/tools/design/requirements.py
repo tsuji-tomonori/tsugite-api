@@ -1,4 +1,4 @@
-"""要件のMarkdown原本を検査し、相対リンクで読める二つの索引を生成する。"""
+"""要件のPython正本を検査し、閲覧用Markdownと索引を生成する。"""
 
 import argparse
 import json
@@ -14,15 +14,14 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 if TYPE_CHECKING or __package__:
-    from . import creation_requirements, requirement_terms
+    from . import requirement_model, requirement_terms
 else:
-    creation_requirements = import_module("creation_requirements")
+    requirement_model = import_module("requirement_model")
     requirement_terms = import_module("requirement_terms")
 
 
 ITEMS = Path("docs/requirements/items")
 REPOSITORY_ITEMS = Path(__file__).resolve().parents[3] / ITEMS
-CREATION_PAGE = ITEMS / (creation_requirements.IDENTIFIER + ".md")
 SECTIONS = ("背景", "なぜ必要か", "決めた方針", "却下した方針")
 TERM = re.compile(r"\*\*([^*\n]+)\*\*")
 DEFINITION = re.compile(r"\*\*([^*\n]+)\*\*（([^（）\n]+)）")
@@ -46,14 +45,8 @@ def requirement_id(body: str) -> str:
     return marker[1] if marker else ""
 
 
-def read_requirement(path: Path) -> Requirement:
-    if path.is_symlink() or not path.is_file():
-        raise ValueError(f"{path}: 通常のMarkdownファイルを置いてください")
-    body = (
-        creation_requirements.render()
-        if path.resolve() == CREATION_PAGE.resolve()
-        else path.read_text(encoding="utf-8")
-    )
+def parse_requirement(path: Path, body: str) -> Requirement:
+    """要件本文を検査して索引用の値へ変換する。"""
     heading, _, rest = body.partition("\n")
     title = heading.removeprefix("# ")
     identifier = requirement_id(body)
@@ -77,6 +70,13 @@ def read_requirement(path: Path) -> Requirement:
     ):
         raise ValueError(f"{path}: 4つの見出しとそれぞれの本文が必要です")
     return Requirement(path, actor, set(TERM.findall(title)), body, identifier)
+
+
+def read_requirement(path: Path) -> Requirement:
+    """外部入力または生成済みMarkdown一件を読み取る。"""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"{path}: 通常のMarkdownファイルを置いてください")
+    return parse_requirement(path, path.read_text(encoding="utf-8"))
 
 
 def link(item: Requirement) -> str:
@@ -131,8 +131,38 @@ def read_vocabulary(path: Path) -> dict:
     return validate_vocabulary(vocabulary, path)
 
 
-def generate(source: Path, output: Path) -> list[Requirement]:
-    items = [read_requirement(path) for path in sorted(source.rglob("*.md"))]
+def repository_items(source: Path, write: bool) -> list[Requirement]:
+    """Python正本を読み、閲覧用Markdownの一致または再生成を行う。"""
+    declarations = sorted(requirement_model.REQUIREMENTS, key=lambda item: item.path)
+    paths = [item.path for item in declarations]
+    if not paths or len(paths) != len(set(paths)):
+        raise ValueError(f"{requirement_model.__file__}: 一意の要件パスが必要です")
+    expected = {source / item.path: item.render() for item in declarations}
+    actual = set(source.rglob("*.md"))
+    if write:
+        for obsolete in actual - expected.keys():
+            obsolete.unlink()
+        for path, body in expected.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8", newline="\n")
+    else:
+        if missing := expected.keys() - actual:
+            raise ValueError(f"{min(missing)}: Pythonの要件正本から再生成してください")
+        if obsolete := actual - expected.keys():
+            raise ValueError(f"{min(obsolete)}: Pythonの要件正本に存在しません")
+        for path, body in expected.items():
+            if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != body:
+                raise ValueError(f"{path}: Pythonの要件正本から再生成してください")
+    return [parse_requirement(source / item.path, item.render()) for item in declarations]
+
+
+def generate(source: Path, output: Path, *, write_sources: bool = False) -> list[Requirement]:
+    """要件を検査し、閲覧用の本文と索引を生成する。"""
+    items = (
+        repository_items(source, write_sources)
+        if source.resolve() == REPOSITORY_ITEMS
+        else [read_requirement(path) for path in sorted(source.rglob("*.md"))]
+    )
     if not items or any(item.path.suffix != ".md" for item in items):
         raise ValueError(f"{source}: 要件を1件につき1つの.mdファイルで置いてください")
 
@@ -355,15 +385,11 @@ def main() -> None:
     parser.add_argument("--base")
     args = parser.parse_args()
     try:
-        if args.branch:
-            if (
-                not CREATION_PAGE.exists()
-                or CREATION_PAGE.read_bytes() != creation_requirements.render().encode()
-            ):
-                raise ValueError(f"{CREATION_PAGE}: Pythonの作成中止要件から再生成してください")
-        else:
-            CREATION_PAGE.write_bytes(creation_requirements.render().encode())
-        items = generate(ITEMS, Path("artifacts/requirements"))
+        items = generate(
+            ITEMS,
+            Path("artifacts/requirements"),
+            write_sources=not args.branch,
+        )
         for name in ("index.md", "glossary.md", "dev-rules.md", "decisions.md"):
             artifact = Path("artifacts/requirements") / name
             published = ITEMS.parent / name
