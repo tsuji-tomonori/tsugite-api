@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from packages.tools.design.formal_case_model import CASES
 from packages.tools.design.requirement_formalization import (
     PORTAL_ACTIONS,
     ApprovalState,
@@ -17,6 +18,7 @@ from packages.tools.design.requirement_formalization import (
     invocation_decisions,
     portal_decisions,
     quality_counterexamples,
+    quality_scope,
     render_quality_report,
     render_report,
     validate_decisions,
@@ -209,6 +211,45 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
+    assert "受入条件 245件（有限状態モデル 91件、実装適合性 154件）" in report
+    assert "名前付きケース 64件、35領域、405状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
         Path(destination).write_text(report, encoding="utf-8")
+
+
+def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
+    """全受入条件と形式ケースを双方向に照合し、未接続や不完全な操作列を拒否する。"""
+    items = formalizations()
+    scope = quality_scope(items)
+    assert (
+        scope.acceptance_conditions,
+        scope.finite_conditions,
+        scope.executable_conditions,
+        scope.formal_references,
+        scope.formal_cases,
+        scope.formal_domains,
+        scope.formal_states,
+    ) == (245, 91, 154, 106, 64, 35, 405)
+    assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
+
+    first_case = next(iter(CASES))
+    without_case = {name: states for name, states in CASES.items() if name != first_case}
+    with pytest.raises(ValueError, match="名前付き形式ケース"):
+        quality_scope(items, without_case)
+
+    orphan = {**CASES, "unowned.missingTest": list(CASES[first_case][:2])}
+    with pytest.raises(ValueError, match="未接続の形式ケース"):
+        quality_scope(items, orphan)
+
+    short = {**CASES, first_case: CASES[first_case][:1]}
+    with pytest.raises(ValueError, match="初期状態と操作後状態"):
+        quality_scope(items, short)
+
+    executable_index = next(
+        index for index, item in enumerate(items) if item.kind == VerificationKind.EXECUTABLE_CONTRACT
+    )
+    incomplete = list(items)
+    incomplete[executable_index] = replace(incomplete[executable_index], targets=())
+    with pytest.raises(ValueError, match="実装適合性の検証先"):
+        quality_scope(incomplete)

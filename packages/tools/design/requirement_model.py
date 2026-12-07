@@ -1783,6 +1783,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference",
                             "test_requirement_quality_rejects_empty_or_incomplete_classification",
                             "test_quality_counterexamples_cover_priority_domains",
+                            "test_quality_scope_covers_every_acceptance_condition_and_formal_domain",
                             "test_formal_trace_requires_each_changed_step_to_be_observed",
                         ),
                         r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
@@ -1858,6 +1859,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_empty_or_incomplete_classification`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_quality_counterexamples_cover_priority_domains`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_quality_scope_covers_every_acceptance_condition_and_formal_domain`
 - 受入テスト `packages/tools/tests/test_formal_trace_contract.py::test_formal_trace_requires_each_changed_step_to_be_observed`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
@@ -1888,6 +1890,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-05 規則変更なし：復旧ケースの期待状態をPythonから直接取得し、切り戻しを含む全操作の観測値をQuintと照合するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケースの正本をJSONからPythonオブジェクトへ移し、同じ63ケースを再生するため。
 - 2026-12-07 AC-01 規則変更なし：形式検証の用語索引をJSON読込からPython語彙正本の直接利用へ移すため。
+- 2026-12-08 AC-01 規則変更なし：全245受入条件と64ケース・35領域・405状態を双方向に照合し、未接続・欠落・短い操作列を生成証跡で拒否する。
 - 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。
 - 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。
 - 2026-12-07 AC-01 規則変更なし：Python要件と受入条件のID形式、出力先、空の検証先と観測点を正本の初期化時に検査する。
