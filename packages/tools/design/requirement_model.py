@@ -602,6 +602,20 @@ REQUIREMENTS = (
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""全物理テーブル、FastAPIに実登録した非OpenAPIを含む全操作、SQL更新経路を列挙し、抽象モデルの定理、実Python・SQL・HTTPの適合性試験、静的抽出、根拠付き対象外を区別する。制約除去、誤った状態遷移、移行時のデータ欠落、拒否時の更新、例外後の部分確定を代表変異として実際に注入する。静的抽出だけで実装全体の正しさを判定しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_all_tables_writes_and_routes_have_refinement_obligations",
+                            "test_required_refinement_mutations_are_executed_by_the_required_gate",
+                        ),
+                        r"""開発工程：実登録とPython正本から詳細化義務の一覧を生成し、代表変異の対象テストが必須CIで失敗することを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
 - 公開操作 `portal/metrics_api_metrics_get` → `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
@@ -613,11 +627,15 @@ REQUIREMENTS = (
 
 - 受入テスト `tests/architecture/database/test_table_contracts.py::test_each_physical_table_has_one_model`
 - 受入テスト `tests/architecture/database/test_table_contracts.py::test_table_verification_blocks_merge`
+- 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations`
+- 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`""",
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-05を追加し、全物理表・全実登録操作・SQL更新経路を抽象定理と実装適合性に分け、代表5変異とともに生成証跡へ記録する。
 
 - 2026-12-01 問い合わせの回答後に利用者が完了を確認できるよう、確認待ちの列を追加し既存行を保持する移行を検証する。
 
@@ -1868,6 +1886,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-01 規則変更なし：REQ-074の詳細化証跡を追加した結果を反映し、全246受入条件のうち91件を有限状態モデル、155件を実装適合性として双方向に照合する。
 
 - 2026-12-08 形式ケースの再生証跡を照合するテストで、実行したアサーションの記録を必須にする。
 

@@ -32,6 +32,7 @@ def test_table_verification_blocks_merge():
         "bash tests/formal/tables/check.sh",
         "test_table_migrations.py",
         "tests.support.table_crud",
+        "test_refinement_evidence.py",
         "tests.support.index_plans",
     ):
         assert any(required in command for command in commands), required
@@ -41,6 +42,7 @@ def test_table_verification_blocks_merge():
         s["with"] for s in job["steps"] if s.get("uses", "").startswith("actions/upload-artifact@")
     ]
     assert any("artifacts/formal/tables/*.log" in u["path"] for u in uploads)
+    assert any("artifacts/formal/tables/*.md" in u["path"] for u in uploads)
     assert "table-contracts" in jobs["test"]["needs"]
     assert any(
         step.get("env", {}).get("TABLE_RESULT") == "${{ needs.table-contracts.result }}"
