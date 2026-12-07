@@ -35,9 +35,10 @@ module versionmigration {
   action invoke(p: str, requested: int): bool = {
     val v = if (requested == 0) legacy else requested
     val live = not(announced and v == legacy and now >= deadline)
-    val allowed = live and grants.contains((p, v))
+    val granted = grants.contains((p, v))
+    val allowed = live and granted
     all {
-      last' = {project: p, requested: requested, resolved: v, status: if (not(live)) 410 else if (allowed) 200 else 403, target: if (allowed) releases.get(v).target else ""},
+      last' = {project: p, requested: requested, resolved: v, status: if (not(granted)) 403 else if (live) 200 else 410, target: if (allowed) releases.get(v).target else ""},
       now' = now, announced' = announced, notified' = notified, grants' = grants, approvals' = approvals,
     }
   }
@@ -52,6 +53,7 @@ module versionmigration {
     notified == (if (announced) Set("finance") else Set()),
     last.project == "" or
       (last.resolved == (if (last.requested == 0) legacy else last.requested) and
+       (not(grants.contains((last.project, last.resolved))) implies last.status == 403) and
        last.target == (if (last.resolved == 2 and approvals.contains((last.project, 2))) "new"
          else if (last.resolved == 1 and last.project == "finance" and (not(announced) or now < deadline)) "old"
          else "")),
@@ -64,4 +66,5 @@ module versionmigration {
     .then(invoke("finance", 1)).expect(last.status == 410).then(invoke("supply", 2)).expect(last.target == "new")
     .then(tick).then(invoke("finance", 0)).expect(last.status == 410)
     .then(approve("finance")).then(invoke("finance", 2)).expect(last.target == "new")
+    .then(invoke("supply", 0)).expect(last.status == 403 and last.target == "")
 }

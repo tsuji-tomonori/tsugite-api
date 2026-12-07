@@ -6221,5 +6221,15 @@ CASES: Final[dict[str, list[CaseState]]] = {
             "notified": {"#set": ["finance"]},
             "now": 3,
         },
+        {
+            "announced": True,
+            "approvals": {"#set": [{"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]},
+            "grants": {
+                "#set": [{"#tup": ["finance", 1]}, {"#tup": ["finance", 2]}, {"#tup": ["supply", 2]}]
+            },
+            "last": {"project": "supply", "requested": 0, "resolved": 1, "status": 403, "target": ""},
+            "notified": {"#set": ["finance"]},
+            "now": 3,
+        },
     ],
 }

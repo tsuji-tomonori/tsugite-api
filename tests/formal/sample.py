@@ -21,6 +21,7 @@ DOMAINS = (
     "notifications",
     "quota",
     "retirement",
+    "versionmigration",
 )
 
 
