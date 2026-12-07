@@ -1803,6 +1803,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_quality_counterexamples_cover_priority_domains",
                             "test_quality_scope_covers_every_acceptance_condition_and_formal_domain",
                             "test_formal_trace_requires_each_changed_step_to_be_observed",
+                            "test_python_case_generation_is_deterministic_and_direct",
+                            "test_generation_rejects_empty_truncated_seed_and_missing_driver",
+                            "test_requirement_change_updates_expected_trace",
+                            "test_replay_states_keep_generation_metadata",
                         ),
                         r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
                     ),
@@ -1878,6 +1882,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_empty_or_incomplete_classification`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_quality_counterexamples_cover_priority_domains`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_quality_scope_covers_every_acceptance_condition_and_formal_domain`
+- 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_python_case_generation_is_deterministic_and_direct`
+- 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_generation_rejects_empty_truncated_seed_and_missing_driver`
+- 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_requirement_change_updates_expected_trace`
+- 受入テスト `packages/tools/tests/test_formal_case_generation.py::test_replay_states_keep_generation_metadata`
 - 受入テスト `packages/tools/tests/test_formal_trace_contract.py::test_formal_trace_requires_each_changed_step_to_be_observed`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
@@ -1886,6 +1894,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-01を追加検証し、固定seed・モデルSHA・期待値SHAを持つ全Pythonケースを中間ファイルなしで実装へ渡し、空生成・打切り・seedずれ・再生先欠落を拒否する。
 
 - 2026-12-08 AC-01 規則変更なし：REQ-074の詳細化証跡を追加した結果を反映し、全246受入条件のうち91件を有限状態モデル、155件を実装適合性として双方向に照合する。
 
