@@ -196,6 +196,15 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_grants.py::test_grant_history",
     ),
     Mutation(
+        "formal",
+        "操作と無関係な状態の読取りだけで形式再生を合格にする",
+        "tests/support/quint.py",
+        "observed = witnesses & state.reads",
+        "observed = state.reads",
+        "packages/tools/tests/test_formal_trace_contract.py::"
+        "test_formal_trace_requires_each_changed_step_to_be_observed",
+    ),
+    Mutation(
         "http-contract",
         "サーバー内部エラーの本文から必須のエラーコードを取り除く",
         "packages/backend/src/app/core/request_logs.py",

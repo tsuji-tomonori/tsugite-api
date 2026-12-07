@@ -6,6 +6,7 @@ from collections import Counter
 import pytest
 
 from tests.architecture.core.case_text import is_japanese_case_text
+from tests.support.quint import ObservedTrace
 
 pytest_plugins = ("tests.support.item_observations", "tests.support.screen_traffic")
 
@@ -32,3 +33,14 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         item.user_properties.append(("case_description", description))
     if invalid:
         raise pytest.UsageError("\n".join(invalid))
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item: pytest.Item):
+    """形式ケースが成功したとき、全操作で変化した期待状態の観測を必須にする。"""
+    result = yield
+    states = getattr(item, "funcargs", {}).get("states")
+    if isinstance(states, ObservedTrace):
+        for observation in states.verify():
+            item.user_properties.append(("observation", observation))
+    return result
