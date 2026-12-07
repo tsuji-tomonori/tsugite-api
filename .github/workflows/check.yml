@@ -150,6 +150,7 @@ jobs:
             artifacts/formal/*-*.xml
             artifacts/formal/coverage.md
             artifacts/formal/classification.md
+            artifacts/formal/business-traceability.md
             artifacts/formal/requirement-quality.md
             artifacts/formal/verification.md
             docs/generated/formal/domains.md
@@ -474,6 +475,7 @@ jobs:
           mkdir -p artifacts/formal
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/replay.xml" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/verification.md" artifacts/formal/
+          cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
         with:
@@ -676,7 +678,9 @@ jobs:
           EVIDENCE_COMMIT: ${{ github.event.pull_request.head.sha }}
           EVIDENCE_PR: ${{ github.event.pull_request.number }}
         run: |
+          mkdir -p evidence
           cp artifacts/formal/verification.md evidence/formal-verification.md
+          cp artifacts/formal/business-traceability.md evidence/business-traceability.md
           python3 -m packages.tools.testing.requirement_evidence --plan artifacts/ci-plan.json --replay artifacts/formal/replay.xml
           printf '%s\n' "$EVIDENCE_PR" > evidence/source-pr
           python3 -m tests.architecture.tools.test_item_evidence
@@ -718,6 +722,7 @@ jobs:
           path: |
             evidence/report.md
             evidence/formal-verification.md
+            evidence/business-traceability.md
             evidence/source-pr
             evidence/infra/
             evidence/requirements.xml

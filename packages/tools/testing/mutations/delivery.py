@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "item-evidence",
+        "全要件の業務目的追跡表を公開証跡から落とす",
+        ".github/workflows/check.yml",
+        "            evidence/business-traceability.md\n",
+        "",
+        "packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence",
+    ),
+    Mutation(
+        "item-evidence",
         "別テストの成功で受入条件の対応不足を見逃す",
         "packages/tools/testing/requirement_evidence.py",
         'statuses.append("対応不足")',

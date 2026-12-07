@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from packages.tools.design.business_traceability import render_trace, trace_requirement
 from packages.tools.design.policies import policies
 from packages.tools.design.requirement_model import REQUIREMENTS, RequirementSource
 from packages.tools.design.requirements import REPOSITORY_ITEMS, requirement_id
@@ -259,42 +260,7 @@ def condition_evidence(
     model: RequirementSource, results: dict[str, set[str]]
 ) -> tuple[list[str], list[str]]:
     """要件内で観測対象を実行したテストへ結び、未実行・誤対応を明示する。"""
-    targets: dict[tuple[str, str], set[str]] = defaultdict(set)
-    for node in results:
-        function, _, case = node.partition("::")[2].partition("[")
-        targets["実装検証", function].add(node)
-        if case.endswith("]"):
-            targets["Quint", case[:-1]].add(node)
-    lines = [f"業務目的　{model.purpose}", ""]
-    missing = []
-    conditions_by_node: dict[str, set[str]] = defaultdict(set)
-    for condition in model.conditions:
-        lines.extend([f"### {condition.key}", "", condition.text, ""])
-        for obs in condition.observations:
-            lines.append(f"- {obs.method}　{obs.expected}")
-            for target in obs.targets:
-                nodes = sorted(targets[obs.method, target])
-                if not nodes or (
-                    obs.method == "実装検証" and len({node.split("[", 1)[0] for node in nodes}) != 1
-                ):
-                    message = f"{model.identifier} {condition.key} の検証先を特定できません　{target}"
-                    missing.append(message)
-                    lines.append(f"  - {message}")
-                    continue
-                for node in nodes:
-                    conditions_by_node[node].add(condition.key)
-                    status = "・".join(sorted(results[node]))
-                    lines.append(f"  - [`{node}`](#{node_anchor(node)})　{status}")
-            if obs.expected.startswith("運用実測："):
-                lines.append(
-                    "- 運用実績　PRの受入試験では未判定。対象月の試行記録と確定請求を別途集計する。"
-                )
-        lines.append("")
-    lines.extend(["### テストから受入条件を引く", ""])
-    for node in sorted(results):
-        links = "、".join(f"[{key}](#{key.lower()})" for key in sorted(conditions_by_node[node]))
-        lines.append(f"- [`{node}`](#{node_anchor(node)})　{links or '要件単位の受入テスト'}")
-    return lines, missing
+    return render_trace(trace_requirement(model, results))
 
 
 def render(
@@ -319,6 +285,8 @@ def render(
         lines.extend([f"対象コミット　`{commit}`", ""])
     if (output / "formal-verification.md").is_file():
         lines.extend(["[形式検証の実行・検出力](formal-verification.md)", ""])
+    if (output / "business-traceability.md").is_file():
+        lines.extend(["[全要件の業務目的と検証範囲](business-traceability.md)", ""])
     suite = ElementTree.Element("testsuite", name="要件別の受入テスト")
     verdicts: Counter[str] = Counter()
     failed = bool(errors)
