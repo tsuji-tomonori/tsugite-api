@@ -42,6 +42,66 @@ def linked_components(document, value):
     return found
 
 
+def _function_node(function):
+    target = inspect.unwrap(function)
+    source = inspect.getsourcefile(target)
+    if source is None:
+        return None
+    try:
+        relative = Path(source).resolve().relative_to(Path.cwd().resolve())
+    except ValueError:
+        return None
+    if {".venv", "site-packages"} & set(relative.parts):
+        return None
+    node = ast.parse(dedent(inspect.getsource(target))).body[0]
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return None
+    if ast.get_docstring(node, clean=False) is not None:
+        node.body.pop(0)
+    return target, node
+
+
+def _resolved(expression, namespace):
+    if isinstance(expression, ast.Name):
+        return namespace.get(expression.id)
+    if isinstance(expression, ast.Attribute):
+        parent = _resolved(expression.value, namespace)
+        if parent is not None:
+            return inspect.getattr_static(parent, expression.attr, None)
+    return None
+
+
+def function_dependencies(function):
+    """処理関数から直接・間接に呼ぶリポジトリ内の関数本体を集める。"""
+    root = _function_node(function)
+    if root is None:
+        return []
+    origin, _ = root
+    pending = [origin]
+    seen = {origin}
+    found = []
+    while pending:
+        current = pending.pop()
+        parsed = _function_node(current)
+        if parsed is None:
+            continue
+        target, node = parsed
+        closure = inspect.getclosurevars(target)
+        namespace = {**target.__globals__, **closure.globals, **closure.nonlocals}
+        for call in (part for part in ast.walk(node) if isinstance(part, ast.Call)):
+            called = _resolved(call.func, namespace)
+            if not inspect.isfunction(called):
+                continue
+            called = inspect.unwrap(called)
+            dependency = _function_node(called)
+            if called in seen or dependency is None:
+                continue
+            seen.add(called)
+            pending.append(called)
+            found.append(ast.dump(dependency[1]))
+    return sorted(found)
+
+
 def application_operations(scope, app):
     from fastapi.routing import APIRoute, iter_route_contexts
 
@@ -78,6 +138,7 @@ def application_operations(scope, app):
                 "operation": operation,
                 "security": {key: schemes[key] for group in security for key in group},
                 "handler": ast.dump(handler),
+                "dependencies": function_dependencies(route.endpoint),
             }
             contract["components"] = linked_components(specification, contract)
             payload = json.dumps(contract, sort_keys=True, ensure_ascii=False).encode()

@@ -1,5 +1,7 @@
 """公開操作の差分と、要件ごとの受入テスト参照を照合する。"""
 
+import importlib
+import sys
 from pathlib import Path
 
 import pytest
@@ -57,6 +59,43 @@ def test_contract_includes_referenced_schema_and_handler():
     different_hidden, _ = operations(count, count)
     assert {key for key in first if first[key] != different_visible[key]} == {"portal/count"}
     assert {key for key in first if first[key] != different_hidden[key]} == hidden_names
+
+
+def test_contract_follows_called_helpers_only(tmp_path, monkeypatch):
+    """別ファイルの共通関数は追跡し、未使用関数と整形だけの変更を操作差分から除外する。"""
+    package = tmp_path / "operation_fixture"
+    package.mkdir()
+    (package / "__init__.py").write_text("")
+    shared = package / "shared.py"
+    routes = package / "routes.py"
+    routes.write_text("from . import shared\n\ndef endpoint():\n    return {'count': shared.count()}\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+
+    def operations(source):
+        shared.write_text(source)
+        importlib.invalidate_caches()
+        for name in ("operation_fixture.routes", "operation_fixture.shared", "operation_fixture"):
+            sys.modules.pop(name, None)
+        endpoint = importlib.import_module("operation_fixture.routes").endpoint
+        app = FastAPI()
+        app.get("/visible", operation_id="count")(endpoint)
+        return application_operations("portal", app)
+
+    base = operations(
+        "def value():\n    return 1\n\ndef count():\n    return value()\n\ndef unused():\n    return 1\n"
+    )
+    formatting = operations(
+        "def value():\n    return (1)\n\ndef count():\n    return value()\n\ndef unused():\n    return 1\n"
+    )
+    unrelated = operations(
+        "def value():\n    return 1\n\ndef count():\n    return value()\n\ndef unused():\n    return 2\n"
+    )
+    changed = operations(
+        "def value():\n    return 2\n\ndef count():\n    return value()\n\ndef unused():\n    return 1\n"
+    )
+    assert base == formatting == unrelated
+    assert base != changed
 
 
 def test_registered_gateway_probe_and_default_mount():
