@@ -198,7 +198,7 @@ MUTATIONS = (
     Mutation(
         "formal",
         "操作と無関係な状態の読取りだけで形式再生を合格にする",
-        "tests/support/quint.py",
+        "tests/support/formal_observation.py",
         "observed = witnesses & state.reads",
         "observed = state.reads",
         "packages/tools/tests/test_formal_trace_contract.py::"

@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.support.quint import observations
+from tests.support.formal_observation import observe
 
 
 def test_formal_trace_requires_each_changed_step_to_be_observed():
@@ -12,7 +12,7 @@ def test_formal_trace_requires_each_changed_step_to_be_observed():
         {"operation": "request", "approved": False, "environment": "sandbox"},
         {"operation": "approve", "approved": True, "environment": "sandbox"},
     ]
-    complete = observations("review.approveTest", states)
+    complete = observe("review.approveTest", states)
     assert complete[1]["operation"] == "request"
     assert complete[2]["approved"] is True
     assert complete.verify() == (
@@ -20,12 +20,12 @@ def test_formal_trace_requires_each_changed_step_to_be_observed():
         "review.approveTest 操作2　approved",
     )
 
-    truncated = observations("review.approveTest", states)
+    truncated = observe("review.approveTest", states)
     assert truncated[1]["operation"] == "request"
     with pytest.raises(AssertionError, match="操作 2"):
         truncated.verify()
 
-    unrelated = observations("review.approveTest", states)
+    unrelated = observe("review.approveTest", states)
     assert unrelated[1]["environment"] == "sandbox"
     assert unrelated[2]["environment"] == "sandbox"
     with pytest.raises(AssertionError, match="操作 1"):
