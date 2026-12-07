@@ -28,7 +28,7 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit",
     ),
     Mutation(
-        "cedar",
+        "refinement",
         "公開審査の試行を利用審査として評価する",
         "packages/backend/src/app/authorization/boundary.py",
         "return data.owner, data.publication",
@@ -140,7 +140,7 @@ MUTATIONS = (
         "packages/backend/tests/test_catalog_tags.py::test_tag_preview",
     ),
     Mutation(
-        "recovery",
+        "refinement",
         "確定した問い合わせにも回答を書き込む",
         "packages/backend/src/app/apis/tasks/inquiries.py",
         "if row.answer is not None:",

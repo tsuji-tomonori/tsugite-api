@@ -222,6 +222,11 @@ jobs:
       #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
       - name: アプリのCRUDとテーブル要件を照合
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json
+      #: 全物理表・更新経路・API操作を抽象定理と実装適合性に分け、検査した主張だけを証跡にする。
+      - name: DB・移行・APIの詳細化義務を照合
+        env:
+          REFINEMENT_REPORT: artifacts/formal/tables/refinement.md
+        run: uv run --locked --all-packages pytest -q tests/architecture/database/test_refinement_evidence.py --junitxml=artifacts/formal/tables/refinement.xml
       # 実行準備
       - run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
       #: 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。
@@ -235,6 +240,7 @@ jobs:
           name: table-verification
           path: |
             artifacts/formal/tables/*.log
+            artifacts/formal/tables/*.md
             artifacts/formal/tables/*.xml
             artifacts/formal/tables/*.json
             tests/formal/tables/**/*.qnt

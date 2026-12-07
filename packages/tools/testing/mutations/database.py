@@ -4,7 +4,7 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
-        "table-crud",
+        "refinement",
         "公開審査だけを公開版の保存前に部分確定する",
         "packages/backend/src/app/apis/provider/publish.py",
         "        classify_publication(db, a)",
@@ -52,7 +52,7 @@ MUTATIONS = (
         "tests/recovery/test_writes.py::test_review_race[usage]",
     ),
     Mutation(
-        "table-migration",
+        "refinement",
         "既存の認証情報の発行時刻を移行時に補填しない",
         "packages/database/migrations/versions/v005_credentials.py",
         "UPDATE api_keys SET created = :stamp WHERE created IS NULL",
@@ -60,7 +60,7 @@ MUTATIONS = (
         "packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema",
     ),
     Mutation(
-        "table-migration",
+        "refinement",
         "呼び出し名の一意制約を外す",
         "packages/database/migrations/versions/v010_asset_routes.py",
         'sa.Column("slug", sa.String(63), nullable=False, unique=True)',
