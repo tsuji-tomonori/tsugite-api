@@ -244,6 +244,14 @@ MUTATIONS = (
         "packages/tools/tests/test_requirements.py::test_python_model_rejects_incomplete_declarations",
     ),
     Mutation(
+        "requirements",
+        "他環境の承認状態を商品呼出の許可条件に混ぜる",
+        "packages/tools/design/requirement_formalization.py",
+        "return approved and audience and (member or personal) and not stopped",
+        "return approved and audience and (member or personal) and not stopped and foreign_approved",
+        "packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",

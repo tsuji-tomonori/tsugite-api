@@ -1665,7 +1665,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-01 形式検証を差分計画と並列に実行し、同じ実行の再生結果を必須判定と証跡に使うことを検査するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケースの検査をモジュール実行し、Python正本とQuint出力を同じ経路で比較するため。
-- 2026-12-07 AC-01 規則変更なし：形式ケース正本の成果物パスをテスト層外へ移し、同じ64ケースを保存するため。""",
+- 2026-12-07 AC-01 規則変更なし：形式ケース正本の成果物パスをテスト層外へ移し、同じ64ケースを保存するため。
+- 2026-12-07 AC-01 規則変更なし：全受入条件の検証区分をコード生成したclassification.mdとして形式検証成果物へ保存するため。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、環境別の利用権を検証するとき、サンプル商品のAPIを呼び出すことができる.md",
@@ -1765,7 +1766,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_formal_requirement_coverage", "test_verify_runs_models_and_replays"),
+                        (
+                            "test_formal_requirement_coverage",
+                            "test_verify_runs_models_and_replays",
+                            "test_every_acceptance_condition_has_one_verification_class",
+                            "test_invocation_reference_rule_covers_boundaries_and_isolates_environments",
+                            "test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference",
+                            "test_requirement_quality_rejects_empty_or_incomplete_classification",
+                        ),
                         r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
                     ),
                 ),
@@ -1834,6 +1842,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_requirement_uses_only_its_replay_case`
 - 受入テスト `tests/architecture/core/test_formal_contracts.py::test_formal_requirement_coverage`
 - 受入テスト `tests/architecture/core/test_formal_contracts.py::test_verify_runs_models_and_replays`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_every_acceptance_condition_has_one_verification_class`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_empty_or_incomplete_classification`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_referenced_run_requires_a_changed_history`
@@ -1864,7 +1876,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。
 - 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。
 - 2026-12-07 AC-01 規則変更なし：Python要件と受入条件のID形式、出力先、空の検証先と観測点を正本の初期化時に検査する。
-- 2026-12-07 AC-01・AC-02・AC-04 規則変更なし：形式ケース正本をテスト層外へ移し、生成・履歴差分・再生から直接参照するため。""",
+- 2026-12-07 AC-01・AC-02・AC-04 規則変更なし：形式ケース正本をテスト層外へ移し、生成・履歴差分・再生から直接参照するため。
+- 2026-12-07 AC-01 規則変更なし：全245受入条件を有限モデルまたは実装適合性へ分類し、商品呼出の矛盾・未分類境界・空虚性・環境間干渉を独立Python参照規則で拒否する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
@@ -3944,6 +3957,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
@@ -3972,7 +3986,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 AC-01 呼び出し対象メソッドをQuintに明示し、実装から操作が欠けても検証対象が同時に減らないようにした。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。
-- 2026-12-07 規則変更なし：test_audience_policy、test_entitlement_policy、test_grant_history、test_invocation_permissions_integration、test_invocation_permissions_unit、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_audience_policy、test_entitlement_policy、test_grant_history、test_invocation_permissions_integration、test_invocation_permissions_unit、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-07 規則変更なし：REQ-027の独立参照規則をPython正本へ移し、sandbox・productionと他環境の承認有無を含む128決定で環境間非干渉を検査する。""",
     ),
     RequirementSource(
         path="利用者は、利用状況を把握するとき、プロジェクト別の実績を確認できる.md",

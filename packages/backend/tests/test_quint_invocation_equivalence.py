@@ -9,6 +9,7 @@ import pytest
 from app.authorization import invocation, policy
 from cedarpy import PolicySet, is_authorized, policies_to_json_str, validate_policies
 
+from packages.tools.design.requirement_formalization import invocation_allowed
 from tests.support.quint import CASES, decisions
 
 FIELDS = ("approved", "member", "personal", "audience", "stopped")
@@ -17,12 +18,7 @@ MODEL = Path(__file__).resolve().parents[3] / "tests/formal/invocationaccess.qnt
 
 def expected(context):
     """利用権と公開条件に加え、所属または本人用の利用資格があり、停止されていないことを求める。"""
-    return (
-        context["approved"]
-        and context["audience"]
-        and (context["member"] or context["personal"])
-        and not context["stopped"]
-    )
+    return invocation_allowed(**context)
 
 
 def attribute(variable, name):

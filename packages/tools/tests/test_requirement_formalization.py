@@ -1,0 +1,98 @@
+"""要件の検証区分と独立した有限決定表を検査する。"""
+
+import os
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from packages.tools.design.requirement_formalization import (
+    VerificationKind,
+    formalizations,
+    invocation_decisions,
+    render_report,
+    validate_decisions,
+)
+from packages.tools.design.requirement_model import REQUIREMENTS
+
+BOUNDARIES = {
+    "environment": frozenset({"sandbox", "production"}),
+    "foreign_approved": frozenset({False, True}),
+    "approved": frozenset({False, True}),
+    "member": frozenset({False, True}),
+    "personal": frozenset({False, True}),
+    "audience": frozenset({False, True}),
+    "stopped": frozenset({False, True}),
+}
+
+
+def test_every_acceptance_condition_has_one_verification_class():
+    """全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。"""
+    items = formalizations()
+    expected = {
+        f"{requirement.identifier}/{condition.key}"
+        for requirement in REQUIREMENTS
+        for condition in requirement.conditions
+    }
+    assert {item.identifier for item in items} == expected
+    assert {item.kind for item in items} == set(VerificationKind)
+    assert all(item.targets and item.reason for item in items)
+
+    report = render_report(items)
+    assert f"全{len(expected)}受入条件" in report
+    assert all(identifier in report for identifier in expected)
+    if destination := os.getenv("FORMAL_CLASSIFICATION_REPORT"):
+        Path(destination).write_text(report, encoding="utf-8")
+
+
+def test_invocation_reference_rule_covers_boundaries_and_isolates_environments():
+    """商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。"""
+    rows = invocation_decisions()
+    validate_decisions(rows, boundaries=BOUNDARIES, isolation=frozenset({"foreign_approved"}))
+    assert len(rows) == 128
+    assert sum(row.allowed for row in rows) == 12
+
+
+def test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference():
+    """矛盾・未分類境界・空虚な許可禁止・環境間干渉の各変異を区別して拒否する。"""
+    rows = invocation_decisions()
+    first = rows[0]
+    with pytest.raises(ValueError, match="矛盾"):
+        validate_decisions(
+            (*rows, replace(first, allowed=not first.allowed)),
+            boundaries=BOUNDARIES,
+            isolation=frozenset({"foreign_approved"}),
+        )
+    with pytest.raises(ValueError, match="未分類"):
+        validate_decisions(
+            tuple(row for row in rows if row.value("environment") == "sandbox"),
+            boundaries=BOUNDARIES,
+            isolation=frozenset({"foreign_approved"}),
+        )
+    with pytest.raises(ValueError, match="空虚"):
+        validate_decisions(
+            tuple(replace(row, allowed=False) for row in rows),
+            boundaries=BOUNDARIES,
+            isolation=frozenset({"foreign_approved"}),
+        )
+
+    target = next(row for row in rows if row.value("foreign_approved") is True)
+    changed = tuple(replace(row, allowed=not row.allowed) if row == target else row for row in rows)
+    with pytest.raises(ValueError, match="干渉"):
+        validate_decisions(
+            changed,
+            boundaries=BOUNDARIES,
+            isolation=frozenset({"foreign_approved"}),
+        )
+
+
+def test_requirement_quality_rejects_empty_or_incomplete_classification():
+    """到達可能な決定と受入条件の検証先がないモデルを合格にしない。"""
+    with pytest.raises(ValueError, match="正常系"):
+        validate_decisions((), boundaries=BOUNDARIES, isolation=frozenset())
+
+    source = REQUIREMENTS[0]
+    condition = source.conditions[0]
+    incomplete = replace(condition, observations=())
+    with pytest.raises(ValueError, match="固定ID・業務規則・検証先"):
+        replace(source, conditions=(incomplete,))
