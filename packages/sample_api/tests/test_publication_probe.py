@@ -41,5 +41,5 @@ def test_sample_publication_probe(monkeypatch, environment, suffix):
         },
         None,
     )
-    assert result["statusCode"] == 204
+    assert result["statusCode"] == 204, "[publication.probe-status] 環境直下で204を返す"
     assert "location" not in result["headers"] and not result["body"]
