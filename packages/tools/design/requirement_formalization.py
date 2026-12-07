@@ -93,6 +93,113 @@ class Decision:
         return dict(self.inputs)[name]
 
 
+@dataclass(frozen=True)
+class ApprovalState:
+    """REQ-106の条件分岐と並列承認の進捗を表す。"""
+
+    required: bool
+    first: bool = False
+    second: bool = False
+    finished: bool = False
+
+
+def approval_allowed(
+    state: ApprovalState,
+    node: int,
+    *,
+    self_decision: bool,
+    foreign_completed: bool = False,
+) -> bool:
+    """本人・重複・早すぎる合流を拒否する独立した承認規則。"""
+    _ = foreign_completed
+    if state.finished or self_decision:
+        return False
+    if node == 0:
+        return not state.first
+    if node == 1:
+        return state.required and not state.second
+    if node == 2:
+        return state.first and (state.second or not state.required)
+    return False
+
+
+def approval_transition(
+    state: ApprovalState,
+    node: int,
+    *,
+    self_decision: bool,
+    foreign_completed: bool = False,
+) -> ApprovalState:
+    """拒否時は状態を保ち、許可した一段階だけを完了する。"""
+    if not approval_allowed(
+        state,
+        node,
+        self_decision=self_decision,
+        foreign_completed=foreign_completed,
+    ):
+        return state
+    return ApprovalState(
+        required=state.required,
+        first=state.first or node == 0,
+        second=state.second or node == 1,
+        finished=state.finished or node == 2,
+    )
+
+
+def reachable_approval_states(required: bool) -> frozenset[ApprovalState]:
+    """正常な担当者の操作で到達できる承認状態を列挙する。"""
+    pending = [ApprovalState(required)]
+    reached = set(pending)
+    while pending:
+        state = pending.pop()
+        for node in range(3):
+            following = approval_transition(state, node, self_decision=False)
+            if following not in reached:
+                reached.add(following)
+                pending.append(following)
+    return frozenset(reached)
+
+
+def approval_decisions(
+    rule: Callable[..., bool] = approval_allowed,
+) -> tuple[Decision, ...]:
+    """到達可能な承認状態と環境分離を含む決定表を生成する。"""
+    decisions = []
+    for required in (False, True):
+        for state, environment, foreign_completed, node, self_decision in product(
+            sorted(
+                reachable_approval_states(required),
+                key=lambda item: (item.first, item.second, item.finished),
+            ),
+            ("sandbox", "production"),
+            (False, True),
+            range(3),
+            (False, True),
+        ):
+            inputs = (
+                ("environment", environment),
+                ("foreign_completed", foreign_completed),
+                ("required", state.required),
+                ("first", state.first),
+                ("second", state.second),
+                ("finished", state.finished),
+                ("node", node),
+                ("applicant", self_decision),
+            )
+            decisions.append(
+                Decision(
+                    inputs,
+                    rule(
+                        state,
+                        node,
+                        self_decision=self_decision,
+                        foreign_completed=foreign_completed,
+                    ),
+                )
+            )
+    return tuple(decisions)
+
+
 def invocation_allowed(
     *,
     approved: bool,

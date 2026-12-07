@@ -7,7 +7,11 @@ from pathlib import Path
 import pytest
 
 from packages.tools.design.requirement_formalization import (
+    ApprovalState,
     VerificationKind,
+    approval_allowed,
+    approval_decisions,
+    approval_transition,
     formalizations,
     invocation_decisions,
     render_report,
@@ -23,6 +27,17 @@ BOUNDARIES = {
     "personal": frozenset({False, True}),
     "audience": frozenset({False, True}),
     "stopped": frozenset({False, True}),
+}
+
+APPROVAL_BOUNDARIES = {
+    "environment": frozenset({"sandbox", "production"}),
+    "foreign_completed": frozenset({False, True}),
+    "required": frozenset({False, True}),
+    "first": frozenset({False, True}),
+    "second": frozenset({False, True}),
+    "finished": frozenset({False, True}),
+    "node": frozenset({0, 1, 2}),
+    "applicant": frozenset({False, True}),
 }
 
 
@@ -51,6 +66,35 @@ def test_invocation_reference_rule_covers_boundaries_and_isolates_environments()
     validate_decisions(rows, boundaries=BOUNDARIES, isolation=frozenset({"foreign_approved"}))
     assert len(rows) == 128
     assert sum(row.allowed for row in rows) == 12
+
+
+def test_approval_reference_rule_rejects_self_early_join_and_foreign_progress():
+    """承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。"""
+    rows = approval_decisions()
+    validate_decisions(
+        rows,
+        boundaries=APPROVAL_BOUNDARIES,
+        isolation=frozenset({"environment", "foreign_completed"}),
+    )
+    assert len(rows) == 192
+    assert sum(row.allowed for row in rows) == 28
+    assert not any(row.allowed for row in rows if row.value("applicant"))
+    assert all(
+        row.allowed
+        == (
+            row.value("first")
+            and (row.value("second") or not row.value("required"))
+            and not row.value("finished")
+            and not row.value("applicant")
+        )
+        for row in rows
+        if row.value("node") == 2
+    )
+
+    initial = ApprovalState(required=True)
+    assert approval_transition(initial, 2, self_decision=False) == initial
+    assert approval_transition(initial, 0, self_decision=True) == initial
+    assert approval_allowed(initial, 0, self_decision=False)
 
 
 def test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference():

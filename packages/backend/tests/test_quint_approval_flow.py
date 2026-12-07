@@ -4,6 +4,11 @@ import pytest
 from app.core.review_flow import pending_nodes, select_node, start_flow
 from fastapi import HTTPException
 
+from packages.tools.design.requirement_formalization import (
+    ApprovalState,
+    approval_allowed,
+    approval_transition,
+)
 from tests.support.catalog import FORM, headers
 from tests.support.quint import histories
 
@@ -29,11 +34,20 @@ def test_review_nodes_unit(states):
     """依存する全段階が揃うまでは合流できず、済んだ段階と条件対象外の段階は選択できない。"""
     flow = review_flow("supply", states[1]["required"])
     progress = start_flow(flow, {"sandbox"}, "supply", set())
+    reference = ApprovalState(required=states[1]["required"])
     for state in states[2:]:
+        node = state["node"]
+        expected = approval_allowed(reference, node, self_decision=state["applicant"])
+        assert (state["response"] == 200) == expected
+        reference = approval_transition(reference, node, self_decision=state["applicant"])
+        assert (reference.first, reference.second, reference.finished) == (
+            state["first"],
+            state["second"],
+            state["finished"],
+        )
         if state["applicant"]:
             continue  # 本人の認可は両APIで観測し、ここでは経路の遷移を検証する。
         ready = pending_nodes(progress)
-        node = state["node"]
         if state["response"] == 200:
             assert select_node(ready, node) == node
             progress["completed"].append(node)
