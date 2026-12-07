@@ -26,7 +26,17 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
         for persona, role, query, article, target in tasks:
             page = browser.new_page(viewport={"width": 390 if role == "利用者" else 1200, "height": 850})
             page.goto(url)
-            page.get_by_role("button", name=persona, exact=True).click()
+            with page.expect_response(url + "/api/me") as me:
+                page.get_by_role("button", name=persona, exact=True).click()
+            page.locator(".guide-shortcut").click()
+            page.get_by_text("画面別の操作先", exact=True).click()
+            items = page.locator("#guide-screen-index > li")
+            allowed = sorted(me.value.json()["allowed_screens"])
+            expect(items).to_have_count(len(allowed))
+            assert items.evaluate_all("rows => rows.map(row => row.dataset.guideRoute)") == allowed
+            entry = items.locator('a[href="#/catalog"]').first
+            entry.click()
+            expect(page).to_have_url(url + "/#/catalog")
             page.locator(".guide-shortcut").click()
             start = page.locator(".guide-start section").filter(
                 has=page.get_by_role("heading", name=role, exact=True)

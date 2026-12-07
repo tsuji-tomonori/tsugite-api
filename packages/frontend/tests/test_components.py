@@ -87,6 +87,39 @@ def test_guide_results_render_matching_cards_only(portal_module: Callable[[str],
     assert by_id["guide-empty"].hasAttribute("hidden")
 
 
+def test_guide_indexes_authorized_screens(portal_module: Callable[[str], ModuleType]) -> None:
+    """登録された画面を権限で絞り、実在する入口・操作例・業務目的を掲載する。"""
+    guide = portal_module("components.guide_views")
+    routes = guide.screens()
+    user = {
+        "allowed_screens": list(routes),
+        "metadata_fields": [{"key": "unit", "label": "部署区分", "builtin": False}],
+    }
+    for allowed in (set(routes), {"catalog", "api/"}, {"api/"}, set()):
+        _, dom = render(guide.screen_index, {**user, "allowed_screens": sorted(allowed)}, routes)
+        rows = elements(dom)["guide-screen-index"].getElementsByTagName("li")
+        actual = {row.getAttribute("data-guide-route"): row for row in rows}
+        assert set(actual) == allowed
+        for route, row in actual.items():
+            screen = routes[route]
+            assert row.getElementsByTagName("p")[0].firstChild.data == (
+                screen.purpose or screen.description
+            )
+            links = {a.getAttribute("href") for a in row.getElementsByTagName("a")}
+            articles = {
+                "#/guide/" + guide_entry.id
+                for guide_entry in guide.GUIDES
+                if any(step.example in screen.examples for step in guide_entry.walkthrough)
+            }
+            if route == "attributes/":
+                destination = {"#/attributes/unit"}
+            elif route.endswith("/"):
+                destination = {"#/" + screen.parent} if screen.parent in allowed else set()
+            else:
+                destination = {"#/" + route}
+            assert links == destination | articles
+
+
 def test_guide_reset_restores_role_and_keyboard_focus(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:
