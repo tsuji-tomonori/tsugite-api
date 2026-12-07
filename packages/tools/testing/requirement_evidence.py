@@ -317,6 +317,8 @@ def render(
     repository = os.environ.get("GITHUB_REPOSITORY", "tsuji-tomonori/tsugite-api")
     if commit:
         lines.extend([f"対象コミット　`{commit}`", ""])
+    if (output / "formal-verification.md").is_file():
+        lines.extend(["[形式検証の実行・検出力](formal-verification.md)", ""])
     suite = ElementTree.Element("testsuite", name="要件別の受入テスト")
     verdicts: Counter[str] = Counter()
     failed = bool(errors)
