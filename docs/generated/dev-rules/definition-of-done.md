@@ -1058,7 +1058,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（246項目）
+### 開発ツール（247項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1282,13 +1282,14 @@
 | 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L436) |
 | 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L441) |
 | 分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。 | — | [test_assertions_follow_executed_branches](../../../packages/tools/tests/test_requirement_evidence.py#L475) |
-| 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L59) |
-| 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L78) |
-| 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L86) |
-| ポータル9操作の全属性境界を独立規則で分類し、操作別の許可範囲を固定する。 | — | [test_portal_reference_rule_covers_every_action_and_attribute_boundary](../../../packages/tools/tests/test_requirement_formalization.py#L115) |
-| 矛盾・未分類境界・空虚な許可禁止・環境間干渉の各変異を区別して拒否する。 | — | [test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference](../../../packages/tools/tests/test_requirement_formalization.py#L149) |
-| 到達可能な決定と受入条件の検証先がないモデルを合格にしない。 | — | [test_requirement_quality_rejects_empty_or_incomplete_classification](../../../packages/tools/tests/test_requirement_formalization.py#L182) |
-| 利用権・承認・認可の確定違反を具体的な入力付きで生成する。 | — | [test_quality_counterexamples_cover_priority_domains](../../../packages/tools/tests/test_requirement_formalization.py#L194) |
+| 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L61) |
+| 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L80) |
+| 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L88) |
+| ポータル9操作の全属性境界を独立規則で分類し、操作別の許可範囲を固定する。 | — | [test_portal_reference_rule_covers_every_action_and_attribute_boundary](../../../packages/tools/tests/test_requirement_formalization.py#L117) |
+| 矛盾・未分類境界・空虚な許可禁止・環境間干渉の各変異を区別して拒否する。 | — | [test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference](../../../packages/tools/tests/test_requirement_formalization.py#L151) |
+| 到達可能な決定と受入条件の検証先がないモデルを合格にしない。 | — | [test_requirement_quality_rejects_empty_or_incomplete_classification](../../../packages/tools/tests/test_requirement_formalization.py#L184) |
+| 利用権・承認・認可の確定違反を具体的な入力付きで生成する。 | — | [test_quality_counterexamples_cover_priority_domains](../../../packages/tools/tests/test_requirement_formalization.py#L196) |
+| 全受入条件と形式ケースを双方向に照合し、未接続や不完全な操作列を拒否する。 | — | [test_quality_scope_covers_every_acceptance_condition_and_formal_domain](../../../packages/tools/tests/test_requirement_formalization.py#L221) |
 | 本文の定義を一度だけ掲載し、両方の一覧から日本語名の要件を開ける。 | — | [test_indexes_follow_sources](../../../packages/tools/tests/test_requirements.py#L29) |
 | リポジトリの閲覧用MarkdownはPython正本から再生成し、直接編集を拒否する。 | — | [test_repository_markdown_follows_python_model](../../../packages/tools/tests/test_requirements.py#L51) |
 | Python要件の出力先、固定ID、業務規則、観測点と検証先を宣言時に検査する。 | — | [test_python_model_rejects_incomplete_declarations](../../../packages/tools/tests/test_requirements.py#L95) |

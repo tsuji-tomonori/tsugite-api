@@ -284,6 +284,14 @@ MUTATIONS = (
         "packages/tools/tests/test_requirement_formalization.py::test_quality_counterexamples_cover_priority_domains",
     ),
     Mutation(
+        "requirements",
+        "受入条件が参照する形式ケースの欠落を許可する",
+        "packages/tools/design/requirement_formalization.py",
+        "if missing := targets - names:",
+        "if False:",
+        "packages/tools/tests/test_requirement_formalization.py::test_quality_scope_covers_every_acceptance_condition_and_formal_domain",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",
