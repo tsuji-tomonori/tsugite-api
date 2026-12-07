@@ -55,6 +55,7 @@ class ObservedTrace(list[ObservedState]):
 
     def __init__(self, case: str, states: list[dict[str, Any]]) -> None:
         self.case = case
+        self.plan = getattr(states, "case", None)
         super().__init__(ObservedState(state) for state in states)
 
     def verify(self) -> tuple[str, ...]:

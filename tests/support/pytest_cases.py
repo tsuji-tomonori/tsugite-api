@@ -1,6 +1,7 @@
 """テストの日本語説明をpytestの結果に反映する。"""
 
 import inspect
+import os
 from collections import Counter
 
 import pytest
@@ -42,8 +43,27 @@ def pytest_runtest_call(item: pytest.Item):
     states = funcargs.get("states")
     observed = None
     if isinstance(states, list) and states and all(isinstance(state, dict) for state in states):
+        from packages.tools.design.formal_case_generation import GeneratedStates, generate_cases
+        from packages.tools.design.formal_case_model import CASES
+
         case = getattr(getattr(item, "callspec", None), "id", item.name)
-        observed = observe(case, states)
+        source = CASES.get(case, states)
+        try:
+            plan = generate_cases({case: source})[0]
+        except ValueError:
+            plan = None
+        if plan:
+            item.user_properties.extend(
+                (
+                    ("formal_case_id", plan.identifier),
+                    ("formal_seed", plan.seed),
+                    ("formal_model_sha", plan.model_sha),
+                    ("formal_expected_sha", plan.expected_sha),
+                    ("formal_implementation_sha", os.getenv("GITHUB_SHA", "working-tree")),
+                    ("formal_exploration", f"named-trace:{len(plan.steps)}/{len(plan.steps)}"),
+                )
+            )
+        observed = observe(case, GeneratedStates(plan, states) if plan else states)
         funcargs["states"] = observed
     result = yield
     if isinstance(observed, ObservedTrace):
