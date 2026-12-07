@@ -10,7 +10,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import SPEC
-from tests.support.catalog_journey import approve_in_browser, navigate
+from tests.support.catalog_journey import approve_in_browser, navigate, open_guide_action
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_screen
@@ -35,7 +35,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         admin.close()
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
-        navigate(owner, "提供するAPI")
+        open_guide_action(owner, "APIを下書き登録して公開する", "提供するAPI")
         guide_page(owner.get_by_role("button", name="APIを登録", exact=True), "publish-1")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.get_by_label("API識別名（必須）", exact=True).fill("stock-and-orders")
@@ -116,7 +116,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         )
         approve_in_browser(browser, owner, url, "在庫")
         expect(owner.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
-        navigate(user, "APIカタログ")
+        open_guide_action(user, "APIを探して利用を申請する", "APIカタログ")
         user.locator(".list-disclosure summary").click()
         user.get_by_label("タグ", exact=True).select_option("棚卸")
         guide_page(user.locator("#search"), "apply-1")

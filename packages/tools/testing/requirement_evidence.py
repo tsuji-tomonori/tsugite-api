@@ -369,7 +369,7 @@ def render(
             heading = body.splitlines()[0].removeprefix("# ").replace("**", "")
         evidence = ElementTree.Element("testsuite", name=title)
         rows = []
-        statuses = []
+        statuses: list[str] = []
         results_by_node: dict[str, set[str]] = {}
         for check in sorted(checks, key=lambda entry: not entry.shot):
             if check.node not in results_by_node:

@@ -62,7 +62,7 @@
 - 公開操作 `portal/publish` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
 - 公開操作 `portal/register` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_catalog_tags.py::test_catalog_tag_selection`
-- 公開操作 `portal/publication_requests_api_publication_requests_get` → `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page`
+- 公開操作 `portal/publication_requests_api_publication_requests_get` → `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 公開操作 `portal/key_assets_api_key_assets_get` → `packages/backend/tests/test_required_credentials.py::test_legacy_credential_inventory_and_independent_revocation`
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
@@ -72,6 +72,8 @@
 OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 

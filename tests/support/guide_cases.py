@@ -1,0 +1,45 @@
+"""業務画面の受入試験が担当するガイド記事と手順の対応。"""
+
+# 実際の業務画面で操作・結果を確認するテストと、担当する記事の手順番号。
+OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
+    "test_product_publication.py::test_publish_and_apply_from_product_page": {
+        "apply": (1, 2, 3, 4, 5),
+        "publish": (1, 2, 3, 4, 5),
+    },
+    "test_portal.py::test_user_flow": {
+        "status": (3,),
+        "invoke": (1, 2, 5),
+        "publish": (5, 6),
+        "review": (1, 2),
+    },
+    "test_requirement_flows.py::test_applicant_tracks_review": {"status": (1, 2)},
+    "test_requirement_flows.py::test_withdraw_pending": {"status": (4,)},
+    "test_credentials_console.py::test_credentials_console": {
+        "credential": (1, 2, 3, 4),
+        "keys": (1, 2, 3),
+        "limits": (1, 2, 3),
+        "rotate": (1, 2, 3),
+    },
+    "test_api_docs.py::test_openapi_key_console": {"invoke": (2, 3, 4)},
+    "test_delegation_console.py::test_provider_policy_console": {
+        "visibility": (1, 2, 3),
+        "publish": (6,),
+    },
+    "test_requirement_flows.py::test_ordered_review": {"review": (2, 3)},
+    "test_operation_console.py::test_person_operation_console": {"operations": (1, 2, 3)},
+    "test_portal.py::test_governance_console": {
+        "member": (1, 2, 3),
+        "notice": (1, 2),
+        "metrics": (1, 2),
+        "alerts": (1, 2, 3),
+    },
+    "test_admin_roles.py::test_manage_admin_role": {"member": (4,)},
+    "test_workspace_console.py::test_workspace_key_console": {
+        "organization": (1, 2, 3, 4),
+        "suspend": (1, 2, 3),
+    },
+    "test_requirement_flows.py::test_access_log_calendar_period": {"logs": (1,)},
+    "test_requirement_flows.py::test_access_log_detail_and_support": {"logs": (3,)},
+    "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3)},
+    "test_requirement_flows.py::test_auditor_cross_checks_exports": {"logs": (2,), "audit": (1, 2, 3)},
+}

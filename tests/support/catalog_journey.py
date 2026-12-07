@@ -30,6 +30,13 @@ def browser_evidence(
         raise
 
 
+def open_guide_action(page: Page, article: str, screen: str) -> None:
+    """ポータルのガイドを入口に、利用者に案内された業務画面へ進む。"""
+    page.locator(".guide-shortcut").click()
+    page.locator("#guide-grid").get_by_role("link", name=article, exact=True).click()
+    page.locator(".guide-article").get_by_role("button", name=f"「{screen}」を開く", exact=True).click()
+
+
 def navigate(page: Page, label: str) -> None:
     if label == "自分のプロフィール":
         page.get_by_label("個人メニュー", exact=True).click()
