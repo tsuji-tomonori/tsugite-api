@@ -63,6 +63,7 @@ def test_implementation_only_policy_requires_category_reason_and_test(pr):
         DISPLAY.replace("閉じた後の画面を検査する。", " "),
         DISPLAY.replace("test_banner", ""),
         DISPLAY.replace("表示のみ", "開発工程"),
+        DISPLAY.replace("表示のみ", "運用実測"),
     ):
         extra.write_text(item(invalid))
         commit()
@@ -72,6 +73,10 @@ def test_implementation_only_policy_requires_category_reason_and_test(pr):
     commit()
     gate.check(base)
     extra.write_text(item(DISPLAY.replace("表示のみ", "開発工程")).replace("**利用者**", "**開発者**"))
+    commit()
+    gate.check(base)
+    quality = item(DISPLAY.replace("表示のみ", "運用実測"))
+    extra.write_text("# 品質目標　月間の運用実績を確認する\n" + quality.partition("\n")[2])
     commit()
     gate.check(base)
 

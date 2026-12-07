@@ -50,7 +50,10 @@ def clauses(body: str) -> set[Clause]:
                 exception |= bool(detail.strip()) and (
                     category == "表示のみ"
                     or (developer and category == "開発工程")
-                    or (body.startswith("# 品質目標　") and category in {"配備テンプレート", "信頼境界"})
+                    or (
+                        body.startswith("# 品質目標　")
+                        and category in {"配備テンプレート", "信頼境界", "運用実測"}
+                    )
                 )
         result.add(Clause(" ".join(condition.text.split()), frozenset(refs), exception, condition.key))
     return result

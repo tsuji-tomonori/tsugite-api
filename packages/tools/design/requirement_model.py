@@ -238,8 +238,20 @@ REQUIREMENTS = (
                     ),
                 ),
             ),
+            Policy(
+                "AC-10",
+                r"""運用担当者は東京の標準サンプルをCloudFront経由で呼び出した実績から、環境別のUTC暦月のp95と成功率を確認する。失敗・タイムアウトも母数に含める。月途中、試行なし、呼出元の件数との不一致、確定請求の欠落を区別し、税込の月額費用は共有資産按分を含む確定額で個別に判定する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_monthly_observations_and_final_invoice",),
+                        r"""運用実測：呼出元の記録と確定請求を集計する処理を境界値で検査する。実運用の達成には対象月の観測と請求の根拠が必要である。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `packages/tools/tests/test_performance_budget.py::test_monthly_performance_budget`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_performance_budget.py::test_monthly_observations_and_final_invoice`
+- 受入テスト `packages/tools/tests/test_performance_budget.py::test_monthly_performance_budget`
 - 受入テスト `packages/tools/tests/test_performance_budget.py::test_measured_performance_budget`
 
 
@@ -301,7 +313,8 @@ REQUIREMENTS = (
 - 2026-12-05 AC-05 予約同時実行を割り当てられない環境でも、S3の条件付き書き込みでファイルごとの送信を調停し、失敗時に再試行する。
 - 2026-12-05 AC-05 再公開時の502をメールで診断するため、同じ実行の記録と接続先のHTTP応答を追加した。
 - 2026-12-05 運用レビュー用に母数・エラーバジェット・復旧・規模別費用と必要な実測を整理した。
-- 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。""",
+- 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。
+- 2026-12-07 AC-10 月間の呼出元の試行、税込の確定請求の観測方法と、入力不足の場合の判定を追加した。""",
     ),
     RequirementSource(
         path="REQ-107.md",
@@ -1822,7 +1835,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-05 規則変更なし：復旧ケースの期待状態をPythonから直接取得し、切り戻しを含む全操作の観測値をQuintと照合するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケースの正本をJSONからPythonオブジェクトへ移し、同じ63ケースを再生するため。
 - 2026-12-07 AC-01 規則変更なし：形式検証の用語索引をJSON読込からPython語彙正本の直接利用へ移すため。
-- 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。""",
+- 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。
+- 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
