@@ -252,6 +252,14 @@ MUTATIONS = (
         "packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments",
     ),
     Mutation(
+        "requirements",
+        "申請者本人による承認を許可する",
+        "packages/tools/design/requirement_formalization.py",
+        "if state.finished or self_decision:",
+        "if state.finished:",
+        "packages/tools/tests/test_requirement_formalization.py::test_approval_reference_rule_rejects_self_early_join_and_foreign_progress",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",

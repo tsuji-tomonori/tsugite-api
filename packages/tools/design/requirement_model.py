@@ -6384,6 +6384,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""本人・重複の拒否、並列段階の両順序と条件外段階の合流を照合し、公開・利用の判断履歴を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_approval_reference_rule_rejects_self_early_join_and_foreign_progress",
+                            "test_review_nodes_unit",
+                        ),
+                        r"""独立したPython参照規則の全到達状態を、Quint操作列と実装の段階選択へ再生する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6425,6 +6433,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_review_flow_editor.py::test_parallel_progress_labels`
 
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_review_nodes_unit`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_approval_reference_rule_rejects_self_early_join_and_foreign_progress`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png`
@@ -6463,7 +6472,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
-- 2026-12-07 規則変更なし：test_parallel_review_integration、test_portal_permissions_integration、test_portal_permissions_unit、test_review_nodes_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_parallel_review_integration、test_portal_permissions_integration、test_portal_permissions_unit、test_review_nodes_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-07 AC-01 規則変更なし：並列承認の本人・重複・早期合流・別環境干渉を独立Python参照規則の192決定で検査し、Quint操作列と実装へ再生する。""",
     ),
     RequirementSource(
         path="管理者は、利用者に周知するとき、通知を配信できる.md",
