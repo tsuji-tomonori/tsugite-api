@@ -173,6 +173,14 @@ MUTATIONS = (
     ),
     Mutation(
         "operation-requirements",
+        "公開操作から呼ぶ共通関数の変更を要件差分から除外する",
+        "packages/tools/design/operation_requirements.py",
+        '"dependencies": function_dependencies(route.endpoint),',
+        '"dependencies": [],',
+        "packages/tools/tests/test_operation_requirements.py::test_contract_follows_called_helpers_only",
+    ),
+    Mutation(
+        "operation-requirements",
         "条件を追加・削除せず検証先だけ変更した履歴を落とす",
         "packages/tools/design/integration_history.py",
         "if before.get(key) != after.get(key)",

@@ -813,6 +813,7 @@ REQUIREMENTS = (
                         "実装検証",
                         (
                             "test_each_changed_operation_requires_its_acceptance",
+                            "test_contract_follows_called_helpers_only",
                             "test_data_and_deployment_change_declares_impact",
                         ),
                         r"""開発工程：公開操作ごとの仕様・実装差分と受入先、DB移行と配備設定の差分を確認する。""",
@@ -829,6 +830,7 @@ REQUIREMENTS = (
                             "test_implementation_change_without_test_change_requires_history",
                             "test_history_requires_each_owning_requirement",
                             "test_orphan_journey_cannot_pass_with_unrelated_requirement",
+                            "test_shared_imports_and_fixtures_follow_each_git_revision",
                         ),
                         r"""開発工程：Gitの分岐点と変更先を比較し、共有テストの一部だけを更新した場合と、要件から漏れた新規E2Eを検出する。""",
                     ),
@@ -856,6 +858,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement`
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_orphan_journey_cannot_pass_with_unrelated_requirement`
+- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_shared_imports_and_fixtures_follow_each_git_revision`
 
 - 受入テスト `packages/tools/tests/test_requirements.py::test_stable_requirement_and_development_indexes`
 - 受入テスト `packages/tools/tests/test_requirements.py::test_existing_requirement_can_add_an_acceptance_condition`
@@ -866,6 +869,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/core/test_requirement_maintenance.py::test_changed_item_requires_new_reason`
 
 - 受入テスト `packages/tools/tests/test_operation_requirements.py::test_each_changed_operation_requires_its_acceptance`
+- 受入テスト `packages/tools/tests/test_operation_requirements.py::test_contract_follows_called_helpers_only`
 - 受入テスト `tests/architecture/core/test_requirement_maintenance.py::test_data_and_deployment_change_declares_impact`
 
 - 実装原本 `packages/tools/design/requirement_terms.py`
@@ -887,7 +891,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 用語の対訳を一意に定義し、要件・用語一覧・実装の命名を同じ原本から検査するため。
 - 2026-12-04 ブラウザーに配布するJavaScriptの構文木検査で、コンソールへの直接出力も検出する。
 - 2026-12-06 AC-04 テスト関数外の共通処理の変更と受入先の参照変更を逆引き検査に含め、既存テストだけでは検出できなかった差分を拒否する。
-- 2026-12-07 用語のJSON中間物を廃止し、Python正本から用語一覧と命名規則を直接検査する。""",
+- 2026-12-07 用語のJSON中間物を廃止し、Python正本から用語一覧と命名規則を直接検査する。
+- 2026-12-07 AC-03・AC-04 公開・非掲載操作から直接・間接に呼ぶ共通関数と、別ファイルのfixture・helperを受入先へ逆引きする。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を取り込むとき、配備を自動実行できる.md",
