@@ -11,13 +11,14 @@ from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from packages.tools.design.formal_cases import read_histories
+from packages.tools.design.formal_cases import FORMAL_CASE_MODEL, read_histories
 from packages.tools.design.policies import policies
 from packages.tools.design.requirement_terms import VOCABULARY
 from packages.tools.design.requirements import DEFINITION
 
 ITEMS = "docs/requirements/items"
 FORMAL = Path("tests/formal")
+CASE_MODEL = FORMAL_CASE_MODEL
 QUINT = FORMAL / "node_modules/.bin/quint"
 
 
@@ -124,7 +125,7 @@ def model_changes(base: str) -> Callable[[str], bool]:
 
     @cache
     def histories(revision: str) -> dict:
-        return read_histories(git, FORMAL, revision)
+        return read_histories(git, revision)
 
     @cache
     def changed_case(ref: str) -> bool:

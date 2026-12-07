@@ -5,6 +5,9 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
+FORMAL_CASE_MODEL = Path("packages/tools/design/formal_case_model.py")
+LEGACY_CASE_MODELS = (Path("tests/formal/cases.py"), Path("tests/formal/cases.json"))
+
 
 def python_histories(source: str) -> dict:
     tree = ast.parse(source)
@@ -22,17 +25,17 @@ def python_histories(source: str) -> dict:
         ):
             values.append(node.value)
     if len(values) != 1:
-        raise ValueError("cases.pyにはCASESを1件定義してください")
+        raise ValueError("形式ケースのPython正本にはCASESを1件定義してください")
     cases = ast.literal_eval(values[0])
     if not isinstance(cases, dict):
         raise ValueError("CASESは辞書で定義してください")
     return cases
 
 
-def read_histories(git: Callable[..., str], formal: Path, revision: str) -> dict:
-    for name in ("cases.py", "cases.json"):
-        path = (formal / name).as_posix()
+def read_histories(git: Callable[..., str], revision: str) -> dict:
+    for model in (FORMAL_CASE_MODEL, *LEGACY_CASE_MODELS):
+        path = model.as_posix()
         if git("ls-tree", "--name-only", revision, "--", path):
             source = git("show", f"{revision}:{path}")
-            return python_histories(source) if name.endswith(".py") else json.loads(source)
+            return python_histories(source) if model.suffix == ".py" else json.loads(source)
     return {}

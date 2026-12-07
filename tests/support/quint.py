@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-from tests.formal import cases
+from packages.tools.design.formal_case_model import CASES as FORMAL_CASES
 from tests.formal.sample import sample
 
-CASES = cases.CASES
+CASES = FORMAL_CASES
 
 HTTP_STATUS = {
     "idle": 0,

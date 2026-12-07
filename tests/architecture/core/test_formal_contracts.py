@@ -7,11 +7,11 @@ from pathlib import Path
 
 import yaml
 
+from packages.tools.design.formal_case_model import CASES
 from packages.tools.design.requirement_model import REQUIREMENTS
 from packages.tools.design.requirement_terms import VOCABULARY
 from packages.tools.design.requirements import TERM, parse_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
-from tests.formal.cases import CASES
 
 from .project import ROOT
 
@@ -114,8 +114,10 @@ def test_verify_runs_models_and_replays():
     assert {
         "artifacts/formal/replay.xml",
         "docs/generated/formal/domains.md",
+        "packages/tools/design/formal_case_model.py",
         "tests/formal/*.qnt",
     } <= set(artifact["path"].splitlines())
+    assert "tests/formal/cases.py" not in artifact["path"].splitlines()
     aggregate = jobs["test"]
     assert "formal" in aggregate["needs"]
     steps = aggregate["steps"]
