@@ -27,6 +27,30 @@ def test_portal_policy_boundary(portal):
     assert portal.get(url, headers=provider).status_code == 200
 
 
+def test_stale_provider_token_uses_current_membership(portal):
+    """所属解除前に発行したトークンでも、現在のDB所属からCedar主体を構築する。"""
+    admin = headers(portal, "admin")
+    provider = headers(portal, "provider")
+    asset = portal.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()
+    portal.delete(
+        "/api/workspace/memberships",
+        headers=admin,
+        params={"subject": "provider", "unit_id": "supply"},
+    ).raise_for_status()
+
+    assert (
+        "inventory"
+        not in portal.get("/api/me", headers=provider).raise_for_status().json()["allowed_screens"]
+    )
+    assert portal.get(f"/api/apis/{asset['id']}/policy", headers=provider).status_code == 403
+    assert (
+        portal.post(
+            "/api/apis", headers=provider, json={**FORM, "slug": "stale-provider-token"}
+        ).status_code
+        == 403
+    )
+
+
 def test_unbound_operation_fails_at_startup():
     """新しいAPIに対応する認可定義がなければ起動時に検出する。"""
     app = FastAPI()
