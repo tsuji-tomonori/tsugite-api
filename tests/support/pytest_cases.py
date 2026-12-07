@@ -6,8 +6,6 @@ from collections import Counter
 
 import pytest
 
-from packages.tools.design.formal_case_generation import GeneratedStates, generate_cases
-from packages.tools.design.formal_case_model import CASES
 from tests.architecture.core.case_text import is_japanese_case_text
 from tests.support.formal_observation import ObservedTrace, observe
 
@@ -45,6 +43,9 @@ def pytest_runtest_call(item: pytest.Item):
     states = funcargs.get("states")
     observed = None
     if isinstance(states, list) and states and all(isinstance(state, dict) for state in states):
+        from packages.tools.design.formal_case_generation import GeneratedStates, generate_cases
+        from packages.tools.design.formal_case_model import CASES
+
         case = getattr(getattr(item, "callspec", None), "id", item.name)
         source = CASES.get(case, states)
         try:
