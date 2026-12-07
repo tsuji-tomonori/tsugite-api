@@ -310,6 +310,14 @@ MUTATIONS = (
     ),
     Mutation(
         "version-migration",
+        "旧版の利用権を新版へ自動的に継承する",
+        "packages/backend/src/app/authorization/invocation.py",
+        "grant = db.get(Access, right_id(asset.id, project, environment))",
+        "grant = db.get(Access, right_id(asset.version_root or asset.id, project, environment))",
+        "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
+    ),
+    Mutation(
+        "version-migration",
         "終了対象ではない環境の利用者へ移行通知を送る",
         "packages/backend/src/app/apis/provider/versions.py",
         'Access.asset_id == old.id, Access.environment == environment, Access.status == "approved"',
