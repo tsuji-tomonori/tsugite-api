@@ -150,6 +150,7 @@ jobs:
             artifacts/formal/*-*.xml
             artifacts/formal/coverage.md
             artifacts/formal/classification.md
+            artifacts/formal/requirement-quality.md
             docs/generated/formal/domains.md
             tests/formal/*.qnt
             tests/formal/compositions/*.qnt

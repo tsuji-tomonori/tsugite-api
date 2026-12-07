@@ -276,6 +276,14 @@ MUTATIONS = (
         "packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_portal_matches_requirement",
     ),
     Mutation(
+        "requirements",
+        "独立参照規則との不一致を反例にしない",
+        "packages/tools/design/requirement_formalization.py",
+        "if actual_rows[inputs] != allowed:",
+        "if False:",
+        "packages/tools/tests/test_requirement_formalization.py::test_quality_counterexamples_cover_priority_domains",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",

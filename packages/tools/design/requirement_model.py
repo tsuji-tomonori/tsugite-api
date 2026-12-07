@@ -1671,7 +1671,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-01 形式検証を差分計画と並列に実行し、同じ実行の再生結果を必須判定と証跡に使うことを検査するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケースの検査をモジュール実行し、Python正本とQuint出力を同じ経路で比較するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケース正本の成果物パスをテスト層外へ移し、同じ64ケースを保存するため。
-- 2026-12-07 AC-01 規則変更なし：全受入条件の検証区分をコード生成したclassification.mdとして形式検証成果物へ保存するため。""",
+- 2026-12-07 AC-01 規則変更なし：全受入条件の検証区分をコード生成したclassification.mdとして形式検証成果物へ保存するため。
+- 2026-12-07 AC-01 規則変更なし：要件品質の反例・適用範囲・判断待ちをコード生成したrequirement-quality.mdとして同じ形式検証成果物へ保存するため。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、環境別の利用権を検証するとき、サンプル商品のAPIを呼び出すことができる.md",
@@ -1778,6 +1779,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_invocation_reference_rule_covers_boundaries_and_isolates_environments",
                             "test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference",
                             "test_requirement_quality_rejects_empty_or_incomplete_classification",
+                            "test_quality_counterexamples_cover_priority_domains",
                             "test_formal_trace_requires_each_changed_step_to_be_observed",
                         ),
                         r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
@@ -1852,6 +1854,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_requirement_quality_rejects_empty_or_incomplete_classification`
+- 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_quality_counterexamples_cover_priority_domains`
 - 受入テスト `packages/tools/tests/test_formal_trace_contract.py::test_formal_trace_requires_each_changed_step_to_be_observed`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
@@ -1885,7 +1888,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-07 AC-01 規則変更なし：Python要件と受入条件のID形式、出力先、空の検証先と観測点を正本の初期化時に検査する。
 - 2026-12-07 AC-01・AC-02・AC-04 規則変更なし：形式ケース正本をテスト層外へ移し、生成・履歴差分・再生から直接参照するため。
 - 2026-12-07 AC-01 規則変更なし：全245受入条件を有限モデルまたは実装適合性へ分類し、商品呼出の矛盾・未分類境界・空虚性・環境間干渉を独立Python参照規則で拒否する。
-- 2026-12-07 AC-01 操作列の途中打切りや、変化と無関係な状態だけを読む再生テストを必須CIで拒否する。""",
+- 2026-12-07 AC-01 操作列の途中打切りや、変化と無関係な状態だけを読む再生テストを必須CIで拒否する。
+- 2026-12-07 AC-01 規則変更なし：利用権・承認・ポータル認可の違反を具体的な入力と適用範囲に分け、確定違反と要件判断待ちを生成証跡で区別する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
