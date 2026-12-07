@@ -1,5 +1,6 @@
 """Python正本から生成した操作列を中間ファイルなしで実装へ渡す。"""
 
+import ast
 from copy import deepcopy
 from pathlib import Path
 
@@ -58,3 +59,13 @@ def test_replay_states_keep_generation_metadata():
     assert all(isinstance(states, GeneratedStates) for states in generated)
     assert all(states.case.states == list(states) for states in generated)
     assert all(states.case.identifier in CASES for states in generated)
+
+
+def test_pytest_plugin_delays_generated_case_import_for_rollback():
+    """比較元の作業ツリーに新しい生成器がなくてもpytestプラグインを読み込める。"""
+    tree = ast.parse((ROOT / "tests/support/pytest_cases.py").read_bytes())
+    assert not any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "packages.tools.design.formal_case_generation"
+        for node in tree.body
+    )
