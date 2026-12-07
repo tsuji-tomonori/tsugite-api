@@ -96,7 +96,8 @@ def test_guide_search_no_match(portal_module: PortalModule) -> None:
     search = portal_module("content.guide_search").search
     assert search(query) == []
     view = portal_module("components.guide_views")
-    _, dom = render(view.index, {"guide_query": query, "guide_role": "すべて"})
+    routes = portal_module("routing.screen_registry").screens()
+    _, dom = render(view.index, {"guide_query": query, "guide_role": "すべて"}, routes)
     assert "0件" in visible_text(dom)
     assert any(
         "見つかりません" in visible_text(p) and not p.hasAttribute("hidden")

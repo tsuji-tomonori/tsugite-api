@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from time import monotonic
 from urllib.parse import urlsplit
 
 from playwright.sync_api import Locator, expect
@@ -9,7 +10,11 @@ from playwright.sync_api import Locator, expect
 from packages.tools.testing.evidence_mask import mask_text
 from tests.support.portal_server import ROOT
 
-MARKUP = """target => {
+MARKUP = """targets => {
+    const root = document.querySelector("#app");
+    const target = targets[0];
+    if (targets.length !== 1 || !root || !root.contains(target) ||
+        root.getAttribute("aria-busy") === "true" || !target.checkVisibility()) return null;
     const tags = new Set((
         "a article aside b br button caption code dd details div dl dt em fieldset figcaption figure " +
         "footer form h1 h2 h3 h4 header hr i input label legend li main nav ol option p pre section " +
@@ -42,7 +47,7 @@ MARKUP = """target => {
         }
         return element;
     }
-    return copy(document.querySelector("#app")).outerHTML;
+    return copy(root).outerHTML;
 }"""
 
 HEAD = """<!doctype html>
@@ -59,9 +64,15 @@ def guide_page(target: Locator, *steps: str) -> None:
     page = target.page
     if urlsplit(page.url).hostname != "127.0.0.1":
         return
-    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-    expect(target).to_be_visible()
-    body = target.evaluate(MARKUP)
+    deadline = monotonic() + 5
+    while True:
+        expect(target).to_be_visible(timeout=max(1, int(1000 * (deadline - monotonic()))))
+        body = target.evaluate_all(MARKUP)
+        if body is not None:
+            break
+        if monotonic() >= deadline:
+            raise AssertionError(f"描画完了後に手順の操作箇所を特定できません: {steps}")
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
     assert "data-guide-target=" in body
     folder = Path(os.environ.get("TSUGITE_GUIDE_PAGES", ROOT / "artifacts/guide-pages"))
     folder.mkdir(parents=True, exist_ok=True)

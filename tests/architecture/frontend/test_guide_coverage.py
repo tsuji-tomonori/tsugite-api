@@ -9,56 +9,13 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
+from packages.tools.design.guide_operations import OPERATIONS
 from tests.architecture.core.project import ROOT
 from tests.architecture.core.test_case_descriptions import case_functions
 
 BROWSER = "tests/e2e/browser/"
 ARTICLE = "test_usage_guide.py::test_guide_walkthrough"
 QUICK_START = "test_usage_guide.py::test_usage_guide"
-
-# 実際の業務画面で操作・結果を確認するテストと、担当する記事の手順番号。
-OPERATIONS = {
-    "test_product_publication.py::test_publish_and_apply_from_product_page": {
-        "apply": (1, 2, 3, 4, 5),
-        "publish": (1, 2, 3, 4, 5),
-    },
-    "test_portal.py::test_user_flow": {
-        "status": (3,),
-        "invoke": (1, 2, 5),
-        "publish": (5, 6),
-        "review": (1, 2),
-    },
-    "test_requirement_flows.py::test_applicant_tracks_review": {"status": (1, 2)},
-    "test_requirement_flows.py::test_withdraw_pending": {"status": (4,)},
-    "test_credentials_console.py::test_credentials_console": {
-        "credential": (1, 2, 3, 4),
-        "keys": (1, 2, 3),
-        "limits": (1, 2, 3),
-        "rotate": (1, 2, 3),
-    },
-    "test_api_docs.py::test_openapi_key_console": {"invoke": (2, 3, 4)},
-    "test_delegation_console.py::test_provider_policy_console": {
-        "visibility": (1, 2, 3),
-        "publish": (6,),
-    },
-    "test_requirement_flows.py::test_ordered_review": {"review": (2, 3)},
-    "test_operation_console.py::test_person_operation_console": {"operations": (1, 2, 3)},
-    "test_portal.py::test_governance_console": {
-        "member": (1, 2, 3),
-        "notice": (1, 2),
-        "metrics": (1, 2),
-        "alerts": (1, 2, 3),
-    },
-    "test_admin_roles.py::test_manage_admin_role": {"member": (4,)},
-    "test_workspace_console.py::test_workspace_key_console": {
-        "organization": (1, 2, 3, 4),
-        "suspend": (1, 2, 3),
-    },
-    "test_requirement_flows.py::test_access_log_calendar_period": {"logs": (1,)},
-    "test_requirement_flows.py::test_access_log_detail_and_support": {"logs": (3,)},
-    "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3)},
-    "test_requirement_flows.py::test_auditor_cross_checks_exports": {"logs": (2,), "audit": (1, 2, 3)},
-}
 
 
 def test_every_guide_step_has_an_operation_test():

@@ -94,6 +94,9 @@ tasks:
   docs:crypto:
     desc: 認証実装と配信スタックから暗号技術台帳を生成
     cmds: ['{{.RUN}} python -m packages.tools.design.crypto_inventory']
+  benchmark:samples:
+    desc: 指定した二つの作業ツリーで商品OpenAPIの生成時間と出力を比較する
+    cmds: ['{{.RUN}} python -m packages.tools.operations.compare_generation {{.CLI_ARGS}}']
   docs:samples:
     desc: 商品ごとのOpenAPI YAMLをFastAPIから生成
     cmds: ['{{.RUN}} python -m packages.tools.design.sample_openapi']
@@ -143,6 +146,9 @@ tasks:
     desc: CDKおよびLambda実行時依存関係を監査（synthの後に実行）
     cmds:
       - '{{.RUN}} python packages/tools/ci/audit_infra.py'
+  pr:progress:
+    desc: PR番号から検証・配備・本番E2E・証跡保存の再開地点を読み取る
+    cmds: ['python3 -m packages.tools.ci.pr_progress {{.CLI_ARGS}}']
   test:unit-coverage:
     desc: 各パッケージの単体テストを実行し、行と分岐の下限を検証
     cmds:

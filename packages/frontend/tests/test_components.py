@@ -76,7 +76,12 @@ def test_chat_product_and_guide_are_linked(portal_module: Callable[[str], Module
 def test_guide_results_render_matching_cards_only(portal_module: Callable[[str], ModuleType]) -> None:
     """提供者の検索結果で一致したガイドを先頭に表示し、件数を読み上げる。"""
     guide = portal_module("components.guide_views")
-    _, dom = render(guide.index, {"guide_query": "読み取りだけ許可したい", "guide_role": "提供者"})
+    routes = portal_module("routing.screen_registry").screens()
+    _, dom = render(
+        guide.index,
+        {"guide_query": "読み取りだけ許可したい", "guide_role": "提供者"},
+        routes,
+    )
     by_id = elements(dom)
     cards = by_id["guide-grid"].getElementsByTagName("tr")
     visible = [card for card in cards if not card.hasAttribute("hidden")]
@@ -87,13 +92,47 @@ def test_guide_results_render_matching_cards_only(portal_module: Callable[[str],
     assert by_id["guide-empty"].hasAttribute("hidden")
 
 
+def test_guide_indexes_authorized_screens(portal_module: Callable[[str], ModuleType]) -> None:
+    """登録された画面を権限で絞り、実在する入口・操作例・業務目的を掲載する。"""
+    guide = portal_module("components.guide_views")
+    routes = portal_module("routing.screen_registry").screens()
+    user = {
+        "allowed_screens": list(routes),
+        "metadata_fields": [{"key": "unit", "label": "部署区分", "builtin": False}],
+    }
+    for allowed in (set(routes), {"catalog", "api/"}, {"api/"}, set()):
+        _, dom = render(guide.screen_index, {**user, "allowed_screens": sorted(allowed)}, routes)
+        rows = elements(dom)["guide-screen-index"].getElementsByTagName("li")
+        actual = {row.getAttribute("data-guide-route"): row for row in rows}
+        assert set(actual) == allowed
+        for route, row in actual.items():
+            screen = routes[route]
+            assert row.getElementsByTagName("p")[0].firstChild.data == (
+                screen.purpose or screen.description
+            )
+            links = {a.getAttribute("href") for a in row.getElementsByTagName("a")}
+            articles = {
+                "#/guide/" + guide_entry.id
+                for guide_entry in guide.GUIDES
+                if any(step.example in screen.examples for step in guide_entry.walkthrough)
+            }
+            if route == "attributes/":
+                destination = {"#/attributes/unit"}
+            elif route.endswith("/"):
+                destination = {"#/" + screen.parent} if screen.parent in allowed else set()
+            else:
+                destination = {"#/" + route}
+            assert links == destination | articles
+
+
 def test_guide_reset_restores_role_and_keyboard_focus(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """ガイドの条件をクリアすると全件に戻り、検索欄にフォーカスする。"""
     guide = portal_module("components.guide_views")
     ctx = {"guide_query": "unmatchedXYZ", "guide_role": "提供者"}
-    page, dom = render(guide.index, ctx)
+    routes = portal_module("routing.screen_registry").screens()
+    page, dom = render(guide.index, ctx, routes)
     assert not elements(dom)["guide-empty"].hasAttribute("hidden")
     assert elements(dom)["guide-count"].firstChild.data == "0件"
     query = SimpleNamespace(value=ctx["guide_query"], focus=Mock(), closest=Mock())
@@ -497,3 +536,39 @@ def test_generate_tags_before_save(
     asyncio.run(generate(definition))
     assert "入力内容が変わりました" in status.textContent
     assert "古い候補" not in [chip.value for chip in selected]
+
+
+def test_published_api_reference_distinguishes_example_and_suspension(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
+    """停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。"""
+    docs = portal_module("components.api_docs")
+    response = {
+        "description": "結果説明",
+        "content": {"application/json": {"schema": {"type": "string"}}},
+    }
+    op = {
+        "description": "操作説明",
+        "responses": {"200": response, "x-note": {"description": "非公開の拡張"}},
+    }
+    asset = {
+        "id": "stock",
+        "name": "在庫",
+        "published": True,
+        "suspended": True,
+        "spec": {
+            "info": {"description": "全体説明"},
+            "paths": {"/items": {"get": op, "trace": op}},
+        },
+    }
+    _, dom = render(lambda: docs.view(asset, [], [], subject="person", personal_project="one"))
+    output = dom.toxml()
+    for label in (
+        "全体説明",
+        "操作説明",
+        "結果説明",
+        "この形式の応答例は仕様に登録されていません。",
+        "このAPIは一時停止中です。",
+    ):
+        assert label in output
+    assert "非公開の拡張" not in output

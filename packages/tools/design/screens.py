@@ -12,6 +12,7 @@ from unittest.mock import patch
 from app.authorization.contract import bindings
 
 from .frontend_reading import reading_guide
+from .guide_operations import OPERATIONS
 from .screen_links import screen_anchor, screen_role
 from .screen_state import state_tables
 
@@ -49,8 +50,16 @@ def screen_page(registry, groups, actions, guides, login_steps):
         for number, step in enumerate(guide.walkthrough, 1):
             owner = owners[step.example]
             definition = source_link(modules[owner], "画面定義")
+            cases = []
+            for node, articles in OPERATIONS.items():
+                if number in articles.get(guide.id, ()):
+                    filename, function = node.split("::")
+                    cases.append(f"[`{function}`](../../tests/e2e/browser/{filename})")
+            if not cases:
+                raise ValueError(f"{guide.id} 手順{number}: 対応する業務試験がありません")
             examples[owner].append(
-                f"- {step.instruction} {guide.title}・手順{number}（`#/guide/{guide.id}`） · {definition}"
+                f"- {step.instruction} {guide.title}・手順{number}（`#/guide/{guide.id}`） · {definition} · "
+                + "、".join(cases)
             )
 
     tables = state_tables()

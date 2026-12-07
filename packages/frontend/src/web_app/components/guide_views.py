@@ -18,7 +18,7 @@ from components.list_layout import disclosure, result_table
 ROLES = ("すべて", "利用者", "提供者", "管理者")
 
 
-def index(ctx: dict[str, Any]) -> None:
+def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
     """検索可能なガイド一覧を表示する。"""
     query = ctx.get("guide_query", "")
     role = ctx.get("guide_role", ROLES[0])
@@ -123,6 +123,30 @@ def index(ctx: dict[str, Any]) -> None:
                 with t.th(scope="row"):
                     t.a(g.title, href="#/guide/" + g.id)
                 t.td("・".join(audiences(g)))
+
+    if user := ctx.get("me"):
+        screen_index(user, routes)
+
+
+def screen_index(user: dict[str, Any], routes: dict[str, Any]) -> None:
+    """許可された全画面の業務目的、操作の入口、画面例を持つ関連記事を表示する。"""
+    with disclosure("画面別の操作先"):
+        with t.ul(id="guide-screen-index"):
+            for route, screen in sorted(routes.items()):
+                if not screen.visible(user):
+                    continue
+                with t.li(data_guide_route=route):
+                    t.p(screen.purpose or screen.description)
+                    if screen.menu_paths:
+                        for path, label in screen.menu_paths(user):
+                            t.a(label, href="#/" + path)
+                    elif not route.endswith("/"):
+                        t.a("画面を開く", href="#/" + route)
+                    elif screen.parent and routes[screen.parent].visible(user):
+                        t.a("一覧から対象を選ぶ", href="#/" + screen.parent)
+                    for guide in GUIDES:
+                        if any(step.example in screen.examples for step in guide.walkthrough):
+                            t.a(guide.title, href="#/guide/" + guide.id)
 
 
 def article(

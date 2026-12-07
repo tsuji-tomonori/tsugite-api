@@ -91,8 +91,8 @@
 
 **関連する操作例**
 
-- ［APIカタログ］の［キーワードで検索］に用途や操作名を入力します。環境を絞る場合は［詳細な検索条件］で［提供環境］を選び、［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
-- 一覧のAPI名を開き、［API仕様］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py)
+- ［APIカタログ］の［キーワードで検索］に用途や操作名を入力します。環境を絞る場合は［詳細な検索条件］で［提供環境］を選び、［検索］を押します。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- 一覧のAPI名を開き、［API仕様］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 
 <a name="screen-api/"></a>
 
@@ -124,20 +124,20 @@
 
 **関連する操作例**
 
-- APIの詳細で［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［API仕様］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API仕様からリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API仕様からリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 利用できる認証情報がある場合は［認証して実行］を押します。 API仕様からリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API仕様からリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 公開範囲を限定するときは下書きで保存し、詳細画面の［公開範囲と承認ルール］を設定してから［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［公開範囲と承認ルール］を開きます。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 公開先を絞る・承認を自動化する・手順1（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 公開先を絞る・承認を自動化する・手順2（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［公開・承認条件を保存］を押します。 公開先を絞る・承認を自動化する・手順3（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［利用者ごとの操作権限］を開き、人を選んで［権限を表示］を押します。 利用者ごとに参照だけを許可する・手順1（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［参照だけを選ぶ］を押し、許可したいメソッドとパスにチェックがあることを確認します。 利用者ごとに参照だけを許可する・手順2（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［選んだ操作を保存］を押します。すべて外して保存すると、その人の呼び出しが停止します。 利用者ごとに参照だけを許可する・手順3（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- ［提供するAPI］で対象のAPI名を開き、［内容を編集］を押します。 公開中のAPIの説明や仕様を変更する・手順1（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
-- 詳細で掲載状態と仕様を確認します。下書きに戻った場合は、［公開申請する］を押します。公開が承認されたら、利用権が終了した利用者に再申請を案内します。 公開中のAPIの説明や仕様を変更する・手順3（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py)
+- APIの詳細で［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- ［API仕様］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API仕様からリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
+- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API仕様からリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
+- 利用できる認証情報がある場合は［認証して実行］を押します。 API仕様からリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
+- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API仕様からリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- 公開範囲を限定するときは下書きで保存し、詳細画面の［公開範囲と承認ルール］を設定してから［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
+- ［公開範囲と承認ルール］を開きます。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 公開先を絞る・承認を自動化する・手順1（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
+- 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 公開先を絞る・承認を自動化する・手順2（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
+- ［公開・承認条件を保存］を押します。 公開先を絞る・承認を自動化する・手順3（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
+- ［利用者ごとの操作権限］を開き、人を選んで［権限を表示］を押します。 利用者ごとに参照だけを許可する・手順1（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py)
+- ［参照だけを選ぶ］を押し、許可したいメソッドとパスにチェックがあることを確認します。 利用者ごとに参照だけを許可する・手順2（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py)
+- ［選んだ操作を保存］を押します。すべて外して保存すると、その人の呼び出しが停止します。 利用者ごとに参照だけを許可する・手順3（`#/guide/operations`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py)
+- ［提供するAPI］で対象のAPI名を開き、［内容を編集］を押します。 公開中のAPIの説明や仕様を変更する・手順1（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py)
+- 詳細で掲載状態と仕様を確認します。下書きに戻った場合は、［公開申請する］を押します。公開が承認されたら、利用権が終了した利用者に再申請を案内します。 公開中のAPIの説明や仕様を変更する・手順3（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-apply/"></a>
 
@@ -162,8 +162,8 @@
 
 **関連する操作例**
 
-- 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
-- 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 APIを探して利用を申請する・手順5（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py)
+- 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 APIを探して利用を申請する・手順5（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 
 <a name="screen-chat"></a>
 
@@ -193,6 +193,7 @@
 | --- | --- | --- |
 | `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L28) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
 | `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L142)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
 
 <a name="screen-guide/"></a>
 
@@ -340,16 +341,16 @@
 
 **関連する操作例**
 
-- ［APIキー］で［APIキーを作成］を開き、発行先プロジェクトを選んで［発行条件を確認］を押します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 名前と認証方式を選びます。すぐに試すときは［短期Bearer］、ログインした人の権限で使うときは［アプリ（ユーザー委任）］を選びます。無人ジョブでは、管理権限のあるプロジェクトで［システム（無人実行）］を選びます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順2（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 対象APIと操作、有効期限を選びます。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順3（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- ［APIキーを発行］を押します。表示されたトークンやクライアントシークレットを保管してから表示を閉じます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順4（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- ［APIキー］を開き、［APIキー一覧］で名前と所有者を確認します。 発行済みのAPIキーの方式と利用範囲を確認する・手順1（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 新しく発行したキーでは、表示された期限に合わせてアクセストークンを取得します。 発行済みのAPIキーの方式と利用範囲を確認する・手順2（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 固定キー（旧方式）は発行から最長60分使えます。継続して呼び出す場合は［APIキーを作成］で新しいキーを発行してください。 発行済みのAPIキーの方式と利用範囲を確認する・手順3（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 短期Bearerでは［アクセストークンを取得・更新］を押します。更新開始前は現在の値、更新できる時点を過ぎると新しい値が表示されます。 認証情報を更新・失効する・手順1（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- アプリ・システムのシークレットは［シークレットを更新］で変更します。確認後、新しい値を保管し、呼び出し元の設定を更新します。 認証情報を更新・失効する・手順2（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
-- 利用を終了する場合は、対象を再確認して［APIキーを失効］を押し、確認画面で確定します。 認証情報を更新・失効する・手順3（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py)
+- ［APIキー］で［APIキーを作成］を開き、発行先プロジェクトを選んで［発行条件を確認］を押します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順1（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 名前と認証方式を選びます。すぐに試すときは［短期Bearer］、ログインした人の権限で使うときは［アプリ（ユーザー委任）］を選びます。無人ジョブでは、管理権限のあるプロジェクトで［システム（無人実行）］を選びます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順2（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 対象APIと操作、有効期限を選びます。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順3（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- ［APIキーを発行］を押します。表示されたトークンやクライアントシークレットを保管してから表示を閉じます。 短期トークン・アプリ・無人ジョブのAPIキーを発行する・手順4（`#/guide/credential`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- ［APIキー］を開き、［APIキー一覧］で名前と所有者を確認します。 発行済みのAPIキーの方式と利用範囲を確認する・手順1（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 新しく発行したキーでは、表示された期限に合わせてアクセストークンを取得します。 発行済みのAPIキーの方式と利用範囲を確認する・手順2（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 固定キー（旧方式）は発行から最長60分使えます。継続して呼び出す場合は［APIキーを作成］で新しいキーを発行してください。 発行済みのAPIキーの方式と利用範囲を確認する・手順3（`#/guide/keys`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 短期Bearerでは［アクセストークンを取得・更新］を押します。更新開始前は現在の値、更新できる時点を過ぎると新しい値が表示されます。 認証情報を更新・失効する・手順1（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- アプリ・システムのシークレットは［シークレットを更新］で変更します。確認後、新しい値を保管し、呼び出し元の設定を更新します。 認証情報を更新・失効する・手順2（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- 利用を終了する場合は、対象を再確認して［APIキーを失効］を押し、確認画面で確定します。 認証情報を更新・失効する・手順3（`#/guide/rotate`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/keys.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
 
 <a name="screen-keys/create"></a>
 
@@ -394,9 +395,9 @@
 
 **関連する操作例**
 
-- ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 エラーになった呼び出しをログから調べる・手順1（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
-- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
-- 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py)
+- ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 エラーになった呼び出しをログから調べる・手順1（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)
+- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-logs/"></a>
 
@@ -448,9 +449,9 @@
 
 **関連する操作例**
 
-- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
-- ［承認・却下理由］を入力します。［承認］を押すと次の承認先に届き、最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 届いた申請を承認・却下する・手順2（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
-- ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 届いた申請を承認・却下する・手順3（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py)
+- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- ［承認・却下理由］を入力します。［承認］を押すと次の承認先に届き、最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 届いた申請を承認・却下する・手順2（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 届いた申請を承認・却下する・手順3（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-inventory"></a>
 
@@ -479,7 +480,7 @@
 
 **関連する操作例**
 
-- ［提供するAPI］で［APIを登録］を押します。 APIを下書き登録して公開する・手順1（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py)
+- ［提供するAPI］で［APIを登録］を押します。 APIを下書き登録して公開する・手順1（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/inventory.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 
 <a name="screen-edit/"></a>
 
@@ -531,11 +532,11 @@
 
 **関連する操作例**
 
-- API名と用途を入力します。 APIを下書き登録して公開する・手順2（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
-- ［API識別名］には、呼び出しURLに使う一意な名前（例：stock-lookup）を入力します。 APIを下書き登録して公開する・手順3（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
-- 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 APIを下書き登録して公開する・手順4（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
-- OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 APIを下書き登録して公開する・手順5（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
-- 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 公開中のAPIの説明や仕様を変更する・手順2（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py)
+- API名と用途を入力します。 APIを下書き登録して公開する・手順2（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- ［API識別名］には、呼び出しURLに使う一意な名前（例：stock-lookup）を入力します。 APIを下書き登録して公開する・手順3（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- 基本版（検証）・準本番・本番から提供する接続先を選び、環境別の説明、規約、申請項目、承認順を設定します。 APIを下書き登録して公開する・手順4（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- OpenAPI 3.0・3.1・3.2のYAMLまたはJSON（500KB以内）を選びます。JSONはYAMLに変換されます。指摘された項目を修正し、検証結果を確認します。変更内容を記入し、［保存して公開申請］または［下書きを保存］を押します。 APIを下書き登録して公開する・手順5（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)、[`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- 名称、説明、接続先、仕様を編集します。［変更の影響を確認］で再申請が必要な範囲を確認してから［変更を保存］を押します。 公開中のAPIの説明や仕様を変更する・手順2（`#/guide/edit`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/api_register.py) · [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-version-retirement/"></a>
 
@@ -615,11 +616,11 @@
 
 **関連する操作例**
 
-- 対象のAPIと環境を探し、ステータス欄で現在の段階と担当を確認します。 申請の結果を確認する・取り下げる・手順1（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
-- ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 申請の結果を確認する・取り下げる・手順2（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
-- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
-- 承認待ちの行で［取下げ理由］を入力し、［申請を取り下げる］を押します。確認画面で対象のAPIを確かめて取り下げます。 申請の結果を確認する・取り下げる・手順4（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
-- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API仕様からリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py)
+- 対象のAPIと環境を探し、ステータス欄で現在の段階と担当を確認します。 申請の結果を確認する・取り下げる・手順1（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 申請の結果を確認する・取り下げる・手順2（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- 承認待ちの行で［取下げ理由］を入力し、［申請を取り下げる］を押します。確認画面で対象のAPIを確かめて取り下げます。 申請の結果を確認する・取り下げる・手順4（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API仕様からリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-notifications"></a>
 
@@ -643,8 +644,8 @@
 
 **関連する操作例**
 
-- ［通知］→［利用者に通知を送る］を開きます。 利用プロジェクトへお知らせを送る・手順1（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py)
-- 送信先を確認し、件名と本文を入力して［通知を送信］を押します。 利用プロジェクトへお知らせを送る・手順2（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py)
+- ［通知］→［利用者に通知を送る］を開きます。 利用プロジェクトへお知らせを送る・手順1（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- 送信先を確認し、件名と本文を入力して［通知を送信］を押します。 利用プロジェクトへお知らせを送る・手順2（`#/guide/notice`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/notifications.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-notifications/create"></a>
 
@@ -729,9 +730,9 @@
 
 **関連する操作例**
 
-- ［アラート］の［利用件数のアラートを設定］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 呼び出し回数が上限に達したら通知する・手順1（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
-- 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 呼び出し回数が上限に達したら通知する・手順2（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
-- ［ルールを保存］を押します。保存時にカウンターがリセットされます。 呼び出し回数が上限に達したら通知する・手順3（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py)
+- ［アラート］の［利用件数のアラートを設定］を開き、対象の利用申請と集計期間を選び、［しきい値（件）］を入力します。 呼び出し回数が上限に達したら通知する・手順1（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- 通知だけなら［通知する］を選びます。次の集計期間まで呼び出しを止めるには［通知し、次の期間まで停止］を選びます。 呼び出し回数が上限に達したら通知する・手順2（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- ［ルールを保存］を押します。保存時にカウンターがリセットされます。 呼び出し回数が上限に達したら通知する・手順3（`#/guide/alerts`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-alerts/create"></a>
 
@@ -789,9 +790,9 @@
 
 **関連する操作例**
 
-- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順1（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
-- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 誰が承認・変更したかを業務操作履歴で確認する・手順2（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
-- 一覧の記録時刻（端末時刻）、操作した人、対象のAPIと環境を確認します。検索条件に合う履歴を保存するには［ダウンロード］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順3（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py)
+- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順1（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 誰が承認・変更したかを業務操作履歴で確認する・手順2（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- 一覧の記録時刻（端末時刻）、操作した人、対象のAPIと環境を確認します。検索条件に合う履歴を保存するには［ダウンロード］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順3（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-audit-logs"></a>
 
@@ -976,16 +977,16 @@
 
 **関連する操作例**
 
-- ［部署一覧］で［部署を作成］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順1（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- 作成画面で名称と識別子を入力します。親部署がある場合は選んでから［保存］を押します。プロジェクトは［プロジェクト］から作成します。 部署を作り、メンバーとリーダーを割り当てる・手順2（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- 詳細で［メンバーを追加］を開きます。候補に人が見当たらないときは［登録ユーザーを読み込む］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順3（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ユーザー、役職、管理権限を選び、［所属を保存］を押します。兼務なら所属先ごとに保存します。 部署を作り、メンバーとリーダーを割り当てる・手順4（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ［部署］または［プロジェクト］の一覧から名称を開き、［アクセストークンの上限を設定］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順1（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ［上位設定の上限］を確認し、［この範囲の上限（分）］に上限以下の分数を入力します。上位設定を継承する場合は空欄にします。 部署やプロジェクトのトークン有効期限を制限する・手順2（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ［有効期限の上限を保存］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順3（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ［部署］または［プロジェクト］から名称を開きます。［モニタリング］で対象者と利用件数を確認し、［詳細に戻る］を押します。 部署・プロジェクト単位で利用を停止・再開する・手順1（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- ［利用を停止］を押し、確認画面で対象を照合して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順2（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
-- 再開する場合は同じ対象の［利用を再開］を押して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順3（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py)
+- ［部署一覧］で［部署を作成］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順1（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- 作成画面で名称と識別子を入力します。親部署がある場合は選んでから［保存］を押します。プロジェクトは［プロジェクト］から作成します。 部署を作り、メンバーとリーダーを割り当てる・手順2（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- 詳細で［メンバーを追加］を開きます。候補に人が見当たらないときは［登録ユーザーを読み込む］を押します。 部署を作り、メンバーとリーダーを割り当てる・手順3（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- ユーザー、役職、管理権限を選び、［所属を保存］を押します。兼務なら所属先ごとに保存します。 部署を作り、メンバーとリーダーを割り当てる・手順4（`#/guide/organization`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- ［部署］または［プロジェクト］の一覧から名称を開き、［アクセストークンの上限を設定］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順1（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- ［上位設定の上限］を確認し、［この範囲の上限（分）］に上限以下の分数を入力します。上位設定を継承する場合は空欄にします。 部署やプロジェクトのトークン有効期限を制限する・手順2（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- ［有効期限の上限を保存］を押します。 部署やプロジェクトのトークン有効期限を制限する・手順3（`#/guide/limits`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py)
+- ［部署］または［プロジェクト］から名称を開きます。［モニタリング］で対象者と利用件数を確認し、［詳細に戻る］を押します。 部署・プロジェクト単位で利用を停止・再開する・手順1（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- ［利用を停止］を押し、確認画面で対象を照合して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順2（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
+- 再開する場合は同じ対象の［利用を再開］を押して確定します。 部署・プロジェクト単位で利用を停止・再開する・手順3（`#/guide/suspend`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)
 
 <a name="screen-managed-grants"></a>
 
@@ -1029,9 +1030,9 @@
 
 **関連する操作例**
 
-- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
-- 所属プロジェクトを選び、［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
-- ［登録ユーザー］で追加したアドレスと所属を確認します。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py)
+- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- 所属プロジェクトを選び、［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- ［登録ユーザー］で追加したアドレスと所属を確認します。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-member-profile/"></a>
 
@@ -1089,7 +1090,7 @@
 
 **関連する操作例**
 
-- 対象の［権限・アカウントの詳細］を開き、［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py)
+- 対象の［権限・アカウントの詳細］を開き、［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py)
 
 <a name="screen-metadata"></a>
 
@@ -1150,8 +1151,8 @@
 
 **関連する操作例**
 
-- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順1（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py)
-- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順2（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py)
+- ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順1（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順2（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-profile"></a>
 

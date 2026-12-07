@@ -12,8 +12,8 @@ module versionmigration {
   var notified: Set[str]
   var grants: Set[(str, int)]
   var approvals: Set[(str, int)]
-  var last: {project: str, requested: int, resolved: int, target: str}
-  pure val emptyLog = {project: "", requested: 0, resolved: 0, target: ""}
+  var last: {project: str, requested: int, resolved: int, status: int, target: str}
+  pure val emptyLog = {project: "", requested: 0, resolved: 0, status: 0, target: ""}
 
   action init = all {
     now' = 0, announced' = false, notified' = Set(),
@@ -29,15 +29,16 @@ module versionmigration {
     now' = now, grants' = grants, approvals' = approvals, last' = emptyLog,
   }
   action tick = all {
-    now < deadline, now' = now + 1, announced' = announced, notified' = notified,
+    now <= deadline, now' = now + 1, announced' = announced, notified' = notified,
     grants' = grants, approvals' = approvals, last' = emptyLog,
   }
   action invoke(p: str, requested: int): bool = {
     val v = if (requested == 0) legacy else requested
     val live = not(announced and v == legacy and now >= deadline)
-    val allowed = live and grants.contains((p, v))
+    val granted = grants.contains((p, v))
+    val allowed = live and granted
     all {
-      last' = {project: p, requested: requested, resolved: v, target: if (allowed) releases.get(v).target else ""},
+      last' = {project: p, requested: requested, resolved: v, status: if (not(granted)) 403 else if (live) 200 else 410, target: if (allowed) releases.get(v).target else ""},
       now' = now, announced' = announced, notified' = notified, grants' = grants, approvals' = approvals,
     }
   }
@@ -52,6 +53,7 @@ module versionmigration {
     notified == (if (announced) Set("finance") else Set()),
     last.project == "" or
       (last.resolved == (if (last.requested == 0) legacy else last.requested) and
+       (not(grants.contains((last.project, last.resolved))) implies last.status == 403) and
        last.target == (if (last.resolved == 2 and approvals.contains((last.project, 2))) "new"
          else if (last.resolved == 1 and last.project == "finance" and (not(announced) or now < deadline)) "old"
          else "")),
@@ -61,5 +63,8 @@ module versionmigration {
     .then(invoke("supply", 1)).expect(last.target == "").then(invoke("finance", 2)).expect(last.target == "")
     .then(approve("supply")).then(invoke("supply", 2)).expect(last.target == "new")
     .then(tick).then(invoke("finance", 0)).expect(last.target == "")
-    .then(invoke("finance", 1)).expect(last.target == "").then(invoke("supply", 2)).expect(last.target == "new")
+    .then(invoke("finance", 1)).expect(last.status == 410).then(invoke("supply", 2)).expect(last.target == "new")
+    .then(tick).then(invoke("finance", 0)).expect(last.status == 410)
+    .then(approve("finance")).then(invoke("finance", 2)).expect(last.target == "new")
+    .then(invoke("supply", 0)).expect(last.status == 403 and last.target == "")
 }

@@ -15,7 +15,11 @@ def item_errors(output: Path, titles) -> list[str]:
     for title in titles:
         page = output / "items" / (title + ".md")
         cases = ElementTree.parse(page.with_suffix(".xml")).findall("testcase")
-        sections = re.split(r"^### ", page.read_text(encoding="utf-8"), flags=re.MULTILINE)[1:]
+        _, heading, results = page.read_text(encoding="utf-8").partition("\n## 実行したテストと証跡\n")
+        if not heading:
+            errors.append(f"{title}　テスト結果欄がありません")
+            continue
+        sections = re.split(r"^### ", results, flags=re.MULTILINE)[1:]
         if len(cases) != len(sections):
             errors.append(f"{title}　ケース数と本文の検査項目数が一致しません")
             continue
@@ -114,6 +118,11 @@ def test_item_requires_observed_evidence(tmp_path):
     assert item_errors(tmp_path, ["削除"]) == []
     page = tmp_path / "items/削除.md"
     original = page.read_text(encoding="utf-8")
+    original = original.replace(
+        "## 実行したテストと証跡", "### AC-01\n\n削除後の状態を照合する。\n\n## 実行したテストと証跡"
+    )
+    page.write_text(original, encoding="utf-8")
+    assert item_errors(tmp_path, ["削除"]) == []
     assert "pytest -q" not in original
     for evidence in (command, "HTTP 204", "HTTP 404", trace):
         page.write_text(original.replace(evidence, ""), encoding="utf-8")
@@ -152,12 +161,9 @@ def test_replay_result_on_requirement_page(tmp_path):
 
 if __name__ == "__main__":
     output = Path("evidence")
-    from packages.tools.design.requirements import requirement_id
+    from packages.tools.design.requirement_model import REQUIREMENTS
 
-    titles = [
-        requirement_id(p.read_text(encoding="utf-8")) or p.stem
-        for p in Path("docs/requirements/items").rglob("*.md")
-    ]
+    titles = [requirement.identifier for requirement in REQUIREMENTS]
     problems = item_errors(output, titles)
     for problem in problems:
         print(problem)

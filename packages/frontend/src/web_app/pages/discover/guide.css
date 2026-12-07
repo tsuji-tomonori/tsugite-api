@@ -25,6 +25,9 @@
   .guide-search .btn { justify-self: start; }
 }
 
+#guide-screen-index, #guide-screen-index li { display: grid; gap: var(--action-gap); }
+#guide-screen-index li { justify-items: start; }
+
 .guide-start { margin-block-end: var(--section-space); }
 .guide-start ol { padding-inline-start: 1.6em; }
 .guide-start li + li { margin-top: .55em; }

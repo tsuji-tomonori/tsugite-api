@@ -9,7 +9,7 @@ import yaml
 
 from packages.tools.design.requirement_model import REQUIREMENTS
 from packages.tools.design.requirement_terms import VOCABULARY
-from packages.tools.design.requirements import ITEMS, TERM, parse_requirement
+from packages.tools.design.requirements import TERM, parse_requirement
 from packages.tools.testing.requirement_evidence import replay_functions
 from tests.formal.cases import CASES
 
@@ -39,10 +39,10 @@ def test_formal_requirement_coverage():
         if p.parent != FORMAL and "node_modules" not in p.parts
     }
     referenced = set()
-    for source in sorted(REQUIREMENTS, key=lambda item: item.path):
-        path = ROOT / ITEMS / source.path
-        body = source.render()
-        requirement = parse_requirement(path, body)
+    for declaration in sorted(REQUIREMENTS, key=lambda item: item.path):
+        path = ROOT / "docs/requirements/items" / declaration.path
+        requirement = parse_requirement(path, declaration.render())
+        body = requirement.body
         terms = requirement.terms | (set(TERM.findall(body)) & dictionary.keys())
         for pattern in re.findall(r"^<!-- 形式モデル (\S+) -->$", body, re.MULTILINE):
             matches = {name for name in nested if fnmatchcase(name, pattern)}
@@ -62,13 +62,13 @@ def test_formal_requirement_coverage():
         nodes = {
             line.split(chr(96))[1] for line in tests.splitlines() if line.startswith("- 受入テスト ")
         }
-        for condition in source.conditions:
-            report.extend(["", f"### {condition.identifier}", "", condition.predicate, ""])
-            for verification in condition.verification:
-                method = verification.kind
-                reason = verification.observation
-                for ref in verification.targets:
-                    if method == "Quint":
+        for condition in declaration.conditions:
+            assert condition.key, (path, "受入条件の識別子がありません")
+            report.extend(["", f"### {condition.key}", "", condition.text, ""])
+            for observation in condition.observations:
+                reason = observation.expected
+                for ref in observation.targets:
+                    if observation.method == "Quint":
                         assert ref in cases, (path, ref)
                         for driver in drivers[ref.split(".")[0]]:
                             assert driver in nodes, (path, ref, driver, "再生先の受入テストがありません")

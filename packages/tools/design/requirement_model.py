@@ -4,94 +4,65 @@ import re
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING or __package__:
     from . import creation_requirements
+    from .policies import Observation, Policy
 else:
     creation_requirements = import_module("creation_requirements")
-
-
-VerificationKind = Literal["Quint", "実装検証"]
-
-
-@dataclass(frozen=True)
-class Verification:
-    """受入条件を確認する対象と観測結果を表す。"""
-
-    kind: VerificationKind
-    targets: tuple[str, ...]
-    observation: str
-
-    def __post_init__(self) -> None:
-        """検証方法・対象・観測結果が欠けた宣言を拒否する。"""
-        if self.kind not in ("Quint", "実装検証") or not self.targets or not self.observation.strip():
-            raise ValueError("検証方法・対象・観測結果が必要です")
-
-    def render(self) -> str:
-        """閲覧用の検証先を生成する。"""
-        return f"> {self.kind} {' '.join(self.targets)} — {self.observation}"
-
-
-@dataclass(frozen=True)
-class AcceptanceCondition:
-    """安定IDを持つ業務上の期待値と検証先を表す。"""
-
-    identifier: str
-    predicate: str
-    verification: tuple[Verification, ...]
-
-    def __post_init__(self) -> None:
-        """安定ID・期待値・検証先が欠けた宣言を拒否する。"""
-        if (
-            re.fullmatch(r"AC-\d{2,}", self.identifier) is None
-            or not self.predicate.strip()
-            or not self.verification
-        ):
-            raise ValueError("受入条件の安定ID・期待値・検証先が必要です")
-
-    def render(self) -> str:
-        """閲覧用の受入条件を生成する。"""
-        lines = [f"<!-- {self.identifier} -->", self.predicate, ""]
-        lines.extend(item.render() for item in self.verification)
-        return "\n".join(lines)
+    Observation = import_module("policies").Observation
+    Policy = import_module("policies").Policy
 
 
 @dataclass(frozen=True)
 class RequirementSource:
-    """要件の識別子と目的・理由・受入条件を表す。"""
+    """要件の識別子と説明・理由・方針を表す。"""
 
     path: str
     identifier: str
     title: str
     background: str
     purpose: str
-    conditions: tuple[AcceptanceCondition, ...]
-    policy_tail: str
+    conditions: tuple[Policy, ...]
+    acceptance: str
     rejected: str | None = None
 
     def __post_init__(self) -> None:
-        """要件ID・安全な出力先・一意な受入条件を検査する。"""
         path = Path(self.path)
-        condition_ids = [condition.identifier for condition in self.conditions]
         if (
-            re.fullmatch(r"REQ-\d{3,}", self.identifier) is None
+            not re.fullmatch(r"REQ-[0-9]{3,}", self.identifier)
             or path.is_absolute()
-            or path.suffix != ".md"
             or ".." in path.parts
-            or not self.conditions
-            or len(condition_ids) != len(set(condition_ids))
+            or path.suffix != ".md"
         ):
-            raise ValueError("要件ID・出力先・一意な受入条件を確認してください")
+            raise ValueError(f"{self.identifier}: 要件IDと出力先を確認してください")
+        keys = [condition.key for condition in self.conditions]
+        if not keys or len(set(keys)) != len(keys):
+            raise ValueError(f"{self.identifier}: 固定の受入条件IDが重複または欠落しています")
+        for condition in self.conditions:
+            if (
+                not re.fullmatch(r"AC-[0-9]{2,}", condition.key)
+                or not condition.text.strip()
+                or not condition.observations
+            ):
+                raise ValueError(f"{self.identifier}: 受入条件の固定ID・業務規則・検証先が必要です")
 
     def render(self) -> str:
         """人が閲覧するMarkdownを決定的に生成する。"""
-        policy = "\n\n".join(condition.render() for condition in self.conditions)
-        policy += "\n\n" + self.policy_tail
         sections = [
             ("背景", self.background),
             ("なぜ必要か", self.purpose),
-            ("決めた方針", policy),
+            (
+                "決めた方針",
+                "\n\n".join(
+                    [
+                        *(condition.render() for condition in self.conditions),
+                        "### 受入テスト",
+                        self.acceptance,
+                    ]
+                ),
+            ),
         ]
         if self.rejected is not None:
             sections.append(("却下した方針", self.rejected))
@@ -99,56 +70,6 @@ class RequirementSource:
         for heading, content in sections:
             lines.extend(("", f"## {heading}", "", content))
         return "\n".join(lines) + "\n"
-
-
-def parse_policy(policy: str) -> tuple[tuple[AcceptanceCondition, ...], str]:
-    """別のPythonモデルが生成した方針を共通表現へ変換する。"""
-    tail_at = policy.index("### 受入テスト")
-    matches = list(re.finditer(r"(?m)^<!-- (AC-\d{2,}) -->$", policy[:tail_at]))
-    conditions = []
-    for index, marker in enumerate(matches):
-        end = matches[index + 1].start() if index + 1 < len(matches) else tail_at
-        block = policy[marker.end() : end].strip("\n")
-        evidence = re.search(r"(?m)^> ", block)
-        if evidence is None:
-            raise ValueError(f"{marker[1]}: 検証先が必要です")
-        verification = []
-        for line in block[evidence.start() :].splitlines():
-            target, separator, observation = line.removeprefix("> ").partition(" — ")
-            if not separator:
-                raise ValueError(f"{marker[1]}: 観測結果が必要です")
-            kind, _, references = target.partition(" ")
-            if kind == "Quint":
-                verification_kind: VerificationKind = "Quint"
-            elif kind == "実装検証":
-                verification_kind = "実装検証"
-            else:
-                raise ValueError(f"{marker[1]}: 検証方法が不正です")
-            verification.append(Verification(verification_kind, tuple(references.split()), observation))
-        conditions.append(
-            AcceptanceCondition(
-                identifier=marker[1],
-                predicate=block[: evidence.start()].rstrip("\n"),
-                verification=tuple(verification),
-            )
-        )
-    return tuple(conditions), policy[tail_at:]
-
-
-def from_body(path: str, body: str) -> RequirementSource:
-    """別のPythonモデルが生成した要件本文を共通表現へ変換する。"""
-    heading, background, purpose, policy = body.split("\n\n## ", maxsplit=3)
-    title, marker = heading.splitlines()
-    conditions, tail = parse_policy(policy.removeprefix("決めた方針\n\n").removesuffix("\n"))
-    return RequirementSource(
-        path=path,
-        identifier=marker.removeprefix("<!-- ").removesuffix(" -->"),
-        title=title.removeprefix("# "),
-        background=background.removeprefix("背景\n\n"),
-        purpose=purpose.removeprefix("なぜ必要か\n\n"),
-        conditions=conditions,
-        policy_tail=tail,
-    )
 
 
 REQUIREMENTS = (
@@ -219,59 +140,59 @@ REQUIREMENTS = (
 - CI案。PRでは匿名の固定入力で月境界、0件・少数、95%境界、失敗5／6件、正当な要求の429と意図した429、応答欠落、権限・環境分離を検証する。配備後は既存E2Eの件数・p95・月・環境・観測範囲・コミットを個人情報なしの証跡に出す。月末に東京観測の入口試行数と記録数を照合し、実利用・専用試験を別集計する。負荷試験は既存の同時数1・2・4・8の結果と費用、復旧は演習記録、請求は翌月の明細を照合する。候補値は参考判定に限定し、観測欠落や請求未確定を合格にしない。""",
         purpose=r"""常時稼働する資源の追加や、ログの保持期限の設定漏れを見つけるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""標準構成はNATゲートウェイ、EC2インスタンス、RDS DBインスタンス、Lambdaのプロビジョンド同時実行を使わない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_cost_drivers_are_bounded",),
-                        observation=r"""配備テンプレート：合成したCloudFormationの資源種別とエイリアス設定を検査する。""",
+            Policy(
+                "AC-01",
+                r"""標準構成はNATゲートウェイ、EC2インスタンス、RDS DBインスタンス、Lambdaのプロビジョンド同時実行を使わない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_cost_drivers_are_bounded",),
+                        r"""配備テンプレート：合成したCloudFormationの資源種別とエイリアス設定を検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""HTTPアクセスログを90日、関数ログを30日保持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_cost_drivers_are_bounded",),
-                        observation=r"""配備テンプレート：合成したロググループの保持日数を確認する。""",
+            Policy(
+                "AC-02",
+                r"""HTTPアクセスログを90日、関数ログを30日保持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_cost_drivers_are_bounded",),
+                        r"""配備テンプレート：合成したロググループの保持日数を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""ポータルの入口をCloudFrontに限定する。正当な利用者トークンを持つ呼び出し元がオリジンへ直接アクセスする場合も拒否する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_portal_origin_with_valid_access_token",),
-                        observation=r"""信頼境界：正規入口と直接アクセスで同じ利用資格を使用し、許可範囲を比較する。""",
+            Policy(
+                "AC-03",
+                r"""ポータルの入口をCloudFrontに限定する。正当な利用者トークンを持つ呼び出し元がオリジンへ直接アクセスする場合も拒否する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_portal_origin_with_valid_access_token",),
+                        r"""信頼境界：正規入口と直接アクセスで同じ利用資格を使用し、許可範囲を比較する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""Aurora DSQLのクラスターは削除保護を有効にして作成し、稼働状態でもその設定を維持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_create_dsql_cluster",),
-                        observation=r"""配備テンプレート：削除保護を指定して作成したクラスターがACTIVEになった時点で設定を取得する。""",
+            Policy(
+                "AC-04",
+                r"""Aurora DSQLのクラスターは削除保護を有効にして作成し、稼働状態でもその設定を維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_create_dsql_cluster",),
+                        r"""配備テンプレート：削除保護を指定して作成したクラスターがACTIVEになった時点で設定を取得する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""すべてのLambdaのログをJSONで記録する。運用担当者はHTTP 5xx、未処理例外、タイムアウトが発生したとき、障害ログをS3ファイル単位でまとめたSNSメールを受信できる。件名に件数、本文に日本時間・エラー詳細・ストリームURLを表示する。本文上限を超える場合は同じバッチ識別子と連番で分け、匿名化済みの全量をメールで読めるようにする。宛先は配備設定で一度指定する。
+            Policy(
+                "AC-05",
+                r"""すべてのLambdaのログをJSONで記録する。運用担当者はHTTP 5xx、未処理例外、タイムアウトが発生したとき、障害ログをS3ファイル単位でまとめたSNSメールを受信できる。件名に件数、本文に日本時間・エラー詳細・ストリームURLを表示する。本文上限を超える場合は同じバッチ識別子と連番で分け、匿名化済みの全量をメールで読めるようにする。宛先は配備設定で一度指定する。
 
 通知時に取得できる同じLambda実行IDの前後の記録を本文に含める。上流HTTPが失敗した場合は、ポータルの応答と上流のメソッド・応答コード・接続先・転送先を区別する。URLの認証情報、クエリ、個別のパスは伏せる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_lambda_alert_coverage",
                             "test_alert_batch_email",
                             "test_lambda_error_filter",
@@ -280,65 +201,75 @@ REQUIREMENTS = (
                             "test_alert_contains_invocation_history",
                             "test_upstream_redirect_diagnostics",
                         ),
-                        observation=r"""配備テンプレート：全Lambdaから通知先までの接続と、配備されるコードがSNSに渡す本文を照合する。""",
+                        r"""配備テンプレート：全Lambdaから通知先までの接続と、配備されるコードがSNSに渡す本文を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""業務LambdaのJSONログを共通のロググループに集約する。メール送信用Lambdaだけは障害の再通知ループを防ぐため診断ログを分ける。アプリの各関数は実行名・版・エイリアスと処理対象を記録する。署名検証済みJWTのセッションIDと利用者IDにより、APIから非同期ワーカー・モデル・商品APIまで追跡できる。HTTPの操作・パス引数・クエリは確認済みの項目を記録し、自由入力や資格情報を伏せる。例外のフレームと応答ステータスは同じJSONイベントに記録する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-06",
+                r"""業務LambdaのJSONログを共通のロググループに集約する。メール送信用Lambdaだけは障害の再通知ループを防ぐため診断ログを分ける。アプリの各関数は実行名・版・エイリアスと処理対象を記録する。署名検証済みJWTのセッションIDと利用者IDにより、APIから非同期ワーカー・モデル・商品APIまで追跡できる。HTTPの操作・パス引数・クエリは確認済みの項目を記録し、自由入力や資格情報を伏せる。例外のフレームと応答ステータスは同じJSONイベントに記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_verified_session_logs_survive_refresh",
                             "test_trace_fields_and_parameter_privacy",
                             "test_lambda_alert_coverage",
                         ),
-                        observation=r"""信頼境界：JWT更新、共有グループへの配備、例外と機微な入力の記録結果を照合する。""",
+                        r"""信頼境界：JWT更新、共有グループへの配備、例外と機微な入力の記録結果を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-07",
-                predicate=r"""本人照会、プロフィール変更、認証情報の発行・画面からの交換、従来キーを画面のID指定で利用する場合は、同じログインで発行したアクセストークンとブラウザーのセッションCookieを照合する。更新資格はログイン成立時だけ利用し、CookieはJavaScriptから参照できず、ログアウト、再ログイン、期限切れでブラウザーでの利用を終了する。移行前の画面セッションには再ログインを求める。承認済みの外部アプリは既存のクライアント認証を使用する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_browser_session_lifecycle", "test_browser_selected_legacy_key"),
-                        observation=r"""信頼境界：正規の本人照会とCookieの欠落・不一致、認証情報発行・交換の拒否をHTTP応答で検証する。""",
+            Policy(
+                "AC-07",
+                r"""本人照会、プロフィール変更、認証情報の発行・画面からの交換、従来キーを画面のID指定で利用する場合は、同じログインで発行したアクセストークンとブラウザーのセッションCookieを照合する。更新資格はログイン成立時だけ利用し、CookieはJavaScriptから参照できず、ログアウト、再ログイン、期限切れでブラウザーでの利用を終了する。移行前の画面セッションには再ログインを求める。承認済みの外部アプリは既存のクライアント認証を使用する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_browser_session_lifecycle", "test_browser_selected_legacy_key"),
+                        r"""信頼境界：正規の本人照会とCookieの欠落・不一致、認証情報発行・交換の拒否をHTTP応答で検証する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-08",
-                predicate=r"""運用担当者は対象月と提供環境を選び、閲覧可能な呼び出しの月間p95応答時間と母数を確認できる。UTCの月初以上・翌月初未満の全ステータスを対象に、応答時間を昇順に並べて件数の95%を切り上げた順位を採用する。0件は該当なしと表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_monthly_latency", "test_monthly_latency_view"),
-                        observation=r"""表示のみ：アクセス記録を既存の閲覧規則で集計し、偏った2万件の分布を含む既知値と照合する。""",
+            Policy(
+                "AC-08",
+                r"""運用担当者は対象月と提供環境を選び、閲覧可能な呼び出しの月間p95応答時間と母数を確認できる。UTCの月初以上・翌月初未満の全ステータスを対象に、応答時間を昇順に並べて件数の95%を切り上げた順位を採用する。0件は該当なしと表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_monthly_latency", "test_monthly_latency_view"),
+                        r"""表示のみ：アクセス記録を既存の閲覧規則で集計し、偏った2万件の分布を含む既知値と照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-09",
-                predicate=r"""標準構成の費用モデルでは、独立した入口鍵と署名鍵の2件分、および付随費用を先に計上する。残予算を通常呼び出し1件の従量費で割り、整数に切り下げた件数までを月間設計上限とする。固定分で超過した場合は上限0件かつ予算超過と表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-09",
+                r"""標準構成の費用モデルでは、独立した入口鍵と署名鍵の2件分、および付随費用を先に計上する。残予算を通常呼び出し1件の従量費で割り、整数に切り下げた件数までを月間設計上限とする。固定分で超過した場合は上限0件かつ予算超過と表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_monthly_performance_budget",
                             "test_measured_performance_budget",
                             "test_cost_drivers_are_bounded",
                         ),
-                        observation=r"""配備テンプレート：鍵の個数と費用前提を照合し、予算境界と負荷試験の合否を既知値で確認する。""",
+                        r"""配備テンプレート：鍵の個数と費用前提を照合し、予算境界と負荷試験の合否を既知値で確認する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-10",
+                r"""運用担当者は東京の標準サンプルをCloudFront経由で呼び出した実績から、環境別のUTC暦月のp95と成功率を確認する。失敗・タイムアウトも母数に含める。月途中、試行なし、呼出元の件数との不一致、確定請求の欠落を区別し、税込の月額費用は共有資産按分を含む確定額で個別に判定する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_monthly_observations_and_final_invoice",),
+                        r"""運用実測：呼出元の記録と確定請求を集計する処理を境界値で検査する。実運用の達成には対象月の観測と請求の根拠が必要である。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_performance_budget.py::test_monthly_observations_and_final_invoice`
 - 受入テスト `packages/tools/tests/test_performance_budget.py::test_monthly_performance_budget`
 - 受入テスト `packages/tools/tests/test_performance_budget.py::test_measured_performance_budget`
 
@@ -382,6 +313,8 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_monthly_latency_view でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-29 配備コードで検証している費用、ログ保持と入口の信頼境界を明示した。
 - 2026-11-29 CDKと初期のエミュレーター検証で使用してきたDSQLの削除保護を運用品質の受入条件に含めた。
 - 2026-11-29 独立した提供元Gatewayとログを許容する一方、常時課金の資源を追加していないことを確認する。
@@ -401,7 +334,8 @@ REQUIREMENTS = (
 - 2026-12-05 AC-05 予約同時実行を割り当てられない環境でも、S3の条件付き書き込みでファイルごとの送信を調停し、失敗時に再試行する。
 - 2026-12-05 AC-05 再公開時の502をメールで診断するため、同じ実行の記録と接続先のHTTP応答を追加した。
 - 2026-12-05 運用レビュー用に母数・エラーバジェット・復旧・規模別費用と必要な実測を整理した。
-- 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。""",
+- 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。
+- 2026-12-07 AC-10 月間の呼出元の試行、税込の確定請求の観測方法と、入力不足の場合の判定を追加した。""",
     ),
     RequirementSource(
         path="REQ-107.md",
@@ -410,36 +344,34 @@ REQUIREMENTS = (
         background=r"""API仕様で選んだ操作をクライアントで試すときや、前日の呼び出しをもう一度行うときに商品や環境を選び直していた。""",
         purpose=r"""選び直しによる環境の取り違えを防ぎ、初回試行と繰り返しの呼び出しを少ない操作で始めるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""API仕様の選択をクライアントに引き継ぎ、商品・操作・環境・プロジェクトを表示する。未承認の環境については仕様から商品の利用申請に進める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_openapi_key_console",),
-                        observation=r"""表示のみ：リンクをたどって商品の識別子、操作と環境を照合する。""",
+            Policy(
+                "AC-01",
+                r"""API仕様の選択をクライアントに引き継ぎ、商品・操作・環境・プロジェクトを表示する。未承認の環境については仕様から商品の利用申請に進める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_openapi_key_console",),
+                        r"""表示のみ：リンクをたどって商品の識別子、操作と環境を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""APIクライアントは最近使った商品を実行順（新しい順）に表示し、見出しから実行履歴を開ける。商品を選ぶとお気に入りを追加・解除でき、保存した商品は専用の一覧から開ける。本人の端末の直近30件の実行履歴から手動または仕様ベースの入力フォームを復元する。送信には本人の操作が必要で、認証ヘッダーは保存しない。クエリや本文などの入力値の保存は送信ごとに選択できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""APIクライアントは最近使った商品を実行順（新しい順）に表示し、見出しから実行履歴を開ける。商品を選ぶとお気に入りを追加・解除でき、保存した商品は専用の一覧から開ける。本人の端末の直近30件の実行履歴から手動または仕様ベースの入力フォームを復元する。送信には本人の操作が必要で、認証ヘッダーは保存しない。クエリや本文などの入力値の保存は送信ごとに選択できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_openapi_key_console",
                             "test_personal_history",
                             "test_recent_and_favorite_links",
                         ),
-                        observation=r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。""",
+                        r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
 
@@ -463,24 +395,19 @@ REQUIREMENTS = (
         background=r"""提供者は、商品の使い方や戻り値の見方を利用者に説明する。""",
         purpose=r"""長い説明の中でも、利用者が手順と注意点を読み分け、項目ごとの意味を表で確認できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""登録・編集画面で1,000文字までの説明を複数行で入力し、プレビューで文字数と書式を確認できる。商品詳細は見出し、箇条書き、太字、表を表示し、編集画面は保存したMarkdownを復元する。カタログとチャットの候補には説明を短く抜粋する。入力されたHTMLは文字として表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_product_description_round_trip",
-                            "test_description_uses_text_nodes",
-                        ),
-                        observation=r"""表示のみ：200・400・1,000文字の登録と更新を通じて、保存後の原文と見出し・リスト・表の構造を照合する。""",
+            Policy(
+                "AC-01",
+                r"""登録・編集画面で1,000文字までの説明を複数行で入力し、プレビューで文字数と書式を確認できる。商品詳細は見出し、箇条書き、太字、表を表示し、編集画面は保存したMarkdownを復元する。カタログとチャットの候補には説明を短く抜粋する。入力されたHTMLは文字として表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_product_description_round_trip", "test_description_uses_text_nodes"),
+                        r"""表示のみ：200・400・1,000文字の登録と更新を通じて、保存後の原文と見出し・リスト・表の構造を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_description.py::test_product_description_round_trip` / `description-200.png` / `description-400.png` / `description-1000.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_description.py::test_product_description_round_trip` / `description-200.png` / `description-400.png` / `description-1000.png`
 - 受入テスト `packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes`
 
 ### 変更履歴
@@ -496,13 +423,13 @@ REQUIREMENTS = (
         background=r"""**単体テスト**は、実行成功だけでは回帰の検出力を判断しにくい。""",
         purpose=r"""重要な仕様を意図的に壊したときにテストが失敗することを確かめるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""バックエンド、フロントのコンポーネント・関数、インフラを検証する。必要に応じた画面スナップショット、CDKのスナップショットとCDK-Nag、コスト・タグの明示的なアサーションを使う。変更したテストはローカルでミューテーションを検証する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""バックエンド、フロントのコンポーネント・関数、インフラを検証する。必要に応じた画面スナップショット、CDKのスナップショットとCDK-Nag、コスト・タグの明示的なアサーションを使う。変更したテストはローカルでミューテーションを検証する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_gate_uses_only_the_packages_own_unit_run",
                             "test_packages_have_collected_tests_and_metadata",
                             "test_mutation_verdict",
@@ -511,17 +438,17 @@ REQUIREMENTS = (
                             "test_components_cannot_import_pages_and_pages_cannot_define_widgets",
                             "test_model_files_match_registered_tables",
                         ),
-                        observation=r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
+                        r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""各パッケージには単体テストとパッケージ別のアーキテクチャテストを置く。CIではパッケージ自身の単体テストで実行した行（C0）が90%以上、分岐（C1）が85%以上であることをそれぞれ判定する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""各パッケージには単体テストとパッケージ別のアーキテクチャテストを置く。CIではパッケージ自身の単体テストで実行した行（C0）が90%以上、分岐（C1）が85%以上であることをそれぞれ判定する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_gate_uses_only_the_packages_own_unit_run",
                             "test_packages_have_collected_tests_and_metadata",
                             "test_mutation_verdict",
@@ -530,17 +457,17 @@ REQUIREMENTS = (
                             "test_components_cannot_import_pages_and_pages_cannot_define_widgets",
                             "test_model_files_match_registered_tables",
                         ),
-                        observation=r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
+                        r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""画面はページから共有部品を組み立て、共有部品からページへの依存を検査する。データベースでは登録済みテーブルとモデルファイルの対応を検査する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""画面はページから共有部品を組み立て、共有部品からページへの依存を検査する。データベースでは登録済みテーブルとモデルファイルの対応を検査する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_gate_uses_only_the_packages_own_unit_run",
                             "test_packages_have_collected_tests_and_metadata",
                             "test_mutation_verdict",
@@ -549,44 +476,42 @@ REQUIREMENTS = (
                             "test_components_cannot_import_pages_and_pages_cannot_define_widgets",
                             "test_model_files_match_registered_tables",
                         ),
-                        observation=r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
+                        r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""変更提案では、変異定義を追加・修正した層と、実装・テストの変更が影響する層を合わせて検証する。ケース数に応じて最大8組に分配し、層別の結果を保存する。共通の実行器を変更した場合と定期検証では全層を実行する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-04",
+                r"""変更提案では、変異定義を追加・修正した層と、実装・テストの変更が影響する層を合わせて検証する。ケース数に応じて最大8組に分配し、層別の結果を保存する。共通の実行器を変更した場合と定期検証では全層を実行する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_catalogue_diff_selects_only_affected_layers",
                             "test_parallel_groups_cover_each_selected_layer_once",
                         ),
-                        observation=r"""開発工程：差分で選ばれた層と、各層が一度ずつ実行されることを照合する。""",
+                        r"""開発工程：差分で選ばれた層と、各層が一度ずつ実行されることを照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""Gitで管理するファイルの配置と拡張子を用途別に検査する。生成設計書は生成器の出力と照合し、余分なファイル、欠落、手編集を検出する。データベースの業務キーと繰り返し列、各層の外部入出力の依存先も検査する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-05",
+                r"""Gitで管理するファイルの配置と拡張子を用途別に検査する。生成設計書は生成器の出力と照合し、余分なファイル、欠落、手編集を検出する。データベースの業務キーと繰り返し列、各層の外部入出力の依存先も検査する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_repository_file_layout",
                             "test_published_design_matches_clean_generation",
                             "test_tables_preserve_relational_keys",
                             "test_io_adapters_stay_in_their_layer",
                         ),
-                        observation=r"""開発工程：登録済みのファイル・ORM定義・import・再生成した実ファイルを照合する。""",
+                        r"""開発工程：登録済みのファイル・ORM定義・import・再生成した実ファイルを照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/architecture/core/test_layout.py::test_repository_file_layout`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_layout.py::test_repository_file_layout`
 - 受入テスト `tests/architecture/tools/test_generated_files.py::test_published_design_matches_clean_generation`
 - 受入テスト `tests/architecture/database/test_relational_design.py::test_tables_preserve_relational_keys`
 - 受入テスト `tests/architecture/core/test_dependencies.py::test_io_adapters_stay_in_their_layer`
@@ -627,60 +552,58 @@ REQUIREMENTS = (
 **テーブル**は業務操作と移行処理の両方から変更される。""",
         purpose=r"""列の型や制約を変えたとき、旧版のデータを保てるか、承認や移管などの操作が許された行だけを変更するかを確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""業務表と移行版管理表にはそれぞれ同名のQuintモデルを置く。変更提案では対象テーブルの定義と形式仕様の差分を照合し、各有限モデルの到達状態で不変条件が成り立つことをTLCで検査する。アプリの受入操作で観測した読み書きをテーブルごとのCRUDと照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""業務表と移行版管理表にはそれぞれ同名のQuintモデルを置く。変更提案では対象テーブルの定義と形式仕様の差分を照合し、各有限モデルの到達状態で不変条件が成り立つことをTLCで検査する。アプリの受入操作で観測した読み書きをテーブルごとのCRUDと照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_each_physical_table_has_one_model",
                             "test_table_verification_blocks_merge",
                         ),
-                        observation=r"""開発工程：物理表と仕様が一対一であり、モデル検査またはCRUD照合の失敗時には検証ジョブが失敗することを確認する。""",
+                        r"""開発工程：物理表と仕様が一対一であり、モデル検査またはCRUD照合の失敗時には検証ジョブが失敗することを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""各移行版でデータの入った表を進め、直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""各移行版でデータの入った表を進め、直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_each_revision_preserves_data_and_restores_schema",
                             "test_migrated_tables_match_quint",
                         ),
-                        observation=r"""開発工程：SQLiteとPostgreSQLでスキーマと実データを移行の前後で比較する。""",
+                        r"""開発工程：SQLiteとPostgreSQLでスキーマと実データを移行の前後で比較する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""検索経路を変更したとき、代表的な受入操作が発行したSELECTの実行計画を保存する。未審査の走査、使われなかった二次索引、既存キーの左端列と重複する二次索引を検出すると、変更提案の検証を失敗させる。全件取得や低頻度の移管で許容する走査は、SQLと理由を対応付ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_query_plan_regressions", "test_table_verification_blocks_merge"),
-                        observation=r"""開発工程：索引を除いた検索と使われない索引を検出し、必須の検証ジョブで実行計画を保存する。""",
+            Policy(
+                "AC-03",
+                r"""検索経路を変更したとき、代表的な受入操作が発行したSELECTの実行計画を保存する。未審査の走査、使われなかった二次索引、既存キーの左端列と重複する二次索引を検出すると、変更提案の検証を失敗させる。全件取得や低頻度の移管で許容する走査は、SQLと理由を対応付ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_query_plan_regressions", "test_table_verification_blocks_merge"),
+                        r"""開発工程：索引を除いた検索と使われない索引を検出し、必須の検証ジョブで実行計画を保存する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""DDLまたは測定対象の検索を変更したとき、移行済みのローカルPostgreSQLに監査履歴・呼び出し履歴を各1,000万件投入する。リクエスト照合、商品別監査履歴、本人の呼び出し履歴で、期待件数と検索条件の索引利用を確認する。ウォームアップ後20回の検索時間の95パーセンタイルが250ミリ秒を超えた場合、または対象表を全件走査した場合はCIを失敗させる。通常の商品に加え、履歴の半数を占める商品の先頭と深い位置、1時間集計、ダウンロードの先頭・途中・最終ページを同じデータで検査する。各操作の履歴取得はSQL 1文とし、結果の順序・件数と次ページの有無を照合する。全期間集計は全走査を許容し、ウォームアップ後3回の最大20秒を上限とする。実行計画、SQL回数と各回の測定値を保存する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_database_scale_gate", "test_database_scale_regressions"),
-                        observation=r"""開発工程：DDLの差分判定と必須ジョブを照合し、走査と応答時間の回帰を検出する。""",
+            Policy(
+                "AC-04",
+                r"""DDLまたは測定対象の検索を変更したとき、移行済みのローカルPostgreSQLに監査履歴・呼び出し履歴を各1,000万件投入する。リクエスト照合、商品別監査履歴、本人の呼び出し履歴で、期待件数と検索条件の索引利用を確認する。ウォームアップ後20回の検索時間の95パーセンタイルが250ミリ秒を超えた場合、または対象表を全件走査した場合はCIを失敗させる。通常の商品に加え、履歴の半数を占める商品の先頭と深い位置、1時間集計、ダウンロードの先頭・途中・最終ページを同じデータで検査する。各操作の履歴取得はSQL 1文とし、結果の順序・件数と次ページの有無を照合する。全期間集計は全走査を許容し、ウォームアップ後3回の最大20秒を上限とする。実行計画、SQL回数と各回の測定値を保存する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_database_scale_gate", "test_database_scale_regressions"),
+                        r"""開発工程：DDLの差分判定と必須ジョブを照合し、走査と応答時間の回帰を検出する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
 - 公開操作 `portal/metrics_api_metrics_get` → `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
 
 - 受入テスト `tests/architecture/database/test_table_contracts.py::test_database_scale_gate`
@@ -717,25 +640,23 @@ REQUIREMENTS = (
         background=r"""初回配備の直後には、ポータルで利用者を招待できる管理者がいない。""",
         purpose=r"""担当者が自分の認証情報で初回ログインし、利用者と組織の管理を始めるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""開発者が GitHub Actions から手動で実行すると、CD ロールで Cognito に管理者を作成する。本人のメールアドレスをログイン名にし、仮パスワードを同じ宛先に届ける。管理者が登録済みなら追加を終了する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""開発者が GitHub Actions から手動で実行すると、CD ロールで Cognito に管理者を作成する。本人のメールアドレスをログイン名にし、仮パスワードを同じ宛先に届ける。管理者が登録済みなら追加を終了する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_invite_delivers_password_by_email",
                             "test_grant_only_invited_user",
                             "test_existing_admin_skips_writes_in_both_jobs",
                         ),
-                        observation=r"""初回招待の設定と外部からの応答を運用コマンドで確認する。""",
+                        r"""初回招待の設定と外部からの応答を運用コマンドで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_bootstrap_admin.py::test_invite_delivers_password_by_email`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_bootstrap_admin.py::test_invite_delivers_password_by_email`
 - 受入テスト `packages/tools/tests/test_bootstrap_admin.py::test_grant_only_invited_user`
 - 受入テスト `packages/tools/tests/test_bootstrap_admin.py::test_existing_admin_skips_writes_in_both_jobs`""",
         rejected=r"""配備のたびに管理者を追加する方法と、既存の一般利用者を初回管理者に昇格させる方法は採用しない。
@@ -756,26 +677,24 @@ REQUIREMENTS = (
         background=r"""ポータルはAWS内で画面・認証・API・データベースを運用する。""",
         purpose=r"""アクセスの入口を集約し、利用の少ない時間帯に常時稼働の費用を増やさないため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Aurora DSQLを利用する。従量課金を基本とし、NATゲートウェイを必要としない構成にする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""CloudFrontを入口とし、非公開S3、API Gateway、Lambda、Cognito、Aurora DSQLを利用する。従量課金を基本とし、NATゲートウェイを必要としない構成にする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_access_boundaries",
                             "test_cost_drivers_are_bounded",
                             "test_portal_origin_with_valid_access_token",
                             "test_gateway_authorizer_rechecks_each_invocation",
                         ),
-                        observation=r"""CloudFrontとオリジンの制限は合成テンプレートと実ハンドラーで確認する。""",
+                        r"""CloudFrontとオリジンの制限は合成テンプレートと実ハンドラーで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_origin_boundary`
+        acceptance=r"""- 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_origin_boundary`
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_public_cloudfront_api`
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_authenticated_origin_boundary`
 
@@ -813,13 +732,13 @@ REQUIREMENTS = (
         background=r"""チャットで日本語を判定する関数は、推論用の重みとトークナイザーを使う。""",
         purpose=r"""初回推論でのダウンロードをなくし、重みと推論ライブラリを個別に更新できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""固定した重みとトークナイザーのハッシュをビルド時に照合し、uvで管理する依存と別のレイヤーに格納する。判定関数は起動後にローカルのファイルから推論する。配備前に関数本体と全レイヤーの展開後サイズを合算し、上限に達する配布物はビルドを失敗させる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""固定した重みとトークナイザーのハッシュをビルド時に照合し、uvで管理する依存と別のレイヤーに格納する。判定関数は起動後にローカルのファイルから推論する。配備前に関数本体と全レイヤーの展開後サイズを合算し、上限に達する配布物はビルドを失敗させる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_model_layer_changes_are_isolated",
                             "test_model_imports_from_deployment_packages",
                             "test_model_package_limit_includes_all_uncompressed_layers",
@@ -827,14 +746,12 @@ REQUIREMENTS = (
                             "test_generation_worker_reuses_downloaded_versioned_weights",
                             "test_decision_layer_rejects_each_damaged_input",
                         ),
-                        observation=r"""重み・依存・ZIPの合算サイズは生成した配布物で確認する。""",
+                        r"""重み・依存・ZIPの合算サイズは生成した配布物で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_model_layer_changes_are_isolated`
+        acceptance=r"""- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_model_layer_changes_are_isolated`
 - 受入テスト `tests/e2e/aws/test_model_packages.py::test_model_imports_from_deployment_packages`
 - 受入テスト `packages/tools/tests/test_lambda_layer.py::test_model_package_limit_includes_all_uncompressed_layers`
 - 受入テスト `packages/model/tests/test_required_model.py::test_decision_worker_loads_weights_and_tokenizer_from_layer`
@@ -858,86 +775,84 @@ REQUIREMENTS = (
         background=r"""**要件ファイル**は機能変更の起点になる。""",
         purpose=r"""新しい機能に対応する要件をレビューでき、用語や索引を二重に管理せずに済むようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""要件と受入条件に固定IDを付ける。要件名は変更でき、却下した案は比較記録がある場合に残す。共通用語は独立した定義から、製品・品質目標と開発規約の索引は原本から生成する。機能追加には新規要件、または既存要件に追加した受入条件を求める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""要件と受入条件に固定IDを付ける。要件名は変更でき、却下した案は比較記録がある場合に残す。共通用語は独立した定義から、製品・品質目標と開発規約の索引は原本から生成する。機能追加には新規要件、または既存要件に追加した受入条件を求める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_stable_requirement_and_development_indexes",
                             "test_existing_requirement_can_add_an_acceptance_condition",
                         ),
-                        observation=r"""開発工程：表題変更後の索引と、一時リポジトリの機能追加・移動を検査する。""",
+                        r"""開発工程：表題変更後の索引と、一時リポジトリの機能追加・移動を検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""機能追加を示すブランチ名、PRの件名・本文、個別コミットの件名を照合する。要件ごとに変更理由を記録し、受入条件を検証するテストと証跡をひも付ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""機能追加を示すブランチ名、PRの件名・本文、個別コミットの件名を照合する。要件ごとに変更理由を記録し、受入条件を検証するテストと証跡をひも付ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_indexes_follow_sources",
                             "test_feature_requires_added_requirement",
                             "test_feature_signals_require_new_item",
                             "test_changed_item_requires_new_reason",
                         ),
-                        observation=r"""変更されたMarkdown原本とGit差分から生成する索引を確認する。""",
+                        r"""変更されたMarkdown原本とGit差分から生成する索引を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""公開操作を追加・変更・廃止したときは、操作識別子と受入テストを同じ変更の要件原本に記録する。DB移行や配備設定だけを変更したときも、要件を更新するか変更の影響がない理由を示す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""公開操作を追加・変更・廃止したときは、操作識別子と受入テストを同じ変更の要件原本に記録する。DB移行や配備設定だけを変更したときも、要件を更新するか変更の影響がない理由を示す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_each_changed_operation_requires_its_acceptance",
                             "test_data_and_deployment_change_declares_impact",
                         ),
-                        observation=r"""開発工程：公開操作ごとの仕様・実装差分と受入先、DB移行と配備設定の差分を確認する。""",
+                        r"""開発工程：公開操作ごとの仕様・実装差分と受入先、DB移行と配備設定の差分を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""全E2Eの関数を要件原本の受入テストまたは配備後テストへ逆引きする。参照するテストの実行内容（同じファイル内の共通関数とfixtureを含む）が変わるときは、参照元の各要件に変更理由を記録する。テストの参照を追加または解除した場合も、該当要件の変更理由を確認する。実装原本に指定したファイルはテストだけでは検知できない単独変更も照合する。PRの分類や別要件の更新で検査を省略しない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-04",
+                r"""全E2Eの関数を要件原本の受入テストまたは配備後テストへ逆引きする。参照するテストの実行内容（同じファイル内の共通関数とfixtureを含む）が変わるときは、参照元の各要件に変更理由を記録する。テストの参照を追加または解除した場合も、該当要件の変更理由を確認する。実装原本に指定したファイルはテストだけでは検知できない単独変更も照合する。PRの分類や別要件の更新で検査を省略しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_implementation_change_without_test_change_requires_history",
                             "test_history_requires_each_owning_requirement",
                             "test_orphan_journey_cannot_pass_with_unrelated_requirement",
                         ),
-                        observation=r"""開発工程：Gitの分岐点と変更先を比較し、共有テストの一部だけを更新した場合と、要件から漏れた新規E2Eを検出する。""",
+                        r"""開発工程：Gitの分岐点と変更先を比較し、共有テストの一部だけを更新した場合と、要件から漏れた新規E2Eを検出する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""用語原本の各概念に日本語の定義と一意の標準英語名を付け、旧表記・別名も同じ原本に登録する。たとえば **商品** `asset`、**掲載内容** `listing`、**所属** `affiliation`、**通知** `notice` を区別する。要件で日本語の直後に英語名を併記したときは原本と照合し、用語一覧は原本から生成する。
+            Policy(
+                "AC-05",
+                r"""用語原本の各概念に日本語の定義と一意の標準英語名を付け、旧表記・別名も同じ原本に登録する。たとえば **商品** `asset`、**掲載内容** `listing`、**所属** `affiliation`、**通知** `notice` を区別する。要件で日本語の直後に英語名を併記したときは原本と照合し、用語一覧は原本から生成する。
 
 Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッドは lowerCamelCase、両言語のクラスは PascalCase とする。実装の識別子では登録済みの別名を単語単位で検出する。外部ライブラリが要求するメソッド名と公開済みOpenAPIの型名は対象の宣言を特定して保持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_python_identifiers_follow_vocabulary",
                             "test_identifier_rules_detect_nested_and_async_declarations",
                             "test_vocabulary_rejects_ambiguous_or_missing_names",
                         ),
-                        observation=r"""開発工程：ソースの宣言と用語原本を照合し、標準名と別名の衝突や命名の不一致を検出する。""",
+                        r"""開発工程：ソースの宣言と用語原本を照合し、標準名と別名の衝突や命名の不一致を検出する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_implementation_change_without_test_change_requires_history`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_implementation_change_without_test_change_requires_history`
 
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement`
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_orphan_journey_cannot_pass_with_unrelated_requirement`
@@ -981,96 +896,91 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**配備**はコード検証と異なる権限を必要とする。""",
         purpose=r"""レビュー中の変更が本番に反映されることを防ぎ、取り込み後のテスト重複も避けるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""PRでCIとカバレッジを検証し、mainへの取り込み後にCDを実行する。GitHubのmain Environmentに指定したロールをOIDCで使用し、CDKの配備にDB移行を含める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""PRでCIとカバレッジを検証し、mainへの取り込み後にCDを実行する。GitHubのmain Environmentに指定したロールをOIDCで使用し、CDKの配備にDB移行を含める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_merge_deploy_workflow",
                             "test_deploy_migration_lambda",
                             "test_run_packaged_migration_on_postgresql",
                         ),
-                        observation=r"""配備ワークフローの依存順とマイグレーションの実行結果を確認する。""",
+                        r"""配備ワークフローの依存順とマイグレーションの実行結果を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""カバレッジを検査した回は、Verifyの概要で行カバレッジ率とXMLを含むline-coverage成果物へのリンクを確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""カバレッジを検査した回は、Verifyの概要で行カバレッジ率とXMLを含むline-coverage成果物へのリンクを確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_merge_deploy_workflow",
                             "test_deploy_migration_lambda",
                             "test_run_packaged_migration_on_postgresql",
                         ),
-                        observation=r"""配備ワークフローの依存順とマイグレーションの実行結果を確認する。""",
+                        r"""配備ワークフローの依存順とマイグレーションの実行結果を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""標準構成の配備では、検証環境の配送追跡サンプルを固定の商品IDで初回だけ登録する。配備後は専用利用者が検索し、一覧APIの商品ID・名称と画面の詳細リンクが登録内容に一致することを確認する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_catalog_sample_is_installed_once",),
-                        observation=r"""開発工程：移行したDBで初回登録と再実行時の既存商品の保持を照合する。""",
+            Policy(
+                "AC-03",
+                r"""標準構成の配備では、検証環境の配送追跡サンプルを固定の商品IDで初回だけ登録する。配備後は専用利用者が検索し、一覧APIの商品ID・名称と画面の詳細リンクが登録内容に一致することを確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_sample_is_installed_once",),
+                        r"""開発工程：移行したDBで初回登録と再実行時の既存商品の保持を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""配備は同じPRの検証成功、検証済みツリーとの一致、統合コミットでの計測成功を条件とする。本番E2Eを含む配備経路の失敗はActionsの実行ごとに一つのIssueに記録する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-04",
+                r"""配備は同じPRの検証成功、検証済みツリーとの一致、統合コミットでの計測成功を条件とする。本番E2Eを含む配備経路の失敗はActionsの実行ごとに一つのIssueに記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_release_policy_workflows",
                             "test_repeat_of_recorded_run",
                             "test_separate_board_failure",
                         ),
-                        observation=r"""開発工程：配備前の照合と失敗時の通知条件を確認する。""",
+                        r"""開発工程：配備前の照合と失敗時の通知条件を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""本番のアプリケーションLambdaは関数ごとに配布物・Layer・版に含まれる実行設定の変更時だけ新しい版を発行する。公開元のmainコミットを版の説明と関数別のGitタグで追跡し、運用者は旧版を保持したまま対象関数のliveエイリアスを固定・解除できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-05",
+                r"""本番のアプリケーションLambdaは関数ごとに配布物・Layer・版に含まれる実行設定の変更時だけ新しい版を発行する。公開元のmainコミットを版の説明と関数別のGitタグで追跡し、運用者は旧版を保持したまま対象関数のliveエイリアスを固定・解除できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_published_versions_follow_only_their_function_inputs",
                             "test_release_tags_record_published_commit",
                         ),
-                        observation=r"""開発工程：発行対象、旧版保持、切り戻し条件とGitタグの参照先を照合する。""",
+                        r"""開発工程：発行対象、旧版保持、切り戻し条件とGitタグの参照先を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""切り戻しは1回の配備につき1関数とする。運用者が `deploy/rollback.json` に関数名と正の公開番号を指定する（例：`{"backend": 2}`）。空の `{}` で固定を解除する。他の固定版への変更は一度解除してから行う。移行関数は常に新版を使い、DBは前進させた状態を保つ。
+            Policy(
+                "AC-06",
+                r"""切り戻しは1回の配備につき1関数とする。運用者が `deploy/rollback.json` に関数名と正の公開番号を指定する（例：`{"backend": 2}`）。空の `{}` で固定を解除する。他の固定版への変更は一度解除してから行う。移行関数は常に新版を使い、DBは前進させた状態を保つ。
 
 毎回のPRで比較元mainの実装を現行の署名・認可・ジョブ・モデル・商品API契約に照合し、新版で書いた申請を旧版で更新して新版で読み直す。新旧の画面とAPI、ジョブの送信元とワーカーを双方向に組み合わせる。さらに移行関数を除く9関数について、比較元mainの履歴にある最新の公開タグを照合する。固定中と解除時には指定した公開タグも対象にする。タグが比較元mainの履歴にない場合、配備構成やモデル資材の定義が異なる場合、対象のテストに失敗した場合は配備を止める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_rollback_alias_selects_one_published_version",
-                            "test_recovery_contracts",
-                        ),
-                        observation=r"""開発工程：許可するエイリアスと全PRの切り戻し検査を照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_rollback_alias_selects_one_published_version", "test_recovery_contracts"),
+                        r"""開発工程：許可するエイリアスと全PRの切り戻し検査を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
+        acceptance=r"""- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 
 
@@ -1118,36 +1028,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**変更提案**に対し、どの条件を検証したかを知る必要がある。""",
         purpose=r"""仕様のどこが壊れたかを、実装を読まずに特定できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**テストケース**にE2Eを含めて簡潔な日本語の説明を付け、アーキテクチャテストで検査する。レポートには成否・実行時間・該当する画面を含める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_report_image_viewer", "test_unexecuted_requirement_fails"),
-                        observation=r"""JUnitと表示する画像・日本語の説明をレポートで確認する。""",
+            Policy(
+                "AC-01",
+                r"""**テストケース**にE2Eを含めて簡潔な日本語の説明を付け、アーキテクチャテストで検査する。レポートには成否・実行時間・該当する画面を含める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_report_image_viewer", "test_unexecuted_requirement_fails"),
+                        r"""JUnitと表示する画像・日本語の説明をレポートで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""バックエンドと各サンプル商品の公開仕様にIBMのREST設計規則を適用し、500のJSON本文には `error_code` を必須とする。操作ごとに仕様で宣言した各ステータスの実応答を検査し、未到達のステータスがあれば変更提案を不合格とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""バックエンドと各サンプル商品の公開仕様にIBMのREST設計規則を適用し、500のJSON本文には `error_code` を必須とする。操作ごとに仕様で宣言した各ステータスの実応答を検査し、未到達のステータスがあれば変更提案を不合格とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_catalog_search_failure",
                             "test_product_http_contract",
                             "test_missing_status_is_scoped_to_the_operation",
                         ),
-                        observation=r"""公開仕様の各HTTPステータスを操作ごとに実応答と照合し、500の本文も検査する。""",
+                        r"""公開仕様の各HTTPステータスを操作ごとに実応答と照合し、500の本文も検査する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_report_images.py::test_report_image_viewer` / `viewer.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_report_images.py::test_report_image_viewer` / `viewer.png`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_unexecuted_requirement_fails`
 
 - 受入テスト `packages/backend/tests/test_http_contract.py::test_catalog_search_failure`
@@ -1221,64 +1129,62 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**パッケージ**をまたぐ参照がある。""",
         purpose=r"""利用側の回帰を検出し、無関係なテストの実行を省くため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""Verifyは変更パスと依存する利用側に応じて対象テストと合成・エミュレーター検証を選ぶ。要件原本の変更では、登録された受入テストの層を変更範囲に加える。削除や参照不明時は全体を検証する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""Verifyは変更パスと依存する利用側に応じて対象テストと合成・エミュレーター検証を選ぶ。要件原本の変更では、登録された受入テストの層を変更範囲に加える。削除や参照不明時は全体を検証する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_requirement_scope_includes_acceptance_suites",
                             "test_workspace_dependency_changes_verify_consumers",
                         ),
-                        observation=r"""開発工程：要件の受入テストと実装の依存先が差分計画に含まれることを確認する。""",
+                        r"""開発工程：要件の受入テストと実装の依存先が差分計画に含まれることを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""エージェント、推論モデル、バックエンド、データベース、サンプルAPIの単体テストは、差分で選んだパッケージ単位で並列実行する。統合ジョブはそのJUnitとカバレッジを取り込む。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_parallel_package_reports_are_combined_without_rerunning",),
-                        observation=r"""開発工程：選ばれたパッケージのJUnitとカバレッジを再実行せずに統合することを確認する。""",
+            Policy(
+                "AC-02",
+                r"""エージェント、推論モデル、バックエンド、データベース、サンプルAPIの単体テストは、差分で選んだパッケージ単位で並列実行する。統合ジョブはそのJUnitとカバレッジを取り込む。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_parallel_package_reports_are_combined_without_rerunning",),
+                        r"""開発工程：選ばれたパッケージのJUnitとカバレッジを再実行せずに統合することを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""HTTP契約の検査はすべての変更提案で実行し、その回の計測で各操作に定義した応答を確認する。統合ジョブは契約検査と選択したパッケージのテストがすべて成功した場合に合格する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""HTTP契約の検査はすべての変更提案で実行し、その回の計測で各操作に定義した応答を確認する。統合ジョブは契約検査と選択したパッケージのテストがすべて成功した場合に合格する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_http_contract_failure_blocks_the_aggregate_job",
                             "test_measurement_fails_if_the_current_report_is_absent",
                         ),
-                        observation=r"""開発工程：契約検査の結果を切り替え、当回の計測や契約検査の合格が欠けると失敗することを確認する。""",
+                        r"""開発工程：契約検査の結果を切り替え、当回の計測や契約検査の合格が欠けると失敗することを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""PR本文の編集時は要件検査を再実行し、同じ先端コミットの検証結果を照合する。mainの計測には同一ツリーで検証済みの結果を使い、不足分を再計測する。定期検証では全層を計測する。基準ルールが欠けた場合は合格にしない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-04",
+                r"""PR本文の編集時は要件検査を再実行し、同じ先端コミットの検証結果を照合する。mainの計測には同一ツリーで検証済みの結果を使い、不足分を再計測する。定期検証では全層を計測する。基準ルールが欠けた場合は合格にしない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_main_remeasures_missing_parts_and_all_nightly",
                             "test_release_policy_workflows",
                             "test_combined_branch_rules_and_exact_measurement",
                         ),
-                        observation=r"""開発工程：比較元の受け継ぎ、定期検証の全件実行、基準欠落時の判定を確認する。""",
+                        r"""開発工程：比較元の受け継ぎ、定期検証の全件実行、基準欠落時の判定を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_ci_scope.py::test_main_remeasures_missing_parts_and_all_nightly`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_ci_scope.py::test_main_remeasures_missing_parts_and_all_nightly`
 
 - 受入テスト `packages/tools/tests/test_ci_scope.py::test_requirement_scope_includes_acceptance_suites`
 
@@ -1311,84 +1217,84 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**証跡**を要件ごとにレビューする。""",
         purpose=r"""何を検証し、どの条件が未確認かを判断するため。監査時に検証結果の出所をたどれるよう、手動の追記や他のCIによる書き込みを防ぎ、自動公開を続ける。公開用の秘密鍵を使えるジョブは、main上で公開用Environmentを参照するものに限る。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""Verifyのrequirement-evidence成果物で、要件原本、判定、JUnit、指定画像を確認する。未実行・スキップ・必須画像の欠落は検証未完了とする。マージ後は対応するVerifyの証跡をevidenceブランチに保存する。監査・アクセスログの生サンプルはVerify成果物で確認する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""Verifyのrequirement-evidence成果物で、要件原本、判定、JUnit、指定画像を確認する。未実行・スキップ・必須画像の欠落は検証未完了とする。マージ後は対応するVerifyの証跡をevidenceブランチに保存する。監査・アクセスログの生サンプルはVerify成果物で確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_unexecuted_requirement_fails",
+                            "test_acceptance_targets_link_to_exact_results",
                             "test_required_browser_capture",
                             "test_evidence_links_verified_requirement",
                         ),
-                        observation=r"""要件原本・画像・JUnit・マージコミットに対応する証跡を確認する。""",
+                        r"""要件原本・画像・JUnit・マージコミットに対応する証跡を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""通常・squash・rebaseの各マージで、mainの統合コミットとPRの検証済みheadを対応付け、未保存のPRを統合順に一度ずつ保存する。途中で取得や照合に失敗した場合は、そのPRから再開する。直接更新とrebase途中のコミットは保存対象外とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_publish_each_merged_pull_once",),
-                        observation=r"""開発工程：Git履歴と検証結果を照合し、異常後の再実行で証跡の重複や取りこぼしがないことを確認する。""",
+            Policy(
+                "AC-02",
+                r"""通常・squash・rebaseの各マージで、mainの統合コミットとPRの検証済みheadを対応付け、未保存のPRを統合順に一度ずつ保存する。途中で取得や照合に失敗した場合は、そのPRから再開する。直接更新とrebase途中のコミットは保存対象外とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_publish_each_merged_pull_once",),
+                        r"""開発工程：Git履歴と検証結果を照合し、異常後の再実行で証跡の重複や取りこぼしがないことを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""受入テストに必須と記した条件識別子は、JUnitに同じテスト関数の成功結果が必要である。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_required_parameter_ids_survive_collection_changes",),
-                        observation=r"""開発工程：条件が消えて今回の収集件数も減ったときに、対象要件を未完了とする。""",
+            Policy(
+                "AC-03",
+                r"""受入テストに必須と記した条件識別子は、JUnitに同じテスト関数の成功結果が必要である。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_required_parameter_ids_survive_collection_changes",),
+                        r"""開発工程：条件が消えて今回の収集件数も減ったときに、対象要件を未完了とする。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""各項目の本文に操作後の画面を表示する。APIの検査では、実測した各リクエストを表すcurlと対応するHTTPステータスを並べる。画面による照合では両方の記録を表示し、その他の検査では観測した条件や測定値を記録する。証拠の欠けた成功ケースはCIで拒否する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_item_requires_observed_evidence",),
-                        observation=r"""開発工程：生成した本文にケースごとの画像またはコマンドと観測結果があることを検査する。""",
+            Policy(
+                "AC-04",
+                r"""各項目の本文に操作後の画面を表示する。APIの検査では、実測した各リクエストを表すcurlと対応するHTTPステータスを並べる。画面による照合では両方の記録を表示し、その他の検査では観測した条件や測定値を記録する。証拠の欠けた成功ケースはCIで拒否する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_item_requires_observed_evidence",),
+                        r"""開発工程：生成した本文にケースごとの画像またはコマンドと観測結果があることを検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""mainの証跡公開ジョブは、evidence-publish Environmentの秘密鍵で専用GitHub Appのインストールトークンを発行し、evidenceに通常のpushで追記する。標準トークンはPRと検証成果物の読み取りに使う。Environmentの許可ブランチをmainに限定する。evidenceの更新制限の例外は専用Appだけとし、ブランチ削除・強制pushの禁止と直線履歴のルールには例外を設けない。これにより公開ジョブも過去の証跡履歴を消去できない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_evidence_publish_credentials",),
-                        observation=r"""開発工程：公開ジョブの実行条件、Environment、標準トークンの読み取り権限とGitに渡すAppトークンを検査する。""",
+            Policy(
+                "AC-05",
+                r"""mainの証跡公開ジョブは、evidence-publish Environmentの秘密鍵で専用GitHub Appのインストールトークンを発行し、evidenceに通常のpushで追記する。標準トークンはPRと検証成果物の読み取りに使う。Environmentの許可ブランチをmainに限定する。evidenceの更新制限の例外は専用Appだけとし、ブランチ削除・強制pushの禁止と直線履歴のルールには例外を設けない。これにより公開ジョブも過去の証跡履歴を消去できない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_evidence_publish_credentials",),
+                        r"""開発工程：公開ジョブの実行条件、Environment、標準トークンの読み取り権限とGitに渡すAppトークンを検査する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、curlの操作・HTTPステータス・リクエストの照合IDを残す。マスキングの処理に失敗した成果物は公開しない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_evidence_masks_credentials",),
-                        observation=r"""開発工程：MarkdownとJUnitの認証値を伏せ、対応する操作と実測値を残せることを確認する。""",
+            Policy(
+                "AC-06",
+                r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、curlの操作・HTTPステータス・リクエストの照合IDを残す。マスキングの処理に失敗した成果物は公開しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_evidence_masks_credentials",),
+                        r"""開発工程：MarkdownとJUnitの認証値を伏せ、対応する操作と実測値を残せることを確認する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_publish_each_merged_pull_once",),
-                        observation=r"""開発工程：過去の未保存成果物をマスクしてから履歴に追記できることを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_publish_each_merged_pull_once",),
+                        r"""開発工程：過去の未保存成果物をマスクしてから履歴に追記できることを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
@@ -1403,6 +1309,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_required_parameter_ids_survive_collection_changes`
 
 ### 変更履歴
+
+- 2026-12-07 受入条件の観測先と実際のテスト結果を双方向に結び、他のテストしか成功していない場合を未完了とする。
 
 - 2026-11-25 #26・#59・#61 を踏まえ、マージ時点の要件原本と保存された証跡を相互にたどるため。
 - 2026-11-25 開発ツールとアーキテクチャテストをパッケージ構成に合わせて移設したため、受入テストの参照先を更新した。
@@ -1429,21 +1337,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**コミットメッセージ**は、変更を後から探す手がかりになる。""",
         purpose=r"""履歴に同じ形式で変更の目的を残すため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""Conventional Commits形式のテンプレートを用意し、コミット時のフックで形式に合わないメッセージを止める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_commit_message_hook",),
-                        observation=r"""コミットメッセージを実際のGitフックに渡して確認する。""",
+            Policy(
+                "AC-01",
+                r"""Conventional Commits形式のテンプレートを用意し、コミット時のフックで形式に合わないメッセージを止める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_commit_message_hook",),
+                        r"""コミットメッセージを実際のGitフックに渡して確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_delivery_contracts.py::test_commit_message_hook`""",
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_delivery_contracts.py::test_commit_message_hook`""",
         rejected=r"""テンプレートの案内だけに依存する運用は採用しない。
 
 ### 変更履歴
@@ -1460,52 +1366,50 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**完了条件**は分野ごとに異なる。""",
         purpose=r"""実装者とレビュー担当者が同じ基準で判断するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ワークフローの実行条件と説明、ブランチのカバレッジルール、テスト定義の日本語説明から、各分野の検査内容と定義元を生成する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""ワークフローの実行条件と説明、ブランチのカバレッジルール、テスト定義の日本語説明から、各分野の検査内容と定義元を生成する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_rule_changes_and_test_edits_reach_document",
                             "test_workflow_comments_follow_steps",
                         ),
-                        observation=r"""CIとテストの定義元から生成した完了条件の文書を確認する。""",
+                        r"""CIとテストの定義元から生成した完了条件の文書を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""各PRでワークフローとテストから掲載版を再生成し、差分を検査する。ブランチルールで決まるカバレッジの適用値は、そのPRの成果物に記録する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""各PRでワークフローとテストから掲載版を再生成し、差分を検査する。ブランチルールで決まるカバレッジの適用値は、そのPRの成果物に記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_rule_changes_and_test_edits_reach_document",
                             "test_quality_document_links_selected_commit_and_live_policy",
                         ),
-                        observation=r"""開発工程：掲載版の参照先とPR成果物の適用値を照合する。""",
+                        r"""開発工程：掲載版の参照先とPR成果物の適用値を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""マージ前は最新の要件検査・選択した検証・変異検出の成功が必要である。マージ後は統合コミットの配備、本番E2E、証跡保存が成功した時点で開発完了とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""マージ前は最新の要件検査・選択した検証・変異検出の成功が必要である。マージ後は統合コミットの配備、本番E2E、証跡保存が成功した時点で開発完了とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_release_policy_workflows",
                             "test_rule_changes_and_test_edits_reach_document",
                         ),
-                        observation=r"""開発工程：完了の定義に掲載する段階と、対応するワークフローを照合する。""",
+                        r"""開発工程：完了の定義に掲載する段階と、対応するワークフローを照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/architecture/core/test_ci_scope.py::test_release_policy_workflows`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_ci_scope.py::test_release_policy_workflows`
 
 - 受入テスト `packages/tools/tests/test_completion.py::test_rule_changes_and_test_edits_reach_document`
 - 受入テスト `packages/tools/tests/test_completion.py::test_workflow_comments_follow_steps`
@@ -1529,117 +1433,115 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**開発者**が参照する設計は、実装変更に追随する必要がある。""",
         purpose=r"""APIの入出力やデータ操作と設計書の食い違いを減らすため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**実装設計書**はOpenAPI、モデル、ソースの構文解析から生成する。和名は定義元で記述し、テーブルとAWSサービスのCRUD表を分ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""**実装設計書**はOpenAPI、モデル、ソースの構文解析から生成する。和名は定義元で記述し、テーブルとAWSサービスのCRUD表を分ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_all_routes_inputs_outputs_and_cleanup",
                             "test_crud_matrices_cover_all_routes_and_match_per_api_evidence",
                             "test_unit_transfer_and_delete_crud",
                         ),
-                        observation=r"""FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。""",
+                        r"""FastAPIの登録情報、モデル・SQLの定義と生成文書を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""各PRでAPI・DB設計書を実装から再生成し、掲載版との差分を検査する。DB定義書の各テーブルから、物理名に対応する形式仕様を開ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""各PRでAPI・DB設計書を実装から再生成し、掲載版との差分を検査する。DB定義書の各テーブルから、物理名に対応する形式仕様を開ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_all_routes_inputs_outputs_and_cleanup",
                             "test_database_definitions_link_each_table_model",
                         ),
-                        observation=r"""開発工程：再生成されるページとテーブル別の仕様へのリンクを照合する。""",
+                        r"""開発工程：再生成されるページとテーブル別の仕様へのリンクを照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""暗号技術台帳は認証実装と合成した配信設定から決定的に生成し、照合した公式資料、移行判断、回帰テストを用途ごとに参照できる。各PRで再生成して掲載版を照合し、評価と異なる暗号設定には再照合を求める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""暗号技術台帳は認証実装と合成した配信設定から決定的に生成し、照合した公式資料、移行判断、回帰テストを用途ごとに参照できる。各PRで再生成して掲載版を照合し、評価と異なる暗号設定には再照合を求める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_crypto_inventory_matches_published_page",
                             "test_unreviewed_algorithm_requires_reassessment",
                         ),
-                        observation=r"""開発工程：再生成結果の一致と未評価の方式変更の拒否を確認する。""",
+                        r"""開発工程：再生成結果の一致と未評価の方式変更の拒否を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""開発者はPythonでAPI・画面の権限と許可条件を定義する。CIはポータルのOpenAPIからCedarを再生成して配備原本と照合し、配布時にも同じ定義から生成する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-05",
+                r"""開発者はPythonでAPI・画面の権限と許可条件を定義する。CIはポータルのOpenAPIからCedarを再生成して配備原本と照合し、配布時にも同じ定義から生成する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_generated_cedar_matches_openapi",
                             "test_cedar_generation_reads_conditions_and_rejects_unknown_attributes",
                         ),
-                        observation=r"""開発工程：出力のバイト一致、条件変更の反映、未定義属性の拒否を確認する。""",
+                        r"""開発工程：出力のバイト一致、条件変更の反映、未定義属性の拒否を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""Cedarの権限一覧には、OpenAPIの認可定義に従ってアクションごとの許可条件、対象APIと画面を掲載する。商品APIの転送条件と専用の認証処理を使う経路も識別できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_cedar_permissions_match_openapi_and_routes",),
-                        observation=r"""開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。""",
+            Policy(
+                "AC-06",
+                r"""Cedarの権限一覧には、OpenAPIの認可定義に従ってアクションごとの許可条件、対象APIと画面を掲載する。商品APIの転送条件と専用の認証処理を使う経路も識別できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_cedar_permissions_match_openapi_and_routes",),
+                        r"""開発工程：全ルート・画面の割り当てと掲載したCedar条件を認可定義に照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-07",
-                predicate=r"""画面仕様書は、ポータルの画面登録と認可定義から、分類・URL・親画面・閲覧権限・描画と読込の実装を掲載する。ログインの各状態と、ガイドにある操作例の手順・画面定義を参照できる。CIで掲載版と再生成結果を照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_screen_specs_cover_registered_routes_and_guide_steps",),
-                        observation=r"""開発工程：登録画面と権限の全件、認証状態、ガイドの手順を掲載版と照合する。""",
+            Policy(
+                "AC-07",
+                r"""画面仕様書は、ポータルの画面登録と認可定義から、分類・URL・親画面・閲覧権限・描画と読込の実装を掲載する。ログインの各状態と、ガイドにある操作例の手順・画面定義を参照できる。CIで掲載版と再生成結果を照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_screen_specs_cover_registered_routes_and_guide_steps",),
+                        r"""開発工程：登録画面と権限の全件、認証状態、ガイドの手順を掲載版と照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-09",
-                predicate=r"""開発者は画面から呼び出すAPIと、APIを呼び出す画面を相互に参照できる。画面と通信処理の実装をたどり、共通操作、対応を検出できなかった操作、送信先が動的な通信を区別して生成する。組織画面では登録ルート・操作部品・権限をたどり、手動送信ではキー選択時の送信先制限と任意URLを区別する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-09",
+                r"""開発者は画面から呼び出すAPIと、APIを呼び出す画面を相互に参照できる。画面と通信処理の実装をたどり、共通操作、対応を検出できなかった操作、送信先が動的な通信を区別して生成する。組織画面では登録ルート・操作部品・権限をたどり、手動送信ではキー選択時の送信先制限と任意URLを区別する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_screen_api_usage_in_both_directions",
                             "test_workspace_actions_and_manual_destinations",
                         ),
-                        observation=r"""開発工程：全画面と全APIの掲載、双方向の一致、共有処理と送信先未特定の表示を確認する。""",
+                        r"""開発工程：全画面と全APIの掲載、双方向の一致、共有処理と送信先未特定の表示を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-10",
-                predicate=r"""画面仕様書からフロントエンドの起動・ビルドの実装を参照できる。各画面の入力・API応答から共有状態のキー、表示する部品までをコードから生成した表で確認できる。静的に特定できない箇所は区別する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-10",
+                r"""画面仕様書からフロントエンドの起動・ビルドの実装を参照できる。各画面の入力・API応答から共有状態のキー、表示する部品までをコードから生成した表で確認できる。静的に特定できない箇所は区別する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_screen_specs_cover_registered_routes_and_guide_steps",
                             "test_screen_state_sources_and_components",
                         ),
-                        observation=r"""開発工程：全画面の表を確認し、検索入力・応答と並列取得したプロフィールの表示先を照合する。""",
+                        r"""開発工程：全画面の表を確認し、検索入力・応答と並列取得したプロフィールの表示先を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_screen_usage.py::test_observed_screen_usage` / `observed-audit.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_screen_usage.py::test_observed_screen_usage` / `observed-audit.png`
 
 - 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_specs_cover_registered_routes_and_guide_steps`
 - 受入テスト `packages/tools/tests/test_screen_specs.py::test_screen_state_sources_and_components`
@@ -1690,39 +1592,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**コンポーネント**ごとに、配備するリソースと設定をレビューする。""",
         purpose=r"""リソースの所属と、参照先や配列の各要素を含む設定値を照合するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""CDKが合成したCloudFormationテンプレートを読み、所属ごとにNameタグを使ったリソース一覧を生成する。各リソースの節に、タイプ、日本語の用途、設定値の表、実際に付与するタグの表を載せる。用途はCDKのDescriptionに必須とし、全リソースを対象にしたCDKアサーションと、そのテストの存在をアーキテクチャテストで検査する。配備時に解決される値は参照式を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""CDKが合成したCloudFormationテンプレートを読み、所属ごとにNameタグを使ったリソース一覧を生成する。各リソースの節に、タイプ、日本語の用途、設定値の表、実際に付与するタグの表を載せる。用途はCDKのDescriptionに必須とし、全リソースを対象にしたCDKアサーションと、そのテストの存在をアーキテクチャテストで検査する。配備時に解決される値は参照式を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_component_parameter_sheet",
                             "test_missing_component_identifies_resource",
                             "test_every_resource_has_description",
                         ),
-                        observation=r"""開発工程：合成したCloudFormationとリソース設定表を照合する。""",
+                        r"""開発工程：合成したCloudFormationとリソース設定表を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""CIは指定リージョンのAWS仕様を使い、各リソースの設定表に「設定項目・定義・設定値」の順で掲載する。AWSの公開仕様に定義がない項目はその旨を明示する。同じ英文の訳は再利用し、説明が変わった分だけ翻訳する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_schema_translation_delta",
-                            "test_region_schemas_and_verified_download",
-                        ),
-                        observation=r"""開発工程：スキーマの入れ子、設定項目と定義の対応、取得元の照合、再生成時の翻訳件数を確認する。""",
+            Policy(
+                "AC-02",
+                r"""CIは指定リージョンのAWS仕様を使い、各リソースの設定表に「設定項目・定義・設定値」の順で掲載する。AWSの公開仕様に定義がない項目はその旨を明示する。同じ英文の訳は再利用し、説明が変わった分だけ翻訳する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_schema_translation_delta", "test_region_schemas_and_verified_download"),
+                        r"""開発工程：スキーマの入れ子、設定項目と定義の対応、取得元の照合、再生成時の翻訳件数を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_infrastructure_docs.py::test_component_parameter_sheet`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_infrastructure_docs.py::test_component_parameter_sheet`
 - 受入テスト `packages/tools/tests/test_infrastructure_docs.py::test_missing_component_identifies_resource`
 
 - 受入テスト `packages/tools/tests/test_infrastructure_docs.py::test_schema_translation_delta`
@@ -1747,21 +1644,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""Quintで表した**ドメイン**と**不変条件**を、開発者が日本語で読みたい。""",
         purpose=r"""PRをレビューするときに、どの業務をどこまで形式検証しているかを一覧で把握し、元の条件式を確認できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""モジュールとTLCが検査する不変条件の直前に日本語のドキュメントコメントを書く。Quintが出力するJSONとソースマップから、ドメイン、モデルの対象、不変条件と定義へのリンクを生成する。Verifyは必須コメントの欠落とコミット済み文書との差分を検出し、文書とリンク先のQuint定義を成果物に保存する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_verify_runs_models_and_replays",),
-                        observation=r"""開発工程：文書生成と差分の検査が毎回のVerifyで動き、一覧と定義元が成果物に含まれる設定を確認する。""",
+            Policy(
+                "AC-01",
+                r"""モジュールとTLCが検査する不変条件の直前に日本語のドキュメントコメントを書く。Quintが出力するJSONとソースマップから、ドメイン、モデルの対象、不変条件と定義へのリンクを生成する。Verifyは必須コメントの欠落とコミット済み文書との差分を検出し、文書とリンク先のQuint定義を成果物に保存する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_verify_runs_models_and_replays",),
+                        r"""開発工程：文書生成と差分の検査が毎回のVerifyで動き、一覧と定義元が成果物に含まれる設定を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/architecture/core/test_formal_contracts.py::test_verify_runs_models_and_replays`""",
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_formal_contracts.py::test_verify_runs_models_and_replays`""",
         rejected=r"""識別子と和名の対応表を別ファイルに置く方式は、定義の変更時に二か所の更新が要るため採用しない。
 
 ### 変更履歴
@@ -1778,47 +1673,45 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""サンプルを含む構成では環境別の接続先から商品を試せる。""",
         purpose=r"""承認された環境と商品を使い、実際の入力と応答を確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""検証・準本番・本番の接続先で商品ごとのベースパスを指定する。[生成された商品仕様](../../../generated/sample-api/)の全商品が各5つの業務操作とGET /healthを提供する。公開用OpenAPIはFastAPIの定義と一致し、別商品の操作をその商品のパスでは呼び出せない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.scopeTest",),
-                        observation=r"""商品・環境・プロジェクトが異なる呼び出しは転送しない。""",
+            Policy(
+                "AC-01",
+                r"""検証・準本番・本番の接続先で商品ごとのベースパスを指定する。[生成された商品仕様](../../../generated/sample-api/)の全商品が各5つの業務操作とGET /healthを提供する。公開用OpenAPIはFastAPIの定義と一致し、別商品の操作をその商品のパスでは呼び出せない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.scopeTest",),
+                        r"""商品・環境・プロジェクトが異なる呼び出しは転送しない。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_generated_product_contracts",
                             "test_each_product_operation_through_lambda",
                             "test_approved_calls_reach_upstream",
                             "test_packaged_sample_products",
                             "test_marketplace_contracts",
                         ),
-                        observation=r"""配布ZIPの全商品と代表6商品の承認後のHTTPS応答、実際のOpenAPI、環境別の接続先とLambdaの応答を照合する。""",
+                        r"""配布ZIPの全商品と代表6商品の承認後のHTTPS応答、実際のOpenAPI、環境別の接続先とLambdaの応答を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""サンプルを含む配備では、ポータルが利用権を確認し、独立した提供元のHTTP APIをIAM署名付きで呼ぶ。環境別の登録済み接続先名と商品のベースパスを維持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""サンプルを含む配備では、ポータルが利用権を確認し、独立した提供元のHTTP APIをIAM署名付きで呼ぶ。環境別の登録済み接続先名と商品のベースパスを維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_sample_gateway_bindings",
                             "test_sample_gateway_signed_forwarding",
                             "test_sample_gateway_environment_path",
                         ),
-                        observation=r"""開発工程：配備テンプレートと転送テストで2個のAPI ID、3環境の転送先、IAM署名と在庫の応答を照合する。""",
+                        r"""開発工程：配備テンプレートと転送テストで2個のAPI ID、3環境の転送先、IAM署名と在庫の応答を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 実装原本 `docs/examples/marketplace.json`
+        acceptance=r"""- 実装原本 `docs/examples/marketplace.json`
 
 - 受入テスト `tests/e2e/aws/test_resources.py::test_packaged_sample_products`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_marketplace_contracts`
@@ -1851,7 +1744,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-01 配備ZIPを実行した際の業務応答とJSONログを個別に読み取り、全商品の操作と追跡IDを照合する。
 - 2026-12-01 利用権の拒否・許可を同一ログインのトレースIDで照合し、商品・環境・プロジェクトと、接続先のパラメータまたは例外情報を検査する。
 - 2026-12-02 Cognitoの更新資格で開いた画面セッションを使い、既存の利用権と業務操作を検証する。
-- 2026-12-03 各環境の商品APIが配布用ZIPと共通ログレイヤーで応答し、呼び出しのログを記録することを検証する。""",
+- 2026-12-03 各環境の商品APIが配布用ZIPと共通ログレイヤーで応答し、呼び出しのログを記録することを検証する。
+- 2026-12-07 規則変更なし：test_grant_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、要件の方針を変更するとき、形式仕様とテストケースの対応を検証できる.md",
@@ -1864,80 +1758,72 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 **要件**を記述し、**形式仕様**を実装と独立に管理する。""",
         purpose=r"""要件に書いた制約がモデルや実装の検査から抜けた変更を、配備前に検出するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""方針の各段落でモデルのケースか実装検証の理由と受入テストを示す。有限モデルの到達状態を検査し、全ての名前付きケースを生成した期待値とともに実装に再生する。未登録のケース、再生先の欠落、古い生成結果をPRで拒否する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_formal_requirement_coverage",
-                            "test_verify_runs_models_and_replays",
-                        ),
-                        observation=r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
+            Policy(
+                "AC-01",
+                r"""方針の各段落でモデルのケースか実装検証の理由と受入テストを示す。有限モデルの到達状態を検査し、全ての名前付きケースを生成した期待値とともに実装に再生する。未登録のケース、再生先の欠落、古い生成結果をPRで拒否する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_formal_requirement_coverage", "test_verify_runs_models_and_replays"),
+                        r"""全原本と再生先を走査し、CIの必須工程と生成差分を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""Verifyは変更した方針段落と参照ケースをPRの分岐点から照合する。権限・承認・状態遷移を変更する場合、参照ケースまたはその操作の定義と、そのケースの入力・期待状態の履歴の両方に差分を求める。表示だけの変更では理由と受入テストを照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""Verifyは変更した方針段落と参照ケースをPRの分岐点から照合する。権限・承認・状態遷移を変更する場合、参照ケースまたはその操作の定義と、そのケースの入力・期待状態の履歴の両方に差分を求める。表示だけの変更では理由と受入テストを照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_business_policy_requires_its_quint_domain",
                             "test_implementation_only_policy_requires_category_reason_and_test",
                             "test_referenced_run_requires_a_changed_history",
                             "test_removed_clause_requires_its_own_case_in_the_same_domain",
                         ),
-                        observation=r"""開発工程：一時GitリポジトリでPRの対象外の差分、例外の根拠、参照ケースの定義と生成履歴の差分を観測する。""",
+                        r"""開発工程：一時GitリポジトリでPRの対象外の差分、例外の根拠、参照ケースの定義と生成履歴の差分を観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""差分CIでバックエンド全体を実行しない場合も、要件が指定した形式ケースの再生結果を掲載する。通常のJUnitと重なるケースは一度だけ掲載し、片方の失敗、スキップ、欠落を合格にしない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_requirement_uses_only_its_replay_case",),
-                        observation=r"""開発工程：異なる実行計画、重複、再生結果の欠落を含むJUnitから要件別の判定と掲載件数を照合する。""",
+            Policy(
+                "AC-03",
+                r"""差分CIでバックエンド全体を実行しない場合も、要件が指定した形式ケースの再生結果を掲載する。通常のJUnitと重なるケースは一度だけ掲載し、片方の失敗、スキップ、欠落を合格にしない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_requirement_uses_only_its_replay_case",),
+                        r"""開発工程：異なる実行計画、重複、再生結果の欠落を含むJUnitから要件別の判定と掲載件数を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""既存条件の文言のみを直す場合は、該当IDと理由を新しく記録する。モデルを変えた場合は、そのモデルを参照する要件に変更履歴を残す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-04",
+                r"""既存条件の文言のみを直す場合は、該当IDと理由を新しく記録する。モデルを変えた場合は、そのモデルを参照する要件に変更履歴を残す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_editorial_reason_is_scoped_to_existing_condition",
                             "test_model_change_requires_referencing_history",
                             "test_condition_contains_multiple_paragraphs_and_list",
                         ),
-                        observation=r"""開発工程：別の条件・過去の理由・参照元の履歴不足を検出し、複数段落と箇条書きを読み取る。""",
+                        r"""開発工程：別の条件・過去の理由・参照元の履歴不足を検出し、複数段落と箇条書きを読み取る。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""同じ版での同時判断、処理中の期限到達、外部保存後のコミット失敗、確定応答の消失、配備・切り戻しの版混在を再現する。各形式仕様に違反状態と到達可能な回復経路を持ち、PRでは全経路に対応する実装テストの成功を要求する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_recovery_contracts",
-                            "test_recovery_report_rejects_incomplete_results",
-                        ),
-                        observation=r"""開発工程：Quintの操作列、実装の観測点、未実行・重複・スキップを含む実行結果とCIの必須判定を照合する。""",
+            Policy(
+                "AC-05",
+                r"""同じ版での同時判断、処理中の期限到達、外部保存後のコミット失敗、確定応答の消失、配備・切り戻しの版混在を再現する。各形式仕様に違反状態と到達可能な回復経路を持ち、PRでは全経路に対応する実装テストの成功を要求する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_recovery_contracts", "test_recovery_report_rejects_incomplete_results"),
+                        r"""開発工程：Quintの操作列、実装の観測点、未実行・重複・スキップを含む実行結果とCIの必須判定を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
 
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_editorial_reason_is_scoped_to_existing_condition`
@@ -1974,7 +1860,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-05 規則変更なし：復旧ケースの期待状態をPythonから直接取得し、切り戻しを含む全操作の観測値をQuintと照合するため。
 - 2026-12-07 AC-01 規則変更なし：形式ケースの正本をJSONからPythonオブジェクトへ移し、同じ63ケースを再生するため。
 - 2026-12-07 AC-01 規則変更なし：形式検証の用語索引をJSON読込からPython語彙正本の直接利用へ移すため。
-- 2026-12-07 AC-01 規則変更なし：受入条件の述語・検証先・観測点をPython正本から直接照合するため。""",
+- 2026-12-07 規則変更なし：受入テスト「test_formal_requirement_coverage」がPython正本の受入条件・観測点を直接読み、形式ケースと実装の再生先を照合する。
+- 2026-12-07 規則変更なし：運用実測の区分を品質目標に限定し、理由と実装検証先が必要なことを test_implementation_only_policy_requires_category_reason_and_test で確認する。
+- 2026-12-07 AC-01 規則変更なし：Python要件と受入条件のID形式、出力先、空の検証先と観測点を正本の初期化時に検査する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
@@ -1983,49 +1871,47 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**レイヤー**を複数の関数が使う。""",
         purpose=r"""関数コードと依存ライブラリの配備差分を判別するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ロックした依存関係からレイヤーを作る。同じ入力から再生成したZIPは同じハッシュになり、関数コードだけの変更では依存レイヤーは変わらない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""ロックした依存関係からレイヤーを作る。同じ入力から再生成したZIPは同じハッシュになり、関数コードだけの変更では依存レイヤーは変わらない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_layer_rebuild_is_reproducible",
                             "test_backend_layer_changes_only_with_dependencies",
                         ),
-                        observation=r"""依存を固定して作ったレイヤーのZIP内容とハッシュを比較する。""",
+                        r"""依存を固定して作ったレイヤーのZIP内容とハッシュを比較する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""Lambdaが使う依存宣言またはロック済みの依存が変わった場合、CIは各レイヤーのZIPに含まれるパッケージとバージョンを監査する。いずれかのレイヤーで指摘があれば検証は失敗する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""Lambdaが使う依存宣言またはロック済みの依存が変わった場合、CIは各レイヤーのZIPに含まれるパッケージとバージョンを監査する。いずれかのレイヤーで指摘があれば検証は失敗する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_lambda_dependency_changes_select_the_audit",
                             "test_audits_all_packaged_lambda_dependencies",
                         ),
-                        observation=r"""開発工程：依存変更時の差分選択と、実配布物ごとの監査対象と成否を確認する。""",
+                        r"""開発工程：依存変更時の差分選択と、実配布物ごとの監査対象と成否を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""配布用ワーカーと実行時依存レイヤーだけを読み込んで、同梱ガイドからマニュアルの回答を生成できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_agent_imports_from_worker_deployment_package",),
-                        observation=r"""開発工程：独立したPythonプロセスでワーカーの読み込み元、回答種別、ガイドの識別子を確認する。""",
+            Policy(
+                "AC-03",
+                r"""配布用ワーカーと実行時依存レイヤーだけを読み込んで、同梱ガイドからマニュアルの回答を生成できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_agent_imports_from_worker_deployment_package",),
+                        r"""開発工程：独立したPythonプロセスでワーカーの読み込み元、回答種別、ガイドの識別子を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/aws/test_model_packages.py::test_agent_imports_from_worker_deployment_package`
+        acceptance=r"""- 受入テスト `tests/e2e/aws/test_model_packages.py::test_agent_imports_from_worker_deployment_package`
 
 - 受入テスト `packages/tools/tests/test_ci_scope.py::test_lambda_dependency_changes_select_the_audit`
 - 受入テスト `packages/tools/tests/test_required_delivery_operations.py::test_audits_all_packaged_lambda_dependencies`
@@ -2053,53 +1939,51 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**システム認証**は定期処理で使う。""",
         purpose=r"""プロジェクトが管理するバッチを、人のログイン状態から独立して実行するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""プロジェクトの管理権限を持つメンバーが発行する。クライアント資格は固定の失効日を持たず、呼び出しに使うトークンは短期とする。資格の更新・失効で旧資格による利用を止める。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("exchange.exchangeTest",),
-                        observation=r"""利用者資格の有無とシークレット更新後の交換を照合する。""",
+            Policy(
+                "AC-01",
+                r"""プロジェクトの管理権限を持つメンバーが発行する。クライアント資格は固定の失効日を持たず、呼び出しに使うトークンは短期とする。資格の更新・失効で旧資格による利用を止める。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("exchange.exchangeTest",),
+                        r"""利用者資格の有無とシークレット更新後の交換を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_issue_use_and_retire_credentials",),
-                        observation=r"""シークレット交換と旧資格の失効応答を実際の発行手順で確認する。""",
-                    ),
-                ),
-            ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""シークレット更新後は旧シークレットでの交換と旧トークンでの実行を拒否する。新しいシークレットで有効な範囲のトークンを取得できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("exchange.exchangeTest",),
-                        observation=r"""アプリ認証は本人資格を要求し、システム認証は本人資格なしで交換する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_issue_use_and_retire_credentials",),
+                        r"""シークレット交換と旧資格の失効応答を実際の発行手順で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""同じ発行済み資格はシークレット更新後に再使用しても拒否される。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.rotatedTest",),
-                        observation=r"""同じ発行済み資格はシークレット更新後に再使用しても拒否される。""",
+            Policy(
+                "AC-02",
+                r"""シークレット更新後は旧シークレットでの交換と旧トークンでの実行を拒否する。新しいシークレットで有効な範囲のトークンを取得できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("exchange.exchangeTest",),
+                        r"""アプリ認証は本人資格を要求し、システム認証は本人資格なしで交換する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_client_tokens_reach_https",),
-                        observation=r"""シークレット交換と旧資格の失効応答を実際の発行手順で確認する。""",
+                ),
+            ),
+            Policy(
+                "AC-03",
+                r"""同じ発行済み資格はシークレット更新後に再使用しても拒否される。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.rotatedTest",),
+                        r"""同じ発行済み資格はシークレット更新後に再使用しても拒否される。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_client_tokens_reach_https",),
+                        r"""シークレット交換と旧資格の失効応答を実際の発行手順で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -2108,6 +1992,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""固定の失効日がないクライアント資格を業務APIのBearerとして送る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-25 afe1cbe で検証している資格更新の失効範囲を明記した。
 
@@ -2120,7 +2008,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-02 試験で利用者本人の照会の成功を待ってから、認証情報の発行・更新・失効を操作する。
 - 2026-12-04 受入テスト「credentials_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
-- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。""",
+- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-07 規則変更なし：test_exchange_contract、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="リーダーは、利用申請の判断を委任されたとき、承認または却下を決定できる.md",
@@ -2129,34 +2018,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**リーダー**には担当範囲がある。""",
         purpose=r"""提供者が指定した部署の事情を知る人に申請判断を任せるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供者が指定した申請元部署のリーダーに判断を委任する。委任を受けた本人の申請は判断できない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("review.orderedTest",),
-                        observation=r"""部署承認の前後で承認担当と呼び出しの可否が変わる。""",
+            Policy(
+                "AC-01",
+                r"""提供者が指定した申請元部署のリーダーに判断を委任する。委任を受けた本人の申請は判断できない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("review.orderedTest",),
+                        r"""部署承認の前後で承認担当と呼び出しの可否が変わる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_provider_policy_console",
                             "test_delegation_search_and_personal_isolation",
                         ),
-                        observation=r"""委任された部署と本人の所属は実際の名簿で確認する。""",
+                        r"""委任された部署と本人の所属は実際の名簿で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `delegate.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `delegate.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""リーダーによる自己承認は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_provider_policy_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -2166,7 +2055,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 受入テスト「provider_policy_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「provider_policy_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
-- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。""",
+- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
+- 2026-12-07 規則変更なし：test_ordered_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="リーダーは、担当するプロジェクトの呼び出しを調べるとき、配下のアクセスログを監査できる.md",
@@ -2175,41 +2065,39 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""部署やプロジェクトのリーダーは、メンバーから問い合わせを受けたとき、担当範囲で発生したAPI呼び出しを調べる。""",
         purpose=r"""利用者が自分の実行結果を確認する画面と、リーダーが組織の記録を調べる画面では、閲覧できる記録の範囲が異なる。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""アクセスログ画面には本人の呼び出しを表示する。監査履歴画面では、プロジェクトリーダーは担当プロジェクトの記録を、部署リーダーは呼び出し時点で担当部署の配下にあった課やプロジェクトの記録を確認できる。一覧、詳細、ダウンロードの取得時に現在のリーダー権限を確認する。担当を外れた利用者が詳細画面を再読み込みすると、閲覧を拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.personalLogTest",),
-                        observation=r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
+            Policy(
+                "AC-01",
+                r"""アクセスログ画面には本人の呼び出しを表示する。監査履歴画面では、プロジェクトリーダーは担当プロジェクトの記録を、部署リーダーは呼び出し時点で担当部署の配下にあった課やプロジェクトの記録を確認できる。一覧、詳細、ダウンロードの取得時に現在のリーダー権限を確認する。担当を外れた利用者が詳細画面を再読み込みすると、閲覧を拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audit.personalLogTest",),
+                        r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.auditLogTest",),
-                        observation=r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
+            Policy(
+                "AC-02",
+                r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audit.auditLogTest",),
+                        r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_lead_access_audit",
                             "test_access_log_scopes",
                             "test_department_audit_uses_hierarchy_at_call_time",
                         ),
-                        observation=r"""ログの一覧・詳細・出力とリーダー解除後の読み戻しを確認する。""",
+                        r"""ログの一覧・詳細・出力とリーダー解除後の読み戻しを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_required_audit_scope.py::test_department_audit_uses_hierarchy_at_call_time`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_required_audit_scope.py::test_department_audit_uses_hierarchy_at_call_time`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit` / `department-audit.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`""",
@@ -2222,7 +2110,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-28 実際のHTTP操作で確定した行を照合する受入テストを登録した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 権限の異なる閲覧者が続けて監査ログを照会する場合を検査する。
-- 2026-11-29 リーダー権限を外した後は監査詳細と一覧へのリンクを表示しないことを検証する。""",
+- 2026-11-29 リーダー権限を外した後は監査詳細と一覧へのリンクを表示しないことを検証する。
+- 2026-12-07 規則変更なし：test_log_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="リーダーは、担当する部署やプロジェクトの利用を制御するとき、APIの利用を停止または再開できる.md",
@@ -2231,34 +2120,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""組織やプロジェクトを単位に利用を一時停止する必要がある。""",
         purpose=r"""対象組織に属する利用をまとめて制御し、必要な時点で再開するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""担当部署・プロジェクトに対して停止・再開できるようにする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.stopTest",),
-                        observation=r"""有効な利用権でも停止・公開範囲外・キー失効時は拒否する。""",
+            Policy(
+                "AC-01",
+                r"""担当部署・プロジェクトに対して停止・再開できるようにする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.stopTest",),
+                        r"""有効な利用権でも停止・公開範囲外・キー失効時は拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_workspace_key_console",
                             "test_project_pause_and_resume_preserves_active_key",
                         ),
-                        observation=r"""担当範囲の停止・再開を実際の所属と照合する。""",
+                        r"""担当範囲の停止・再開を実際の所属と照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`""",
         rejected=r"""担当外の部署・プロジェクトまで変更する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -2267,7 +2156,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="リーダーは、担当する部署を管理するとき、所属と利用状況を確認できる.md",
@@ -2276,41 +2166,42 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""担当者は部署とプロジェクトの両方を管理する場合がある。""",
         purpose=r"""管理対象のメンバーとAPIの利用状況を同じ範囲で確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""リーダーに、担当部署・プロジェクトの所属と利用状況を表示する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("membership.membershipTest",),
-                        observation=r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
+            Policy(
+                "AC-01",
+                r"""リーダーに、担当部署・プロジェクトの所属と利用状況を表示する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("membership.membershipTest",),
+                        r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_workspace_key_console",
                             "test_department_usage_preserves_assigned_roles_and_excludes_other_projects",
                         ),
-                        observation=r"""所属の一覧と利用集計値はDBと画面で確認する。""",
+                        r"""所属の一覧と利用集計値はDBと画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `usage.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `usage.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`
 - 受入テスト `packages/backend/tests/test_required_directory_usage.py::test_department_usage_preserves_assigned_roles_and_excludes_other_projects`""",
         rejected=r"""担当範囲を超えて全社のメンバーを管理する方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-12-02 組織の管理者・リーダーの受入試験では発行済みの旧キーを用意し、統合した一覧で所有者と範囲を確認する。
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_membership_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、APIを一時的に呼び出すとき、短期Bearerを発行できる.md",
@@ -2319,32 +2210,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**短期Bearer**は手動の検証にも使う。""",
         purpose=r"""利用のたびに長期間有効な資格を配布せずに済むようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ポータルで有効期間と更新開始時刻を選ぶ。API Docsでも必要な時点で取得する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.lifetimeTest",),
-                        observation=r"""実行時点の最短の上限に達した瞬間から拒否する。""",
+            Policy(
+                "AC-01",
+                r"""ポータルで有効期間と更新開始時刻を選ぶ。API Docsでも必要な時点で取得する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.lifetimeTest",),
+                        r"""実行時点の最短の上限に達した瞬間から拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_credentials_console", "test_issue_use_and_retire_credentials"),
-                        observation=r"""発行画面で指定した更新時刻を実際のトークンの応答と照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_credentials_console", "test_issue_use_and_retire_credentials"),
+                        r"""発行画面で指定した更新時刻を実際のトークンの応答と照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
 - 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`""",
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 発行操作に対応する認証方式の条件別の実行結果を証跡に求める。
@@ -2354,7 +2247,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-02 試験で利用者本人の照会の成功を待ってから、認証情報の発行・更新・失効を操作する。
 - 2026-12-04 受入テスト「credentials_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
-- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。""",
+- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、APIを呼び出すとき、承認済みの操作またはURLを指定して実行できる.md",
@@ -2363,48 +2257,46 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""利用申請を承認された後、利用者は対象のプロジェクトと環境でAPIの応答を確認する。接続先の**URL**が分かる場合は直接指定できる。""",
         purpose=r"""OpenAPIの操作と本人の認証情報を使うことで、URLの組み立てやトークンの転記を省ける。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""「APIクライアント」で承認済みの商品を選ぶと、その時点のOpenAPIから操作と入力欄を表示する。実行時にゲートウェイが本人・環境・操作の権限を確認する。URLを直接指定する場合はブラウザーから送信し、利用者が入力したヘッダーと、継手APIの呼び出しURLに限り明示的に選んだAPIキーを使う。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.scopeTest",),
-                        observation=r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
+            Policy(
+                "AC-01",
+                r"""「APIクライアント」で承認済みの商品を選ぶと、その時点のOpenAPIから操作と入力欄を表示する。実行時にゲートウェイが本人・環境・操作の権限を確認する。URLを直接指定する場合はブラウザーから送信し、利用者が入力したヘッダーと、継手APIの呼び出しURLに限り明示的に選んだAPIキーを使う。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.scopeTest",),
+                        r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""利用者と認証情報で許可された操作の共通部分だけを実行できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.operationsTest",),
-                        observation=r"""利用者と認証情報で許可された操作の共通部分だけを実行できる。""",
+            Policy(
+                "AC-03",
+                r"""利用者と認証情報で許可された操作の共通部分だけを実行できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.operationsTest",),
+                        r"""利用者と認証情報で許可された操作の共通部分だけを実行できる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_openapi_key_console",),
-                        observation=r"""ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_openapi_key_console",),
+                        r"""ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""URL直接指定でキーを選んでいないときはポータルの資格情報を送信せず、リダイレクトを拒否する。応答のHTTPステータスと本文を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_manual_request_uses_only_entered_headers",),
-                        observation=r"""ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。""",
+            Policy(
+                "AC-02",
+                r"""URL直接指定でキーを選んでいないときはポータルの資格情報を送信せず、リダイレクトを拒否する。応答のHTTPステータスと本文を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_manual_request_uses_only_entered_headers",),
+                        r"""ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-oauth.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-oauth.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url.png`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_request_uses_only_entered_headers`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
@@ -2429,7 +2321,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 規則変更なし：同じ受入テストで、実際の呼び出しに進む前に模擬応答と送信・利用記録が0件であることを照合した。
 - 2026-12-05 公開商品の画面からPython SDKを取得し、公開版と操作を照合する。
 - 2026-12-05 承認済みAPIと直接入力の切替、送信前の宛先と失効後の拒否を確認する。
-- 2026-12-05 受入テスト「test_openapi_key_console」を更新し、商品詳細の利用状態と対象を表示し、承認済みの環境とプロジェクトをAPIクライアントに引き継ぐ。""",
+- 2026-12-05 受入テスト「test_openapi_key_console」を更新し、商品詳細の利用状態と対象を表示し、承認済みの環境とプロジェクトをAPIクライアントに引き継ぐ。
+- 2026-12-07 規則変更なし：test_grant_history、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、APIを探すとき、商品タグで絞り込むことができる.md",
@@ -2438,67 +2331,62 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**商品タグ**を使って、複数の提供元にまたがる商品を用途別に探したい。""",
         purpose=r"""例えば棚卸に使えるAPIを探すとき、商品名や操作名を覚えていなくても候補を選べるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供者は登録・編集時に複数のタグを入力できる。カタログと提供一覧には、閲覧できる検索結果のタグを候補として表示する。タグを選ぶと、キーワードと提供環境の条件も満たす完全一致の商品だけを表示する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.providerTest",),
-                        observation=r"""提供者が登録・編集画面と保存前のプレビューを利用できる。""",
+            Policy(
+                "AC-01",
+                r"""提供者は登録・編集時に複数のタグを入力できる。カタログと提供一覧には、閲覧できる検索結果のタグを候補として表示する。タグを選ぶと、キーワードと提供環境の条件も満たす完全一致の商品だけを表示する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.providerTest",),
+                        r"""提供者が登録・編集画面と保存前のプレビューを利用できる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_catalog_tag_selection",
-                            "test_publish_and_apply_from_product_page",
-                        ),
-                        observation=r"""表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_tag_selection", "test_publish_and_apply_from_product_page"),
+                        r"""表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""提供者がタグを入力しなかった商品は、最終承認時に商品名・説明・OpenAPIと分類辞書の説明を照合して複数のタグを付ける。該当がなければ空欄にする。自動タグは再公開時に再分類し、手動指定は保持する。管理者は属性一覧でタグ名と代表語を版管理し、公開済み商品の検索結果は次の公開まで維持する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("producttags.classifyTest",),
-                        observation=r"""最終承認・辞書更新・再公開・手動修正を経たタグと検索件数をAPIで照合する。""",
+            Policy(
+                "AC-02",
+                r"""提供者がタグを入力しなかった商品は、最終承認時に商品名・説明・OpenAPIと分類辞書の説明を照合して複数のタグを付ける。該当がなければ空欄にする。自動タグは再公開時に再分類し、手動指定は保持する。管理者は属性一覧でタグ名と代表語を版管理し、公開済み商品の検索結果は次の公開まで維持する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("producttags.classifyTest",),
+                        r"""最終承認・辞書更新・再公開・手動修正を経たタグと検索件数をAPIで照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""提供者はタグ名や代表語で候補を探し、候補の選択や入力の確定でタグを追加し、個別に削除できる。管理者は新しい手動タグを辞書の語に限定できる。既定では未登録タグを許可し、設定を変更しても商品の既存タグを保持する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("producttags.restrictTest",),
-                        observation=r"""制限を有効にした後の追加拒否と既存商品のタグを照合する。""",
+            Policy(
+                "AC-03",
+                r"""提供者はタグ名や代表語で候補を探し、候補の選択や入力の確定でタグを追加し、個別に削除できる。管理者は新しい手動タグを辞書の語に限定できる。既定では未登録タグを許可し、設定を変更しても商品の既存タグを保持する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("producttags.restrictTest",),
+                        r"""制限を有効にした後の追加拒否と既存商品のタグを照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_publish_and_apply_from_product_page",),
-                        observation=r"""表示のみ：代表語による候補とタグの個別追加・削除を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_publish_and_apply_from_product_page",),
+                        r"""表示のみ：代表語による候補とタグの個別追加・削除を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""提供者は登録・編集の途中で「入力内容からタグを自動入力」を押すと、入力済みのAPI名・用途と説明・OpenAPIから公開時と同じ辞書・規則で分類したタグを確認できる。既存のタグと入力途中の語を保持し、未選択の候補だけを上限まで追加する。提供者は保存前に不要な候補を削除でき、ボタン操作だけでは商品を保存しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("producttags.previewTest",),
-                        observation=r"""下書きと公開済み商品で現時点の辞書を使って候補を取得しても、保存済みの版とタグを維持する。""",
+            Policy(
+                "AC-04",
+                r"""提供者は登録・編集の途中で「入力内容からタグを自動入力」を押すと、入力済みのAPI名・用途と説明・OpenAPIから公開時と同じ辞書・規則で分類したタグを確認できる。既存のタグと入力途中の語を保持し、未選択の候補だけを上限まで追加する。提供者は保存前に不要な候補を削除でき、ボタン操作だけでは商品を保存しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("producttags.previewTest",),
+                        r"""下書きと公開済み商品で現時点の辞書を使って候補を取得しても、保存済みの版とタグを維持する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
@@ -2533,6 +2421,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
 - 2026-11-28 提供者が付けた分類名から業務に合うAPIを選べるようにした。
@@ -2553,7 +2443,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 受入テスト「publish_and_apply_from_product_page」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit、test_publication_tag_search が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、API操作を試すとき、API Docsから呼び出しできる.md",
@@ -2562,94 +2453,84 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**API Docs**には環境と認証情報の選択肢がある。""",
         purpose=r"""仕様と実際の応答を同じ画面で照合するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""許可された環境・キー・操作を選び、応答コード、本文、リクエストIDを確認できるようにする。承認済みの利用権があり、使える認証情報がまだない場合は、操作の実行時にその商品専用の個人認証情報を発行する。API Docsでは既存または発行した認証情報を使ってOAuthトークン交換を行い、短期トークンで呼び出す。サーバー側でも同じ利用権を検証し、利用者のログイントークンだけでの転送は拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.principalTest",),
-                        observation=r"""本人に限定した権利は別人・共有キー・システムから使えない。""",
+            Policy(
+                "AC-01",
+                r"""許可された環境・キー・操作を選び、応答コード、本文、リクエストIDを確認できるようにする。承認済みの利用権があり、使える認証情報がまだない場合は、操作の実行時にその商品専用の個人認証情報を発行する。API Docsでは既存または発行した認証情報を使ってOAuthトークン交換を行い、短期トークンで呼び出す。サーバー側でも同じ利用権を検証し、利用者のログイントークンだけでの転送は拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.principalTest",),
+                        r"""本人に限定した権利は別人・共有キー・システムから使えない。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_trial_uses_approved_environments_and_reuses_personal_credential",
-                        ),
-                        observation=r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_trial_uses_approved_environments_and_reuses_personal_credential",),
+                        r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""操作の仕様と実行欄を横に並べ、狭い画面では縦に並べる。本文の入力例、端末への履歴保存、実行ボタンは本文欄の左端にそろえて別々の行に置き、保存の説明が折り返しても間隔を保つ。OpenAPI定義をYAMLでダウンロードできる。入力例のボタンは定義に記載した値を実行欄に転記する。利用申請は専用画面で行う。入力欄には必須・任意を示し、送信中は実行中の文言を表示し、その右にボタンの文字と同じ色の砂時計を添える。実行後はURLと本文を反映したcurlコマンドをコピーできる。コピーと業務操作履歴のボタンは折り返し時も16pxの間隔を保ち、コピー成功時は完了の文言の先頭にチェックマークを表示する。認証トークンはシェル変数で参照する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_openapi_key_console",
-                            "test_wrapped_history_label_keeps_action_rows",
-                        ),
-                        observation=r"""表示のみ：実行欄の各操作の座標と、狭い幅で説明が折り返したときの配置を照合する。""",
+            Policy(
+                "AC-02",
+                r"""操作の仕様と実行欄を横に並べ、狭い画面では縦に並べる。本文の入力例、端末への履歴保存、実行ボタンは本文欄の左端にそろえて別々の行に置き、保存の説明が折り返しても間隔を保つ。OpenAPI定義をYAMLでダウンロードできる。入力例のボタンは定義に記載した値を実行欄に転記する。利用申請は専用画面で行う。入力欄には必須・任意を示し、送信中は実行中の文言を表示し、その右にボタンの文字と同じ色の砂時計を添える。実行後はURLと本文を反映したcurlコマンドをコピーできる。コピーと業務操作履歴のボタンは折り返し時も16pxの間隔を保ち、コピー成功時は完了の文言の先頭にチェックマークを表示する。認証トークンはシェル変数で参照する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_openapi_key_console", "test_wrapped_history_label_keeps_action_rows"),
+                        r"""表示のみ：実行欄の各操作の座標と、狭い幅で説明が折り返したときの配置を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_busy_icon_follows_button_color",
-                            "test_api_docs_runs_and_copies_curl",
-                        ),
-                        observation=r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_busy_icon_follows_button_color", "test_api_docs_runs_and_copies_curl"),
+                        r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""リクエスト本文、レスポンス、データモデルの各スキーマを整形したJSONで表示する。ライト・ダークの両テーマでキー、文字列、数値、真偽値、nullを色分けし、コピー時も元の字下げと内容を保つ。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_schema_block_preserves_json_tokens",),
-                        observation=r"""表示した文字列と色分けの単位を照合する。""",
+            Policy(
+                "AC-03",
+                r"""リクエスト本文、レスポンス、データモデルの各スキーマを整形したJSONで表示する。ライト・ダークの両テーマでキー、文字列、数値、真偽値、nullを色分けし、コピー時も元の字下げと内容を保つ。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_schema_block_preserves_json_tokens",),
+                        r"""表示した文字列と色分けの単位を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""トークン交換で未対応の方式を指定した場合はHTTP 400と `unsupported_grant_type`、トークン種別が不正な場合はHTTP 400と `invalid_request` を返す。利用者は応答の `error_description` で入力のどこを見直すか確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_oauth_exchange_form_accepts_only_documented_token_types",),
-                        observation=r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
+            Policy(
+                "AC-04",
+                r"""トークン交換で未対応の方式を指定した場合はHTTP 400と `unsupported_grant_type`、トークン種別が不正な場合はHTTP 400と `invalid_request` を返す。利用者は応答の `error_description` で入力のどこを見直すか確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_oauth_exchange_form_accepts_only_documented_token_types",),
+                        r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""公開済みで閲覧できるAPIの操作では、模擬実行を開くと、ステータスとメディア形式に対応する仕様の応答例を確認できる。更新系の操作も画面内で完結し、呼び出し件数は増えない。例や本文の定義がない場合は理由を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_openapi_key_console", "test_mock_responses_require_publication"),
-                        observation=r"""表示のみ：模擬応答、操作の公開条件、上流送信と実利用記録が0件であることを確認する。""",
+            Policy(
+                "AC-05",
+                r"""公開済みで閲覧できるAPIの操作では、模擬実行を開くと、ステータスとメディア形式に対応する仕様の応答例を確認できる。更新系の操作も画面内で完結し、呼び出し件数は増えない。例や本文の定義がない場合は理由を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_openapi_key_console", "test_mock_responses_require_publication"),
+                        r"""表示のみ：模擬応答、操作の公開条件、上流送信と実利用記録が0件であることを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""閲覧できる公開商品から、公開版番号と操作を含むPython SDKを取得できる。利用者は接続先ポータル、環境、プロジェクト、短期Bearerを実行時に指定する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_generated_product_client", "test_openapi_key_console"),
-                        observation=r"""表示のみ：公開仕様のダウンロード形式を検証し、生成物も同じ利用権判定を通ることを実測する。""",
+            Policy(
+                "AC-06",
+                r"""閲覧できる公開商品から、公開版番号と操作を含むPython SDKを取得できる。利用者は接続先ポータル、環境、プロジェクト、短期Bearerを実行時に指定する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_generated_product_client", "test_openapi_key_console"),
+                        r"""表示のみ：公開仕様のダウンロード形式を検証し、生成物も同じ利用権判定を通ることを実測する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication`
 - 受入テスト `packages/backend/tests/test_product_sdk.py::test_generated_product_client`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_wrapped_history_label_keeps_action_rows` / `console-actions-wrapped.png`
@@ -2691,7 +2572,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 AC-05 公開済みの応答例を実環境に送信せず確認できるようにした。
 - 2026-12-05 公開商品の画面からPython SDKを取得し、公開版と操作を照合する。
 - 2026-12-05 承認済みAPIと直接入力の切替、送信前の宛先と失効後の拒否を確認する。
-- 2026-12-05 受入テスト「test_openapi_key_console」を更新し、商品詳細の利用状態と対象を表示し、承認済みの環境とプロジェクトをAPIクライアントに引き継ぐ。""",
+- 2026-12-05 受入テスト「test_openapi_key_console」を更新し、商品詳細の利用状態と対象を表示し、承認済みの環境とプロジェクトをAPIクライアントに引き継ぐ。
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、URLを直接指定するとき、利用できるAPIキーを選択して呼び出すことができる.md",
@@ -2700,32 +2582,30 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""APIクライアントの「URLを直接指定」で、利用者は接続先の認証用ヘッダーを手入力していた。""",
         purpose=r"""発行済みのAPIキーを選んで呼び出せるようにし、秘密値の転記を省く。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""利用者は本人の有効な個人キーや利用可能な共有キーを名前とプロジェクトで選べる。従来方式では本人のログイントークンとキーIDを使い、短期Bearer・アプリ・システム認証では選択した認証情報を短期トークンに交換する。送信時の利用権と失効状態はゲートウェイが検査する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_manual_key_eligibility", "test_openapi_key_console"),
-                        observation=r"""本人が選べる候補と、キーの選択から応答・失効後の拒否までを確認する。""",
+            Policy(
+                "AC-01",
+                r"""利用者は本人の有効な個人キーや利用可能な共有キーを名前とプロジェクトで選べる。従来方式では本人のログイントークンとキーIDを使い、短期Bearer・アプリ・システム認証では選択した認証情報を短期トークンに交換する。送信時の利用権と失効状態はゲートウェイが検査する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_manual_key_eligibility", "test_openapi_key_console"),
+                        r"""本人が選べる候補と、キーの選択から応答・失効後の拒否までを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""キーは初期状態では未選択とする。選択中は本人が開いているポータルの呼び出しURLにだけ認証を付ける。外部URLや手入力した認証ヘッダーとの重複は送信前に知らせる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_manual_key_checks_destination_before_exchange",),
-                        observation=r"""ブラウザーの送信先とヘッダーの検査を確認する。""",
+            Policy(
+                "AC-02",
+                r"""キーは初期状態では未選択とする。選択中は本人が開いているポータルの呼び出しURLにだけ認証を付ける。外部URLや手入力した認証ヘッダーとの重複は送信前に知らせる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_manual_key_checks_destination_before_exchange",),
+                        r"""ブラウザーの送信先とヘッダーの検査を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
@@ -2755,30 +2635,28 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**アクセストークン**は3つの認証方式に共通する。""",
         purpose=r"""更新前後に呼び出しが中断する時間を減らし、資格が使える時間を限定するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**有効期間**は最長60分、標準の更新開始は45分経過後とする。更新開始を有効期間内で指定でき、前のトークンは自身の期限まで有効とする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.lifetimeTest",),
-                        observation=r"""実行時点の最短の上限に達した瞬間から拒否する。""",
+            Policy(
+                "AC-01",
+                r"""**有効期間**は最長60分、標準の更新開始は45分経過後とする。更新開始を有効期間内で指定でき、前のトークンは自身の期限まで有効とする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.lifetimeTest",),
+                        r"""実行時点の最短の上限に達した瞬間から拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_credential_modes_and_validity",
                             "test_credentials_console",
                             "test_nested_token_lifetime",
                         ),
-                        observation=r"""有効時間と更新開始の実時刻を発行済みトークンで検証する。""",
+                        r"""有効時間と更新開始の実時刻を発行済みトークンで検証する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_credential_modes_and_validity`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_credential_modes_and_validity`
 
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `application-grant.png`
 - 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime`
@@ -2786,6 +2664,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""更新開始時刻を過ぎた時点で一律に失効させる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-25 標準の45分を画面の初期値としても検証し、発行時の設定とのずれを防ぐ。
 
@@ -2796,7 +2678,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-02 試験で利用者本人の照会の成功を待ってから、認証情報の発行・更新・失効を操作する。
 - 2026-12-04 受入テスト「credentials_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
-- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。""",
+- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、アクセスログを調べるとき、リクエストIDを指定して問い合わせできる.md",
@@ -2805,21 +2688,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""同じAPIを繰り返し呼び出すと、操作名だけでは調査する呼び出しを特定できない。""",
         purpose=r"""利用者と運営担当者が同じ呼び出しを確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""アクセスログを20件ずつ表で表示する。行を選ぶと、その1件の開始・応答時刻、処理時間、結果、エラーコード、各識別子を確認できる。詳細表の全項目をページ全体のスクリーンショットに収められる。一覧に戻るリンクと、選んだ記録について質問・問い合わせを始めるボタンを表示する。詳細からチャットで記録について質問でき、問い合わせを送信するとリクエストIDを本文に含める。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_access_log_detail_and_support", "test_access_log_detail"),
-                        observation=r"""ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。""",
+            Policy(
+                "AC-01",
+                r"""アクセスログを20件ずつ表で表示する。行を選ぶと、その1件の開始・応答時刻、処理時間、結果、エラーコード、各識別子を確認できる。詳細表の全項目をページ全体のスクリーンショットに収められる。一覧に戻るリンクと、選んだ記録について質問・問い合わせを始めるボタンを表示する。詳細からチャットで記録について質問でき、問い合わせを送信するとリクエストIDを本文に含める。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_access_log_detail_and_support", "test_access_log_detail"),
+                        r"""ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`""",
         rejected=r"""利用者が問い合わせのたびにリクエストIDを転記する方式は、取り違えが起きるため採用しない。
 
@@ -2837,31 +2718,31 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""同じ利用者が目的の異なる複数のアプリを使うことがある。""",
         purpose=r"""一つのアプリに業務上不要な操作を持たせないため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""発行者がアプリごとに利用者・API・操作を選ぶ。実行できるのは申請、利用者別の許可、認証情報の範囲に共通する操作に限る。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.operationsTest",),
-                        observation=r"""利用者と認証情報の両方が許可した操作だけを実行する。""",
+            Policy(
+                "AC-01",
+                r"""発行者がアプリごとに利用者・API・操作を選ぶ。実行できるのは申請、利用者別の許可、認証情報の範囲に共通する操作に限る。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.operationsTest",),
+                        r"""利用者と認証情報の両方が許可した操作だけを実行する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_person_operation_console", "test_client_tokens_reach_https"),
-                        observation=r"""発行時に選べる操作と転送時の権限を照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_person_operation_console", "test_client_tokens_reach_https"),
+                        r"""発行時に選べる操作と転送時の権限を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""アプリの設定で発行者本人の利用権を広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_person_operation_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -2870,7 +2751,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-03 ブラウザーの初期読込を待ってから、画面の表示と操作範囲を検証する。
 - 2026-12-04 受入テスト「person_operation_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「person_operation_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_person_operation_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_person_operation_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、サンプル商品を探すとき、業務固有の操作と応答項目を確認できる.md",
@@ -2879,30 +2761,28 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**業務固有の操作**を掲載する。同じ在庫照会仕様を複数の名前で掲載すると、カタログ検索がどの商品の業務に一致したか検証できない。""",
         purpose=r"""例えば、倉庫の在庫数を調べる問い合わせと、返品後の再販価格を調べる問い合わせで、それぞれの業務に合う商品を判断するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""検証用の各商品には実装から生成したOpenAPIを登録する。各商品は独自の業務操作を5件持ち、明細の応答項目の組み合わせも商品ごとに異なる。稼働確認は共通の `GET /health` で行える。既存商品を固有スキーマに更新した場合は構造変更として掲載を止め、既存の利用権と申請を終了する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("products.editTest",),
-                        observation=r"""商品固有のOpenAPIへの構造変更で掲載と承認済み利用権が終了することを検証する。""",
+            Policy(
+                "AC-01",
+                r"""検証用の各商品には実装から生成したOpenAPIを登録する。各商品は独自の業務操作を5件持ち、明細の応答項目の組み合わせも商品ごとに異なる。稼働確認は共通の `GET /health` で行える。既存商品を固有スキーマに更新した場合は構造変更として掲載を止め、既存の利用権と申請を終了する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("products.editTest",),
+                        r"""商品固有のOpenAPIへの構造変更で掲載と承認済み利用権が終了することを検証する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_catalog_business_operations_are_distinct",
                             "test_generated_product_contracts",
                             "test_each_product_operation_through_lambda",
                         ),
-                        observation=r"""API契約を実装・公開仕様・Lambda応答で照合する。""",
+                        r"""API契約を実装・公開仕様・Lambda応答で照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 実装原本 `docs/examples/marketplace.json`
+        acceptance=r"""- 実装原本 `docs/examples/marketplace.json`
 - 公開操作 `bundle-recipes/below_limit_compact_bundles_get` → `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
 - 公開操作 `bundle-recipes/by_series_bundle_series_get` → `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
 - 公開操作 `bundle-recipes/detail_bundles__bundle_code__get` → `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
@@ -3045,7 +2925,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 検索条件とページのURL復元、キーボード操作、狭幅での主要列の表示を確認する。
 - 2026-12-05 規則変更なし：商品詳細から検索条件を保ったカタログに戻る操作を受入テストで確認する。
 - 2026-12-05 規則変更なし：商品一覧の狭幅テストで、左メニューを展開してカタログに戻れることも確認する。
-- 2026-12-05 カタログのキーワード常時表示、Enter検索、件数切替とスマートフォンの比較表示を検証する。""",
+- 2026-12-05 カタログのキーワード常時表示、Enter検索、件数切替とスマートフォンの比較表示を検証する。
+- 2026-12-07 規則変更なし：test_product_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、チャットで回答を待つとき、処理中であることを確認できる.md",
@@ -3056,24 +2937,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 **処理中**には、Lambdaの起動や回答の作成に時間がかかると、画面が止まったように見える。""",
         purpose=r"""利用者が、質問を送り直す必要があるか迷わず回答を待てるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""質問を送信すると、回答欄に「回答を準備しています…」と文字色に合わせた回転リングを表示する。端末で動きを減らす設定が有効なときは文言だけを表示する。回答またはエラーが届いたら待機表示を終了する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""質問を送信すると、回答欄に「回答を準備しています…」と文字色に合わせた回転リングを表示する。端末で動きを減らす設定が有効なときは文言だけを表示する。回答またはエラーが届いたら待機表示を終了する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_home_chat_and_inquiry",
                             "test_waiting_for_a_chat_answer_prevents_a_second_submission",
                         ),
-                        observation=r"""表示のみ：ブラウザーで待機中の回転と動きを減らす設定、回答後の表示を確認し、単体テストで結果待ちの表示を観測する。""",
+                        r"""表示のみ：ブラウザーで待機中の回転と動きを減らす設定、回答後の表示を確認し、単体テストで結果待ちの表示を観測する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `pending.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `pending.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_waiting_for_a_chat_answer_prevents_a_second_submission`
 
 ### 変更履歴
@@ -3093,44 +2972,42 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""商品や操作ガイドの説明と質問の言い回しが似ていても、求める業務や操作を扱っているとは限らない。""",
         purpose=r"""利用者が無関係な候補を調べたり、質問を書き直したりする手間を省くため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ホームでは、質問に対応する商品や手順を確認できないときや案内範囲外のとき、その質問の回答欄に「この質問を運営に送信」を表示する。アクセスログの記録で回答できない質問でも同じ操作を提供する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""ホームでは、質問に対応する商品や手順を確認できないときや案内範囲外のとき、その質問の回答欄に「この質問を運営に送信」を表示する。アクセスログの記録で回答できない質問でも同じ操作を提供する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_chat_does_not_promote_unrelated_sources",
                             "test_home_chat_and_inquiry",
                             "test_detail_timestamps_and_answers",
                         ),
-                        observation=r"""資料が質問と合わない場合の検索結果と送信ボタンを実装で観測する。""",
+                        r"""資料が質問と合わない場合の検索結果と送信ボタンを実装で観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""利用者がボタンを押すと、その質問を問い合わせとして送信し、回答欄に受付番号を表示する。アクセスログから送る場合はリクエストIDを添える。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.inquiryTest",),
-                        observation=r"""同じ受付番号での再送と問い合わせ履歴の閲覧範囲を確認する。""",
+            Policy(
+                "AC-02",
+                r"""利用者がボタンを押すと、その質問を問い合わせとして送信し、回答欄に受付番号を表示する。アクセスログから送る場合はリクエストIDを添える。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.inquiryTest",),
+                        r"""同じ受付番号での再送と問い合わせ履歴の閲覧範囲を確認する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_unanswered_turn_sends_its_own_question_once",
                             "test_home_chat_and_inquiry",
                         ),
-                        observation=r"""送信前後の件数と送信した質問を確認する。""",
+                        r"""送信前後の件数と送信した質問を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `unmatched.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `unmatched.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_unanswered_turn_sends_its_own_question_once`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_detail_timestamps_and_answers`
@@ -3152,7 +3029,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
 - 2026-11-29 問い合わせの判断材料になるログの端末時刻に、推定の根拠となるUTC時刻も表示する。
 - 2026-12-05 規則変更なし：共通の受入テストで、空白入力の訂正からキーボードでの質問選択、処理中の表示、問い合わせ送信まで確認する。
-- 2026-12-05 受入テスト「test_home_chat_and_inquiry」を更新し、役割別ホームから独立したチャットへ移動し、質問・問い合わせの経路を検証する。""",
+- 2026-12-05 受入テスト「test_home_chat_and_inquiry」を更新し、役割別ホームから独立したチャットへ移動し、質問・問い合わせの経路を検証する。
+- 2026-12-07 規則変更なし：test_private_inquiry_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、チャットの案内で解決しないとき、問い合わせを送信できる.md",
@@ -3161,29 +3039,27 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**問い合わせ**には個別の事情が含まれる。""",
         purpose=r"""必要なときに人へ相談し、回答を同じポータルで確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""利用者が明示的に送信し、管理者が一覧で回答する。依頼者は自分の問い合わせの回答を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.inquiryTest",),
-                        observation=r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
+            Policy(
+                "AC-01",
+                r"""利用者が明示的に送信し、管理者が一覧で回答する。依頼者は自分の問い合わせの回答を確認できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.inquiryTest",),
+                        r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_home_chat_and_inquiry",
                             "test_inquiry_requires_explicit_submission_and_private_reply",
                         ),
-                        observation=r"""チャットから送信されるまでの導線を画面で確認する。""",
+                        r"""チャットから送信されるまでの導線を画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `inquiry.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `inquiry.png`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`""",
         rejected=r"""モデルの判断による問い合わせの自動送信は採用しない。
@@ -3200,7 +3076,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
 - 2026-12-05 規則変更なし：共通の受入テストで、空白入力の訂正からキーボードでの質問選択、処理中の表示、問い合わせ送信まで確認する。
-- 2026-12-05 受入テスト「test_home_chat_and_inquiry」を更新し、役割別ホームから独立したチャットへ移動し、質問・問い合わせの経路を検証する。""",
+- 2026-12-05 受入テスト「test_home_chat_and_inquiry」を更新し、役割別ホームから独立したチャットへ移動し、質問・問い合わせの経路を検証する。
+- 2026-12-07 規則変更なし：test_private_inquiry_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、プロジェクトで認証情報を使い分けるとき、APIキーを発行できる.md",
@@ -3209,45 +3086,43 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**APIキー**には**共有キー**と**本人限定キー**がある。""",
         purpose=r"""同じプロジェクトでも用途や利用者ごとに呼び出せる範囲を分けるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""プロジェクトごとに複数発行できる。対象は承認済みAPI全体または指定APIとし、本人の利用権は本人限定キーで使う。従来キーの有効期間も最長60分とする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.principalTest",),
-                        observation=r"""本人に限定した権利は別人・共有キー・システムから使えない。""",
+            Policy(
+                "AC-01",
+                r"""プロジェクトごとに複数発行できる。対象は承認済みAPI全体または指定APIとし、本人の利用権は本人限定キーで使う。従来キーの有効期間も最長60分とする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.principalTest",),
+                        r"""本人に限定した権利は別人・共有キー・システムから使えない。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_workspace_key_console",
                             "test_scoped_keys_reach_https",
                             "test_legacy_credential_inventory_and_independent_revocation",
                         ),
-                        observation=r"""旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。""",
+                        r"""旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_key_directory_explains_each_method",
                             "test_revoke_selected_key",
                             "test_credentials_console",
                         ),
-                        observation=r"""表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。""",
+                        r"""表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 
@@ -3260,6 +3135,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_credentials_console、test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 停止・範囲外・キー失効が重なる場合の判定を検査する。
@@ -3271,7 +3150,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 受入テスト「credentials_console」、「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
 - 2026-12-05 受入テスト「credentials_console・workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、プロジェクトの一覧を開いたとき、自分が所属するプロジェクトを確認できる.md",
@@ -3280,31 +3160,29 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""プロジェクト一覧には所属先の名称、識別子、利用状態が表示される。""",
         purpose=r"""プロジェクトの存在や状態を、各項目で設定した範囲の利用者に公開するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""既定では、APIは現在有効な所属と管理権限をもとに一覧と詳細に使うプロジェクトを返す。兼務先も表示し、管理権限のない利用者が最後の所属を外れると一覧は0件になる。管理者は全件を参照できる。公開条件を変更した場合は、全利用者、または指定した項目のリーダーにも許可されたプロジェクトを表示する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("metadataview.supervisorTest",),
-                        observation=r"""リーダーと担当メンバーの現在の所属から追加で開示するプロジェクトを照合する。""",
+            Policy(
+                "AC-01",
+                r"""既定では、APIは現在有効な所属と管理権限をもとに一覧と詳細に使うプロジェクトを返す。兼務先も表示し、管理権限のない利用者が最後の所属を外れると一覧は0件になる。管理者は全件を参照できる。公開条件を変更した場合は、全利用者、または指定した項目のリーダーにも許可されたプロジェクトを表示する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("metadataview.supervisorTest",),
+                        r"""リーダーと担当メンバーの現在の所属から追加で開示するプロジェクトを照合する。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("membership.membershipTest",),
-                        observation=r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("membership.membershipTest",),
+                        r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_consumer_project_directory", "test_workspace_project_visibility"),
-                        observation=r"""一覧に返るプロジェクト名と所属情報を照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_consumer_project_directory", "test_workspace_project_visibility"),
+                        r"""一覧に返るプロジェクト名と所属情報を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_consumer_project_directory` / `own-projects.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_workspace_project_visibility`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`""",
@@ -3315,7 +3193,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-28 項目の公開条件で所属者以外にもプロジェクトを表示できるようにした。
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
-- 2026-12-05 test_consumer_project_directory の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_consumer_project_directory の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_membership_history、test_metadata_supervisor_visibility が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、プロフィールを開いたとき、氏名と表示名を変更できる.md",
@@ -3324,57 +3203,55 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""部署やプロジェクトの所属一覧で、ログイン名とメールアドレスだけでは人を探しづらい。""",
         purpose=r"""**プロフィール**に **氏名**と **表示名**を持たせ、所属先で利用者を識別できるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""招待ではユーザー名となるメールアドレスと氏名の入力を必須とする。本人と管理者は氏名・表示名を更新できる。氏名の空欄保存は拒否し、表示名はクリアできる。部署とプロジェクトの所属一覧では、現在の閲覧範囲でメールアドレスと氏名・表示名を確認できる。氏名が未登録の既存利用者はログインとAPI利用を続けられ、次回のプロフィール保存時に氏名を登録する。氏名・表示名の変更は実行者と対象者の識別子を使って業務監査に記録する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("profiles.requiredFullNameTest",),
-                        observation=r"""未登録の利用者の氏名登録と空欄保存の拒否を確認する。""",
+            Policy(
+                "AC-01",
+                r"""招待ではユーザー名となるメールアドレスと氏名の入力を必須とする。本人と管理者は氏名・表示名を更新できる。氏名の空欄保存は拒否し、表示名はクリアできる。部署とプロジェクトの所属一覧では、現在の閲覧範囲でメールアドレスと氏名・表示名を確認できる。氏名が未登録の既存利用者はログインとAPI利用を続けられ、次回のプロフィール保存時に氏名を登録する。氏名・表示名の変更は実行者と対象者の識別子を使って業務監査に記録する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("profiles.requiredFullNameTest",),
+                        r"""未登録の利用者の氏名登録と空欄保存の拒否を確認する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_invitation_requires_login_and_full_name",),
-                        observation=r"""ユーザー名と氏名の欠落・空欄では招待を作成しない。""",
+                    Observation(
+                        "実装検証",
+                        ("test_invitation_requires_login_and_full_name",),
+                        r"""ユーザー名と氏名の欠落・空欄では招待を作成しない。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("profiles.profileTest",),
-                        observation=r"""本人・管理者の変更を許可し第三者や古い版の更新を拒否する。""",
+                    Observation(
+                        "Quint",
+                        ("profiles.profileTest",),
+                        r"""本人・管理者の変更を許可し第三者や古い版の更新を拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_profile_edits_filter_directory_and_audit",),
-                        observation=r"""表示名と監査の対象者IDを所属詳細の応答で確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_profile_edits_filter_directory_and_audit",),
+                        r"""表示名と監査の対象者IDを所属詳細の応答で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""ユーザー管理、所属詳細、モニタリングのメンバー表には、ユーザー名と氏名を別々の列に表示する。氏名が未登録の行も識別でき、表示名を設定してもユーザー名と氏名を確認できる。所属追加・認証情報・操作権限の利用者候補でもユーザー名と氏名を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_member_profile_management",),
-                        observation=r"""管理者が登録した利用者のユーザー名・氏名をユーザー管理と兼務先で確認する。""",
+            Policy(
+                "AC-02",
+                r"""ユーザー管理、所属詳細、モニタリングのメンバー表には、ユーザー名と氏名を別々の列に表示する。氏名が未登録の行も識別でき、表示名を設定してもユーザー名と氏名を確認できる。所属追加・認証情報・操作権限の利用者候補でもユーザー名と氏名を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_member_profile_management",),
+                        r"""管理者が登録した利用者のユーザー名・氏名をユーザー管理と兼務先で確認する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_project_monitor_shows_members_as_a_table",),
-                        observation=r"""モニタリングで氏名の有無が異なる利用者の行を照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_project_monitor_shows_members_as_a_table",),
+                        r"""モニタリングで氏名の有無が異なる利用者の行を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_load_more_candidates_for_membership",),
-                        observation=r"""所属候補のログイン名・氏名・表示名・メールアドレスを照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_load_more_candidates_for_membership",),
+                        r"""所属候補のログイン名・氏名・表示名・メールアドレスを照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_member_profiles.py::test_invitation_requires_login_and_full_name`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_member_profiles.py::test_invitation_requires_login_and_full_name`
 
 - 受入テスト `packages/frontend/tests/test_workspace_screens.py::test_project_monitor_shows_members_as_a_table`
 - 受入テスト `packages/frontend/tests/test_required_people_workspace.py::test_load_more_candidates_for_membership`
@@ -3397,7 +3274,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
 - 2026-11-29 所属編集で利用者候補を追加表示する受入テストの呼び出しを共通英語名に合わせた。
 - 2026-12-02 Cognitoの更新資格で開いた画面セッションを使い、既存の利用権と業務操作を検証する。
-- 2026-12-05 プロフィール管理に使うユーザーの招待を専用画面から開始するよう受入手順を更新した。""",
+- 2026-12-05 プロフィール管理に使うユーザーの招待を専用画面から開始するよう受入手順を更新した。
+- 2026-12-07 規則変更なし：test_profile_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、ポータルで一覧を開いたとき、アクセスログの結果表をすぐに確認できる.md",
@@ -3406,53 +3284,48 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""アクセスログを開くたびに期間やリクエストIDの入力欄が表示されると、目的の行を読む前に画面をスクロールする必要がある。""",
         purpose=r"""利用者が最初に呼び出しの結果を確認し、必要な場合だけ対象を絞り込めるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""初期表示では検索条件を閉じる。ポータルの操作ボタンに下向き三角を付けない。一覧の検索条件を開閉するボタンにも、開いたときも閉じたときも三角を表示しない。表が画面下端を超える件数のときは、ヘッダーを含む画面全体の高さの70%以上に結果表を表示する。検索条件を開くと期間やリクエストIDを入力できる。適用後は期間と絞り込みの有無を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""初期表示では検索条件を閉じる。ポータルの操作ボタンに下向き三角を付けない。一覧の検索条件を開閉するボタンにも、開いたときも閉じたときも三角を表示しない。表が画面下端を超える件数のときは、ヘッダーを含む画面全体の高さの70%以上に結果表を表示する。検索条件を開くと期間やリクエストIDを入力できる。適用後は期間と絞り込みの有無を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_role_screen_layout",
                             "test_access_log_detail_and_support",
                             "test_access_log_table_initial_disclosure",
                         ),
-                        observation=r"""表示のみ：表の高さ・検索条件の開閉はブラウザーで測定する。""",
+                        r"""表示のみ：表の高さ・検索条件の開閉はブラウザーで測定する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""監査履歴でも検索条件を折りたたむ。申請、通知、問い合わせ、部署・プロジェクト、APIキーの一覧は結果を表で示す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""監査履歴でも検索条件を折りたたむ。申請、通知、問い合わせ、部署・プロジェクト、APIキーの一覧は結果を表で示す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_access_log_detail_and_support",
                             "test_access_log_table_initial_disclosure",
                         ),
-                        observation=r"""表の高さ・検索条件の開閉はブラウザーで測定する。""",
+                        r"""表の高さ・検索条件の開閉はブラウザーで測定する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""アクセスログと監査履歴では検索条件を開閉してもダウンロード操作は同じ行の右端に保つ。期間は相対期間と日時指定を切り替えられる。日時指定では開始と終了をカレンダーで選び、その下で日付とUTC時刻を直接編集できる。終了は開始より後で、指定できる期間は31日以内とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_access_log_detail_and_support",
-                            "test_access_log_calendar_period",
-                        ),
-                        observation=r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われることを確認する。""",
+            Policy(
+                "AC-03",
+                r"""アクセスログと監査履歴では検索条件を開閉してもダウンロード操作は同じ行の右端に保つ。期間は相対期間と日時指定を切り替えられる。日時指定では開始と終了をカレンダーで選び、その下で日付とUTC時刻を直接編集できる。終了は開始より後で、指定できる期間は31日以内とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_access_log_detail_and_support", "test_access_log_calendar_period"),
+                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われることを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_calendar_period` / `log-period.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png`
@@ -3460,6 +3333,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""少ない件数を空の行で水増しして表の高さを確保する方式は、実際の件数を分かりにくくするため採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_access_log_calendar_period でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-25 #52 の一覧表示の対象を補った。
 
@@ -3489,32 +3364,30 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""利用者が探すものには、業務で呼び出す商品とポータルの操作手順がある。""",
         purpose=r"""商品名や手順の正式な題名を覚えていなくても、今の画面から必要な情報を探せるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ヘッダーに2文字以上入力すると、閲覧可能な商品とガイド記事をそれぞれハイブリッド検索し、種類と題名を各4件まで表示する。クリックまたは上下キーとEnterで詳細を開ける。入力欄でEnterを押すとカタログで商品と関連する記事を確認できる。後から届いた古い検索結果は表示しない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_header_search_suggestions", "test_superseded_suggestions"),
-                        observation=r"""表示のみ：ブラウザー上の候補と遷移先、入力の変更後に応答が到着した場合を確認する。""",
+            Policy(
+                "AC-01",
+                r"""ヘッダーに2文字以上入力すると、閲覧可能な商品とガイド記事をそれぞれハイブリッド検索し、種類と題名を各4件まで表示する。クリックまたは上下キーとEnterで詳細を開ける。入力欄でEnterを押すとカタログで商品と関連する記事を確認できる。後から届いた古い検索結果は表示しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_header_search_suggestions", "test_superseded_suggestions"),
+                        r"""表示のみ：ブラウザー上の候補と遷移先、入力の変更後に応答が到着した場合を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""2文字以上入力すると、現在のメニューに表示される画面の正式名・メニュー名を部分一致で探し、完全一致、前方一致の順に優先して最大4件を商品候補より先に表示する。画面候補は商品検索の応答を待たずに選んで移動できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_header_search_suggestions", "test_screen_shortcuts"),
-                        observation=r"""表示のみ：閲覧者のメニューに表示される画面候補とキーボードでの遷移を確認する。""",
+            Policy(
+                "AC-02",
+                r"""2文字以上入力すると、現在のメニューに表示される画面の正式名・メニュー名を部分一致で探し、完全一致、前方一致の順に優先して最大4件を商品候補より先に表示する。画面候補は商品検索の応答を待たずに選んで移動できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_header_search_suggestions", "test_screen_shortcuts"),
+                        r"""表示のみ：閲覧者のメニューに表示される画面候補とキーボードでの遷移を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_superseded_suggestions`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `screen-shortcut.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_screen_shortcuts`""",
@@ -3534,48 +3407,59 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**ポータル**では、同じ目的でも役割により操作の入口が異なる。""",
         purpose=r"""操作名が分からなくても、自分の業務と役割から手順を見つけられるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**使い方ガイド**を画面に組み込む。利用者・提供者・管理者が語句と意味で探し、該当画面に移動できるようにする。画面例には架空のデータを使い、入力やボタン操作を無効にする。操作箇所の抜粋はポータルの表示モードに従う。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""**使い方ガイド**を画面に組み込む。利用者・提供者・管理者が語句と意味で探し、該当画面に移動できるようにする。画面例には架空のデータを使い、入力やボタン操作を無効にする。操作箇所の抜粋はポータルの表示モードに従う。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_every_guide_has_an_inert_example_and_ordered_steps",
+                            "test_publish_and_apply_from_product_page",
+                            "test_monthly_latency_view",
                             "test_usage_guide",
                         ),
-                        observation=r"""表示のみ：役割別ガイドの内容と入力不可の部品を実際に描画する。""",
+                        r"""表示のみ：役割別ガイドの内容と入力不可の部品を実際に描画する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""役割別のクイックスタートで読む順番を示し、目的別の一覧からも各記事を開ける。番号付きの各手順の直下で、操作箇所を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_usage_guide",),
-                        observation=r"""表示のみ：役割別の次の手順を画面で確認する。""",
+            Policy(
+                "AC-02",
+                r"""役割別のクイックスタートで読む順番を示し、目的別の一覧からも各記事を開ける。番号付きの各手順の直下で、操作箇所を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_usage_guide",),
+                        r"""表示のみ：役割別の次の手順を画面で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""各手順の直下に、実画面のHTML部品から操作箇所を抜粋し、赤枠付きで表示する。画面全体を確認したいときは、同じ手順を架空データで再現した閲覧専用のHTMLを別タブで開ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_every_guide_has_an_inert_example_and_ordered_steps",
-                            "test_usage_guide",
-                        ),
-                        observation=r"""表示のみ：初期表示の赤枠と、対応する全体画面へのリンクを各手順で確認する。""",
+            Policy(
+                "AC-03",
+                r"""各手順の直下に、実画面のHTML部品から操作箇所を抜粋し、赤枠付きで表示する。画面全体を確認したいときは、同じ手順を架空データで再現した閲覧専用のHTMLを別タブで開ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_every_guide_has_an_inert_example_and_ordered_steps", "test_usage_guide"),
+                        r"""表示のみ：初期表示の赤枠と、対応する全体画面へのリンクを各手順で確認する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-04",
+                r"""使い方ガイドの画面別索引に、本人が閲覧できる全画面の業務目的と操作の入口を掲載する。対象を選ぶ必要がある画面は一覧か登録済みの選択肢から開き、画面例を使う記事には索引から移動できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_guide_indexes_authorized_screens", "test_usage_guide"),
+                        r"""表示のみ：一覧の表示と本人照会の許可画面を権限ごとに照合し、実在する入口への遷移を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+- 受入テスト `tests/e2e/browser/test_monthly_latency.py::test_monthly_latency_view` / `monthly-latency.png`
+- 受入テスト `packages/frontend/tests/test_components.py::test_guide_indexes_authorized_screens`
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
@@ -3585,6 +3469,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 記事を起点にして商品公開・利用申請・月間応答の実業務結果を照合し、各手順と業務E2Eの対応を画面仕様書に表示する。
 
 - 2026-11-25 閲覧専用の画面例と手順の順序を単体テストでも確認できるようにした。
 
@@ -3596,7 +3482,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-03 AC-01・AC-02 規則変更なし：理由欄、保存結果、時刻の基準を業務画面と照合し、既存の受入証跡を継続する。
 - 2026-12-04 AC-03 規則変更なし：実際の配置と操作箇所を見比べられるよう、業務画面の写真と赤枠の抜粋を手順ごとに確認する。
 - 2026-12-05 規則変更なし：記事先頭の「使い方ガイドへ戻る」リンクから一覧に戻る手順に更新した。
-- 2026-12-05 AC-03 規則変更なし：JPEGを廃止し、HTMLの抜粋と閲覧専用の全体画面で操作箇所を示す。""",
+- 2026-12-05 AC-03 規則変更なし：JPEGを廃止し、HTMLの抜粋と閲覧専用の全体画面で操作箇所を示す。
+- 2026-12-07 AC-04 画面別の操作先を画面登録から生成し、本人に許可された画面と一覧の一致、目的、関連記事、対象を選ぶ入口を検証する。""",
     ),
     RequirementSource(
         path="利用者は、ポータルの配色を選ぶとき、表示モードを変更できる.md",
@@ -3605,36 +3492,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**表示モード**は画面上部で選択できる。""",
         purpose=r"""周囲の明るさに合わせ、入力を続けながら画面を読みやすくするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""初期表示は端末設定に従う。切替後も入力値を保持し、再読み込み後も選択を引き継ぐ。カタログの本文や操作ラベルは両モードでコントラスト比4.5対1以上とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_console_visual_modes", "test_theme_is_applied_and_remembered"),
-                        observation=r"""配色・コントラストと再読み込み後の選択値をブラウザーで測定する。""",
+            Policy(
+                "AC-01",
+                r"""初期表示は端末設定に従う。切替後も入力値を保持し、再読み込み後も選択を引き継ぐ。カタログの本文や操作ラベルは両モードでコントラスト比4.5対1以上とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_console_visual_modes", "test_theme_is_applied_and_remembered"),
+                        r"""配色・コントラストと再読み込み後の選択値をブラウザーで測定する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""ライトモードでは保存・送信・実行・コピー・ダウンロードなど、その場で処理を行う操作を黒塗りにする。画面移動、検索・絞り込み、入力例の反映など表示や未保存の入力を変える操作は白地にする。削除・失効などは塗りつぶしに赤系の文字と二重枠を加える。ダークモードでは明暗を反転し、処理待ちでも操作の区別を保つ。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""ライトモードでは保存・送信・実行・コピー・ダウンロードなど、その場で処理を行う操作を黒塗りにする。画面移動、検索・絞り込み、入力例の反映など表示や未保存の入力を変える操作は白地にする。削除・失効などは塗りつぶしに赤系の文字と二重枠を加える。ダークモードでは明暗を反転し、処理待ちでも操作の区別を保つ。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_publication_button_intents",
                             "test_console_visual_modes",
                             "test_busy_icon_follows_button_color",
                         ),
-                        observation=r"""表示のみ：管理操作に割り当てた役割と、各テーマでブラウザーが描画する背景色を確認する。""",
+                        r"""表示のみ：管理操作に割り当てた役割と、各テーマでブラウザーが描画する背景色を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_console_visual_modes` / `dark.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_console_visual_modes` / `dark.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_theme_is_applied_and_remembered`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_publication_button_intents`
@@ -3664,125 +3549,123 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 商品一覧には長い識別子や応答が含まれる。""",
         purpose=r"""小さな画面やキーボードでも検索条件と結果を見失わず操作するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""検索条件は初期表示で閉じる。十分な行数があるときは画面高の70%以上に結果表を表示する。390px幅では列を表の中で横にスクロールでき、メニューを開閉できるようにする。入力ラベル・フォーカス枠・状態名を表示する。商品一覧は1ページ12件とし、検索し直したら先頭に戻す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_large_catalog", "test_search_resets_page_and_submits_filters"),
-                        observation=r"""狭幅での表寸法、ページング、スクロールをブラウザーで確認する。""",
+            Policy(
+                "AC-01",
+                r"""検索条件は初期表示で閉じる。十分な行数があるときは画面高の70%以上に結果表を表示する。390px幅では列を表の中で横にスクロールでき、メニューを開閉できるようにする。入力ラベル・フォーカス枠・状態名を表示する。商品一覧は1ページ12件とし、検索し直したら先頭に戻す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_large_catalog", "test_search_resets_page_and_submits_filters"),
+                        r"""狭幅での表寸法、ページング、スクロールをブラウザーで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""部署・プロジェクトの表でも狭幅では表内を横にスクロールできる。メトリクスの各時間帯には幅24px以上の操作領域を設ける。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_large_catalog", "test_search_resets_page_and_submits_filters"),
-                        observation=r"""狭幅での表寸法、ページング、スクロールをブラウザーで確認する。""",
+            Policy(
+                "AC-02",
+                r"""部署・プロジェクトの表でも狭幅では表内を横にスクロールできる。メトリクスの各時間帯には幅24px以上の操作領域を設ける。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_large_catalog", "test_search_resets_page_and_submits_filters"),
+                        r"""狭幅での表寸法、ページング、スクロールをブラウザーで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_role_screen_layout",),
-                        observation=r"""表示のみ：各画面の主見出しの数と上余白をブラウザーで確認する。""",
+            Policy(
+                "AC-03",
+                r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_role_screen_layout",),
+                        r"""表示のみ：各画面の主見出しの数と上余白をブラウザーで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""左の目的別メニューにはAPIを探す・使う・提供する、タスク、組織・管理を並べる。選んだ目的の中に閲覧可能な画面を表示する。ヘッダーの現在地と目的別リンクは一段に並べ、幅が足りない場合はヘッダー内を横スクロールして末尾まで選べる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_role_screen_layout", "test_project_header_scroll"),
-                        observation=r"""表示のみ：各画面の現在地とメニューが一行に収まり、狭幅でもキーボードで末尾まで選べることを確認する。""",
+            Policy(
+                "AC-04",
+                r"""左の目的別メニューにはAPIを探す・使う・提供する、タスク、組織・管理を並べる。選んだ目的の中に閲覧可能な画面を表示する。ヘッダーの現在地と目的別リンクは一段に並べ、幅が足りない場合はヘッダー内を横スクロールして末尾まで選べる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_role_screen_layout", "test_project_header_scroll"),
+                        r"""表示のみ：各画面の現在地とメニューが一行に収まり、狭幅でもキーボードで末尾まで選べることを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-05",
+                r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_model_input_label",
                             "test_editor_required_labels",
                             "test_required_label_colors",
                             "test_save_public_destination",
                         ),
-                        observation=r"""表示のみ：形式モデルの全項目の必須属性と、ライト・ダーク配色でラベル先頭の記号を照合する。""",
+                        r"""表示のみ：形式モデルの全項目の必須属性と、ライト・ダーク配色でラベル先頭の記号を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""「自分の申請」の「APIを開く」と「APIクライアントで開く」を含め、共通ボタン同士は横並びでも折り返しても16px以上離す。各画面のボタン、リンク、入力欄、ラベル、開閉操作の独立したクリック領域は4px以上離す。カレンダー内の日付は2px以上離し、連続する時間帯を表すグラフの棒は接しても重ならないようにする。本文内の表の外枠と表外の操作は8px以上離し、開閉前後に確認する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_role_screen_layout", "test_table_action_clearance"),
-                        observation=r"""表示のみ：承認済みの申請を用意し、各権限のメニューと詳細で操作領域の間隔をブラウザーで実測する。""",
+            Policy(
+                "AC-06",
+                r"""「自分の申請」の「APIを開く」と「APIクライアントで開く」を含め、共通ボタン同士は横並びでも折り返しても16px以上離す。各画面のボタン、リンク、入力欄、ラベル、開閉操作の独立したクリック領域は4px以上離す。カレンダー内の日付は2px以上離し、連続する時間帯を表すグラフの棒は接しても重ならないようにする。本文内の表の外枠と表外の操作は8px以上離し、開閉前後に確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_role_screen_layout", "test_table_action_clearance"),
+                        r"""表示のみ：承認済みの申請を用意し、各権限のメニューと詳細で操作領域の間隔をブラウザーで実測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-07",
-                predicate=r"""詳細画面では本文の左上に、対応する一覧名と「へ戻る」を示す下線付きリンクを置く。共有URLから開いた場合も同じ位置から一覧に移動できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_detail_list_return", "test_role_screen_layout"),
-                        observation=r"""表示のみ：詳細の先頭にあるリンクの名前、戻り先、下線とキーボード操作を検証する。""",
+            Policy(
+                "AC-07",
+                r"""詳細画面では本文の左上に、対応する一覧名と「へ戻る」を示す下線付きリンクを置く。共有URLから開いた場合も同じ位置から一覧に移動できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_detail_list_return", "test_role_screen_layout"),
+                        r"""表示のみ：詳細の先頭にあるリンクの名前、戻り先、下線とキーボード操作を検証する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-08",
-                predicate=r"""一覧では先頭と最終ページ、現在地の前後の連番、遠方の十・百などの節目を選べる。外部名簿のように次のカーソルだけが得られる一覧では、取得済みと次に開けるページ番号を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_large_catalog", "test_graded_page_numbers"),
-                        observation=r"""表示のみ：近傍・桁ごとの節目と最終番号から該当商品へ移動できることを確認する。""",
+            Policy(
+                "AC-08",
+                r"""一覧では先頭と最終ページ、現在地の前後の連番、遠方の十・百などの節目を選べる。外部名簿のように次のカーソルだけが得られる一覧では、取得済みと次に開けるページ番号を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_large_catalog", "test_graded_page_numbers"),
+                        r"""表示のみ：近傍・桁ごとの節目と最終番号から該当商品へ移動できることを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-09",
-                predicate=r"""左メニューの分類を選ぶと先頭画面を開き、その分類の直下にもヘッダーと同じ閲覧可能な画面を同じ順に表示する。同じ分類を再度選ぶと子項目を閉じる。狭幅では子項目を選ぶまで左メニューを開き、選ぶと移動先を表示してメニューを閉じる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_role_screen_layout", "test_large_catalog"),
-                        observation=r"""表示のみ：各役割で子リンクとヘッダーの順序を照合し、390px幅で展開・折りたたみ・遷移を確認する。""",
+            Policy(
+                "AC-09",
+                r"""左メニューの分類を選ぶと先頭画面を開き、その分類の直下にもヘッダーと同じ閲覧可能な画面を同じ順に表示する。同じ分類を再度選ぶと子項目を閉じる。狭幅では子項目を選ぶまで左メニューを開き、選ぶと移動先を表示してメニューを閉じる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_role_screen_layout", "test_large_catalog"),
+                        r"""表示のみ：各役割で子リンクとヘッダーの順序を照合し、390px幅で展開・折りたたみ・遷移を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-10",
-                predicate=r"""役割別の主要業務では、主操作、判断前の対象、取消、元の一覧への復帰をキーボードでも確認する。権限と画面幅別の全画面写真には役割・画面・コミットを添え、ホームの初回表示と再表示は同じ端末条件で別々に測る。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_role_screen_layout", "test_publish_and_apply_from_product_page"),
-                        observation=r"""表示のみ：全メニューの写真、初回・再表示の時間、審査直前の内容と戻り先を記録する。""",
+            Policy(
+                "AC-10",
+                r"""役割別の主要業務では、主操作、判断前の対象、取消、元の一覧への復帰をキーボードでも確認する。権限と画面幅別の全画面写真には役割・画面・コミットを添え、ホームの初回表示と再表示は同じ端末条件で別々に測る。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_role_screen_layout", "test_publish_and_apply_from_product_page"),
+                        r"""表示のみ：全メニューの写真、初回・再表示の時間、審査直前の内容と戻り先を記録する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
 
@@ -3807,6 +3690,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 AC-05・AC-08：一覧の移動を番号選択に統一し、不要になったページ番号の必須入力を廃止する。
 
@@ -3848,60 +3733,60 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""管理者から招待された利用者は、社内アカウントと認証アプリを使って継手APIを開く。""",
         purpose=r"""初めて利用する人も、どのサービスへのログインかを確認しながら、パスワードと認証アプリを設定できるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ポータルの日本語フォームで通常ログイン、初回パスワード変更、認証アプリの登録と確認、パスワード再設定を提供する。パスワードと確認コードはブラウザーからユーザープールの認証APIに直接送信する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""ポータルの日本語フォームで通常ログイン、初回パスワード変更、認証アプリの登録と確認、パスワード再設定を提供する。パスワードと確認コードはブラウザーからユーザープールの認証APIに直接送信する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_portal_login_on_mobile",
                             "test_invitation_and_totp_setup",
                             "test_login_forms_explain_the_current_step",
                         ),
-                        observation=r"""本人確認・初回パスワード変更はCognitoとブラウザーの応答で確認する。""",
+                        r"""本人確認・初回パスワード変更はCognitoとブラウザーの応答で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""ログイン済みのポータルを同じブラウザーの別タブで開くと、同じ利用者として指定した画面を表示する。いずれかのタブでログアウトすると他のタブにも反映する。タブ間で引き継ぐのは認証済みのセッションだけとする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""ログイン済みのポータルを同じブラウザーの別タブで開くと、同じ利用者として指定した画面を表示する。いずれかのタブでログアウトすると他のタブにも反映する。タブ間で引き継ぐのは認証済みのセッションだけとする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_portal_login_on_mobile",
                             "test_late_unauthorized_response_preserves_new_login",
                         ),
-                        observation=r"""表示のみ：既存の認証結果を使い、別タブが表示する画面、ログアウト後の画面と、古い通信の影響を観測する。""",
+                        r"""表示のみ：既存の認証結果を使い、別タブが表示する画面、ログアウト後の画面と、古い通信の影響を観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""ログイン後はサーバーの認可結果に従ってメニューと画面を表示する。権限のない画面に直接移動した場合は、その画面のデータを取得せず、権限が必要であることを示す。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.memberTest",),
-                        observation=r"""認証済み利用者に共通のホーム・チャットを含むAPIと画面を照合する。""",
+            Policy(
+                "AC-03",
+                r"""ログイン後はサーバーの認可結果に従ってメニューと画面を表示する。権限のない画面に直接移動した場合は、その画面のデータを取得せず、権限が必要であることを示す。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.memberTest",),
+                        r"""認証済み利用者に共通のホーム・チャットを含むAPIと画面を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_new_screen_is_packaged_loaded_and_rendered",
                             "test_portal_policy_boundary",
+                            "test_distributed_portal_matches_requirement",
                             "test_old_profile_uses_projection_only_for_missing_field",
                         ),
-                        observation=r"""表示のみ：利用者に許可された画面と直接遷移時の結果を照合する。""",
+                        r"""表示のみ：利用者に許可された画面と直接遷移時の結果を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_routes_outside_cedar_have_dedicated_boundaries`
 
-- 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_routes_outside_cedar_have_dedicated_boundaries`
-
+- 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_portal_matches_requirement`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_projected_screen_permissions`
@@ -3922,6 +3807,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-07 ポータル認可の全操作で配布規則が観測できる属性を検査し、要件と異なる判定の入力を記録する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 AC-02 別タブで同じ利用者に再ログインを求めず、ログアウトを全タブに反映する。
@@ -3938,7 +3825,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 商品の共有送信枠の参照・設定を提供元の経路に追加し、portalaccess.memberTest の許可範囲を照合する。
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 portalaccess.memberTest に役割別ホームから開くチャットを追加した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、初回ログインのとき、QRコードで認証アプリを登録できる.md",
@@ -3947,24 +3835,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         background=r"""**初回ログイン**では、**認証アプリ**を登録して本人確認を行う。""",
         purpose=r"""長い設定コードの転記ミスを減らし、スマートフォンだけで操作している場合も手入力で登録できるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""認証アプリ登録画面を開くと、ポータルはブラウザー内で生成した登録用QRコードを表示する。設定コードとコピーボタンは閉じた状態とし、「設定コードを表示」を選ぶと確認・コピーできる。コピー完了時は文言の先頭にチェックマークを表示する。開閉しても入力中の6桁の確認コードを保持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_mfa_registration_codes",
-                            "test_registration_qr_matches_manual_code",
-                        ),
-                        observation=r"""表示のみ：既存のMFA登録手順に対し、QRの登録内容、画面での開閉・コピーと入力値の保持を観測する。""",
+            Policy(
+                "AC-01",
+                r"""認証アプリ登録画面を開くと、ポータルはブラウザー内で生成した登録用QRコードを表示する。設定コードとコピーボタンは閉じた状態とし、「設定コードを表示」を選ぶと確認・コピーできる。コピー完了時は文言の先頭にチェックマークを表示する。開閉しても入力中の6桁の確認コードを保持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_mfa_registration_codes", "test_registration_qr_matches_manual_code"),
+                        r"""表示のみ：既存のMFA登録手順に対し、QRの登録内容、画面での開閉・コピーと入力値の保持を観測する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`""",
         rejected=r"""設定コードを最初から文字列で表示する方式。
 
@@ -3986,80 +3869,78 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ポータルは人と外部システムの両方から呼び出される。""",
         purpose=r"""公開したAPIを、許可したプロジェクト・本人・環境に限って提供するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("invocationaccess.invocationTest",),
-                        observation=r"""承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで、GET・POST・PUT・PATCH・DELETEの各操作を転送できる。""",
+            Policy(
+                "AC-01",
+                r"""呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("invocationaccess.invocationTest",),
+                        r"""承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで、GET・POST・PUT・PATCH・DELETEの各操作を転送できる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_distributed_invocation_matches_requirement",),
-                        observation=r"""配布するCedarが参照する5つの真偽値の全32通りで、過剰許可・不足許可・評価エラーがないことを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_distributed_invocation_matches_requirement",),
+                        r"""配布するCedarが参照する5つの真偽値の全32通りで、過剰許可・不足許可・評価エラーがないことを確認する。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.lifecycleTest",),
-                        observation=r"""掲載停止後も既存の利用権を使え、取消以降の転送が止まることを観測する。""",
-                    ),
-                ),
-            ),
-            AcceptanceCondition(
-                identifier="AC-11",
-                predicate=r"""利用権の商品、環境、プロジェクトのいずれかが異なる呼び出しを拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.scopeTest",),
-                        observation=r"""呼び出し対象を一つずつ変更し、転送回数を比較する。""",
+                    Observation(
+                        "Quint",
+                        ("grants.lifecycleTest",),
+                        r"""掲載停止後も既存の利用権を使え、取消以降の転送が止まることを観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-12",
-                predicate=r"""個人の利用権で呼び出せる主体を、その利用権の本人に限る。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.principalTest",),
-                        observation=r"""本人、別人、共有キー、無人実行を個別に確認する。""",
+            Policy(
+                "AC-11",
+                r"""利用権の商品、環境、プロジェクトのいずれかが異なる呼び出しを拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.scopeTest",),
+                        r"""呼び出し対象を一つずつ変更し、転送回数を比較する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-13",
-                predicate=r"""利用者と認証情報の双方で許可された操作だけを実行できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.operationsTest",),
-                        observation=r"""片方または両方で許可がない場合の拒否を確認する。""",
+            Policy(
+                "AC-12",
+                r"""個人の利用権で呼び出せる主体を、その利用権の本人に限る。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.principalTest",),
+                        r"""本人、別人、共有キー、無人実行を個別に確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-14",
-                predicate=r"""所属と商品に適用した公開条件が合う場合に閲覧できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""条件の追加と解除、属性の親だけを指定した場合の可否を確認する。""",
+            Policy(
+                "AC-13",
+                r"""利用者と認証情報の双方で許可された操作だけを実行できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.operationsTest",),
+                        r"""片方または両方で許可がない場合の拒否を確認する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow", "test_approved_calls_reach_upstream"),
-                        observation=r"""実行経路を通した実際の転送と拒否を検査する。""",
+                ),
+            ),
+            Policy(
+                "AC-14",
+                r"""所属と商品に適用した公開条件が合う場合に閲覧できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""条件の追加と解除、属性の親だけを指定した場合の可否を確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow", "test_approved_calls_reach_upstream"),
+                        r"""実行経路を通した実際の転送と拒否を検査する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
 
@@ -4073,6 +3954,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 商品の配布規則と独立した32条件の照合で、ポータルと同じ構文検査を使い、未定義の操作を検出する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 複数の公開条件を追加・解除した後の閲覧可否を検査する。シークレット更新後に旧世代による再試行が拒否されることを検査する。停止・範囲外・キー失効が重なる場合の判定を検査する。商品・プロジェクト・環境と取消履歴を独立して照合する。
@@ -4084,7 +3969,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 商品呼び出しの全HTTPメソッドで形式行列の可否と上流への転送回数を照合する。
 - 2026-12-05 AC-01 呼び出し対象メソッドをQuintに明示し、実装から操作が欠けても検証対象が同時に減らないようにした。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
-- 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。""",
+- 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。
+- 2026-12-07 規則変更なし：test_audience_policy、test_entitlement_policy、test_grant_history、test_invocation_permissions_integration、test_invocation_permissions_unit、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、利用状況を把握するとき、プロジェクト別の実績を確認できる.md",
@@ -4093,59 +3979,57 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用状況**は役割によって閲覧範囲が異なる。""",
         purpose=r"""利用者・提供者・管理者が各自の責任範囲で利用の偏りや異常を見つけるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""利用者は所属プロジェクト、提供者は提供APIと自身の利用プロジェクト、管理者と監査担当は全体を確認する。UTCの期間・間隔、API、環境、プロジェクト、応答コードで集計し、対象時間帯のログへ移動できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_governance_console",),
-                        observation=r"""DBの集計期間と画面のエラー時の表示を照合する。""",
+            Policy(
+                "AC-01",
+                r"""利用者は所属プロジェクト、提供者は提供APIと自身の利用プロジェクト、管理者と監査担当は全体を確認する。UTCの期間・間隔、API、環境、プロジェクト、応答コードで集計し、対象時間帯のログへ移動できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_governance_console",),
+                        r"""DBの集計期間と画面のエラー時の表示を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。メトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_dashboard_recovers_from_metrics_failure",),
-                        observation=r"""DBの集計期間と画面のエラー時の表示を照合する。""",
+            Policy(
+                "AC-02",
+                r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。メトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_dashboard_recovers_from_metrics_failure",),
+                        r"""DBの集計期間と画面のエラー時の表示を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""商品利用状況は管理者が全体、プロジェクトリーダーが提供商品の明細を閲覧できる。部署・任意属性の値ごとに管理者が非公開・リーダー・所属者全員を選ぶ。登録人数と期間中のポータル利用人数、申請の有無にかかわらず商品を閲覧した人数・回数・本人・当時の所属プロジェクト、商品を結果に含むチャット検索回数と質問を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.interestTest",),
-                        observation=r"""管理者または閲覧を許された範囲のある利用者が商品利用状況を開ける。""",
+            Policy(
+                "AC-03",
+                r"""商品利用状況は管理者が全体、プロジェクトリーダーが提供商品の明細を閲覧できる。部署・任意属性の値ごとに管理者が非公開・リーダー・所属者全員を選ぶ。登録人数と期間中のポータル利用人数、申請の有無にかかわらず商品を閲覧した人数・回数・本人・当時の所属プロジェクト、商品を結果に含むチャット検索回数と質問を確認できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.interestTest",),
+                        r"""管理者または閲覧を許された範囲のある利用者が商品利用状況を開ける。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("interest.departmentTest",),
-                        observation=r"""部署の設定変更・権限変更の直後に閲覧可否が切り替わる。""",
+                    Observation(
+                        "Quint",
+                        ("interest.departmentTest",),
+                        r"""部署の設定変更・権限変更の直後に閲覧可否が切り替わる。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""メトリクスを見た利用者・提供者・管理者が、対象期間の呼び出し・エラー・拒否件数と最大応答時間を見て調べる時間帯を決める。エラー件数が最多の時間帯を示し、エラーがなければ最大応答時間を使う。同値なら直近の呼び出しのある枠を示す。選択期間内の閲覧可能なログへ進める。呼び出しがなければ条件変更を案内する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_metrics_investigation",),
-                        observation=r"""表示のみ：集計値と調査先を照合する。""",
+            Policy(
+                "AC-04",
+                r"""メトリクスを見た利用者・提供者・管理者が、対象期間の呼び出し・エラー・拒否件数と最大応答時間を見て調べる時間帯を決める。エラー件数が最多の時間帯を示し、エラーがなければ最大応答時間を使う。同値なら直近の呼び出しのある枠を示す。選択期間内の閲覧可能なログへ進める。呼び出しがなければ条件変更を案内する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_metrics_investigation",),
+                        r"""表示のみ：集計値と調査先を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -4170,6 +4054,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-12-05 利用状況の番号選択に使う商品数と履歴件数を、閲覧範囲ごとの結果と照合する。
 
 - 2026-11-25 #18・#44 の集計エラーからの再読み込みと画面の用途を反映した。
@@ -4191,7 +4077,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_department_interest_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、利用申請が承認待ちのとき、利用申請を取り下げることができる.md",
@@ -4200,37 +4087,35 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""判断前に利用予定がなくなることがある。""",
         purpose=r"""不要になった利用権の付与を防ぐため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""申請者が自分の申請を取り下げる。取り下げまたは却下の後は再申請できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.reapplyTest",),
-                        observation=r"""却下・取下げ後は再申請でき、重複した判断を拒否する。""",
+            Policy(
+                "AC-01",
+                r"""申請者が自分の申請を取り下げる。取り下げまたは却下の後は再申請できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.reapplyTest",),
+                        r"""却下・取下げ後は再申請でき、重複した判断を拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_withdraw_pending", "test_reapply"),
-                        observation=r"""申請者の取下げと再申請を実際の申請APIで確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_pending", "test_reapply"),
+                        r"""申請者の取下げと再申請を実際の申請APIで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""本人は却下行から前回の商品、プロジェクト、申請対象、環境と利用目的を復元し、却下理由を見ながら3操作で再申請できる。現在の所属・公開状態・申請条件を使い、規約には再度同意する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_reapply_shortcut",),
-                        observation=r"""表示のみ：既存の申請APIを使用し、PC幅とスマートフォン幅で再申請を追試する。""",
+            Policy(
+                "AC-02",
+                r"""本人は却下行から前回の商品、プロジェクト、申請対象、環境と利用目的を復元し、却下理由を見ながら3操作で再申請できる。現在の所属・公開状態・申請条件を使い、規約には再度同意する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_reapply_shortcut",),
+                        r"""表示のみ：既存の申請APIを使用し、PC幅とスマートフォン幅で再申請を追試する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -4239,6 +4124,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_withdraw_pending でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。
@@ -4246,7 +4133,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 受入テスト「withdraw_pending」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 AC-02 規則変更なし：本人の却下理由から現行の申請フォームへ進めるようにした。
 - 2026-12-05 受入テスト「withdraw_pending」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。""",
+- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-07 規則変更なし：test_grant_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、利用申請を提出したとき、承認の進捗を確認できる.md",
@@ -4257,25 +4145,25 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 関連するもう一方の業務は[承認の進捗](../index.md#req-049)を参照する。""",
         purpose=r"""申請者が次に誰の判断を待つのかを自分で確認し、問い合わせずに利用開始の見通しを立てるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_applicant_sees_request_progress",),
-                        observation=r"""表示のみ：同じ担当を含む経路の現在地と終了後の各段階を確認する。""",
+            Policy(
+                "AC-01",
+                r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_applicant_sees_request_progress",),
+                        r"""表示のみ：同じ担当を含む経路の現在地と終了後の各段階を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_applicant_tracks_review でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-28 利用申請の一覧で、現在の担当と申請時の経路を確認できるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -4289,28 +4177,28 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**API操作**には、操作ごとに異なる入力と応答がある。""",
         purpose=r"""操作数が多い商品でも必要な呼び出し方法をすぐに確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""商品画面に操作の一覧を表示する。操作名を選ぶと、その行で入力と応答の仕様を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""商品画面に操作の一覧を表示する。操作名を選ぶと、その行で入力と応答の仕様を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_publish_and_apply_from_product_page",
                             "test_docs_match_openapi_operations",
                         ),
-                        observation=r"""OpenAPIの項目を正しく表示できるかは実際の画面で確認する。""",
+                        r"""OpenAPIの項目を正しく表示できるかは実際の画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `operations.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `operations.png`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_docs_match_openapi_operations`""",
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -4328,57 +4216,57 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         path="利用者は、商品の版が変わったとき、公開版の変更履歴を確認できる.md",
         identifier="REQ-032",
         title="**利用者**は、**商品**の版が変わったとき、**公開版の変更履歴**を確認できる",
-        background=r"""<!-- 形式モデル compositions/versionmigration.qnt -->
-
+        background=r"""
 **公開版の変更履歴**は、既存の連携への影響を判断する材料になる。""",
         purpose=r"""追加・変更された操作やモデルを利用者が追跡できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""商品画面で公開版の変更履歴を開くと、公開日、API版、OpenAPI仕様版、操作・モデルの差分と提供者の説明を版ごとの表で確認できる。AWSでは正規化した仕様をバージョニング有効の非公開S3に保存し、表示と実行にはDBの検証済み定義を使う。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""商品画面で公開版の変更履歴を開くと、公開日、API版、OpenAPI仕様版、操作・モデルの差分と提供者の説明を版ごとの表で確認できる。AWSでは正規化した仕様をバージョニング有効の非公開S3に保存し、表示と実行にはDBの検証済み定義を使う。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_release_history",
                             "test_openapi_archive_versions",
                             "test_publication_history_and_archive_failures",
                         ),
-                        observation=r"""公開仕様の版保存、差分表示と失敗時の状態をストレージおよび画面で確認する。""",
+                        r"""公開仕様の版保存、差分表示と失敗時の状態をストレージおよび画面で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""提供者は同じ商品の新版を独立して公開し、環境ごとに旧版の終了日時と移行先を予約できる。旧版の利用者に移行先を通知し、従来URLは期限まで旧版を呼び出す。新版の利用には新版への承認を必要とし、監査記録には実際に利用した版を残す。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.assetOwnerTest",),
-                        observation=r"""提供終了を予約するAPIの担当権限を照合する。""",
+            Policy(
+                "AC-02",
+                r"""提供者は同じ商品の新版を独立して公開し、環境ごとに旧版の終了日時と移行先を予約できる。旧版の利用者に移行先を通知し、従来URLは期限まで旧版を呼び出す。新版の利用には新版への承認を必要とし、監査記録には実際に利用した版を残す。対象版・環境の利用権がない呼び出しは提供期限にかかわらず403で拒否する。利用権がある利用者には旧版の終了を410で示し、どちらも転送しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.assetOwnerTest",),
+                        r"""提供終了を予約するAPIの担当権限を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_version_migration_preserves_isolation",
-                            "test_migrate_to_new_version",
-                        ),
-                        observation=r"""版別の転送、権限、通知、期限境界と移行導線を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("versionmigration.migrateTest",),
+                        r"""終了予定の通知、版別承認、期限前・同時・期限後のHTTP応答、転送と永続状態を操作ごとに照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_version_migration_preserves_isolation", "test_migrate_to_new_version"),
+                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 実装原本 `packages/backend/src/app/core/version_lifecycle.py`
+        acceptance=r"""- 実装原本 `packages/backend/src/app/core/version_lifecycle.py`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
-- 受入テスト `packages/backend/tests/test_concurrent_versions.py::test_version_migration_preserves_isolation`
+- 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_trace`
+- 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
-- 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_concurrent_versions.py::test_version_migration_preserves_isolation`
+- 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_release_history` / `versions.png`
@@ -4387,6 +4275,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 AC-02 対象環境の利用権を求めるREQ-027と旧版終了を組み合わせ、未承認時の拒否を優先する。Quintの生成履歴で期限後に未承認プロジェクトへ410を返す期待値の誤りを検出し、認可済みの終了応答と分けた。
+
+- 2026-12-07 規則変更なし：test_release_history でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -4400,7 +4292,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 AC-01 規則変更なし：公開履歴の受入テストで保存前の成功応答削除の警告も照合する。
 - 2026-12-05 受入テスト「release_history」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 AC-02 環境別の旧版終了、版別の利用承認と移行通知を追加した。
-- 2026-12-06 AC-02 期限判定の共通実装は公開操作の関数本体の差分だけでは検知できないため、実装原本として追跡する。""",
+- 2026-12-06 AC-02 期限判定の共通実装は公開操作の関数本体の差分だけでは検知できないため、実装原本として追跡する。
+- 2026-12-07 AC-02 規則変更なし：版移行の操作列をHTTP経由で再生し、各段階の通知・版別の承認と呼び出し記録を照合する。""",
     ),
     RequirementSource(
         path="利用者は、商品を日本語で探すとき、チャットで候補を確認できる.md",
@@ -4409,62 +4302,60 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**チャット**は、利用者の目的を検索条件に変換する。""",
         purpose=r"""商品名を知らない利用者にも、関連する候補と元の情報を示すため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""元の質問と生成した検索語でハイブリッド検索し、公開範囲内の商品と役割に合う手順を返す。軽量の日本語対応OSSモデルをバックエンドとは別のLambdaで動かし、検索先・操作・出力形式を限定する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_model_resolves_paraphrase_with_hybrid_retrieval",),
-                        observation=r"""固定応答で元の質問・言い換えが商品候補になる経路を確認する。実際の判定モデルはCIで複数商品の順位と該当なしを個別に観測する。""",
+            Policy(
+                "AC-01",
+                r"""元の質問と生成した検索語でハイブリッド検索し、公開範囲内の商品と役割に合う手順を返す。軽量の日本語対応OSSモデルをバックエンドとは別のLambdaで動かし、検索先・操作・出力形式を限定する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_model_resolves_paraphrase_with_hybrid_retrieval",),
+                        r"""固定応答で元の質問・言い換えが商品候補になる経路を確認する。実際の判定モデルはCIで複数商品の順位と該当なしを個別に観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""意味の類似度だけで候補を追加せず、元の質問や言い換えに対応する登録情報を確認する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_chat_does_not_promote_unrelated_sources",),
-                        observation=r"""無関係な商品とガイド、資料のない質問での候補件数を確認する。""",
+            Policy(
+                "AC-02",
+                r"""意味の類似度だけで候補を追加せず、元の質問や言い換えに対応する登録情報を確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_chat_does_not_promote_unrelated_sources",),
+                        r"""無関係な商品とガイド、資料のない質問での候補件数を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""ポータルの入口からログインすると、役割に応じたホームを表示し、許可された作業と独立したチャットへ移れる。質問の送信を主操作にし、質問例はキーボードでも選べる枠線付きのボタンで表示する。空白を除いて2文字に満たない質問は送信できない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_home_chat_and_inquiry",),
-                        observation=r"""表示のみ：ログイン直後のホームと、そこから開くチャットの質問欄をブラウザーで確認する。""",
+            Policy(
+                "AC-03",
+                r"""ポータルの入口からログインすると、役割に応じたホームを表示し、許可された作業と独立したチャットへ移れる。質問の送信を主操作にし、質問例はキーボードでも選べる枠線付きのボタンで表示する。空白を除いて2文字に満たない質問は送信できない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_home_chat_and_inquiry",),
+                        r"""表示のみ：ログイン直後のホームと、そこから開くチャットの質問欄をブラウザーで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""チャットは最大3件の商品を提示し、回答取得時にも公開範囲を確認する。操作の質問には閲覧できるガイドの手順と参照先を返す。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
+            Policy(
+                "AC-04",
+                r"""チャットは最大3件の商品を提示し、回答取得時にも公開範囲を確認する。操作の質問には閲覧できるガイドの手順と参照先を返す。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_chat_only_returns_currently_visible_products",
                             "test_chat_cites_authored_guide_steps",
                         ),
-                        observation=r"""非公開商品を除外し、引用したガイドID・手順本文を利用者が閲覧できる原本と照合する。""",
+                        r"""非公開商品を除外し、引用したガイドID・手順本文を利用者が閲覧できる原本と照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
@@ -4486,7 +4377,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 複数の公開条件を追加・解除した後の閲覧可否を検査する。
 - 2026-12-05 AC-03 規則変更なし：質問欄と見出しをそろえ、短すぎる入力を送信前に案内する。
 - 2026-12-05 AC-03 ログイン後の入口を役割別ホームに変更し、チャットを独立した画面にした。
-- 2026-12-06 AC-01・AC-04 固定応答の経路検証、配備用判定モデルの順位、公開範囲と原本に対する引用の検証を区別した。規則変更なし：検証方法の明確化。""",
+- 2026-12-06 AC-01・AC-04 固定応答の経路検証、配備用判定モデルの順位、公開範囲と原本に対する引用の検証を区別した。規則変更なし：検証方法の明確化。
+- 2026-12-07 規則変更なし：test_audience_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、商品を業務で使うとき、利用申請を提出できる.md",
@@ -4495,48 +4387,46 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用申請**では、共同利用と個人利用を区別する。""",
         purpose=r"""誰にどの環境で利用を許すかを、提供者が目的と照らして判断するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**プロジェクト**と**環境**を指定する。対象はプロジェクト全員または本人。所属チームがない場合は個人ワークスペースから本人として申請する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.principalTest",),
-                        observation=r"""個人の利用権は別人・共有キー・無人実行に引き継がれない。""",
+            Policy(
+                "AC-01",
+                r"""**プロジェクト**と**環境**を指定する。対象はプロジェクト全員または本人。所属チームがない場合は個人ワークスペースから本人として申請する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.principalTest",),
+                        r"""個人の利用権は別人・共有キー・無人実行に引き継がれない。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.scopeTest",),
-                        observation=r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
+            Policy(
+                "AC-03",
+                r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.scopeTest",),
+                        r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_personal_workspace_solicits_and_uses_a_single_api",),
-                        observation=r"""個人ワークスペースと申請画面での入力を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_personal_workspace_solicits_and_uses_a_single_api",),
+                        r"""個人ワークスペースと申請画面での入力を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""商品詳細の「利用申請へ進む」から専用画面に進み、利用目的と環境別の必須項目を入力する。同じ商品・プロジェクト・申請対象・環境が承認待ちまたは利用中なら、申請ボタンを隠して状態を表示する。別の対象は引き続き選べる。送信後は「自分の申請」で状態を確認する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow", "test_application_status_by_target"),
-                        observation=r"""個人ワークスペースと申請画面での入力を確認する。""",
+            Policy(
+                "AC-02",
+                r"""商品詳細の「利用申請へ進む」から専用画面に進み、利用目的と環境別の必須項目を入力する。同じ商品・プロジェクト・申請対象・環境が承認待ちまたは利用中なら、申請ボタンを隠して状態を表示する。別の対象は引き続き選べる。送信後は「自分の申請」で状態を確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow", "test_application_status_by_target"),
+                        r"""個人ワークスペースと申請画面での入力を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
@@ -4546,6 +4436,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-25 #33 により申請画面が独立したため導線を更新した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -4553,7 +4445,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 停止・範囲外・キー失効が重なる場合の判定を検査する。商品・プロジェクト・環境と取消履歴を独立して照合する。
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
 - 2026-12-05 AC-02 規則変更なし：詳細と申請画面で、既存の重複防止規則に合わせて申請状態を表示する。
-- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。""",
+- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-07 規則変更なし：test_entitlement_policy、test_grant_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、商品情報を修正するとき、入力欄のエラーを確認して編集を再開できる.md",
@@ -4562,43 +4455,41 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""提供者はポータルの入力欄で商品名や接続先を編集し、利用者は申請理由を入力する。""",
         purpose=r"""入力した情報を保ち、修正箇所を特定して操作を続けるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""商品登録で入力エラーが生じたら原因の欄に理由を表示し、同じ利用者が再ログインした場合も編集を続けられる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_editor_keeps_input_on_error_and_session_expiry",),
-                        observation=r"""表示のみ：識別名のエラー、フォーカス、再ログイン後の商品名をブラウザーで確認する。""",
+            Policy(
+                "AC-01",
+                r"""商品登録で入力エラーが生じたら原因の欄に理由を表示し、同じ利用者が再ログインした場合も編集を続けられる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_editor_keeps_input_on_error_and_session_expiry",),
+                        r"""表示のみ：識別名のエラー、フォーカス、再ログイン後の商品名をブラウザーで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""申請を取り下げる前に理由を入力し、確認を取り消した場合は入力を保持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_withdraw_pending",),
-                        observation=r"""表示のみ：キーボードで空欄を特定し、確認を取り消した後の理由を観測する。""",
+            Policy(
+                "AC-02",
+                r"""申請を取り下げる前に理由を入力し、確認を取り消した場合は入力を保持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_pending",),
+                        r"""表示のみ：キーボードで空欄を特定し、確認を取り消した後の理由を観測する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""提供者は仕様変更で終了する利用権と承認待ち申請の件数を確認してから保存する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_owner_sees_counts_for_edit",),
-                        observation=r"""表示のみ：提供者の商品詳細に環境別の件数が含まれることを確認する。""",
+            Policy(
+                "AC-03",
+                r"""提供者は仕様変更で終了する利用権と承認待ち申請の件数を確認してから保存する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_owner_sees_counts_for_edit",),
+                        r"""表示のみ：提供者の商品詳細に環境別の件数が含まれることを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`
@@ -4606,6 +4497,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_withdraw_pending でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 カタログに載せる利用権状態が表示ページと本人の閲覧範囲に限定されることを確認する。
 
@@ -4625,26 +4518,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""運営へ個別に相談したい利用者は、ナビゲーションから問い合わせ画面を開く。""",
         purpose=r"""チャットを経由せず、その場で相談を送り、同じ画面で回答を確認できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""「自分の問い合わせ」に本文を入力して送信できるフォームを設ける。受付後は受付番号と最新の履歴を表示する。応答を受け取れなかった場合は本文を保持し、同じ内容を再送しても重複登録しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.inquiryTest",),
-                        observation=r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
+            Policy(
+                "AC-01",
+                r"""「自分の問い合わせ」に本文を入力して送信できるフォームを設ける。受付後は受付番号と最新の履歴を表示する。応答を受け取れなかった場合は本文を保持し、同じ内容を再送しても重複登録しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.inquiryTest",),
+                        r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_submit_from_inquiries", "test_retry_reuses_pending_inquiry_id"),
-                        observation=r"""応答喪失時の入力保持と同じ受付番号の再送を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_submit_from_inquiries", "test_retry_reuses_pending_inquiry_id"),
+                        r"""応答喪失時の入力保持と同じ受付番号の再送を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `submitted.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `submitted.png`
 - 受入テスト `packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
@@ -4659,7 +4550,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
-- 2026-12-05 新しい問い合わせをキャンセルして開き直すと本文が空になり、送信後は一覧で受付番号を確認できる。""",
+- 2026-12-05 新しい問い合わせをキャンセルして開き直すと本文が空になり、送信後は一覧で受付番号を確認できる。
+- 2026-12-07 規則変更なし：test_private_inquiry_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、操作結果バナーを確認したとき、操作結果バナーを閉じることができる.md",
@@ -4668,21 +4560,19 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""ポータルは、保存や更新の後に**操作結果バナー**を出す。""",
         purpose=r"""結果を読んだ利用者が、入力を中断せずに次の作業へ進めるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ログイン前後の共通バナーは成功とエラーのどちらにも右端に「×」を表示する。利用者がクリックまたはキーボードで閉じると、その結果だけが消える。入力中の値は保たれ、次の操作結果は再び表示される。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_dismiss_current_notice",),
-                        observation=r"""ログイン状態と結果種別ごとに、閉じた後と次の結果の表示を確かめる。""",
+            Policy(
+                "AC-01",
+                r"""ログイン前後の共通バナーは成功とエラーのどちらにも右端に「×」を表示する。利用者がクリックまたはキーボードで閉じると、その結果だけが消える。入力中の値は保たれ、次の操作結果は再び表示される。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_dismiss_current_notice",),
+                        r"""ログイン状態と結果種別ごとに、閉じた後と次の結果の表示を確かめる。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_dismiss_current_notice`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_dismiss_current_notice`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_profile_management` / `dismissible-notice.png`
 
 ### 変更履歴
@@ -4698,30 +4588,28 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**アプリ認証**では人とアプリを識別する。""",
         purpose=r"""利用者に許された範囲でアプリが操作し、実行した本人をたどれるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""クライアントID・シークレットと利用者のCognitoアクセストークンで短期トークンを取得する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("exchange.exchangeTest",),
-                        observation=r"""利用者資格の有無とシークレット更新後の交換を照合する。""",
+            Policy(
+                "AC-01",
+                r"""クライアントID・シークレットと利用者のCognitoアクセストークンで短期トークンを取得する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("exchange.exchangeTest",),
+                        r"""利用者資格の有無とシークレット更新後の交換を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_credentials_console",
                             "test_client_tokens_reach_https",
                             "test_issue_use_and_retire_credentials",
                         ),
-                        observation=r"""アプリが取得した資格情報で上流を呼べることを確認する。""",
+                        r"""アプリが取得した資格情報で上流を呼べることを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `app-personal` `app-for-members`
@@ -4729,6 +4617,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""アプリの資格だけで利用者本人として実行する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
+- 2026-12-07 規則変更なし：共通試験test_credentials_consoleで秘密の表示が閉じたことを確認してから失効操作の画面例を取得する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 発行操作に対応する認証方式の条件別の実行結果を証跡に求める。
@@ -4739,7 +4631,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-02 試験で利用者本人の照会の成功を待ってから、認証情報の発行・更新・失効を操作する。
 - 2026-12-04 受入テスト「credentials_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
-- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。""",
+- 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-07 規則変更なし：test_exchange_contract が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、用途に合う商品を探すとき、カタログを検索できる.md",
@@ -4748,37 +4641,35 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用者**が使う名称と提供者が付けた商品名は異なる場合がある。""",
         purpose=r"""「両替」と入力した人も、為替を扱うAPIを見つけられるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**カタログ**では**ハイブリッド検索**を使う。環境で絞り込み、用途・提供元・仕様を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
+            Policy(
+                "AC-01",
+                r"""**カタログ**では**ハイブリッド検索**を使う。環境で絞り込み、用途・提供元・仕様を確認できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_large_catalog", "test_catalog_displays_matching_product"),
-                        observation=r"""検索順位・環境による絞り込み・ページ表示を実データで確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_large_catalog", "test_catalog_displays_matching_product"),
+                        r"""検索順位・環境による絞り込み・ページ表示を実データで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_large_catalog", "test_catalog_page_transfer"),
-                        observation=r"""表示のみ：検索操作、ページの行数、表示対象に限定した取得を確認する。""",
+            Policy(
+                "AC-02",
+                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_large_catalog", "test_catalog_page_transfer"),
+                        r"""表示のみ：検索操作、ページの行数、表示対象に限定した取得を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
@@ -4796,7 +4687,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 検索条件とページのURL復元、キーボード操作、狭幅での主要列の表示を確認する。
 - 2026-12-05 規則変更なし：検索結果から商品詳細を開き、一覧リンクで同じ検索条件に戻ることを検証する。
 - 2026-12-05 規則変更なし：カタログの表示確認に、390px幅で左の分類をキーボードで開閉する操作を加えた。
-- 2026-12-05 カタログのキーワード常時表示、Enter検索、件数切替とスマートフォンの比較表示を検証する。""",
+- 2026-12-05 カタログのキーワード常時表示、Enter検索、件数切替とスマートフォンの比較表示を検証する。
+- 2026-12-07 規則変更なし：test_audience_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、自分のAPI呼び出しを調べるとき、本人のアクセスログを確認できる.md",
@@ -4805,26 +4697,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""同じプロジェクトの複数の人が同じ商品を呼び出す。""",
         purpose=r"""本人が失敗した呼び出しを特定できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""「アクセスログ」の一覧・詳細・ダウンロードはログインした本人の呼び出しに限定する。管理者がこの画面を開いた場合も本人の範囲を適用する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.personalLogTest",),
-                        observation=r"""本人画面は管理権限があっても本人の記録だけを返す。""",
+            Policy(
+                "AC-01",
+                r"""「アクセスログ」の一覧・詳細・ダウンロードはログインした本人の呼び出しに限定する。管理者がこの画面を開いた場合も本人の範囲を適用する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audit.personalLogTest",),
+                        r"""本人画面は管理権限があっても本人の記録だけを返す。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_access_log_scopes", "test_access_log_detail_and_support"),
-                        observation=r"""本人スコープが一覧・詳細・ダウンロードすべてに効くことを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_access_log_scopes", "test_access_log_detail_and_support"),
+                        r"""本人スコープが一覧・詳細・ダウンロードすべてに効くことを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`
 
@@ -4836,7 +4726,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 権限の異なる閲覧者が続けて監査ログを照会する場合を検査する。
 - 2026-12-02 本人のログ詳細の全項目と相談の操作を狭い画面でも確認する。
-- 2026-12-05 個人メニューの追加後も、1366・390・320px幅でアクセスログ表が画面高の70%以上を占めることを照合する。""",
+- 2026-12-05 個人メニューの追加後も、1366・390・320px幅でアクセスログ表が画面高の70%以上を占めることを照合する。
+- 2026-12-07 規則変更なし：test_log_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="利用者は、通知から対応を始めるとき、承認依頼と問い合わせを同じボードで処理できる.md",
@@ -4848,124 +4739,122 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 承認依頼と問い合わせは別々の画面に届くため、自分の判断が必要なものを探すのに複数の画面を開いていた。""",
         purpose=r"""通知から一度で対応事項を見渡し、その場で現在の段階を処理できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_notification_task_board",),
-                        observation=r"""表示のみ：既存の承認・回答操作をボードから実行し、保存結果を再読込した列と画面画像で確認する。""",
+            Policy(
+                "AC-01",
+                r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_notification_task_board",),
+                        r"""表示のみ：既存の承認・回答操作をボードから実行し、保存結果を再読込した列と画面画像で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""完了列には本人が手動で最終承認または却下した申請を表示する。途中の段階承認は判断履歴に表示する。他の人の判断、システムの自動承認、審査以外の操作は表示対象から除く。同じ版からの承認は一度だけ確定する。監査を保存できなければ判断も取り消す。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=(
+            Policy(
+                "AC-02",
+                r"""完了列には本人が手動で最終承認または却下した申請を表示する。途中の段階承認は判断履歴に表示する。他の人の判断、システムの自動承認、審査以外の操作は表示対象から除く。同じ版からの承認は一度だけ確定する。監査を保存できなければ判断も取り消す。""",
+                (
+                    Observation(
+                        "Quint",
+                        (
                             "task_reviews.personalReviewsTest",
                             "task_reviews.concurrentTabsTest",
                             "task_reviews.intermediateTest",
                         ),
-                        observation=r"""二人の操作を交互に記録・閲覧し、本人の手動審査だけが完了履歴に残ることを照合する。""",
+                        r"""二人の操作を交互に記録・閲覧し、本人の手動審査だけが完了履歴に残ることを照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""タスクの入口で自分の対応待ちを表示し、隣から自分の申請へ移動できる。通知ベルと通知一覧では未読と本人が処理できるタスクの件数を別々に表示する。要対応のリンクは同じ担当条件をボードに引き継ぐ。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_notification_task_board",),
-                        observation=r"""表示のみ：ブラウザーで入口と遷移後の表示を照合する。""",
+            Policy(
+                "AC-03",
+                r"""タスクの入口で自分の対応待ちを表示し、隣から自分の申請へ移動できる。通知ベルと通知一覧では未読と本人が処理できるタスクの件数を別々に表示する。要対応のリンクは同じ担当条件をボードに引き継ぐ。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_notification_task_board",),
+                        r"""表示のみ：ブラウザーで入口と遷移後の表示を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""同じ受付番号への回答は一度だけ確定する。同時回答で古い版を更新した管理者には競合を返す。確定後に同じ回答を再送しても回答日時と版を維持し、異なる回答は拒否する。ボードは未回答と回答済みの各ページを同じ時点で取得する。回答と監査を同時に確定し、競合応答を受けた画面はカードを取り直す。通信失敗時は入力を保持して再試行できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.retryTest",),
-                        observation=r"""再送時の回答と応答、および受付番号が表示される列をAPIで照合する。""",
+            Policy(
+                "AC-04",
+                r"""同じ受付番号への回答は一度だけ確定する。同時回答で古い版を更新した管理者には競合を返す。確定後に同じ回答を再送しても回答日時と版を維持し、異なる回答は拒否する。ボードは未回答と回答済みの各ページを同じ時点で取得する。回答と監査を同時に確定し、競合応答を受けた画面はカードを取り直す。通信失敗時は入力を保持して再試行できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.retryTest",),
+                        r"""再送時の回答と応答、および受付番号が表示される列をAPIで照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""プロジェクト宛ての利用・公開審査では、現在の段階を審査できる所属者の中から担当者を設定・変更・解除できる。未割当、自分の担当、他の所属者の担当、個人宛てを区別する。担当を設定した段階はその人だけが判断できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("taskassignment.handoffTest",),
-                        observation=r"""所属外・申請者・古い版を拒否し、担当変更後の承認者と未割当への復帰を両方の申請で照合する。""",
+            Policy(
+                "AC-05",
+                r"""プロジェクト宛ての利用・公開審査では、現在の段階を審査できる所属者の中から担当者を設定・変更・解除できる。未割当、自分の担当、他の所属者の担当、個人宛てを区別する。担当を設定した段階はその人だけが判断できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("taskassignment.handoffTest",),
+                        r"""所属外・申請者・古い版を拒否し、担当変更後の承認者と未割当への復帰を両方の申請で照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""問い合わせへの新しい回答は利用者確認待ちに移す。問い合わせた本人だけが回答を確認して完了できる。確認済みの再送は同じ結果を返す。導入前の回答済みの問い合わせは完了として扱う。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.confirmationTest",),
-                        observation=r"""未回答・第三者の確認を拒否し、本人の確認と再送で完了を維持する。""",
+            Policy(
+                "AC-06",
+                r"""問い合わせへの新しい回答は利用者確認待ちに移す。問い合わせた本人だけが回答を確認して完了できる。確認済みの再送は同じ結果を返す。導入前の回答済みの問い合わせは完了として扱う。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.confirmationTest",),
+                        r"""未回答・第三者の確認を拒否し、本人の確認と再送で完了を維持する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-07",
-                predicate=r"""各列のカードは種別と概要を表示し、クリックまたはキーボードで選ぶと一件の詳細を開く。詳細では担当者や判断履歴を確認できる。一覧には申請者・受付からの経過を表示し、受付番号は詳細で確認する。空の列は件数付きの状態ボタンから開ける。利用申請には商品名より先に申請元と環境を表示する。詳細画面やブラウザーの「戻る」で、元の絞り込み・各列のページ・カードの画面内位置とフォーカスを復元する。「担当者を変更」は幅390pxと1280pxのどちらでも画面内に一行で表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_compact_task_board", "test_assign_review_from_board"),
-                        observation=r"""表示のみ：担当者変更の位置と文字の折り返し、詳細画面で引き継いだ後の表示をブラウザーで照合する。""",
+            Policy(
+                "AC-07",
+                r"""各列のカードは種別と概要を表示し、クリックまたはキーボードで選ぶと一件の詳細を開く。詳細では担当者や判断履歴を確認できる。一覧には申請者・受付からの経過を表示し、受付番号は詳細で確認する。空の列は件数付きの状態ボタンから開ける。利用申請には商品名より先に申請元と環境を表示する。詳細画面やブラウザーの「戻る」で、元の絞り込み・各列のページ・カードの画面内位置とフォーカスを復元する。「担当者を変更」は幅390pxと1280pxのどちらでも画面内に一行で表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_compact_task_board", "test_assign_review_from_board"),
+                        r"""表示のみ：担当者変更の位置と文字の折り返し、詳細画面で引き継いだ後の表示をブラウザーで照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-08",
-                predicate=r"""確認待ちの総件数を表示する。未回答、確認待ち、完了の各列を独立してページ送りし、完了履歴が増えても確認待ちは初期表示に残る。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_confirmation_page_boundary",),
-                        observation=r"""表示のみ：完了履歴の次ページへの移動と本人の回答確認後に、件数と受付番号を照合する。""",
+            Policy(
+                "AC-08",
+                r"""確認待ちの総件数を表示する。未回答、確認待ち、完了の各列を独立してページ送りし、完了履歴が増えても確認待ちは初期表示に残る。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_confirmation_page_boundary",),
+                        r"""表示のみ：完了履歴の次ページへの移動と本人の回答確認後に、件数と受付番号を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-09",
-                predicate=r"""タスク詳細のURLはタスクキーで一件を指定する。キー・件名・絶対URLをまとめてコピーできる。受信者が直接開くと、自分の閲覧範囲にあるタスクの詳細を表示する。審査段階のキーは担当変更と判断後も維持し、再申請は区別する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_notification_task_board",),
-                        observation=r"""表示のみ：共有した問い合わせを別の利用者がログイン後に直接開き、コピーした件名・キーとURLを照合する。""",
+            Policy(
+                "AC-09",
+                r"""タスク詳細のURLはタスクキーで一件を指定する。キー・件名・絶対URLをまとめてコピーできる。受信者が直接開くと、自分の閲覧範囲にあるタスクの詳細を表示する。審査段階のキーは担当変更と判断後も維持し、再申請は区別する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_notification_task_board",),
+                        r"""表示のみ：共有した問い合わせを別の利用者がログイン後に直接開き、コピーした件名・キーとURLを照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-10",
-                predicate=r"""状態ごとに現在のページに表示できる件数を示し、状態を一つ選んでその列に絞れる。審査では宛先と組み合わせて絞り込み、カードから段階と担当を確認できる。列のページ送り、詳細からの復帰、回答確認後も選んだ状態を維持する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_assigned_review_scope", "test_confirmation_page_boundary"),
-                        observation=r"""表示のみ：同僚と自分の審査を区別し、スマートフォンで完了の2ページ目から詳細を往復して件数・状態・フォーカスを照合する。""",
+            Policy(
+                "AC-10",
+                r"""状態ごとに現在のページに表示できる件数を示し、状態を一つ選んでその列に絞れる。審査では宛先と組み合わせて絞り込み、カードから段階と担当を確認できる。列のページ送り、詳細からの復帰、回答確認後も選んだ状態を維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_assigned_review_scope", "test_confirmation_page_boundary"),
+                        r"""表示のみ：同僚と自分の審査を区別し、スマートフォンで完了の2ページ目から詳細を往復して件数・状態・フォーカスを照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 - 受入テスト `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 
@@ -5039,7 +4928,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 規則変更なし：タスク詳細先頭のリンクで、元の絞り込み・ページ・カードのフォーカスに戻ることを検証する。
 - 2026-12-05 AC-07 規則変更なし：カードの情報量と空の列を減らし、通知起点の戻り先と詳細の受付番号を検証する。
 - 2026-12-05 通知ベル・通知一覧の要対応件数と、担当・処理状態を引き継いだボードを検証する。
-- 2026-12-05 受入テスト「test_task_detail_history」を更新し、公開審査の参照画面から戻った後も、選択したタスクと起点を復元する。""",
+- 2026-12-05 受入テスト「test_task_detail_history」を更新し、公開審査の参照画面から戻った後も、選択したタスクと起点を復元する。
+- 2026-12-07 規則変更なし：test_personal_review_history、test_private_inquiry_history、test_project_task_assignment が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、APIを出品するとき、下書きを登録できる.md",
@@ -5048,72 +4938,67 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**提供者**は、接続先と仕様を用意する。""",
         purpose=r"""接続情報と操作仕様を確認してから社内に公開するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**API**を登録する。**下書き**には環境別の接続先と**OpenAPI**を保存する。登録先の提供プロジェクトに権限を持つ場合だけ登録できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.registerTest",),
-                        observation=r"""登録先の提供プロジェクトに権限を持つ場合だけ登録できる。""",
+            Policy(
+                "AC-01",
+                r"""**API**を登録する。**下書き**には環境別の接続先と**OpenAPI**を保存する。登録先の提供プロジェクトに権限を持つ場合だけ登録できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.registerTest",),
+                        r"""登録先の提供プロジェクトに権限を持つ場合だけ登録できる。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("products.editTest",),
-                        observation=r"""文言変更と構造変更の後の公開状態・付与済みの権利を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("products.editTest",),
+                        r"""文言変更と構造変更の後の公開状態・付与済みの権利を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow",),
-                        observation=r"""接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。""",
-                    ),
-                ),
-            ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""提供チームは委任された環境別の接続先を選ぶ。Lambdaには呼び出し情報を渡し、HTTPSでは必要に応じてSecrets Managerの接続先用Bearerを使う。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_lambda_adapter", "test_https_adapter"),
-                        observation=r"""接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow",),
+                        r"""接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""提供チームは環境ごとに委任された接続先名を選ぶか、外部APIの公開HTTPSベースURLを指定する。公開URLは登録時に保存し、公開承認時と呼び出し時に公開IPだけに接続する。外部APIにポータルの資格情報と所属情報は送らない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("publictargets.destinationTest",),
-                        observation=r"""公開URLの保存、公開確認、指定先への転送と内部IP解決時の拒否を照合する。""",
-                    ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_save_public_destination",),
-                        observation=r"""入力した環境別URLを再編集画面で確認する。""",
+            Policy(
+                "AC-02",
+                r"""提供チームは委任された環境別の接続先を選ぶ。Lambdaには呼び出し情報を渡し、HTTPSでは必要に応じてSecrets Managerの接続先用Bearerを使う。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_lambda_adapter", "test_https_adapter"),
+                        r"""接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""提供者は登録画面でAPI名を入力する。未入力または空白だけで保存や公開申請を選ぶと、API名の欄に入力を促す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_save_public_destination",
-                            "test_create_requires_product_identifier",
-                        ),
-                        observation=r"""表示のみ：必須の表示、入力欄へのフォーカス、保存前のエラーを確認する。""",
+            Policy(
+                "AC-03",
+                r"""提供チームは環境ごとに委任された接続先名を選ぶか、外部APIの公開HTTPSベースURLを指定する。公開URLは登録時に保存し、公開承認時と呼び出し時に公開IPだけに接続する。外部APIにポータルの資格情報と所属情報は送らない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("publictargets.destinationTest",),
+                        r"""公開URLの保存、公開確認、指定先への転送と内部IP解決時の拒否を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_save_public_destination",),
+                        r"""入力した環境別URLを再編集画面で確認する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-04",
+                r"""提供者は登録画面でAPI名を入力する。未入力または空白だけで保存や公開申請を選ぶと、API名の欄に入力を促す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_save_public_destination", "test_create_requires_product_identifier"),
+                        r"""表示のみ：必須の表示、入力欄へのフォーカス、保存前のエラーを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_create_requires_product_identifier`
@@ -5132,6 +5017,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -5156,7 +5043,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit、test_product_history、test_public_destination が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、アクセストークンの期限を制限するとき、有効期間を短縮できる.md",
@@ -5165,26 +5053,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""提供者、上位部署、所属部署、プロジェクトが異なる上限を定める場合がある。""",
         purpose=r"""複数の管理主体が設けた制限を同時に守るため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供者はAPI単位、リーダーは担当部署・プロジェクト単位で上限を設定する。兼務・複数APIを含めて最短値を使い、短縮後は発行済みトークンにも次回呼び出しから適用する。本人のログイン資格の残り時間も超えない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.lifetimeTest",),
-                        observation=r"""実行時点の最短の上限に達した瞬間から拒否する。""",
+            Policy(
+                "AC-01",
+                r"""提供者はAPI単位、リーダーは担当部署・プロジェクト単位で上限を設定する。兼務・複数APIを含めて最短値を使い、短縮後は発行済みトークンにも次回呼び出しから適用する。本人のログイン資格の残り時間も超えない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.lifetimeTest",),
+                        r"""実行時点の最短の上限に達した瞬間から拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_provider_shortens_token_lifetime", "test_nested_token_lifetime"),
-                        observation=r"""部署階層とログイン期限を実際のトークンに反映することを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_provider_shortens_token_lifetime", "test_nested_token_lifetime"),
+                        r"""部署階層とログイン期限を実際のトークンに反映することを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_shortens_token_lifetime` / `api-limit.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_shortens_token_lifetime` / `api-limit.png`
 - 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""後から設定した長い上限で短い上限を上書きする方法は採用しない。
@@ -5193,7 +5079,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
-- 2026-11-29 シークレット更新後に旧世代による再試行が拒否されることを検査する。""",
+- 2026-11-29 シークレット更新後に旧世代による再試行が拒否されることを検査する。
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、下書きの接続を確認したとき、商品を公開できる.md",
@@ -5202,57 +5089,57 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**商品**には複数の操作がある。""",
         purpose=r"""利用者が接続可能なAPIを選び、申請前に用途と仕様を判断できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者が定めた全段階の承認と接続確認の成功後にカタログへ掲載する。正規化したOpenAPI定義は内部参照のみ、500 KB以内とし、名称・説明・全操作を取り込む。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("products.editTest",),
-                        observation=r"""文言変更と構造変更の後の公開状態・付与済みの権利を照合する。""",
+            Policy(
+                "AC-01",
+                r"""管理者が定めた全段階の承認と接続確認の成功後にカタログへ掲載する。正規化したOpenAPI定義は内部参照のみ、500 KB以内とし、名称・説明・全操作を取り込む。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("products.editTest",),
+                        r"""文言変更と構造変更の後の公開状態・付与済みの権利を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_user_flow",
                             "test_failed_probe_keeps_draft",
+                            "test_publication_transaction_can_retry_after_failure",
                             "test_cognito_browser",
                             "test_registration_validation",
                         ),
-                        observation=r"""接続確認の失敗とOpenAPI形式・サイズの受入条件を実装で検証する。""",
+                        r"""接続確認の失敗とOpenAPI形式・サイズの受入条件を実装で検証する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""商品編集画面でOpenAPI 3.0・3.1・3.2のYAMLまたはJSONを選ぶと検証結果を表示する。正常なJSONは編集可能なYAMLに変換する。構文違反は行・列、スキーマ違反や未定義参照は該当箇所と理由を表示し、修正するまで保存できない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_check_definition_before_publication", "test_definition_preview"),
-                        observation=r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。""",
+            Policy(
+                "AC-02",
+                r"""商品編集画面でOpenAPI 3.0・3.1・3.2のYAMLまたはJSONを選ぶと検証結果を表示する。正常なJSONは編集可能なYAMLに変換する。構文違反は行・列、スキーマ違反や未定義参照は該当箇所と理由を表示し、修正するまで保存できない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_check_definition_before_publication", "test_definition_preview"),
+                        r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""商品の登録・更新では、各操作のパス・クエリの入力と本文の各メディアタイプに、スキーマに適合する明示的な入力例を必要とする。入力がない操作はそのまま登録できる。例の不足や不適合を選択時と保存時に示し、既存の定義を保持する。入力形式にかかわらず保存先と再編集用の定義はYAMLに統一する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("definition.saveTest",),
-                        observation=r"""JSONとYAMLの登録・更新で入力例の検証結果と保存済み定義を照合する。""",
+            Policy(
+                "AC-03",
+                r"""商品の登録・更新では、各操作のパス・クエリの入力と本文の各メディアタイプに、スキーマに適合する明示的な入力例を必要とする。入力がない操作はそのまま登録できる。例の不足や不適合を選択時と保存時に示し、既存の定義を保持する。入力形式にかかわらず保存先と再編集用の定義はYAMLに統一する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("definition.saveTest",),
+                        r"""JSONとYAMLの登録・更新で入力例の検証結果と保存済み定義を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_request_body_examples",),
-                        observation=r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_request_body_examples",),
+                        r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_product_offers.py::test_publication_transaction_can_retry_after_failure`　必須条件 `publication.approve` `release` `publish`
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
@@ -5272,6 +5159,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 公開承認の審査・仕様版・掲載の各書込み後に障害を注入し、全表の変更が戻り、同じ承認を再送して一度だけ公開できることを検証する。
+
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -5287,7 +5176,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 接続試験に失敗した下書きの検証先を提供者向けAPIに合わせた。
 - 2026-12-05 AC-01 規則変更なし：サンプルAPIの環境直下で接続確認が成功し、307を受けた審査を復旧後に再試行できることを検証する。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
-- 2026-12-05 AC-01 規則変更なし：再公開時の署名付きHEADで307を受けたとき、同じ申請と旧版を保ち、復旧後に利用者が更新済みのスキーマを取得できることを検証する。""",
+- 2026-12-05 AC-01 規則変更なし：再公開時の署名付きHEADで307を受けたとき、同じ申請と旧版を保ち、復旧後に利用者が更新済みのスキーマを取得できることを検証する。
+- 2026-12-07 規則変更なし：test_definition_save、test_product_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用上限に達したとき、通知または利用停止を適用できる.md",
@@ -5296,42 +5186,40 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用上限**はAPI・プロジェクト・環境の組み合わせごとに設定する。""",
         purpose=r"""過剰な利用を知らせ、必要な場合だけ次の期間まで利用を抑えるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者と提供者が通知のみ、または通知と停止を選ぶ。UTCの固定区間で転送前に計数し、到達時に1回通知する。停止時は次の呼び出しから429を返し、期間変更時に再開する。設定変更時は件数をリセットする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("quota.notifyTest",),
-                        observation=r"""通知のみでは3件目も通り、停止への再設定後に件数をリセットする。""",
+            Policy(
+                "AC-01",
+                r"""管理者と提供者が通知のみ、または通知と停止を選ぶ。UTCの固定区間で転送前に計数し、到達時に1回通知する。停止時は次の呼び出しから429を返し、期間変更時に再開する。設定変更時は件数をリセットする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("quota.notifyTest",),
+                        r"""通知のみでは3件目も通り、停止への再設定後に件数をリセットする。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("quota.thresholdTest",),
-                        observation=r"""上限到達時の一度の通知と、次期間の再開を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("quota.thresholdTest",),
+                        r"""上限到達時の一度の通知と、次期間の再開を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_governance_console", "test_alert_window_and_access_logs"),
-                        observation=r"""並行呼び出し時の計数と通知のみの設定をDBで確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_governance_console", "test_alert_window_and_access_logs"),
+                        r"""並行呼び出し時の計数と通知のみの設定をDBで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""提供者は商品・環境単位で持続レートとバーストを設定できる。上流に届く前に全プロジェクトの予約を合算し、枠が尽きると429と再試行可能秒数を返す。プロジェクト別件数制限とも併用できる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("upstreamquota.sharedTest",),
-                        observation=r"""異なるプロジェクトがバーストを共有し、拒否後に時間が進むと再び予約できる。""",
+            Policy(
+                "AC-02",
+                r"""提供者は商品・環境単位で持続レートとバーストを設定できる。上流に届く前に全プロジェクトの予約を合算し、枠が尽きると429と再試行可能秒数を返す。プロジェクト別件数制限とも併用できる。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("upstreamquota.sharedTest",),
+                        r"""異なるプロジェクトがバーストを共有し、拒否後に時間が進むと再び予約できる。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 公開操作 `portal/configureTrafficLimit` → `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 公開操作 `portal/trafficLimits` → `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_atomic_traffic_reservations`
@@ -5346,6 +5234,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 競合する予約の順序、通知のみの継続、設定変更後の件数を照合する。
@@ -5359,7 +5249,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 共有の受入試験で、メトリクスが示した時間帯からログを開いて既存の業務手順を検証する。
 - 2026-12-05 招待・通知・ルール設定を専用画面で開き、キャンセルから戻って同じ操作を完了できることを受入テストで確認する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_shared_traffic_history、test_threshold_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用条件で申請者の属性を指定したとき、利用申請を自動承認できる.md",
@@ -5368,34 +5259,34 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**自動承認**は、同じ部署や役職からの申請に適用できる。条件に合う利用者から、同じ条件の申請が繰り返される。""",
         purpose=r"""明示した属性に該当する申請の待ち時間を減らすため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""申請者の部署または役職と提供者の指定条件を照合する。属性条件に一致しない申請は手動で判断する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("automatic.autoTest",),
-                        observation=r"""属性による自動承認と、自動経路でも規約同意を必要とすることを照合する。""",
+            Policy(
+                "AC-01",
+                r"""申請者の部署または役職と提供者の指定条件を照合する。属性条件に一致しない申請は手動で判断する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("automatic.autoTest",),
+                        r"""属性による自動承認と、自動経路でも規約同意を必要とすることを照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_provider_policy_console",
                             "test_delegation_search_and_personal_isolation",
                         ),
-                        observation=r"""役職・部署の実データと個人・プロジェクトの申請を照合する。""",
+                        r"""役職・部署の実データと個人・プロジェクトの申請を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `auto-approved.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `auto-approved.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`""",
         rejected=r"""属性を確認せず一律に自動承認する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_provider_policy_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -5405,7 +5296,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 受入テスト「provider_policy_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「provider_policy_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
-- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。""",
+- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
+- 2026-12-07 規則変更なし：test_automatic_decisions が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用権を終了するとき、利用権を取り消すことができる.md",
@@ -5414,35 +5306,36 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用権**には明示的な終了が必要になる。""",
         purpose=r"""承認の前提が失われた後にAPIが呼び出されることを防ぐため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""取り消し後は次の呼び出しから拒否し、接続先へ転送しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.lifecycleTest",),
-                        observation=r"""承認、掲載停止、権限取消の区別を実際の転送回数で照合する。""",
+            Policy(
+                "AC-01",
+                r"""取り消し後は次の呼び出しから拒否し、接続先へ転送しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.lifecycleTest",),
+                        r"""承認、掲載停止、権限取消の区別を実際の転送回数で照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow",),
-                        observation=r"""取消済みの権利を使用して上流が呼ばれないことを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow",),
+                        r"""取消済みの権利を使用して上流が呼ばれないことを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `08-revoked.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `08-revoked.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`""",
         rejected=r"""発行済みの認証情報が失効するまで呼び出しを許す方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。
-- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。""",
+- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-07 規則変更なし：test_grant_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用申請に複数の判断が必要なとき、承認順を設定できる.md",
@@ -5451,31 +5344,31 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**承認順**を環境に合わせて設定する。""",
         purpose=r"""所属部署の確認を経てから提供者が本番利用を許可できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**所属部署**または**上位部署**のリーダーから提供者に回す順序や、特定部署を含む個別の段階を選べる。すべての段階を経て利用権を付与する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("review.orderedTest",),
-                        observation=r"""部署承認の前後で承認担当と呼び出しの可否が変わる。""",
+            Policy(
+                "AC-01",
+                r"""**所属部署**または**上位部署**のリーダーから提供者に回す順序や、特定部署を含む個別の段階を選べる。すべての段階を経て利用権を付与する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("review.orderedTest",),
+                        r"""部署承認の前後で承認担当と呼び出しの可否が変わる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_ordered_review", "test_three_environments_and_ordered_reviews"),
-                        observation=r"""カスタム段階の順序と判断者を実際の申請履歴に照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_ordered_review", "test_three_environments_and_ordered_reviews"),
+                        r"""カスタム段階の順序と判断者を実際の申請履歴に照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_ordered_review` / `approved.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_ordered_review` / `approved.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""途中の承認だけで利用権を付与する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_ordered_review でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -5485,7 +5378,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 規則変更なし：最終承認後の取消理由が空の場合と、確認画面で中止した場合に利用権が維持されることを確かめる。
 - 2026-12-04 受入テスト「ordered_review」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「ordered_review」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。""",
+- 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
+- 2026-12-07 規則変更なし：test_ordered_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用申請を受けたとき、承認または却下を決定できる.md",
@@ -5494,58 +5388,56 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**承認**には理由を伴う。""",
         purpose=r"""申請者が結果を理解し、必要に応じて目的や条件を見直せるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""承認または**却下**の理由を記録し、申請者に表示する。最終承認で申請対象の利用権を付与し、古い判断の再送を拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("review.orderedTest",),
-                        observation=r"""部署の承認に続いて提供者が承認するまで呼び出しを拒否する。""",
+            Policy(
+                "AC-01",
+                r"""承認または**却下**の理由を記録し、申請者に表示する。最終承認で申請対象の利用権を付与し、古い判断の再送を拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("review.orderedTest",),
+                        r"""部署の承認に続いて提供者が承認するまで呼び出しを拒否する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""却下・取下げ・取消の後に再申請でき、重複した承認は拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.reapplyTest",),
-                        observation=r"""却下・取下げ・取消の後に再申請でき、重複した承認は拒否する。""",
+            Policy(
+                "AC-02",
+                r"""却下・取下げ・取消の後に再申請でき、重複した承認は拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.reapplyTest",),
+                        r"""却下・取下げ・取消の後に再申請でき、重複した承認は拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow", "test_reapply"),
-                        observation=r"""古い版への判断の再送と承認・却下理由の保存を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow", "test_reapply"),
+                        r"""古い版への判断の再送と承認・却下理由の保存を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""提供者は担当商品の承認済み利用権を、プロジェクト・部署のリーダーは担当プロジェクト（配下を含む）に対する個人・共有の利用権と、担当組織に現在所属する人の個人専用利用権を管理画面で確認し、理由を付けて取り消せる。取消時に所属と版を再確認し、操作した人と対象を記録する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.manageGrantsTest",),
-                        observation=r"""担当する提供元または組織を持つリーダーが利用権管理画面を開ける。""",
+            Policy(
+                "AC-03",
+                r"""提供者は担当商品の承認済み利用権を、プロジェクト・部署のリーダーは担当プロジェクト（配下を含む）に対する個人・共有の利用権と、担当組織に現在所属する人の個人専用利用権を管理画面で確認し、理由を付けて取り消せる。取消時に所属と版を再確認し、操作した人と対象を記録する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.manageGrantsTest",),
+                        r"""担当する提供元または組織を持つリーダーが利用権管理画面を開ける。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("grantmanagement.managedTest",),
-                        observation=r"""提供者、各リーダー、一般の所属者について一覧に含む範囲と取消結果を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("grantmanagement.managedTest",),
+                        r"""提供者、各リーダー、一般の所属者について一覧に含む範囲と取消結果を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_membership_removed_after_listing", "test_user_flow"),
-                        observation=r"""所属解除後の取消拒否と管理画面からの取消後の呼び出し拒否を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_membership_removed_after_listing", "test_user_flow"),
+                        r"""所属解除後の取消拒否と管理画面からの取消後の呼び出し拒否を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `05-approved.png`
@@ -5562,6 +5454,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。部署・提供者・申請者の審査順と役割を型で区別する。
@@ -5572,7 +5466,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_grant_history、test_managed_grants、test_ordered_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、利用者の実行範囲を制限するとき、API操作を指定できる.md",
@@ -5581,29 +5476,27 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""同じAPIでも参照と更新で許可する利用者が異なる。""",
         purpose=r"""商品単位の承認より細かく、利用者ごとの操作を制御するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供者が利用者ごとにメソッドとパスを選ぶ。全解除で全操作を停止し、個別設定を解除すれば承認済みの範囲を継承する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("credentials.operationsTest",),
-                        observation=r"""利用者と認証情報の両方が許可した操作だけを実行する。""",
+            Policy(
+                "AC-01",
+                r"""提供者が利用者ごとにメソッドとパスを選ぶ。全解除で全操作を停止し、個別設定を解除すれば承認済みの範囲を継承する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("credentials.operationsTest",),
+                        r"""利用者と認証情報の両方が許可した操作だけを実行する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_person_operation_console",
                             "test_subscriber_operation_policy_is_scoped_and_resettable",
                         ),
-                        observation=r"""個別設定の全解除と承認済み範囲の継承を確認する。""",
+                        r"""個別設定の全解除と承認済み範囲の継承を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png`
 - 受入テスト `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/set_operations_api_apis__key__operation_policy_put` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/get_operations_api_apis__key__operation_policy_get` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
@@ -5612,6 +5505,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_person_operation_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 シークレット更新後に旧世代による再試行が拒否されることを検査する。
@@ -5619,7 +5514,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 ブラウザーの初期読込を待ってから、画面の表示と操作範囲を検証する。
 - 2026-12-04 受入テスト「person_operation_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「person_operation_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_person_operation_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_person_operation_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、商品の公開を申請したとき、承認の進捗を確認できる.md",
@@ -5630,26 +5526,26 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 関連するもう一方の業務は[承認の進捗](../index.md#req-030)を参照する。""",
         purpose=r"""提供者が審査待ちの商品を見分け、次に誰の判断が必要か確認するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供一覧に審査待ちと現在の担当を表示する。商品詳細には提出時の承認順と現在の段階番号を表示し、承認済み・承認待ち・未到達を区別する。却下と取り下げの後は、次に申請するときの承認順を示す。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_owner_sees_publication_progress",),
-                        observation=r"""表示のみ：商品詳細で同じ担当が複数回登場する場合の現在地と終了後の案内を確認する。""",
+            Policy(
+                "AC-01",
+                r"""提供一覧に審査待ちと現在の担当を表示する。商品詳細には提出時の承認順と現在の段階番号を表示し、承認済み・承認待ち・未到達を区別する。却下と取り下げの後は、次に申請するときの承認順を示す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_owner_sees_publication_progress",),
+                        r"""表示のみ：商品詳細で同じ担当が複数回登場する場合の現在地と終了後の案内を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_provider_inventory_distinguishes_listing_status`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`""",
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -5670,64 +5566,62 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**掲載内容**には、説明の修正と実行契約の変更がある。""",
         purpose=r"""説明の修正で利用を中断せず、接続先や仕様の変更時にはあらためて同意を得るため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""名称・説明の編集では利用権を引き継ぐ。OpenAPI・接続先・ベースパスを変えた場合は下書きに戻し、承認待ちを終了して利用権を取り消す。保存済み商品の提供元で判定し、他の提供元による編集を拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.assetOwnerTest",),
-                        observation=r"""保存済み商品の提供元で判定し、他の提供元による編集を拒否する。""",
+            Policy(
+                "AC-01",
+                r"""名称・説明の編集では利用権を引き継ぐ。OpenAPI・接続先・ベースパスを変えた場合は下書きに戻し、承認待ちを終了して利用権を取り消す。保存済み商品の提供元で判定し、他の提供元による編集を拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.assetOwnerTest",),
+                        r"""保存済み商品の提供元で判定し、他の提供元による編集を拒否する。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("products.editTest",),
-                        observation=r"""文言変更では承認済みの利用権を保持し、構造変更では取り消す。""",
-                    ),
-                ),
-            ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""構造変更で承認待ちの利用申請を終了する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("products.pendingEditTest",),
-                        observation=r"""構造変更で承認待ちの利用申請を終了する。""",
-                    ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_governance_console", "test_listing_revisions"),
-                        observation=r"""版や利用条件変更後のDBの権利と公開状態を確認する。""",
+                    Observation(
+                        "Quint",
+                        ("products.editTest",),
+                        r"""文言変更では承認済みの利用権を保持し、構造変更では取り消す。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""提供者は保存前に編集案で終了する環境ごとの利用権・審査中の申請数、OpenAPIの差分、削除操作と必須入力の追加を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_preview_listing_change",),
-                        observation=r"""表示のみ：試行結果と実際の操作を照合する。""",
+            Policy(
+                "AC-02",
+                r"""構造変更で承認待ちの利用申請を終了する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("products.pendingEditTest",),
+                        r"""構造変更で承認待ちの利用申請を終了する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_governance_console", "test_listing_revisions"),
+                        r"""版や利用条件変更後のDBの権利と公開状態を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""提供者は変更前プレビューで、型・列挙値による入力の制限、成功応答・必須応答項目の保証終了を操作・項目・理由別に確認できる。内部参照を解決し、自動判定できない項目には要確認と表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_schema_contract_direction", "test_release_history"),
-                        observation=r"""表示のみ：同じ変更を入力と応答で逆方向に比較し、APIが返した警告を提供者画面で照合する。""",
+            Policy(
+                "AC-03",
+                r"""提供者は保存前に編集案で終了する環境ごとの利用権・審査中の申請数、OpenAPIの差分、削除操作と必須入力の追加を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_preview_listing_change",),
+                        r"""表示のみ：試行結果と実際の操作を照合する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-04",
+                r"""提供者は変更前プレビューで、型・列挙値による入力の制限、成功応答・必須応答項目の保証終了を操作・項目・理由別に確認できる。内部参照を解決し、自動判定できない項目には要確認と表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_schema_contract_direction", "test_release_history"),
+                        r"""表示のみ：同じ変更を入力と応答で逆方向に比較し、APIが返した警告を提供者画面で照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_preflight.py::test_schema_contract_direction`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_preflight.py::test_schema_contract_direction`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5743,6 +5637,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続先を変えても以前の承認を引き継ぐ方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_governance_console、test_release_history でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -5766,7 +5662,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 受入テスト「governance_console・release_history」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit、test_product_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、商品の利用対象を限定するとき、公開範囲を設定できる.md",
@@ -5775,42 +5672,40 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**公開範囲**は商品ごとに異なる。""",
         purpose=r"""対象外の商品名や仕様が検索結果を通じて伝わることを防ぐため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""部署を指定すると子孫部署も含む。検索・詳細表示・申請・呼び出しで同じ公開条件を確認する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
+            Policy(
+                "AC-01",
+                r"""部署を指定すると子孫部署も含む。検索・詳細表示・申請・呼び出しで同じ公開条件を確認する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_delegation_search_and_personal_isolation",),
-                        observation=r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_delegation_search_and_personal_isolation",),
+                        r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""名称を公開した任意属性の値も指定できる。プロジェクト・部署・任意属性のいずれかに該当すれば閲覧対象となる。任意属性はその値への直接所属で判断する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
+            Policy(
+                "AC-02",
+                r"""名称を公開した任意属性の値も指定できる。プロジェクト・部署・任意属性のいずれかに該当すれば閲覧対象となる。任意属性はその値への直接所属で判断する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_metadata_audience_and_transfer",),
-                        observation=r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_metadata_audience_and_transfer",),
+                        r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `policy.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `policy.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/read_api_apis__key__policy_get` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/configure_api_apis__key__policy_put` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
@@ -5820,6 +5715,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""詳細画面だけで閲覧を制限する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_provider_policy_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-25 #51 の任意属性による公開を提供者の要件にも反映した。
 
@@ -5832,7 +5729,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 受入テスト「provider_policy_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「provider_policy_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
-- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。""",
+- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
+- 2026-12-07 規則変更なし：test_audience_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、商品の提供を終了するとき、商品を削除できる.md",
@@ -5841,32 +5739,32 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""提供終了後も、いつ誰がその商品を利用したかを調べる場合がある。""",
         purpose=r"""新規申請と既存利用の両方を終了し、調査に必要な履歴を残すため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""提供者は自身の提供する商品を削除できる。利用権を終了し、監査記録を保持する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("products.deleteTest",),
-                        observation=r"""商品削除後は非公開となり既存の利用権も終了する。""",
+            Policy(
+                "AC-01",
+                r"""提供者は自身の提供する商品を削除できる。利用権を終了し、監査記録を保持する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("products.deleteTest",),
+                        r"""商品削除後は非公開となり既存の利用権も終了する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_governance_console", "test_listing_revisions"),
-                        observation=r"""論理削除後の利用権終了と監査記録の保持を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_governance_console", "test_listing_revisions"),
+                        r"""論理削除後の利用権終了と監査記録の保持を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 公開操作 `portal/delete_api_apis__key__delete` → `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`""",
         rejected=r"""商品とともに監査記録を消去する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -5880,7 +5778,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 共有の受入試験で、メトリクスが示した時間帯からログを開いて既存の業務手順を検証する。
 - 2026-12-05 招待・通知・ルール設定を専用画面で開き、キャンセルから戻って同じ操作を完了できることを受入テストで確認する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_product_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、商品の新規受付を終えるとき、掲載を停止できる.md",
@@ -5891,47 +5790,48 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 **掲載**を終了しても、利用中のプロジェクトが残る場合がある。""",
         purpose=r"""既存の連携を継続しながら、新たな利用の受付を終了するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""掲載を取り下げた時点で新規の利用申請を止める。すでに付与した利用権は明示的に取り消すまで有効とする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.closedTest",),
-                        observation=r"""掲載を終了した商品には新たに利用申請できない。""",
+            Policy(
+                "AC-01",
+                r"""掲載を取り下げた時点で新規の利用申請を止める。すでに付与した利用権は明示的に取り消すまで有効とする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.closedTest",),
+                        r"""掲載を終了した商品には新たに利用申請できない。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""掲載終了後も既存の承認済み利用権で呼び出せ、取消後は転送しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("grants.lifecycleTest",),
-                        observation=r"""掲載終了後も既存の承認済み利用権で呼び出せ、取消後は転送しない。""",
+            Policy(
+                "AC-02",
+                r"""掲載終了後も既存の承認済み利用権で呼び出せ、取消後は転送しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("grants.lifecycleTest",),
+                        r"""掲載終了後も既存の承認済み利用権で呼び出せ、取消後は転送しない。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_user_flow", "test_lifecycle"),
-                        observation=r"""掲載停止後の新規申請と既存の利用権を別々に確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow", "test_lifecycle"),
+                        r"""掲載停止後の新規申請と既存の利用権を別々に確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `07-unlisted.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `07-unlisted.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_lifecycle`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`""",
         rejected=r"""掲載停止と同時に既存の利用権を取り消す方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 商品・プロジェクト・環境と取消履歴を独立して照合する。
-- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。""",
+- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-07 規則変更なし：test_grant_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、商品を登録するとき、API識別名を指定できる.md",
@@ -5942,30 +5842,28 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 **API識別名**は、提供者が決める。""",
         purpose=r"""利用者がURLから呼び出し対象を判断し、設定ファイルや手順書に記載できるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""登録時に半角小文字の英字で始まる名前を指定する。数字とハイフンを含められ、全商品で一意とする。登録済みの商品にも初回に限り設定でき、従来のUUID付きURLと承認済みの利用権はそのまま使える。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("slug.reservedTest",),
-                        observation=r"""作成・改名・削除・再登録時の識別名の予約を検査する。""",
+            Policy(
+                "AC-01",
+                r"""登録時に半角小文字の英字で始まる名前を指定する。数字とハイフンを含められ、全商品で一意とする。登録済みの商品にも初回に限り設定でき、従来のUUID付きURLと承認済みの利用権はそのまま使える。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("slug.reservedTest",),
+                        r"""作成・改名・削除・再登録時の識別名の予約を検査する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_api_slug_is_unique_and_fixed",
                             "test_existing_api_keeps_grants_when_named",
                             "test_user_flow",
                         ),
-                        observation=r"""識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。""",
+                        r"""識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`""",
@@ -5973,12 +5871,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-30 同じ提供元・識別名の登録を再送したとき、DB確定前に書いた同じ仕様を再利用する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
-- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。""",
+- 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
+- 2026-12-07 規則変更なし：test_reserved_name_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="提供者は、環境に応じて申請を受け付けるとき、利用条件を設定できる.md",
@@ -5987,46 +5888,46 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**利用条件**は本番と検証で異なる場合がある。""",
         purpose=r"""本番で必要な同意やテスト実施IDを確認してから承認に進むため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""環境ごとに説明、同意が必要な規約、必須項目と受理する値を指定する。自動承認にも同じ入力条件を適用する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("review.termsTest",),
-                        observation=r"""古い条件版、未同意、不正な追加回答による申請を拒否する。""",
+            Policy(
+                "AC-01",
+                r"""環境ごとに説明、同意が必要な規約、必須項目と受理する値を指定する。自動承認にも同じ入力条件を適用する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("review.termsTest",),
+                        r"""古い条件版、未同意、不正な追加回答による申請を拒否する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""環境別の自動承認では規約への同意を要求し、商品共通の属性承認では条件の一致を要求する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("automatic.autoTest",),
-                        observation=r"""環境別の自動承認では規約への同意を要求し、商品共通の属性承認では条件の一致を要求する。""",
+            Policy(
+                "AC-02",
+                r"""環境別の自動承認では規約への同意を要求し、商品共通の属性承認では条件の一致を要求する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("automatic.autoTest",),
+                        r"""環境別の自動承認では規約への同意を要求し、商品共通の属性承認では条件の一致を要求する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_publish_and_apply_from_product_page",
                             "test_three_environments_and_ordered_reviews",
                         ),
-                        observation=r"""申請フォームの必須項目・規約版と登録値の照合を実装で確認する。""",
+                        r"""申請フォームの必須項目・規約版と登録値の照合を実装で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -6039,7 +5940,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-02 商品登録時にタグの自動入力と取り消しを行っても、公開から利用申請まで進めることを受入テストで確認する。
 - 2026-12-04 受入テスト「publish_and_apply_from_product_page」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「publish_and_apply_from_product_page」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_publish_and_apply_from_product_page の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_publish_and_apply_from_product_page の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_automatic_decisions、test_ordered_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="監査担当は、APIの利用経緯を調べるとき、業務監査とアクセスログを照合できる.md",
@@ -6048,53 +5950,51 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**監査担当**は、公開・申請・判断と実行の記録を横断して調査する。""",
         purpose=r"""誰がいつどの商品をどの権限で呼び出したかを再現するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_approved_calls_reach_upstream", "test_upstream_unavailable"),
-                        observation=r"""接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。""",
+            Policy(
+                "AC-01",
+                r"""**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_approved_calls_reach_upstream", "test_upstream_unavailable"),
+                        r"""接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.auditTest",),
-                        observation=r"""管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。""",
+            Policy(
+                "AC-02",
+                r"""管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.auditTest",),
+                        r"""管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.auditLogTest",),
-                        observation=r"""監査画面は役割と呼び出し時点の帰属を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("audit.auditLogTest",),
+                        r"""監査画面は役割と呼び出し時点の帰属を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_auditor_cross_checks_exports",),
-                        observation=r"""同じリクエストIDに属する実際のログと業務監査を突き合わせる。""",
+                    Observation(
+                        "実装検証",
+                        ("test_auditor_cross_checks_exports",),
+                        r"""同じリクエストIDに属する実際のログと業務監査を突き合わせる。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""監査担当はPC幅とスマートフォン幅のどちらでも、ログイン後ホームから5操作以内で既知のリクエストIDのHTTPステータスと同じIDの開始・終了を照合できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_five_action_trace",),
-                        observation=r"""表示のみ：2件の呼び出しのうち選んだ1件の記録を照合する。""",
+            Policy(
+                "AC-03",
+                r"""監査担当はPC幅とスマートフォン幅のどちらでも、ログイン後ホームから5操作以内で既知のリクエストIDのHTTPステータスと同じIDの開始・終了を照合できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_five_action_trace",),
+                        r"""表示のみ：2件の呼び出しのうち選んだ1件の記録を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -6113,6 +6013,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_auditor_cross_checks_exports でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 番号選択した履歴の件数と順序、末尾からの読み飛ばしを同時刻のログで検証する。
 
@@ -6137,7 +6039,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 受入テスト「auditor_cross_checks_exports」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_log_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="監査担当は、業務監査の記録を保存するとき、アクセスログと業務監査をダウンロードできる.md",
@@ -6146,47 +6049,47 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""調査対象を期間や条件で絞ってポータルの外で確認する場合がある。""",
         purpose=r"""画面で確認した範囲を、後から照合できる形式で持ち出すため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""閲覧範囲内で条件に該当するアクセスログと業務監査をJSON Lines形式で保存できるようにする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.personalLogTest",),
-                        observation=r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
+            Policy(
+                "AC-01",
+                r"""閲覧範囲内で条件に該当するアクセスログと業務監査をJSON Lines形式で保存できるようにする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audit.personalLogTest",),
+                        r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audit.auditLogTest",),
-                        observation=r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
+            Policy(
+                "AC-02",
+                r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audit.auditLogTest",),
+                        r"""監査画面では担当範囲と役割に応じて取得可能なログを制限する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_auditor_cross_checks_exports",
                             "test_log_download_pages",
                             "test_access_log_scopes",
                         ),
-                        observation=r"""保存したJSON Linesの行と取得範囲を確認する。""",
+                        r"""保存したJSON Linesの行と取得範囲を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `access-export.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `access-export.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`""",
         rejected=r"""記録を全件一括でしか保存できない方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_auditor_cross_checks_exports でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 ログ出力の検証データを番号選択でも使い、本人と別の利用者で件数が分かれることを確認する。
 
@@ -6199,7 +6102,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 規則変更なし：業務操作履歴の表示時刻を、元の記録を東京時刻に換算した値と照合する。
 - 2026-12-04 受入テスト「auditor_cross_checks_exports」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 規則変更なし：ID検索から既存のアクセス記録・業務監査の出力を追試する。
-- 2026-12-05 受入テスト「auditor_cross_checks_exports」を更新し、画面例は閲覧用HTMLとして確認する。""",
+- 2026-12-05 受入テスト「auditor_cross_checks_exports」を更新し、画面例は閲覧用HTMLとして確認する。
+- 2026-12-07 規則変更なし：test_log_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、APIのエラーを調べるとき、運用ログから対象と復旧作業を確認できる.md",
@@ -6208,95 +6112,90 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**運用ログ**をAPI、認可、チャットワーカー、推論モデル、DB移行、ポータル画面で使う。""",
         purpose=r"""同じ503でも、一時的な通信障害と、片方のシステムにだけデータが残った状態では対応が異なる。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""| level | 判定 | 例 |
+            Policy(
+                "AC-01",
+                r"""| level | 判定 | 例 |
 | --- | --- | --- |
 | INFO | 正常に処理した | カタログ取得 |
 | WARN | 利用者が入力や権限を見直す必要がある | 入力不備、未認証、権限不足 |
 | ERROR | サーバー・接続先・画面の処理で失敗した | DB接続失敗、予期しない描画例外 |
 | CRITICAL | 運用担当者による復旧作業が必要と判明した | カタログの保存JSONの破損、Cognitoとポータル間の利用者削除の未完了 |""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_http_log",),
-                        observation=r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_http_log",),
+                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""サーバーの各イベントはCloudWatch Logs、画面内で起きたイベントはブラウザーコンソールに出力する。UTCの発生日時は `at`、発生元は `source`、原因は `reason` を見る。APIの呼び出しは `request_id` で応答ヘッダーの `X-Request-ID` と照合する。画面からのアクセスでは `screen` に画面IDを記録する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_http_log", "test_screen_error_context"),
-                        observation=r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+            Policy(
+                "AC-02",
+                r"""サーバーの各イベントはCloudWatch Logs、画面内で起きたイベントはブラウザーコンソールに出力する。UTCの発生日時は `at`、発生元は `source`、原因は `reason` を見る。APIの呼び出しは `request_id` で応答ヘッダーの `X-Request-ID` と照合する。画面からのアクセスでは `screen` に画面IDを記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_http_log", "test_screen_error_context"),
+                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""`method` と `route` は呼び出したAPI、`asset_id` はカタログの商品、`operation` は転送先の操作や画面内の処理を示す。`actor_id` は操作した利用者またはシステム、`target_subject_id` は操作対象として特定した利用者を示す。該当しない項目や特定できない項目は null とする。認証ヘッダー、クエリ文字列、リクエスト本文、例外の自由記述は記録しない。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_http_log",),
-                        observation=r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+            Policy(
+                "AC-03",
+                r"""`method` と `route` は呼び出したAPI、`asset_id` はカタログの商品、`operation` は転送先の操作や画面内の処理を示す。`actor_id` は操作した利用者またはシステム、`target_subject_id` は操作対象として特定した利用者を示す。該当しない項目や特定できない項目は null とする。認証ヘッダー、クエリ文字列、リクエスト本文、例外の自由記述は記録しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_http_log",),
+                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""CRITICAL の `operator_action` には対象、照合するデータ、修正または再実行する操作、復旧の確認方法を日本語で記載する。API呼び出し履歴のJSONLには発生時の分類を引き継ぐ。旧形式の履歴は保存済みのHTTPステータスから分類し、当時記録していない画面や作業は null とする。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_member_partial_deletion",),
-                        observation=r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+            Policy(
+                "AC-04",
+                r"""CRITICAL の `operator_action` には対象、照合するデータ、修正または再実行する操作、復旧の確認方法を日本語で記載する。API呼び出し履歴のJSONLには発生時の分類を引き継ぐ。旧形式の履歴は保存済みのHTTPステータスから分類し、当時記録していない画面や作業は null とする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_member_partial_deletion",),
+                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-05",
-                predicate=r"""利用者一覧を取得する際、外部名簿との通信や名簿サービスの障害で結果を確認できなければ503を返す。復旧後、管理者は同じページを再取得できる。招待先のアカウントを作成する前に名簿サービスが一時停止した場合も503を返し、復旧後に同じ利用者を招待できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_directory_temporarily_unavailable",),
-                        observation=r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+            Policy(
+                "AC-05",
+                r"""利用者一覧を取得する際、外部名簿との通信や名簿サービスの障害で結果を確認できなければ503を返す。復旧後、管理者は同じページを再取得できる。招待先のアカウントを作成する前に名簿サービスが一時停止した場合も503を返し、復旧後に同じ利用者を招待できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_directory_temporarily_unavailable",),
+                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-06",
-                predicate=r"""アプリケーションの運用ログは共通の型で検証したJSONを1件ずつ出力する。運用担当者は、型から生成した項目表で項目名・和名・内容・出力条件・すべての列挙値を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
-                            "test_writer_rejects_invalid_records",
-                            "test_log_document_matches_contract",
-                        ),
-                        observation=r"""表示のみ：出力前の検証結果と、保存したログ項目表が型からの再生成結果と一致することを確認する。""",
+            Policy(
+                "AC-06",
+                r"""アプリケーションの運用ログは共通の型で検証したJSONを1件ずつ出力する。運用担当者は、型から生成した項目表で項目名・和名・内容・出力条件・すべての列挙値を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_writer_rejects_invalid_records", "test_log_document_matches_contract"),
+                        r"""表示のみ：出力前の検証結果と、保存したログ項目表が型からの再生成結果と一致することを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-07",
-                predicate=r"""管理者は、APIのメソッド・経路と配備するLambda関数から、出力され得るイベントと実装箇所を確認できる。登録されたAPI、配備設定、ログ出力の実装から一覧を再生成し、掲載版との差分を検査する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_route_and_lambda_log_inventory", "test_published_log_inventory"),
-                        observation=r"""表示のみ：API本体と前段の認可を区別し、標準構成から再生成したログ一覧が掲載版と一致することを確認する。""",
+            Policy(
+                "AC-07",
+                r"""管理者は、APIのメソッド・経路と配備するLambda関数から、出力され得るイベントと実装箇所を確認できる。登録されたAPI、配備設定、ログ出力の実装から一覧を再生成し、掲載版との差分を検査する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_route_and_lambda_log_inventory", "test_published_log_inventory"),
+                        r"""表示のみ：API本体と前段の認可を区別し、標準構成から再生成したログ一覧が掲載版と一致することを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/tools/tests/test_log_inventory.py::test_route_and_lambda_log_inventory`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_log_inventory.py::test_route_and_lambda_log_inventory`
 - 受入テスト `packages/infra/tests/test_cdk_regression.py::test_published_log_inventory`
 
 - 受入テスト `packages/api-auth/tests/test_diagnostics.py::test_denial_audit_failure_reports_storage_error`
@@ -6334,26 +6233,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""不正な呼び出しの疑いがある場合、個別の利用権取消だけでは対象API全体を保護できない。""",
         purpose=r"""調査中に新たな呼び出しが接続先へ届くのを止めるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""不正アクセスを検知し、対象APIに対する全アクセスを人の判断で一時停止できるようにする。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("entitlement.stopTest",),
-                        observation=r"""有効な利用権でも停止・公開範囲外・キー失効時は拒否する。""",
+            Policy(
+                "AC-01",
+                r"""不正アクセスを検知し、対象APIに対する全アクセスを人の判断で一時停止できるようにする。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("entitlement.stopTest",),
+                        r"""有効な利用権でも停止・公開範囲外・キー失効時は拒否する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_admin_stops_target_after_denial", "test_lifecycle"),
-                        observation=r"""管理者の一時停止後に既存の資格で転送が拒否されることを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_admin_stops_target_after_denial", "test_lifecycle"),
+                        r"""管理者の一時停止後に既存の資格で転送が拒否されることを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_admin_stops_target_after_denial` / `suspended.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_admin_stops_target_after_denial` / `suspended.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_lifecycle`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`""",
         rejected=r"""検知後に通知するだけで人が停止できない運用は採用しない。
@@ -6365,7 +6262,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 停止・範囲外・キー失効が重なる場合の判定を検査する。
 - 2026-12-02 監査履歴から対象APIを開くリンクをたどり、一時停止を検証する。
 - 2026-12-03 Quintの利用権ケースを共通の呼び出し認可境界で再生し、従来の許可・拒否を照合する。
-- 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。""",
+- 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、プロフィールの連絡先を補うとき、既存の利用者のメールアドレスを同期できる.md",
@@ -6374,26 +6272,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""Cognitoで登録した人のメールが所属一覧に未登録の場合がある。""",
         purpose=r"""別アカウントへの誤登録を避けて連絡先を表示するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""運用コマンドは既定で反映候補の件数を表示する。適用時にはCognitoの利用者識別子を照合し、削除済みや識別子不一致の利用者を除外する。氏名を保ったままメールを補完する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("email.contactTest",),
-                        observation=r"""同期の事前確認・識別子の不一致・無効化・退職・適用と再試行の保存結果を比較する。""",
+            Policy(
+                "AC-01",
+                r"""運用コマンドは既定で反映候補の件数を表示する。適用時にはCognitoの利用者識別子を照合し、削除済みや識別子不一致の利用者を除外する。氏名を保ったままメールを補完する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("email.contactTest",),
+                        r"""同期の事前確認・識別子の不一致・無効化・退職・適用と再試行の保存結果を比較する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_sync_uses_verified_subject_and_preserves_names",),
-                        observation=r"""Cognitoの利用者識別子と保存した氏名を同期処理で確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_sync_uses_verified_subject_and_preserves_names",),
+                        r"""Cognitoの利用者識別子と保存した氏名を同期処理で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_governance.py::test_directory_email_history`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_governance.py::test_directory_email_history`
 - 受入テスト `packages/tools/tests/test_sync_member_emails.py::test_sync_uses_verified_subject_and_preserves_names`
 
 ### 変更履歴
@@ -6403,7 +6299,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
-- 2026-11-29 本人確認を伴わない同期では直前の連絡先を保持することを検査する。""",
+- 2026-11-29 本人確認を伴わない同期では直前の連絡先を保持することを検査する。
+- 2026-12-07 規則変更なし：test_directory_email_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、メタデータの閲覧範囲を決めるとき、所属に基づく公開条件を設定できる.md",
@@ -6412,26 +6309,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""部署名は全員が使う一方、横断プロジェクトの存在を知る必要がある人は限られる。""",
         purpose=r"""部署の上長は、部下の兼務先を把握して業務を調整する。組織によって管理に使う属性が異なる。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者は標準・任意の項目ごとに、値の名称を全利用者に公開するか、所属者と管理者に限定するか、所属者が属する項目のリーダーにも公開するかを選ぶ。関連閲覧では、リーダーの担当グループと配下のメンバーの兼務先と、そのメンバーの所属だけを表示する。担当外の人の名簿、兼務先の管理権限やAPI利用権は開放しない。所属・リーダー・公開条件の変更は次の取得から反映する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("metadataview.supervisorTest",),
-                        observation=r"""条件の切り替えと兼務、リーダー権限の有無を同じ閲覧者で照合する。""",
+            Policy(
+                "AC-01",
+                r"""管理者は標準・任意の項目ごとに、値の名称を全利用者に公開するか、所属者と管理者に限定するか、所属者が属する項目のリーダーにも公開するかを選ぶ。関連閲覧では、リーダーの担当グループと配下のメンバーの兼務先と、そのメンバーの所属だけを表示する。担当外の人の名簿、兼務先の管理権限やAPI利用権は開放しない。所属・リーダー・公開条件の変更は次の取得から反映する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("metadataview.supervisorTest",),
+                        r"""条件の切り替えと兼務、リーダー権限の有無を同じ閲覧者で照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_configurable_visibility_fields",),
-                        observation=r"""任意の項目をリーダーの判定元に選び、項目変更と非公開の親の扱いを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_configurable_visibility_fields",),
+                        r"""任意の項目をリーダーの判定元に選び、項目変更と非公開の親の扱いを確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_configurable_visibility_fields`
 - 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_supervisor_console` / `metadata-supervisor-projects.png`
 
@@ -6447,7 +6342,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 組織所属と管理者判定の英語名を統一し、メタデータの設定・閲覧操作を再検証する。
 - 2026-11-29 権限別のナビゲーションリンクから移動し、上長が部下の兼務先を確認できることを検証する。
 - 2026-11-30 画面への入口を目的別に変更したため、共通ナビゲーションから対象機能へ移動して検証する。
-- 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。""",
+- 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。
+- 2026-12-07 規則変更なし：test_metadata_supervisor_visibility が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、公開条件を設定するとき、承認順を図で編集できる.md",
@@ -6458,52 +6354,50 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 管理者は公開申請の経路を設定し、提供者は商品ごとに各環境の利用申請の経路を設定する。""",
         purpose=r"""独立して審査できる担当者が互いを待たずに作業し、必要な承認がすべて揃った時点で次の審査や公開・利用開始に進めるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""各段階は先行段階・承認担当・実行条件をJSONで保持する。環境、対象プロジェクト、申請者の所属部署で一致・不一致を判定し、対象外の段階を除外する。担当プロジェクトのメンバーは誰か一人が承認すればその段階を完了できる。本人による承認を拒否し、対象の先行段階がすべて完了するまで後続を開かない。提出時の経路を保存し、公開ポリシーの変更は次の申請から適用する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=(
+            Policy(
+                "AC-01",
+                r"""各段階は先行段階・承認担当・実行条件をJSONで保持する。環境、対象プロジェクト、申請者の所属部署で一致・不一致を判定し、対象外の段階を除外する。担当プロジェクトのメンバーは誰か一人が承認すればその段階を完了できる。本人による承認を拒否し、対象の先行段階がすべて完了するまで後続を開かない。提出時の経路を保存し、公開ポリシーの変更は次の申請から適用する。""",
+                (
+                    Observation(
+                        "Quint",
+                        (
                             "approvalflow.joinTest",
                             "approvalflow.skipTest",
                             "approvalflow.firstThenJoinTest",
                         ),
-                        observation=r"""本人・重複の拒否、並列段階の両順序と条件外段階の合流を照合し、公開・利用の判断履歴を確認する。""",
+                        r"""本人・重複の拒否、並列段階の両順序と条件外段階の合流を照合し、公開・利用の判断履歴を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""管理者と提供者は編集したい段階を図または選択欄で選び、並列・後続段階の追加、先行段階の複数選択、条件の編集、段階の削除を行える。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_design_review_flow",),
-                        observation=r"""表示のみ：公開・利用の各編集画面で経路を組み保存後に表示と設定を照合する。""",
+            Policy(
+                "AC-02",
+                r"""管理者と提供者は編集したい段階を図または選択欄で選び、並列・後続段階の追加、先行段階の複数選択、条件の編集、段階の削除を行える。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_design_review_flow",),
+                        r"""表示のみ：公開・利用の各編集画面で経路を組み保存後に表示と設定を照合する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""管理者と提供者は未保存の図に申請者・所属・環境を指定し、実際の判定による経路・条件・担当候補と候補のいない段階を申請前に確認できる。公開審査の試行は管理者、利用審査の試行は指定した提供元の担当者に限る。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.reviewTrialTest",),
-                        observation=r"""公開審査の試行は管理者、利用審査の試行は指定した提供元の担当者に限る。""",
+            Policy(
+                "AC-03",
+                r"""管理者と提供者は未保存の図に申請者・所属・環境を指定し、実際の判定による経路・条件・担当候補と候補のいない段階を申請前に確認できる。公開審査の試行は管理者、利用審査の試行は指定した提供元の担当者に限る。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.reviewTrialTest",),
+                        r"""公開審査の試行は管理者、利用審査の試行は指定した提供元の担当者に限る。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_trial_review_flow",),
-                        observation=r"""表示のみ：試行結果と実際の操作を照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_trial_review_flow",),
+                        r"""表示のみ：試行結果と実際の操作を照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_preflight.py::test_trial_review_flow`
@@ -6551,7 +6445,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 確定ダイアログで選択された監査理由と、従来の操作経路を確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_parallel_review_integration、test_portal_permissions_integration、test_portal_permissions_unit、test_review_nodes_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、利用者に周知するとき、通知を配信できる.md",
@@ -6560,37 +6455,35 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**通知**は運営側や提供者から届く。""",
         purpose=r"""対象者が自分に関係する案内を確認済みか判別できるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者は全体または所属先へ、提供者は申請元へ送信できる。受信者はベルで確認して既読にでき、未読は個人別に管理する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("notifications.readTest",),
-                        observation=r"""同じ通知を二度開いても他の受信者の未読数を変えない。""",
+            Policy(
+                "AC-01",
+                r"""管理者は全体または所属先へ、提供者は申請元へ送信できる。受信者はベルで確認して既読にでき、未読は個人別に管理する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("notifications.readTest",),
+                        r"""同じ通知を二度開いても他の受信者の未読数を変えない。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_independent_notification_counts",),
-                        observation=r"""宛先名称と所属先ごとの通知の配信を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_independent_notification_counts",),
+                        r"""宛先名称と所属先ごとの通知の配信を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""送信先は登録したプロジェクト名と親部署で表示する。提供者にはAPI名・環境も表示する。未登録の名称は識別子で補う。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_notification_recipient_dropdown_uses_display_names",),
-                        observation=r"""宛先名称と所属先ごとの通知の配信を確認する。""",
+            Policy(
+                "AC-02",
+                r"""送信先は登録したプロジェクト名と親部署で表示する。提供者にはAPI名・環境も表示する。未登録の名称は識別子で補う。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_notification_recipient_dropdown_uses_display_names",),
+                        r"""宛先名称と所属先ごとの通知の配信を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
 - 受入テスト `packages/frontend/tests/test_notification_recipients.py::test_notification_recipient_dropdown_uses_display_names`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_read_history`
 - 受入テスト `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`
@@ -6598,6 +6491,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""一人が読んだ時点で全員を既読にする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 通知の番号選択に使う受信総数が、個人別の既読操作後も維持されることを検証する。
 
@@ -6613,7 +6508,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 共有の受入試験で、メトリクスが示した時間帯からログを開いて既存の業務手順を検証する。
 - 2026-12-05 招待・通知・ルール設定を専用画面で開き、キャンセルから戻って同じ操作を完了できることを受入テストで確認する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_read_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、利用者の在籍状況が変わったとき、利用者を追加または削除できる.md",
@@ -6622,35 +6518,33 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**管理者**は入退社に伴う利用資格の変更を扱う。""",
         purpose=r"""退職後の資格によるAPI利用を止めるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""ユーザーの追加と削除を管理者に許可し、削除後は既発行の個人トークンによる利用も停止する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("portalaccess.adminTest",),
-                        observation=r"""管理者だけが利用者の詳細で権限と在籍状態を管理できる。""",
+            Policy(
+                "AC-01",
+                r"""ユーザーの追加と削除を管理者に許可し、削除後は既発行の個人トークンによる利用も停止する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("portalaccess.adminTest",),
+                        r"""管理者だけが利用者の詳細で権限と在籍状態を管理できる。""",
                     ),
-                    Verification(
-                        kind="Quint",
-                        targets=("retirement.oldTokenTest",),
-                        observation=r"""発行済みトークンを削除の前後で再利用し、応答と転送回数を照合する。""",
+                    Observation(
+                        "Quint",
+                        ("retirement.oldTokenTest",),
+                        r"""発行済みトークンを削除の前後で再利用し、応答と転送回数を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_governance_console",
                             "test_cognito_member_lifecycle",
                             "test_invitation_profile_and_retirement",
                         ),
-                        observation=r"""招待・退職後の既発行資格は外部名簿との連携を含めて確認する。""",
+                        r"""招待・退職後の既発行資格は外部名簿との連携を含めて確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retired_token_history`
@@ -6668,6 +6562,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-28 追加後と削除後の利用者一覧をそれぞれ保存するため。
@@ -6690,7 +6586,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 portalaccess.adminTest に管理対象者の詳細を加え、名簿の検索・権限変更との分離を確認する。
-- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。""",
+- 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
+- 2026-12-07 規則変更なし：test_portal_permissions_integration、test_portal_permissions_unit、test_retired_token_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、利用者を属性で分類するとき、メタデータを設定できる.md",
@@ -6699,37 +6596,35 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""利用者は部署やプロジェクトを兼務する。所属会社、雇用区分、役職などの分類も組織ごとに異なる。""",
         purpose=r"""**メタデータ**で利用者を分類すれば、管理者が新しい分類を追加できる。利用者はプロフィールで自分の値を確認できる。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""メタデータのナビゲーションに各項目を表示する。属性一覧では部署とプロジェクトを「標準項目」と表示する。部署とプロジェクトの一覧には確認できる内容を示し、件数を左、管理者の作成リンクを右に配置する。管理者は項目を登録し、値をグループとして作成して、利用者とグループ内の役割を割り当てる。値の名称を公開する設定と、所属者名簿の閲覧権限を個別に扱う。提供者が指定した任意属性の値はAPI商品の公開条件に使える。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("audience.visibilityTest",),
-                        observation=r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
+            Policy(
+                "AC-01",
+                r"""メタデータのナビゲーションに各項目を表示する。属性一覧では部署とプロジェクトを「標準項目」と表示する。部署とプロジェクトの一覧には確認できる内容を示し、件数を左、管理者の作成リンクを右に配置する。管理者は項目を登録し、値をグループとして作成して、利用者とグループ内の役割を割り当てる。値の名称を公開する設定と、所属者名簿の閲覧権限を個別に扱う。提供者が指定した任意属性の値はAPI商品の公開条件に使える。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("audience.visibilityTest",),
+                        r"""提供元・所属・属性を区別してカタログの公開判定を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_metadata_groups_and_visibility",),
-                        observation=r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_metadata_groups_and_visibility",),
+                        r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""利用者は自分のプロフィールで設定値とグループ内の役割を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_profile_lists_assigned_values_and_roles",),
-                        observation=r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
+            Policy(
+                "AC-02",
+                r"""利用者は自分のプロフィールで設定値とグループ内の役割を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_profile_lists_assigned_values_and_roles",),
+                        r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_mobile_department_directory` / `mobile-department-directory.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_mobile_department_directory` / `mobile-department-directory.png`
 
 
 - 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_assignment_console` / `user-metadata.png`
@@ -6752,7 +6647,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-30 画面への入口を目的別に変更したため、共通ナビゲーションから対象機能へ移動して検証する。
 - 2026-12-02 AC-01 規則変更なし：標準項目の表示名を明確にし、一覧の件数と作成操作の配置を揃えた。
 
-- 2026-12-02 未登録・1件・複数件の部署一覧で、幅320pxの作成操作と内容の間隔を測定する。""",
+- 2026-12-02 未登録・1件・複数件の部署一覧で、幅320pxの作成操作と内容の間隔を測定する。
+- 2026-12-07 規則変更なし：test_audience_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、商品の公開を審査するとき、承認順を設定できる.md",
@@ -6761,66 +6657,64 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""所属プロジェクトのメンバーは誰でも商品の提供と利用を申請できる。登録者は公開責任を提供プロジェクトに置くか、個人を指名する。""",
         purpose=r"""商品を登録する人と掲載を判断する人の責任を区別し、必要な部署やプロジェクトが順に仕様を確認できるようにする。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者は提供ガイドラインと公開に必要な承認段階を定める。初期設定は管理者承認の一段。申請時の順番を保持し、申請者本人と順番が来ていない人の判断を拒否する。最終承認で接続が確認できたときに掲載する。接続に失敗した場合は同じ申請・版の最終承認を待ち、復旧後に再試行すると公開版が一つだけ記録される。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("publication.orderedTest",),
-                        observation=r"""定めた順番に従って最終承認を終えた時点で一版だけ掲載する。""",
+            Policy(
+                "AC-01",
+                r"""管理者は提供ガイドラインと公開に必要な承認段階を定める。初期設定は管理者承認の一段。申請時の順番を保持し、申請者本人と順番が来ていない人の判断を拒否する。最終承認で接続が確認できたときに掲載する。接続に失敗した場合は同じ申請・版の最終承認を待ち、復旧後に再試行すると公開版が一つだけ記録される。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("publication.orderedTest",),
+                        r"""定めた順番に従って最終承認を終えた時点で一版だけ掲載する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""接続確認の失敗時は同じ審査段階を保ち、再試行の成功時に一版だけ掲載する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("publication.retryTest",),
-                        observation=r"""接続確認の失敗時は同じ審査段階を保ち、再試行の成功時に一版だけ掲載する。""",
+            Policy(
+                "AC-04",
+                r"""接続確認の失敗時は同じ審査段階を保ち、再試行の成功時に一版だけ掲載する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("publication.retryTest",),
+                        r"""接続確認の失敗時は同じ審査段階を保ち、再試行の成功時に一版だけ掲載する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""申請中の登録内容の編集、申請取り下げ、却下で審査を終了する。再申請は最初の段階から始める。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("publicationchanges.restartTest",),
-                        observation=r"""編集・取り下げ・却下で審査が閉じ、再申請後も以前の判断は無効となる。""",
+            Policy(
+                "AC-02",
+                r"""申請中の登録内容の編集、申請取り下げ、却下で審査を終了する。再申請は最初の段階から始める。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("publicationchanges.restartTest",),
+                        r"""編集・取り下げ・却下で審査が閉じ、再申請後も以前の判断は無効となる。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_publication_rejection_and_edits",),
-                        observation=r"""商品版と申請状態を実際のDBへの更新で確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_publication_rejection_and_edits",),
+                        r"""商品版と申請状態を実際のDBへの更新で確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""利用の条件は商品の提供プロジェクトが環境別に設定する。自動承認、個人・管理者・指定組織のリーダーなどの承認、これらの順序を指定できる。
+            Policy(
+                "AC-03",
+                r"""利用の条件は商品の提供プロジェクトが環境別に設定する。自動承認、個人・管理者・指定組織のリーダーなどの承認、これらの順序を指定できる。
 
 提供元の管理・代理審査権限を持たない指名者が承認完了後に再送すると、現在の担当から外れているため403となる。提供元の担当者が同じ操作を再送すると、判断権限を確認した後、既に完了した申請として409となる。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("usagereview.orderedTest",),
-                        observation=r"""指名された利用者と提供プロジェクトのリーダーが順に承認したときに利用権を発行する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("usagereview.orderedTest",),
+                        r"""指名された利用者と提供プロジェクトのリーダーが順に承認したときに利用権を発行する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_named_and_project_usage_approvals",),
-                        observation=r"""個人指名とプロジェクトリーダーの所属判定を利用申請APIで確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_named_and_project_usage_approvals",),
+                        r"""個人指名とプロジェクトリーダーの所属判定を利用申請APIで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_review`
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
@@ -6828,6 +6722,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
@@ -6843,7 +6739,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 掲載依頼の審査を提供者向けAPIの移動先で検証する。
 - 2026-12-04 受入テスト「publish_and_apply_from_product_page」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「publish_and_apply_from_product_page」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_publish_and_apply_from_product_page の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_publish_and_apply_from_product_page の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_named_and_project_usage_approvals、test_publication_rejection_and_edits、test_publication_review が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、管理者の担当者が変わったとき、利用者の管理者権限を変更できる.md",
@@ -6852,37 +6749,35 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""運用担当者は個人のメールアドレスでログインし、複数人で管理業務を分担する。""",
         purpose=r"""担当者の交代時に、個人の認証情報や MFA を他人に渡さずに引き継ぐため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""管理者はユーザー管理で登録済みの人に管理者権限を付与・剥奪できる。プロジェクトの所属を保ち、操作後のリクエストから権限を反映する。一般利用者の自己昇格と最後の一人の剥奪を拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("administrators.handoverTest",),
-                        observation=r"""二人の担当者が付与・剥奪を行い、それぞれが同一セッションで管理画面を利用できるかを観測する。""",
+            Policy(
+                "AC-01",
+                r"""管理者はユーザー管理で登録済みの人に管理者権限を付与・剥奪できる。プロジェクトの所属を保ち、操作後のリクエストから権限を反映する。一般利用者の自己昇格と最後の一人の剥奪を拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("administrators.handoverTest",),
+                        r"""二人の担当者が付与・剥奪を行い、それぞれが同一セッションで管理画面を利用できるかを観測する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_manage_admin_role",),
-                        observation=r"""ブラウザーで対象の行を選択し、管理者権限の表示が変わることを確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_manage_admin_role",),
+                        r"""ブラウザーで対象の行を選択し、管理者権限の表示が変わることを確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""最初の権限変更で既存の管理者を引き継ぐ。対象者はアカウントの識別子で照合する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_external_admin_handover",),
-                        observation=r"""Cognito のページ送り、障害と識別子の不一致を外部名簿の応答で確認する。""",
+            Policy(
+                "AC-02",
+                r"""最初の権限変更で既存の管理者を引き継ぐ。対象者はアカウントの識別子で照合する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_external_admin_handover",),
+                        r"""Cognito のページ送り、障害と識別子の不一致を外部名簿の応答で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor`
 
 - 受入テスト `packages/backend/tests/test_quint_administrators.py::test_admin_role_handover`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_admin_handover`
@@ -6891,6 +6786,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""一つの管理者アカウントを共有すると、権限変更の実行者を識別できない。
 
 ### 変更履歴
+
+- 2026-12-07 規則変更なし：test_manage_admin_role でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-28 管理者を個人単位で追加・交代できるようにした。
 - 2026-11-28 一般メンバーへの提供・利用ロールの割り当てを廃止した。
@@ -6902,7 +6799,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 受入テスト「manage_admin_role」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「manage_admin_role」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_manage_admin_role の開始画面・操作先を更新し、従来の業務結果も照合する。
-- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。""",
+- 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
+- 2026-12-07 規則変更なし：test_admin_role_handover が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、運営あての問い合わせを受けたとき、利用者に回答できる.md",
@@ -6911,26 +6809,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""チャットや問い合わせ画面から届いた質問は受付番号単位で扱う。""",
         purpose=r"""送信した本人が後から回答を読めるようにするため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""「問い合わせ」で「運営あて」を選び、未回答の行から回答を送信する。送信者は自分の問い合わせで同じ受付番号の回答を確認できる。他の一般利用者は閲覧・回答できない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("inquiries.inquiryTest",),
-                        observation=r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
+            Policy(
+                "AC-01",
+                r"""「問い合わせ」で「運営あて」を選び、未回答の行から回答を送信する。送信者は自分の問い合わせで同じ受付番号の回答を確認できる。他の一般利用者は閲覧・回答できない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquiries.inquiryTest",),
+                        r"""受付番号の再送で重複せず、管理者の回答を送信者に表示する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_inquiry_requires_explicit_submission_and_private_reply",),
-                        observation=r"""受付番号と回答本文・閲覧者を実際の問い合わせ履歴で照合する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_inquiry_requires_explicit_submission_and_private_reply",),
+                        r"""受付番号と回答本文・閲覧者を実際の問い合わせ履歴で照合する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
 
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
@@ -6952,7 +6848,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 業務判定からHTTP応答への対応を実装再生で照合する。
 - 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。
-- 2026-12-05 新しい問い合わせをキャンセルして開き直すと本文が空になり、送信後は一覧で受付番号を確認できる。""",
+- 2026-12-05 新しい問い合わせをキャンセルして開き直すと本文が空になり、送信後は一覧で受付番号を確認できる。
+- 2026-12-07 規則変更なし：test_private_inquiry_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、部署やプロジェクトが不要になったとき、未使用の組織を削除できる.md",
@@ -6961,30 +6858,28 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**組織**が改編後に残る場合がある。""",
         purpose=r"""過去の記録の識別子を保ちながら、組織一覧を現状に合わせるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""詳細から削除すると一覧から消える。子組織、所属者、接続設定、有効な利用権などが残る組織の削除は拒否する。廃止した識別子は再登録できない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("directory.transferTest",),
-                        observation=r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
+            Policy(
+                "AC-01",
+                r"""詳細から削除すると一覧から消える。子組織、所属者、接続設定、有効な利用権などが残る組織の削除は拒否する。廃止した識別子は再登録できない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("directory.transferTest",),
+                        r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_unit_retirement",
                             "test_unit_retirement_actions_are_admin_only",
                             "test_in_use_department_requires_transfer",
                         ),
-                        observation=r"""未使用条件と廃止済み識別子を実際のDB参照で確認する。""",
+                        r"""未使用条件と廃止済み識別子を実際のDB参照で確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
+        acceptance=r"""- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `retired.png`
 
@@ -7006,7 +6901,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 条件分岐と並列承認に含まれる組織も、廃止時の参照検査・移管の対象に加えた。
 - 2026-12-03 組織操作の応答型を所属管理のモジュールへ移し、既存の成立条件と応答契約を照合した。
 - 2026-12-03 組織の移管と廃止を実行できる管理者をルーターの共通認可で判定する。
-- 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。""",
+- 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。
+- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、部署やプロジェクトを管理するとき、一覧から対象の所属と設定を変更できる.md",
@@ -7015,67 +6911,65 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""部署とプロジェクトの名称や所属を日々更新する。対象が増えても、変更する組織とその階層を確認できるようにする。""",
         purpose=r"""一覧の上に編集フォームを表示すると、選んだ対象が画面外に出てしまい、どの組織を変更しているか確認しづらい。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""部署とプロジェクトはそれぞれ独立した表で10件ずつ表示する。名称を選ぶと詳細が開き、その対象の所属・役職・リーダーを設定できる。基本設定の編集と利用状況のモニタリングには専用画面を設ける。モニタリングには呼び出し総数、エラー総数、プロジェクト別・API別の呼び出し件数を表示する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_workspace_key_console",),
-                        observation=r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+            Policy(
+                "AC-01",
+                r"""部署とプロジェクトはそれぞれ独立した表で10件ずつ表示する。名称を選ぶと詳細が開き、その対象の所属・役職・リーダーを設定できる。基本設定の編集と利用状況のモニタリングには専用画面を設ける。モニタリングには呼び出し総数、エラー総数、プロジェクト別・API別の呼び出し件数を表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_workspace_key_console",),
+                        r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-02",
-                predicate=r"""所属は名簿で有効と確認できた利用者に付与する。対象が存在しない場合は404を返し、所属を作成しない。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("membership.membershipTest",),
-                        observation=r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
+            Policy(
+                "AC-02",
+                r"""所属は名簿で有効と確認できた利用者に付与する。対象が存在しない場合は404を返し、所属を作成しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("membership.membershipTest",),
+                        r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_unknown_cognito_member_cannot_be_assigned",),
-                        observation=r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
-                    ),
-                ),
-            ),
-            AcceptanceCondition(
-                identifier="AC-03",
-                predicate=r"""廃止する組織の所属と子組織は同種の移管先へ引き継ぐ。両方に同じ人の有効な所属がある場合は409で変更を取り消す。移管先の所属を解除して再試行すると、移管元の役職とリーダー設定を引き継ぐ。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("directory.transferTest",),
-                        observation=r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
-                    ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_conflicting_transfer_keeps_both_projects",),
-                        observation=r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_unknown_cognito_member_cannot_be_assigned",),
+                        r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
                     ),
                 ),
             ),
-            AcceptanceCondition(
-                identifier="AC-04",
-                predicate=r"""詳細ではメールアドレス・名前・担当ロールを列でそろえ、管理者に編集・解除の操作を表示する。モニタリングの集計単位は選択した組織。所属メンバー表では役職・管理権限を確認できる。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+            Policy(
+                "AC-03",
+                r"""廃止する組織の所属と子組織は同種の移管先へ引き継ぐ。両方に同じ人の有効な所属がある場合は409で変更を取り消す。移管先の所属を解除して再試行すると、移管元の役職とリーダー設定を引き継ぐ。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("directory.transferTest",),
+                        r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_conflicting_transfer_keeps_both_projects",),
+                        r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-04",
+                r"""詳細ではメールアドレス・名前・担当ロールを列でそろえ、管理者に編集・解除の操作を表示する。モニタリングの集計単位は選択した組織。所属メンバー表では役職・管理権限を確認できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_direct_members_have_aligned_table_columns",
                             "test_project_monitor_shows_members_as_a_table",
                         ),
-                        observation=r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+                        r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
 
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects`
 
@@ -7091,6 +6985,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-25 #41・#45 の表と実績の集計単位を明記した。
 - 2026-11-25 重複所属の解除後に移管を再試行する条件と、名簿に存在しない人の扱いを明確にした。
 
@@ -7102,7 +6998,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-02 組織の管理者・リーダーの受入試験では発行済みの旧キーを用意し、統合した一覧で所有者と範囲を確認する。
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_membership_history、test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、部署やプロジェクトを統合するとき、所属と利用設定を移管できる.md",
@@ -7111,30 +7008,28 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""組織改編に伴い、公開中の商品や承認済みの契約を後継組織へ引き継ぐ。""",
         purpose=r"""提供者の再出品や利用者の再申請を避けるため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""詳細の「移管・削除」で同じ種類の後継組織を選ぶ。子組織、所属、商品、承認経路、利用権と認証情報を引き継ぐ。プロジェクトの移管後も旧プロジェクトを含むURLで呼び出せる。自分自身や配下への移管、停止中の組織を含む移管、設定の重複は拒否する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("directory.transferTest",),
-                        observation=r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
+            Policy(
+                "AC-01",
+                r"""詳細の「移管・削除」で同じ種類の後継組織を選ぶ。子組織、所属、商品、承認経路、利用権と認証情報を引き継ぐ。プロジェクトの移管後も旧プロジェクトを含むURLで呼び出せる。自分自身や配下への移管、停止中の組織を含む移管、設定の重複は拒否する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("directory.transferTest",),
+                        r"""子部署が残る削除を拒否し、同種の移管先に一度だけ引き継ぐ。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                    Observation(
+                        "実装検証",
+                        (
                             "test_project_transfer",
                             "test_project_transfer_with_established_usage",
                             "test_unit_retirement_actions_are_admin_only",
                         ),
-                        observation=r"""旧URLの解決と移管時に引き継ぐ関連レコードをDB・APIで確認する。""",
+                        r"""旧URLの解決と移管時に引き継ぐ関連レコードをDB・APIで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
+        acceptance=r"""- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `transferred.png`
 
@@ -7158,7 +7053,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-11-29 条件分岐と並列承認に含まれる組織も、廃止時の参照検査・移管の対象に加えた。
 - 2026-12-03 組織操作の応答型を所属管理のモジュールへ移し、既存の成立条件と応答契約を照合した。
 - 2026-12-03 組織の移管と廃止を実行できる管理者をルーターの共通認可で判定する。
-- 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。""",
+- 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。
+- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、部署を編成するとき、所属を設定できる.md",
@@ -7167,26 +7063,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**部署**とプロジェクトは異なる。**所属**には役職とリーダー権限がある。""",
         purpose=r"""組織の階層や兼務の実態を公開範囲と申請判断に反映するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""部署の名称と深さを任意にし、上位部署への直接所属と複数所属を許す。所属ごとに役職・リーダーを、プロジェクトには任意の管轄部署を設定する。""",
-                verification=(
-                    Verification(
-                        kind="Quint",
-                        targets=("membership.membershipTest",),
-                        observation=r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
+            Policy(
+                "AC-01",
+                r"""部署の名称と深さを任意にし、上位部署への直接所属と複数所属を許す。所属ごとに役職・リーダーを、プロジェクトには任意の管轄部署を設定する。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("membership.membershipTest",),
+                        r"""所属付与、管理者への変更、解除後の本人の所属一覧を照合する。""",
                     ),
-                    Verification(
-                        kind="実装検証",
-                        targets=("test_workspace_key_console", "test_direct_and_concurrent_memberships"),
-                        observation=r"""兼務・祖先部署と役割を実データで確認する。""",
+                    Observation(
+                        "実装検証",
+                        ("test_workspace_key_console", "test_direct_and_concurrent_memberships"),
+                        r"""兼務・祖先部署と役割を実データで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `hierarchy.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `hierarchy.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_direct_and_concurrent_memberships`
 - 公開操作 `portal/unit_api_workspace_units__key__put` → `packages/backend/tests/test_required_workspace.py::test_direct_and_concurrent_memberships`
@@ -7196,6 +7090,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
+
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 管理者判定の関数名を統一し、部署設定と所属付与・解除の公開操作を兼務の受入テストと対応付けた。
@@ -7203,7 +7099,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 権限判定をCedarの共通境界に移し、この要件の公開操作と受入結果を照合する。
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。""",
+- 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
+- 2026-12-07 規則変更なし：test_membership_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
     ),
     RequirementSource(
         path="管理者は、配備したリソースを棚卸しするとき、管理タグで所属を確認できる.md",
@@ -7212,26 +7109,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         background=r"""**管理タグ**は費用と構成の確認に使う。""",
         purpose=r"""どの機能が費用を発生させ、どの定義を変更すべきかを追跡するため。""",
         conditions=(
-            AcceptanceCondition(
-                identifier="AC-01",
-                predicate=r"""スタックと対応リソースにApplication、ManagedBy、Componentを設定する。タグに対応しない型はテンプレートのMetadata.Tsugiteで識別する。
+            Policy(
+                "AC-01",
+                r"""スタックと対応リソースにApplication、ManagedBy、Componentを設定する。タグに対応しない型はテンプレートのMetadata.Tsugiteで識別する。
 NameにはCDKの構成パスをハイフンでつないだ論理名を設定する。自動生成IDは含めず、タグ未対応の型にも同じ規則でMetadata.Tsugite.Nameを記録する。""",
-                verification=(
-                    Verification(
-                        kind="実装検証",
-                        targets=(
+                (
+                    Observation(
+                        "実装検証",
+                        (
                             "test_every_resource_has_ownership",
                             "test_deployment_resource_names",
                             "test_deployed_resources",
                         ),
-                        observation=r"""表示のみ：棚卸しで表示する識別名と所属をテンプレートと配備リソースのタグで確認する。""",
+                        r"""表示のみ：棚卸しで表示する識別名と所属をテンプレートと配備リソースのタグで確認する。""",
                     ),
                 ),
             ),
         ),
-        policy_tail=r"""### 受入テスト
-
-- 受入テスト `packages/infra/tests/test_stack.py::test_every_resource_has_ownership`
+        acceptance=r"""- 受入テスト `packages/infra/tests/test_stack.py::test_every_resource_has_ownership`
 - 受入テスト `packages/infra/tests/test_stack.py::test_deployment_resource_names`
 - 受入テスト `tests/e2e/aws/test_resources.py::test_deployed_resources`""",
         rejected=r"""タグ未対応の型を所有情報の検証から一律に除外する方法は採用しない。
@@ -7245,5 +7140,25 @@ NameにはCDKの構成パスをハイフンでつないだ論理名を設定す�
 - 2026-11-29 AC-01 用途をメタデータに追加したため、管理タグの受入テストでは実際に付ける4つのタグと対応するメタデータを照合する。
 - 2026-12-01 障害通知の運用資源の所属と、タグをサポートしないログ購読・SNS資源の管理情報を検証する。""",
     ),
-    from_body(creation_requirements.IDENTIFIER + ".md", creation_requirements.render()),
+    RequirementSource(
+        path=r"""REQ-098.md""",
+        identifier=r"""REQ-098""",
+        title=r"""**利用者**は、作成を中止したとき、**ポータル**の元の一覧で作業を再開できる""",
+        background=r"""一覧を見ている利用者が作成を始めた後で、入力を取りやめることがある。""",
+        purpose=r"""未確定の招待や通知を相手に送らず、作成前の一覧で作業を再開するため。""",
+        conditions=(
+            Policy(
+                "AC-01",
+                r"""一覧から専用画面を開き、入力後にキャンセルすると元の一覧に戻る。作成要求を送らず、対象の保存状態と配信先の通知を維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_cancel_creation",),
+                        r"""表示のみ：一覧と専用画面間の遷移を実ブラウザーで操作し、送信の有無・操作前後のAPI応答も照合する。""",
+                    ),
+                ),
+            ),
+        ),
+        acceptance=creation_requirements.acceptance_details(),
+    ),
 )

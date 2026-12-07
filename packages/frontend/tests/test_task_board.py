@@ -501,3 +501,106 @@ def test_task_age_and_empty_lanes(portal_module: Callable[[str], ModuleType]) ->
     assert "data-lane=" not in render(view.task_board)[1].toxml()
     view.ctx["board"]["lane"] = "担当中"
     assert 'data-lane="担当中"' in render(view.task_board)[1].toxml()
+
+
+def test_review_material_and_current_owner(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """公開審査では閲覧可能な商品だけを受け取り、担当者、未割当、審査待ちを区別する。"""
+    actions = portal_module("actions.task_board")
+    view = portal_module("components.task_board")
+    fetch = AsyncMock(return_value={"id": "sku"})
+    monkeypatch.setattr(actions.products, "asset", fetch)
+    board: dict[str, Any] = {}
+    asyncio.run(actions.review_material(board, "access/123"))
+    fetch.assert_not_awaited()
+    asyncio.run(actions.review_material(board, "publication/sku"))
+    assert board == {"review_asset": {"id": "sku"}}
+    for status in (403, 404, 503):
+        board = {}
+        fetch.side_effect = actions.client.ResponseError("取得失敗", status=status)
+        if status == 503:
+            with pytest.raises(actions.client.ResponseError):
+                asyncio.run(actions.review_material(board, "publication/sku"))
+        else:
+            asyncio.run(actions.review_material(board, "publication/sku"))
+        assert not board
+    view.ctx["me"] = {"subject": "one"}
+    for stage, expected in (
+        ({"subject": "one"}, "自分の担当"),
+        ({"reviewer": "person/one"}, "自分の担当"),
+        ({"subject": "two", "label": "管理者"}, "管理者"),
+        ({"subject": "two"}, "担当者あり"),
+        ({"project": "sales"}, "未割当"),
+        ({"reviewer": "admin"}, "審査待ち"),
+    ):
+        assert view.review_owner({"node": 1, **stage}) == "第2段階 · " + expected
+
+
+def test_actionable_scope_history(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """要対応への切替と解除でURLと一覧を更新し、他の絞り込みでは取得済みの列を保つ。"""
+    actions = portal_module("actions.task_board")
+    history = Mock()
+    monkeypatch.setattr(actions, "window", Mock(history=history))
+    fetch = AsyncMock()
+    monkeypatch.setattr(actions, "fetch_board", fetch)
+    actions.ctx["board"] = {"scope": "all"}
+    for index, scope in enumerate(("mine", "actionable", "all")):
+        monkeypatch.setattr(actions, "value", lambda field, chosen=scope: chosen)
+        asyncio.run(actions.change_review_scope())
+        assert actions.ctx["board"]["scope"] == scope
+        assert fetch.await_count == index
+    assert [call.args[-1] for call in history.replaceState.call_args_list] == [
+        "#/tasks?scope=actionable",
+        "#/tasks",
+    ]
+    assert not actions.restore_board_history()
+
+
+def test_shared_task_opens_matching_detail(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。"""
+    view = portal_module("components.task_board")
+    view.ctx["me"] = {"admin": True}
+    for key, row, name, expected in (
+        ("INQ-1", {"inquiry_id": "1", "question": "納期", "answer": None}, "inquiry_detail", (True,)),
+        ("REV-1", {"name": "承認済み", "action": "approve"}, "history_detail", ()),
+        (
+            "REV-2",
+            {"name": "商品", "tasks": [{"task_id": "2"}]},
+            "review_detail",
+            (True, {"task_id": "2"}),
+        ),
+        (
+            "REV-3",
+            {"asset_name": "利用申請", "tasks": [{"task_id": "3"}]},
+            "review_detail",
+            (False, {"task_id": "3"}),
+        ),
+    ):
+        show = Mock()
+        monkeypatch.setattr(view, name, show)
+        view.ctx["board"] = {"remote_task": (key, row)}
+        render(view.task_detail_page)
+        show.assert_called_once_with(row, *expected)
+
+
+def test_personal_requests_groups_own_before_shared(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。"""
+    view = portal_module("components.requests")
+    view.ctx["me"] = {"subject": "person"}
+    own = [{"applicant": "person"}, {"subject": "person"}]
+    shared = {"applicant": "other", "subject": "person"}
+    view.ctx["rows"] = [own[0], shared, own[1]]
+    display = Mock()
+    monkeypatch.setattr(view, "rights_page", display)
+    _, dom = render(view.personal_requests)
+    assert [entry.args for entry in display.call_args_list] == [(False, own), (False, [shared])]
+    assert "所属プロジェクトの申請・利用権（1件）" in dom.toxml()
+    view.ctx["rows"] = own
+    assert "所属プロジェクトの申請・利用権" not in render(view.personal_requests)[1].toxml()

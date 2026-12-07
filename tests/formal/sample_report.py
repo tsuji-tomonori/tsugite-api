@@ -1,6 +1,7 @@
 """採取条件と実装テストの実行記録から未実行・重複・失敗を検出する。"""
 
 import argparse
+import subprocess
 from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
@@ -9,8 +10,14 @@ from packages.tools.testing.requirement_evidence import replay_functions
 from tests.formal.sample import COUNT, DOMAINS, ROOT, SEED
 
 
-def verify_samples(report: Path) -> None:
+def verify_samples(report: Path, sha: str) -> None:
     drivers = replay_functions(ROOT.parents[1])
+    suites = list(ElementTree.parse(report).iter("testsuite"))
+    if len(suites) != 1 or suites[0].get("name") != f"formal-{sha}":
+        raise ValueError("再生証跡の対象コミットが一致しません")
+    for domain in DOMAINS:
+        if not drivers.get(domain):
+            raise ValueError(f"{domain}: 再生先がありません")
     expected = {
         f"{node}[{domain}.seed{SEED}-{index}]"
         for domain in DOMAINS
@@ -18,7 +25,7 @@ def verify_samples(report: Path) -> None:
         for index in range(COUNT)
     }
     observed: Counter[str] = Counter()
-    for case in ElementTree.parse(report).iter("testcase"):
+    for case in suites[0].iter("testcase"):
         prop = case.find("./properties/property[@name='nodeid']")
         name = case.get("name", "")
         if ".seed" not in name:
@@ -38,4 +45,5 @@ def verify_samples(report: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
-    verify_samples(parser.parse_args().report)
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    verify_samples(parser.parse_args().report, sha)

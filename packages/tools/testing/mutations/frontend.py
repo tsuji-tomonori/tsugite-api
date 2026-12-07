@@ -4,6 +4,30 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "manual-e2e",
+        "画面索引からカタログだけを外す",
+        "packages/frontend/src/web_app/components/guide_views.py",
+        "if not screen.visible(user):",
+        'if not screen.visible(user) or route == "catalog":',
+        "packages/frontend/tests/test_components.py::test_guide_indexes_authorized_screens",
+    ),
+    Mutation(
+        "manual-e2e",
+        "許可外の画面を索引に掲載する",
+        "packages/frontend/src/web_app/components/guide_views.py",
+        "if not screen.visible(user):",
+        "if False:",
+        "packages/frontend/tests/test_components.py::test_guide_indexes_authorized_screens",
+    ),
+    Mutation(
+        "manual-e2e",
+        "詳細画面から未選択の動的URLをそのまま案内する",
+        "packages/frontend/src/web_app/components/guide_views.py",
+        't.a("一覧から対象を選ぶ", href="#/" + screen.parent)',
+        't.a("一覧から対象を選ぶ", href="#/" + route)',
+        "packages/frontend/tests/test_components.py::test_guide_indexes_authorized_screens",
+    ),
+    Mutation(
         "product-sdk",
         "公開操作の制限を生成対象から外す",
         "packages/frontend/src/web_app/content/product_sdk.py",

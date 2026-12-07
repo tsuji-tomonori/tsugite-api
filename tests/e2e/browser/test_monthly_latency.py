@@ -6,7 +6,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers, invocation_headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import open_guide_action
 
 __all__ = ["portal_session"]
 
@@ -18,7 +18,7 @@ def test_monthly_latency_view(portal_session: PortalSession) -> None:
     _, _, path = approved(api, owner, user)
     api.get(path, headers=invocation_headers(api, user)).raise_for_status()
     open_portal(api, page, "管理者")
-    navigate(page, "メトリクス")
+    open_guide_action(page, "呼び出し結果から調べる時間帯を選び、ログを確認する", "メトリクス")
     section = page.locator("section.box").filter(has=page.get_by_role("heading", name="月間p95応答時間"))
     month = datetime.now(UTC).strftime("%Y-%m")
     section.get_by_label("対象月").fill(month)

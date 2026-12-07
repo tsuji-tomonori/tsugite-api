@@ -14,8 +14,8 @@ from starlette.routing import compile_path
 from tsugite_db.models import Base
 from tsugite_db.session import engine
 
-from packages.tools.design.formal_changes import clauses
-from packages.tools.testing.requirement_evidence import AWS, ITEMS, catalog
+from packages.tools.design.requirement_model import REQUIREMENTS
+from packages.tools.testing.requirement_evidence import AWS, catalog
 from tests.support.quint import CASES
 from tests.support.table_invariants import check_rows, check_transfer
 
@@ -251,16 +251,20 @@ class Observation:
         requirements, errors = catalog(ROOT, [*options["testpaths"], AWS])
         assert not errors, errors
         by_node = defaultdict(set)
-        policy_cases = {}
-        sources = {p.stem: p for p in (ROOT / ITEMS).rglob("*.md")}
-        for title, checks in requirements.items():
-            policy_cases[title] = sorted(
+        policy_cases = {
+            Path(requirement.path).stem: sorted(
                 {
-                    case
-                    for clause in clauses(sources[title].read_text(encoding="utf-8"))
-                    for case in clause.refs
+                    target
+                    for condition in requirement.conditions
+                    for observation in condition.observations
+                    if observation.method == "Quint"
+                    for target in observation.targets
                 }
             )
+            for requirement in REQUIREMENTS
+        }
+        assert policy_cases.keys() == requirements.keys()
+        for title, checks in requirements.items():
             for check in checks:
                 by_node[check.node].add(title)
         actual = defaultdict(set)

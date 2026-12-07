@@ -40,18 +40,20 @@ def clauses(body: str) -> set[Clause]:
     developer = body.startswith("# **開発者**は、")
     result = set()
     for condition in policies(body):
-        refs = set()
+        refs: set[str] = set()
         exception = False
-        for line in condition.evidence:
-            method, _, reason = line.partition(" — ")
-            if method.startswith("> Quint "):
-                refs.update(method.removeprefix("> Quint ").split())
-            elif method.startswith("> 実装検証 test_"):
-                category, _, detail = reason.partition("：")
+        for obs in condition.observations:
+            if obs.method == "Quint":
+                refs.update(obs.targets)
+            elif all(target.startswith("test_") for target in obs.targets):
+                category, _, detail = obs.expected.partition("：")
                 exception |= bool(detail.strip()) and (
                     category == "表示のみ"
                     or (developer and category == "開発工程")
-                    or (body.startswith("# 品質目標　") and category in {"配備テンプレート", "信頼境界"})
+                    or (
+                        body.startswith("# 品質目標　")
+                        and category in {"配備テンプレート", "信頼境界", "運用実測"}
+                    )
                 )
         result.add(Clause(" ".join(condition.text.split()), frozenset(refs), exception, condition.key))
     return result

@@ -4,12 +4,36 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "item-evidence",
+        "別テストの成功で受入条件の対応不足を見逃す",
+        "packages/tools/testing/requirement_evidence.py",
+        'statuses.append("対応不足")',
+        'statuses.append("成功")',
+        "packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results",
+    ),
+    Mutation(
+        "performance-budget",
+        "一回でも速ければ性能改善と判定する",
+        "packages/tools/operations/compare_generation.py",
+        "if min(changes) >= threshold:",
+        "if max(changes) >= threshold:",
+        "packages/tools/tests/test_compare_generation.py::test_paired_measurements",
+    ),
+    Mutation(
         "performance-budget",
         "月額費用の換算から消費税を落とす",
         "packages/tools/operations/performance_budget.py",
         'profile["yen_per_usd"] * profile["tax_multiplier"]',
         'profile["yen_per_usd"]',
         "packages/tools/tests/test_performance_budget.py::test_monthly_performance_budget",
+    ),
+    Mutation(
+        "publish-evidence",
+        "配備を省略したジョブも配備済みとみなす",
+        "packages/tools/ci/pr_progress.py",
+        "result = state(step)",
+        'result = "success"',
+        "packages/tools/tests/test_pr_progress.py::test_progress_tracks_actual_deployment",
     ),
     Mutation(
         "publish-evidence",
@@ -34,6 +58,14 @@ MUTATIONS = (
         'if old != expected or new != "pass":',
         'if target and (old != expected or new != "pass"):',
         "packages/tools/tests/test_issue_feedback.py::test_rejects_lost_success",
+    ),
+    Mutation(
+        "issue-feedback",
+        "同じケースの異なる失敗理由を採用する",
+        "packages/tools/testing/issue_feedback.py",
+        'results[node] = "failure（観測点不一致）"',
+        'results[node] = "failure"',
+        "packages/tools/tests/test_issue_feedback.py::test_requires_observed_assertion",
     ),
     Mutation(
         "ci-scope",
