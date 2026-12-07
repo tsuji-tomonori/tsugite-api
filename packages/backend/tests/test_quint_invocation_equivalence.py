@@ -1,6 +1,7 @@
 """配布する認可規則の観測可能な入力を限定し、独立した要件と両方向で照合する。"""
 
 import json
+from dataclasses import dataclass
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
@@ -35,6 +36,34 @@ PORTAL_ATOMS = [
     attribute("context", "publication"),
     {"contains": {"left": attribute("principal", "owners"), "right": attribute("context", "owner")}},
 ]
+
+
+@dataclass(frozen=True)
+class EquivalenceCounterexample:
+    """等価でない判定を同じ配布ポリシーへ再生できる形で保持する。"""
+
+    request: dict
+    entities: tuple[dict, ...]
+    expected: bool
+    actual: bool
+
+    def replay(self, source, schema):
+        rules = PolicySet.from_str(source)
+        result = is_authorized(self.request, rules, list(self.entities), schema)
+        if result.diagnostics.errors:
+            raise ValueError(f"反例の再生で評価エラーになりました: {result.diagnostics.errors}")
+        return result.allowed
+
+
+class EquivalenceMismatch(AssertionError):
+    """過剰許可または不足許可の再生可能な反例。"""
+
+    def __init__(self, counterexample: EquivalenceCounterexample) -> None:
+        self.counterexample = counterexample
+        difference = "過剰許可" if counterexample.actual else "不足許可"
+        super().__init__(
+            f"{difference}: request={counterexample.request} entities={counterexample.entities}"
+        )
 
 
 def check_expression(expr, atoms):
@@ -101,8 +130,9 @@ def invocation_cases(source):
         if result.diagnostics.errors:
             raise ValueError(f"商品認可の評価エラー: {request} {result.diagnostics.errors}")
         if result.allowed != expected(context):
-            difference = "過剰許可" if result.allowed else "不足許可"
-            raise AssertionError(f"{difference}: {request}")
+            raise EquivalenceMismatch(
+                EquivalenceCounterexample(request, (), expected(context), result.allowed)
+            )
         permitted += int(result.allowed)
     return permitted
 
@@ -120,6 +150,11 @@ def test_distributed_invocation_matches_requirement(request):
             ("形式モデルSHA256", sha256(MODEL.read_bytes()).hexdigest()),
             ("参照規則SHA256", sha256(Path(__file__).read_bytes()).hexdigest()),
             ("探索範囲", f"Caller・invoke・Productの5真偽値、32通りのうち許可{allowed}件"),
+            ("証明結果", "配布物と独立Python規則が全入力で一致"),
+            (
+                "非対応入力",
+                "テンプレート、識別子参照、未登録操作、未分類式は検証前に拒否。無断除外0件",
+            ),
         ]
     )
 
@@ -129,12 +164,18 @@ def test_equivalence_rejects_overgrant_undergrant_and_unclassified_expression():
     target = 'principal is Caller, action == Action::"invoke", resource is Product'
     permit = f"permit({target});"
     forbid = f"forbid({target});"
-    with pytest.raises(AssertionError, match="過剰許可"):
+    with pytest.raises(EquivalenceMismatch, match="過剰許可") as overgrant:
         invocation_cases(permit)
-    with pytest.raises(AssertionError, match="不足許可"):
+    assert overgrant.value.counterexample.replay(permit, invocation.SCHEMA) is True
+    assert overgrant.value.counterexample.expected is False
+    with pytest.raises(EquivalenceMismatch, match="不足許可") as undergrant:
         invocation_cases(permit + "\n" + forbid)
+    assert undergrant.value.counterexample.replay(permit + "\n" + forbid, invocation.SCHEMA) is False
+    assert undergrant.value.counterexample.expected is True
     with pytest.raises(ValueError, match="対象外"):
         invocation_cases(f'permit({target}) when {{ principal == Caller::"one" }};')
+    with pytest.raises(ValueError, match="認可規則がない操作"):
+        distributed_rules("", invocation.SCHEMA, "Caller", "Product", {"invoke"}, INVOCATION_ATOMS)
 
 
 def portal_cases(source):
@@ -166,8 +207,9 @@ def portal_cases(source):
         result = is_authorized(cedar_request, rules, [user], policy.SCHEMA)
         assert not result.diagnostics.errors, (cedar_request, user, result.diagnostics.errors)
         if result.allowed != row.allowed:
-            difference = "過剰許可" if result.allowed else "不足許可"
-            raise AssertionError(f"{difference}: {cedar_request} {user}")
+            raise EquivalenceMismatch(
+                EquivalenceCounterexample(cedar_request, (user,), row.allowed, result.allowed)
+            )
         checked += 1
     return checked
 
@@ -190,6 +232,11 @@ def test_distributed_portal_matches_requirement(request):
                 sha256(Path(requirement_formalization.__file__).read_bytes()).hexdigest(),
             ),
             ("探索範囲", f"独立Python規則の9操作・7真偽属性、{checked}通り"),
+            ("証明結果", "配布物と独立Python規則が全入力で一致"),
+            (
+                "非対応入力",
+                "テンプレート、識別子参照、未登録操作、未分類式は検証前に拒否。無断除外0件",
+            ),
         ]
     )
 
@@ -198,9 +245,15 @@ def test_portal_equivalence_detects_changed_rule_and_unmodelled_inputs():
     """許可の追加・拒否の優先・モデルで観測できない属性参照を識別する。"""
     source = Path(policy.__file__).with_name("portal.cedar").read_text()
     scope = 'principal is User, action == Action::"admin", resource is Portal'
-    with pytest.raises(AssertionError, match="過剰許可"):
+    with pytest.raises(EquivalenceMismatch, match="過剰許可") as overgrant:
         portal_cases(source + f"\npermit({scope});")
-    with pytest.raises(AssertionError, match="不足許可"):
+    over = overgrant.value.counterexample
+    assert over.replay(source + f"\npermit({scope});", policy.SCHEMA) is True
+    assert over.expected is False and over.entities
+    with pytest.raises(EquivalenceMismatch, match="不足許可") as undergrant:
         portal_cases(source + f"\nforbid({scope});")
+    under = undergrant.value.counterexample
+    assert under.replay(source + f"\nforbid({scope});", policy.SCHEMA) is False
+    assert under.expected is True and under.entities
     with pytest.raises(ValueError, match="対象外"):
         portal_cases(source + f'\npermit({scope}) when {{ context.owner == "対象" }};')
