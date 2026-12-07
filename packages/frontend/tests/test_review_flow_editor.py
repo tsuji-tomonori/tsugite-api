@@ -113,7 +113,9 @@ def test_parallel_progress_labels(portal_module: Module) -> None:
     assert "公開申請の進捗" in visible(render(lambda: product.publication_progress(asset))[1])
 
 
-def test_trial_result_respects_visibility_and_current_form(portal_module: Module, monkeypatch):
+def test_trial_result_respects_visibility_and_current_form(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。"""
     import asyncio
     from unittest.mock import AsyncMock

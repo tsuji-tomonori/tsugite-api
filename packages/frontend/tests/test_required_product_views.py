@@ -1040,7 +1040,7 @@ def test_catalog_recommends_guides_and_distinguishes_empty_inventory(
     product = portal["rows"][0]
     portal.update(total=0, rows=[], query="夜間バッチから呼びたい", env="", tag="")
 
-    def show(inventory=False):
+    def show(inventory: bool = False) -> Any:
         return render(lambda: catalog.catalog_results(portal, inventory=inventory))[1]
 
     doc = show()

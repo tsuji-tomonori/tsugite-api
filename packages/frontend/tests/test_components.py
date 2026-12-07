@@ -532,7 +532,9 @@ def test_generate_tags_before_save(
     assert "古い候補" not in [chip.value for chip in selected]
 
 
-def test_published_api_reference_distinguishes_example_and_suspension(portal_module):
+def test_published_api_reference_distinguishes_example_and_suspension(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
     """停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。"""
     docs = portal_module("components.api_docs")
     response = {

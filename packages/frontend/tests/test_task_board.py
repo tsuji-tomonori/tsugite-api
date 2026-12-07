@@ -503,13 +503,15 @@ def test_task_age_and_empty_lanes(portal_module: Callable[[str], ModuleType]) ->
     assert 'data-lane="担当中"' in render(view.task_board)[1].toxml()
 
 
-def test_review_material_and_current_owner(portal_module, monkeypatch):
+def test_review_material_and_current_owner(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """公開審査では閲覧可能な商品だけを受け取り、担当者、未割当、審査待ちを区別する。"""
     actions = portal_module("actions.task_board")
     view = portal_module("components.task_board")
     fetch = AsyncMock(return_value={"id": "sku"})
     monkeypatch.setattr(actions.products, "asset", fetch)
-    board = {}
+    board: dict[str, Any] = {}
     asyncio.run(actions.review_material(board, "access/123"))
     fetch.assert_not_awaited()
     asyncio.run(actions.review_material(board, "publication/sku"))
@@ -535,7 +537,9 @@ def test_review_material_and_current_owner(portal_module, monkeypatch):
         assert view.review_owner({"node": 1, **stage}) == "第2段階 · " + expected
 
 
-def test_actionable_scope_history(portal_module, monkeypatch):
+def test_actionable_scope_history(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """要対応への切替と解除でURLと一覧を更新し、他の絞り込みでは取得済みの列を保つ。"""
     actions = portal_module("actions.task_board")
     history = Mock()
@@ -555,7 +559,9 @@ def test_actionable_scope_history(portal_module, monkeypatch):
     assert not actions.restore_board_history()
 
 
-def test_shared_task_opens_matching_detail(portal_module, monkeypatch):
+def test_shared_task_opens_matching_detail(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。"""
     view = portal_module("components.task_board")
     view.ctx["me"] = {"admin": True}
@@ -582,7 +588,9 @@ def test_shared_task_opens_matching_detail(portal_module, monkeypatch):
         show.assert_called_once_with(row, *expected)
 
 
-def test_personal_requests_groups_own_before_shared(portal_module, monkeypatch):
+def test_personal_requests_groups_own_before_shared(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。"""
     view = portal_module("components.requests")
     view.ctx["me"] = {"subject": "person"}
