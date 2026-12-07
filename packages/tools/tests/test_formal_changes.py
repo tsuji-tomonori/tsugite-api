@@ -29,9 +29,9 @@ def pr(tmp_path, monkeypatch):
     gate.git("config", "user.name", "Test")
     gate.git("config", "user.email", "test@example.invalid")
     path = Path(gate.ITEMS) / "申請.md"
-    path.parent.mkdir(parents=True)
+    for directory in (path.parent, gate.FORMAL, gate.CASE_MODEL.parent):
+        directory.mkdir(parents=True)
     path.write_text(item(POLICY))
-    gate.FORMAL.mkdir(parents=True)
 
     def commit():
         gate.git("add", ".")
@@ -144,7 +144,7 @@ def test_referenced_run_requires_a_changed_history(pr, monkeypatch):
     histories = {"review.approveTest": [{"status": "approved"}], "review.otherTest": [{"count": 2}]}
 
     def save():
-        (gate.FORMAL / "cases.json").write_text(json.dumps(histories))
+        gate.CASE_MODEL.write_text("CASES = " + repr(histories))
         model.write_text(json.dumps({"modules": [{"name": "review", "declarations": declarations}]}))
         return commit()
 
@@ -199,7 +199,7 @@ def test_new_model_and_invalid_reference_at_cli(pr, monkeypatch, capsys):
     base = commit()
     path.write_text(item(POLICY.replace("承認する。", "審査する。")))
     (gate.FORMAL / "review.qnt").write_text("module review { run approveTest = true }")
-    (gate.FORMAL / "cases.py").write_text(
+    gate.CASE_MODEL.write_text(
         "CASES = " + repr({"review.approveTest": [{"approved": True}]})
     )
     commit()

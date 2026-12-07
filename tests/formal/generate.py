@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from tests.formal.cases import CASES
+from packages.tools.design.formal_case_model import CASES
 
 ROOT = Path(__file__).resolve().parent
 
@@ -75,7 +75,7 @@ if __name__ == "__main__":
                 difflib.unified_diff(
                     expected.splitlines(True),
                     actual.splitlines(True),
-                    fromfile="a/tests/formal/cases.py",
+                    fromfile="a/packages/tools/design/formal_case_model.py",
                     tofile="b/Quintの実行結果",
                 )
             )
