@@ -300,4 +300,20 @@ MUTATIONS = (
         "now() > datetime.fromisoformat",
         "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
     ),
+    Mutation(
+        "version-migration",
+        "別環境の終了日時で旧版を止める",
+        "packages/backend/src/app/core/version_lifecycle.py",
+        "window = windows.get(environment)",
+        "window = next(iter(windows.values()), None)",
+        "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
+    ),
+    Mutation(
+        "version-migration",
+        "終了対象ではない環境の利用者へ移行通知を送る",
+        "packages/backend/src/app/apis/provider/versions.py",
+        'Access.asset_id == old.id, Access.environment == environment, Access.status == "approved"',
+        'Access.asset_id == old.id, Access.environment != environment, Access.status == "approved"',
+        "packages/backend/tests/test_quint_versions.py::test_version_trace[versionmigration.migrateTest]",
+    ),
 )
