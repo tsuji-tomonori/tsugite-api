@@ -321,7 +321,7 @@
 | コマンド・観測結果・画像のいずれかが欠けたケースを他のケースの証跡で合格にできない。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L87) |
 | 差分対象外でも実装を再生したケースのコマンドとHTTP応答を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L125) |
 
-### バックエンド（277項目）
+### バックエンド（279項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -456,8 +456,10 @@
 | 部署の閲覧設定とリーダーの変更直後から、同じ利用者の照会結果が形式仕様と一致する。 | — | [test_department_interest_history](../../../packages/backend/tests/test_quint_interest.py#L12) |
 | 未申請の閲覧者・複数閲覧・検索再取得を区別し、提供プロジェクトのリーダーだけに明細を返す。 | — | [test_product_interest](../../../packages/backend/tests/test_quint_interest.py#L42) |
 | 全ページの有効利用者を数え、削除済み・無効・識別子のない利用者を除き、取得障害は503を返す。 | — | [test_interest_population_pages](../../../packages/backend/tests/test_quint_interest.py#L99) |
-| 配布規則が識別子を観測しないことを検査し、全32条件で要求とCedarの両方向を照合する。 | — | [test_distributed_invocation_matches_requirement](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L84) |
-| 過剰許可・不足許可を反例付きで返し、識別子を参照する式を有限照合の範囲外として拒否する。 | — | [test_equivalence_rejects_overgrant_undergrant_and_unclassified_expression](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L101) |
+| 配布規則が識別子を観測しないことを検査し、全32条件で要求とCedarの両方向を照合する。 | — | [test_distributed_invocation_matches_requirement](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L110) |
+| 過剰許可・不足許可を反例付きで返し、識別子を参照する式を有限照合の範囲外として拒否する。 | — | [test_equivalence_rejects_overgrant_undergrant_and_unclassified_expression](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L127) |
+| ポータルの属性射影に含まれる全状態と実配布ポリシーを照合し、再現用の入力とハッシュを残す。 | — | [test_distributed_portal_matches_requirement](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L178) |
+| 許可の追加・拒否の優先・モデルで観測できない属性参照を識別する。 | — | [test_portal_equivalence_detects_changed_rule_and_unmodelled_inputs](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L196) |
 | 部署の配下で兼務する人のプロジェクトだけを表示し、設定・所属・リーダー権限の解除を反映する。 | — | [test_metadata_supervisor_visibility](../../../packages/backend/tests/test_quint_metadataview.py#L10) |
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |

@@ -318,7 +318,9 @@ def render(
                     targets = "、".join(f"`{target}`" for target in obs.targets)
                     criteria.append(f"- {obs.method}　{targets}　{obs.expected}")
                     if obs.expected.startswith("運用実測："):
-                        criteria.append("- 運用実績　PRの受入試験では未判定。対象月の試行記録と確定請求を別途集計する。")
+                        criteria.append(
+                            "- 運用実績　PRの受入試験では未判定。対象月の試行記録と確定請求を別途集計する。"
+                        )
                 criteria.append("")
         elif title in source_items:
             body = source.read_text(encoding="utf-8")
