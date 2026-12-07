@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from hashlib import sha256
+from html import escape
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree
@@ -18,13 +19,12 @@ from xml.etree import ElementTree
 from packages.tools.design.policies import policies
 from packages.tools.design.requirement_model import REQUIREMENTS, RequirementSource
 from packages.tools.design.requirements import REPOSITORY_ITEMS, requirement_id
-from packages.tools.testing.evidence_mask import mask_tree
+from packages.tools.testing.evidence_mask import mask_text, mask_tree
 
 ITEMS = Path("docs/requirements/items")
 AWS = "tests/e2e/aws"
 BROWSER = "tests/e2e/browser"
 PREFIX = "- 受入テスト "
-HTTP_RESULTS = {f"HTTP {status}" for status in range(100, 600)}
 
 
 @dataclass(frozen=True)
@@ -229,48 +229,26 @@ def property_values(case: ElementTree.Element, name: str) -> list[str]:
     ]
 
 
-def code_block(language: str, content: str) -> list[str]:
-    fence = "```"
-    while fence in content:
-        fence += "`"
-    return [fence + language, content, fence, ""]
+def assertion_rows(case: ElementTree.Element) -> list[str]:
+    rows = []
+    for value in property_values(case, "assertion"):
+        fields = value.split("\t")
+        if len(fields) != 3 or not fields[0] or not fields[2].isdecimal() or int(fields[2]) < 1:
+            raise ValueError("アサーションの記録形式が不正です")
+        expr, measured, count = fields
+        cells = [
+            escape(mask_text(field), quote=False).replace("|", "&#124;").replace("\n", "<br>")
+            for field in (expr, measured)
+        ]
+        rows.append(f"| <code>{cells[0]}</code> | {cells[1] or '—'} | {count} |")
+    return rows
 
 
-def observed_evidence(case: ElementTree.Element):
-    observations = [
-        value
-        for key in ("measurement", "finding", "observation")
-        for value in property_values(case, key)
-    ]
-    calls = []
-    for raw in property_values(case, "http_exchange"):
-        try:
-            pair = json.loads(raw)
-        except ValueError:
-            return [], observations, False
-        if not (
-            isinstance(pair, list)
-            and len(pair) == 2
-            and all(isinstance(v, str) for v in pair)
-            and pair[0].startswith("curl ")
-            and pair[1] in HTTP_RESULTS
-        ):
-            return [], observations, False
-        calls.append(tuple(pair))
-    counts = property_values(case, "http_count")
-    if counts or calls:
-        return calls, observations, bool(calls) and counts == [str(len(calls))]
-    legacy_http = any(" → HTTP " in value for value in observations)
-    return [], observations, bool(observations) and not legacy_http
-
-
-def outcome_priority(case: ElementTree.Element, shot: str) -> int:
+def outcome_priority(case: ElementTree.Element) -> int:
     for priority, tag in ((4, "error"), (3, "failure"), (2, "skipped")):
         if case.find(tag) is not None:
             return priority
-    if not shot:
-        return int(not observed_evidence(case)[2])
-    return 0
+    return int(not property_values(case, "assertion"))
 
 
 def node_anchor(node: str) -> str:
@@ -395,7 +373,7 @@ def render(
                     rows.append(f"- 不一致　実行予定のJUnitに再生ケースが1件必要です　`{check.node}`")
                 observed = [case for source in sources for case in source]
                 if observed:
-                    results = [max(observed, key=lambda case: outcome_priority(case, check.shot))]
+                    results = [max(observed, key=outcome_priority)]
             if not results:
                 statuses.append("未実行")
                 rows.append(f"- 未実行　`{check.node}`")
@@ -449,34 +427,29 @@ def render(
                 desc = case.find("./properties/property[@name='case_description']")
                 description = desc.get("value", "") if desc is not None else ""
                 identifier = check.node.partition("::")[0] + "::" + case.get("name", "")
-                calls, observations, proven = observed_evidence(case)
-                if not check.shot and status == "成功" and not proven:
-                    status, detail = "証跡不足", "呼び出しと応答の組、または観測結果がありません"
-                rows.extend([f"### {description or identifier}", "", f"`{identifier}`", ""])
-                rows.extend([f"結果　{status}（{case.get('time', '0')} 秒）", ""])
+                try:
+                    assertions = assertion_rows(case)
+                except ValueError as exc:
+                    assertions = []
+                    if status == "成功":
+                        status, detail = "証跡不足", str(exc)
+                if status == "成功" and not assertions:
+                    status, detail = "証跡不足", "このケースで実行したアサーションの記録がありません"
+                rows.extend(
+                    [
+                        f"### {description or identifier}",
+                        "",
+                        f"結果　{status}（{case.get('time', '0')} 秒）",
+                        "",
+                    ]
+                )
+                if assertions:
+                    rows.extend(
+                        ["| 照合した条件 | 検査時の値 | 回数 |", "| --- | --- | ---: |", *assertions, ""]
+                    )
                 if images:
                     rows.extend([*images, ""])
-                for key, label in (
-                    ("trace_sample", "同じ呼び出しの業務監査とアクセスログ"),
-                    ("access_sample", "アクセスログ"),
-                ):
-                    for sample in property_values(case, key):
-                        rows.extend([label, "", *code_block("json", sample)])
-                if calls:
-                    rows.extend(
-                        [
-                            "実際のリクエストをcurlで表記しています。BASE_URLは検証先のオリジンです。"
-                            "認証情報や個別の入力は環境変数で示し、異なる値には別の番号を付けています。",
-                            "",
-                        ]
-                    )
-                    for command, result in calls:
-                        rows.extend(code_block("sh", command))
-                        rows.extend(code_block("text", result))
-                if observations:
-                    rows.extend(
-                        ["検査した条件・測定値", "", *code_block("text", "\n".join(observations))]
-                    )
+                rows.extend([f"`{identifier}`", ""])
                 if detail:
                     rows.extend([detail, ""])
                 statuses.append(status)

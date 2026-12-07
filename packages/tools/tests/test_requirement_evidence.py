@@ -53,6 +53,7 @@ def test_evidence_masks_credentials(tmp_path: Path, request: pytest.FixtureReque
     for name, value in (
         ("nodeid", CASE),
         ("trace_sample", trace),
+        ("assertion", "status == 200\tstatus=200\t1"),
         ("password", external_secret),
         ("http_count", "1"),
         ("http_exchange", json.dumps([command, "HTTP 200"])),
@@ -72,9 +73,9 @@ def test_evidence_masks_credentials(tmp_path: Path, request: pytest.FixtureReque
     }
     assert saved["password"] == "[REDACTED]"
     masked_curl, status = json.loads(saved["http_exchange"])
-    assert masked_curl in page and "Bearer [REDACTED]" in masked_curl
+    assert masked_curl not in page and "Bearer [REDACTED]" in masked_curl
     assert "${BASE_URL}/items" in masked_curl and status == "HTTP 200"
-    assert "HTTP 200" in page and "trace-018" in page
+    assert "status == 200" in page and "trace-018" not in page
     assert all(value not in page for value in (mistaken_key, api_secret, external_secret))
     from packages.tools.testing.evidence_mask import mask_tree
 
@@ -142,6 +143,7 @@ def test_required_browser_capture(tmp_path: Path) -> None:
     assert not render(*args)
     assert "パスが不正" in (output / "items/商品検索.md").read_text()
     screenshot.set("value", path + "|検索画面")
+    ElementTree.SubElement(properties, "property", name="assertion", value="visible\tvisible=True\t1")
     ElementTree.SubElement(properties, "property", name="screenshot", value="screenshots/unrelated.png")
     (tmp_path / path).write_bytes(image)
     assert render(*args)
@@ -239,7 +241,7 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
         ElementTree.SubElement(props, "property", name="nodeid", value=f"{node}[{ref}]")
         ElementTree.SubElement(props, "property", name="variants", value="2")
         ElementTree.SubElement(props, "property", name="command", value="python -m pytest -q")
-        ElementTree.SubElement(props, "property", name="observation", value=f"{ref} の状態を照合した")
+        ElementTree.SubElement(props, "property", name="assertion", value="state == expected\t\t1")
     junit = tmp_path / "results.xml"
     ElementTree.ElementTree(report).write(junit)
     replay, errors = read_results([junit])
@@ -261,7 +263,7 @@ def test_requirement_uses_only_its_replay_case(tmp_path: Path) -> None:
     expected = f"{node}[demo.oneTest]"
     for source in (replay, regular):
         props = source[expected][0].find("properties")
-        observation = props.find("property[@name='observation']")
+        observation = props.find("property[@name='assertion']")
         props.remove(observation)
         assert not build(regular, [suite])
         assert "証跡不足" in (output / "items/動作.md").read_text()
@@ -370,7 +372,7 @@ def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
     aws = artifacts / "aws-emulator.xml"
     aws.write_text(
         f'<testsuite><testcase name="test_cognito_browser"><properties><property name="nodeid" '
-        f'value="{node}"/><property name="measurement" value="確認した応答は200"/>'
+        f'value="{node}"/><property name="assertion" value="status == 200&#9;status=200&#9;1"/>'
         '<property name="command" value="python -m pytest -q tests/e2e/aws"/>'
         "</properties></testcase></testsuite>"
     )
@@ -388,7 +390,7 @@ def test_required_junit_sources_at_cli(tmp_path, monkeypatch):
         runpy.run_path(requirement_evidence.__file__, run_name="__main__")
     assert result.value.code == 1
     page = (tmp_path / "evidence/items/画面.md").read_text()
-    assert "部分実行" in page and "確認した応答は200" in page and "対象外" in page
+    assert "部分実行" in page and "status == 200" in page and "対象外" in page
     monkeypatch.setattr(sys, "argv", ["evidence", "--replay", str(replay)])
     assert requirement_evidence.main() == 1
     assert "検証未完了" in (tmp_path / "evidence/items/画面.md").read_text()
@@ -416,7 +418,7 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
             f'<testcase name="test_policy[{identifier}]"><properties>'
             f'<property name="nodeid" value="{CASE}[{identifier}]"/>'
             '<property name="command" value="python -m pytest"/>'
-            f'<property name="observation" value="条件 {identifier} を観測"/></properties>{outcome}</testcase>'
+            f'<property name="assertion" value="valid&#9;valid=True&#9;1"/></properties>{outcome}</testcase>'
         )
 
     junit = tmp_path / "junit.xml"
@@ -429,36 +431,6 @@ def test_required_parameter_ids_survive_collection_changes(tmp_path):
     for invalid in ("", "`deny` `deny`", "deny"):
         item.write_text(marker + invalid + "\n")
         assert catalog(tmp_path, suite)[1]
-
-
-def test_http_capture_pairs_each_response_with_its_request():
-    """同期と非同期の呼び出しを再送せず、認証情報を伏せたcurlと実測ステータスを対にする。"""
-    import asyncio
-    from types import SimpleNamespace
-
-    import httpx
-
-    from tests.support.item_observations import capture_http
-
-    item = SimpleNamespace(user_properties=[])
-    transport = httpx.MockTransport(lambda req: httpx.Response(200 if req.method == "POST" else 403))
-    url = "https://fixture.example/api/requests?limit=2&token=secret-query"
-    headers = {"Authorization": "Bearer secret-header"}
-
-    async def denied():
-        async with httpx.AsyncClient(transport=transport) as client:
-            await client.get(url, headers=headers)
-
-    with capture_http(item), httpx.Client(transport=transport) as client:
-        client.post(url, headers=headers, json={"action": "approve", "revision": 2})
-        asyncio.run(denied())
-    assert item.user_properties[0] == ("http_count", "2")
-    first, second = [json.loads(raw) for _, raw in item.user_properties[1:]]
-    assert [first[1], second[1]] == ["HTTP 200", "HTTP 403"]
-    assert "-X POST" in first[0] and "--data-binary" in first[0] and '"revision":2' in first[0]
-    assert "-X GET" in second[0] and "limit=2" in second[0] and "/api/requests" in second[0]
-    assert "ACCESS_TOKEN" in first[0] and "ENCODED_QUERY_VALUE" in second[0]
-    assert "secret-" not in str(item.user_properties)
 
 
 def test_complete_gate_rejects_excluded_suite(tmp_path):
@@ -485,7 +457,7 @@ def test_acceptance_targets_link_to_exact_results(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(requirement_evidence, "REQUIREMENTS", (model,))
     case = ElementTree.fromstring(
-        '<testcase name="test_policy"><properties><property name="observation" value="業務結果を確認"/>'
+        '<testcase name="test_policy"><properties><property name="assertion" value="result == expected&#9;&#9;1"/>'
         "</properties></testcase>"
     )
     assert render({"照合": [CHECK]}, {CASE: [case]}, {CHECK.suite}, tmp_path, tmp_path, [])
@@ -498,3 +470,41 @@ def test_acceptance_targets_link_to_exact_results(tmp_path, monkeypatch):
         {"照合": [unrelated]}, {unrelated.node: [case]}, {CHECK.suite}, tmp_path, tmp_path, []
     )
     assert "検証未完了" in page.read_text() and "検証先を特定できません" in page.read_text()
+
+
+def test_assertions_follow_executed_branches(tmp_path, monkeypatch):
+    """分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。"""
+    import importlib.util
+    from types import SimpleNamespace
+
+    from tests.support import item_observations
+
+    path = tmp_path / "test_example.py"
+    path.write_text(
+        "import pytest\n"
+        "def verify(value):\n"
+        "    assert value < 3\n"
+        "def run():\n"
+        "    value = 2\n"
+        "    if value == 1: assert value == 1\n"
+        "    for _ in range(2):\n"
+        "        verify(value)\n"
+        "    with pytest.raises(ValueError):\n"
+        "        int('無効')\n"
+    )
+    spec = importlib.util.spec_from_file_location("example", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    item = SimpleNamespace(
+        nodeid=CASE, path=path, config=SimpleNamespace(rootpath=tmp_path), user_properties=[]
+    )
+    monkeypatch.setattr(item_observations, "acceptance_cases", lambda: {CASE})
+    observer = item_observations.pytest_runtest_call(item)
+    next(observer)
+    module.run()
+    with pytest.raises(StopIteration):
+        next(observer)
+    assert item.user_properties == [
+        ("assertion", "value < 3\tvalue=2\t2"),
+        ("assertion", "pytest.raises(ValueError)\t\t1"),
+    ]
