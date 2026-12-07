@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from packages.tools.design.requirement_formalization import (
+    PORTAL_ACTIONS,
     ApprovalState,
     VerificationKind,
     approval_allowed,
@@ -14,6 +15,7 @@ from packages.tools.design.requirement_formalization import (
     approval_transition,
     formalizations,
     invocation_decisions,
+    portal_decisions,
     render_report,
     validate_decisions,
 )
@@ -38,6 +40,17 @@ APPROVAL_BOUNDARIES = {
     "finished": frozenset({False, True}),
     "node": frozenset({0, 1, 2}),
     "applicant": frozenset({False, True}),
+}
+
+PORTAL_BOUNDARIES = {
+    "action": frozenset(PORTAL_ACTIONS),
+    "admin": frozenset({False, True}),
+    "auditor": frozenset({False, True}),
+    "leader": frozenset({False, True}),
+    "target_owner": frozenset({False, True}),
+    "other_owner": frozenset({False, True}),
+    "scope": frozenset({False, True}),
+    "publication": frozenset({False, True}),
 }
 
 
@@ -95,6 +108,40 @@ def test_approval_reference_rule_rejects_self_early_join_and_foreign_progress():
     assert approval_transition(initial, 2, self_decision=False) == initial
     assert approval_transition(initial, 0, self_decision=True) == initial
     assert approval_allowed(initial, 0, self_decision=False)
+
+
+def test_portal_reference_rule_covers_every_action_and_attribute_boundary():
+    """ポータル9操作の全属性境界を独立規則で分類し、操作別の許可範囲を固定する。"""
+    rows = portal_decisions()
+    validate_decisions(rows, boundaries=PORTAL_BOUNDARIES, isolation=frozenset())
+    assert len(rows) == 1152
+    assert sum(row.allowed for row in rows) == 800
+    assert {
+        action: sum(row.allowed for row in rows if row.value("action") == action)
+        for action in PORTAL_ACTIONS
+    } == {
+        "admin": 64,
+        "asset_owner": 64,
+        "audit": 112,
+        "interest": 96,
+        "manage_grants": 112,
+        "member": 128,
+        "provider": 96,
+        "register": 64,
+        "review_trial": 64,
+    }
+    assert not any(
+        row.allowed
+        for row in rows
+        if row.value("action") in {"asset_owner", "register"}
+        and row.value("other_owner")
+        and not row.value("target_owner")
+    )
+    assert all(
+        row.allowed == (row.value("admin") if row.value("publication") else row.value("target_owner"))
+        for row in rows
+        if row.value("action") == "review_trial"
+    )
 
 
 def test_requirement_quality_rejects_contradiction_missing_boundary_vacuity_and_interference():

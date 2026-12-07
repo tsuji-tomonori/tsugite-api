@@ -233,6 +233,75 @@ def invocation_decisions(
     return tuple(decisions)
 
 
+PORTAL_ACTIONS = (
+    "admin",
+    "asset_owner",
+    "audit",
+    "interest",
+    "manage_grants",
+    "member",
+    "provider",
+    "register",
+    "review_trial",
+)
+
+
+def portal_allowed(
+    action: str,
+    *,
+    admin: bool,
+    auditor: bool,
+    leader: bool,
+    target_owner: bool,
+    other_owner: bool,
+    scope: bool,
+    publication: bool,
+) -> bool:
+    """REQ-025の操作と業務属性だけからポータル利用可否を決める。"""
+    if action == "member":
+        return True
+    if action == "admin":
+        return admin
+    if action in {"asset_owner", "register"}:
+        return target_owner
+    if action == "provider":
+        return target_owner or other_owner
+    if action == "manage_grants":
+        return target_owner or other_owner or leader
+    if action == "audit":
+        return admin or auditor or leader
+    if action == "interest":
+        return admin or scope
+    if action == "review_trial":
+        return admin if publication else target_owner
+    raise ValueError(f"未定義のポータル操作です: {action}")
+
+
+def portal_decisions(
+    rule: Callable[..., bool] = portal_allowed,
+) -> tuple[Decision, ...]:
+    """全ポータル操作と観測可能な業務属性の決定表を生成する。"""
+    names = (
+        "admin",
+        "auditor",
+        "leader",
+        "target_owner",
+        "other_owner",
+        "scope",
+        "publication",
+    )
+    decisions = []
+    for action, values in product(PORTAL_ACTIONS, product((False, True), repeat=len(names))):
+        flags = dict(zip(names, values, strict=True))
+        decisions.append(
+            Decision(
+                (("action", action), *((name, flags[name]) for name in names)),
+                rule(action, **flags),
+            )
+        )
+    return tuple(decisions)
+
+
 def validate_decisions(
     decisions: Iterable[Decision],
     *,

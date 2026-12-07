@@ -260,6 +260,14 @@ MUTATIONS = (
         "packages/tools/tests/test_requirement_formalization.py::test_approval_reference_rule_rejects_self_early_join_and_foreign_progress",
     ),
     Mutation(
+        "requirements",
+        "公開審査の試行を商品所有者にも許可する",
+        "packages/tools/design/requirement_formalization.py",
+        "return admin if publication else target_owner",
+        "return target_owner",
+        "packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_portal_matches_requirement",
+    ),
+    Mutation(
         "generated-docs",
         "DB定義書がテーブルと異なる形式仕様を参照する",
         "packages/tools/design/generate.py",
