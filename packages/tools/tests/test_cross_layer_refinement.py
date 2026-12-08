@@ -47,8 +47,8 @@ def test_cross_layer_counterexamples_cover_required_failures():
     }
     assert model.revocation_race("認可時")[0] is True
     assert model.revocation_race("上流引渡し時")[0] is False
-    assert model.notification_delivery(2) == "delivered"
-    assert model.notification_delivery(2, False) == "stalled"
+    assert model.notice_delivery(2) == "delivered"
+    assert model.notice_delivery(2, False) == "stalled"
     assert "合否判定には使用しない" in results["CE-revocation"]
 
 

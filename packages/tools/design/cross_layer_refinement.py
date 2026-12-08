@@ -149,7 +149,7 @@ def revocation_race(policy: Literal["認可時", "上流引渡し時"]) -> tuple
     )
 
 
-def notification_delivery(transient_failures: int, retry_enabled: bool = True) -> str:
+def notice_delivery(transient_failures: int, retry_enabled: bool = True) -> str:
     """有限回の一時失敗と再試行の活性を実装から独立して評価する。"""
     attempts = 0
     while attempts <= transient_failures:
@@ -208,7 +208,7 @@ def counterexamples() -> dict[str, str]:
         if case.mutation not in names:
             raise ValueError(f"{case.identifier}: 変異がありません")
         results[case.identifier] = case.expected_detection
-    if notification_delivery(2) != "delivered" or notification_delivery(2, False) != "stalled":
+    if notice_delivery(2) != "delivered" or notice_delivery(2, False) != "stalled":
         raise AssertionError("通知の活性反例を検出できません")
     authorize = revocation_race("認可時")
     handoff = revocation_race("上流引渡し時")
