@@ -17,9 +17,15 @@ def test_entrypoints_follow_workflow_changes(tmp_path):
         "name: Ship\njobs:\n  ship:\n    environment: {name: staging}\n"
         "    env: {REGION: '${{ vars.NEW_REGION }}', TOKEN: \"${{ secrets['NEW_TOKEN'] }}\"}\n"
     )
+    (workflows / "recovery-drill.yml").write_text(
+        "name: 復旧演習\non:\n  workflow_dispatch:\n    inputs:\n"
+        "      scenario: {options: [preflight, release-rollback, logical-restore]}\n"
+        "jobs: {rehearse: {environment: recovery-drill}}\n"
+    )
     pages = entrypoints(tmp_path)
     assert "uv tool install go-task-bin==9.0\ntask setup\ntask demo" in pages["README.md"]
     assert "| `staging` | `NEW_REGION` | `NEW_TOKEN` | [Ship]" in pages["deploy/README.md"]
+    assert "Actions → 復旧演習 → Run workflow" in pages["deploy/README.md"]
     (tmp_path / "Taskfile.yml").write_text("tasks: {setup: {}}")
     with pytest.raises(ValueError, match="demo"):
         entrypoints(tmp_path)
