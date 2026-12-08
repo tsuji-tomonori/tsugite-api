@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "cross-layer-refinement",
+        "通知の一時失敗後に再試行しない",
+        "packages/tools/design/cross_layer_refinement.py",
+        "if not retry_enabled:",
+        "if retry_enabled:",
+        "packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_counterexamples_cover_required_failures",
+    ),
+    Mutation(
         "screen-docs",
         "並列に受け取ったAPI応答を逆の画面状態に結び付ける",
         "packages/tools/design/screen_state.py",

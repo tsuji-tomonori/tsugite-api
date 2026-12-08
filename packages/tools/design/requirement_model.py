@@ -1377,6 +1377,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-08 AC-07 規則変更なし：REQ-089 AC-08を反映し、全98要件・251受入条件の業務目的と観測結果を同じ形式検証成果物へ保存する。
+
 - 2026-12-08 AC-04 実行した操作と、その結果として検査したHTTP応答の内容を同じ箇所で確認できるようにする。
 
 - 2026-12-08 AC-07 全要件の関係者・業務目的・成功条件・検証対象・観測結果を双方向に結び、欠測・判断待ち・適用外を達成と区別する。
@@ -1945,6 +1947,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-08",
+                r"""認証、利用権DB、Cedar、承認、転送、監査、版管理、回復の保証と仮定を層間の安全性・活性義務へ接続する。孤立・空虚・偽の仮定を拒否し、有限状態検査、実装適合性試験、一般化した定理証明、未証明部分を証跡で区別する。承認伝播、認証迂回、環境混線、失効競合、二重確定、通知活性の反例を再生する。失効競合は業務上の線形化点が決まるまで二案を `SPEC_UNRESOLVED` とし、現実装を正解にしない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_cross_layer_guarantees_connect_models_and_implementation",
+                            "test_cross_layer_rejects_unconnected_false_and_missing_assumptions",
+                            "test_cross_layer_counterexamples_cover_required_failures",
+                            "test_cross_layer_report_is_required_and_published",
+                        ),
+                        r"""開発工程：独立Python正本の保証・仮定・反例を既存の形式ケース、実装試験、変異へ接続し、保証水準と仕様判断待ちを生成証跡で確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
@@ -1979,10 +1997,18 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_business_policy_requires_its_quint_domain`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_implementation_only_policy_requires_category_reason_and_test`
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_referenced_run_requires_a_changed_history`
-- 受入テスト `packages/tools/tests/test_formal_changes.py::test_removed_clause_requires_its_own_case_in_the_same_domain`""",
+- 受入テスト `packages/tools/tests/test_formal_changes.py::test_removed_clause_requires_its_own_case_in_the_same_domain`
+- 受入テスト `packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_guarantees_connect_models_and_implementation`
+- 受入テスト `packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_rejects_unconnected_false_and_missing_assumptions`
+- 受入テスト `packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_counterexamples_cover_required_failures`
+- 受入テスト `packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_report_is_required_and_published`""",
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-08 AC-01 規則変更なし：AC-08を反映し、全251受入条件のうち91件を有限状態モデル、160件を実装適合性として照合する。
+
+- 2026-12-08 AC-08を追加し、認証から監査・回復までの層間保証を安全性・活性義務へ接続する。有限検査・実装適合性・未証明部分を分け、失効の線形化点は仕様判断待ちのまま二案の反例を生成する。
 
 - 2026-12-08 AC-01 規則変更なし：REQ-082 AC-07を反映し、全250受入条件のうち91件を有限状態モデル、159件を実装適合性として照合する。
 

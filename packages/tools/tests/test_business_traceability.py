@@ -38,7 +38,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         scope.waiting,
         scope.not_applicable,
         scope.operational_waiting,
-    ) == (98, 250, 98, 0, 0, 1)
+    ) == (98, 251, 98, 0, 0, 1)
     assert {trace.requirement.identifier for trace in scope.traces} == {
         item.identifier for item in REQUIREMENTS
     }
@@ -47,7 +47,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     )
 
     report = render_scope(scope)
-    assert "対象 98要件・250受入条件" in report
+    assert "対象 98要件・251受入条件" in report
     assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
     assert "運用実績の判断待ち 1条件" in report
     assert all(identifier in report for identifier in ("REQ-021", "REQ-033", "REQ-056", "REQ-091"))
