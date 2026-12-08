@@ -7,7 +7,7 @@ import secrets
 from urllib.parse import parse_qsl
 
 from app.apis.consumer.credential_settings import members_for
-from app.apis.consumer.keys import key_assets, metadata
+from app.apis.consumer.keys import credential_assets, metadata
 from app.apis.organization.directory import audit, manages
 from app.core import credential_policy as policy
 from app.core.access_token import encode, machine_actor, may_use
@@ -28,7 +28,7 @@ from app.schemas.credentials import Exchange, Issue
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from tsugite_db.models import Asset, CredentialLease, PortalKey, new_id
+from tsugite_db.models import CredentialLease, PortalKey, new_id
 
 router = APIRouter()
 token_router = APIRouter()
@@ -127,7 +127,8 @@ def issue(data: Issue, actor: User, db: DB, request: Request, response: Response
     refresh = data.refresh_minutes or max(1, data.ttl_minutes * 3 // 4)
     if refresh > data.ttl_minutes:
         raise HTTPException(422, "更新開始を有効期間内で選んでください")
-    visible = {a.id for a in key_assets(actor, db)}
+    rows = {a.id: a for a in credential_assets(actor, db)}
+    visible = set(rows)
     selected = set(data.api_ids)
     if not selected <= visible or not set(data.operations) <= (selected or visible):
         raise HTTPException(422, "対象APIを確認してください")
@@ -139,7 +140,7 @@ def issue(data: Issue, actor: User, db: DB, request: Request, response: Response
     ):
         raise HTTPException(422, "対象利用者を確認してください")
     for aid, ops in data.operations.items():
-        if not set(ops) <= set(policy.operations(db.get(Asset, aid))):
+        if not set(ops) <= set(policy.operations(rows[aid])):
             raise HTTPException(422, "OpenAPIで定義された操作を選んでください")
     cap = policy.effective(
         db,

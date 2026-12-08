@@ -12,7 +12,7 @@ from app.core import credential_policy
 from app.core.access_token import resolve
 from app.core.auth import Actor, bearer, check_member, identify_session
 from app.core.browser_session import require_binding
-from app.core.catalog import record
+from app.core.catalog import listing
 from app.core.workspace import allowed_audience, ancestry, populate, private_project, units
 from app.dependencies import DB, User
 from app.outputs.keys import IssuedKey, KeyMetadata, Revoked
@@ -22,7 +22,7 @@ from app.schemas.keys import KeyInput
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import or_, select
-from tsugite_db.models import Access, PortalKey, new_id
+from tsugite_db.models import Access, Asset, PortalKey, new_id
 
 router = APIRouter()
 
@@ -62,8 +62,10 @@ def list_keys(actor: User, db: DB):
 #: 認証情報の対象に選べるAPIを一覧する
 @router.get("/key-assets", responses={200: {"model": list[Listing]}})
 def key_assets(actor: User, db: DB):
-    from app.core.catalog import listing
-    from tsugite_db.models import Asset
+    return [listing(asset) for asset in credential_assets(actor, db)]
+
+
+def credential_assets(actor, db):
 
     held = select(Access.asset_id).where(
         Access.status == "approved",
@@ -77,7 +79,7 @@ def key_assets(actor: User, db: DB):
         .where(Asset.removed_at.is_(None), or_(Asset.published.is_(True), Asset.id.in_(held)))
         .order_by(Asset.name)
     )
-    return [listing(a) for a in rows if allowed_audience(a, actor)]
+    return [a for a in rows if allowed_audience(a, actor)]
 
 
 #: 従来方式のAPIキーを発行する
@@ -86,20 +88,27 @@ def issue(data: KeyInput, request: Request, actor: User, db: DB):
     private = data.project == private_project(actor.subject)
     if data.project not in actor.projects and not (private and data.kind == "personal"):
         raise HTTPException(403)
-    for key in set(data.api_ids):
-        asset = record(db, key)
-        held = db.scalar(
-            select(Access.id)
-            .where(
-                Access.asset_id == key,
-                Access.project == data.project,
-                Access.status == "approved",
-                or_(Access.subject.is_(None), Access.subject == actor.subject),
-            )
-            .limit(1)
+    requested = set(data.api_ids)
+    if requested:
+        assets = list(
+            db.scalars(select(Asset).where(Asset.id.in_(requested), Asset.removed_at.is_(None)))
         )
-        if not (
-            allowed_audience(asset, actor) and (asset.published or held or asset.owner in actor.owners)
+        if {asset.id for asset in assets} != requested:
+            raise HTTPException(404, "APIが見つかりません")
+        held = set(
+            db.scalars(
+                select(Access.asset_id).where(
+                    Access.asset_id.in_(requested),
+                    Access.project == data.project,
+                    Access.status == "approved",
+                    or_(Access.subject.is_(None), Access.subject == actor.subject),
+                )
+            )
+        )
+        if any(
+            not allowed_audience(asset, actor)
+            or not (asset.published or asset.id in held or asset.owner in actor.owners)
+            for asset in assets
         ):
             raise HTTPException(404)
     kid = new_id()

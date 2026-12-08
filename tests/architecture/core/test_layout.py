@@ -16,7 +16,7 @@ AGENTS.md README.md Taskfile.yml pyproject.toml uv.lock
 .github/workflows/*.yml .github/pull_request_template.md .github/dependabot.yml
 deploy/README.md deploy/rollback.json deploy/aws/*.yml deploy/config/*.toml docs/examples/*.json
 docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-rules.md
-docs/requirements/decisions.md docs/requirements/template.md
+dev-rule/DEV-[0-9][0-9][0-9].md docs/requirements/decisions.md docs/requirements/template.md
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
 docs/generated/README.md docs/generated/logging.md docs/generated/apis/*.md docs/generated/db/*.md
 docs/generated/security/cryptography.md docs/generated/screens.md
@@ -36,7 +36,7 @@ packages/tools/testing/mutations/*.py
 packages/tools/ci/*.sh packages/tools/testing/*.sh packages/tools/testing/openapi-lint/ibm.cjs
 packages/tools/testing/openapi-lint/redocly.yaml packages/tools/vendor/git-secrets/git-secrets
 packages/tools/vendor/git-secrets/LICENSE.txt packages/tools/vendor/git-secrets/NOTICE.txt
-tests/__init__.py tests/architecture/__init__.py tests/architecture/frontend/javascript_names.cjs
+tests/__init__.py tests/architecture/__init__.py tests/architecture/frontend/javascript_names.cjs tests/architecture/frontend/development_rules.cjs
 tests/e2e/__init__.py tests/e2e/pyproject.toml tests/formal/**/*.qnt tests/formal/**/*.py
 tests/formal/check.sh tests/formal/tables/check.sh
 tests/recovery/*.py tests/recovery/check.sh tests/recovery/rollback.sh

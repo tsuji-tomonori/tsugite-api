@@ -2,7 +2,7 @@
 
 import json
 
-from app.apis.consumer.keys import key_assets
+from app.apis.consumer.keys import credential_assets
 from app.apis.organization.directory import audit, federated_members, manages, roster
 from app.core.catalog import record
 from app.core.credential_policy import (
@@ -20,7 +20,7 @@ from app.schemas.credential_settings import Lifetime, LimitTarget, Permission
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
-from tsugite_db.models import Access, Asset, CredentialRule
+from tsugite_db.models import Access, CredentialRule
 
 router = APIRouter()
 
@@ -189,22 +189,28 @@ def options(
 ):
     if project not in actor.projects and project != private_project(actor.subject):
         raise HTTPException(403)
-    assets = []
-    for item in key_assets(actor, db):
-        asset = db.get(Asset, item.id)
-        if asset:
-            assets.append(
-                {
-                    "id": item.id,
-                    "name": item.name,
-                    "operations": operations(asset),
-                    "max_minutes": effective(db, project, actor.departments, [item.id]),
-                }
-            )
+    rows = credential_assets(actor, db)
+    bounds = unit_bounds(db, project, actor.departments)
+    cap = min([60, *(r["minutes"] for r in bounds)])
+    ids = ["api/" + r.id for r in rows]
+    limits = dict(
+        db.execute(
+            select(CredentialRule.id, CredentialRule.limit_minutes).where(CredentialRule.id.in_(ids))
+        ).all()
+    )
+    assets = [
+        {
+            "id": row.id,
+            "name": row.name,
+            "operations": operations(row),
+            "max_minutes": min(cap, limits.get("api/" + row.id) or 60),
+        }
+        for row in rows
+    ]
     return {
         "assets": assets,
         "members": members_for(db, {project}, [actor.subject]),
-        "limits": unit_bounds(db, project, actor.departments),
+        "limits": bounds,
         "max_minutes": effective(
             db, project, actor.departments, approved_assets(db, project, actor.subject)
         ),

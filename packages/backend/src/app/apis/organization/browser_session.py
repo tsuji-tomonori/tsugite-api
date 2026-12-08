@@ -2,10 +2,10 @@
 
 import time
 
-import boto3
 from app.core.auth import identify
 from app.core.browser_session import COOKIE, binding
 from app.core.config import local_demo, settings
+from app.integrations.identity import identity_client
 from app.outputs.common import Deleted
 from app.outputs.portal import DemoToken
 from app.schemas.errors import domain_errors
@@ -31,7 +31,7 @@ def open_browser_session(request: Request, response: Response):
         raise HTTPException(401, "再度ログインしてください")
     try:
         #: 利用者・グループの管理（Cognitoユーザープール） / 更新資格を検証してアクセストークンを取得
-        result = boto3.client("cognito-idp").initiate_auth(
+        result = identity_client().initiate_auth(
             ClientId=settings()["portal_client"],
             AuthFlow="REFRESH_TOKEN_AUTH",
             AuthParameters={"REFRESH_TOKEN": refresh},

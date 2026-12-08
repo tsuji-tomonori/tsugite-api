@@ -673,6 +673,13 @@ jobs:
           coverage=$(python3 -c 'import sys; from packages.tools.ci.check_coverage import line_coverage; print(format(float(line_coverage(sys.argv[1])), ".2f"))' artifacts/coverage.xml)
           printf '## 行カバレッジ\n\n**%s%%**\n\n[カバレッジXMLを含む成果物](%s)\n' \
             "$coverage" "${COVERAGE_ARTIFACT_URL:?}" >> "$GITHUB_STEP_SUMMARY"
+      #: 開発要件に登録した判定ツールを実行し、未収集・スキップ・違反を検出する。
+      - name: 開発要件ごとの完了条件を検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
+          uv run --locked --all-packages python -m packages.tools.testing.dev_rules --base "$BASE_SHA"
       #: 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。
       - name: 今回のJUnit・画面証跡から要件別の合否を判定
         if: ${{ !cancelled() }}
@@ -729,6 +736,7 @@ jobs:
             evidence/cross-layer-refinement.md
             evidence/source-pr
             evidence/infra/
+            evidence/dev-rule/
             evidence/requirements.xml
             evidence/screenshots/
             evidence/items/

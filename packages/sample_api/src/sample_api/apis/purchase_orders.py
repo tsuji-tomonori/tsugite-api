@@ -23,7 +23,7 @@ app = create_asset_app(db, "発注受付", "購買依頼を送信し、受け付
 
 @app.get("/orders", summary="発注を一覧で取得")
 def list_orders() -> list[PurchaseOrder]:
-    return db.all(PurchaseOrder, "SELECT * FROM records ORDER BY order_id")
+    return db.all(PurchaseOrder, "SELECT order_id, supplier, units FROM records ORDER BY order_id")
 
 
 @app.post("/orders", summary="見本の仕入先で発注結果を試算")
@@ -43,7 +43,9 @@ def preview_order(
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(order_id: str) -> PurchaseOrder:
-    return db.one(PurchaseOrder, "SELECT * FROM records WHERE order_id = ?", order_id)
+    return db.one(
+        PurchaseOrder, "SELECT order_id, supplier, units FROM records WHERE order_id = ?", order_id
+    )
 
 
 @app.get("/suppliers", summary="仕入先ごとの発注件数を集計")

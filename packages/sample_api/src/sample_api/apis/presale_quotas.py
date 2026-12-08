@@ -19,7 +19,10 @@ app = create_asset_app(
 
 @app.get("/presales", summary="予約販売枠を一覧で取得")
 def list_presales() -> list[Presale]:
-    return db.all(Presale, "SELECT * FROM records ORDER BY presale_id")
+    return db.all(
+        Presale,
+        "SELECT presale_id, campaign, release_date, remaining_slots FROM records ORDER BY presale_id",
+    )
 
 
 @app.get(
@@ -28,7 +31,11 @@ def list_presales() -> list[Presale]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(presale_id: str) -> Presale:
-    return db.one(Presale, "SELECT * FROM records WHERE presale_id = ?", presale_id)
+    return db.one(
+        Presale,
+        "SELECT presale_id, campaign, release_date, remaining_slots FROM records WHERE presale_id = ?",
+        presale_id,
+    )
 
 
 @app.get("/presale-campaigns", summary="予約販売枠をキャンペーン別に集計")
@@ -43,7 +50,7 @@ def by_campaign() -> list[PresaleCount]:
 def below_limit(maximum: int = Query(4, description="予約可能数の上限")) -> list[Presale]:
     return db.all(
         Presale,
-        "SELECT * FROM records WHERE remaining_slots <= ? ORDER BY remaining_slots, presale_id",
+        "SELECT presale_id, campaign, release_date, remaining_slots FROM records WHERE remaining_slots <= ? ORDER BY remaining_slots, presale_id",
         maximum,
     )
 

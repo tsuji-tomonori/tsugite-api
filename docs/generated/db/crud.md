@@ -111,7 +111,7 @@
 | 未使用の部署・プロジェクトを削除する<br>[DELETE `/api/workspace/units/{key}`](../apis/delete-api-workspace-units-key.md) | R | R | — | R | R | — | R/U | C | — | — | R | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}`](../apis/put-api-workspace-units-key.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトの利用を停止または再開する<br>[PUT `/api/workspace/units/{key}/state`](../apis/put-api-workspace-units-key-state.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |
-| 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | C/R/U/D | C/R/U/D | — | C/R/D | R/U | — | R/U | C | — | — | C/R/D | C/R/U | — | — | — | — | — | — | R | — | — |
+| 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | C/R/U/D | C/R/D | — | C/R/D | R/U | — | R/U | C | — | — | C/R/D | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | R | R | — | — |
 
 <a id="aws"></a>
@@ -134,8 +134,8 @@
 | APIの詳細と公開仕様を取得する<br>[GET `/api/apis/{key}`](../apis/get-api-apis-key.md) | — | — | — | — | R |
 | APIの登録内容を更新する<br>[PUT `/api/apis/{key}`](../apis/put-api-apis-key.md) | R | — | C | — | R |
 | 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する<br>[POST `/api/apis/{key}/change-preview`](../apis/post-api-apis-key-change-preview.md) | R | — | — | — | R |
-| APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | R | — | — | — | R |
-| APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | R | — | — | — | R |
+| APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/operation-policy`](../apis/get-api-apis-key-operation-policy.md) | — | — | — | — | R |
+| APIの利用者別操作権限を設定する<br>[PUT `/api/apis/{key}/operation-policy`](../apis/put-api-apis-key-operation-policy.md) | — | — | — | — | R |
 | APIの公開範囲と申請の承認条件を確認する<br>[GET `/api/apis/{key}/policy`](../apis/get-api-apis-key-policy.md) | — | — | — | — | R |
 | APIの公開範囲と申請の承認条件を設定する<br>[PUT `/api/apis/{key}/policy`](../apis/put-api-apis-key-policy.md) | — | — | — | — | R |
 | APIの公開・掲載取り下げを切り替える<br>[PUT `/api/apis/{key}/publication`](../apis/put-api-apis-key-publication.md) | R | — | — | — | R |
@@ -147,17 +147,17 @@
 | 同一商品の新版を指定し、環境別の提供終了を予約する<br>[PUT `/api/apis/{key}/version-retirement/{environment}`](../apis/put-api-apis-key-version-retirement-environment.md) | — | — | — | — | R |
 | 監査履歴を検索する<br>[GET `/api/audit`](../apis/get-api-audit.md) | — | — | — | — | R |
 | ブラウザーの画面用セッションを終了する<br>[DELETE `/api/auth/session`](../apis/delete-api-auth-session.md) | — | — | — | — | — |
-| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | 実行 | — | — | — | R |
+| ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/auth/session`](../apis/post-api-auth-session.md) | — | — | — | — | R |
 | クライアント認証情報をアクセストークンに交換する<br>[POST `/api/auth/token`](../apis/post-api-auth-token.md) | — | — | — | — | R |
-| 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | R | — | — | — | R |
+| 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | — | — | — | — | R |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | — | — | — | R |
 | チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | — | — | — | R |
 | チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | — | — | — | R |
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | R |
 | API・組織単位のトークン有効期間上限を確認する<br>[GET `/api/credential-limits/{kind}/{key}`](../apis/get-api-credential-limits-kind-key.md) | — | — | — | — | R |
 | API・組織単位のトークン有効期間上限を設定する<br>[PUT `/api/credential-limits/{kind}/{key}`](../apis/put-api-credential-limits-kind-key.md) | — | — | — | — | R |
-| 利用条件を指定して認証情報を発行する<br>[POST `/api/credentials`](../apis/post-api-credentials.md) | R | — | — | — | R |
-| 認証情報の発行時に選べる対象と上限を取得する<br>[GET `/api/credentials/options`](../apis/get-api-credentials-options.md) | R | — | — | — | R |
+| 利用条件を指定して認証情報を発行する<br>[POST `/api/credentials`](../apis/post-api-credentials.md) | — | — | — | — | R |
+| 認証情報の発行時に選べる対象と上限を取得する<br>[GET `/api/credentials/options`](../apis/get-api-credentials-options.md) | — | — | — | — | R |
 | クライアントシークレットを再発行する<br>[POST `/api/credentials/{key_id}/rotate`](../apis/post-api-credentials-key_id-rotate.md) | — | — | — | — | R |
 | ポータルから短期アクセストークンを取得する<br>[POST `/api/credentials/{key_id}/token`](../apis/post-api-credentials-key_id-token.md) | — | — | — | — | R |
 | 利用者のログイン情報を選択した認証情報の短期トークンに交換する<br>[POST `/api/credentials/{key_id}/token-exchange`](../apis/post-api-credentials-key_id-token-exchange.md) | — | — | — | — | R |
@@ -179,17 +179,17 @@
 | 発行済みの認証情報を一覧する<br>[GET `/api/keys`](../apis/get-api-keys.md) | — | — | — | — | R |
 | 従来方式のAPIキーを発行する<br>[POST `/api/keys`](../apis/post-api-keys.md) | — | — | — | — | R |
 | 認証情報を失効させる<br>[DELETE `/api/keys/{key}`](../apis/delete-api-keys-key.md) | — | — | — | — | R |
-| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | R | — | — | — | R |
+| 管理する商品の利用権と担当組織で利用中の権限を一覧する<br>[GET `/api/managed-grants`](../apis/get-api-managed-grants.md) | — | — | — | — | R |
 | 監視対象に指定できるAPIの利用先を一覧する<br>[GET `/api/management-targets`](../apis/get-api-management-targets.md) | — | — | — | — | R |
 | ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me`](../apis/get-api-me.md) | — | — | — | — | R |
 | 本人の利用者プロフィールを取得する<br>[GET `/api/me/profile`](../apis/get-api-me-profile.md) | — | — | — | — | R |
 | 本人の氏名と表示名を更新する<br>[PATCH `/api/me/profile`](../apis/patch-api-me-profile.md) | — | — | — | — | R |
-| ポータルの利用者を一覧する<br>[GET `/api/members`](../apis/get-api-members.md) | R | — | — | — | R |
-| ポータルに利用者を招待する<br>[POST `/api/members`](../apis/post-api-members.md) | C/D | — | — | — | R |
-| ポータルの利用者を削除する<br>[DELETE `/api/members/{subject}`](../apis/delete-api-members-subject.md) | R/D | — | — | — | R |
-| 利用者の管理者ロールを更新する<br>[PUT `/api/members/{subject}/admin-role`](../apis/put-api-members-subject-admin-role.md) | R | — | — | — | R |
-| 管理者が指定した利用者のプロフィールを取得する<br>[GET `/api/members/{subject}/profile`](../apis/get-api-members-subject-profile.md) | R | — | — | — | R |
-| 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | R | — | — | — | R |
+| ポータルの利用者を一覧する<br>[GET `/api/members`](../apis/get-api-members.md) | — | — | — | — | R |
+| ポータルに利用者を招待する<br>[POST `/api/members`](../apis/post-api-members.md) | — | — | — | — | R |
+| ポータルの利用者を削除する<br>[DELETE `/api/members/{subject}`](../apis/delete-api-members-subject.md) | — | — | — | — | R |
+| 利用者の管理者ロールを更新する<br>[PUT `/api/members/{subject}/admin-role`](../apis/put-api-members-subject-admin-role.md) | — | — | — | — | R |
+| 管理者が指定した利用者のプロフィールを取得する<br>[GET `/api/members/{subject}/profile`](../apis/get-api-members-subject-profile.md) | — | — | — | — | R |
+| 管理者が指定した利用者の氏名と表示名を更新する<br>[PATCH `/api/members/{subject}/profile`](../apis/patch-api-members-subject-profile.md) | — | — | — | — | R |
 | 利用統計を絞り込めるAPIとプロジェクトを一覧する<br>[GET `/api/metric-dimensions`](../apis/get-api-metric-dimensions.md) | — | — | — | — | R |
 | 時間帯別の呼び出し件数と応答時間を集計する<br>[GET `/api/metrics`](../apis/get-api-metrics.md) | — | — | — | — | R |
 | 環境別の月間p95応答時間と呼び出し件数を取得する<br>[GET `/api/metrics/monthly`](../apis/get-api-metrics-monthly.md) | — | — | — | — | R |
@@ -201,21 +201,21 @@
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する<br>[PUT `/api/publication-policy`](../apis/put-api-publication-policy.md) | R | — | — | — | R |
 | 自分が現在審査できる公開申請を一覧する<br>[GET `/api/publication-requests`](../apis/get-api-publication-requests.md) | — | — | — | — | R |
 | APIの利用申請を一覧する<br>[GET `/api/requests`](../apis/get-api-requests.md) | — | — | — | — | R |
-| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | R | — | — | — | R |
-| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | R | — | — | — | R |
+| プロジェクトの利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}`](../apis/post-api-requests-key-project-environment.md) | — | — | — | — | R |
+| 個人の利用申請を承認・却下・取り下げ・取消する<br>[POST `/api/requests/{key}/{project}/{environment}/{principal}`](../apis/post-api-requests-key-project-environment-principal.md) | — | — | — | — | R |
 | 未保存の承認フローを実際の段階・担当判定で試行する<br>[POST `/api/review-flow-trial`](../apis/post-api-review-flow-trial.md) | R | — | — | — | R |
 | 入力中の商品情報から登録前にタグ候補を取得する<br>[POST `/api/tag-preview`](../apis/post-api-tag-preview.md) | — | — | — | — | R |
-| 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | R | — | — | — | R |
-| 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | R | — | — | — | R |
+| 審査段階の担当候補を取得する<br>[GET `/api/task-assignment`](../apis/get-api-task-assignment.md) | — | — | — | — | R |
+| 審査段階のプロジェクト担当者を設定または解除する<br>[PUT `/api/task-assignment`](../apis/put-api-task-assignment.md) | — | — | — | — | R |
 | 自分が手動で審査した段階を新しい順に取得する<br>[GET `/api/task-reviews`](../apis/get-api-task-reviews.md) | — | — | — | — | R |
 | 共有キーから閲覧可能なタスクの詳細を取得する<br>[GET `/api/tasks/{task_key}`](../apis/get-api-tasks-task_key.md) | — | — | — | — | R |
-| 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | R | — | — | — | R |
+| 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace`](../apis/get-api-workspace.md) | — | — | — | — | R |
 | 利用者の所属を解除する<br>[DELETE `/api/workspace/memberships`](../apis/delete-api-workspace-memberships.md) | — | — | — | — | R |
-| 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | R | — | — | — | R |
+| 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | — | — | — | — | R |
 | メタデータ項目の表示名と選択肢の公開範囲を設定する<br>[PUT `/api/workspace/metadata/{key}`](../apis/put-api-workspace-metadata-key.md) | — | — | — | — | R |
 | 商品の公開時に使う分類タグと代表語を設定する<br>[PUT `/api/workspace/product-tags`](../apis/put-api-workspace-product-tags.md) | — | — | — | — | R |
 | 未使用の部署・プロジェクトを削除する<br>[DELETE `/api/workspace/units/{key}`](../apis/delete-api-workspace-units-key.md) | — | — | — | — | R |
 | 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}`](../apis/put-api-workspace-units-key.md) | — | — | — | — | R |
 | 部署・プロジェクトの利用を停止または再開する<br>[PUT `/api/workspace/units/{key}/state`](../apis/put-api-workspace-units-key-state.md) | — | — | — | — | R |
 | 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | — | — | — | — | R |
-| 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | R | — | — | — | R |
+| 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | — | — | — | — | R |

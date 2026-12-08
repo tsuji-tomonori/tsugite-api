@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlsplit
 
 from packages.tools.design.entrypoints import entrypoints, read_yaml
 from packages.tools.design.requirements import ITEMS, read_requirement
+from packages.tools.testing.dev_rules import rules
 
 from .project import ROOT
 
@@ -36,6 +37,7 @@ def test_documents_have_sources():
     published = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     markdown = {ROOT / p for p in published if p.lower().endswith(".md")}
     allowed = {ROOT / p for p in AUTHORING | {"README.md", "deploy/README.md"}}
+    allowed.update(ROOT / item.path for item in rules(ROOT))
     indexes = ("index.md", "glossary.md", "dev-rules.md", "decisions.md")
     allowed.update(ROOT / ITEMS.parent / name for name in indexes)
     generated = ROOT / "docs/generated"

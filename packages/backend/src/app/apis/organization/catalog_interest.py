@@ -3,7 +3,6 @@
 import json
 from datetime import UTC, datetime, timedelta
 
-import boto3
 from app.apis.organization.directory import federated_members, roster
 from app.apis.organization.members import pool
 from app.core.catalog_activity import interest_scopes
@@ -11,6 +10,7 @@ from app.core.config import local_demo
 from app.core.member_profiles import directory_accounts, directory_profiles
 from app.core.workspace import ancestry, units
 from app.dependencies import DB, User
+from app.integrations.identity import identity_client
 from app.outputs.interest import InterestReport
 from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
@@ -25,7 +25,7 @@ PAGE_SIZE = 25
 def population(db, tree, unit):
     if not unit and not local_demo():
         #: 利用者・グループの管理（Cognitoユーザープール） / 登録人数を全ページから集計
-        users = boto3.client("cognito-idp").get_paginator("list_users")
+        users = identity_client().get_paginator("list_users")
         total = 0
         for page in users.paginate(UserPoolId=pool()):
             subjects = {

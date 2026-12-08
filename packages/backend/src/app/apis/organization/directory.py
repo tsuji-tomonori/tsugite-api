@@ -11,6 +11,7 @@ from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_k
 from app.core.product_tags import tag_dictionary
 from app.core.workspace import ancestry, related_affiliations, retired_units, units
 from app.dependencies import DB, User
+from app.integrations.identity import identity_client
 from app.outputs.usage import Usage
 from app.outputs.workspace import Removed, Unit, Workspace
 from app.schemas.directory import Membership, State, UnitData
@@ -38,9 +39,8 @@ def audit(db, actor, request, action, unit, detail):
 
 
 def roster(db, *, current_groups=False):
-    members = {
-        m.subject: m.username for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
-    }
+    accounts = {m.subject: m for m in db.scalars(select(Member))}
+    members = {m.subject: m.username for m in accounts.values() if not m.deleted}
     affiliations = {
         (a.subject, a.unit_id): dict(
             subject=a.subject, unit_id=a.unit_id, leader=a.leader, title=a.title, active=a.active
@@ -50,12 +50,12 @@ def roster(db, *, current_groups=False):
     group_projects = set(projects()) if current_groups else set()
     legacy = [
         (m.subject, m.project)
-        for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
-        if m.project and m.project not in group_projects
+        for m in accounts.values()
+        if not m.deleted and m.project and m.project not in group_projects
     ]
     if local_demo():
         for who, groups in DEMO_GROUPS.items():
-            m = db.get(Member, who)
+            m = accounts.get(who)
             if m and m.deleted:
                 continue
             members.setdefault(who, who)
@@ -71,7 +71,7 @@ def roster(db, *, current_groups=False):
     rows = []
     for data in affiliations.values():
         if data["active"]:
-            m = db.get(Member, data["subject"])
+            m = accounts.get(data["subject"])
             if m and m.deleted:
                 continue
             members.setdefault(data["subject"], data["subject"])
@@ -261,12 +261,13 @@ def federated_members(db, tree, key, known):
     pool = settings().get("pool_id")
     if local_demo() or not pool:
         return []
-    import boto3
 
-    client = boto3.client("cognito-idp")
+    client = identity_client()
     seen = {(r["subject"], r["unit_id"]) for r in known}
     added = []
     retired = retired_units(db)
+    affiliations = set(db.execute(select(Affiliation.subject, Affiliation.unit_id)).all())
+    deleted = set(db.scalars(select(Member.subject).where(Member.deleted.is_(True))))
     for group_project in projects():
         project = retired.get(group_project, group_project)
         if not project:
@@ -287,10 +288,9 @@ def federated_members(db, tree, key, known):
                     if not user.get("Enabled", True):
                         continue
                     sub = next((a["Value"] for a in user["Attributes"] if a["Name"] == "sub"), None)
-                    if not sub or (sub, project) in seen or db.get(Affiliation, (sub, project)):
+                    if not sub or (sub, project) in seen or (sub, project) in affiliations:
                         continue
-                    member = db.get(Member, sub)
-                    if member and member.deleted:
+                    if sub in deleted:
                         continue
                     seen.add((sub, project))
                     added.append(
@@ -341,14 +341,15 @@ def usage(
     def grouped(col):
         return db.execute(select(col, func.count()).where(condition).group_by(col)).all()
 
+    by_api = grouped(AccessLog.asset_id)
+    names = dict(
+        db.execute(select(Asset.id, Asset.name).where(Asset.id.in_([a for a, _ in by_api]))).all()
+    )
     return {
         "unit_id": key,
         "members": scoped,
         "calls": db.scalar(base),
         "errors": db.scalar(base.where(AccessLog.status >= 400)),
         "by_project": [{"project": p, "calls": n} for p, n in grouped(AccessLog.project)],
-        "by_api": [
-            {"asset_id": a, "name": asset.name if (asset := db.get(Asset, a)) else a, "calls": n}
-            for a, n in grouped(AccessLog.asset_id)
-        ],
+        "by_api": [{"asset_id": a, "name": names.get(a, a), "calls": n} for a, n in by_api],
     }

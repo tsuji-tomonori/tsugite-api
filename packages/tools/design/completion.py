@@ -14,6 +14,7 @@ import yaml
 
 from packages.tools.ci import ci_scope
 from packages.tools.ci.check_coverage import branch_rules, coverage_limits
+from packages.tools.testing.dev_rules import rules as development_rules
 from packages.tools.testing.emulator_e2e import AWS_SUITE
 
 if TYPE_CHECKING:
@@ -138,12 +139,6 @@ def render(rules, branch, source_prefix):
         return f"[{label}]({source_prefix}{quote(path.as_posix())}" + (f"#L{line})" if line else ")")
 
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]
-    frontend_mypy = tomllib.loads(
-        (ROOT / "packages/frontend/pyproject.toml").read_text(encoding="utf-8")
-    )["tool"]["mypy"]
-    tools_mypy = tomllib.loads((ROOT / "packages/tools/pyproject.toml").read_text(encoding="utf-8"))[
-        "tool"
-    ]["mypy"]
     suites = config["pytest"]["ini_options"]["testpaths"]
     labels = suite_labels()
     if rules is None:
@@ -174,6 +169,10 @@ def render(rules, branch, source_prefix):
         f"同じ統合コミットの {link('デプロイと本番E2E', Path('.github/workflows/deploy.yml'))} が実際に成功し、"
         f"{link('証跡の保存', Path('.github/workflows/evidence.yml'))} で対応する Source-merge を確認した時点で完了です。",
         "本番E2Eが失敗した場合は起票されたIssueから実行記録を確認します。復旧は対象マージのrevert PRを同じ検証・配備経路で反映します。",
+        "",
+        "## 開発要件ごとの完了条件",
+        "",
+        *(f"- {link(item.path.stem, item.path)}　{item.condition}" for item in development_rules(ROOT)),
         "",
         "## 全体の行カバレッジ",
         "",
@@ -211,23 +210,6 @@ def render(rules, branch, source_prefix):
         *table(
             ["検査", "確認内容", "実行条件"],
             workflow_checks((ROOT / WORKFLOW).read_text(encoding="utf-8"), link),
-        ),
-        "",
-        "### 静的解析の設定",
-        "",
-        *table(
-            ["ツール", "ルール・対象"],
-            [
-                ("Ruff", code(config["ruff"]["lint"]["select"])),
-                ("Pyright", code(config["pyright"]["include"])),
-                ("Pyright（strict）", code(config["pyright"].get("strict", []))),
-                ("インフラ・開発ツール・商品APIのmypy", code(tools_mypy["files"])),
-                (f"mypy（strict={config['mypy']['strict']}）", code(config["mypy"]["files"])),
-                (
-                    f"フロントエンドのmypy（strict={frontend_mypy['strict']}）",
-                    code(frontend_mypy["files"]),
-                ),
-            ],
         ),
         "",
         "## テストが確認する条件と期待結果",

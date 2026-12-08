@@ -6,7 +6,7 @@ POST `/api/auth/token`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `exchange_api_auth_token_post` · [exchange:310](../../../packages/backend/src/app/apis/consumer/credentials.py#L310)
+共通 · `exchange_api_auth_token_post` · [exchange:311](../../../packages/backend/src/app/apis/consumer/credentials.py#L311)
 
 ## 入力
 
@@ -100,8 +100,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [exchange:312](../../../packages/backend/src/app/apis/consumer/credentials.py#L312) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/organization/directory.py#L26) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [exchange:313](../../../packages/backend/src/app/apis/consumer/credentials.py#L313) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:27](../../../packages/backend/src/app/apis/organization/directory.py#L27) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
@@ -120,7 +120,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 

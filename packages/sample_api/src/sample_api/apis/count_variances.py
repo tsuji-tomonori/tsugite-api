@@ -19,7 +19,9 @@ app = create_asset_app(
 
 @app.get("/variances", summary="棚卸し差異を一覧で取得")
 def list_variances() -> list[Variance]:
-    return db.all(Variance, "SELECT * FROM records ORDER BY count_id")
+    return db.all(
+        Variance, "SELECT count_id, sector, reason_code, variance_units FROM records ORDER BY count_id"
+    )
 
 
 @app.get(
@@ -28,7 +30,11 @@ def list_variances() -> list[Variance]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(count_id: str) -> Variance:
-    return db.one(Variance, "SELECT * FROM records WHERE count_id = ?", count_id)
+    return db.one(
+        Variance,
+        "SELECT count_id, sector, reason_code, variance_units FROM records WHERE count_id = ?",
+        count_id,
+    )
 
 
 @app.get("/count-sectors", summary="棚卸し差異を保管区画別に集計")
@@ -42,7 +48,7 @@ def by_sector() -> list[VarianceCount]:
 def below_limit(maximum: int = Query(1, description="棚卸差異数の上限")) -> list[Variance]:
     return db.all(
         Variance,
-        "SELECT * FROM records WHERE variance_units <= ? ORDER BY variance_units, count_id",
+        "SELECT count_id, sector, reason_code, variance_units FROM records WHERE variance_units <= ? ORDER BY variance_units, count_id",
         maximum,
     )
 

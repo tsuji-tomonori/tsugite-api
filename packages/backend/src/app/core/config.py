@@ -9,6 +9,10 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 
+def remote_chat_enabled() -> bool:
+    return bool(os.getenv("CHAT_WORKER"))
+
+
 def local_demo() -> bool:
     return os.getenv("TSUGITE_DEMO") == "1" and not os.getenv("AWS_LAMBDA_FUNCTION_NAME")
 

@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic, sleep
 from urllib.request import Request, urlopen
@@ -123,6 +124,7 @@ def handler(event, context):
         }
         data = {"question": event["question"][:400], "evidence": evidence}
         tokens = 64
+    event["prompt_id"] = role + "-" + sha256(system.encode()).hexdigest()[:16]
     schema = {
         "type": "object",
         "properties": properties,

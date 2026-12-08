@@ -16,7 +16,7 @@ app = create_asset_app(db, "会議室台帳", "会議室を建物や定員で検
 
 @app.get("/rooms", summary="会議室を一覧で取得")
 def list_rooms() -> list[MeetingRoom]:
-    return db.all(MeetingRoom, "SELECT * FROM records ORDER BY room_id")
+    return db.all(MeetingRoom, "SELECT room_id, building, capacity FROM records ORDER BY room_id")
 
 
 @app.get(
@@ -25,7 +25,9 @@ def list_rooms() -> list[MeetingRoom]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(room_id: str) -> MeetingRoom:
-    return db.one(MeetingRoom, "SELECT * FROM records WHERE room_id = ?", room_id)
+    return db.one(
+        MeetingRoom, "SELECT room_id, building, capacity FROM records WHERE room_id = ?", room_id
+    )
 
 
 @app.get("/buildings", summary="建物ごとの会議室件数を集計")
@@ -39,7 +41,9 @@ def by_building() -> list[MeetingRoomCount]:
 @app.get("/small-rooms", summary="定員が上限以下の会議室を取得")
 def below_limit(maximum: int = Query(8, description="定員の上限")) -> list[MeetingRoom]:
     return db.all(
-        MeetingRoom, "SELECT * FROM records WHERE capacity <= ? ORDER BY capacity, room_id", maximum
+        MeetingRoom,
+        "SELECT room_id, building, capacity FROM records WHERE capacity <= ? ORDER BY capacity, room_id",
+        maximum,
     )
 
 

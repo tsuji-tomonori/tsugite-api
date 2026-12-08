@@ -1,7 +1,6 @@
 """access_rights テーブルの列と型を定義する。"""
 
 import json
-from typing import Any
 
 from sqlalchemy import Index, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -43,7 +42,7 @@ class Access(Base):
     stage: Mapped[str | None] = mapped_column(String(80))
 
     @property
-    def application(self) -> dict[str, Any]:
+    def application(self) -> dict[str, object]:
         return json.loads(self.submission) if self.submission else {}
 
     #: 利用申請の理由

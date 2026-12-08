@@ -17,7 +17,10 @@ app = create_asset_app(db, "入荷検品", "検品票ごとに検品場所、ロ
 
 @app.get("/inspections", summary="入荷検品を一覧で取得")
 def list_inspections() -> list[Inspection]:
-    return db.all(Inspection, "SELECT * FROM records ORDER BY inspection_id")
+    return db.all(
+        Inspection,
+        "SELECT inspection_id, dock, lot_code, defect_count FROM records ORDER BY inspection_id",
+    )
 
 
 @app.get(
@@ -26,7 +29,11 @@ def list_inspections() -> list[Inspection]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(inspection_id: str) -> Inspection:
-    return db.one(Inspection, "SELECT * FROM records WHERE inspection_id = ?", inspection_id)
+    return db.one(
+        Inspection,
+        "SELECT inspection_id, dock, lot_code, defect_count FROM records WHERE inspection_id = ?",
+        inspection_id,
+    )
 
 
 @app.get("/inspection-docks", summary="入荷検品を荷受口別に集計")
@@ -40,7 +47,7 @@ def by_dock() -> list[InspectionCount]:
 def below_limit(maximum: int = Query(0, description="不良数の上限")) -> list[Inspection]:
     return db.all(
         Inspection,
-        "SELECT * FROM records WHERE defect_count <= ? ORDER BY defect_count, inspection_id",
+        "SELECT inspection_id, dock, lot_code, defect_count FROM records WHERE defect_count <= ? ORDER BY defect_count, inspection_id",
         maximum,
     )
 

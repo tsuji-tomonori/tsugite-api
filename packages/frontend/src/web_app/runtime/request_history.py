@@ -6,6 +6,7 @@ from typing import Any
 from urllib.parse import urlencode
 from uuid import uuid4
 
+from apis import client
 from js import window
 
 from runtime.portal_ui import ctx
@@ -21,7 +22,8 @@ def records(kind: str) -> list[dict[str, Any]]:
     try:
         data = json.loads(window.localStorage.getItem(storage_key(kind)) or "[]")
         return [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
-    except Exception:
+    except Exception as exc:
+        client.report(exc, "history.read")
         return []
 
 
@@ -29,8 +31,8 @@ def save(kind: str, rows: list[dict[str, Any]]) -> None:
     """保存容量や端末設定にかかわらず呼び出し結果を保つ。"""
     try:
         window.localStorage.setItem(storage_key(kind), json.dumps(rows, ensure_ascii=False))
-    except Exception:
-        return
+    except Exception as exc:
+        client.report(exc, "history.save")
 
 
 def remember(entry: dict[str, Any], subject: str | None) -> None:

@@ -13,6 +13,7 @@ from app.core.auth import Actor
 from app.core.catalog_visibility import visible_collection
 from app.core.chat_search import ask
 from app.core.diagnostics import OperationalRepair, emit
+from app.schemas.chat import ChatJobId
 from botocore.config import Config
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
@@ -56,7 +57,7 @@ def lambda_client():
     )
 
 
-def key_for(subject, job_id):
+def key_for(subject: str, job_id: ChatJobId) -> str:
     return "job/" + sha256(subject.encode()).hexdigest() + "/" + str(job_id)
 
 

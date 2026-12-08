@@ -17,7 +17,10 @@ app = create_asset_app(db, "定期点検計画", "設備の点検周期と次回
 
 @app.get("/service-plans", summary="定期点検計画を一覧で取得")
 def list_service_plans() -> list[ServicePlan]:
-    return db.all(ServicePlan, "SELECT * FROM records ORDER BY plan_id")
+    return db.all(
+        ServicePlan,
+        "SELECT plan_id, workshop, part_number, remaining_hours FROM records ORDER BY plan_id",
+    )
 
 
 @app.get(
@@ -26,7 +29,11 @@ def list_service_plans() -> list[ServicePlan]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(plan_id: str) -> ServicePlan:
-    return db.one(ServicePlan, "SELECT * FROM records WHERE plan_id = ?", plan_id)
+    return db.one(
+        ServicePlan,
+        "SELECT plan_id, workshop, part_number, remaining_hours FROM records WHERE plan_id = ?",
+        plan_id,
+    )
 
 
 @app.get("/service-workshops", summary="定期点検計画を整備部署別に集計")
@@ -41,7 +48,7 @@ def by_workshop() -> list[ServicePlanCount]:
 def below_limit(maximum: int = Query(12, description="交換までの運転時間の上限")) -> list[ServicePlan]:
     return db.all(
         ServicePlan,
-        "SELECT * FROM records WHERE remaining_hours <= ? ORDER BY remaining_hours, plan_id",
+        "SELECT plan_id, workshop, part_number, remaining_hours FROM records WHERE remaining_hours <= ? ORDER BY remaining_hours, plan_id",
         maximum,
     )
 

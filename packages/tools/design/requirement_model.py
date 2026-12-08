@@ -1508,12 +1508,26 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""開発要件を固定IDごとに自然言語で一つずつ定め、登録された判定ツールを毎回実行する。完了条件の一覧を生成し、未収集・失敗・スキップは不合格とする。実行したコミットと結果を証跡に保存する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_development_rule_results", "test_development_rule_registration"),
+                        r"""開発工程：登録内容と今回のJUnit結果から完了条件の合否を判定する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/architecture/core/test_ci_scope.py::test_release_policy_workflows`
 
 - 受入テスト `packages/tools/tests/test_completion.py::test_rule_changes_and_test_edits_reach_document`
 - 受入テスト `packages/tools/tests/test_completion.py::test_workflow_comments_follow_steps`
 - 受入テスト `packages/tools/tests/test_required_ci_plan.py::test_quality_document_links_selected_commit_and_live_policy`
+
+- 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_results`
+- 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_registration`
 
 ### 変更履歴
 
@@ -1524,7 +1538,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-11-28 掲載版を実装から検査し、ブランチのカバレッジ基準はPRごとの成果物に記録するようにした。
 - 2026-11-29 マージ前とマージ後の成否を区別するため、完了条件を二段階にした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
-- 2026-11-29 mainで同じツリーの検証済み計測を引き継ぐため、配備前に確認する集計ジョブの依存条件を更新した。""",
+- 2026-11-29 mainで同じツリーの検証済み計測を引き継ぐため、配備前に確認する集計ジョブの依存条件を更新した。
+- 2026-12-09 個別の開発要件と実行した判定ツールを同じ証跡で追跡できるようにした。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、実装設計書を更新するとき、APIとデータベースの仕様を自動生成できる.md",

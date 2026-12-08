@@ -2,12 +2,12 @@
 
 import json
 
-import boto3
 from app.apis.organization.members import member_event, pool
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo
 from app.core.member_profiles import NAME_FIELDS, directory_fields
 from app.dependencies import DB, User
+from app.integrations.identity import identity_client
 from app.outputs.members import MemberProfile as MemberProfileOutput
 from app.schemas.errors import domain_errors
 from app.schemas.profiles import ProfileEdit
@@ -30,7 +30,7 @@ def check_managed_identity(subject, account):
         if account is None and subject not in DEMO_GROUPS:
             raise HTTPException(404, "利用者が見つかりません")
         return
-    idp = boto3.client("cognito-idp")
+    idp = identity_client()
     try:
         username = account.username if account else None
         if username is None:

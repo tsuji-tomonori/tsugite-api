@@ -16,7 +16,7 @@ app = create_asset_app(db, "美術館収蔵品", "収蔵品を展示室や制作
 
 @app.get("/exhibits", summary="収蔵品を一覧で取得")
 def list_exhibits() -> list[Exhibit]:
-    return db.all(Exhibit, "SELECT * FROM records ORDER BY accession")
+    return db.all(Exhibit, "SELECT accession, gallery, year FROM records ORDER BY accession")
 
 
 @app.get(
@@ -25,7 +25,7 @@ def list_exhibits() -> list[Exhibit]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(accession: str) -> Exhibit:
-    return db.one(Exhibit, "SELECT * FROM records WHERE accession = ?", accession)
+    return db.one(Exhibit, "SELECT accession, gallery, year FROM records WHERE accession = ?", accession)
 
 
 @app.get("/galleries", summary="展示室ごとの収蔵品件数を集計")
@@ -37,7 +37,11 @@ def by_gallery() -> list[ExhibitCount]:
 
 @app.get("/early-works", summary="制作年が上限以下の収蔵品を取得")
 def below_limit(maximum: int = Query(1880, description="制作年の上限")) -> list[Exhibit]:
-    return db.all(Exhibit, "SELECT * FROM records WHERE year <= ? ORDER BY year, accession", maximum)
+    return db.all(
+        Exhibit,
+        "SELECT accession, gallery, year FROM records WHERE year <= ? ORDER BY year, accession",
+        maximum,
+    )
 
 
 @app.get("/collection-period", summary="制作年の範囲を取得")

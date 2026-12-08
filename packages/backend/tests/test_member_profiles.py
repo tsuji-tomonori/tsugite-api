@@ -177,7 +177,7 @@ def test_managed_cognito_only_account_requires_matching_subject(portal, monkeypa
     }
     monkeypatch.setattr(profiles, "local_demo", lambda: False)
     monkeypatch.setattr(profiles, "pool", lambda: "test-pool")
-    monkeypatch.setattr(profiles.boto3, "client", lambda _: idp)
+    monkeypatch.setattr(profiles, "identity_client", lambda: idp)
     path = "/api/members/known-sub/profile"
     admin = headers(portal, "admin")
     assert portal.get(path, headers=admin).raise_for_status().json()["revision"] == 0

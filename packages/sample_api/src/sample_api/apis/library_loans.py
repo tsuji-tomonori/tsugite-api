@@ -16,7 +16,7 @@ app = create_asset_app(db, "図書貸出", "貸出を図書館や返却までの
 
 @app.get("/loans", summary="貸出を一覧で取得")
 def list_loans() -> list[Loan]:
-    return db.all(Loan, "SELECT * FROM records ORDER BY loan_id")
+    return db.all(Loan, "SELECT loan_id, branch, days_remaining FROM records ORDER BY loan_id")
 
 
 @app.get(
@@ -25,7 +25,7 @@ def list_loans() -> list[Loan]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(loan_id: str) -> Loan:
-    return db.one(Loan, "SELECT * FROM records WHERE loan_id = ?", loan_id)
+    return db.one(Loan, "SELECT loan_id, branch, days_remaining FROM records WHERE loan_id = ?", loan_id)
 
 
 @app.get("/library-branches", summary="図書館ごとの貸出件数を集計")
@@ -38,7 +38,9 @@ def by_branch() -> list[LoanCount]:
 @app.get("/due-soon", summary="返却までの日数が上限以下の貸出を取得")
 def below_limit(maximum: int = Query(2, description="返却までの日数の上限")) -> list[Loan]:
     return db.all(
-        Loan, "SELECT * FROM records WHERE days_remaining <= ? ORDER BY days_remaining, loan_id", maximum
+        Loan,
+        "SELECT loan_id, branch, days_remaining FROM records WHERE days_remaining <= ? ORDER BY days_remaining, loan_id",
+        maximum,
     )
 
 

@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "development-rules",
+        "スキップされた開発要件を完了にする",
+        "packages/tools/testing/dev_rules.py",
+        '("skipped", "未実行")',
+        '("disabled", "未実行")',
+        "packages/tools/tests/test_dev_rules.py::test_development_rule_results",
+    ),
+    Mutation(
         "python-usage",
         "孤立した相互参照をすべて到達可能にする",
         "tests/architecture/core/python_usage.py",

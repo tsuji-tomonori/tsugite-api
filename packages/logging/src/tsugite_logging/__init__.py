@@ -78,7 +78,7 @@ def parameters(items, declared):
                     datetime.fromisoformat(value) if "T" in value else date.fromisoformat(value)
                 ).isoformat()
             except ValueError:
-                pass
+                safe = "[redacted]"
         result[key] = safe
     return result
 
