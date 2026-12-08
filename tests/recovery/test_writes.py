@@ -103,9 +103,9 @@ def test_review_race(portal, monkeypatch, scope):
         barrier.wait()
         return selected
 
-    module = "publish" if scope == "publication" else "decide"
+    module = "app.apis.provider.publish" if scope == "publication" else "app.core.grant_decisions"
     with monkeypatch.context() as patch, ThreadPoolExecutor(2) as executor:
-        patch.setattr(f"app.apis.provider.{module}.select_node", synchronized)
+        patch.setattr(f"{module}.select_node", synchronized)
         requests = [executor.submit(decide, i, row["revision"]) for i in range(2)]
         codes = [future.result().status_code for future in requests]
     assert sorted(codes) == [200, 409] and trace[2]["conflict"]
