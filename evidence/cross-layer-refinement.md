@@ -5,11 +5,10 @@ Python正本から生成した。有限状態の全称検査と実装試験を�
 ## 判定
 
 - 接続済み保証　9件
-- 検証済み層間義務　5件（安全性3件、活性2件）
+- 検証済み層間義務　6件（安全性4件、活性2件）
 - 再生可能な反例　6件
 - 一般化された定理証明　0件（未実施）
 - 実装未証明部分　Python・SQL・HTTP実装は試験による適合性確認
-- 仕様判断待ち　失効競合の線形化点1件
 
 ## 層の保証
 
@@ -34,6 +33,7 @@ Python正本から生成した。有限状態の全称検査と実装試験を�
 | `XL-03` | 安全性 | 申請本人、先行未完了、同じ版の二回目の最終判断を確定しない | `AUTH-1`、`FLOW-1`、`AUDIT-1`、`RECOVERY-1` | `approvalflow.joinTest`<br>`approvalflow.firstThenJoinTest` | `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`<br>`tests/recovery/test_writes.py::test_review_race` | 必須変異：同じ版の二重判断を許す | 有限状態検査＋実装適合性試験 |
 | `XL-04` | 安全性 | 別組織・別環境・別版の承認、終了、通知を対象の状態へ混ぜない | `DB-1`、`CEDAR-1`、`VERSION-1`、`AUDIT-1` | `grants.scopeTest`<br>`versionmigration.migrateTest` | `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`<br>`packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation` | 別環境の終了日時で旧版を止める | 有限状態検査＋実装適合性試験 |
 | `XL-05` | 活性 | 版移行の対象者への通知生成と、有限回の一時失敗後に再試行すれば配信へ到達する | `VERSION-1`、`RECOVERY-1`、`FAIR-1` | `versionmigration.migrateTest` | `packages/backend/tests/test_quint_versions.py::test_version_trace` | 通知の一時失敗後に再試行しない | 有限状態検査＋通知生成の実装適合性試験（実配送の再試行経路は未証明） |
+| `XL-06` | 安全性 | 最初の認可後に取消が確定した呼出しは、上流引渡し前の最終確認で拒否する | `DB-1`、`CEDAR-1`、`FORWARD-1` | `grants.handoffTest` | `packages/backend/tests/test_quint_grants.py::test_grant_history[grants.handoffTest]` | 最初の認可後に確定した利用権取消を見落とす | 有限状態検査＋実装適合性試験 |
 
 ## 反例
 
@@ -44,8 +44,8 @@ Python正本から生成した。有限状態の全称検査と実装試験を�
 | `CE-environment` | 許可結果の差を検出 |
 | `CE-finalize` | 二件目の確定を検出 |
 | `CE-notification` | 未配信を検出 |
-| `CE-revocation` | 認可時=True、上流引渡し時=False。仕様未決定のため合否判定には使用しない |
+| `CE-revocation` | 取消後のHTTP 403と上流呼出回数0を照合する |
 
-## 未決定の失効競合
+## 失効競合
 
-認可後・上流引渡し前に利用権が失効する同じ履歴について、認可時を線形化点にすると転送し、上流引渡し時を線形化点にすると拒否する。どちらを業務要件にするか未決定のため、現実装の挙動を正解にせず `SPEC_UNRESOLVED` とする。決定後にこの一件を安全性義務へ昇格する。
+受信完了後、上流への送信前に最新の利用権を確認する。最終確認までに取消が確定した要求を拒否し、送信済みの処理は取り消さない。DBの確認と外部送信には共通のトランザクションがない。
