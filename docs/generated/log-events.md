@@ -304,7 +304,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:225](../../packages/backend/src/app/core/chat_jobs.py#L225) | `source='worker', operation='ask'` |
+| [chat_jobs.py:227](../../packages/backend/src/app/core/chat_jobs.py#L227) | `source='worker', operation='ask'` |
 
 <a id="event-chat-job_skipped"></a>
 
@@ -312,7 +312,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:209](../../packages/backend/src/app/core/chat_jobs.py#L209) | `source='worker', operation='process'` |
+| [chat_jobs.py:211](../../packages/backend/src/app/core/chat_jobs.py#L211) | `source='worker', operation='process'` |
 
 <a id="event-chat-model_unavailable"></a>
 
@@ -320,7 +320,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:166](../../packages/backend/src/app/core/chat_jobs.py#L166) | `source='worker', failed=True, operation=role, reason=reason` |
+| [chat_jobs.py:168](../../packages/backend/src/app/core/chat_jobs.py#L168) | `source='worker', failed=True, operation=role, reason=reason` |
 
 <a id="event-chat-worker_error"></a>
 
@@ -328,9 +328,9 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:192](../../packages/backend/src/app/core/chat_jobs.py#L192) | `source='worker', failed=True, reason=type(exc).__name__` |
-| [chat_jobs.py:230](../../packages/backend/src/app/core/chat_jobs.py#L230) | `source='worker'` |
-| [chat_jobs.py:241](../../packages/backend/src/app/core/chat_jobs.py#L241) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:194](../../packages/backend/src/app/core/chat_jobs.py#L194) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:232](../../packages/backend/src/app/core/chat_jobs.py#L232) | `source='worker'` |
+| [chat_jobs.py:243](../../packages/backend/src/app/core/chat_jobs.py#L243) | `source='worker', failed=True, reason=type(exc).__name__` |
 
 <a id="event-dependency-log"></a>
 

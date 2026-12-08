@@ -113,6 +113,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の一覧を取得 | list_users | [list_members:137](../../../packages/backend/src/app/apis/organization/members.py#L137) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 初期管理者の所属を確認 | list_users_in_group | [portal_admins:71](../../../packages/backend/src/app/apis/organization/members.py#L71) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>

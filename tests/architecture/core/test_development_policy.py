@@ -106,16 +106,21 @@ def test_runtime_complexity():
     require_clean(bad, "850行を超えるファイルまたは分岐65個を超える関数を責務で分けてください")
 
 
-def test_workflow_version():
+def test_workflow_version(record_property):
     """CDKで永続ステートマシンを追加する場合、物理名にバージョンを指定する。"""
+    machines = [
+        (path, call)
+        for path, tree in modules("packages/infra/src").items()
+        for name, call in calls(tree)
+        if name.rsplit(".", 1)[-1] in {"StateMachine", "CfnStateMachine"}
+    ]
+    record_property("対象件数", len(machines))
     require_clean(
         (
-            (p, n.lineno)
-            for p, t in modules("packages/infra/src").items()
-            for name, n in calls(t)
-            if name.rsplit(".", 1)[-1] in {"StateMachine", "CfnStateMachine"}
-            and not re.search(
-                r"[-_]v[1-9][0-9]*$", str(getattr(keyword(n, "state_machine_name"), "value", ""))
+            (path, call.lineno)
+            for path, call in machines
+            if not re.search(
+                r"[-_]v[1-9][0-9]*$", str(getattr(keyword(call, "state_machine_name"), "value", ""))
             )
         ),
         "ステートマシンの物理名に -v1 のような版を付けてください",
@@ -241,21 +246,25 @@ def test_broad_error_fallback():
     )
 
 
-def test_payment_idempotency():
+def test_payment_idempotency(record_property):
     """決済SDKで支払いを作成する場合は同じ操作の再送に使う冪等キーを渡す。"""
+    payments = [
+        (path, call)
+        for path, tree in modules().items()
+        for name, call in calls(tree)
+        if name.lower().endswith((".paymentintent.create", ".payment_intents.create", ".charge.create"))
+    ]
+    record_property("対象件数", len(payments))
     require_clean(
         (
-            (p, n.lineno)
-            for p, t in modules().items()
-            for name, n in calls(t)
-            if name.lower().endswith(
-                (".paymentintent.create", ".payment_intents.create", ".charge.create")
-            )
-            and not any(
+            (path, call.lineno)
+            for path, call in payments
+            if not any(
                 k.arg == "idempotency_key"
-                or isinstance(k.value, ast.Dict)
+                or k.arg in {"options", "request_options"}
+                and isinstance(k.value, ast.Dict)
                 and any(getattr(v, "value", None) == "idempotency_key" for v in k.value.keys)
-                for k in n.keywords
+                for k in call.keywords
             )
         ),
         "決済作成呼び出しにidempotency_keyを渡してください",

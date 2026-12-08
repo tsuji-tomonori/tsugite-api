@@ -113,6 +113,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
+| 接続先関数の実行（Lambda） | lambda | 実行 | 非同期のチャット処理を開始 | invoke | [submit:91](../../../packages/backend/src/app/core/chat_jobs.py#L91) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>

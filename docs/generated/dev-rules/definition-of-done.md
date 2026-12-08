@@ -118,6 +118,63 @@
 - [DEV-104](../../../dev-rule/DEV-104.md)　起動画面が読む静的資材を照合し、参照のないファイルと参照先の欠落を検出する。
 - [DEV-105](../../../dev-rule/DEV-105.md)　登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。
 - [DEV-106](../../../dev-rule/DEV-106.md)　開発要件の重複した検査、欠番、壊れた参照を拒否し、実行結果の保存まで確認する。
+- [DEV-107](../../../dev-rule/DEV-107.md)　検索の判断処理を単独で配布し、ジョブの永続化をバックエンドに限定する。
+- [DEV-108](../../../dev-rule/DEV-108.md)　CDKのAccess関数に指定したモジュールと関数が認証パッケージの配布対象にある。
+- [DEV-109](../../../dev-rule/DEV-109.md)　試行から到達するSQL・AWS操作を読み取りに制限し、実操作と同じ判定を必須にする。
+- [DEV-110](../../../dev-rule/DEV-110.md)　公開操作のOpenAPI IDと実装が対応する
+- [DEV-111](../../../dev-rule/DEV-111.md)　FastAPIに登録した業務ルートはapis配下で定義し、下位層からルーターを参照しない。
+- [DEV-112](../../../dev-rule/DEV-112.md)　各パッケージの依存宣言から逆依存をたどり、変更元と利用側の単体テストを選ぶ。
+- [DEV-113](../../../dev-rule/DEV-113.md)　実装が他の配布単位から読み込むモジュールを解析し、変更時に利用側のテストが選ばれる。
+- [DEV-114](../../../dev-rule/DEV-114.md)　PR説明・CSS・各層のテスト変更で、キャッシュがなくても無関係な層やCDKを起動しない。
+- [DEV-115](../../../dev-rule/DEV-115.md)　AWSエミュレーターは合成済みテンプレートを使い、モデル定義の変更はCDKの単体テストでも検証する。
+- [DEV-116](../../../dev-rule/DEV-116.md)　Verifyが差分判定の出力を使い、対象外のCDK合成・AWS・ブラウザー・単体テストを起動しない。
+- [DEV-117](../../../dev-rule/DEV-117.md)　HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。
+- [DEV-118](../../../dev-rule/DEV-118.md)　CIは単体テストの計測後にパッケージ別の行・分岐カバレッジを必須判定する。
+- [DEV-119](../../../dev-rule/DEV-119.md)　ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。
+- [DEV-120](../../../dev-rule/DEV-120.md)　コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。
+- [DEV-121](../../../dev-rule/DEV-121.md)　エージェント・推論・画面・入力スキーマから責務外の通信や永続化に依存すると検出する。
+- [DEV-122](../../../dev-rule/DEV-122.md)　執筆用のリンク・実行コマンドの参照先が存在し、要件のひな形を読み込める。
+- [DEV-123](../../../dev-rule/DEV-123.md)　要件・設計書・生成文書・各層の説明書は、日本語を含む表題で目的を示す。
+- [DEV-124](../../../dev-rule/DEV-124.md)　全要件の固定ID・要件文・必須の節・共通語彙を索引生成と同じ規則で検査する。
+- [DEV-125](../../../dev-rule/DEV-125.md)　入口のない相互再帰を検出し、コールバック・公開関数・登録済みの入口を保つ。
+- [DEV-126](../../../dev-rule/DEV-126.md)　名前空間への動的アクセスとテスト専用の参照は要レビューにとどめる。
+- [DEV-127](../../../dev-rule/DEV-127.md)　別モジュール間の孤立した循環を検出し、同名関数の別名利用を正しい所有元に結ぶ。
+- [DEV-128](../../../dev-rule/DEV-128.md)　Git差分から追加と最後の参照削除を検出し、既存警告の行移動を無視する。
+- [DEV-129](../../../dev-rule/DEV-129.md)　各障害の操作列に実装テストがあり、全件の成功と不変条件の反例を必須CIで照合する。
+- [DEV-130](../../../dev-rule/DEV-130.md)　失敗・エラー・スキップ・未実行・重複したケースはいずれも成功として扱わない。
+- [DEV-131](../../../dev-rule/DEV-131.md)　ブランチ、PR件名・本文、コミットのいずれかで示された機能追加には新規要件を求める。
+- [DEV-132](../../../dev-rule/DEV-132.md)　既存の履歴の使い回しを拒否し、同じPRで追記した日付と理由だけを受け付ける。
+- [DEV-133](../../../dev-rule/DEV-133.md)　実装だけの差分ではテンプレート内のコメントを除き、要件が変わらない理由を求める。
+- [DEV-134](../../../dev-rule/DEV-134.md)　PRの本文変更でも要件差分を検査し、同一コミットで受入テストの証跡を生成する。
+- [DEV-135](../../../dev-rule/DEV-135.md)　DB移行や配備設定だけの差分でも要件が変わらない理由を求める。
+- [DEV-136](../../../dev-rule/DEV-136.md)　各テーブルと同名のファイルにモデルを1件置き、全モデルを共通のメタデータに登録する。
+- [DEV-137](../../../dev-rule/DEV-137.md)　監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。
+- [DEV-138](../../../dev-rule/DEV-138.md)　DDLと測定コードの変更を判定し、大量データ検証を必須ジョブで実行して測定結果を保存する。
+- [DEV-139](../../../dev-rule/DEV-139.md)　対象表の全件走査、検索と無関係な索引、P95の上限超過をそれぞれ検出する。
+- [DEV-140](../../../dev-rule/DEV-140.md)　共通レイアウトへのURL別の条件分岐を検出し、通知やガイドへのリンクを許可する。
+- [DEV-141](../../../dev-rule/DEV-141.md)　遷移時の状態破棄を許可し、共通ナビゲーションに戻した画面別API取得を検出する。
+- [DEV-142](../../../dev-rule/DEV-142.md)　部品からの画面参照とページ内の独自描画を別名・相対インポートでも検出する。
+- [DEV-143](../../../dev-rule/DEV-143.md)　フロントのソース先頭行と公開関数の説明が日本語で記述されていることを確認する。
+- [DEV-144](../../../dev-rule/DEV-144.md)　スタイルとマークアップは、各形式のコメントで先頭に日本語の説明を書く。
+- [DEV-145](../../../dev-rule/DEV-145.md)　全画面の巡回が、折りたたみの展開前後に操作と表の余白を実測することを保証する。
+- [DEV-146](../../../dev-rule/DEV-146.md)　一覧にある全タスクカードが、表示位置を記憶する共通の詳細操作を経由する。
+- [DEV-147](../../../dev-rule/DEV-147.md)　共通の一覧表とスクロール表の上下に、通常のスタイルで最低8pxを確保する。
+- [DEV-148](../../../dev-rule/DEV-148.md)　全記事の本文・結果・クイックスタートにある引用名を実装または実画面で照合する同じ手順の赤枠に限定する。
+- [DEV-149](../../../dev-rule/DEV-149.md)　同じ画面に存在する理由欄や保存メッセージを取り違えたり、一覧の時刻をUTCと説明したりすると失敗する。
+- [DEV-150](../../../dev-rule/DEV-150.md)　保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。
+- [DEV-151](../../../dev-rule/DEV-151.md)　編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。
+- [DEV-152](../../../dev-rule/DEV-152.md)　CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。
+- [DEV-153](../../../dev-rule/DEV-153.md)　CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。
+- [DEV-154](../../../dev-rule/DEV-154.md)　合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。
+- [DEV-155](../../../dev-rule/DEV-155.md)　全配布アプリで標準出力・ロガー・コンソールへの直接書き込みを検出する。
+- [DEV-156](../../../dev-rule/DEV-156.md)　項目・和名・説明・全列挙値を型から生成し、保存した定義書との差分を検出する。
+- [DEV-157](../../../dev-rule/DEV-157.md)　推論関数の配布物から業務パッケージを読み込まずにハンドラーを起動準備できる。
+- [DEV-158](../../../dev-rule/DEV-158.md)　商品ごとにルート、入出力モデル、公開用OpenAPIが一対一で対応する。
+- [DEV-159](../../../dev-rule/DEV-159.md)　同名項目の和名を各モデルから取得し、文字列中の偽コメントや通常の注釈を無視する。
+- [DEV-160](../../../dev-rule/DEV-160.md)　空の出力先から再生成したファイル名と内容を比較し、掲載版の混入・欠落・手編集を検出する。
+- [DEV-161](../../../dev-rule/DEV-161.md)　通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。
+- [DEV-162](../../../dev-rule/DEV-162.md)　差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。
+- [DEV-163](../../../dev-rule/DEV-163.md)　アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。
 
 ## 全体の行カバレッジ
 
@@ -328,28 +385,28 @@
 | ポータルのルートからAWS SDKクライアントを直接生成せず、共通設定を使う。 | — | [test_routes_use_sdk_factory](../../../tests/architecture/core/test_development_policy.py#L66) |
 | 配布モジュールの行数と関数の分岐数が上限以内である。 | — | [test_runtime_complexity](../../../tests/architecture/core/test_development_policy.py#L79) |
 | CDKで永続ステートマシンを追加する場合、物理名にバージョンを指定する。 | — | [test_workflow_version](../../../tests/architecture/core/test_development_policy.py#L109) |
-| 一覧取得の反復中にSQLを発行せず、行ごとの検索を一括取得にまとめる。 | — | [test_loop_queries](../../../tests/architecture/core/test_development_policy.py#L125) |
-| 本番に配布するSQLのSELECT句で全列をワイルドカード指定しない。 | — | [test_sql_projection](../../../tests/architecture/core/test_development_policy.py#L147) |
-| Pythonの外部HTTPクライアント生成と単発リクエストに明示的なタイムアウトを指定する。 | — | [test_transport_timeout](../../../tests/architecture/core/test_development_policy.py#L162) |
-| HTTPハンドラー内で同期的なファイル読み書きを行わない。 | — | [test_handler_file_io](../../../tests/architecture/core/test_development_policy.py#L177) |
-| HTTPルートの設定取得は設定モジュールを経由する。 | — | [test_route_environment](../../../tests/architecture/core/test_development_policy.py#L192) |
-| 配布するPythonコードに空の例外処理を残さない。 | — | [test_empty_exception_handlers](../../../tests/architecture/core/test_development_policy.py#L210) |
-| 原因を記録せず広い例外を空の戻り値に変換しない。 | — | [test_broad_error_fallback](../../../tests/architecture/core/test_development_policy.py#L227) |
-| 決済SDKで支払いを作成する場合は同じ操作の再送に使う冪等キーを渡す。 | — | [test_payment_idempotency](../../../tests/architecture/core/test_development_policy.py#L244) |
-| 提供元APIとモデルワーカー用LambdaのAWS接続には明示的な再試行回数を設定する。 | — | [test_external_retry_policy](../../../tests/architecture/core/test_development_policy.py#L265) |
-| 配布コードはPython式や文を文字列から実行しない。 | — | [test_no_python_eval](../../../tests/architecture/core/test_development_policy.py#L284) |
-| 個別のlint抑止には対象コードと理由を記載する。 | — | [test_lint_suppression_reason](../../../tests/architecture/core/test_development_policy.py#L297) |
-| pytestでテストをスキップする場合は理由に追跡Issue番号を記載する。 | — | [test_skip_issue](../../../tests/architecture/core/test_development_policy.py#L314) |
-| 配布する具象関数には未実装を示す例外を残さない。 | — | [test_placeholder](../../../tests/architecture/core/test_development_policy.py#L332) |
-| 本番の配布モジュールからテスト用モックライブラリを参照しない。 | — | [test_test_doubles](../../../tests/architecture/core/test_development_policy.py#L347) |
-| 配布コードでは廃止対象の標準ライブラリAPIを使用しない。 | — | [test_deprecated_calls](../../../tests/architecture/core/test_development_policy.py#L364) |
-| 配布対象のソースにGitの秘密検査で禁止した認証情報を含めない。 | — | [test_secrets_in_runtime](../../../tests/architecture/core/test_development_policy.py#L383) |
-| 厳格型検査対象のDBモデルで明示的なAnyと強制キャストを使用しない。 | — | [test_strict_boundary_types](../../../tests/architecture/core/test_development_policy.py#L409) |
-| モデルの配布単位内に、埋め込み・文章生成・取得処理の各モジュールを実行する単体テストを置く。 | — | [test_logic_has_package_tests](../../../tests/architecture/core/test_development_policy.py#L429) |
-| 配布コードの名前付き処理はlambdaの代入を避けて関数宣言で定義する。 | — | [test_named_python_functions](../../../tests/architecture/core/test_development_policy.py#L445) |
-| ポータルのJSONリクエストボディに型を明記したOpenAPIスキーマがある。 | — | [test_body_schema](../../../tests/architecture/core/test_development_policy.py#L458) |
-| プロジェクトで設定されたリンターが成功する。 | — | [test_lint](../../../tests/architecture/core/test_development_policy.py#L473) |
-| プロジェクトで設定されたフォーマッターの検査が成功する。 | — | [test_format](../../../tests/architecture/core/test_development_policy.py#L478) |
+| 一覧取得の反復中にSQLを発行せず、行ごとの検索を一括取得にまとめる。 | — | [test_loop_queries](../../../tests/architecture/core/test_development_policy.py#L130) |
+| 本番に配布するSQLのSELECT句で全列をワイルドカード指定しない。 | — | [test_sql_projection](../../../tests/architecture/core/test_development_policy.py#L152) |
+| Pythonの外部HTTPクライアント生成と単発リクエストに明示的なタイムアウトを指定する。 | — | [test_transport_timeout](../../../tests/architecture/core/test_development_policy.py#L167) |
+| HTTPハンドラー内で同期的なファイル読み書きを行わない。 | — | [test_handler_file_io](../../../tests/architecture/core/test_development_policy.py#L182) |
+| HTTPルートの設定取得は設定モジュールを経由する。 | — | [test_route_environment](../../../tests/architecture/core/test_development_policy.py#L197) |
+| 配布するPythonコードに空の例外処理を残さない。 | — | [test_empty_exception_handlers](../../../tests/architecture/core/test_development_policy.py#L215) |
+| 原因を記録せず広い例外を空の戻り値に変換しない。 | — | [test_broad_error_fallback](../../../tests/architecture/core/test_development_policy.py#L232) |
+| 決済SDKで支払いを作成する場合は同じ操作の再送に使う冪等キーを渡す。 | — | [test_payment_idempotency](../../../tests/architecture/core/test_development_policy.py#L249) |
+| 提供元APIとモデルワーカー用LambdaのAWS接続には明示的な再試行回数を設定する。 | — | [test_external_retry_policy](../../../tests/architecture/core/test_development_policy.py#L274) |
+| 配布コードはPython式や文を文字列から実行しない。 | — | [test_no_python_eval](../../../tests/architecture/core/test_development_policy.py#L293) |
+| 個別のlint抑止には対象コードと理由を記載する。 | — | [test_lint_suppression_reason](../../../tests/architecture/core/test_development_policy.py#L306) |
+| pytestでテストをスキップする場合は理由に追跡Issue番号を記載する。 | — | [test_skip_issue](../../../tests/architecture/core/test_development_policy.py#L323) |
+| 配布する具象関数には未実装を示す例外を残さない。 | — | [test_placeholder](../../../tests/architecture/core/test_development_policy.py#L341) |
+| 本番の配布モジュールからテスト用モックライブラリを参照しない。 | — | [test_test_doubles](../../../tests/architecture/core/test_development_policy.py#L356) |
+| 配布コードでは廃止対象の標準ライブラリAPIを使用しない。 | — | [test_deprecated_calls](../../../tests/architecture/core/test_development_policy.py#L373) |
+| 配布対象のソースにGitの秘密検査で禁止した認証情報を含めない。 | — | [test_secrets_in_runtime](../../../tests/architecture/core/test_development_policy.py#L392) |
+| 厳格型検査対象のDBモデルで明示的なAnyと強制キャストを使用しない。 | — | [test_strict_boundary_types](../../../tests/architecture/core/test_development_policy.py#L418) |
+| モデルの配布単位内に、埋め込み・文章生成・取得処理の各モジュールを実行する単体テストを置く。 | — | [test_logic_has_package_tests](../../../tests/architecture/core/test_development_policy.py#L438) |
+| 配布コードの名前付き処理はlambdaの代入を避けて関数宣言で定義する。 | — | [test_named_python_functions](../../../tests/architecture/core/test_development_policy.py#L454) |
+| ポータルのJSONリクエストボディに型を明記したOpenAPIスキーマがある。 | — | [test_body_schema](../../../tests/architecture/core/test_development_policy.py#L467) |
+| プロジェクトで設定されたリンターが成功する。 | — | [test_lint](../../../tests/architecture/core/test_development_policy.py#L482) |
+| プロジェクトで設定されたフォーマッターの検査が成功する。 | — | [test_format](../../../tests/architecture/core/test_development_policy.py#L487) |
 | 起動タスクや配備環境の入力を変更すると、掲載版の再生成が必要になる。 | — | [test_published_entrypoints_match_sources](../../../tests/architecture/core/test_document_sources.py#L29) |
 | 要件原本と執筆用の指示を除き、公開文書には生成元と索引が必要である。 | — | [test_documents_have_sources](../../../tests/architecture/core/test_document_sources.py#L35) |
 | 執筆用のリンク・実行コマンドの参照先が存在し、要件のひな形を読み込める。 | — | [test_authoring_links_and_template](../../../tests/architecture/core/test_document_sources.py#L54) |
@@ -1208,7 +1265,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（279項目）
+### 開発ツール（280項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1314,8 +1371,9 @@
 | 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L299) |
 | 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L324) |
 | 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L349) |
-| 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | — | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L10) |
-| 開発要件の重複した検査、欠番、壊れた参照を拒否し、実行結果の保存まで確認する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L32) |
+| 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | — | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L11) |
+| 開発要件の重複した検査、欠番、壊れた参照を拒否し、実行結果の保存まで確認する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L38) |
+| アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。 | — | [test_architecture_checks_have_development_rules](../../../packages/tools/tests/test_dev_rules.py#L85) |
 | Task の導入版と環境別の変数・シークレットをワークフローの値で掲載する。 | — | [test_entrypoints_follow_workflow_changes](../../../packages/tools/tests/test_entrypoints.py#L8) |
 | 全ケースのID・操作列・期待値・seed・モデルSHAをPythonから同じ順序で生成する。 | — | [test_python_case_generation_is_deterministic_and_direct](../../../packages/tools/tests/test_formal_case_generation.py#L21) |
 | 空生成・一状態への打切り・seedずれ・再生先のない領域を合格にしない。 | — | [test_generation_rejects_empty_truncated_seed_and_missing_driver](../../../packages/tools/tests/test_formal_case_generation.py#L32) |

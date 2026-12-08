@@ -54,11 +54,14 @@ def rules(root):
 
 
 def summarize(items, xml, head):
-    observed = {}
+    observed: dict[str, list[tuple[str, str]]] = {}
+    targets: dict[str, int] = {}
     for case in ElementTree.parse(xml).iter("testcase"):
         name = case.attrib["name"]
         source = case.get("file") or case.attrib["classname"].replace(".", "/") + ".py"
         key = source + "::" + name.partition("[")[0]
+        for prop in case.findall("properties/property[@name='対象件数']"):
+            targets[key] = targets.get(key, 0) + int(prop.attrib["value"])
         state = next(
             (
                 message
@@ -84,6 +87,8 @@ def summarize(items, xml, head):
             ok = bool(cases) and not failures
             passed &= ok
             status = f"合格 {len(cases)} 件" if ok else "、".join(failures) or "未収集"
+            if node in targets:
+                status += f"（検査対象 {targets[node]} 件）"
             lines.append(f"- `python -m pytest {shlex.quote(node)}` → {status}")
     return passed, "\n".join(lines) + "\n"
 
@@ -108,7 +113,19 @@ def main():
     xml = (args.output / "results.xml").resolve()
     xml.unlink(missing_ok=True)
     run = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", *nodes, "--junitxml", str(xml)], cwd=ROOT, check=False
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-o",
+            "junit_family=legacy",
+            *nodes,
+            "--junitxml",
+            str(xml),
+        ],
+        cwd=ROOT,
+        check=False,
     )
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     passed, report = summarize(items, xml, head)

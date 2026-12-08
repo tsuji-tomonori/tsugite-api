@@ -1,5 +1,6 @@
 """開発要件の検査登録と実行結果が一致した場合だけ、ルールを完了と判定する。"""
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,11 @@ def test_development_rule_results(tmp_path):
         passed, report = dev_rules.summarize([item], xml, "abc")
         assert passed is expected
         assert node in report and "DEV-001" in report and "abc" in report
+    xml.write_text(
+        '<testsuite><testcase file="tests/test_example.py" name="test_result"><properties><property name="対象件数" value="0"/></properties></testcase></testsuite>'
+    )
+    passed, report = dev_rules.summarize([item], xml, "abc")
+    assert passed and "検査対象 0 件" in report
     xml.write_text("<testsuite/>")
     passed, report = dev_rules.summarize([item], xml, "abc")
     assert not passed and "未収集" in report
@@ -74,3 +80,18 @@ def test_development_rule_registration(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["dev_rules", "--output", str(tmp_path / "results")])
     assert dev_rules.main() == 0
     assert "合格 1 件" in (tmp_path / "results/results.md").read_text()
+
+
+def test_architecture_checks_have_development_rules():
+    """アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。"""
+    root = dev_rules.ROOT
+    registered = {check for rule in dev_rules.rules(root) for check in rule.checks}
+    missing = [
+        f"{path.relative_to(root)}::{node.name}"
+        for path in sorted((root / "tests/architecture").rglob("test_*.py"))
+        for node in ast.parse(path.read_bytes()).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name.startswith("test_")
+        and f"{path.relative_to(root)}::{node.name}" not in registered
+    ]
+    assert not missing, "対応するdev-ruleに判定ツールを登録してください：" + "、".join(missing)

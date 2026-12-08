@@ -87,6 +87,7 @@ def submit(question, actor, job_id, request_id=None, screen=None):
         Item={"pk": key, "question": question, "deadline": now + JOB_SECONDS, "expires": now + JOB_TTL}
     )
     try:
+        #: 接続先関数の実行（Lambda） / 非同期のチャット処理を開始
         lambda_client().invoke(
             FunctionName=os.environ["CHAT_WORKER"],
             InvocationType="Event",
@@ -149,6 +150,7 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
         return {}
     failure = None
     try:
+        #: 接続先関数の実行（Lambda） / 指定された役割のモデルを呼び出す
         invocation = lambda_client().invoke(
             FunctionName=name,
             Payload=json.dumps(
