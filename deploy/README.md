@@ -12,3 +12,13 @@
 | `cloudfront-e2e` | `E2E_GATEWAY_ENDPOINT`、`E2E_PORTAL_URL`、`E2E_SUBJECT` | `E2E_PASSWORD`、`E2E_TOTP_SEED`、`E2E_USERNAME` | [CloudFront portal E2E](../.github/workflows/deployed-e2e.yml)、[Deploy to AWS](../.github/workflows/deploy.yml) |
 | `evidence-publish` | `EVIDENCE_APP_CLIENT_ID` | `EVIDENCE_APP_PRIVATE_KEY` | [Publish requirement evidence](../.github/workflows/evidence.yml) |
 | `main` | `AWS_DEPLOY_ROLE_ARN`、`AWS_REGION` | `BOOTSTRAP_ADMIN_EMAIL` | [Create initial administrator](../.github/workflows/bootstrap-admin.yml)、[Deploy to AWS](../.github/workflows/deploy.yml) |
+| `recovery-drill` | `RECOVERY_DRILL_ACCOUNT_ID`、`RECOVERY_DRILL_ALIAS_ARN`、`RECOVERY_DRILL_BACKUP_VAULT`、`RECOVERY_DRILL_RESTORE_ROLE_ARN`、`RECOVERY_DRILL_ROLE_ARN`、`RECOVERY_DRILL_SOURCE_CLUSTER_ARN`、`RECOVERY_PRODUCTION_ACCOUNT_ID` | — | [復旧演習](../.github/workflows/recovery-drill.yml) |
+
+## 復旧演習の手動実行
+
+1. 本番と別の東京リージョンのアカウントに、合成データを入れた演習先を準備します。`recovery-drill` 環境は main のみに制限し、OIDC の信頼条件を同じリポジトリと環境に限定します。演習ロールには指定のLambdaエイリアス更新、指定保管庫の復旧点の参照・復元、演習用AWS Backupサービスロールだけの引渡しを許可します。
+2. 月額上限から当月の通常利用見込み（未請求分・共有分・税を含む）を引いた残予算、演習と後片付けの見積もり、予備費を用意します。費用は1円単位で、残予算は切り下げ、見積もり・予備費は切り上げます。
+3. GitHub の Actions → 復旧演習 → Run workflow で main と `preflight` を選ぶと、入力と認証先を事前確認できます。
+4. `release-rollback` は、演習ポータルが使う `recovery-drill` エイリアスを障害版に設定してから、正常版の番号を target に入力します。 `logical-restore` は、合成データのある演習用DSQLクラスターを事前にバックアップし、保管庫の復旧点ARNを target に入力します。どちらも実行確認欄を選んで起動します。
+5. 実行結果のサマリーでエイリアス切替または復元ジョブを確認します。論理復元では新しいクラスターと対応するS3仕様版を隔離先で接続します。確定済みの申請・承認・利用権・監査履歴、認証・検索・承認・商品転送の再開を確認し、障害時刻、最後に回復できた確定更新の時刻、業務再開時刻、費用を #298 に記録します。
+6. 復元待機が終了しても、AWS Backup のジョブは継続する場合があります。サマリーにあるジョブIDを追跡し、復旧結果の記録後に演習資材を片付けます。

@@ -175,11 +175,20 @@ async def invoke(
             "x-request-id": request.state.request_id,
             "x-tsugite-trace-id": actor.trace_id or request.state.request_id,
         }
-        revision = asset.revision
+        asset_id, revision = asset.id, asset.revision
+        # 受信中に確定した利用権の取消を、前の読み取り状態から引き継がない。
+        db.rollback()
         for attempt in range(4):
             try:
+                asset = record(db, asset_id)
+                if asset.revision != revision:
+                    raise HTTPException(409, "商品設定が変更されました")
+                authorize(db, asset, project, environment, actor)
+                check_operation(
+                    db, asset, actor, request.method + " " + request.state.operation, project
+                )
                 admit(db, request, actor, asset, project, environment)
-                reserve_upstream(db, asset.id, environment)
+                reserve_upstream(db, asset_id, environment)
                 event(db, request, actor, asset, "invoke.start", project, environment, request.method)
                 db.commit()
                 break
@@ -194,12 +203,6 @@ async def invoke(
                     raise HTTPException(
                         429, "送信枠の予約が競合しました", headers={"Retry-After": "1"}
                     ) from exc
-                if asset.revision != revision:
-                    raise HTTPException(409, "商品設定が変更されました") from exc
-                authorize(db, asset, project, environment, actor)
-                check_operation(
-                    db, asset, actor, request.method + " " + request.state.operation, project
-                )
         result = await run_in_threadpool(
             dispatch,
             binding,

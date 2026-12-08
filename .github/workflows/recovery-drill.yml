@@ -1,0 +1,73 @@
+name: 復旧演習
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 演習の種類（preflight は環境と予算だけを確認）
+        type: choice
+        options: [preflight, release-rollback, logical-restore]
+        default: preflight
+      remaining_yen:
+        description: 通常利用見込みを引いた税込残予算（円）
+        type: string
+        required: true
+      estimate_yen:
+        description: 演習と後片付けの税込費用見積もり（円）
+        type: string
+        required: true
+      reserve_yen:
+        description: 税込予備費（円）
+        type: string
+        required: true
+      target:
+        description: 正常な公開版番号（切り戻し）または復旧点 ARN（論理復元）
+        type: string
+      confirmed:
+        description: 隔離先・費用を確認済みで、選んだ演習の実行を承認する
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: tsugite-api-recovery-drill
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.repository == 'tsuji-tomonori/tsugite-api' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: recovery-drill
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DRILL_SCENARIO: ${{ inputs.scenario }}
+      DRILL_CONFIRMED: ${{ inputs.confirmed }}
+      DRILL_REMAINING_YEN: ${{ inputs.remaining_yen }}
+      DRILL_ESTIMATE_YEN: ${{ inputs.estimate_yen }}
+      DRILL_RESERVE_YEN: ${{ inputs.reserve_yen }}
+      DRILL_TARGET: ${{ inputs.target }}
+      DRILL_ACCOUNT: ${{ vars.RECOVERY_DRILL_ACCOUNT_ID }}
+      PRODUCTION_ACCOUNT: ${{ vars.RECOVERY_PRODUCTION_ACCOUNT_ID }}
+      DRILL_ROLE: ${{ vars.RECOVERY_DRILL_ROLE_ARN }}
+      DRILL_ALIAS: ${{ vars.RECOVERY_DRILL_ALIAS_ARN }}
+      DRILL_VAULT: ${{ vars.RECOVERY_DRILL_BACKUP_VAULT }}
+      DRILL_SOURCE_CLUSTER: ${{ vars.RECOVERY_DRILL_SOURCE_CLUSTER_ARN }}
+      DRILL_RESTORE_ROLE: ${{ vars.RECOVERY_DRILL_RESTORE_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: 演習入力と隔離先を検査
+        run: python3 -m packages.tools.operations.recovery_drill check
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
+        with:
+          role-to-assume: ${{ vars.RECOVERY_DRILL_ROLE_ARN }}
+          allowed-account-ids: ${{ vars.RECOVERY_DRILL_ACCOUNT_ID }}
+          aws-region: ap-northeast-1
+          role-session-name: gha-recovery-${{ github.run_id }}
+      - name: 隔離先で手動選択した操作を実行
+        run: python3 -m packages.tools.operations.recovery_drill run

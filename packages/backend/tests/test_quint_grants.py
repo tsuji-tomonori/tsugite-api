@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from app.apis.consumer import gateway
+from starlette.requests import Request
 from starlette.responses import Response
 
 from packages.backend.tests.test_org_access import setup_people
@@ -42,6 +43,29 @@ def test_grant_history(states, portal, monkeypatch):
         before = upstream.call_count
         if op in paths:
             resp = portal.get(paths[op], headers=call)
+        elif op == "revokeBeforeForward":
+            from sqlalchemy.orm import Session
+            from tsugite_db.models import Access
+            from tsugite_db.session import engine
+
+            stream = Request.stream
+
+            async def revoke_during_read(request):
+                if request.url.path == path:
+                    with Session(engine()) as writer:
+                        grant = writer.get_one(Access, f"{asset}/finance/sandbox")
+                        assert grant.status == "approved"
+                        grant.status = "revoked"
+                        grant.revision += 1
+                        writer.commit()
+                    yield b""
+                    return
+                async for chunk in stream(request):
+                    yield chunk
+
+            with monkeypatch.context() as patch:
+                patch.setattr(Request, "stream", revoke_during_read)
+                resp = portal.get(path, headers=call)
         elif op == "apply":
             resp = portal.post(url + "/requests", headers=user, json=form)
         elif op == "unpublish":

@@ -453,11 +453,11 @@
 | 提供者・部署長・プロジェクト長だけが担当する利用権を一覧から取り消せる。 | — | [test_managed_grants](../../../packages/backend/tests/test_quint_grant_management.py#L19) |
 | 一覧の表示後に個人の所属が解除された場合、以前の行を使った取消を拒否する。 | — | [test_membership_removed_after_listing](../../../packages/backend/tests/test_quint_grant_management.py#L95) |
 | 所属照会の障害時は個人権限の開示と取消を保留し、提供者は同じ版で取り消せる。 | — | [test_directory_failure_during_personal_revocation](../../../packages/backend/tests/test_quint_grant_management.py#L136) |
-| 利用権の操作列を再生し、取消や別環境では接続先への転送が起きない。 | — | [test_grant_history](../../../packages/backend/tests/test_quint_grants.py#L22) |
-| 利用条件と部署・提供者の承認順を再生し、最終判断まで呼び出しを拒否する。 | — | [test_ordered_history](../../../packages/backend/tests/test_quint_grants.py#L66) |
-| 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L114) |
-| 所属属性が一致した場合の自動承認と、環境別の自動承認でも必要な規約同意を照合する。 | — | [test_automatic_decisions](../../../packages/backend/tests/test_quint_grants.py#L176) |
-| アプリ・システムの交換条件を照合し、失効したシークレットや本人資格の過不足を拒否する。 | — | [test_exchange_contract](../../../packages/backend/tests/test_quint_grants.py#L215) |
+| 利用権の操作列を再生し、取消や別環境では接続先への転送が起きない。 | — | [test_grant_history](../../../packages/backend/tests/test_quint_grants.py#L23) |
+| 利用条件と部署・提供者の承認順を再生し、最終判断まで呼び出しを拒否する。 | — | [test_ordered_history](../../../packages/backend/tests/test_quint_grants.py#L90) |
+| 名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。 | — | [test_product_history](../../../packages/backend/tests/test_quint_grants.py#L138) |
+| 所属属性が一致した場合の自動承認と、環境別の自動承認でも必要な規約同意を照合する。 | — | [test_automatic_decisions](../../../packages/backend/tests/test_quint_grants.py#L200) |
+| アプリ・システムの交換条件を照合し、失効したシークレットや本人資格の過不足を拒否する。 | — | [test_exchange_contract](../../../packages/backend/tests/test_quint_grants.py#L239) |
 | 部署の閲覧設定とリーダーの変更直後から、同じ利用者の照会結果が形式仕様と一致する。 | — | [test_department_interest_history](../../../packages/backend/tests/test_quint_interest.py#L12) |
 | 未申請の閲覧者・複数閲覧・検索再取得を区別し、提供プロジェクトのリーダーだけに明細を返す。 | — | [test_product_interest](../../../packages/backend/tests/test_quint_interest.py#L42) |
 | 全ページの有効利用者を数え、削除済み・無効・識別子のない利用者を除き、取得障害は503を返す。 | — | [test_interest_population_pages](../../../packages/backend/tests/test_quint_interest.py#L99) |
@@ -1061,7 +1061,7 @@
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L240) |
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L281) |
 
-### 開発ツール（272項目）
+### 開発ツール（277項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1139,7 +1139,7 @@
 | 全保証を層間義務へ接続し、有限検査と実装適合性の範囲を生成する。 | — | [test_cross_layer_guarantees_connect_models_and_implementation](../../../packages/tools/tests/test_cross_layer_refinement.py#L12) |
 | 未接続・空虚・存在しない仮定を合格にしない。 | — | [test_cross_layer_rejects_unconnected_false_and_missing_assumptions](../../../packages/tools/tests/test_cross_layer_refinement.py#L25) |
 | 承認伝播・認証迂回・環境混線・失効競合・二重確定・通知活性を区別する。 | — | [test_cross_layer_counterexamples_cover_required_failures](../../../packages/tools/tests/test_cross_layer_refinement.py#L37) |
-| Verifyで生成し、同一コミットの要件証跡として公開する。 | — | [test_cross_layer_report_is_required_and_published](../../../packages/tools/tests/test_cross_layer_refinement.py#L55) |
+| Verifyで生成し、同一コミットの要件証跡として公開する。 | — | [test_cross_layer_report_is_required_and_published](../../../packages/tools/tests/test_cross_layer_refinement.py#L54) |
 | 空の出力先で生成した台帳が掲載版とバイト単位で一致する。 | — | [test_crypto_inventory_matches_published_page](../../../packages/tools/tests/test_crypto_inventory.py#L10) |
 | 検証側だけの方式変更と評価から漏れた用途を個別に検出する。 | — | [test_unreviewed_algorithm_requires_reassessment](../../../packages/tools/tests/test_crypto_inventory.py#L18) |
 | コミットフックが規約に沿った件名を許可し、規約外の件名を理由付きで拒否する。 | — | [test_commit_message_hook](../../../packages/tools/tests/test_delivery_contracts.py#L14) |
@@ -1236,6 +1236,11 @@
 | 生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。 | — | [test_artifacts_upload_after_masking](../../../packages/tools/tests/test_publish_evidence.py#L197) |
 | 壊れたHTTP証跡やXMLの本文・末尾も伏せ、バイナリと通常の説明を保つ。 | — | [test_mask_mixed_evidence_before_publication](../../../packages/tools/tests/test_publish_evidence.py#L215) |
 | 証跡がまだない場合は終了し、通常ファイルの誤指定は拒否し、出力先のログを伏せる。 | — | [test_mask_command_checks_publication_directory](../../../packages/tools/tests/test_publish_evidence.py#L244) |
+| 無効な演習入力をAWS接続前に拒否する。 | 本番と演習が同じアカウントなら拒否する。<br>予備費込みの見積もりが残予算を超えたら拒否する。<br>承認されていない切り戻しを拒否する。<br>演習用以外のエイリアスを拒否する。 | [test_recovery_drill_rejects_invalid_input_without_aws](../../../packages/tools/tests/test_recovery_drill.py#L60) |
+| 事前確認はAWSの認証先だけを照合し、別アカウントで停止する。 | — | [test_recovery_drill_preflight_and_wrong_account](../../../packages/tools/tests/test_recovery_drill.py#L69) |
+| 隔離先で確認したエイリアスの更新番号を指定し、更新後の版を読み戻す。 | — | [test_recovery_drill_rolls_back_only_the_compared_alias](../../../packages/tools/tests/test_recovery_drill.py#L83) |
+| 許可済み復旧点の出所を確認し、同じ実行を再試行しても一度だけ新規復元を要求する。 | — | [test_recovery_drill_restores_only_the_allowed_fixture](../../../packages/tools/tests/test_recovery_drill.py#L115) |
+| 手動起動の既定値とOIDC前の入力検査を照合する。 | — | [test_recovery_drill_workflow_only_runs_manually](../../../packages/tools/tests/test_recovery_drill.py#L152) |
 | PRの行カバレッジを対象ブランチの最低値と許容低下幅の両方で判定する。 | 下限と低下幅がともに境界なら合格する<br>低下がなくても最低行カバレッジ未満なら失敗する<br>下限を満たしていても低下幅を超えたら失敗する<br>低下幅の判定を無効にしたルールでは下限だけを使う<br>改善した計測は低下幅の判定に合格する | [test_branch_gate](../../../packages/tools/tests/test_required_ci_coverage.py#L77) |
 | 複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。 | — | [test_combined_branch_rules_and_exact_measurement](../../../packages/tools/tests/test_required_ci_coverage.py#L94) |
 | 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L105) |
