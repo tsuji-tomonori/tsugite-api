@@ -1,5 +1,6 @@
 """証跡を公開する前に、要件別Markdownの各ケースから実行結果を直接確認できることを検査する。"""
 
+import json
 import re
 import subprocess
 import sys
@@ -88,7 +89,7 @@ def test_item_requires_observed_evidence(tmp_path):
     assert item_errors(tmp_path, ["削除"]) == []
     page = tmp_path / "items/削除.md"
     body = page.read_text()
-    assert all(value not in body for value in ("curl -X", "pytest -q", "データ準備", "監査ログの原文"))
+    assert all(value not in body for value in ("curl -X", "pytest -q`", "データ準備", "監査ログの原文"))
     assert "| <code>status == 204</code> | status=204 | 1 |" in body
     page.write_text(body.replace("status=204", "status=201"))
     assert item_errors(tmp_path, ["削除"])
@@ -121,7 +122,24 @@ def test_replay_result_on_requirement_page(tmp_path):
     page = (tmp_path / "items" / f"{name}.md").read_text(encoding="utf-8")
     assert "判定　部分実行" in page and f"`{node}`" in page
     assert "resp.status_code == step['response']" in page
-    assert "curl -sS" not in page and "http_exchange" not in junit.read_text()
+    assert "uv run --locked --all-packages python -m pytest -q '" + node + "'" in page
+    records = [
+        json.loads(prop.get("value"))
+        for prop in cases[node][0].findall("./properties/property[@name='asserted_http']")
+    ]
+    denied = [
+        (operation, command, json.loads(body), expressions)
+        for origin, operation, command, status, body, expressions in records
+        if status == "HTTP 403"
+    ]
+    assert len(denied) == 3
+    for operation, command, body, expressions in denied:
+        assert operation in page and escape(command, quote=False) in page
+        assert operation.split()[1] in command and body["detail"] in page
+        assert expressions == ["resp.status_code == step['response']"]
+    assert "portal.get(paths[op], headers=call)" in page
+    assert "/api/demo/" not in "\n".join(row[1] for row in records)
+    assert "このAPIはキーの対象外です" in page and "（本文なし）" in page
 
 
 if __name__ == "__main__":

@@ -511,3 +511,28 @@ def test_assertions_follow_executed_branches(tmp_path):
         ("assertion", "value < 3\tvalue=2\t2"),
         ("assertion", "pytest.raises(ValueError)\t\t1"),
     ]
+
+
+def test_asserted_http_hides_credentials_and_preserves_response():
+    """要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。"""
+    import httpx
+
+    from tests.support.asserted_http import exchange
+
+    secret = "private-fixture-token"
+    request = httpx.Request(
+        "POST",
+        "https://portal.test/api/requests?limit=2&token=" + secret,
+        headers={"Authorization": "Bearer " + secret},
+        json={"action": "approve", "client_secret": secret},
+    )
+    response = httpx.Response(403, request=request, json={"detail": "権限不足", "tokens": [secret]})
+    variables = {}
+    operation, command, status, body = exchange(response, variables)
+    assert (operation, status) == ("POST /api/requests", "HTTP 403")
+    assert json.loads(body) == {"detail": "権限不足", "tokens": "[REDACTED]"}
+    assert '"action": "approve"' in command and "${AUTHORIZATION}" in command and "limit" in command
+    assert secret not in command + body
+    response = httpx.Response(204, request=httpx.Request("DELETE", "https://portal.test/api/requests"))
+    assert exchange(response, variables)[3] == "（本文なし）"
+    assert exchange(httpx.Response(200), variables) is None

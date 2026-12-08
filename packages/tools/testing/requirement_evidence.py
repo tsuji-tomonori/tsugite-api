@@ -4,6 +4,7 @@ import argparse
 import ast
 import json
 import os
+import shlex
 import shutil
 import sys
 import tomllib
@@ -245,6 +246,53 @@ def assertion_rows(case: ElementTree.Element) -> list[str]:
     return rows
 
 
+def operation_results(case: ElementTree.Element, identifier: str) -> list[str]:
+    node = next(iter(property_values(case, "nodeid")), identifier)
+    rows = [
+        "再実行コマンド",
+        "",
+        "```sh",
+        "uv run --locked --all-packages python -m pytest -q " + shlex.quote(node),
+        "```",
+        "",
+    ]
+    records = property_values(case, "asserted_http")
+    if records:
+        rows.extend(
+            [
+                "照合したHTTP応答。各操作を開くと再現用curlと受信した本文を確認できます。環境変数には検証先URLや、その操作で使う認証情報・入力を設定します。",
+                "",
+            ]
+        )
+    for raw in records:
+        origin, operation, command, status, body, expressions = json.loads(raw)
+        rows.extend(
+            [
+                "<details><summary>" + escape(f"{operation} → {status}") + "</summary>",
+                "",
+                "テストで実行した呼び出し",
+                "",
+                "<pre><code>" + escape(origin, quote=False) + "</code></pre>",
+                "",
+                "テストが送った要求（curlで再現）",
+                "",
+                "<pre><code>" + escape(command, quote=False) + "</code></pre>",
+                "",
+                "返ったステータスと本文",
+                "",
+                "<pre><code>" + escape(status + "\n" + body, quote=False) + "</code></pre>",
+                "",
+                "この応答を使ったアサーション",
+                "",
+                *["- <code>" + escape(expr, quote=False) + "</code>" for expr in expressions],
+                "",
+                "</details>",
+                "",
+            ]
+        )
+    return rows
+
+
 def outcome_priority(case: ElementTree.Element) -> int:
     for priority, tag in ((4, "error"), (3, "failure"), (2, "skipped")):
         if case.find(tag) is not None:
@@ -417,6 +465,7 @@ def render(
                     rows.extend(
                         ["| 照合した条件 | 検査時の値 | 回数 |", "| --- | --- | ---: |", *assertions, ""]
                     )
+                rows.extend(operation_results(case, identifier))
                 if images:
                     rows.extend([*images, ""])
                 rows.extend([f"`{identifier}`", ""])
