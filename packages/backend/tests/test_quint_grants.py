@@ -4,11 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 from app.apis.consumer import gateway
-from sqlalchemy.orm import Session
 from starlette.requests import Request
 from starlette.responses import Response
-from tsugite_db.models import Access
-from tsugite_db.session import engine
 
 from packages.backend.tests.test_org_access import setup_people
 from tests.support.catalog import FORM, headers, invocation_headers, publish_asset
@@ -47,6 +44,10 @@ def test_grant_history(states, portal, monkeypatch):
         if op in paths:
             resp = portal.get(paths[op], headers=call)
         elif op == "revokeBeforeForward":
+            from sqlalchemy.orm import Session
+            from tsugite_db.models import Access
+            from tsugite_db.session import engine
+
             stream = Request.stream
 
             async def revoke_during_read(request):
@@ -138,7 +139,9 @@ def test_product_history(states, portal):
     """名称変更では利用権を保持し、構造変更・削除では公開と既存の権利を終了する。"""
     from copy import deepcopy
 
-    from tsugite_db.models import Asset
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Access, Asset
+    from tsugite_db.session import engine
 
     owner, user = headers(portal, "provider"), headers(portal, "consumer")
     form = deepcopy(FORM)

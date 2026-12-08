@@ -50,6 +50,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/GET /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/POST /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/PUT /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/PATCH /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`

@@ -1402,6 +1402,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-08 AC-07 規則変更なし：REQ-091 AC-11を反映し、98要件・252受入条件の追跡範囲を照合する。
+
 - 2026-12-08 AC-07 規則変更なし：REQ-089 AC-08を反映し、全98要件・251受入条件の業務目的と観測結果を同じ形式検証成果物へ保存する。
 
 - 2026-12-08 AC-04 実行した操作と、その結果として検査したHTTP応答の内容を同じ箇所で確認できるようにする。
@@ -4178,6 +4180,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/GET /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/POST /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/PUT /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/PATCH /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
+- 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_approved_calls_reach_upstream`
