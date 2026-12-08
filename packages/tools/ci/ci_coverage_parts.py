@@ -21,6 +21,21 @@ def run_parts(suites, *, pytest_args: Sequence[str] = ()):
     PARTS.mkdir(parents=True, exist_ok=True)
     failed_suites = []
     for suite in suites:
+        if (
+            suite == "tests/architecture"
+            and Path("tests/architecture/frontend/package-lock.json").is_file()
+        ):
+            subprocess.run(
+                [
+                    "npm",
+                    "ci",
+                    "--prefix",
+                    "tests/architecture/frontend",
+                    "--ignore-scripts",
+                    "--no-audit",
+                ],
+                check=True,
+            )
         part = PARTS / part_name(suite)
         prefix = ARTIFACTS / part.stem
         junit = prefix.with_suffix(".xml")
