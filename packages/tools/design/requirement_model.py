@@ -360,7 +360,8 @@ REQUIREMENTS = (
 - 2026-12-05 AC-05 再公開時の502をメールで診断するため、同じ実行の記録と接続先のHTTP応答を追加した。
 - 2026-12-05 運用レビュー用に母数・エラーバジェット・復旧・規模別費用と必要な実測を整理した。
 - 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。
-- 2026-12-07 AC-10 月間の呼出元の試行、税込の確定請求の観測方法と、入力不足の場合の判定を追加した。""",
+- 2026-12-07 AC-10 月間の呼出元の試行、税込の確定請求の観測方法と、入力不足の場合の判定を追加した。
+- 2026-12-09 規則変更なし：共通クライアント経由でセッション更新の受入試験を行う。""",
     ),
     RequirementSource(
         path="REQ-107.md",
@@ -659,6 +660,8 @@ REQUIREMENTS = (
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 利用権テーブルの形式仕様で状態の定義域と残り段階数の非負条件を検査する。
 
 - 2026-12-08 AC-05を追加し、全物理表・全実登録操作・SQL更新経路を抽象定理と実装適合性に分け、代表5変異とともに生成証跡へ記録する。
 
@@ -1402,6 +1405,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：開発要件の受入条件を追加したため、業務目的の追跡範囲を253条件で照合する。
+
 - 2026-12-08 AC-07 規則変更なし：REQ-091 AC-11を反映し、98要件・252受入条件の追跡範囲を照合する。
 
 - 2026-12-08 AC-07 規則変更なし：REQ-089 AC-08を反映し、全98要件・251受入条件の業務目的と観測結果を同じ形式検証成果物へ保存する。
@@ -1680,6 +1685,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""文書用の対応表を別に保守する方法や、正規表現でコードを解析する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：所属の一括移管に伴い、4表の読取・作成・削除を各実装関数で照合する。
 
 - 2026-11-25 開発ツールとアーキテクチャテストをパッケージ構成に合わせて移設したため、受入テストの参照先を更新した。
 
@@ -2050,6 +2057,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：開発要件の受入条件を追加したため、有限状態91条件と実装適合性162条件を照合する。
+
 - 2026-12-08 AC-08 転送前に利用権を確認する要件判断を反映し、失効競合を安全性の検証義務へ接続した。
 
 - 2026-12-08 AC-01 規則変更なし：AC-08を反映し、全251受入条件のうち91件を有限状態モデル、160件を実装適合性として照合する。
@@ -2228,6 +2237,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""固定の失効日がないクライアント資格を業務APIのBearerとして送る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：対象商品の操作を一括照合し、発行可能な認証情報の範囲を維持する。
 
 - 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -2422,7 +2433,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `usage.png`
+        acceptance=r"""- 公開操作 `portal/usage_api_workspace_units__key__usage_get` → `packages/backend/tests/test_required_directory_usage.py::test_department_usage_preserves_assigned_roles_and_excludes_other_projects`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `usage.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`
 - 受入テスト `packages/backend/tests/test_required_directory_usage.py::test_department_usage_preserves_assigned_roles_and_excludes_other_projects`""",
         rejected=r"""担当範囲を超えて全社のメンバーを管理する方法は採用しない。
@@ -2437,7 +2449,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 受入テスト「workspace_key_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 受入テスト「workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
-- 2026-12-07 規則変更なし：test_membership_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_membership_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-09 規則変更なし：外部名簿の接続先を共有したため、利用集計の試験は共有クライアントを差し替える。""",
     ),
     RequirementSource(
         path="利用者は、APIを一時的に呼び出すとき、短期Bearerを発行できる.md",
@@ -2463,13 +2476,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
+- 公開操作 `portal/options_api_credentials_options_get` → `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
 - 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`""",
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：認証情報の選択肢を一括取得し、所属するプロジェクトによる絞り込みを照合する。
 
 - 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -2658,6 +2675,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：認証に使える商品の取得を共通化し、利用者から見える商品を照合する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -3151,6 +3170,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""商品名だけを変更して同じ業務操作とレスポンスを掲載する方式は、商品を識別する検証に使えないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：商品SQLの取得列を明記し、既存のLambda受入試験で一覧・詳細・絞り込みの応答を照合する。
 
 - 2026-12-05 480件の検索結果で、ページ番号の選択とブラウザー履歴による復帰を検証する。
 
@@ -4191,7 +4212,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+- 公開操作 `portal/issue_api_keys_post` → `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_integration`
@@ -4210,6 +4233,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""認証に成功しただけで対象環境へ転送する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：権限照会と組織名簿を一括取得するため、従来キーで呼び出せる範囲を照合する。
 
 - 2026-12-08 AC-01 最初の認可に成功した後でも、転送前の最終確認までに確定した利用権取消を反映する。
 - 2026-12-08 規則変更なし：商品呼出Cedarの過剰許可・不足許可をrequest・期待値・実値で保存し、同じ配布物へ再生する。未登録操作と未分類式は全称照合前に拒否する。
@@ -4314,6 +4339,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：名簿照会を共通化し、利用統計の閲覧範囲を既存ケースで照合する。
 
 - 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -5166,6 +5193,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：所属と担当候補の照会を一括化し、操作できるタスクの範囲を維持する。
+
 - 2026-12-05 問い合わせの各列を直接選べるよう、空ページでも未回答・確認待ち・完了の総件数を検証する。
 
 - 2026-12-05 AC-10 規則変更なし：狭い画面でも対応すべき列に直接移り、判断に必要な担当と段階を一覧で確認できるようにした。
@@ -5723,6 +5752,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：利用権の状態遷移をドメイン層で判定するため、承認と取消の権限・結果を照合する。
+
 - 2026-12-08 承認・却下の操作列と同じ利用権モデルに、承認後の転送前取消を追加する。
 
 - 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -5775,6 +5806,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""本人を識別できない共有キーで個別の制限を回避する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：名簿の取得方法を共通化し、利用者別の操作範囲を照合する。
 
 - 2026-12-07 規則変更なし：test_person_operation_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -6034,6 +6067,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品とともに監査記録を消去する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：提供終了時の利用権の状態遷移をドメイン層に分離したため、終了後の呼び出し拒否を照合する。
 
 - 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -6497,7 +6532,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 障害時の例外・関数版・処理対象を同じ通知まで照合し、拒否記録の保存障害で例外を取り違えないことを確認する。
 - 2026-12-05 AC-07 APIやLambdaごとの調査で、イベントの出力元を実装までたどれるようにした。
 - 2026-12-05 障害ログ5種が同じS3ファイルに入る場合も、1通の通知から各要求ID・例外・ストリームを追跡できることを検証する。
-- 2026-12-05 規則変更なし：既存の原因追跡の受入テストで、障害メールに同じLambda実行の通常ログが入ることも照合する。""",
+- 2026-12-05 規則変更なし：既存の原因追跡の受入テストで、障害メールに同じLambda実行の通常ログが入ることも照合する。
+- 2026-12-09 規則変更なし：外部名簿のクライアントを共通化し、一部削除に失敗したときの診断を同じ条件で確認する。""",
     ),
     RequirementSource(
         path="管理者は、APIへの不正アクセスを検知したとき、対象のAPIへのアクセスを一時停止できる.md",
@@ -6709,6 +6745,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：利用権の状態遷移と名簿接続の移設後も、承認・却下・試行で同じ担当候補を返す。
+
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
 - 2026-12-02 経路の保存と提出後の判定だけを検証しており、提出前に担当不在や条件外の段階を確認できなかった。
@@ -6845,6 +6883,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：Cognitoの接続設定を共通化し、招待・照会・更新・削除の既存結果を照合する。
 
 - 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -7070,6 +7110,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-09 規則変更なし：管理者権限の更新に共通の名簿接続を使い、更新後の権限を照合する。
+
 - 2026-12-07 規則変更なし：test_manage_admin_role でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-28 管理者を個人単位で追加・交代できるようにした。
@@ -7162,7 +7204,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
+        acceptance=r"""- 公開操作 `portal/delete_unit_api_workspace_units__key__delete` → `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
+- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `retired.png`
 
@@ -7185,7 +7228,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 組織操作の応答型を所属管理のモジュールへ移し、既存の成立条件と応答契約を照合した。
 - 2026-12-03 組織の移管と廃止を実行できる管理者をルーターの共通認可で判定する。
 - 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。
-- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-09 規則変更なし：部署を廃止するときの既存所属の照合を一括取得に変更した。""",
     ),
     RequirementSource(
         path="管理者は、部署やプロジェクトを管理するとき、一覧から対象の所属と設定を変更できる.md",
@@ -7312,7 +7356,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
+        acceptance=r"""- 公開操作 `portal/transfer_unit_api_workspace_units__key__transfer_post` → `packages/backend/tests/test_unit_lifecycle.py::test_project_transfer`
+- 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `transferred.png`
 
@@ -7337,7 +7382,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 組織操作の応答型を所属管理のモジュールへ移し、既存の成立条件と応答契約を照合した。
 - 2026-12-03 組織の移管と廃止を実行できる管理者をルーターの共通認可で判定する。
 - 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。
-- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-09 規則変更なし：移管先の所属を一括取得し、重複時の拒否条件を維持した。""",
     ),
     RequirementSource(
         path="管理者は、部署を編成するとき、所属を設定できる.md",
@@ -7372,6 +7418,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""固定階層や一人一部署に限る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：名簿クライアントと組織の照会を共通化し、所属設定の結果を照合する。
 
 - 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

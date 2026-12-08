@@ -124,6 +124,10 @@ def handler(event, context):
         }
         data = {"question": event["question"][:400], "evidence": evidence}
         tokens = 64
+    budget = event.get("max_tokens", tokens)
+    if type(budget) is not int or budget < 1:
+        raise ValueError("生成トークンの予算には正の整数が必要です")
+    tokens = min(tokens, budget)
     event["prompt_id"] = role + "-" + sha256(system.encode()).hexdigest()[:16]
     schema = {
         "type": "object",

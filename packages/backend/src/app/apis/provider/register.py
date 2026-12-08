@@ -6,6 +6,7 @@ from uuid import NAMESPACE_URL, uuid5
 from app.core.catalog import asset_tags, event, listing, record
 from app.core.change_preview import definition_changes, edit_scope
 from app.core.diagnostics import asset_object
+from app.core.grant_decisions import close_grant
 from app.core.product_tags import classify, tag_dictionary, validate_manual_tags
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
@@ -236,10 +237,7 @@ def close_rights(db, request, actor, row, reason, environments=None):
     ):
         if environments is not None and right.environment not in environments:
             continue
-        right.stage = None
-        action = "revoke" if right.status == "approved" else "reject"
-        right.decision_note = reason
-        right.status = "revoked" if action == "revoke" else "rejected"
+        action = close_grant(right, reason)
         event(db, request, actor, row, action, right.project, right.environment, reason)
 
 

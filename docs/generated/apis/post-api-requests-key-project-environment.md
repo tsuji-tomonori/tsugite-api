@@ -6,7 +6,7 @@ POST `/api/requests/{key}/{project}/{environment}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decide` · [decide:34](../../../packages/backend/src/app/apis/provider/decide.py#L34)
+共通 · `decide` · [decide:30](../../../packages/backend/src/app/apis/provider/decide.py#L30)
 
 ## 入力
 
@@ -154,13 +154,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:49](../../../packages/backend/src/app/apis/provider/decide.py#L49) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:98](../../../packages/backend/src/app/apis/provider/decide.py#L98) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:102](../../../packages/backend/src/app/apis/provider/decide.py#L102) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:103](../../../packages/backend/src/app/apis/provider/decide.py#L103) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:108](../../../packages/backend/src/app/apis/provider/decide.py#L108) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:109](../../../packages/backend/src/app/apis/provider/decide.py#L109) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:110](../../../packages/backend/src/app/apis/provider/decide.py#L110) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:45](../../../packages/backend/src/app/apis/provider/decide.py#L45) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:71](../../../packages/backend/src/app/core/grant_decisions.py#L71) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:75](../../../packages/backend/src/app/core/grant_decisions.py#L75) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide_grant:76](../../../packages/backend/src/app/core/grant_decisions.py#L76) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:81](../../../packages/backend/src/app/core/grant_decisions.py#L81) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide_grant:82](../../../packages/backend/src/app/core/grant_decisions.py#L82) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide_grant:83](../../../packages/backend/src/app/core/grant_decisions.py#L83) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [federated_members:269](../../../packages/backend/src/app/apis/organization/directory.py#L269) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
@@ -214,6 +214,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.grant_decisions.decide_grant`
 - `app.core.offers.can_review`
 - `app.core.publication.assigned`
 - `app.core.publication.reviewable`

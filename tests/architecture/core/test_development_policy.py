@@ -13,15 +13,20 @@ from .rule_sources import API, calls, keyword, modules, require_clean, routed_fu
 
 
 def test_route_policy_declarations():
-    """ポータルのHTTPハンドラーでは業務状態の遷移表を定義せず、判定をドメイン層に置く。"""
+    """ポータルのルートが業務状態を直接書き換えず、状態遷移をドメイン層に委譲する。"""
     bad = []
     for path, tree in modules(API).items():
-        for handler in routed_functions(tree):
-            for node in ast.walk(handler):
-                if isinstance(node, ast.Match) and any(
-                    label in ast.unparse(node.subject).split(".") for label in ("status", "state")
-                ):
-                    bad.append((path, node.lineno))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.ctx, ast.Store)
+                and node.attr in {"state", "status"}
+            ):
+                bad.append((path, node.lineno))
+            if isinstance(node, ast.Match) and any(
+                label in ast.unparse(node.subject).split(".") for label in ("status", "state")
+            ):
+                bad.append((path, node.lineno))
     require_clean(bad, "状態別の業務分岐をcoreの判定関数へ移してください")
 
 
@@ -44,19 +49,18 @@ def test_private_imports():
 
 
 def test_domain_import_graph():
-    """画面の機能間依存を有向グラフとして検査し、循環があれば経路を報告する。"""
-    graph = {}
-    prefix = "web_app.pages."
-    for path, tree in modules("packages/frontend/src/web_app/pages").items():
-        module = source_module(path)
-        package = module.rpartition(".")[0]
-        feature = module.removeprefix(prefix).split(".")[0]
-        for _, name in dependencies(tree, package):
-            if name.startswith(prefix):
-                target = name.removeprefix(prefix).split(".")[0]
-                if target != feature and feature != "__init__":
-                    graph.setdefault(feature, set()).add(target)
-    tuple(TopologicalSorter(graph).static_order())
+    """画面とポータルAPIの機能間依存を検査し、循環があれば経路を報告する。"""
+    for prefix, root in (("web_app.pages.", "packages/frontend/src/web_app/pages"), ("app.apis.", API)):
+        graph = {}
+        for path, tree in modules(root).items():
+            module = source_module(path)
+            feature = module.removeprefix(prefix).split(".")[0]
+            for _, name in dependencies(tree, module.rpartition(".")[0]):
+                if name.startswith(prefix):
+                    target = name.removeprefix(prefix).split(".")[0]
+                    if target != feature and feature != "__init__":
+                        graph.setdefault(feature, set()).add(target)
+        tuple(TopologicalSorter(graph).static_order())
 
 
 def test_routes_use_sdk_factory():

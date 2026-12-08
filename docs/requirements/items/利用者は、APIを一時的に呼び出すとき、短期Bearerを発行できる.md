@@ -19,6 +19,8 @@
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
+- 公開操作 `portal/options_api_credentials_options_get` → `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
@@ -29,6 +31,8 @@
 短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：認証情報の選択肢を一括取得し、所属するプロジェクトによる絞り込みを照合する。
 
 - 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

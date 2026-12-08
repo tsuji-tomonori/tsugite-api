@@ -333,7 +333,12 @@ def test_unit_transfer_and_delete_crud():
         (table, action)
         for _, table, action, func, *_ in transfer.effects
         if func == prefix + "move_record"
-    } == {(table, action) for table in tables for action in "RCD"}
+    } == {(table, action) for table in tables - {"affiliations"} for action in "RCD"}
+    assert {
+        action
+        for _, table, action, func, *_ in transfer.effects
+        if table == "affiliations" and func == prefix + "migrate_references"
+    } >= set("RCD")
     assert prefix + "move_record" not in delete.calls
     assert {(table, action) for _, table, action, *_ in delete.effects if table in tables} == {
         (table, "R") for table in tables

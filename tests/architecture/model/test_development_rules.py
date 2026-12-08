@@ -76,8 +76,8 @@ def test_model_measurements(monkeypatch, capsys):
     ]
 
 
-def test_token_budget_and_prompt_version(monkeypatch):
-    """各生成ワーカーの出力トークンに正の上限を設定し、実際に使ったシステム指示の版を識別する。"""
+def test_prompt_version(monkeypatch):
+    """各生成ワーカーで実際に使ったシステム指示の版を識別する。"""
     from hashlib import sha256
 
     worker = load_worker("completion", monkeypatch, model_runtime=Mock())
@@ -89,8 +89,7 @@ def test_token_budget_and_prompt_version(monkeypatch):
     ):
         monkeypatch.setenv("MODEL_ROLE", role)
         worker.handler(event, None)
-        _, system, _, _, tokens = captured.call_args.args
-        assert 0 < tokens <= 128
+        _, system, _, _, _ = captured.call_args.args
         assert event["prompt_id"] == role + "-" + sha256(system.encode()).hexdigest()[:16]
 
 
@@ -105,3 +104,31 @@ def test_chat_identifier_boundary():
     assert ChatJobId.__supertype__ is UUID
     for f in (ChatQuestion, ChatReceipt, chat_result, key_for):
         assert get_type_hints(f)["job_id"] is ChatJobId
+
+
+def test_agent_generation_budget(monkeypatch):
+    """検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。"""
+    from chat_retrieval import Candidates, decide
+
+    worker = load_worker("completion", monkeypatch, model_runtime=Mock())
+    limits = []
+
+    def model(role, payload):
+        if role == "decision":
+            return {}
+        monkeypatch.setenv("MODEL_ROLE", role)
+
+        def complete(role, system, data, schema, tokens):
+            limits.append(tokens)
+            return {"action": "manual", "query": "手順"} if role == "tool" else {"source": 0, "step": 0}
+
+        monkeypatch.setattr(worker, "complete", complete)
+        return worker.handler(payload, None)
+
+    def search(kind, query):
+        return Candidates("手順", ["guide"], [], [], {"guide"}, {"guide": ("手順", ["登録"])})
+
+    for budget, expected in ((0, []), (3, [3]), (80, [76, 4]), (200, [76, 64])):
+        limits.clear()
+        assert decide("登録の手順", search, model, token_budget=budget)["kind"] == "manual"
+        assert limits == expected

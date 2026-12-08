@@ -9,7 +9,7 @@ from app.core.config import local_demo, settings
 from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
 from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
 from app.core.product_tags import tag_dictionary
-from app.core.workspace import ancestry, related_affiliations, retired_units, units
+from app.core.workspace import ancestry, private_project, related_affiliations, retired_units, units
 from app.dependencies import DB, User
 from app.integrations.identity import identity_client
 from app.outputs.usage import Usage
@@ -17,7 +17,7 @@ from app.outputs.workspace import Removed, Unit, Workspace
 from app.schemas.directory import Membership, State, UnitData
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from tsugite_db.models import AccessLog, Affiliation, Asset, DirectoryTree, Event, LogUnit, Member
 
 router = APIRouter()
@@ -353,3 +353,19 @@ def usage(
         "by_project": [{"project": p, "calls": n} for p, n in grouped(AccessLog.project)],
         "by_api": [{"asset_id": a, "name": names.get(a, a), "calls": n} for a, n in by_api],
     }
+
+
+def visible(stmt, actor, db=None, unit=""):
+    if unit:
+        tree = units(db)
+        if not manages(actor, tree, unit):
+            raise HTTPException(403, "担当範囲のリーダー権限が必要です")
+        return stmt.where(unit_condition(tree, unit))
+    if actor.admin or actor.auditor:
+        return stmt
+    return stmt.where(
+        or_(
+            AccessLog.owner.in_(actor.owners),
+            AccessLog.project.in_(actor.projects | {private_project(actor.subject)}),
+        )
+    )

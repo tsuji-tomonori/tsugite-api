@@ -4,7 +4,8 @@ from calendar import monthrange
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from app.apis.consumer.access_logs import Range, dimension_rows, visible
+from app.apis.organization.directory import visible
+from app.core.log_queries import Range, dimension_rows
 from app.core.monthly_latency import percentile
 from app.core.workspace import project_label, units
 from app.dependencies import DB, User

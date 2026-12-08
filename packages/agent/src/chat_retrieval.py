@@ -99,7 +99,18 @@ def semantic(question, query, documents, models):
     )
 
 
-def decide(question, search, models):
+GENERATION_LIMITS = {"tool": 76, "generate": 64}
+
+
+def decide(question, search, models, *, token_budget=140):
+    def generate(role, payload):
+        nonlocal token_budget
+        limit = min(GENERATION_LIMITS[role], token_budget)
+        if limit <= 0:
+            return {}
+        token_budget -= limit
+        return models(role, {**payload, "max_tokens": limit})
+
     if OVERRIDE.search(question):
         return {"kind": "outside"}
     if CONTACT.search(question) and not MANUAL.search(question):
@@ -112,7 +123,7 @@ def decide(question, search, models):
         )
     if not allowed:
         return {"kind": "outside"}
-    plan = models("tool", {"question": question, "allowed": allowed})
+    plan = generate("tool", {"question": question, "allowed": allowed})
     tool = plan.get("action")
     if tool not in allowed:
         tool = allowed[0]
@@ -132,7 +143,7 @@ def decide(question, search, models):
         if kind == "catalog":
             return {"kind": kind, "keys": keys}
         evidence = [found.steps[key] for key in keys]
-        generated = models(
+        generated = generate(
             "generate", {"question": question, "evidence": evidence, "headings": ["手順"]}
         )
         index = generated.get("source")

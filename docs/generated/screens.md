@@ -7,8 +7,8 @@
 ## フロントエンドのソースの読み方
 
 1. [配信HTML](../../packages/frontend/public/index.html) が `/vendor/pyscript/core.js` を読み込み、`/pyscript.json` を使って [Pythonの入口](../../packages/frontend/src/web_app/app.py)（配信時は `/app.py`）を起動します。入口はファイル末尾から読みます。
-2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L84)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
-3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L109)をたどれます。
+2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L91)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
+3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L116)をたどれます。
 
 ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L147)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
 

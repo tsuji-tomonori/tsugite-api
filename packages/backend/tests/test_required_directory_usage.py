@@ -2,7 +2,6 @@
 
 from types import SimpleNamespace
 
-import boto3
 from app.apis.organization import directory
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
@@ -55,7 +54,7 @@ def test_usage_combines_cognito_pages_without_reviving_removed_members(portal, m
     monkeypatch.setattr(
         directory, "settings", lambda: {"pool_id": "pool-usage", "projects": ["finance"]}
     )
-    monkeypatch.setattr(boto3, "client", lambda name: groups)
+    monkeypatch.setattr(directory, "identity_client", lambda: groups)
     for key in ("audit-office", "finance"):
         groups.pages.clear()
         response = portal.get(f"/api/workspace/units/{key}/usage", headers=admin)
@@ -122,7 +121,7 @@ def test_department_usage_preserves_assigned_roles_and_excludes_other_projects(p
     monkeypatch.setattr(
         directory, "settings", lambda: {"pool_id": "pool-roles", "projects": ["finance", "supply"]}
     )
-    monkeypatch.setattr(boto3, "client", lambda name: Directory())
+    monkeypatch.setattr(directory, "identity_client", lambda: Directory())
     result = portal.get("/api/workspace/units/service/usage", headers=admin)
     assert result.status_code == 200, result.text
     members = result.json()["members"]

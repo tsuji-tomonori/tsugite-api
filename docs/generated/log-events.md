@@ -304,7 +304,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:224](../../packages/backend/src/app/core/chat_jobs.py#L224) | `source='worker', operation='ask'` |
+| [chat_jobs.py:225](../../packages/backend/src/app/core/chat_jobs.py#L225) | `source='worker', operation='ask'` |
 
 <a id="event-chat-job_skipped"></a>
 
@@ -312,7 +312,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:208](../../packages/backend/src/app/core/chat_jobs.py#L208) | `source='worker', operation='process'` |
+| [chat_jobs.py:209](../../packages/backend/src/app/core/chat_jobs.py#L209) | `source='worker', operation='process'` |
 
 <a id="event-chat-model_unavailable"></a>
 
@@ -320,7 +320,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:165](../../packages/backend/src/app/core/chat_jobs.py#L165) | `source='worker', failed=True, operation=role, reason=reason` |
+| [chat_jobs.py:166](../../packages/backend/src/app/core/chat_jobs.py#L166) | `source='worker', failed=True, operation=role, reason=reason` |
 
 <a id="event-chat-worker_error"></a>
 
@@ -328,9 +328,9 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [chat_jobs.py:191](../../packages/backend/src/app/core/chat_jobs.py#L191) | `source='worker', failed=True, reason=type(exc).__name__` |
-| [chat_jobs.py:229](../../packages/backend/src/app/core/chat_jobs.py#L229) | `source='worker'` |
-| [chat_jobs.py:240](../../packages/backend/src/app/core/chat_jobs.py#L240) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:192](../../packages/backend/src/app/core/chat_jobs.py#L192) | `source='worker', failed=True, reason=type(exc).__name__` |
+| [chat_jobs.py:230](../../packages/backend/src/app/core/chat_jobs.py#L230) | `source='worker'` |
+| [chat_jobs.py:241](../../packages/backend/src/app/core/chat_jobs.py#L241) | `source='worker', failed=True, reason=type(exc).__name__` |
 
 <a id="event-dependency-log"></a>
 
@@ -365,7 +365,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:24](../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:25](../../packages/model/src/model_runtime.py#L25) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-model-failure"></a>
 
@@ -373,7 +373,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:24](../../packages/model/src/model_runtime.py#L24) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:25](../../packages/model/src/model_runtime.py#L25) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-schema-migration"></a>
 
