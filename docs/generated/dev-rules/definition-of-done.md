@@ -18,7 +18,7 @@
 - [DEV-004](../../../dev-rule/DEV-004.md)　画面とポータルAPIの機能間依存を検査し、循環があれば経路を報告する。
 - [DEV-005](../../../dev-rule/DEV-005.md)　全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。
 - [DEV-006](../../../dev-rule/DEV-006.md)　ポータルのルートからAWS SDKクライアントを直接生成せず、共通設定を使う。
-- [DEV-007](../../../dev-rule/DEV-007.md)　配布モジュールの行数と関数の分岐数が上限以内である。
+- [DEV-007](../../../dev-rule/DEV-007.md)　配布関数の分岐数を65以下に収める。
 - [DEV-008](../../../dev-rule/DEV-008.md)　CDKで永続ステートマシンを追加する場合、物理名にバージョンを指定する。
 - [DEV-009](../../../dev-rule/DEV-009.md)　ポータルの一覧取得中に行ごとのDB照会を行わない。
 - [DEV-010](../../../dev-rule/DEV-010.md)　本番に配布するSQLのSELECT句で全列をワイルドカード指定しない。
@@ -50,7 +50,7 @@
 - [DEV-036](../../../dev-rule/DEV-036.md)　ポータルの重なり順は共通トークンで指定する。
 - [DEV-037](../../../dev-rule/DEV-037.md)　共通の操作ボタンに空の表示名を指定しない。
 - [DEV-038](../../../dev-rule/DEV-038.md)　画面のHTMLとPythonテンプレート内に同じSVGパスを重複して埋め込まない。
-- [DEV-039](../../../dev-rule/DEV-039.md)　ダッシュボードの空・エラーとチャットの読み込み待ちを利用者が識別できる。
+- [DEV-039](../../../dev-rule/DEV-039.md)　ダッシュボードでは読込失敗と空の一覧を区別して表示する。
 - [DEV-040](../../../dev-rule/DEV-040.md)　厳格型検査対象のDBモデルで明示的なAnyと強制キャストを使用しない。
 - [DEV-041](../../../dev-rule/DEV-041.md)　ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。
 - [DEV-042](../../../dev-rule/DEV-042.md)　個別のlint抑止には対象コードと理由を記載する。
@@ -70,7 +70,7 @@
 - [DEV-056](../../../dev-rule/DEV-056.md)　検索エージェントに渡した操作候補に破壊的な操作が含まれても実行しない。
 - [DEV-057](../../../dev-rule/DEV-057.md)　生成に使ったシステム指示を役割と内容に対応する版で識別する。
 - [DEV-058](../../../dev-rule/DEV-058.md)　配布コードではmanifestのモデルリポジトリ名を直接指定しない。
-- [DEV-059](../../../dev-rule/DEV-059.md)　モデル呼び出しが成功しても例外でも、実行時間と割当メモリから計算使用量を記録する。
+- [DEV-059](../../../dev-rule/DEV-059.md)　モデル呼び出しの処理時間を成否にかかわらずミリ秒で記録する。
 - [DEV-060](../../../dev-rule/DEV-060.md)　プロジェクトで設定されたリンターが成功する。
 - [DEV-061](../../../dev-rule/DEV-061.md)　プロジェクトで設定されたフォーマッターの検査が成功する。
 - [DEV-062](../../../dev-rule/DEV-062.md)　各方針から実在する受入テストや再生ケースを参照し、モデルの全ケースを使用する。
@@ -96,7 +96,7 @@
 - [DEV-082](../../../dev-rule/DEV-082.md)　本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。
 - [DEV-083](../../../dev-rule/DEV-083.md)　Pythonの実装と型定義の冒頭に、役割を示す日本語のモジュール説明が一つだけある。
 - [DEV-084](../../../dev-rule/DEV-084.md)　どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。
-- [DEV-085](../../../dev-rule/DEV-085.md)　全パッケージに適用する行と分岐の下限、およびuvの既定のPyPI取得先を確認する。
+- [DEV-085](../../../dev-rule/DEV-085.md)　全パッケージの行カバレッジの下限を90%以上に設定する。
 - [DEV-086](../../../dev-rule/DEV-086.md)　Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。
 - [DEV-087](../../../dev-rule/DEV-087.md)　登録された再利用ワークフロー・アクションとサンプルが、実行入口から参照されることを確かめる。
 - [DEV-088](../../../dev-rule/DEV-088.md)　全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。
@@ -175,6 +175,11 @@
 - [DEV-161](../../../dev-rule/DEV-161.md)　通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。
 - [DEV-162](../../../dev-rule/DEV-162.md)　差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。
 - [DEV-163](../../../dev-rule/DEV-163.md)　アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。
+- [DEV-164](../../../dev-rule/DEV-164.md)　配布モジュールのコードを850行以内に収める。
+- [DEV-165](../../../dev-rule/DEV-165.md)　チャットの読込待ちが制限時間を超えたら再試行を案内する。
+- [DEV-166](../../../dev-rule/DEV-166.md)　全パッケージで分岐を計測し、分岐カバレッジの下限を85%以上に設定する。
+- [DEV-167](../../../dev-rule/DEV-167.md)　ワークスペースが使う既定のパッケージ取得先をPyPIに固定する。
+- [DEV-168](../../../dev-rule/DEV-168.md)　モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。
 
 ## 全体の行カバレッジ
 
@@ -350,7 +355,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L196) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L234) |
 
-### アーキテクチャ（173項目）
+### アーキテクチャ（177項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -383,30 +388,31 @@
 | 配布コードから他のモジュールの非公開名を直接インポートしない。 | — | [test_private_imports](../../../tests/architecture/core/test_development_policy.py#L33) |
 | 画面とポータルAPIの機能間依存を検査し、循環があれば経路を報告する。 | — | [test_domain_import_graph](../../../tests/architecture/core/test_development_policy.py#L51) |
 | ポータルのルートからAWS SDKクライアントを直接生成せず、共通設定を使う。 | — | [test_routes_use_sdk_factory](../../../tests/architecture/core/test_development_policy.py#L66) |
-| 配布モジュールの行数と関数の分岐数が上限以内である。 | — | [test_runtime_complexity](../../../tests/architecture/core/test_development_policy.py#L79) |
-| CDKで永続ステートマシンを追加する場合、物理名にバージョンを指定する。 | — | [test_workflow_version](../../../tests/architecture/core/test_development_policy.py#L109) |
-| 一覧取得の反復中にSQLを発行せず、行ごとの検索を一括取得にまとめる。 | — | [test_loop_queries](../../../tests/architecture/core/test_development_policy.py#L130) |
-| 本番に配布するSQLのSELECT句で全列をワイルドカード指定しない。 | — | [test_sql_projection](../../../tests/architecture/core/test_development_policy.py#L152) |
-| Pythonの外部HTTPクライアント生成と単発リクエストに明示的なタイムアウトを指定する。 | — | [test_transport_timeout](../../../tests/architecture/core/test_development_policy.py#L167) |
-| HTTPハンドラー内で同期的なファイル読み書きを行わない。 | — | [test_handler_file_io](../../../tests/architecture/core/test_development_policy.py#L182) |
-| HTTPルートの設定取得は設定モジュールを経由する。 | — | [test_route_environment](../../../tests/architecture/core/test_development_policy.py#L197) |
-| 配布するPythonコードに空の例外処理を残さない。 | — | [test_empty_exception_handlers](../../../tests/architecture/core/test_development_policy.py#L215) |
-| 原因を記録せず広い例外を空の戻り値に変換しない。 | — | [test_broad_error_fallback](../../../tests/architecture/core/test_development_policy.py#L232) |
-| 決済SDKで支払いを作成する場合は同じ操作の再送に使う冪等キーを渡す。 | — | [test_payment_idempotency](../../../tests/architecture/core/test_development_policy.py#L249) |
-| 提供元APIとモデルワーカー用LambdaのAWS接続には明示的な再試行回数を設定する。 | — | [test_external_retry_policy](../../../tests/architecture/core/test_development_policy.py#L274) |
-| 配布コードはPython式や文を文字列から実行しない。 | — | [test_no_python_eval](../../../tests/architecture/core/test_development_policy.py#L293) |
-| 個別のlint抑止には対象コードと理由を記載する。 | — | [test_lint_suppression_reason](../../../tests/architecture/core/test_development_policy.py#L306) |
-| pytestでテストをスキップする場合は理由に追跡Issue番号を記載する。 | — | [test_skip_issue](../../../tests/architecture/core/test_development_policy.py#L323) |
-| 配布する具象関数には未実装を示す例外を残さない。 | — | [test_placeholder](../../../tests/architecture/core/test_development_policy.py#L341) |
-| 本番の配布モジュールからテスト用モックライブラリを参照しない。 | — | [test_test_doubles](../../../tests/architecture/core/test_development_policy.py#L356) |
-| 配布コードでは廃止対象の標準ライブラリAPIを使用しない。 | — | [test_deprecated_calls](../../../tests/architecture/core/test_development_policy.py#L373) |
-| 配布対象のソースにGitの秘密検査で禁止した認証情報を含めない。 | — | [test_secrets_in_runtime](../../../tests/architecture/core/test_development_policy.py#L392) |
-| 厳格型検査対象のDBモデルで明示的なAnyと強制キャストを使用しない。 | — | [test_strict_boundary_types](../../../tests/architecture/core/test_development_policy.py#L418) |
-| モデルの配布単位内に、埋め込み・文章生成・取得処理の各モジュールを実行する単体テストを置く。 | — | [test_logic_has_package_tests](../../../tests/architecture/core/test_development_policy.py#L438) |
-| 配布コードの名前付き処理はlambdaの代入を避けて関数宣言で定義する。 | — | [test_named_python_functions](../../../tests/architecture/core/test_development_policy.py#L454) |
-| ポータルのJSONリクエストボディに型を明記したOpenAPIスキーマがある。 | — | [test_body_schema](../../../tests/architecture/core/test_development_policy.py#L467) |
-| プロジェクトで設定されたリンターが成功する。 | — | [test_lint](../../../tests/architecture/core/test_development_policy.py#L482) |
-| プロジェクトで設定されたフォーマッターの検査が成功する。 | — | [test_format](../../../tests/architecture/core/test_development_policy.py#L487) |
+| 配布モジュールのコードを850行以内に収める。 | — | [test_runtime_file_size](../../../tests/architecture/core/test_development_policy.py#L79) |
+| 配布関数の分岐数を65以下に収める。 | — | [test_runtime_complexity](../../../tests/architecture/core/test_development_policy.py#L91) |
+| CDKで永続ステートマシンを追加する場合、物理名にバージョンを指定する。 | — | [test_workflow_version](../../../tests/architecture/core/test_development_policy.py#L119) |
+| 一覧取得の反復中にSQLを発行せず、行ごとの検索を一括取得にまとめる。 | — | [test_loop_queries](../../../tests/architecture/core/test_development_policy.py#L140) |
+| 本番に配布するSQLのSELECT句で全列をワイルドカード指定しない。 | — | [test_sql_projection](../../../tests/architecture/core/test_development_policy.py#L162) |
+| Pythonの外部HTTPクライアント生成と単発リクエストに明示的なタイムアウトを指定する。 | — | [test_transport_timeout](../../../tests/architecture/core/test_development_policy.py#L177) |
+| HTTPハンドラー内で同期的なファイル読み書きを行わない。 | — | [test_handler_file_io](../../../tests/architecture/core/test_development_policy.py#L192) |
+| HTTPルートの設定取得は設定モジュールを経由する。 | — | [test_route_environment](../../../tests/architecture/core/test_development_policy.py#L207) |
+| 配布するPythonコードに空の例外処理を残さない。 | — | [test_empty_exception_handlers](../../../tests/architecture/core/test_development_policy.py#L225) |
+| 原因を記録せず広い例外を空の戻り値に変換しない。 | — | [test_broad_error_fallback](../../../tests/architecture/core/test_development_policy.py#L242) |
+| 決済SDKで支払いを作成する場合は同じ操作の再送に使う冪等キーを渡す。 | — | [test_payment_idempotency](../../../tests/architecture/core/test_development_policy.py#L259) |
+| 提供元APIとモデルワーカー用LambdaのAWS接続には明示的な再試行回数を設定する。 | — | [test_external_retry_policy](../../../tests/architecture/core/test_development_policy.py#L284) |
+| 配布コードはPython式や文を文字列から実行しない。 | — | [test_no_python_eval](../../../tests/architecture/core/test_development_policy.py#L303) |
+| 個別のlint抑止には対象コードと理由を記載する。 | — | [test_lint_suppression_reason](../../../tests/architecture/core/test_development_policy.py#L316) |
+| pytestでテストをスキップする場合は理由に追跡Issue番号を記載する。 | — | [test_skip_issue](../../../tests/architecture/core/test_development_policy.py#L333) |
+| 配布する具象関数には未実装を示す例外を残さない。 | — | [test_placeholder](../../../tests/architecture/core/test_development_policy.py#L351) |
+| 本番の配布モジュールからテスト用モックライブラリを参照しない。 | — | [test_test_doubles](../../../tests/architecture/core/test_development_policy.py#L366) |
+| 配布コードでは廃止対象の標準ライブラリAPIを使用しない。 | — | [test_deprecated_calls](../../../tests/architecture/core/test_development_policy.py#L383) |
+| 配布対象のソースにGitの秘密検査で禁止した認証情報を含めない。 | — | [test_secrets_in_runtime](../../../tests/architecture/core/test_development_policy.py#L402) |
+| 厳格型検査対象のDBモデルで明示的なAnyと強制キャストを使用しない。 | — | [test_strict_boundary_types](../../../tests/architecture/core/test_development_policy.py#L428) |
+| モデルの配布単位内に、埋め込み・文章生成・取得処理の各モジュールを実行する単体テストを置く。 | — | [test_logic_has_package_tests](../../../tests/architecture/core/test_development_policy.py#L448) |
+| 配布コードの名前付き処理はlambdaの代入を避けて関数宣言で定義する。 | — | [test_named_python_functions](../../../tests/architecture/core/test_development_policy.py#L464) |
+| ポータルのJSONリクエストボディに型を明記したOpenAPIスキーマがある。 | — | [test_body_schema](../../../tests/architecture/core/test_development_policy.py#L477) |
+| プロジェクトで設定されたリンターが成功する。 | — | [test_lint](../../../tests/architecture/core/test_development_policy.py#L492) |
+| プロジェクトで設定されたフォーマッターの検査が成功する。 | — | [test_format](../../../tests/architecture/core/test_development_policy.py#L497) |
 | 起動タスクや配備環境の入力を変更すると、掲載版の再生成が必要になる。 | — | [test_published_entrypoints_match_sources](../../../tests/architecture/core/test_document_sources.py#L29) |
 | 要件原本と執筆用の指示を除き、公開文書には生成元と索引が必要である。 | — | [test_documents_have_sources](../../../tests/architecture/core/test_document_sources.py#L35) |
 | 執筆用のリンク・実行コマンドの参照先が存在し、要件のひな形を読み込める。 | — | [test_authoring_links_and_template](../../../tests/architecture/core/test_document_sources.py#L54) |
@@ -420,9 +426,11 @@
 | Gitに登録する通常ファイルの配置と拡張子を照合し、配布先へのテストや作業用資材の混入を検出する。 | — | [test_repository_file_layout](../../../tests/architecture/core/test_layout.py#L79) |
 | 正規の配布物や検証資材を許可し、同じファイルを別の用途の場所に置いた場合は拒否する。 | — | [test_layout_rejects_misplaced_files](../../../tests/architecture/core/test_layout.py#L91) |
 | 全パッケージがuvワークスペースに属し、単体テストと固有のアーキテクチャテストを持つ。 | — | [test_packages_have_collected_tests_and_metadata](../../../tests/architecture/core/test_packages.py#L10) |
-| 全パッケージに適用する行と分岐の下限、およびuvの既定のPyPI取得先を確認する。 | — | [test_workspace_coverage_and_index](../../../tests/architecture/core/test_packages.py#L38) |
-| Pythonの実装と型定義の冒頭に、役割を示す日本語のモジュール説明が一つだけある。 | — | [test_python_files_start_with_japanese_purpose](../../../tests/architecture/core/test_packages.py#L50) |
-| どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。 | — | [test_unit_assertions_check_observations](../../../tests/architecture/core/test_packages.py#L61) |
+| 全パッケージの行カバレッジの下限を90%以上に設定する。 | — | [test_workspace_coverage_floor](../../../tests/architecture/core/test_packages.py#L38) |
+| 全パッケージで分岐を計測し、分岐カバレッジの下限を85%以上に設定する。 | — | [test_workspace_branch_floor](../../../tests/architecture/core/test_packages.py#L45) |
+| ワークスペースが使う既定のパッケージ取得先をPyPIに固定する。 | — | [test_workspace_package_index](../../../tests/architecture/core/test_packages.py#L52) |
+| Pythonの実装と型定義の冒頭に、役割を示す日本語のモジュール説明が一つだけある。 | — | [test_python_files_start_with_japanese_purpose](../../../tests/architecture/core/test_packages.py#L60) |
+| どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。 | — | [test_unit_assertions_check_observations](../../../tests/architecture/core/test_packages.py#L71) |
 | 入口のない相互再帰を検出し、コールバック・公開関数・登録済みの入口を保つ。 | — | [test_local_cycles_and_registered_functions](../../../tests/architecture/core/test_python_usage.py#L9) |
 | 名前空間への動的アクセスとテスト専用の参照は要レビューにとどめる。 | — | [test_dynamic_and_test_only_findings](../../../tests/architecture/core/test_python_usage.py#L30) |
 | 別モジュール間の孤立した循環を検出し、同名関数の別名利用を正しい所有元に結ぶ。 | — | [test_private_imports_respect_owner_and_reachability](../../../tests/architecture/core/test_python_usage.py#L48) |
@@ -503,13 +511,14 @@
 | 取り込み時や代入時に別名を付けても、独自のログ出力を検出する。 | — | [test_output_aliases_are_checked](../../../tests/architecture/logging/test_contract.py#L95) |
 | 項目・和名・説明・全列挙値を型から生成し、保存した定義書との差分を検出する。 | — | [test_log_document_matches_contract](../../../tests/architecture/logging/test_contract.py#L110) |
 | 共通ログのwheelがバックエンドを含む他の配布単位に依存せずに使える。 | — | [test_logging_library_is_standalone](../../../tests/architecture/logging/test_distribution.py#L10) |
-| モデルパッケージ以外の配布コードから推論SDKを直接インポートしない。 | — | [test_model_gateway](../../../tests/architecture/model/test_development_rules.py#L16) |
-| 検索エージェントの関数呼び出しグラフに再帰を許さない。 | — | [test_agent_call_graph](../../../tests/architecture/model/test_development_rules.py#L35) |
-| 配布コードではmanifestのモデルリポジトリ名を直接指定しない。 | — | [test_model_registry](../../../tests/architecture/model/test_development_rules.py#L46) |
-| モデル呼び出しが成功しても例外でも、実行時間と割当メモリから計算使用量を記録する。 | — | [test_model_measurements](../../../tests/architecture/model/test_development_rules.py#L61) |
-| 各生成ワーカーで実際に使ったシステム指示の版を識別する。 | — | [test_prompt_version](../../../tests/architecture/model/test_development_rules.py#L79) |
-| チャット受付・応答・照会・保存キーで同じ専用のジョブ識別子型を使用する。 | — | [test_chat_identifier_boundary](../../../tests/architecture/model/test_development_rules.py#L96) |
-| 検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。 | — | [test_agent_generation_budget](../../../tests/architecture/model/test_development_rules.py#L109) |
+| モデルパッケージ以外の配布コードから推論SDKを直接インポートしない。 | — | [test_model_gateway](../../../tests/architecture/model/test_development_rules.py#L18) |
+| 検索エージェントの関数呼び出しグラフに再帰を許さない。 | — | [test_agent_call_graph](../../../tests/architecture/model/test_development_rules.py#L37) |
+| 配布コードではmanifestのモデルリポジトリ名を直接指定しない。 | — | [test_model_registry](../../../tests/architecture/model/test_development_rules.py#L48) |
+| モデル呼び出しの処理時間を成否にかかわらずミリ秒で記録する。 | — | [test_model_latency](../../../tests/architecture/model/test_development_rules.py#L75) |
+| モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。 | — | [test_model_compute](../../../tests/architecture/model/test_development_rules.py#L80) |
+| 各生成ワーカーで実際に使ったシステム指示の版を識別する。 | — | [test_prompt_version](../../../tests/architecture/model/test_development_rules.py#L85) |
+| チャット受付・応答・照会・保存キーで同じ専用のジョブ識別子型を使用する。 | — | [test_chat_identifier_boundary](../../../tests/architecture/model/test_development_rules.py#L102) |
+| 検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。 | — | [test_agent_generation_budget](../../../tests/architecture/model/test_development_rules.py#L115) |
 | エージェントが使う推論モデルの役割、取得元、ハッシュを検査する。 | — | [test_model_distributes_pinned_weights](../../../tests/architecture/model/test_distribution.py#L7) |
 | 推論関数の配布物から業務パッケージを読み込まずにハンドラーを起動準備できる。 | 判定関数は業務パッケージなしで読み込める<br>生成関数は業務パッケージと判定用依存なしで読み込める | [test_packaged_worker_imports_independently](../../../tests/architecture/model/test_workers.py#L27) |
 | 商品ごとにルート、入出力モデル、公開用OpenAPIが一対一で対応する。 | — | [test_each_product_has_a_published_contract](../../../tests/architecture/sample_api/test_products.py#L6) |

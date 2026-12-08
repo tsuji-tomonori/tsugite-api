@@ -76,12 +76,22 @@ def test_routes_use_sdk_factory():
     )
 
 
+def test_runtime_file_size():
+    """配布モジュールのコードを850行以内に収める。"""
+    require_clean(
+        (
+            (path, 1)
+            for path, tree in modules().items()
+            if max((getattr(node, "end_lineno", 0) or 0 for node in ast.walk(tree)), default=0) > 850
+        ),
+        "850行を超えるファイルを責務で分けてください",
+    )
+
+
 def test_runtime_complexity():
-    """配布モジュールの行数と関数の分岐数が上限以内である。"""
+    """配布関数の分岐数を65以下に収める。"""
     bad = []
     for p, t in modules().items():
-        if max((getattr(n, "end_lineno", 0) or 0 for n in ast.walk(t)), default=0) > 850:
-            bad.append((p, 1))
         for f in ast.walk(t):
             if (
                 isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -103,7 +113,7 @@ def test_runtime_complexity():
                 > 65
             ):
                 bad.append((p, f.lineno))
-    require_clean(bad, "850行を超えるファイルまたは分岐65個を超える関数を責務で分けてください")
+    require_clean(bad, "分岐65個を超える関数を責務で分けてください")
 
 
 def test_workflow_version(record_property):

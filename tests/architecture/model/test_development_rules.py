@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from typing import get_type_hints
 from unittest.mock import Mock
 
+import pytest
+
 from packages.model.tests.test_model_workers import load_worker
 
 from ..core.project import ROOT
@@ -58,10 +60,8 @@ def test_model_registry():
     )
 
 
-def test_model_measurements(monkeypatch, capsys):
-    """モデル呼び出しが成功しても例外でも、実行時間と割当メモリから計算使用量を記録する。"""
-    import pytest
-
+@pytest.fixture
+def measured_calls(monkeypatch, capsys):
     runtime = load_worker("model_runtime", monkeypatch)
     clock = iter([0, 250_000_000, 1_000_000_000, 1_250_000_000])
     monkeypatch.setattr(runtime, "perf_counter_ns", lambda: next(clock))
@@ -69,11 +69,17 @@ def test_model_measurements(monkeypatch, capsys):
     assert runtime.logged_model(lambda event, context: 7)({}, ctx) == 7
     with pytest.raises(ValueError, match="計測"):
         runtime.logged_model(Mock(side_effect=ValueError("計測")))({}, ctx)
-    records = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert [(r["model_duration_ms"], r["model_compute_gb_seconds"]) for r in records] == [
-        (250, 0.5),
-        (250, 0.5),
-    ]
+    return [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+
+
+def test_model_latency(measured_calls):
+    """モデル呼び出しの処理時間を成否にかかわらずミリ秒で記録する。"""
+    assert [r["model_duration_ms"] for r in measured_calls] == [250, 250]
+
+
+def test_model_compute(measured_calls):
+    """モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。"""
+    assert [r["model_compute_gb_seconds"] for r in measured_calls] == [0.5, 0.5]
 
 
 def test_prompt_version(monkeypatch):

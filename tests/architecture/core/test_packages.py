@@ -35,13 +35,23 @@ def test_packages_have_collected_tests_and_metadata():
             ), source
 
 
-def test_workspace_coverage_and_index():
-    """全パッケージに適用する行と分岐の下限、およびuvの既定のPyPI取得先を確認する。"""
+def test_workspace_coverage_floor():
+    """全パッケージの行カバレッジの下限を90%以上に設定する。"""
     tool = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]
-    assert tool["coverage"]["run"]["branch"] is True
     limits = tool["tsugite"]["unit-coverage"]
     assert 90 <= limits["line"] <= 100
-    assert 85 <= limits["branch"] <= 100
+
+
+def test_workspace_branch_floor():
+    """全パッケージで分岐を計測し、分岐カバレッジの下限を85%以上に設定する。"""
+    tool = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]
+    assert tool["coverage"]["run"]["branch"] is True
+    assert 85 <= tool["tsugite"]["unit-coverage"]["branch"] <= 100
+
+
+def test_workspace_package_index():
+    """ワークスペースが使う既定のパッケージ取得先をPyPIに固定する。"""
+    tool = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]
     assert [i["url"].rstrip("/") for i in tool["uv"]["index"] if i.get("default")] == [
         "https://pypi.org/simple"
     ]

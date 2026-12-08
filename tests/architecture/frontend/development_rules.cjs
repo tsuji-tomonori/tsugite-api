@@ -26,7 +26,9 @@ function check(path, source) {
         }
     }
     walk(tree, (n, ancestors) => {
-        if (n.async) asynchronous.add(name(n.id || ancestors.at(-1)?.id));
+        if (!n.async) return;
+        const binding = name(n.id || ancestors.at(-1)?.id);
+        if (binding) asynchronous.add(binding);
     });
     function report(rule, n, remedy) {
         if (requested === rule) errors.push(path + ":" + n.loc.start.line + " " + remedy);
