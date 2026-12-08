@@ -17,7 +17,7 @@ module grants {
   action observe(op: str, after: str, published: bool, code: str, send: bool,
                  product: bool, environment: bool, project: bool): bool = all {
     sameProduct' = product, sameEnvironment' = environment,
-    sameProject' = project, cancelled' = if (op == "revoke" and code == "allowed") true
+    sameProject' = project, cancelled' = if (after == "revoked" and status == "approved") true
       else if (op == "approve" and code == "allowed") false else cancelled,
     status' = after, listed' = published, operation' = op, outcome' = code, forwarded' = send
   }
@@ -33,6 +33,10 @@ module grants {
   action reject = decide("reject", "pending", "rejected")
   action withdraw = decide("withdraw", "pending", "withdrawn")
   action revoke = decide("revoke", "approved", "revoked")
+  action revokeBeforeForward = all {
+    status == "approved",
+    move("revokeBeforeForward", "revoked", listed, "forbidden", false)
+  }
   action unpublish = move("unpublish", status, false, "allowed", false)
   action invokeFor(product: bool, environment: bool, project: bool): bool = {
     val op = if (not(product)) "otherProduct" else if (not(environment)) "otherEnvironment"
@@ -40,11 +44,12 @@ module grants {
     val send = status == "approved" and product and environment and project
     observe(op, status, listed, if (send) "allowed" else "forbidden", send, product, environment, project)
   }
-  action step = any { apply, approve, reject, withdraw, revoke, unpublish,
+  action step = any { apply, approve, reject, withdraw, revoke, revokeBeforeForward, unpublish,
                       invokeFor(true,true,true), invokeFor(true,false,true), invokeFor(true,true,false),
                       invokeFor(false,true,true) }
   /// API呼び出しが転送されるのは、利用権が承認済みで、商品・環境・プロジェクトが利用権と一致する場合に限る。
   val safe = not(forwarded) or (status == "approved" and sameProduct and sameEnvironment and sameProject and not(cancelled))
+  run handoffTest = init.then(apply).then(approve).then(revokeBeforeForward)
   run lifecycleTest = init.then(apply).then(invokeFor(true,true,true)).then(approve)
     .then(invokeFor(true,true,true)).then(unpublish).then(invokeFor(true,true,true)).then(revoke).then(invokeFor(true,true,true))
   run scopeTest = init.then(apply).then(approve).then(invokeFor(true,true,true))

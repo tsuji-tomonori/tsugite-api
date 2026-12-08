@@ -121,6 +121,15 @@ OBLIGATIONS: Final = (
         "通知の一時失敗後に再試行しない",
         "有限状態検査＋通知生成の実装適合性試験（実配送の再試行経路は未証明）",
     ),
+    Obligation(
+        "XL-06",
+        "安全性",
+        "最初の認可後に取消が確定した呼出しは、上流引渡し前の最終確認で拒否する",
+        ("DB-1", "CEDAR-1", "FORWARD-1"),
+        ("grants.handoffTest",),
+        ("packages/backend/tests/test_quint_grants.py::test_grant_history[grants.handoffTest]",),
+        "最初の認可後に確定した利用権取消を見落とす",
+    ),
 )
 
 
@@ -136,17 +145,13 @@ COUNTEREXAMPLES: Final = (
     ),
     Counterexample("CE-finalize", "二重確定", "必須変異：同じ版の二重判断を許す", "二件目の確定を検出"),
     Counterexample("CE-notification", "通知活性", "通知の一時失敗後に再試行しない", "未配信を検出"),
+    Counterexample(
+        "CE-revocation",
+        "転送直前の利用権",
+        "最初の認可後に確定した利用権取消を見落とす",
+        "取消後のHTTP 403と上流呼出回数0を照合する",
+    ),
 )
-
-
-def revocation_race(policy: Literal["認可時", "上流引渡し時"]) -> tuple[bool, bool]:
-    """認可後・上流引渡し前に取消された一つの履歴を二案で評価する。"""
-    authorized_before_revocation = True
-    valid_at_handoff = False
-    return (
-        authorized_before_revocation if policy == "認可時" else valid_at_handoff,
-        valid_at_handoff,
-    )
 
 
 def notice_delivery(transient_failures: int, retry_enabled: bool = True) -> str:
@@ -201,7 +206,7 @@ def validate(
 
 
 def counterexamples() -> dict[str, str]:
-    """既存の変異と仕様未決定の失効競合を再生可能な反例として返す。"""
+    """再生可能な反例と、その検出に使う観測を返す。"""
     names = mutation_names()
     results = {}
     for case in COUNTEREXAMPLES:
@@ -210,18 +215,11 @@ def counterexamples() -> dict[str, str]:
         results[case.identifier] = case.expected_detection
     if notice_delivery(2) != "delivered" or notice_delivery(2, False) != "stalled":
         raise AssertionError("通知の活性反例を検出できません")
-    authorize = revocation_race("認可時")
-    handoff = revocation_race("上流引渡し時")
-    if authorize == handoff:
-        raise AssertionError("失効時点の二案を区別する反例がありません")
-    results["CE-revocation"] = (
-        f"認可時={authorize[0]}、上流引渡し時={handoff[0]}。仕様未決定のため合否判定には使用しない"
-    )
     return results
 
 
 def render() -> str:
-    """有限検査・一般証明・実装適合性・未決定を混同しない証跡を生成する。"""
+    """有限検査・一般証明・実装適合性の範囲を示す証跡を生成する。"""
     validate()
     examples = counterexamples()
     lines = [
@@ -236,7 +234,6 @@ def render() -> str:
         f"- 再生可能な反例　{len(examples)}件",
         "- 一般化された定理証明　0件（未実施）",
         "- 実装未証明部分　Python・SQL・HTTP実装は試験による適合性確認",
-        "- 仕様判断待ち　失効競合の線形化点1件",
         "",
         "## 層の保証",
         "",
@@ -268,9 +265,9 @@ def render() -> str:
     lines.extend(f"| `{key}` | {value} |" for key, value in examples.items())
     lines += [
         "",
-        "## 未決定の失効競合",
+        "## 失効競合",
         "",
-        "認可後・上流引渡し前に利用権が失効する同じ履歴について、認可時を線形化点にすると転送し、上流引渡し時を線形化点にすると拒否する。どちらを業務要件にするか未決定のため、現実装の挙動を正解にせず `SPEC_UNRESOLVED` とする。決定後にこの一件を安全性義務へ昇格する。",
+        "受信完了後、上流への送信前に最新の利用権を確認する。最終確認までに取消が確定した要求を拒否し、送信済みの処理は取り消さない。DBの確認と外部送信には共通のトランザクションがない。",
     ]
     return "\n".join(lines) + "\n"
 

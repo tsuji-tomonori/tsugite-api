@@ -55,7 +55,7 @@ def test_complete_replay_and_mutation_scope_passes(tmp_path: Path) -> None:
     """全再生先と7種の必須非等価変異を一つの決定的な証跡にする。"""
     result = validate(replay_report(tmp_path), commit=COMMIT)
     assert not result.errors
-    assert result.cases == 64 and result.domains == 35 and result.states == 405
+    assert result.cases == 65 and result.domains == 35 and result.states == 409
     assert result.mutations == len(MUTATION_OBLIGATIONS) == 7
     output = render(result)
     assert "未検証・不一致\n\nなし" in output and "コマンド" not in output

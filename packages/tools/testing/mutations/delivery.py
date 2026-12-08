@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "recovery-drill",
+        "予備費を使い切る復旧演習を許可する",
+        "packages/tools/operations/recovery_drill.py",
+        "0 < estimate + reserve <= remaining <= cap",
+        "0 < estimate <= remaining <= cap",
+        "packages/tools/tests/test_recovery_drill.py::test_recovery_drill_rejects_invalid_input_without_aws[over-budget]",
+    ),
+    Mutation(
         "item-evidence",
         "照合したHTTP応答から本文を落とす",
         "packages/tools/testing/requirement_evidence.py",

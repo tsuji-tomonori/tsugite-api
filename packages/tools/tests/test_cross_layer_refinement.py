@@ -15,7 +15,7 @@ def test_cross_layer_guarantees_connect_models_and_implementation(monkeypatch, t
     report = model.render()
     assert "一般化された定理証明　0件" in report
     assert "実装未証明部分" in report
-    assert "SPEC_UNRESOLVED" in report
+    assert "grants.handoffTest" in report
     destination = Path(os.getenv("CROSS_LAYER_REPORT", tmp_path / "cross-layer-refinement.md"))
     monkeypatch.setenv("CROSS_LAYER_REPORT", str(destination))
     model.write_report()
@@ -45,11 +45,10 @@ def test_cross_layer_counterexamples_cover_required_failures():
         "CE-notification",
         "CE-revocation",
     }
-    assert model.revocation_race("認可時")[0] is True
-    assert model.revocation_race("上流引渡し時")[0] is False
+    assert model.CASES["grants.handoffTest"][-1]["forwarded"] is False
     assert model.notice_delivery(2) == "delivered"
     assert model.notice_delivery(2, False) == "stalled"
-    assert "合否判定には使用しない" in results["CE-revocation"]
+    assert "HTTP 403と上流呼出回数0" in results["CE-revocation"]
 
 
 def test_cross_layer_report_is_required_and_published():
