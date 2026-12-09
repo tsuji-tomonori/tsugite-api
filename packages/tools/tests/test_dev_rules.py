@@ -127,3 +127,107 @@ def test_rules_with_no_current_targets_detect_violations(monkeypatch):
                 with pytest.raises(AssertionError, match=reason):
                     check(lambda _, value: counts.append(value))
         assert counts == [1, 1]
+
+
+def test_development_lints_distinguish_concrete_edits(monkeypatch):
+    """正常なコードと規則を一つ破ったコードを同じ判定に渡し、想定箇所と理由を照合する。"""
+    from tests.architecture.core import test_development_policy as policy
+    from tests.architecture.frontend import test_development_rules as frontend
+
+    edits = (
+        (
+            policy.test_route_policy_declarations,
+            "next_status = status",
+            "item.status = status",
+            "状態別",
+        ),
+        (
+            policy.test_private_imports,
+            "from records import public",
+            "from records import _internal",
+            "非公開名",
+        ),
+        (
+            policy.test_routes_use_sdk_factory,
+            "client = identity_client()",
+            "client = boto3.client('sample')",
+            "クライアント生成",
+        ),
+        (
+            policy.test_loop_queries,
+            "for row in rows:\n    results.append(row.id)",
+            "for row in rows:\n    db.get(Model, row.id)",
+            "ループの外",
+        ),
+        (policy.test_sql_projection, "'SELECT id FROM items'", "'SELECT * FROM items'", "列名"),
+        (
+            policy.test_transport_timeout,
+            "httpx.Client(timeout=1)",
+            "httpx.Client(timeout=None)",
+            "timeout",
+        ),
+        (
+            policy.test_handler_file_io,
+            "@router.get('/')\ndef handle():\n    return status",
+            "@router.get('/')\ndef handle():\n    return report.read_text()",
+            "同期ファイル",
+        ),
+        (
+            policy.test_route_environment,
+            "key = settings().region",
+            "key = os.getenv('REGION')",
+            "設定関数",
+        ),
+        (
+            policy.test_empty_exception_handlers,
+            "try:\n    run()\nexcept ValueError:\n    raise",
+            "try:\n    run()\nexcept ValueError:\n    pass",
+            "再送出",
+        ),
+        (
+            policy.test_broad_error_fallback,
+            "def lookup():\n    try: return run()\n    except KeyError: return None",
+            "def lookup():\n    try: return run()\n    except Exception: return None",
+            "回復できる",
+        ),
+        (frontend.test_no_arbitrary_utilities, "'gap-small'", "'gap-[6px]'", "デザインシステム"),
+        (frontend.test_feature_buttons, "btn('保存')", "t.button('保存')", "共通のボタン"),
+        (
+            policy.test_strict_boundary_types,
+            "from typing import Final",
+            "from typing import Any",
+            "永続化",
+        ),
+        (
+            policy.test_placeholder,
+            "def run(): return 1",
+            "def run(): raise NotImplementedError()",
+            "未実装",
+        ),
+        (
+            policy.test_test_doubles,
+            "from datetime import date",
+            "from unittest.mock import Mock",
+            "テストダブル",
+        ),
+        (policy.test_deprecated_calls, "logging.warning('sample')", "logging.warn('sample')", "標準API"),
+        (policy.test_named_python_functions, "def value(): return 1", "value = lambda: 1", "defで宣言"),
+        (policy.test_runtime_file_size, "\n" * 849 + "value = 1", "\n" * 850 + "value = 1", "850行"),
+        (
+            policy.test_runtime_complexity,
+            "def f(x):\n" + "    if x: return x\n" * 65,
+            "def f(x):\n" + "    if x: return x\n" * 66,
+            "分岐65",
+        ),
+    )
+    for check, accepted, rejected, reason in edits:
+        module = frontend if check.__module__ == frontend.__name__ else policy
+        for snippet in (accepted, rejected):
+            path = Path("example.py")
+            monkeypatch.setattr(module, "modules", lambda *areas: {path: ast.parse(snippet)})
+            if snippet == accepted:
+                check()
+            else:
+                with pytest.raises(AssertionError, match=reason) as caught:
+                    check()
+                assert "example.py:" in str(caught.value)

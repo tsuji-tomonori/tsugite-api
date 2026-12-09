@@ -6,7 +6,12 @@ from app.apis.organization.members import projects
 from app.apis.organization.profiles import check_managed_identity
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
-from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
+from app.core.member_profiles import (
+    directory_accounts,
+    directory_fields,
+    directory_profiles,
+    excluded_directory_members,
+)
 from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
 from app.core.product_tags import tag_dictionary
 from app.core.workspace import ancestry, private_project, related_affiliations, retired_units, units
@@ -39,7 +44,10 @@ def audit(db, actor, request, action, unit, detail):
 
 
 def roster(db, *, current_groups=False):
-    accounts = {m.subject: m for m in db.scalars(select(Member))}
+    accounts = {
+        row.subject: row
+        for row in db.execute(select(Member.subject, Member.username, Member.project, Member.deleted))
+    }
     members = {m.subject: m.username for m in accounts.values() if not m.deleted}
     affiliations = {
         (a.subject, a.unit_id): dict(
@@ -266,8 +274,6 @@ def federated_members(db, tree, key, known):
     seen = {(r["subject"], r["unit_id"]) for r in known}
     added = []
     retired = retired_units(db)
-    affiliations = set(db.execute(select(Affiliation.subject, Affiliation.unit_id)).all())
-    deleted = set(db.scalars(select(Member.subject).where(Member.deleted.is_(True))))
     for group_project in projects():
         project = retired.get(group_project, group_project)
         if not project:
@@ -288,9 +294,7 @@ def federated_members(db, tree, key, known):
                     if not user.get("Enabled", True):
                         continue
                     sub = next((a["Value"] for a in user["Attributes"] if a["Name"] == "sub"), None)
-                    if not sub or (sub, project) in seen or (sub, project) in affiliations:
-                        continue
-                    if sub in deleted:
+                    if not sub or (sub, project) in seen:
                         continue
                     seen.add((sub, project))
                     added.append(
@@ -305,7 +309,14 @@ def federated_members(db, tree, key, known):
                 if not page.get("NextToken"):
                     break
                 cursor = {"NextToken": page["NextToken"]}
-    return added
+    deleted, assigned = excluded_directory_members(
+        db, [(row["subject"], row["unit_id"]) for row in added]
+    )
+    return [
+        row
+        for row in added
+        if row["subject"] not in deleted and (row["subject"], row["unit_id"]) not in assigned
+    ]
 
 
 def unit_condition(tree, key):
