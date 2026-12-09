@@ -9,7 +9,6 @@ from app.schemas.base import Input
 from app.schemas.catalog.fields import AssetTag, Env
 from app.schemas.catalog.offers import Offer
 
-
 UUID_SLUG_PATTERN = r"^[0-9a-f]{32}$"
 
 
