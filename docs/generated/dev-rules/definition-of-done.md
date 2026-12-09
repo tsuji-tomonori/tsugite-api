@@ -324,7 +324,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（281項目）
+### バックエンド（282項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -335,14 +335,15 @@
 | 更新資格で画面セッションを開き、本人照会・更新・発行・交換で同じブラウザーの証明を要求する。 | — | [test_browser_session_lifecycle](../../../packages/backend/tests/test_auth.py#L149) |
 | 更新資格の失効または認証サービスの障害時にはCookieもアクセストークンも発行しない。 | 失効した更新資格を拒否する。<br>認証サービスの利用制限を一時障害として返す。 | [test_refresh_denial_never_opens_session](../../../packages/backend/tests/test_auth.py#L231) |
 | 同じ承認済みの従来キーについて、画面のID指定と外部クライアントの秘密値を検証する。 | — | [test_browser_selected_legacy_key](../../../packages/backend/tests/test_auth.py#L248) |
-| API識別名が必須かつ一意で、登録後に変更や再利用ができない。 | — | [test_api_slug_is_unique_and_fixed](../../../packages/backend/tests/test_catalog.py#L11) |
-| 既存商品に識別名を加えても利用権が残り、識別名と従来のUUIDで同じAPIを呼べる。 | — | [test_existing_api_keeps_grants_when_named](../../../packages/backend/tests/test_catalog.py#L37) |
-| 承認した環境だけで呼び出せ、取消後の拒否を監査できる | — | [test_lifecycle](../../../packages/backend/tests/test_catalog.py#L74) |
-| 却下後に再申請でき、古い判断の再適用を拒否する | — | [test_reapply](../../../packages/backend/tests/test_catalog.py#L154) |
-| 外部参照、環境違いの接続先、不正な仕様の登録を拒否する | — | [test_registration_validation](../../../packages/backend/tests/test_catalog.py#L189) |
-| OpenAPIの固定パスを優先し、許可された操作だけを通す | — | [test_route_contract](../../../packages/backend/tests/test_catalog.py#L206) |
-| Lambdaではデモ用ログインを無効にする | — | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L214) |
-| 未申請・取下げ後の権限を拒否し、他プロジェクトに監査記録を開示しない | — | [test_withdrawal_and_audit_visibility](../../../packages/backend/tests/test_catalog.py#L227) |
+| API識別名が必須かつ一意で、登録後に変更や再利用ができない。 | — | [test_api_slug_is_unique_and_fixed](../../../packages/backend/tests/test_catalog.py#L12) |
+| 登録・編集の公開契約が実際の識別名判定と一致し、拒否した登録が商品を残さない。 | — | [test_api_slug_openapi_matches_http](../../../packages/backend/tests/test_catalog.py#L38) |
+| 既存商品に識別名を加えても利用権が残り、識別名と従来のUUIDで同じAPIを呼べる。 | — | [test_existing_api_keeps_grants_when_named](../../../packages/backend/tests/test_catalog.py#L74) |
+| 承認した環境だけで呼び出せ、取消後の拒否を監査できる | — | [test_lifecycle](../../../packages/backend/tests/test_catalog.py#L111) |
+| 却下後に再申請でき、古い判断の再適用を拒否する | — | [test_reapply](../../../packages/backend/tests/test_catalog.py#L191) |
+| 外部参照、環境違いの接続先、不正な仕様の登録を拒否する | — | [test_registration_validation](../../../packages/backend/tests/test_catalog.py#L226) |
+| OpenAPIの固定パスを優先し、許可された操作だけを通す | — | [test_route_contract](../../../packages/backend/tests/test_catalog.py#L243) |
+| Lambdaではデモ用ログインを無効にする | — | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L251) |
+| 未申請・取下げ後の権限を拒否し、他プロジェクトに監査記録を開示しない | — | [test_withdrawal_and_audit_visibility](../../../packages/backend/tests/test_catalog.py#L264) |
 | 登録・編集したタグで検索でき、候補と件数には閲覧できる商品だけが反映される。 | — | [test_catalog_tag_selection](../../../packages/backend/tests/test_catalog_tags.py#L8) |
 | 空白だけのタグ、区切り文字、文字数や件数の上限超過を登録時に拒否する。 | — | [test_invalid_catalog_tags](../../../packages/backend/tests/test_catalog_tags.py#L59) |
 | 提供者には利用者が取得した利用権の件数が表示され、一般利用者には集計を返さない。 | — | [test_owner_sees_counts_for_edit](../../../packages/backend/tests/test_catalog_tags.py#L66) |

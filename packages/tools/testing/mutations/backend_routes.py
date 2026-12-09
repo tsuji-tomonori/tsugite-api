@@ -285,6 +285,14 @@ MUTATIONS = (
     ),
     Mutation(
         "api-slug",
+        "公開契約からUUID互換の識別名制約だけを除く",
+        "packages/backend/src/app/schemas/catalog/registration.py",
+        'json_schema_extra={"not": {"pattern": UUID_SLUG_PATTERN}}',
+        "json_schema_extra={}",
+        "packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http",
+    ),
+    Mutation(
+        "api-slug",
         "呼び出し先のAPI識別名をUUIDに解決しない",
         "packages/backend/src/app/apis/consumer/gateway.py",
         "asset = record(db, asset_id or edition)",
