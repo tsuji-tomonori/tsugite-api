@@ -9,7 +9,9 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
-from packages.tools.design.guide_operations import OPERATIONS
+from packages.frontend.src.web_app.content.guide_features import FEATURES
+from packages.tools.design.guide_operations import FEATURE_CASES, OPERATIONS
+from packages.tools.design.requirement_model import REQUIREMENTS
 from tests.architecture.core.project import ROOT
 from tests.architecture.core.test_case_descriptions import case_functions
 
@@ -30,13 +32,28 @@ def test_every_guide_step_has_an_operation_test():
         for number in numbers
     }
     assert covered == expected
-    for case in (*OPERATIONS, ARTICLE, QUICK_START):
+    for case in (*OPERATIONS, *FEATURE_CASES.values(), ARTICLE, QUICK_START):
         filename, name = case.split("::")
         assert name in {node.name for node in case_functions(ROOT / BROWSER / filename)}, case
 
 
+def test_feature_guides_cover_their_acceptance_cases():
+    """各機能を実在する受入条件・業務E2E・記事・権限・手順・確認結果に結び付ける。"""
+    conditions = {
+        f"{req.identifier}/{condition.key}": req for req in REQUIREMENTS for condition in req.conditions
+    }
+    assert set(FEATURE_CASES) == set(FEATURES)
+    articles = {guide.id for guide in GUIDES}
+    for key, feature in FEATURES.items():
+        assert feature.article in articles
+        assert all(
+            value.strip() for value in (feature.title, feature.role, feature.procedure, feature.result)
+        )
+        assert BROWSER + FEATURE_CASES[key] in conditions[key].acceptance, key
+
+
 def missing_passes(report: Path) -> set[str]:
-    expected = {BROWSER + name for name in (*OPERATIONS, QUICK_START)}
+    expected = {BROWSER + name for name in (*OPERATIONS, *FEATURE_CASES.values(), QUICK_START)}
     expected.update(f"{BROWSER}{ARTICLE}[{guide.id}]" for guide in GUIDES)
     for case in ElementTree.parse(report).iter("testcase"):
         if all(case.find(status) is None for status in ("skipped", "failure", "error")):

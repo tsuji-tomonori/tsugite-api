@@ -191,9 +191,9 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L28) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
-| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
-| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L142)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
+| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
+| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L30) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L143)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
 
 <a name="screen-guide/"></a>
 
@@ -1275,3 +1275,262 @@
 | --- | --- | --- |
 | `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
 | `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
+## 受入条件別の操作ガイドと画面試験
+
+機能別手順には対象者・手順・操作結果を掲載しています。掲載先候補は本文との個別照合が必要です。
+
+| 受入条件 | ガイド | 条件から参照されるブラウザー試験 |
+| --- | --- | --- |
+| REQ-001/AC-01 | 掲載先候補　`#/guide/credential` | 直接の参照なし |
+| REQ-001/AC-02 | 掲載先候補　`#/guide/credential` | 直接の参照なし |
+| REQ-001/AC-03 | 掲載先候補　`#/guide/credential` | 直接の参照なし |
+| REQ-002/AC-01 | 掲載先候補　`#/guide/review` | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-003/AC-01 | 掲載先候補　`#/guide/audit` | 直接の参照なし |
+| REQ-003/AC-02 | 掲載先候補　`#/guide/audit` | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-004/AC-01 | 掲載先候補　`#/guide/suspend` | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-005/AC-01 | 掲載先候補　`#/guide/organization` | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-006/AC-01 | 掲載先候補　`#/guide/credential` | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-007/AC-01 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-007/AC-03 | 掲載先候補　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-007/AC-02 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-008/AC-01 | 掲載先候補　`#/guide/apply` | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-02 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-008/AC-03 | 掲載先候補　`#/guide/apply` | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-04 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-009/AC-01 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-009/AC-02 | 掲載先候補　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
+| REQ-009/AC-03 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-009/AC-04 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-009/AC-05 | 機能別手順　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-009/AC-06 | 機能別手順　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-010/AC-01 | 掲載先候補　`#/guide/keys` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-010/AC-02 | 掲載先候補　`#/guide/keys` | 直接の参照なし |
+| REQ-011/AC-01 | 掲載先候補　`#/guide/credential` | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-012/AC-01 | 掲載先候補　`#/guide/logs` | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-013/AC-01 | 掲載先候補　`#/guide/credential` | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
+| REQ-014/AC-01 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-015/AC-01 | 掲載先候補　`#/guide/apply` | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-016/AC-01 | 掲載先候補　`#/guide/apply` | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-016/AC-02 | 掲載先候補　`#/guide/apply` | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-017/AC-01 | 掲載先候補　`#/guide/apply` | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-018/AC-01 | 掲載先候補　`#/guide/credential` | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-018/AC-02 | 掲載先候補　`#/guide/credential` | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-019/AC-01 | 掲載先候補　`#/guide/organization` | [`test_consumer_project_directory`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-020/AC-01 | 掲載先候補　`#/guide/member` | 直接の参照なし |
+| REQ-020/AC-02 | 掲載先候補　`#/guide/member` | [`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
+| REQ-021/AC-01 | 掲載先候補　`#/guide/audit` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-021/AC-02 | 掲載先候補　`#/guide/audit` | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-021/AC-03 | 掲載先候補　`#/guide/audit` | [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-022/AC-01 | 掲載先候補　`#/guide/apply` | [`test_monthly_latency_view`](../../tests/e2e/browser/test_monthly_latency.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)、[`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-02 | 掲載先候補　`#/guide/apply` | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-03 | 掲載先候補　`#/guide/apply` | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-04 | 掲載先候補　`#/guide/apply` | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-023/AC-01 | 掲載先候補　`#/guide/apply` | [`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-023/AC-02 | 掲載先候補　`#/guide/apply` | [`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py)、[`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-01 | 掲載先候補　`#/guide/apply` | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-02 | 掲載先候補　`#/guide/apply` | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-03 | 掲載先候補　`#/guide/apply` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-04 | 掲載先候補　`#/guide/apply` | [`test_project_header_scroll`](../../tests/e2e/browser/test_layout.py)、[`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-05 | 掲載先候補　`#/guide/apply` | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py)、[`test_required_label_colors`](../../tests/e2e/browser/test_rendered_input_labels.py) |
+| REQ-024/AC-06 | 掲載先候補　`#/guide/apply` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_table_action_clearance`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-07 | 掲載先候補　`#/guide/apply` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-08 | 掲載先候補　`#/guide/apply` | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-09 | 掲載先候補　`#/guide/apply` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-10 | 掲載先候補　`#/guide/apply` | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-025/AC-01 | 掲載先候補　`#/guide/member` | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-025/AC-02 | 掲載先候補　`#/guide/member` | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-025/AC-03 | 掲載先候補　`#/guide/member` | 直接の参照なし |
+| REQ-026/AC-01 | 掲載先候補　`#/guide/member` | [`test_mfa_registration_codes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-01 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-027/AC-11 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-027/AC-12 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-027/AC-13 | 掲載先候補　`#/guide/invoke` | 直接の参照なし |
+| REQ-027/AC-14 | 掲載先候補　`#/guide/invoke` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-01 | 掲載先候補　`#/guide/metrics` | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-02 | 掲載先候補　`#/guide/metrics` | 直接の参照なし |
+| REQ-028/AC-03 | 掲載先候補　`#/guide/metrics` | 直接の参照なし |
+| REQ-028/AC-04 | 掲載先候補　`#/guide/metrics` | 直接の参照なし |
+| REQ-029/AC-01 | 掲載先候補　`#/guide/status` | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-029/AC-02 | 掲載先候補　`#/guide/status` | [`test_reapply_shortcut`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-030/AC-01 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-031/AC-01 | 掲載先候補　`#/guide/invoke` | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-032/AC-01 | 掲載先候補　`#/guide/edit` | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-032/AC-02 | 機能別手順　`#/guide/edit` | [`test_migrate_to_new_version`](../../tests/e2e/browser/test_version_migration.py) |
+| REQ-033/AC-01 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-033/AC-02 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-033/AC-03 | 機能別手順　`#/guide/apply` | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-04 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-034/AC-01 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-034/AC-03 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-034/AC-02 | 掲載先候補　`#/guide/apply` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-035/AC-01 | 掲載先候補　`#/guide/apply` | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
+| REQ-036/AC-01 | 掲載先候補　`#/guide/apply` | 直接の参照なし |
+| REQ-037/AC-01 | 掲載先候補　`#/guide/credential` | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-038/AC-01 | 掲載先候補　`#/guide/apply` | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-038/AC-02 | 機能別手順　`#/guide/apply` | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-039/AC-01 | 掲載先候補　`#/guide/logs` | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-040/AC-01 | 掲載先候補　`#/guide/publish` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-040/AC-02 | 掲載先候補　`#/guide/publish` | 直接の参照なし |
+| REQ-040/AC-03 | 掲載先候補　`#/guide/publish` | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-040/AC-04 | 掲載先候補　`#/guide/publish` | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-041/AC-01 | 掲載先候補　`#/guide/limits` | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-042/AC-01 | 掲載先候補　`#/guide/publish` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-042/AC-02 | 掲載先候補　`#/guide/publish` | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-042/AC-03 | 掲載先候補　`#/guide/publish` | 直接の参照なし |
+| REQ-043/AC-01 | 掲載先候補　`#/guide/alerts` | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-043/AC-02 | 機能別手順　`#/guide/alerts` | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |
+| REQ-044/AC-01 | 掲載先候補　`#/guide/visibility` | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-045/AC-01 | 掲載先候補　`#/guide/rotate` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-046/AC-01 | 掲載先候補　`#/guide/review` | [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-047/AC-01 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-047/AC-02 | 掲載先候補　`#/guide/review` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-047/AC-03 | 掲載先候補　`#/guide/review` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-048/AC-01 | 掲載先候補　`#/guide/operations` | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
+| REQ-049/AC-01 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-050/AC-01 | 掲載先候補　`#/guide/edit` | 直接の参照なし |
+| REQ-050/AC-02 | 掲載先候補　`#/guide/edit` | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-050/AC-03 | 掲載先候補　`#/guide/edit` | 直接の参照なし |
+| REQ-050/AC-04 | 機能別手順　`#/guide/edit` | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-051/AC-01 | 掲載先候補　`#/guide/visibility` | 直接の参照なし |
+| REQ-051/AC-02 | 掲載先候補　`#/guide/visibility` | 直接の参照なし |
+| REQ-052/AC-01 | 掲載先候補　`#/guide/edit` | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-053/AC-01 | 掲載先候補　`#/guide/edit` | 直接の参照なし |
+| REQ-053/AC-02 | 掲載先候補　`#/guide/edit` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-054/AC-01 | 掲載先候補　`#/guide/publish` | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-055/AC-01 | 掲載先候補　`#/guide/visibility` | 直接の参照なし |
+| REQ-055/AC-02 | 掲載先候補　`#/guide/visibility` | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-056/AC-01 | 掲載先候補　`#/guide/audit` | 直接の参照なし |
+| REQ-056/AC-02 | 掲載先候補　`#/guide/audit` | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-056/AC-03 | 掲載先候補　`#/guide/audit` | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py) |
+| REQ-057/AC-01 | 掲載先候補　`#/guide/audit` | 直接の参照なし |
+| REQ-057/AC-02 | 掲載先候補　`#/guide/audit` | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-058/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-02 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-03 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-04 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-05 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-06 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-07 | 運用・基盤 | 直接の参照なし |
+| REQ-059/AC-01 | 掲載先候補　`#/guide/suspend` | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-060/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-061/AC-01 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-062/AC-01 | 掲載先候補　`#/guide/notice` | 直接の参照なし |
+| REQ-062/AC-02 | 掲載先候補　`#/guide/notice` | 直接の参照なし |
+| REQ-063/AC-01 | 掲載先候補　`#/guide/member` | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-064/AC-01 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-064/AC-02 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-065/AC-01 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-065/AC-04 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-065/AC-02 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-065/AC-03 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-066/AC-01 | 掲載先候補　`#/guide/member` | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
+| REQ-066/AC-02 | 掲載先候補　`#/guide/member` | 直接の参照なし |
+| REQ-067/AC-01 | 掲載先候補　`#/guide/notice` | 直接の参照なし |
+| REQ-068/AC-01 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-069/AC-01 | 掲載先候補　`#/guide/organization` | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-02 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-069/AC-03 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-069/AC-04 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-070/AC-01 | 掲載先候補　`#/guide/organization` | 直接の参照なし |
+| REQ-071/AC-01 | 掲載先候補　`#/guide/organization` | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-072/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-073/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-075/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-076/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-077/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-080/AC-01 | 開発工程・配備 | [`test_report_image_viewer`](../../tests/e2e/browser/test_report_images.py) |
+| REQ-080/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-083/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-09 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-10 | 開発工程・配備 | 直接の参照なし |
+| REQ-086/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-086/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-087/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-088/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-088/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-08 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-091/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-02 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-03 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-04 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-05 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-06 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-07 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-08 | 機能別手順　`#/guide/metrics` | [`test_monthly_latency_view`](../../tests/e2e/browser/test_monthly_latency.py) |
+| REQ-091/AC-09 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-10 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-11 | 運用・基盤 | 直接の参照なし |
+| REQ-092/AC-01 | 掲載先候補　`#/guide/edit` | [`test_editor_keeps_input_on_error_and_session_expiry`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-092/AC-02 | 掲載先候補　`#/guide/edit` | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-092/AC-03 | 掲載先候補　`#/guide/edit` | 直接の参照なし |
+| REQ-093/AC-01 | 掲載先候補　`#/guide/apply` | [`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
+| REQ-093/AC-02 | 掲載先候補　`#/guide/apply` | [`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
+| REQ-094/AC-01 | 掲載先候補　`#/guide/status` | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-02 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-094/AC-03 | 掲載先候補　`#/guide/status` | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-04 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-094/AC-05 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-094/AC-06 | 掲載先候補　`#/guide/status` | 直接の参照なし |
+| REQ-094/AC-07 | 掲載先候補　`#/guide/status` | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-08 | 掲載先候補　`#/guide/status` | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-09 | 掲載先候補　`#/guide/status` | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-10 | 掲載先候補　`#/guide/status` | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-098/AC-01 | 掲載先候補　`#/guide/status` | [`test_cancel_creation`](../../tests/e2e/browser/test_cancel_creation.py) |
+| REQ-106/AC-01 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-106/AC-02 | 掲載先候補　`#/guide/review` | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-106/AC-03 | 掲載先候補　`#/guide/review` | 直接の参照なし |
+| REQ-107/AC-01 | 掲載先候補　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-107/AC-02 | 掲載先候補　`#/guide/invoke` | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-115/AC-01 | 掲載先候補　`#/guide/publish` | [`test_product_description_round_trip`](../../tests/e2e/browser/test_description.py) |

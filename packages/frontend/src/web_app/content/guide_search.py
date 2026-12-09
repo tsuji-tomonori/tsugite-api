@@ -8,6 +8,7 @@ import unicodedata
 from collections import Counter
 
 from .guide_content import GUIDES, Guide, audiences
+from .guide_features import FEATURES
 
 
 def normalize(text: str) -> str:
@@ -27,6 +28,8 @@ def words(text: str) -> set[str]:
 
 
 INDEX = {g.id: words(" ".join((g.title, g.prerequisite, *g.steps, g.result, g.caption))) for g in GUIDES}
+for feature in FEATURES.values():
+    INDEX[feature.article].update(words(feature.title + " " + feature.procedure))
 FREQUENCY = Counter(term for terms in INDEX.values() for term in terms)
 TITLE = {g.id: words(g.title) for g in GUIDES}
 FILLER = re.compile(

@@ -9,6 +9,7 @@ import pytest
 from playwright.sync_api import Browser, expect, sync_playwright
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
+from packages.frontend.src.web_app.content.guide_features import FEATURES
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
@@ -165,6 +166,11 @@ def test_guide_walkthrough(
                 expect(control).to_have_css("outline-style", "solid")
                 expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
         expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
+        for feature in FEATURES.values():
+            if feature.article == guide.id:
+                expect(article.get_by_role("heading", name=feature.title, exact=True)).to_be_visible()
+                for detail in ("対象：" + feature.role, feature.procedure, feature.result):
+                    expect(article.get_by_text(detail, exact=True)).to_be_visible()
         capture_image(request.node, f"guide/{guide.id}", article, "walkthrough", guide.title)
         entry = article.get_by_role("button", name=re.compile(r"^「.+」を開く$"))
         title = entry.inner_text().removeprefix("「").removesuffix("」を開く")

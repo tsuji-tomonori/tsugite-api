@@ -13,6 +13,7 @@ from app.authorization.contract import bindings
 
 from .frontend_reading import reading_guide
 from .guide_operations import OPERATIONS
+from .guide_scope import audit_rows
 from .screen_links import screen_anchor, screen_role
 from .screen_state import state_tables
 
@@ -142,6 +143,22 @@ def screen_page(registry, groups, actions, guides, login_steps):
             lines.extend(["", "**入力・API応答から表示まで**", "", *tables[screen.path]])
             if steps := examples[screen.path]:
                 lines.extend(["", "**関連する操作例**", "", *steps])
+    lines.extend(
+        [
+            "",
+            "## 受入条件別の操作ガイドと画面試験",
+            "",
+            "機能別手順には対象者・手順・操作結果を掲載しています。掲載先候補は本文との個別照合が必要です。",
+            "",
+            "| 受入条件 | ガイド | 条件から参照されるブラウザー試験 |",
+            "| --- | --- | --- |",
+        ]
+    )
+    for key, placement, cases in audit_rows(guides):
+        evidence = "、".join(
+            f"[`{case.split('::')[-1]}`](../../{case.split('::')[0]})" for case in cases
+        )
+        lines.append(f"| {key} | {placement} | {evidence or '直接の参照なし'} |")
     return "\n".join(lines) + "\n"
 
 
