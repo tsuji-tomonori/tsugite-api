@@ -123,6 +123,18 @@ def test_no_permitted_search_target_skips_inference(workers, monkeypatch):
     ready.assert_not_called()
 
 
+def test_invalid_generation_budget_prevents_inference(workers, monkeypatch):
+    """生成予算が正の整数でなければ、検索モデルへの推論を開始する前に拒否する。"""
+    model = workers("completion")
+    monkeypatch.setenv("MODEL_ROLE", "tool")
+    complete = Mock()
+    monkeypatch.setattr(model, "complete", complete)
+    for budget in (0, -1, False, 1.5):
+        with pytest.raises(ValueError, match="予算"):
+            model.handler({"allowed": ["catalog"], "question": "在庫", "max_tokens": budget}, None)
+    complete.assert_not_called()
+
+
 def test_broken_json_does_not_return_invented_search_action(workers, monkeypatch, capsys):
     """推論サービスの出力が壊れたJSONなら検索先や検索語を作らず、選択なしとして返す。"""
     model = workers("completion")
