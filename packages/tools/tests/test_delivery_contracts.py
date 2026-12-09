@@ -72,6 +72,26 @@ def test_mutation_verdict() -> None:
     assert not mutation_test.detected(2, [case("failure")])
 
 
+def test_mutation_matches_failed_observation() -> None:
+    """同じ業務テストでも期待した観測点だけを検出とし、別の理由・対象・未実行を拒否する。"""
+    target = "test_flow.py::test_review[final]"
+    point = "publication.approve.history"
+    for node, reason, tag, expected in (
+        (target, f"AssertionError: [{point}]", "failure", True),
+        (target, "AssertionError: [publication.status]", "failure", False),
+        (target, "", "failure", False),
+        (target + "-other", f"AssertionError: [{point}]", "failure", False),
+        (target, f"AssertionError: [{point}]", "error", False),
+        (target, "", "skipped", False),
+    ):
+        case = ElementTree.Element("testcase")
+        properties = ElementTree.SubElement(case, "properties")
+        ElementTree.SubElement(properties, "property", name="nodeid", value=node)
+        ElementTree.SubElement(case, tag, message=reason)
+        assert mutation_test.detected(1, [case], target, point) is expected
+    assert not mutation_test.detected(1, [], target, point)
+
+
 def test_release_tags_record_published_commit(tmp_path, request):
     """配備元のコミットに関数別タグを作り、再実行と既存タグの衝突を区別する。"""
     import json

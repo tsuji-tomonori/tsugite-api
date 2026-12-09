@@ -11,3 +11,4 @@ class Mutation:
     before: str
     after: str
     test: str
+    observation: str | None = None
