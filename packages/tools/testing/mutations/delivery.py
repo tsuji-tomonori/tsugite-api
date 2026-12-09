@@ -279,7 +279,7 @@ MUTATIONS = (
         "ci-scope",
         "共有ガイド変更時に利用側のテストを外す",
         "packages/tools/ci/ci_scope.py",
-        'return {AGENT, FRONTEND, BROWSER, BACKEND, "types"}',
+        'return {AGENT, FRONTEND, BROWSER, BACKEND, TOOLS, "types"}',
         'return {FRONTEND, BROWSER, "types"}',
         "tests/architecture/core/test_ci_scope.py::test_imported_modules_verify_their_actual_consumers",
     ),
