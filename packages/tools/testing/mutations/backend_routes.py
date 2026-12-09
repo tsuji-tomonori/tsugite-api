@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "version-sdk-quota",
+        "版をまたいだ照合で再試行待ち時間を一秒長く報告する",
+        "packages/backend/src/app/core/upstream_limits.py",
+        'headers={"Retry-After": str(wait)}',
+        'headers={"Retry-After": str(wait + 1)}',
+        "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
+    ),
+    Mutation(
         "invocation-handoff",
         "最初の認可後に確定した利用権取消を見落とす",
         "packages/backend/src/app/apis/consumer/gateway.py",
