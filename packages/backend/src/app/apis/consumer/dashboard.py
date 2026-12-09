@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
+from app.apis.organization.directory import visible
 from app.apis.tasks.notifications import unread
 from app.core.workspace import allowed_audience
 from app.dependencies import DB, User
@@ -11,8 +12,6 @@ from fastapi import APIRouter
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import load_only
 from tsugite_db.models import Access, AccessLog, Asset
-
-from .access_logs import visible
 
 router = APIRouter()
 

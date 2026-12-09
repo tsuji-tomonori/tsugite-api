@@ -84,7 +84,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:85](../../../packages/backend/src/app/apis/organization/alerts.py#L85) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:91](../../../packages/backend/src/app/apis/organization/alerts.py#L91) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:167](../../../packages/backend/src/app/apis/consumer/keys.py#L167) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:176](../../../packages/backend/src/app/apis/consumer/keys.py#L176) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:30](../../../packages/backend/src/app/authorization/invocation.py#L30) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
@@ -112,7 +112,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | 接続先関数の実行（Lambda） | lambda | 実行 | 接続先関数を呼び出す | invoke | [dispatch:169](../../../packages/backend/src/app/integrations/upstream.py#L169) |
 | 秘密情報の保管（Secrets Manager） | secretsmanager | R | 秘密情報の値を取得 | get_secret_value | [auth_headers:35](../../../packages/backend/src/app/integrations/upstream.py#L35) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 

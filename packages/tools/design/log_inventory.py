@@ -25,6 +25,35 @@ class LogIndex:
     def __init__(self, source):
         self.source = source
 
+    def configured_guard(self, func, test, configured):
+        if not isinstance(test, ast.Call):
+            return False
+        target = self.source.resolve(func, test.func)
+        if target == "os.getenv":
+            return bool(
+                test.args and isinstance(test.args[0], ast.Constant) and test.args[0].value in configured
+            )
+        if test.args or test.keywords or target not in self.source.functions:
+            return False
+        body = self.source.functions[target].body
+        if len(body) != 1 or not isinstance(body[0], ast.Return):
+            return False
+        value = body[0].value
+        if (
+            isinstance(value, ast.Call)
+            and isinstance(value.func, ast.Name)
+            and value.func.id == "bool"
+            and len(value.args) == 1
+        ):
+            value = value.args[0]
+        return (
+            isinstance(value, ast.Call)
+            and self.source.resolve(target, value.func) == "os.getenv"
+            and bool(value.args)
+            and isinstance(value.args[0], ast.Constant)
+            and value.args[0].value in configured
+        )
+
     @cache
     def inspect(self, func, configured):
         source = self.source
@@ -32,14 +61,7 @@ class LogIndex:
         nodes = list(body_nodes(function))
         inactive: set[ast.AST] = set()
         for node in nodes:
-            if (
-                isinstance(node, ast.If)
-                and isinstance(test := node.test, ast.Call)
-                and source.resolve(func, test.func) == "os.getenv"
-                and test.args
-                and isinstance(test.args[0], ast.Constant)
-                and test.args[0].value in configured
-            ):
+            if isinstance(node, ast.If) and self.configured_guard(func, node.test, configured):
                 inactive.update(item for statement in node.orelse for item in ast.walk(statement))
         nodes = [node for node in nodes if node not in inactive]
         calls = [node for node in nodes if isinstance(node, ast.Call)]

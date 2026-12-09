@@ -341,7 +341,7 @@ def log_field_type(kind):
         return f"辞書（キーは文字列、値は{log_field_type(args[1])[0]}）", []
     if origin is list:
         return f"{log_field_type(args[0])[0]}の配列", []
-    return {str: "文字列", int: "整数", type(None): "null"}[kind], []
+    return {str: "文字列", int: "整数", float: "実数", type(None): "null"}[kind], []
 
 
 def log_format():

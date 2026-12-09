@@ -31,7 +31,7 @@
 | 移行対象・判断 | HS256 は HMAC-SHA-256。共通鍵 MAC として管理し、公開鍵署名の移行対象から外す。 |
 | AWS 側の依存 | 方式はアプリが選択する。Secrets Manager が生成する鍵を Lambda の TOKEN_SIGNING_KEY に渡す。 |
 | 変更容易性・影響 | 中。発行側・検証側と Lambda Authorizer を協調更新する。現行は単一鍵なので交換時には既発行トークンと同じ鍵を使うセッション結合が失効し得る。 |
-| 実装原本 | [signer](../../../packages/backend/src/app/core/access_token.py#L21)、[resolve](../../../packages/backend/src/app/core/access_token.py#L54)、[invocation_actor](../../../packages/backend/src/app/apis/consumer/keys.py#L145)、[ApiRuntime](../../../packages/infra/src/components/runtime.py#L15) |
+| 実装原本 | [signer](../../../packages/backend/src/app/core/access_token.py#L21)、[resolve](../../../packages/backend/src/app/core/access_token.py#L54)、[invocation_actor](../../../packages/backend/src/app/apis/consumer/keys.py#L154)、[ApiRuntime](../../../packages/infra/src/components/runtime.py#L15) |
 | 既存の回帰テスト | [test_issue_use_and_retire_credentials](../../../packages/backend/tests/test_required_credentials.py#L50)、[test_gateway_scoped_key_authorizer](../../../packages/backend/tests/test_gateway_event.py#L74) |
 | 移行時の追加検証 | 鍵交換前後に双方の Lambda で発行・検証を通す。期限切れ、異なる iss/aud、鍵の世代変更、失効、改変トークンの拒否を確認する。 |
 | 公式資料 | [NIST の MAC 分類](https://csrc.nist.gov/projects/message-authentication-codes)、[NIST IR 8547 最終版](https://csrc.nist.gov/pubs/ir/8547/final) |
@@ -61,8 +61,8 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | 移行対象・判断 | 共通鍵 MAC。評価範囲はローカルデモ。 |
 | AWS 側の依存 | AWS の署名サービスへの依存なし。Lambda ではデモが無効になる。 |
 | 変更容易性・影響 | 容易。デモの発行・検証を同時に更新できる。プロセス再起動後は再ログインする。 |
-| 実装原本 | [demo_token](../../../packages/backend/src/app/core/auth.py#L56)、[local_demo](../../../packages/backend/src/app/core/config.py#L12) |
-| 既存の回帰テスト | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L214) |
+| 実装原本 | [demo_token](../../../packages/backend/src/app/core/auth.py#L56)、[local_demo](../../../packages/backend/src/app/core/config.py#L16) |
+| 既存の回帰テスト | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L257) |
 | 移行時の追加検証 | ローカルで発行したトークンの受付と、配備環境で同じトークンが拒否されることを確認する。 |
 | 公式資料 | [NIST の MAC 分類](https://csrc.nist.gov/projects/message-authentication-codes) |
 

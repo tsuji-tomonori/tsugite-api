@@ -60,3 +60,21 @@ def test_cross_layer_report_is_required_and_published():
     assert "packages/tools/tests/test_cross_layer_refinement.py" in script
     assert "artifacts/formal/cross-layer-refinement.md" in workflow
     assert "evidence/cross-layer-refinement.md" in workflow
+
+
+def test_cross_layer_rejects_each_broken_reference(monkeypatch):
+    """各層の仮定・再生先・変異の欠落を識別し、不正な保証をレポートに載せない。"""
+    with pytest.raises(ValueError, match="重複"):
+        model.validate(model.GUARANTEES + (model.GUARANTEES[0],))
+    for field, value, reason in (
+        ("assumptions", (), "仮定が空"),
+        ("formal_cases", ("unknown.step",), "形式ケース"),
+        ("implementation_tests", ("unknown.py::test_missing",), "実装試験"),
+        ("mutation", "未登録変異", "変異がありません"),
+    ):
+        invalid = replace(model.OBLIGATIONS[0], **{field: value})
+        with pytest.raises(ValueError, match=reason):
+            model.validate(obligations=(invalid, *model.OBLIGATIONS[1:]))
+    monkeypatch.setattr(model, "mutation_names", set)
+    with pytest.raises(ValueError, match="変異がありません"):
+        model.counterexamples()

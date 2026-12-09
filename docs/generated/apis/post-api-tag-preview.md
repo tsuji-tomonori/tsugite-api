@@ -6,7 +6,7 @@ POST `/api/tag-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `previewTags` · [preview_tags:79](../../../packages/backend/src/app/apis/provider/register.py#L79)
+共通 · `previewTags` · [preview_tags:80](../../../packages/backend/src/app/apis/provider/register.py#L80)
 
 ## 入力
 
@@ -101,7 +101,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 

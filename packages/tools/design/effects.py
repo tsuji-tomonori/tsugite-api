@@ -244,18 +244,30 @@ class SourceIndex:
             if all(isinstance(value, ast.Call) and constructor(value.func) for value in values)
         }
 
+        def client_service(owner, expression):
+            if (
+                isinstance(expression, ast.Call)
+                and self.resolve(owner, expression.func)
+                in {"boto3.client", "app.integrations.upstream.aws"}
+                and expression.args
+            ):
+                return {literal(expression.args[0]) or "動的サービス"}
+            return set()
+
         def service(expr):
             if isinstance(expr, ast.Name):
                 return services[expr.id]
             if isinstance(expr, ast.IfExp):
                 return service(expr.body) | service(expr.orelse)
-            if (
-                isinstance(expr, ast.Call)
-                and self.resolve(func, expr.func) in {"boto3.client", "app.integrations.upstream.aws"}
-                and expr.args
-            ):
-                return {literal(expr.args[0]) or "動的サービス"}
-            return set()
+            if not isinstance(expr, ast.Call):
+                return set()
+            if result := client_service(func, expr):
+                return result
+            target = self.resolve(func, expr.func)
+            factory = self.functions.get(target)
+            if factory and len(factory.body) == 1 and isinstance(factory.body[0], ast.Return):
+                result.update(client_service(target, factory.body[0].value))
+            return result
 
         def add(kind, resource, op, point, detail):
             facts.effects.add((kind, resource, op, func, point.lineno, detail))

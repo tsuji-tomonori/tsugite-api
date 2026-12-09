@@ -126,7 +126,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者を作成 | admin_create_user | [invite:210](../../../packages/backend/src/app/apis/organization/members.py#L210) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | C | 利用者をグループに追加 | admin_add_user_to_group | [invite:227](../../../packages/backend/src/app/apis/organization/members.py#L227) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 招待に失敗した利用者を削除 | admin_delete_user | [undo_invitation:183](../../../packages/backend/src/app/apis/organization/members.py#L183) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -165,6 +165,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.project_ids`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
+- `app.integrations.identity.identity_client`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 - `tsugite_logging.bind_identity`

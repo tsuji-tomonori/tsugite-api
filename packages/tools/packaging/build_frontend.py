@@ -1,8 +1,10 @@
 """配布元のハッシュを照合し、ポータルとPuePyの実行環境を自前で配信する静的ファイルにまとめる。"""
 
+import argparse
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
 import tomllib
 from hashlib import sha256
@@ -23,6 +25,10 @@ from tinycss2.ast import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+
 DIST = ROOT / "packages/frontend/dist"
 CACHE = ROOT / "build/vendor"
 BUNDLES = {
@@ -144,7 +150,28 @@ def screen_projection() -> dict[str, list[str]]:
     return projection
 
 
-def build() -> None:
+def distribution_hashes(directory: Path) -> dict[str, str]:
+    return {
+        file.relative_to(directory).as_posix(): sha256(file.read_bytes()).hexdigest()
+        for file in sorted(directory.rglob("*"))
+        if file.is_file()
+    }
+
+
+def compare_distributions(first: Path, second: Path) -> list[str]:
+    before, after = distribution_hashes(first), distribution_hashes(second)
+    if not before or not after:
+        raise ValueError("比較対象の配布ファイルがありません")
+    return [
+        f"{path}: " + ("追加" if path not in before else "欠落" if path not in after else "内容差")
+        for path in sorted(before.keys() | after.keys())
+        if before.get(path) != after.get(path)
+    ]
+
+
+def build(*, offline: bool = False) -> None:
+    from packages.tools.design.guide_scope import write_references
+
     CACHE.mkdir(parents=True, exist_ok=True)
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -154,6 +181,8 @@ def build() -> None:
     for name, (url, digest) in BUNDLES.items():
         archive = CACHE / (name + ".tgz")
         if not archive.exists() or sha256(archive.read_bytes()).hexdigest() != digest:
+            if offline:
+                raise ValueError(f"固定したベンダー資材が未取得または不一致です: {name}")
             subprocess.run(["curl", "-fsSL", "--retry", "3", url, "-o", str(archive)], check=True)
         if sha256(archive.read_bytes()).hexdigest() != digest:
             raise ValueError(f"配布物のハッシュが一致しません: {name}")
@@ -206,6 +235,7 @@ def build() -> None:
                 continue
             bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
     files["/vendor/mistune.zip"] = "./mistune/*"
+    write_references(DIST / "guide-reference")
     files.update(copy_app_modules(source, DIST))
     (DIST / "screen_projection.json").write_text(json.dumps(screen_projection()))
     files["/screen_projection.json"] = "./screen_projection.json"
@@ -217,4 +247,15 @@ def build() -> None:
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--offline", action="store_true")
+    options.add_argument("--compare", type=Path, nargs=2)
+    args = parser.parse_args()
+    if args.compare:
+        differences = compare_distributions(*args.compare)
+        if differences:
+            raise SystemExit("\n".join(differences))
+        print("全配布ファイルの相対パスとSHA-256が一致しました")
+    else:
+        build(offline=args.offline)

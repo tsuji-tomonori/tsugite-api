@@ -158,7 +158,7 @@ def test_browser_session_lifecycle(portal, signer, monkeypatch, record_property)
     session = Mock()
     access = signer(jti="verified")
     session.initiate_auth.return_value = {"AuthenticationResult": {"AccessToken": access}}
-    monkeypatch.setattr(api.boto3, "client", lambda name: session)
+    monkeypatch.setattr(api, "identity_client", lambda: session)
     opened = portal.post("/api/auth/session", headers={"Authorization": "Refresh fixture-refresh"})
     assert opened.status_code == 200
     session.initiate_auth.assert_called_once_with(
@@ -239,7 +239,7 @@ def test_refresh_denial_never_opens_session(portal, monkeypatch, error, status):
     monkeypatch.setattr(api, "settings", lambda: {"portal_client": "ui"})
     idp = Mock()
     idp.initiate_auth.side_effect = ClientError({"Error": {"Code": error}}, "InitiateAuth")
-    monkeypatch.setattr(api.boto3, "client", lambda service: idp)
+    monkeypatch.setattr(api, "identity_client", lambda: idp)
     result = portal.post("/api/auth/session", headers={"Authorization": "Refresh fixture-refresh"})
     assert result.status_code == status and set(result.json()) == {"detail"}
     assert "set-cookie" not in result.headers and result.headers["cache-control"] == "no-store"

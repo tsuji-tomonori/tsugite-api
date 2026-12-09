@@ -6,17 +6,23 @@ from app.apis.organization.members import projects
 from app.apis.organization.profiles import check_managed_identity
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
-from app.core.member_profiles import directory_accounts, directory_fields, directory_profiles
+from app.core.member_profiles import (
+    directory_accounts,
+    directory_fields,
+    directory_profiles,
+    excluded_directory_members,
+)
 from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
 from app.core.product_tags import tag_dictionary
-from app.core.workspace import ancestry, related_affiliations, retired_units, units
+from app.core.workspace import ancestry, private_project, related_affiliations, retired_units, units
 from app.dependencies import DB, User
+from app.integrations.identity import identity_client
 from app.outputs.usage import Usage
 from app.outputs.workspace import Removed, Unit, Workspace
 from app.schemas.directory import Membership, State, UnitData
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from tsugite_db.models import AccessLog, Affiliation, Asset, DirectoryTree, Event, LogUnit, Member
 
 router = APIRouter()
@@ -38,9 +44,11 @@ def audit(db, actor, request, action, unit, detail):
 
 
 def roster(db, *, current_groups=False):
-    members = {
-        m.subject: m.username for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
+    accounts = {
+        row.subject: row
+        for row in db.execute(select(Member.subject, Member.username, Member.project, Member.deleted))
     }
+    members = {m.subject: m.username for m in accounts.values() if not m.deleted}
     affiliations = {
         (a.subject, a.unit_id): dict(
             subject=a.subject, unit_id=a.unit_id, leader=a.leader, title=a.title, active=a.active
@@ -50,12 +58,12 @@ def roster(db, *, current_groups=False):
     group_projects = set(projects()) if current_groups else set()
     legacy = [
         (m.subject, m.project)
-        for m in db.scalars(select(Member).where(Member.deleted.is_(False)))
-        if m.project and m.project not in group_projects
+        for m in accounts.values()
+        if not m.deleted and m.project and m.project not in group_projects
     ]
     if local_demo():
         for who, groups in DEMO_GROUPS.items():
-            m = db.get(Member, who)
+            m = accounts.get(who)
             if m and m.deleted:
                 continue
             members.setdefault(who, who)
@@ -71,7 +79,7 @@ def roster(db, *, current_groups=False):
     rows = []
     for data in affiliations.values():
         if data["active"]:
-            m = db.get(Member, data["subject"])
+            m = accounts.get(data["subject"])
             if m and m.deleted:
                 continue
             members.setdefault(data["subject"], data["subject"])
@@ -261,9 +269,8 @@ def federated_members(db, tree, key, known):
     pool = settings().get("pool_id")
     if local_demo() or not pool:
         return []
-    import boto3
 
-    client = boto3.client("cognito-idp")
+    client = identity_client()
     seen = {(r["subject"], r["unit_id"]) for r in known}
     added = []
     retired = retired_units(db)
@@ -287,10 +294,7 @@ def federated_members(db, tree, key, known):
                     if not user.get("Enabled", True):
                         continue
                     sub = next((a["Value"] for a in user["Attributes"] if a["Name"] == "sub"), None)
-                    if not sub or (sub, project) in seen or db.get(Affiliation, (sub, project)):
-                        continue
-                    member = db.get(Member, sub)
-                    if member and member.deleted:
+                    if not sub or (sub, project) in seen:
                         continue
                     seen.add((sub, project))
                     added.append(
@@ -305,7 +309,14 @@ def federated_members(db, tree, key, known):
                 if not page.get("NextToken"):
                     break
                 cursor = {"NextToken": page["NextToken"]}
-    return added
+    deleted, assigned = excluded_directory_members(
+        db, [(row["subject"], row["unit_id"]) for row in added]
+    )
+    return [
+        row
+        for row in added
+        if row["subject"] not in deleted and (row["subject"], row["unit_id"]) not in assigned
+    ]
 
 
 def unit_condition(tree, key):
@@ -341,14 +352,31 @@ def usage(
     def grouped(col):
         return db.execute(select(col, func.count()).where(condition).group_by(col)).all()
 
+    by_api = grouped(AccessLog.asset_id)
+    names = dict(
+        db.execute(select(Asset.id, Asset.name).where(Asset.id.in_([a for a, _ in by_api]))).all()
+    )
     return {
         "unit_id": key,
         "members": scoped,
         "calls": db.scalar(base),
         "errors": db.scalar(base.where(AccessLog.status >= 400)),
         "by_project": [{"project": p, "calls": n} for p, n in grouped(AccessLog.project)],
-        "by_api": [
-            {"asset_id": a, "name": asset.name if (asset := db.get(Asset, a)) else a, "calls": n}
-            for a, n in grouped(AccessLog.asset_id)
-        ],
+        "by_api": [{"asset_id": a, "name": names.get(a, a), "calls": n} for a, n in by_api],
     }
+
+
+def visible(stmt, actor, db=None, unit=""):
+    if unit:
+        tree = units(db)
+        if not manages(actor, tree, unit):
+            raise HTTPException(403, "担当範囲のリーダー権限が必要です")
+        return stmt.where(unit_condition(tree, unit))
+    if actor.admin or actor.auditor:
+        return stmt
+    return stmt.where(
+        or_(
+            AccessLog.owner.in_(actor.owners),
+            AccessLog.project.in_(actor.projects | {private_project(actor.subject)}),
+        )
+    )

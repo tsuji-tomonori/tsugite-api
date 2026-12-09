@@ -107,6 +107,13 @@ class ServerLogRecord(ServerContext, total=False):
     resource: Annotated[
         str | None, "処理対象", "エンドポイント、モデルの役割、または依存ライブラリのロガー名。"
     ]
+    model_duration_ms: Annotated[
+        float, "推論処理時間", "モデルのハンドラーが応答または例外を返すまでのミリ秒。"
+    ]
+    model_compute_gb_seconds: Annotated[
+        float, "推論使用量", "実測秒数にLambda割当メモリのGiBを掛けた計算使用量。"
+    ]
+    prompt_id: Annotated[str, "プロンプト版", "役割とシステム指示のハッシュで識別する版。"]
     model_id: Annotated[str | None, "モデルID", "推論に使用したモデルの識別子。"]
     path_params: Annotated[
         dict[str, str | None],

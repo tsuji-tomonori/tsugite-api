@@ -1,16 +1,15 @@
 """チャットの質問を受け付けて結果を返す。"""
 
-import os
 from threading import Lock
-from uuid import UUID
 
 from app.core import chat_jobs as jobs
 from app.core.catalog import listing
 from app.core.catalog_activity import capture
 from app.core.catalog_visibility import visible_collection
 from app.core.chat_search import NO_MATCH, ask, manual_sources
+from app.core.config import remote_chat_enabled
 from app.dependencies import DB, User
-from app.schemas.chat import ChatGuide, ChatQuestion, ChatReceipt, ChatResult
+from app.schemas.chat import ChatGuide, ChatJobId, ChatQuestion, ChatReceipt, ChatResult
 from app.schemas.errors import domain_errors
 from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException, Request
@@ -26,7 +25,7 @@ def start_chat(data: ChatQuestion, actor: User, db: DB, request: Request):
     question = data.question.strip()
     if len(question) < 2:
         raise HTTPException(422, "質問を入力してください")
-    if os.getenv("CHAT_WORKER"):
+    if remote_chat_enabled():
         try:
             jobs.submit(
                 question,
@@ -64,11 +63,11 @@ def start_chat(data: ChatQuestion, actor: User, db: DB, request: Request):
 @router.get("/chat", responses=domain_errors(404), response_model=ChatResult)
 def chat_result(
     #: チャットの受付識別子
-    job_id: UUID,
+    job_id: ChatJobId,
     actor: User,
     db: DB,
 ):
-    if os.getenv("CHAT_WORKER"):
+    if remote_chat_enabled():
         result = jobs.status(actor.subject, job_id, include_question=True)
     else:
         with _lock:

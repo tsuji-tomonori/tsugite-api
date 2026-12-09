@@ -17,7 +17,9 @@ app = create_asset_app(db, "掲載枠", "掲載SKUと販売チャネルごとの
 
 @app.get("/listings", summary="掲載枠を一覧で取得")
 def list_listings() -> list[Listing]:
-    return db.all(Listing, "SELECT * FROM records ORDER BY listing_id")
+    return db.all(
+        Listing, "SELECT listing_id, channel, seller_sku, visible_days FROM records ORDER BY listing_id"
+    )
 
 
 @app.get(
@@ -26,7 +28,11 @@ def list_listings() -> list[Listing]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(listing_id: str) -> Listing:
-    return db.one(Listing, "SELECT * FROM records WHERE listing_id = ?", listing_id)
+    return db.one(
+        Listing,
+        "SELECT listing_id, channel, seller_sku, visible_days FROM records WHERE listing_id = ?",
+        listing_id,
+    )
 
 
 @app.get("/listing-channels", summary="掲載枠を販売チャネル別に集計")
@@ -40,7 +46,7 @@ def by_channel() -> list[ListingCount]:
 def below_limit(maximum: int = Query(2, description="公開日数の上限")) -> list[Listing]:
     return db.all(
         Listing,
-        "SELECT * FROM records WHERE visible_days <= ? ORDER BY visible_days, listing_id",
+        "SELECT listing_id, channel, seller_sku, visible_days FROM records WHERE visible_days <= ? ORDER BY visible_days, listing_id",
         maximum,
     )
 

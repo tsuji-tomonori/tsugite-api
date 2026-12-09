@@ -57,6 +57,7 @@ def test_completion_limits_tool_choices(monkeypatch):
     complete = Mock(return_value={"action": "catalog", "query": "在庫"})
     monkeypatch.setattr(worker, "complete", complete)
     assert worker.handler({"allowed": ["delete"]}, None) == {}
+    complete.assert_not_called()
     result = worker.handler({"allowed": ["catalog", "delete"], "question": "在庫"}, None)
     assert result == {"action": "catalog", "query": "在庫"}
     complete.assert_called_once()

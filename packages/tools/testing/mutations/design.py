@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "skill-comparison",
+        "回答の根拠が違っても正解にする",
+        "packages/tools/testing/skill_comparison.py",
+        'and answer.get("evidence") == observation',
+        "and True",
+        "packages/tools/tests/test_issue_feedback.py::test_skill_comparison_requires_verdict_and_evidence",
+    ),
+    Mutation(
         "cross-layer-refinement",
         "通知の一時失敗後に再試行しない",
         "packages/tools/design/cross_layer_refinement.py",

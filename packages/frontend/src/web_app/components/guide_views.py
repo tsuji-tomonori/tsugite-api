@@ -7,6 +7,7 @@ from typing import Any
 
 from content.button_style import button_classes
 from content.guide_content import BY_ID, GUIDES, QUICK_STARTS, audiences
+from content.guide_features import FEATURES
 from content.guide_search import search
 from content.input_rules import input_rule
 from js import document
@@ -178,6 +179,15 @@ def article(
                     step_preview(step, number, g.id, examples[step.example])
         t.h2("操作後の確認")
         t.p(g.result)
+        with t.p():
+            t.a("役割別の操作条件と結果を読む", href=f"/guide-reference/{key}.html")
+        for feature in FEATURES.values():
+            if feature.article == key:
+                with t.section():
+                    t.h3(feature.title)
+                    t.p("対象：" + feature.role)
+                    t.p(feature.procedure)
+                    t.p(feature.result)
         allowed = (
             (g.start != "inventory" or user["owners"])
             and (g.start != "inbox" or user["owners"] or user["leads"])

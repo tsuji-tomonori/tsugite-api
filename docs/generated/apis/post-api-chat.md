@@ -6,7 +6,7 @@ POST `/api/chat`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `start_chat_api_chat_post` · [start_chat:25](../../../packages/backend/src/app/apis/discover/chat.py#L25)
+共通 · `start_chat_api_chat_post` · [start_chat:24](../../../packages/backend/src/app/apis/discover/chat.py#L24)
 
 ## 入力
 
@@ -113,7 +113,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 接続先関数の実行（Lambda） | lambda | 実行 | 非同期のチャット処理を開始 | invoke | [submit:91](../../../packages/backend/src/app/core/chat_jobs.py#L91) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -147,6 +148,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.chat_jobs.table`
 - `app.core.chat_search.ask`
 - `app.core.config.local_demo`
+- `app.core.config.remote_chat_enabled`
 - `app.core.config.settings`
 - `app.core.diagnostics.asset_object`
 - `app.core.spec_yaml.load_spec`

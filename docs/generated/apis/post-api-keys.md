@@ -6,7 +6,7 @@ POST `/api/keys`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `issue_api_keys_post` · [issue:85](../../../packages/backend/src/app/apis/consumer/keys.py#L85)
+共通 · `issue_api_keys_post` · [issue:87](../../../packages/backend/src/app/apis/consumer/keys.py#L87)
 
 ## 入力
 
@@ -108,11 +108,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [issue:92](../../../packages/backend/src/app/apis/consumer/keys.py#L92) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [issue:100](../../../packages/backend/src/app/apis/consumer/keys.py#L100) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:117](../../../packages/backend/src/app/apis/consumer/keys.py#L117) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:126](../../../packages/backend/src/app/apis/consumer/keys.py#L126) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [issue:94](../../../packages/backend/src/app/apis/consumer/keys.py#L94) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/organization/directory.py#L26) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:32](../../../packages/backend/src/app/apis/organization/directory.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -123,7 +124,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 

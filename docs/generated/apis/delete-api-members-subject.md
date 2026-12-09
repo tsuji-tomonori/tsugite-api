@@ -93,9 +93,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_admins:29](../../../packages/backend/src/app/core/admin_roles.py#L29) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [forget_profile:51](../../../packages/backend/src/app/core/member_profiles.py#L51) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [forget_profile:49](../../../packages/backend/src/app/core/member_profiles.py#L49) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [forget_profile:54](../../../packages/backend/src/app/core/member_profiles.py#L54) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | C | レコードを追加 | db.add | [forget_profile:72](../../../packages/backend/src/app/core/member_profiles.py#L72) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [forget_profile:70](../../../packages/backend/src/app/core/member_profiles.py#L70) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | U | 指定されたカラムの値を更新 | setattr による属性更新 | [forget_profile:75](../../../packages/backend/src/app/core/member_profiles.py#L75) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | C | レコードを追加 | db.add | [remove_member:293](../../../packages/backend/src/app/apis/organization/members.py#L293) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [remove_member:267](../../../packages/backend/src/app/apis/organization/members.py#L267) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
@@ -109,7 +109,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | D | 利用者を削除 | admin_delete_user | [remove_member:306](../../../packages/backend/src/app/apis/organization/members.py#L306) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の識別子からログイン名を取得 | list_users | [remove_member:277](../../../packages/backend/src/app/apis/organization/members.py#L277) |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | 利用者の登録情報を取得 | admin_get_user | [remove_member:284](../../../packages/backend/src/app/apis/organization/members.py#L284) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -146,6 +146,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.project_ids`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
+- `app.integrations.identity.identity_client`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 - `tsugite_logging.bind_identity`

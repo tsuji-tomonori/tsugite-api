@@ -6,7 +6,7 @@ POST `/api/requests/{key}/{project}/{environment}/{principal}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `decidePersonal` · [decide:34](../../../packages/backend/src/app/apis/provider/decide.py#L34)
+共通 · `decidePersonal` · [decide:30](../../../packages/backend/src/app/apis/provider/decide.py#L30)
 
 ## 入力
 
@@ -161,15 +161,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:49](../../../packages/backend/src/app/apis/provider/decide.py#L49) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:98](../../../packages/backend/src/app/apis/provider/decide.py#L98) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:102](../../../packages/backend/src/app/apis/provider/decide.py#L102) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide:103](../../../packages/backend/src/app/apis/provider/decide.py#L103) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide:108](../../../packages/backend/src/app/apis/provider/decide.py#L108) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide:109](../../../packages/backend/src/app/apis/provider/decide.py#L109) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide:110](../../../packages/backend/src/app/apis/provider/decide.py#L110) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/organization/directory.py#L290) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:45](../../../packages/backend/src/app/apis/provider/decide.py#L45) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:71](../../../packages/backend/src/app/core/grant_decisions.py#L71) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:75](../../../packages/backend/src/app/core/grant_decisions.py#L75) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide_grant:76](../../../packages/backend/src/app/core/grant_decisions.py#L76) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:81](../../../packages/backend/src/app/core/grant_decisions.py#L81) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide_grant:82](../../../packages/backend/src/app/core/grant_decisions.py#L82) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide_grant:83](../../../packages/backend/src/app/core/grant_decisions.py#L83) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:56](../../../packages/backend/src/app/apis/organization/directory.py#L56) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
@@ -179,20 +179,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/organization/directory.py#L292) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:42](../../../packages/backend/src/app/apis/organization/directory.py#L42) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:53](../../../packages/backend/src/app/apis/organization/directory.py#L53) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:74](../../../packages/backend/src/app/apis/organization/directory.py#L74) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:49](../../../packages/backend/src/app/apis/organization/directory.py#L49) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/organization/directory.py#L281) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:288](../../../packages/backend/src/app/apis/organization/directory.py#L288) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -225,6 +222,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.grant_decisions.decide_grant`
+- `app.core.member_profiles.excluded_directory_members`
 - `app.core.offers.can_review`
 - `app.core.publication.assigned`
 - `app.core.publication.reviewable`
@@ -242,6 +241,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.project_ids`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`
+- `app.integrations.identity.identity_client`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 - `tsugite_logging.bind_identity`

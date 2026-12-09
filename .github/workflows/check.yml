@@ -576,6 +576,12 @@ jobs:
       #: フロントエンドの配布物を生成できる。
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
         if: steps.scope.outputs.frontend_build == 'true'
+      #: 分離した二つの作業先で通信を禁止し、フロント配布物の全ファイルを照合する。
+      - name: フロント配布物をオフラインで再生成
+        if: steps.scope.outputs.frontend_build == 'true' || steps.scope.outputs.synth == 'true'
+        run: |
+          sudo unshare --net -- sudo -u "$(id -un)" env "PATH=$PATH" "HOME=$HOME" "UV_CACHE_DIR=$(uv cache dir)" \
+            bash packages/tools/ci/rebuild_frontend.sh
       # 実行準備
       - name: 直近の公開済み翻訳を復元
         env:
@@ -673,6 +679,13 @@ jobs:
           coverage=$(python3 -c 'import sys; from packages.tools.ci.check_coverage import line_coverage; print(format(float(line_coverage(sys.argv[1])), ".2f"))' artifacts/coverage.xml)
           printf '## 行カバレッジ\n\n**%s%%**\n\n[カバレッジXMLを含む成果物](%s)\n' \
             "$coverage" "${COVERAGE_ARTIFACT_URL:?}" >> "$GITHUB_STEP_SUMMARY"
+      #: 開発要件に登録した判定ツールを実行し、未収集・スキップ・違反を検出する。
+      - name: 開発要件ごとの完了条件を検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit
+          uv run --locked --all-packages python -m packages.tools.testing.dev_rules --base "$BASE_SHA"
       #: 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。
       - name: 今回のJUnit・画面証跡から要件別の合否を判定
         if: ${{ !cancelled() }}
@@ -729,6 +742,7 @@ jobs:
             evidence/cross-layer-refinement.md
             evidence/source-pr
             evidence/infra/
+            evidence/dev-rule/
             evidence/requirements.xml
             evidence/screenshots/
             evidence/items/

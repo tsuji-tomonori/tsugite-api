@@ -111,7 +111,7 @@
 | 未使用の部署・プロジェクトを削除する<br>[DELETE `/api/workspace/units/{key}`](../apis/delete-api-workspace-units-key.md) | R | R | — | R | R | — | R/U | C | — | — | R | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}`](../apis/put-api-workspace-units-key.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトの利用を停止または再開する<br>[PUT `/api/workspace/units/{key}/state`](../apis/put-api-workspace-units-key-state.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — |
-| 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | C/R/U/D | C/R/U/D | — | C/R/D | R/U | — | R/U | C | — | — | C/R/D | C/R/U | — | — | — | — | — | — | R | — | — |
+| 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | C/R/U/D | C/R/D | — | C/R/D | R/U | — | R/U | C | — | — | C/R/D | C/R/U | — | — | — | — | — | — | R | — | — |
 | 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | R | R | — | — |
 
 <a id="aws"></a>
@@ -152,7 +152,7 @@
 | 商品ごとの閲覧人数・回数とチャット検索の質問を確認する<br>[GET `/api/catalog-interest`](../apis/get-api-catalog-interest.md) | R | — | — | — | R |
 | カタログのAPIをページ単位で取得する<br>[GET `/api/catalog-page`](../apis/get-api-catalog-page.md) | — | — | — | — | R |
 | チャットの回答を取得する<br>[GET `/api/chat`](../apis/get-api-chat.md) | — | — | — | — | R |
-| チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | — | — | — | R |
+| チャットの質問を受け付ける<br>[POST `/api/chat`](../apis/post-api-chat.md) | — | 実行 | — | — | R |
 | ポータルのログイン設定を取得する<br>[GET `/api/config`](../apis/get-api-config.md) | — | — | — | — | R |
 | API・組織単位のトークン有効期間上限を確認する<br>[GET `/api/credential-limits/{kind}/{key}`](../apis/get-api-credential-limits-kind-key.md) | — | — | — | — | R |
 | API・組織単位のトークン有効期間上限を設定する<br>[PUT `/api/credential-limits/{kind}/{key}`](../apis/put-api-credential-limits-kind-key.md) | — | — | — | — | R |

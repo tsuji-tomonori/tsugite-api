@@ -79,3 +79,79 @@ def test_requires_observed_assertion(tmp_path, capsys):
     for extra in (["--issue", "1"], ["--issue", "1", "target", "other"], ["--issue", "1", "n", "*"]):
         with pytest.raises(SystemExit, match="2"):
             main([*args, *extra])
+
+
+def test_skill_comparison_requires_verdict_and_evidence(tmp_path):
+    """固定課題の成功・未実行・別の失敗を区別し、根拠が違う回答も誤りにする。"""
+    from packages.tools.testing.skill_comparison import examples, score
+
+    cases = list(examples(tmp_path))
+    assert [(case, expected) for case, _, expected, _ in cases] == [
+        ("junit-0", True),
+        ("junit-1", False),
+        ("pr-0", True),
+        ("pr-1", False),
+    ]
+    for _, _, expected, evidence in cases:
+        assert score({"accepted": expected, "evidence": evidence}, expected, evidence)
+        assert not score({"accepted": not expected, "evidence": evidence}, expected, evidence)
+        assert not score({"accepted": expected, "evidence": ""}, expected, evidence)
+        assert not score(None, expected, evidence)
+
+
+def test_skill_comparison_records_paired_trials(tmp_path, monkeypatch):
+    """各課題を同じ予算・シードで比較し、解析不能な回答を誤答として記録する。"""
+    import io
+    import json
+    import sys
+    from unittest.mock import Mock
+
+    from packages.tools.testing import skill_comparison
+
+    monkeypatch.setattr(skill_comparison, "REVISION", "HEAD")
+    output = tmp_path / "trials.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "comparison",
+            "--port",
+            "1",
+            "--model",
+            "fixture",
+            "--weights-sha256",
+            "abc",
+            "--runner-version",
+            "fixture",
+            "--output",
+            str(output),
+        ],
+    )
+    client = Mock()
+    requests = []
+
+    def reply(request, timeout):
+        payload = json.loads(request.data)
+        requests.append(payload)
+        content = '{"accepted":true,"evidence":"success"}' if payload["seed"] == 11 else "?"
+        return io.BytesIO(json.dumps({"choices": [{"message": {"content": content}}]}).encode())
+
+    client.open.side_effect = reply
+    monkeypatch.setattr(skill_comparison, "build_opener", lambda proxy: client)
+    skill_comparison.main()
+    result = json.loads(output.read_text())
+    trials = result["trials"]
+    assert len(trials) == len(requests) == 16
+    assert {(r["case"], r["seed"], r["skills"]) for r in trials} == {
+        (case, seed, enabled)
+        for case in ("junit-0", "junit-1", "pr-0", "pr-1")
+        for seed in (11, 29)
+        for enabled in (False, True)
+    }
+    for index in range(0, len(requests), 2):
+        first, second = requests[index : index + 2]
+        assert first["messages"][1] == second["messages"][1]
+        assert first["messages"][0] != second["messages"][0]
+        assert first["seed"] == second["seed"]
+        assert first["max_tokens"] == second["max_tokens"] == result["max_tokens"]
+    assert [r["case"] for r in trials if r["correct"]] == ["pr-0", "pr-0"]

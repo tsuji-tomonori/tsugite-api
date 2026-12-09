@@ -6,7 +6,7 @@ GET `/api/dashboard`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `dashboard_api_dashboard_get` · [dashboard:22](../../../packages/backend/src/app/apis/consumer/dashboard.py#L22)
+共通 · `dashboard_api_dashboard_get` · [dashboard:21](../../../packages/backend/src/app/apis/consumer/dashboard.py#L21)
 
 ## 入力
 
@@ -68,18 +68,18 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [dashboard:25](../../../packages/backend/src/app/apis/consumer/dashboard.py#L25) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [dashboard:25](../../../packages/backend/src/app/apis/consumer/dashboard.py#L25) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [dashboard:24](../../../packages/backend/src/app/apis/consumer/dashboard.py#L24) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [dashboard:24](../../../packages/backend/src/app/apis/consumer/dashboard.py#L24) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:23](../../../packages/backend/src/app/apis/consumer/dashboard.py#L23) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dashboard:25](../../../packages/backend/src/app/apis/consumer/dashboard.py#L25) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:47](../../../packages/backend/src/app/apis/consumer/dashboard.py#L47) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:22](../../../packages/backend/src/app/apis/consumer/dashboard.py#L22) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dashboard:24](../../../packages/backend/src/app/apis/consumer/dashboard.py#L24) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [dashboard:46](../../../packages/backend/src/app/apis/consumer/dashboard.py#L46) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dashboard:38](../../../packages/backend/src/app/apis/consumer/dashboard.py#L38) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:315](../../../packages/backend/src/app/apis/organization/directory.py#L315) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [dashboard:37](../../../packages/backend/src/app/apis/consumer/dashboard.py#L37) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:326](../../../packages/backend/src/app/apis/organization/directory.py#L326) |
 | [通知](../db/database.md#notices) | notices | R | 検索 | select | [unread:36](../../../packages/backend/src/app/apis/tasks/notifications.py#L36) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -88,14 +88,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.consumer.access_logs.visible`
 - `app.apis.consumer.dashboard.dashboard`
 - `app.apis.organization.directory.manages`
 - `app.apis.organization.directory.unit_condition`
+- `app.apis.organization.directory.visible`
 - `app.apis.tasks.notifications.mailbox`
 - `app.apis.tasks.notifications.unread`
 - `app.apis.tasks.notifications.unread_query`

@@ -2,7 +2,6 @@
 
 import json
 
-import boto3
 from app.core.admin_roles import assigned_admins, save_admins
 from app.core.auth import DEMO_GROUPS
 from app.core.config import local_demo, settings
@@ -17,6 +16,7 @@ from app.core.member_profiles import (
 )
 from app.core.workspace import configured_projects, retired_units, units
 from app.dependencies import DB, User
+from app.integrations.identity import identity_client
 from app.outputs.common import Deleted
 from app.outputs.members import MemberPage, Person
 from app.schemas.errors import domain_errors
@@ -62,7 +62,7 @@ def portal_admins(db):
         return assigned
     if local_demo():
         return {key for key, groups in DEMO_GROUPS.items() if "admin" in groups}
-    client = boto3.client("cognito-idp")
+    client = identity_client()
     subjects = set()
     params = {"UserPoolId": pool(), "GroupName": "admin"}
     try:
@@ -125,7 +125,7 @@ def list_members(
         rows = rows[:limit]
     else:
         try:
-            idp = boto3.client("cognito-idp")
+            idp = identity_client()
             selector = (
                 {"Filter": "sub = " + json.dumps(subject_id)}
                 if subject_id
@@ -178,7 +178,7 @@ def list_members(
 
 def undo_invitation(username):
     try:
-        idp = boto3.client("cognito-idp")
+        idp = identity_client()
         #: 利用者・グループの管理（Cognitoユーザープール） / 招待に失敗した利用者を削除
         idp.admin_delete_user(UserPoolId=pool(), Username=username)
     except (BotoCoreError, ClientError) as exc:
@@ -204,7 +204,7 @@ def invite(data: Invitation, request: Request, actor: User, db: DB):
         raise HTTPException(409, "登録済みです")
     subject = new_id()
     if not local_demo():
-        idp = boto3.client("cognito-idp")
+        idp = identity_client()
         try:
             #: 利用者・グループの管理（Cognitoユーザープール） / 利用者を作成
             user = idp.admin_create_user(
@@ -266,7 +266,7 @@ def remove_member(
         raise HTTPException(409, "自分自身は削除できません")
     row = db.get(Member, subject)
     username = row.username if row else subject
-    idp = None if local_demo() else boto3.client("cognito-idp")
+    idp = None if local_demo() else identity_client()
     if idp is None:
         if not row and (subject != username or subject not in DEMO_GROUPS):
             raise HTTPException(404)

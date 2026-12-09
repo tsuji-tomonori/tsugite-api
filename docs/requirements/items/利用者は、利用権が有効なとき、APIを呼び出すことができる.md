@@ -46,6 +46,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+- 公開操作 `portal/issue_api_keys_post` → `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_invocation_reference_rule_covers_boundaries_and_isolates_environments`
@@ -68,6 +70,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 認証に成功しただけで対象環境へ転送する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：権限照会と組織名簿を一括取得するため、従来キーで呼び出せる範囲を照合する。
 
 - 2026-12-08 AC-01 最初の認可に成功した後でも、転送前の最終確認までに確定した利用権取消を反映する。
 - 2026-12-08 規則変更なし：商品呼出Cedarの過剰許可・不足許可をrequest・期待値・実値で保存し、同じ配布物へ再生する。未登録操作と未分類式は全称照合前に拒否する。

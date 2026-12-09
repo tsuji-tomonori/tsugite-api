@@ -17,7 +17,9 @@ app = create_asset_app(db, "梱包箱規格", "梱包箱の材質と寸法区分
 
 @app.get("/cartons", summary="梱包箱規格を一覧で取得")
 def list_cartons() -> list[Carton]:
-    return db.all(Carton, "SELECT * FROM records ORDER BY carton_code")
+    return db.all(
+        Carton, "SELECT carton_code, material, size_grade, load_kg FROM records ORDER BY carton_code"
+    )
 
 
 @app.get(
@@ -26,7 +28,11 @@ def list_cartons() -> list[Carton]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(carton_code: str) -> Carton:
-    return db.one(Carton, "SELECT * FROM records WHERE carton_code = ?", carton_code)
+    return db.one(
+        Carton,
+        "SELECT carton_code, material, size_grade, load_kg FROM records WHERE carton_code = ?",
+        carton_code,
+    )
 
 
 @app.get("/carton-materials", summary="梱包箱規格を材質別に集計")
@@ -40,7 +46,9 @@ def by_material() -> list[CartonCount]:
 @app.get("/light-duty-cartons", summary="耐荷重キログラムが指定値以下の梱包箱規格を取得")
 def below_limit(maximum: int = Query(3, description="耐荷重キログラムの上限")) -> list[Carton]:
     return db.all(
-        Carton, "SELECT * FROM records WHERE load_kg <= ? ORDER BY load_kg, carton_code", maximum
+        Carton,
+        "SELECT carton_code, material, size_grade, load_kg FROM records WHERE load_kg <= ? ORDER BY load_kg, carton_code",
+        maximum,
     )
 
 

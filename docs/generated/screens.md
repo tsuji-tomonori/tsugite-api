@@ -7,10 +7,10 @@
 ## フロントエンドのソースの読み方
 
 1. [配信HTML](../../packages/frontend/public/index.html) が `/vendor/pyscript/core.js` を読み込み、`/pyscript.json` を使って [Pythonの入口](../../packages/frontend/src/web_app/app.py)（配信時は `/app.py`）を起動します。入口はファイル末尾から読みます。
-2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L84)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
-3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L109)をたどれます。
+2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L91)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
+3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L116)をたどれます。
 
-ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L147)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
+ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L172)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
 
 各画面の表は入力欄ID・URL・APIクライアントの応答・その他の代入式から、ブラウザの共有辞書 `ctx` のキーと、その値を描く部品へ順に読めます。入れ子の更新は最上位のキーにまとめます。「代入」と部品名から根拠の行を開けます。APIのHTTPメソッドとパスは[画面とAPIの対応表](apis/screen-usage.md)を参照してください。
 
@@ -110,7 +110,7 @@
 | --- | --- | --- |
 | `状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L128) | `api_list_origin` | [runtime.portal_shell.section_links](../../packages/frontend/src/web_app/runtime/portal_shell.py#L83) |
 | `応答 apis.access.limits()、状態 detail、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L90) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L111)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
-| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L76)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L87) | `detail` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.api_docs.view](../../packages/frontend/src/web_app/components/api_docs.py#L688)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L208)<br>[components.listing_detail.docs_actions](../../packages/frontend/src/web_app/components/listing_detail.py#L159)<br>[components.page_heading.page_heading](../../packages/frontend/src/web_app/components/page_heading.py#L12)<br>[components.product_views.publication_progress](../../packages/frontend/src/web_app/components/product_views.py#L100)<br>[components.product_views.release_history](../../packages/frontend/src/web_app/components/product_views.py#L420)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L69)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L42) |
+| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L76)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L87) | `detail` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L269)<br>[components.api_docs.view](../../packages/frontend/src/web_app/components/api_docs.py#L689)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L57)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L34)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L208)<br>[components.listing_detail.docs_actions](../../packages/frontend/src/web_app/components/listing_detail.py#L159)<br>[components.page_heading.page_heading](../../packages/frontend/src/web_app/components/page_heading.py#L12)<br>[components.product_views.publication_progress](../../packages/frontend/src/web_app/components/product_views.py#L100)<br>[components.product_views.release_history](../../packages/frontend/src/web_app/components/product_views.py#L420)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L69)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L42) |
 | `入力 op-person、状態 detail` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L40) | `edit_operations` | [components.operation_views.provider_view](../../packages/frontend/src/web_app/components/operation_views.py#L66) |
 | `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L30) | `keep_form` | 表示先未特定 |
 | `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L78) | `keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L93)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L270) |
@@ -191,9 +191,9 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L28) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
-| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L74) |
-| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L142)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
+| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L29) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
+| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L30) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L75) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L111)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L115)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L143)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L152) |
 
 <a name="screen-guide/"></a>
 
@@ -1275,3 +1275,263 @@
 | --- | --- | --- |
 | `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L150)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
 | `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+
+## 受入条件別の操作ガイドと画面試験
+
+業務条件は記事から開ける操作説明に掲載します。試験の根拠が条件に直接ある場合と、要件単位の場合を区別しています。
+
+| 受入条件 | ガイド | 対応する業務画面試験 |
+| --- | --- | --- |
+| REQ-001/AC-01 | `/guide-reference/credential.html#REQ-001-AC-01`（要件単位の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-001/AC-02 | `/guide-reference/credential.html#REQ-001-AC-02`（要件単位の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-001/AC-03 | `/guide-reference/credential.html#REQ-001-AC-03`（要件単位の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-002/AC-01 | `/guide-reference/review.html#REQ-002-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-003/AC-01 | `/guide-reference/audit.html#REQ-003-AC-01`（要件単位の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-003/AC-02 | `/guide-reference/audit.html#REQ-003-AC-02`（条件別の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-004/AC-01 | `/guide-reference/suspend.html#REQ-004-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-005/AC-01 | `/guide-reference/organization.html#REQ-005-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-006/AC-01 | `/guide-reference/credential.html#REQ-006-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-007/AC-01 | `/guide-reference/invoke.html#REQ-007-AC-01`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-007/AC-03 | `/guide-reference/invoke.html#REQ-007-AC-03`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-007/AC-02 | `/guide-reference/invoke.html#REQ-007-AC-02`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-008/AC-01 | `/guide-reference/apply.html#REQ-008-AC-01`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-02 | `/guide-reference/apply.html#REQ-008-AC-02`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-03 | `/guide-reference/apply.html#REQ-008-AC-03`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-04 | `/guide-reference/apply.html#REQ-008-AC-04`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-009/AC-01 | `/guide-reference/invoke.html#REQ-009-AC-01`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
+| REQ-009/AC-02 | `/guide-reference/invoke.html#REQ-009-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
+| REQ-009/AC-03 | `/guide-reference/invoke.html#REQ-009-AC-03`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
+| REQ-009/AC-04 | `/guide-reference/invoke.html#REQ-009-AC-04`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
+| REQ-009/AC-05 | `/guide-reference/invoke.html#REQ-009-AC-05`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-009/AC-06 | `/guide-reference/invoke.html#REQ-009-AC-06`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-010/AC-01 | `/guide-reference/keys.html#REQ-010-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-010/AC-02 | `/guide-reference/keys.html#REQ-010-AC-02`（要件単位の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-011/AC-01 | `/guide-reference/credential.html#REQ-011-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-012/AC-01 | `/guide-reference/logs.html#REQ-012-AC-01`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-013/AC-01 | `/guide-reference/credential.html#REQ-013-AC-01`（条件別の試験） | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
+| REQ-014/AC-01 | `/guide-reference/apply.html#REQ-014-AC-01`（要件単位の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-015/AC-01 | `/guide-reference/apply.html#REQ-015-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-016/AC-01 | `/guide-reference/apply.html#REQ-016-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-016/AC-02 | `/guide-reference/apply.html#REQ-016-AC-02`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-017/AC-01 | `/guide-reference/apply.html#REQ-017-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-018/AC-01 | `/guide-reference/credential.html#REQ-018-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-018/AC-02 | `/guide-reference/credential.html#REQ-018-AC-02`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-019/AC-01 | `/guide-reference/organization.html#REQ-019-AC-01`（条件別の試験） | [`test_consumer_project_directory`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-020/AC-01 | `/guide-reference/member.html#REQ-020-AC-01`（要件単位の試験） | [`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
+| REQ-020/AC-02 | `/guide-reference/member.html#REQ-020-AC-02`（条件別の試験） | [`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
+| REQ-021/AC-01 | `/guide-reference/audit.html#REQ-021-AC-01`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-021/AC-02 | `/guide-reference/audit.html#REQ-021-AC-02`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-021/AC-03 | `/guide-reference/audit.html#REQ-021-AC-03`（条件別の試験） | [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-022/AC-01 | `/guide-reference/apply.html#REQ-022-AC-01`（条件別の試験） | [`test_monthly_latency_view`](../../tests/e2e/browser/test_monthly_latency.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)、[`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-02 | `/guide-reference/apply.html#REQ-022-AC-02`（条件別の試験） | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-03 | `/guide-reference/apply.html#REQ-022-AC-03`（条件別の試験） | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-022/AC-04 | `/guide-reference/apply.html#REQ-022-AC-04`（条件別の試験） | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
+| REQ-023/AC-01 | `/guide-reference/apply.html#REQ-023-AC-01`（条件別の試験） | [`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-023/AC-02 | `/guide-reference/apply.html#REQ-023-AC-02`（条件別の試験） | [`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py)、[`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-01 | `/guide-reference/apply.html#REQ-024-AC-01`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-02 | `/guide-reference/apply.html#REQ-024-AC-02`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-03 | `/guide-reference/apply.html#REQ-024-AC-03`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-04 | `/guide-reference/apply.html#REQ-024-AC-04`（条件別の試験） | [`test_project_header_scroll`](../../tests/e2e/browser/test_layout.py)、[`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-05 | `/guide-reference/apply.html#REQ-024-AC-05`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py)、[`test_required_label_colors`](../../tests/e2e/browser/test_rendered_input_labels.py) |
+| REQ-024/AC-06 | `/guide-reference/apply.html#REQ-024-AC-06`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_table_action_clearance`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-07 | `/guide-reference/apply.html#REQ-024-AC-07`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-08 | `/guide-reference/apply.html#REQ-024-AC-08`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-09 | `/guide-reference/apply.html#REQ-024-AC-09`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-024/AC-10 | `/guide-reference/apply.html#REQ-024-AC-10`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-025/AC-01 | `/guide-reference/member.html#REQ-025-AC-01`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-025/AC-02 | `/guide-reference/member.html#REQ-025-AC-02`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-025/AC-03 | `/guide-reference/member.html#REQ-025-AC-03`（要件単位の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-026/AC-01 | `/guide-reference/member.html#REQ-026-AC-01`（条件別の試験） | [`test_mfa_registration_codes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-01 | `/guide-reference/invoke.html#REQ-027-AC-01`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-11 | `/guide-reference/invoke.html#REQ-027-AC-11`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-12 | `/guide-reference/invoke.html#REQ-027-AC-12`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-13 | `/guide-reference/invoke.html#REQ-027-AC-13`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-027/AC-14 | `/guide-reference/invoke.html#REQ-027-AC-14`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-01 | `/guide-reference/metrics.html#REQ-028-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（要件単位の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（要件単位の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（要件単位の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-029/AC-01 | `/guide-reference/status.html#REQ-029-AC-01`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-029/AC-02 | `/guide-reference/status.html#REQ-029-AC-02`（条件別の試験） | [`test_reapply_shortcut`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-030/AC-01 | `/guide-reference/status.html#REQ-030-AC-01`（要件単位の試験） | [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-031/AC-01 | `/guide-reference/invoke.html#REQ-031-AC-01`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-032/AC-01 | `/guide-reference/edit.html#REQ-032-AC-01`（条件別の試験） | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-032/AC-02 | `/guide-reference/edit.html#REQ-032-AC-02`（条件別の試験） | [`test_migrate_to_new_version`](../../tests/e2e/browser/test_version_migration.py) |
+| REQ-033/AC-01 | `/guide-reference/apply.html#REQ-033-AC-01`（要件単位の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-02 | `/guide-reference/apply.html#REQ-033-AC-02`（要件単位の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-03 | `/guide-reference/apply.html#REQ-033-AC-03`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-04 | `/guide-reference/apply.html#REQ-033-AC-04`（要件単位の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-034/AC-01 | `/guide-reference/apply.html#REQ-034-AC-01`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-034/AC-03 | `/guide-reference/apply.html#REQ-034-AC-03`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-034/AC-02 | `/guide-reference/apply.html#REQ-034-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
+| REQ-035/AC-01 | `/guide-reference/apply.html#REQ-035-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
+| REQ-036/AC-01 | `/guide-reference/apply.html#REQ-036-AC-01`（要件単位の試験） | [`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
+| REQ-037/AC-01 | `/guide-reference/credential.html#REQ-037-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
+| REQ-038/AC-01 | `/guide-reference/apply.html#REQ-038-AC-01`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-038/AC-02 | `/guide-reference/apply.html#REQ-038-AC-02`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-039/AC-01 | `/guide-reference/logs.html#REQ-039-AC-01`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-040/AC-01 | `/guide-reference/publish.html#REQ-040-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-040/AC-02 | `/guide-reference/publish.html#REQ-040-AC-02`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-040/AC-03 | `/guide-reference/publish.html#REQ-040-AC-03`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-040/AC-04 | `/guide-reference/publish.html#REQ-040-AC-04`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-041/AC-01 | `/guide-reference/limits.html#REQ-041-AC-01`（条件別の試験） | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-042/AC-01 | `/guide-reference/publish.html#REQ-042-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-043/AC-02 | `/guide-reference/alerts.html#REQ-043-AC-02`（条件別の試験） | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |
+| REQ-044/AC-01 | `/guide-reference/visibility.html#REQ-044-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-045/AC-01 | `/guide-reference/rotate.html#REQ-045-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-046/AC-01 | `/guide-reference/review.html#REQ-046-AC-01`（条件別の試験） | [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-047/AC-01 | `/guide-reference/review.html#REQ-047-AC-01`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-047/AC-02 | `/guide-reference/review.html#REQ-047-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-047/AC-03 | `/guide-reference/review.html#REQ-047-AC-03`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-048/AC-01 | `/guide-reference/operations.html#REQ-048-AC-01`（条件別の試験） | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
+| REQ-049/AC-01 | `/guide-reference/status.html#REQ-049-AC-01`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-050/AC-01 | `/guide-reference/edit.html#REQ-050-AC-01`（要件単位の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-050/AC-02 | `/guide-reference/edit.html#REQ-050-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-050/AC-03 | `/guide-reference/edit.html#REQ-050-AC-03`（要件単位の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-050/AC-04 | `/guide-reference/edit.html#REQ-050-AC-04`（条件別の試験） | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-051/AC-01 | `/guide-reference/visibility.html#REQ-051-AC-01`（要件単位の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-051/AC-02 | `/guide-reference/visibility.html#REQ-051-AC-02`（要件単位の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-052/AC-01 | `/guide-reference/edit.html#REQ-052-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（要件単位の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-055/AC-02 | `/guide-reference/visibility.html#REQ-055-AC-02`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-056/AC-01 | `/guide-reference/audit.html#REQ-056-AC-01`（要件単位の試験） | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-056/AC-02 | `/guide-reference/audit.html#REQ-056-AC-02`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-056/AC-03 | `/guide-reference/audit.html#REQ-056-AC-03`（条件別の試験） | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py) |
+| REQ-057/AC-01 | `/guide-reference/audit.html#REQ-057-AC-01`（要件単位の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-057/AC-02 | `/guide-reference/audit.html#REQ-057-AC-02`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-058/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-02 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-03 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-04 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-05 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-06 | 運用・基盤 | 直接の参照なし |
+| REQ-058/AC-07 | 運用・基盤 | 直接の参照なし |
+| REQ-059/AC-01 | `/guide-reference/suspend.html#REQ-059-AC-01`（条件別の試験） | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-060/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（要件単位の試験） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
+| REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（要件単位の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（要件単位の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（要件単位の試験） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-064/AC-02 | `/guide-reference/organization.html#REQ-064-AC-02`（要件単位の試験） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-065/AC-01 | `/guide-reference/review.html#REQ-065-AC-01`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-04 | `/guide-reference/review.html#REQ-065-AC-04`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-02 | `/guide-reference/review.html#REQ-065-AC-02`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-03 | `/guide-reference/review.html#REQ-065-AC-03`（要件単位の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-066/AC-01 | `/guide-reference/member.html#REQ-066-AC-01`（条件別の試験） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
+| REQ-066/AC-02 | `/guide-reference/member.html#REQ-066-AC-02`（要件単位の試験） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
+| REQ-067/AC-01 | `/guide-reference/notice.html#REQ-067-AC-01`（要件単位の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
+| REQ-068/AC-01 | `/guide-reference/organization.html#REQ-068-AC-01`（要件単位の試験） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-01 | `/guide-reference/organization.html#REQ-069-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（要件単位の試験） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（要件単位の試験） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（要件単位の試験） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（要件単位の試験） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-071/AC-01 | `/guide-reference/organization.html#REQ-071-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-072/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-073/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-073/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-074/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-075/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-076/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-077/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-078/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-079/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-080/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-080/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-081/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-083/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-084/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-09 | 開発工程・配備 | 直接の参照なし |
+| REQ-085/AC-10 | 開発工程・配備 | 直接の参照なし |
+| REQ-086/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-086/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-087/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-088/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-088/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-04 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-05 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-06 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-07 | 開発工程・配備 | 直接の参照なし |
+| REQ-089/AC-08 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-01 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-02 | 開発工程・配備 | 直接の参照なし |
+| REQ-090/AC-03 | 開発工程・配備 | 直接の参照なし |
+| REQ-091/AC-01 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-02 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-03 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-04 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-05 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-06 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-07 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-08 | `/guide-reference/metrics.html#REQ-091-AC-08`（条件別の試験） | [`test_monthly_latency_view`](../../tests/e2e/browser/test_monthly_latency.py) |
+| REQ-091/AC-09 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-10 | 運用・基盤 | 直接の参照なし |
+| REQ-091/AC-11 | 運用・基盤 | 直接の参照なし |
+| REQ-092/AC-01 | `/guide-reference/edit.html#REQ-092-AC-01`（条件別の試験） | [`test_editor_keeps_input_on_error_and_session_expiry`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-092/AC-02 | `/guide-reference/edit.html#REQ-092-AC-02`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-092/AC-03 | `/guide-reference/edit.html#REQ-092-AC-03`（要件単位の試験） | [`test_editor_keeps_input_on_error_and_session_expiry`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-093/AC-01 | `/guide-reference/apply.html#REQ-093-AC-01`（条件別の試験） | [`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
+| REQ-093/AC-02 | `/guide-reference/apply.html#REQ-093-AC-02`（条件別の試験） | [`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
+| REQ-094/AC-01 | `/guide-reference/status.html#REQ-094-AC-01`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-02 | `/guide-reference/status.html#REQ-094-AC-02`（要件単位の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-03 | `/guide-reference/status.html#REQ-094-AC-03`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-04 | `/guide-reference/status.html#REQ-094-AC-04`（要件単位の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-05 | `/guide-reference/status.html#REQ-094-AC-05`（要件単位の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-06 | `/guide-reference/status.html#REQ-094-AC-06`（要件単位の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-07 | `/guide-reference/status.html#REQ-094-AC-07`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-08 | `/guide-reference/status.html#REQ-094-AC-08`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-09 | `/guide-reference/status.html#REQ-094-AC-09`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-10 | `/guide-reference/status.html#REQ-094-AC-10`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-098/AC-01 | `/guide-reference/status.html#REQ-098-AC-01`（条件別の試験） | [`test_cancel_creation`](../../tests/e2e/browser/test_cancel_creation.py) |
+| REQ-106/AC-01 | `/guide-reference/review.html#REQ-106-AC-01`（要件単位の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-106/AC-02 | `/guide-reference/review.html#REQ-106-AC-02`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-106/AC-03 | `/guide-reference/review.html#REQ-106-AC-03`（要件単位の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-107/AC-01 | `/guide-reference/invoke.html#REQ-107-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-107/AC-02 | `/guide-reference/invoke.html#REQ-107-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
+| REQ-115/AC-01 | `/guide-reference/publish.html#REQ-115-AC-01`（条件別の試験） | [`test_product_description_round_trip`](../../tests/e2e/browser/test_description.py) |

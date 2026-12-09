@@ -19,7 +19,7 @@ app = create_asset_app(
 
 @app.get("/holds", summary="店頭取り置きを一覧で取得")
 def list_holds() -> list[Hold]:
-    return db.all(Hold, "SELECT * FROM records ORDER BY hold_id")
+    return db.all(Hold, "SELECT hold_id, counter, pickup_code, days_left FROM records ORDER BY hold_id")
 
 
 @app.get(
@@ -28,7 +28,9 @@ def list_holds() -> list[Hold]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(hold_id: str) -> Hold:
-    return db.one(Hold, "SELECT * FROM records WHERE hold_id = ?", hold_id)
+    return db.one(
+        Hold, "SELECT hold_id, counter, pickup_code, days_left FROM records WHERE hold_id = ?", hold_id
+    )
 
 
 @app.get("/pickup-counters", summary="店頭取り置きを受取窓口別に集計")
@@ -41,7 +43,9 @@ def by_counter() -> list[HoldCount]:
 @app.get("/expiring-holds", summary="保管残日数が指定値以下の店頭取り置きを取得")
 def below_limit(maximum: int = Query(1, description="保管残日数の上限")) -> list[Hold]:
     return db.all(
-        Hold, "SELECT * FROM records WHERE days_left <= ? ORDER BY days_left, hold_id", maximum
+        Hold,
+        "SELECT hold_id, counter, pickup_code, days_left FROM records WHERE days_left <= ? ORDER BY days_left, hold_id",
+        maximum,
     )
 
 

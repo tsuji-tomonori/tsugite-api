@@ -72,7 +72,7 @@ def install_request_logs(app):
                         actor = await run_in_threadpool(identify, token)
                     except Exception:
                         # 任意の認証情報を照合できなくても、元の応答を返す。
-                        pass
+                        actor_id = None
                     else:
                         actor_id, trace_id = actor.subject, actor.trace_id
             emit(

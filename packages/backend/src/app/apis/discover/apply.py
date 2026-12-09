@@ -2,8 +2,9 @@
 
 from app.core.catalog import event, record, right_id
 from app.core.diagnostics import asset_object
+from app.core.grant_decisions import initialize_grant
 from app.core.offers import submission
-from app.core.workspace import allowed_audience, policy, private_project, stopped
+from app.core.workspace import allowed_audience, private_project, stopped
 from app.dependencies import DB, User
 from app.schemas.catalog.access import Apply, Right
 from app.schemas.errors import domain_errors
@@ -60,24 +61,9 @@ def apply(
     with db.no_autoflush:
         if db.scalar(guard) is None:
             raise HTTPException(409, "利用条件が変更されました。再読み込みしてください")
-    grant.status = "pending"
-    grant.subject = actor.subject if data.personal else None
-    grant.applicant = actor.subject
-    grant.decision_note = None
-    grant.reason = data.reason
+    note = initialize_grant(grant, asset, actor, data, route)
     event(db, request, actor, asset, "apply", data.project, data.environment, data.reason)
-    rules = policy(asset)
-    if (
-        route == "auto"
-        or route == "legacy"
-        and (
-            actor.departments.intersection(rules.get("auto_departments", []))
-            or actor.titles.intersection(rules.get("auto_titles", []))
-        )
-    ):
-        grant.status = "approved"
-        note = "提供者の自動承認条件に一致"
-        grant.decision_note = note
+    if note:
         event(db, request, actor, asset, "approve", data.project, data.environment, note)
     db.commit()
     return grant

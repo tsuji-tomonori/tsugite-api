@@ -126,16 +126,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [key_assets:68](../../../packages/backend/src/app/apis/consumer/keys.py#L68) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [credential_assets:70](../../../packages/backend/src/app/apis/consumer/keys.py#L70) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 主キーで取得 | db.get | [federated_members:290](../../../packages/backend/src/app/apis/organization/directory.py#L290) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:56](../../../packages/backend/src/app/apis/organization/directory.py#L56) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:167](../../../packages/backend/src/app/apis/consumer/credentials.py#L167) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [issue:142](../../../packages/backend/src/app/apis/consumer/credentials.py#L142) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [key_assets:76](../../../packages/backend/src/app/apis/consumer/keys.py#L76) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:168](../../../packages/backend/src/app/apis/consumer/credentials.py#L168) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [credential_assets:78](../../../packages/backend/src/app/apis/consumer/keys.py#L78) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:26](../../../packages/backend/src/app/apis/organization/directory.py#L26) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:32](../../../packages/backend/src/app/apis/organization/directory.py#L32) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
@@ -148,20 +147,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [federated_members:292](../../../packages/backend/src/app/apis/organization/directory.py#L292) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:42](../../../packages/backend/src/app/apis/organization/directory.py#L42) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:53](../../../packages/backend/src/app/apis/organization/directory.py#L53) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [roster:74](../../../packages/backend/src/app/apis/organization/directory.py#L74) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:49](../../../packages/backend/src/app/apis/organization/directory.py#L49) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:281](../../../packages/backend/src/app/apis/organization/directory.py#L281) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:288](../../../packages/backend/src/app/apis/organization/directory.py#L288) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -170,7 +166,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.consumer.credentials.mint`
 - `app.apis.consumer.credentials.secret_for`
 - `app.apis.consumer.credentials.unavailable`
-- `app.apis.consumer.keys.key_assets`
+- `app.apis.consumer.keys.credential_assets`
 - `app.apis.consumer.keys.metadata`
 - `app.apis.organization.directory.audit`
 - `app.apis.organization.directory.federated_members`
@@ -197,8 +193,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.auth.keyset`
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
-- `app.core.catalog.asset_tags`
-- `app.core.catalog.listing`
 - `app.core.catalog.record`
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
@@ -211,6 +205,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.credential_policy.unit_bounds`
 - `app.core.diagnostics.asset_object`
 - `app.core.member_profiles.directory_profiles`
+- `app.core.member_profiles.excluded_directory_members`
 - `app.core.openapi.path_items`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.allowed_audience`
@@ -223,6 +218,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.retired_units`
 - `app.core.workspace.stopped`
 - `app.core.workspace.units`
+- `app.integrations.identity.identity_client`
 - `tsugite_db.session.engine`
 - `tsugite_db.session.session`
 - `tsugite_logging.bind_identity`

@@ -74,7 +74,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | 実行 | 更新資格を検証してアクセストークンを取得 | initiate_auth | [open_browser_session:34](../../../packages/backend/src/app/apis/organization/browser_session.py#L34) |
-| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:69](../../../packages/backend/src/app/core/config.py#L69) |
+| 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
@@ -85,6 +85,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.browser_session.binding`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.integrations.identity.identity_client`
 - `tsugite_logging.bind_identity`
 - `tsugite_logging.resource_id`
 - `tsugite_logging.session_id`

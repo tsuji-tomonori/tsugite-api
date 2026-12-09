@@ -84,6 +84,10 @@ for merge in $commits; do
   grep -Fxq "対象コミット　\`$head\`" "$snapshot/report.md"
   test -s "$snapshot/requirements.xml"
   test -d "$snapshot/items"
+  if git cat-file -e "$merge:dev-rule/DEV-001.md" 2>/dev/null; then
+    grep -Fxq "検証コミット　\`$head\`" "$snapshot/dev-rule/results.md"
+    test -s "$snapshot/dev-rule/results.xml"
+  fi
   # Git にはテスト結果を保存する。監査・アクセスログの原文は Verify 成果物で参照する。
   python3 - "$snapshot/items" <<'PYTHON'
 from pathlib import Path

@@ -55,7 +55,14 @@ ctx: dict[str, Any] = {
 
 
 INITIAL_STATE = deepcopy(ctx)
-client.viewer = lambda: (ctx.get("me") or {}).get("subject")
+
+
+def viewer() -> str | None:
+    """画面の追跡ログに付ける利用者を取得する。"""
+    return (ctx.get("me") or {}).get("subject")
+
+
+client.viewer = viewer
 
 
 def value(name: str) -> str:

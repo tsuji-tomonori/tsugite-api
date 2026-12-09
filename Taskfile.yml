@@ -154,7 +154,11 @@ tasks:
     cmds:
       - '{{.RUN}} python -m packages.tools.ci.ci_coverage_parts packages/*/tests'
       - '{{.RUN}} python -m packages.tools.ci.unit_coverage'
+  test:architecture:setup:
+    desc: JavaScriptの構文検査に使う固定版の依存を導入
+    cmds: ['npm ci --prefix tests/architecture/frontend --ignore-scripts --no-audit']
   test:architecture:
+    deps: [test:architecture:setup]
     desc: 全層の依存・文書規則と規則自体のテストを実行
     cmds: ['{{.RUN}} pytest -q tests/architecture {{.CLI_ARGS}}']
   test:frontend:
@@ -204,6 +208,7 @@ tasks:
         export AWS_EMULATOR_BINARY="${AWS_EMULATOR_BINARY:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/tsugite-aws-emulator/opt/aws-emulator/bin/aws-emulator}"
         {{.RUN}} python packages/tools/testing/emulator_e2e.py --junitxml=artifacts/aws-emulator.xml {{.CLI_ARGS}}
   test:
+    deps: [test:architecture:setup]
     desc: 全パッケージとブラウザーのテスト結果を保存
     cmds:
       - '{{.RUN}} pytest -q --cov --cov-config=pyproject.toml --junitxml=artifacts/junit.xml --given-md=artifacts/scenarios.md --given-html=artifacts/scenarios.html {{.CLI_ARGS}}'

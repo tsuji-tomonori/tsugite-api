@@ -103,6 +103,8 @@ def set_task_assignee(data: TaskAssignment, request: Request, actor: User, db: D
         db, actor, data.kind, data.key, data.node, data.revision
     )
     assignments = state.setdefault("assignments", {})
+    if not isinstance(assignments, dict):
+        raise HTTPException(409, "審査の担当情報を読み込めません")
     key = str(data.node)
     if stage.get("subject") == data.subject:
         return TaskStage(**stage)

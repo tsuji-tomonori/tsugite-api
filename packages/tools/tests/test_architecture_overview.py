@@ -7,6 +7,8 @@ from aws_cdk import App
 from aws_cdk.assertions import Template
 
 from packages.infra.src.stack import CatalogStack
+
+# CDKの配布物を用意するpytestフィクスチャとして登録する。
 from packages.infra.tests.conftest import cdk_test_assets  # noqa: F401
 from packages.tools.design.architecture_overview import render
 from packages.tools.design.infrastructure import settings

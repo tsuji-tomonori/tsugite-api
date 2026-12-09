@@ -17,7 +17,10 @@ app = create_asset_app(db, "セット構成", "販売セットに含める構成
 
 @app.get("/bundles", summary="セット構成を一覧で取得")
 def list_bundles() -> list[Bundle]:
-    return db.all(Bundle, "SELECT * FROM records ORDER BY bundle_code")
+    return db.all(
+        Bundle,
+        "SELECT bundle_code, series, component_sku, piece_count FROM records ORDER BY bundle_code",
+    )
 
 
 @app.get(
@@ -26,7 +29,11 @@ def list_bundles() -> list[Bundle]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(bundle_code: str) -> Bundle:
-    return db.one(Bundle, "SELECT * FROM records WHERE bundle_code = ?", bundle_code)
+    return db.one(
+        Bundle,
+        "SELECT bundle_code, series, component_sku, piece_count FROM records WHERE bundle_code = ?",
+        bundle_code,
+    )
 
 
 @app.get("/bundle-series", summary="セット構成をシリーズ別に集計")
@@ -39,7 +46,9 @@ def by_series() -> list[BundleCount]:
 @app.get("/compact-bundles", summary="同梱点数が指定値以下のセット構成を取得")
 def below_limit(maximum: int = Query(3, description="同梱点数の上限")) -> list[Bundle]:
     return db.all(
-        Bundle, "SELECT * FROM records WHERE piece_count <= ? ORDER BY piece_count, bundle_code", maximum
+        Bundle,
+        "SELECT bundle_code, series, component_sku, piece_count FROM records WHERE piece_count <= ? ORDER BY piece_count, bundle_code",
+        maximum,
     )
 
 

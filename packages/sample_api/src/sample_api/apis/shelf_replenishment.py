@@ -17,7 +17,9 @@ app = create_asset_app(db, "売場補充指示", "売場の陳列棚ごとに補
 
 @app.get("/refills", summary="売場補充指示を一覧で取得")
 def list_refills() -> list[Refill]:
-    return db.all(Refill, "SELECT * FROM records ORDER BY refill_id")
+    return db.all(
+        Refill, "SELECT refill_id, aisle, shelf_label, refill_units FROM records ORDER BY refill_id"
+    )
 
 
 @app.get(
@@ -26,7 +28,11 @@ def list_refills() -> list[Refill]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(refill_id: str) -> Refill:
-    return db.one(Refill, "SELECT * FROM records WHERE refill_id = ?", refill_id)
+    return db.one(
+        Refill,
+        "SELECT refill_id, aisle, shelf_label, refill_units FROM records WHERE refill_id = ?",
+        refill_id,
+    )
 
 
 @app.get("/refill-aisles", summary="売場補充指示を売場別に集計")
@@ -39,7 +45,9 @@ def by_aisle() -> list[RefillCount]:
 @app.get("/small-refills", summary="補充予定数が指定値以下の売場補充指示を取得")
 def below_limit(maximum: int = Query(6, description="補充予定数の上限")) -> list[Refill]:
     return db.all(
-        Refill, "SELECT * FROM records WHERE refill_units <= ? ORDER BY refill_units, refill_id", maximum
+        Refill,
+        "SELECT refill_id, aisle, shelf_label, refill_units FROM records WHERE refill_units <= ? ORDER BY refill_units, refill_id",
+        maximum,
     )
 
 

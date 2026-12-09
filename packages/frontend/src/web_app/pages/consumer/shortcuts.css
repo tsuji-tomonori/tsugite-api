@@ -12,7 +12,7 @@
   display: grid;
   gap: var(--action-gap);
   margin: 0;
-  padding-inline-start: 1.5em;
+  padding-inline-start: var(--space-1p5em);
 }
 .favorite-control { margin-block: var(--action-gap); }
 @media (max-width: 600px) {

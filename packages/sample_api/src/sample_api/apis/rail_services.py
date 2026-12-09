@@ -16,7 +16,7 @@ app = create_asset_app(db, "列車運行", "列車を路線や遅延時間（分
 
 @app.get("/trains", summary="列車を一覧で取得")
 def list_trains() -> list[TrainService]:
-    return db.all(TrainService, "SELECT * FROM records ORDER BY train_id")
+    return db.all(TrainService, "SELECT train_id, line, delay_minutes FROM records ORDER BY train_id")
 
 
 @app.get(
@@ -25,7 +25,9 @@ def list_trains() -> list[TrainService]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(train_id: str) -> TrainService:
-    return db.one(TrainService, "SELECT * FROM records WHERE train_id = ?", train_id)
+    return db.one(
+        TrainService, "SELECT train_id, line, delay_minutes FROM records WHERE train_id = ?", train_id
+    )
 
 
 @app.get("/rail-lines", summary="路線ごとの列車件数を集計")
@@ -39,7 +41,7 @@ def by_line() -> list[TrainServiceCount]:
 def below_limit(maximum: int = Query(0, description="遅延時間（分）の上限")) -> list[TrainService]:
     return db.all(
         TrainService,
-        "SELECT * FROM records WHERE delay_minutes <= ? ORDER BY delay_minutes, train_id",
+        "SELECT train_id, line, delay_minutes FROM records WHERE delay_minutes <= ? ORDER BY delay_minutes, train_id",
         maximum,
     )
 

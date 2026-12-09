@@ -71,6 +71,7 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/database/migrations/versions/v007_inquiries.py",
         "packages/database/alembic.ini",
         "packages/frontend/src/web_app/content/guide_content.py",
+        "packages/frontend/src/web_app/content/guide_features.py",
         "packages/frontend/src/web_app/content/portal_labels.py",
         "packages/frontend/src/web_app/content/guide_search.py",
     ):
@@ -120,6 +121,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         "tsugite_db/models.py",
         "agent/retrieval.py",
         "packages/frontend/src/web_app/content/guide_content.py",
+        "packages/frontend/src/web_app/content/guide_features.py",
         "packages/frontend/src/web_app/content/portal_labels.py",
     ):
         assert (package / name).read_bytes() == Path(name).name.encode()
@@ -379,7 +381,22 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     assert config["files"]["/vendor/mistune.zip"] == "./mistune/*"
     with ZipFile(dist / "vendor/mistune.zip") as markdown:
         assert {"__init__.py", "plugins/table.py", "LICENSE"} <= set(markdown.namelist())
-    build_frontend.build()
+    second = tmp_path / "second"
+    monkeypatch.setattr(build_frontend, "DIST", second)
+    build_frontend.build(offline=True)
+    assert build_frontend.compare_distributions(dist, second) == []
+    put(frontend, "public/index.html", b"updated")
+    build_frontend.build(offline=True)
+    (second / "ui.css").unlink()
+    put(second, "added.css", b"added")
+    assert build_frontend.compare_distributions(dist, second) == [
+        "added.css: 追加",
+        "index.html: 内容差",
+        "ui.css: 欠落",
+    ]
+    (tmp_path / "cache/pyscript.tgz").unlink()
+    with pytest.raises(ValueError, match="pyscript"):
+        build_frontend.build(offline=True)
     assert fetch.call_count == len(entries)
 
 

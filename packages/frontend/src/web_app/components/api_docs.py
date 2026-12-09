@@ -535,10 +535,11 @@ def try_operation(
                 audit.hidden = False
             response = await result.string()
             if len(response) <= 12000:
+                raw_response = response
                 try:
-                    response = json.dumps(json.loads(response), ensure_ascii=False, indent=2)
+                    response = json.dumps(json.loads(raw_response), ensure_ascii=False, indent=2)
                 except ValueError:
-                    pass
+                    response = raw_response
             if len(response) > 12000:
                 response = response[:12000] + "\n（先頭12,000文字まで表示）"
             success = 200 <= result.status < 300

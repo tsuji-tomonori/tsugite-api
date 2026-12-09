@@ -16,7 +16,7 @@ app = create_asset_app(db, "電力使用量", "電力計を設置場所や消費
 
 @app.get("/meters", summary="電力計を一覧で取得")
 def list_meters() -> list[PowerMeter]:
-    return db.all(PowerMeter, "SELECT * FROM records ORDER BY meter_id")
+    return db.all(PowerMeter, "SELECT meter_id, site, kwh FROM records ORDER BY meter_id")
 
 
 @app.get(
@@ -25,7 +25,7 @@ def list_meters() -> list[PowerMeter]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(meter_id: str) -> PowerMeter:
-    return db.one(PowerMeter, "SELECT * FROM records WHERE meter_id = ?", meter_id)
+    return db.one(PowerMeter, "SELECT meter_id, site, kwh FROM records WHERE meter_id = ?", meter_id)
 
 
 @app.get("/meter-sites", summary="設置場所ごとの電力計件数を集計")
@@ -37,7 +37,11 @@ def by_site() -> list[PowerMeterCount]:
 
 @app.get("/low-usage", summary="消費電力量（kWh）が上限以下の電力計を取得")
 def below_limit(maximum: int = Query(85, description="消費電力量（kWh）の上限")) -> list[PowerMeter]:
-    return db.all(PowerMeter, "SELECT * FROM records WHERE kwh <= ? ORDER BY kwh, meter_id", maximum)
+    return db.all(
+        PowerMeter,
+        "SELECT meter_id, site, kwh FROM records WHERE kwh <= ? ORDER BY kwh, meter_id",
+        maximum,
+    )
 
 
 @app.get("/energy-total", summary="消費電力量（kWh）の合計を取得")

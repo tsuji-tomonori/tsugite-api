@@ -163,7 +163,7 @@ def test_member_partial_deletion(monkeypatch, capsys):
     identity.admin_delete_user.side_effect = ClientError(
         {"Error": {"Code": "InternalErrorException"}}, "Delete"
     )
-    monkeypatch.setattr(members.boto3, "client", lambda _: identity)
+    monkeypatch.setattr(members, "identity_client", lambda: identity)
     row = Member(subject="target-user", username="private@example.test", deleted=False)
     db = Mock()
     db.info = {}

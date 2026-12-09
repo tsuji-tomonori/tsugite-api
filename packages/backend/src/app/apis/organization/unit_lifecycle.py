@@ -140,10 +140,22 @@ def migrate_references(db, source, target):
         if any(r["unit_id"] == source for r in roster(db)[1]):
             conflict("所属者がいます。所属を解除するか移管先を選択してください")
         return
+    destinations = {
+        r.subject: r for r in db.scalars(select(Affiliation).where(Affiliation.unit_id == target))
+    }
     for row in db.scalars(select(Affiliation).where(Affiliation.unit_id == source)):
-        destination = db.get(Affiliation, (row.subject, target))
+        destination = destinations.get(row.subject)
         if destination is None:
-            move_record(db, row, (row.subject, target), unit_id=target)
+            db.add(
+                Affiliation(
+                    subject=row.subject,
+                    unit_id=target,
+                    title=row.title,
+                    leader=row.leader,
+                    active=row.active,
+                )
+            )
+            db.delete(row)
         elif row.active and destination.active:
             conflict("移管先に同じ所属があります。重複を解消してください")
         else:

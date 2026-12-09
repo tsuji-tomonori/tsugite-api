@@ -5,6 +5,7 @@ import json
 import os
 from functools import cache, wraps
 from pathlib import Path
+from time import perf_counter_ns
 
 import boto3
 from tsugite_logging import bind_identity, lambda_entry, write_event
@@ -15,7 +16,11 @@ class WeightMismatch(ValueError):
     """The downloaded object differs from a pinned weight."""
 
 
-def model_log(event, context, exc=None):
+class InvalidModelOutput(Exception):
+    """空の候補に戻して処理を続行できる推論失敗。"""
+
+
+def model_log(event, context, elapsed_ns, exc=None):
     fields = event.get("log_context", {})
     role = os.environ.get("MODEL_ROLE")
     action = None
@@ -34,15 +39,17 @@ def model_log(event, context, exc=None):
         screen=fields.get("screen"),
         request_id=fields.get("request_id") or getattr(context, "aws_request_id", None),
     )
+    measurements = {"model_duration_ms": elapsed_ns / 1_000_000}
+    memory = getattr(context, "memory_limit_in_mb", None)
+    if memory is not None:
+        measurements["model_compute_gb_seconds"] = elapsed_ns / 1_000_000_000 * int(memory) / 1024
+    if role in ("generate", "tool") and event.get("prompt_id"):
+        measurements["prompt_id"] = event["prompt_id"]
     write_event(
-        {**entry, "resource": role, "model_id": os.getenv("MODEL_ID")},
+        {**entry, "resource": role, "model_id": os.getenv("MODEL_ID"), **measurements},
         trace_id=fields.get("trace_id"),
         exception=exc,
     )
-
-
-def model_failure(event, context, exc):
-    model_log(event, context, exc)
 
 
 def logged_model(handler):
@@ -51,13 +58,18 @@ def logged_model(handler):
     def invoke(event, context):
         fields = event.get("log_context", {})
         bind_identity(fields.get("trace_id") or fields.get("request_id"), fields.get("actor_id"))
+        event = {k: v for k, v in event.items() if k != "prompt_id"}
+        start = perf_counter_ns()
         try:
             result = handler(event, context)
-            model_log(event, context)
-            return result
+        except InvalidModelOutput as exc:
+            model_log(event, context, perf_counter_ns() - start, exc.__cause__)
+            return {}
         except Exception as exc:
-            model_failure(event, context, exc)
+            model_log(event, context, perf_counter_ns() - start, exc)
             raise
+        model_log(event, context, perf_counter_ns() - start)
+        return result
 
     return invoke
 

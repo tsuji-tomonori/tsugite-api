@@ -13,6 +13,7 @@ from app.core.auth import Actor
 from app.core.catalog_visibility import visible_collection
 from app.core.chat_search import ask
 from app.core.diagnostics import OperationalRepair, emit
+from app.schemas.chat import ChatJobId
 from botocore.config import Config
 from botocore.exceptions import ClientError
 from sqlalchemy.orm import Session
@@ -56,7 +57,7 @@ def lambda_client():
     )
 
 
-def key_for(subject, job_id):
+def key_for(subject: str, job_id: ChatJobId) -> str:
     return "job/" + sha256(subject.encode()).hexdigest() + "/" + str(job_id)
 
 
@@ -86,6 +87,7 @@ def submit(question, actor, job_id, request_id=None, screen=None):
         Item={"pk": key, "question": question, "deadline": now + JOB_SECONDS, "expires": now + JOB_TTL}
     )
     try:
+        #: 接続先関数の実行（Lambda） / 非同期のチャット処理を開始
         lambda_client().invoke(
             FunctionName=os.environ["CHAT_WORKER"],
             InvocationType="Event",
@@ -148,6 +150,7 @@ def models(role: str, data: dict[Any, Any], **fields) -> dict:
         return {}
     failure = None
     try:
+        #: 接続先関数の実行（Lambda） / 指定された役割のモデルを呼び出す
         invocation = lambda_client().invoke(
             FunctionName=name,
             Payload=json.dumps(

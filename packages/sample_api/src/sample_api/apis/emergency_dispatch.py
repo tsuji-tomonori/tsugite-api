@@ -19,7 +19,10 @@ app = create_asset_app(
 
 @app.get("/dispatches", summary="緊急交換手配を一覧で取得")
 def list_dispatches() -> list[Dispatch]:
-    return db.all(Dispatch, "SELECT * FROM records ORDER BY dispatch_id")
+    return db.all(
+        Dispatch,
+        "SELECT dispatch_id, depot, replacement_part, eta_minutes FROM records ORDER BY dispatch_id",
+    )
 
 
 @app.get(
@@ -28,7 +31,11 @@ def list_dispatches() -> list[Dispatch]:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(dispatch_id: str) -> Dispatch:
-    return db.one(Dispatch, "SELECT * FROM records WHERE dispatch_id = ?", dispatch_id)
+    return db.one(
+        Dispatch,
+        "SELECT dispatch_id, depot, replacement_part, eta_minutes FROM records WHERE dispatch_id = ?",
+        dispatch_id,
+    )
 
 
 @app.get("/dispatch-depots", summary="緊急交換手配を派遣拠点別に集計")
@@ -42,7 +49,7 @@ def by_depot() -> list[DispatchCount]:
 def below_limit(maximum: int = Query(20, description="到着予定分数の上限")) -> list[Dispatch]:
     return db.all(
         Dispatch,
-        "SELECT * FROM records WHERE eta_minutes <= ? ORDER BY eta_minutes, dispatch_id",
+        "SELECT dispatch_id, depot, replacement_part, eta_minutes FROM records WHERE eta_minutes <= ? ORDER BY eta_minutes, dispatch_id",
         maximum,
     )
 

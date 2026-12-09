@@ -46,7 +46,12 @@ module access_rights {
   action operate = any { apply(0), apply(1), apply(2), approve, decide("rejected"),
                           decide("withdrawn"), revoke, readGrant }
   /// 多段階の審査中は残りの段階があり、承認済みの利用権だけで呼び出せる。
-  val valid = (status == "pending") == (remaining > 0) and (forwarded implies status == "approved")
+  val valid = all {
+    Set("absent", "pending", "approved", "withdrawn", "rejected", "revoked").contains(status),
+    remaining >= 0,
+    (status == "pending") == (remaining > 0),
+    forwarded implies status == "approved"
+  }
 
   action init = all { begin, ddl::init }
   action step = all { operate, ddl::step }

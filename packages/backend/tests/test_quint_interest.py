@@ -113,7 +113,7 @@ def test_interest_population_pages(portal, monkeypatch):
     client = Mock()
     monkeypatch.setattr(catalog_interest, "local_demo", lambda: False)
     monkeypatch.setattr(catalog_interest, "pool", lambda: "pool")
-    monkeypatch.setattr(catalog_interest.boto3, "client", lambda _: client)
+    monkeypatch.setattr(catalog_interest, "identity_client", lambda: client)
     pages = client.get_paginator.return_value
 
     def account(sub, enabled):

@@ -16,7 +16,7 @@ app = create_asset_app(db, "営業日カレンダー", "次の営業日を照会
 
 @app.get("/calendar", summary="営業日を一覧で取得")
 def list_calendar() -> list[BusinessDay]:
-    return db.all(BusinessDay, "SELECT * FROM records ORDER BY business_date")
+    return db.all(BusinessDay, "SELECT business_date, office, hours FROM records ORDER BY business_date")
 
 
 @app.get(
@@ -27,7 +27,7 @@ def list_calendar() -> list[BusinessDay]:
 def next_day(on_or_after: date = date(2026, 11, 24)) -> BusinessDay:
     return db.one(
         BusinessDay,
-        "SELECT * FROM records WHERE business_date >= ? ORDER BY business_date LIMIT 1",
+        "SELECT business_date, office, hours FROM records WHERE business_date >= ? ORDER BY business_date LIMIT 1",
         on_or_after.isoformat(),
     )
 
@@ -38,7 +38,11 @@ def next_day(on_or_after: date = date(2026, 11, 24)) -> BusinessDay:
     responses={404: {"model": MissingRecord, "description": "該当なし"}},
 )
 def detail(business_date: str) -> BusinessDay:
-    return db.one(BusinessDay, "SELECT * FROM records WHERE business_date = ?", business_date)
+    return db.one(
+        BusinessDay,
+        "SELECT business_date, office, hours FROM records WHERE business_date = ?",
+        business_date,
+    )
 
 
 @app.get("/offices", summary="事業所ごとの営業日件数を集計")
