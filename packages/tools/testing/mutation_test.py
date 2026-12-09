@@ -14,9 +14,11 @@ from typing import TYPE_CHECKING
 from xml.etree import ElementTree
 
 if TYPE_CHECKING or __package__:
+    from .issue_feedback import failure_observation
     from .mutations import CATALOGS, MUTATIONS
     from .mutations import Mutation as Mutation
 else:
+    from issue_feedback import failure_observation
     from mutations import CATALOGS, MUTATIONS
     from mutations import Mutation as Mutation
 
@@ -59,11 +61,26 @@ def run_test(workspace, target):
     return result, cases
 
 
-def detected(returncode: int, cases: list[ElementTree.Element]) -> bool:
+def detected(
+    returncode: int,
+    cases: list[ElementTree.Element],
+    target: str = "",
+    observation: str | None = None,
+) -> bool:
+    if returncode != 1 or any(
+        c.find("error") is not None or c.find("skipped") is not None for c in cases
+    ):
+        return False
+    failures = [case for case in cases if case.find("failure") is not None]
+    if observation is None:
+        return bool(failures)
+    if len(cases) != 1 or len(failures) != 1:
+        return False
+    nodes = failures[0].findall("properties/property[@name='nodeid']")
     return (
-        returncode == 1
-        and any(case.find("failure") is not None for case in cases)
-        and not any(case.find("error") is not None for case in cases)
+        len(nodes) == 1
+        and nodes[0].get("value") == target
+        and failure_observation(failures[0]) == observation
     )
 
 
@@ -84,7 +101,7 @@ def catalog_snapshot(source: str) -> tuple[str, dict[str, set[str]]]:
             ):
                 raise ValueError("静的な変異定義ではありません")
             values = [ast.literal_eval(arg) for arg in entry.args]
-            if len(values) != 6 or not all(isinstance(value, str) for value in values):
+            if len(values) not in (6, 7) or not all(isinstance(value, str) for value in values):
                 raise ValueError("変異定義の引数が不正です")
             layers.setdefault(values[0], set()).add(ast.dump(entry))
         node.value.elts.clear()
@@ -207,7 +224,20 @@ def main():
                 result, cases = run_test(workspace, mutation.test)
             finally:
                 path.write_text(source, encoding="utf-8")
-            if detected(result.returncode, cases):
+            if mutation.observation:
+                actual = [
+                    (case.find("properties/property[@name='nodeid']"), failure_observation(case))
+                    for case in cases
+                    if case.find("failure") is not None
+                ]
+                print(f"{mutation.name} 期待: {mutation.test} [{mutation.observation}]")
+                for node, point in actual:
+                    print(
+                        f"実測: {node.get('value') if node is not None else 'nodeid欠落'} [{point or '理由欠落'}]"
+                    )
+            else:
+                print(f"{mutation.name} 観測点未照合: {mutation.test}")
+            if detected(result.returncode, cases, mutation.test, mutation.observation):
                 print(f"検出: {mutation.layer} / {mutation.name}", flush=True)
             else:
                 print(result.stdout + result.stderr, file=sys.stderr)

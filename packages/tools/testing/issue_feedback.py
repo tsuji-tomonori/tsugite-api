@@ -7,6 +7,15 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 
+def failure_observation(case: ElementTree.Element) -> str | None:
+    failure = case.find("failure")
+    if failure is None:
+        return None
+    message = failure.get("message", "").partition("\n")[0]
+    match = re.fullmatch(r"AssertionError: \[([A-Za-z0-9][A-Za-z0-9_.-]*)\](?: .*)?", message)
+    return match[1] if match else None
+
+
 def outcomes(report: Path, observations: dict[str, str] | None = None) -> dict[str, str]:
     results = {}
     for case in ElementTree.parse(report).iter("testcase"):
@@ -17,11 +26,7 @@ def outcomes(report: Path, observations: dict[str, str] | None = None) -> dict[s
             (tag for tag in ("error", "skipped", "failure") if case.find(tag) is not None), "pass"
         )
         if observations and node in observations and results[node] == "failure":
-            failure = case.find("failure")
-            assert failure is not None
-            marker = f"AssertionError: [{observations[node]}]"
-            message = failure.get("message", "").splitlines()
-            if not message or not (message[0] == marker or message[0].startswith(marker + " ")):
+            if failure_observation(case) != observations[node]:
                 results[node] = "failure（観測点不一致）"
     if not results:
         raise ValueError(f"{report}: テストの実行記録がありません")
