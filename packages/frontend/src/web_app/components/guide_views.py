@@ -179,7 +179,8 @@ def article(
                     step_preview(step, number, g.id, examples[step.example])
         t.h2("操作後の確認")
         t.p(g.result)
-        t.a("役割別の操作条件と結果を読む", href=f"/guide-reference/{key}.html")
+        with t.p():
+            t.a("役割別の操作条件と結果を読む", href=f"/guide-reference/{key}.html")
         for feature in FEATURES.values():
             if feature.article == key:
                 with t.section():

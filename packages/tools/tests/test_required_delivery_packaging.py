@@ -71,6 +71,7 @@ def distribution_root(tmp_path, monkeypatch):
         "packages/database/migrations/versions/v007_inquiries.py",
         "packages/database/alembic.ini",
         "packages/frontend/src/web_app/content/guide_content.py",
+        "packages/frontend/src/web_app/content/guide_features.py",
         "packages/frontend/src/web_app/content/portal_labels.py",
         "packages/frontend/src/web_app/content/guide_search.py",
     ):
@@ -120,6 +121,7 @@ def test_backend_build_includes_migrations_and_reproducible_layers(distribution_
         "tsugite_db/models.py",
         "agent/retrieval.py",
         "packages/frontend/src/web_app/content/guide_content.py",
+        "packages/frontend/src/web_app/content/guide_features.py",
         "packages/frontend/src/web_app/content/portal_labels.py",
     ):
         assert (package / name).read_bytes() == Path(name).name.encode()
