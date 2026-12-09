@@ -16,7 +16,11 @@ class WeightMismatch(ValueError):
     """The downloaded object differs from a pinned weight."""
 
 
-def model_log(event, context, exc=None, elapsed_ns=None):
+class InvalidModelOutput(Exception):
+    """空の候補に戻して処理を続行できる推論失敗。"""
+
+
+def model_log(event, context, elapsed_ns, exc=None):
     fields = event.get("log_context", {})
     role = os.environ.get("MODEL_ROLE")
     action = None
@@ -35,12 +39,10 @@ def model_log(event, context, exc=None, elapsed_ns=None):
         screen=fields.get("screen"),
         request_id=fields.get("request_id") or getattr(context, "aws_request_id", None),
     )
-    measurements = {}
-    if elapsed_ns is not None:
-        measurements["model_duration_ms"] = elapsed_ns / 1_000_000
-        memory = getattr(context, "memory_limit_in_mb", None)
-        if memory is not None:
-            measurements["model_compute_gb_seconds"] = elapsed_ns / 1_000_000_000 * int(memory) / 1024
+    measurements = {"model_duration_ms": elapsed_ns / 1_000_000}
+    memory = getattr(context, "memory_limit_in_mb", None)
+    if memory is not None:
+        measurements["model_compute_gb_seconds"] = elapsed_ns / 1_000_000_000 * int(memory) / 1024
     if role in ("generate", "tool") and event.get("prompt_id"):
         measurements["prompt_id"] = event["prompt_id"]
     write_event(
@@ -48,10 +50,6 @@ def model_log(event, context, exc=None, elapsed_ns=None):
         trace_id=fields.get("trace_id"),
         exception=exc,
     )
-
-
-def model_failure(event, context, exc):
-    model_log(event, context, exc)
 
 
 def logged_model(handler):
@@ -64,11 +62,14 @@ def logged_model(handler):
         start = perf_counter_ns()
         try:
             result = handler(event, context)
-            model_log(event, context, elapsed_ns=perf_counter_ns() - start)
-            return result
+        except InvalidModelOutput as exc:
+            model_log(event, context, perf_counter_ns() - start, exc.__cause__)
+            return {}
         except Exception as exc:
-            model_log(event, context, exc, perf_counter_ns() - start)
+            model_log(event, context, perf_counter_ns() - start, exc)
             raise
+        model_log(event, context, perf_counter_ns() - start)
+        return result
 
     return invoke
 

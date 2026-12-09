@@ -123,7 +123,7 @@ def test_no_permitted_search_target_skips_inference(workers, monkeypatch):
     ready.assert_not_called()
 
 
-def test_broken_json_does_not_return_invented_search_action(workers, monkeypatch):
+def test_broken_json_does_not_return_invented_search_action(workers, monkeypatch, capsys):
     """推論サービスの出力が壊れたJSONなら検索先や検索語を作らず、選択なしとして返す。"""
     model = workers("completion")
     monkeypatch.setenv("MODEL_ROLE", "tool")
@@ -131,7 +131,15 @@ def test_broken_json_does_not_return_invented_search_action(workers, monkeypatch
     monkeypatch.setattr(
         model, "request", Mock(return_value={"choices": [{"message": {"content": "broken"}}]})
     )
-    assert model.handler({"question": "在庫照会", "allowed": ["catalog"]}, None) == {}
+    runtime = workers("model_runtime")
+    ticks = iter([0, 250_000_000])
+    monkeypatch.setattr(runtime, "perf_counter_ns", lambda: next(ticks))
+    ctx = SimpleNamespace(memory_limit_in_mb=2048)
+    assert model.handler({"question": "在庫照会", "allowed": ["catalog"]}, ctx) == {}
+    (record,) = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert record["event"] == "model.failure" and record["reason"] == "JSONDecodeError"
+    assert record["model_duration_ms"] == 250 and record["model_compute_gb_seconds"] == 0.5
+    assert record["prompt_id"].startswith("tool-")
 
 
 def test_unavailable_inference_server_reports_failure_without_disclosing_question(

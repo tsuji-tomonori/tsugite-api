@@ -8,7 +8,7 @@ from pathlib import Path
 from time import monotonic, sleep
 from urllib.request import Request, urlopen
 
-from model_runtime import logged_model, model_failure, model_file
+from model_runtime import InvalidModelOutput, logged_model, model_file
 
 HOST = "http://127.0.0.1:18080"
 process = None
@@ -138,5 +138,4 @@ def handler(event, context):
     try:
         return complete(role, system, data, schema, tokens)
     except (ValueError, KeyError, IndexError) as exc:
-        model_failure(event, context, exc)
-        return {}
+        raise InvalidModelOutput from exc

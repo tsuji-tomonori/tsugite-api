@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
 
+from packages.tools.design.development_rules import DEVELOPMENT_RULES
+
 ROOT = Path(__file__).resolve().parents[3]
 DIRECTORY = Path("dev-rule")
 
@@ -19,20 +21,12 @@ class Rule:
     checks: tuple[str, ...]
 
 
-def rules(root):
+def rules(root, definitions=DEVELOPMENT_RULES):
     found = []
-    for path in sorted((root / DIRECTORY).glob("*.md")):
-        title, _, body = path.read_text(encoding="utf-8").partition("\n")
-        entries = body.strip().splitlines()
-        if (
-            not title.startswith("# ")
-            or not title[2:].strip()
-            or entries[:2] != ["## 判定ツール", ""]
-            or not entries[2:]
-            or any(not (line.startswith("- `") and line.endswith("`")) for line in entries[2:])
-        ):
-            raise ValueError(f"{path}: 完了条件と判定ツールの箇条書きを記載してください")
-        checks = tuple(line[3:-1] for line in entries[2:])
+    for index, (identifier, condition, checks) in enumerate(definitions, 1):
+        path = DIRECTORY / f"{identifier}.md"
+        if identifier != f"DEV-{index:03}" or not condition.strip() or not checks:
+            raise ValueError(f"{path}: 固定IDの欠落または空の条件があります")
         if len(set(checks)) != len(checks):
             raise ValueError(f"{path}: 同じ検査が重複しています")
         for check in checks:
@@ -47,10 +41,25 @@ def rules(root):
                 or not (root / file).is_file()
             ):
                 raise ValueError(f"{path}: pytestのファイルと関数を指定してください: {check}")
-        found.append(Rule(path.relative_to(root), title[2:], checks))
-    if not found or [r.path.stem for r in found] != [f"DEV-{i:03}" for i in range(1, len(found) + 1)]:
+        found.append(Rule(path, condition, checks))
+    if not found:
         raise ValueError("開発要件の固定IDに欠落があります")
     return found
+
+
+def rule_pages(root, items, *, write=False):
+    expected = {item.path for item in items}
+    extra = {path.relative_to(root) for path in (root / DIRECTORY).glob("*.md")} - expected
+    if extra:
+        raise ValueError(f"正本にない開発要件があります: {sorted(extra)}")
+    for item in items:
+        page = root / item.path
+        content = f"# {item.condition}\n\n## 判定ツール\n\n" + "".join(f"- `{n}`\n" for n in item.checks)
+        if write:
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(content, encoding="utf-8")
+        elif not page.is_file() or page.read_bytes() != content.encode():
+            raise ValueError(f"{item.path}: --write-pages で開発要件を再生成してください")
 
 
 def summarize(items, xml, head):
@@ -70,6 +79,17 @@ def summarize(items, xml, head):
             ),
             "合格",
         )
+        if state != "合格":
+            detail = next(
+                (
+                    child.get("message", "").splitlines()
+                    for child in case
+                    if child.tag in {"failure", "error", "skipped"}
+                ),
+                [],
+            )
+            if detail:
+                state += "：" + detail[0]
         observed.setdefault(key, []).append((name, state))
     lines = [
         "# 開発要件の判定結果",
@@ -87,6 +107,8 @@ def summarize(items, xml, head):
             ok = bool(cases) and not failures
             passed &= ok
             status = f"合格 {len(cases)} 件" if ok else "、".join(failures) or "未収集"
+            if ok and targets.get(node) == 0:
+                status = "適用対象なし"
             if node in targets:
                 status += f"（検査対象 {targets[node]} 件）"
             lines.append(f"- `python -m pytest {shlex.quote(node)}` → {status}")
@@ -97,8 +119,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("evidence/dev-rule"))
     parser.add_argument("--base", help="すでに登録された固定IDを保護する比較元コミット")
+    parser.add_argument(
+        "--write-pages", action="store_true", help="Python正本から各開発要件の掲載版を生成する"
+    )
     args = parser.parse_args()
     items = rules(ROOT)
+    rule_pages(ROOT, items, write=args.write_pages)
+    if args.write_pages:
+        return 0
     if args.base:
         before = subprocess.check_output(
             ["git", "ls-tree", "-r", "--name-only", args.base, "--", DIRECTORY.as_posix()],
