@@ -10,7 +10,7 @@
 | --- | --- |
 | [`TsugiteApi-Database`](#r-database) | `AWS::DSQL::Cluster` |
 | [`TsugiteApi-Database-Migration`](#r-migrationc13a4580) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f32407ac3662c0f2da8b1b1e953f7c19e474) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Database-Migration-CurrentVersion`](#r-databasemigrationcurrentversiondda7f324701531bb782bf83fde5330c1e4fa6e5a) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Database-Migration-ServiceRole`](#r-migrationserviceroled1a96261) | `AWS::IAM::Role` |
 | [`TsugiteApi-Database-Migration-ServiceRole-DefaultPolicy`](#r-migrationserviceroledefaultpolicyadf9dcd5) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Database-Migration-migration`](#r-databasemigrationmigration0da171fd) | `AWS::Lambda::Alias` |
@@ -60,7 +60,7 @@
 | `DependsOn[1]` | 先に作成するリソース | `TsugiteApi-Database-Migration-ServiceRole` |
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Ops-AlertFilter` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `665f3a166743d220ff33dac8958b4ffcebf43bca15810aad0b12d416f0d298c7.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `13c9e4b27a0eae5cf238d0ea21616068c93a8160959936dcaef1456afdf01aa7.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `admin` |
 | `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
@@ -85,7 +85,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Database-Migration` |
 
-<a id="r-databasemigrationcurrentversiondda7f32407ac3662c0f2da8b1b1e953f7c19e474"></a>
+<a id="r-databasemigrationcurrentversiondda7f324701531bb782bf83fde5330c1e4fa6e5a"></a>
 
 ## `TsugiteApi-Database-Migration-CurrentVersion`
 
@@ -98,7 +98,7 @@
 | 設定項目 | 定義 | 設定値 |
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F32407ac3662c0f2da8b1b1e953f7c19e474Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:DatabaseMigrationCurrentVersionDDA7F324701531bb782bf83fde5330c1e4fa6e5aCommit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Database-Migration}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
