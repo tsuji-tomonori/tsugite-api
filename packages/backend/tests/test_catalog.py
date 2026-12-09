@@ -40,16 +40,21 @@ def test_api_slug_openapi_matches_http(portal):
     owner = headers(portal, "provider")
     spec = portal.get("/api/openapi.json").raise_for_status().json()
     schemas = []
-    for path, method in (("/api/apis", "post"), ("/api/apis/{key}", "put")):
+    for path, method in (
+        ("/api/apis", "post"),
+        ("/api/apis/{key}", "put"),
+        ("/api/apis/{key}/change-preview", "post"),
+    ):
         body = spec["paths"][path][method]["requestBody"]["content"]["application/json"]["schema"]
         model = spec["components"]["schemas"][body["$ref"].split("/")[-1]]
         slug = Draft202012Validator(model["properties"]["slug"])
-        assert ("slug" in model["required"]) == (method == "post")
-        assert slug.is_valid(None) == (method == "put")
+        assert ("slug" in model["required"]) == (path == "/api/apis")
+        assert slug.is_valid(None) == (path != "/api/apis")
         schemas.append(slug)
+    item = {}
     for value, valid in (
-        ("a" * 32, False),
         ("g" * 32, True),
+        ("a" * 32, False),
         ("stock-lookup", True),
         ("Stock-Lookup", False),
     ):
@@ -59,13 +64,14 @@ def test_api_slug_openapi_matches_http(portal):
         assert all(schema.is_valid(value) == valid for schema in schemas), "[slug.contract]"
         if valid:
             item = result.json()
-            edited = portal.put(
-                "/api/apis/" + item["id"],
-                headers=owner,
-                params={"revision": item["revision"]},
-                json=payload,
-            )
-            assert edited.status_code == 200
+        address = "/api/apis/" + item["id"]
+        params = {"revision": item["revision"]}
+        preview = portal.post(address + "/change-preview", headers=owner, params=params, json=payload)
+        assert preview.status_code == (200 if valid else 422)
+        edited = portal.put(address, headers=owner, params=params, json=payload)
+        assert edited.status_code == (200 if valid else 422)
+        if valid:
+            item = edited.json()
         else:
             inventory = portal.get("/api/apis?inventory=true", headers=owner).raise_for_status().json()
             assert all(item["slug"] != value for item in inventory)

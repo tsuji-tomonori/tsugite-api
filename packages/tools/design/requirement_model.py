@@ -6125,6 +6125,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/register` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/edit_api_apis__key__put` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`""",
         rejected=r"""表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。

@@ -24,6 +24,9 @@
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/register` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/edit_api_apis__key__put` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
 
