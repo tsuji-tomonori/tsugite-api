@@ -4803,6 +4803,9 @@
     "slug": {
       "maxLength": 63,
       "minLength": 1,
+      "not": {
+        "pattern": "^[0-9a-f]{32}$"
+      },
       "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
       "title": "呼び出しURLで使う一意なAPI識別名",
       "type": "string"
@@ -5871,6 +5874,9 @@
         {
           "maxLength": 63,
           "minLength": 1,
+          "not": {
+            "pattern": "^[0-9a-f]{32}$"
+          },
           "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
           "type": "string"
         },

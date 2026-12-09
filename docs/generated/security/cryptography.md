@@ -62,7 +62,7 @@ Cookie とアクセストークンの組を HMAC で照合する。ポータル�
 | AWS 側の依存 | AWS の署名サービスへの依存なし。Lambda ではデモが無効になる。 |
 | 変更容易性・影響 | 容易。デモの発行・検証を同時に更新できる。プロセス再起動後は再ログインする。 |
 | 実装原本 | [demo_token](../../../packages/backend/src/app/core/auth.py#L56)、[local_demo](../../../packages/backend/src/app/core/config.py#L12) |
-| 既存の回帰テスト | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L214) |
+| 既存の回帰テスト | [test_demo_disabled_on_lambda](../../../packages/backend/tests/test_catalog.py#L251) |
 | 移行時の追加検証 | ローカルで発行したトークンの受付と、配備環境で同じトークンが拒否されることを確認する。 |
 | 公式資料 | [NIST の MAC 分類](https://csrc.nist.gov/projects/message-authentication-codes) |
 
