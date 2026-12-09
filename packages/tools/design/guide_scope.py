@@ -1,5 +1,13 @@
 """業務上の操作と、画面ガイドの対象外になる受入条件を分類する。"""
 
+import re
+from collections import defaultdict
+from html import escape
+from pathlib import Path
+
+from packages.frontend.src.web_app.content.guide_content import GUIDES
+from packages.frontend.src.web_app.content.guide_features import FEATURES
+
 from .guide_operations import FEATURE_CASES
 from .requirement_model import REQUIREMENTS
 
@@ -29,15 +37,12 @@ ARTICLE_REQUIREMENTS = {
 OPERATIONS_ONLY = {58, 60, 72, 91}
 
 
-def audit_rows(guides):
-    """全受入条件の掲載先候補と、その条件自体が参照する画面試験を示す。"""
-    import re
-
-    from packages.frontend.src.web_app.content.guide_features import FEATURES
-
+def guide_conditions(guides):
+    """受入条件を操作ガイド・開発工程・運用基盤に分け、対応する実操作を取り出す。"""
     articles = {n: article for article, ids in ARTICLE_REQUIREMENTS.items() for n in ids}
     assert set(articles.values()) <= {g.id for g in guides}
-    rows = []
+    if len(articles) != sum(map(len, ARTICLE_REQUIREMENTS.values())):
+        raise ValueError("同じ要件が複数の記事に割り当てられました")
     for req in sorted(REQUIREMENTS, key=lambda r: r.identifier):
         n = int(req.identifier.removeprefix("REQ-"))
         browser = {
@@ -47,15 +52,68 @@ def audit_rows(guides):
         for condition in req.conditions:
             key = f"{req.identifier}/{condition.key}"
             cases = {browser[t] for obs in condition.observations for t in obs.targets if t in browser}
-            if key in FEATURES:
-                feature = FEATURES[key]
+            article = articles.get(n)
+            if feature := FEATURES.get(key):
+                article = feature.article
                 cases.add("tests/e2e/browser/" + FEATURE_CASES[key])
-                placement = f"機能別手順　`#/guide/{feature.article}`"
             elif req.path.startswith("dev-rules/"):
-                placement = "開発工程・配備"
+                yield req, condition, None, "開発工程・配備", ()
+                continue
             elif n in OPERATIONS_ONLY:
-                placement = "運用・基盤"
-            else:
-                placement = f"掲載先候補　`#/guide/{articles[n]}`"
-            rows.append((key, placement, tuple(sorted(cases))))
-    return rows
+                yield req, condition, None, "運用・基盤", ()
+                continue
+            if not article or not browser:
+                raise ValueError(f"{key}: 掲載記事と業務画面試験が必要です")
+            kind = "条件別" if cases else "要件単位"
+            yield req, condition, article, kind, tuple(sorted(cases or browser.values()))
+
+
+def audit_rows(guides):
+    """画面仕様書からガイドの掲載箇所と、試験が照合する粒度を追跡できるようにする。"""
+    for req, condition, article, kind, cases in guide_conditions(guides):
+        key = f"{req.identifier}/{condition.key}"
+        placement = (
+            f"`/guide-reference/{article}.html#{req.identifier}-{condition.key}`（{kind}の試験）"
+            if article
+            else kind
+        )
+        yield key, placement, cases
+
+
+def write_references(destination: Path):
+    """ガイドから開く役割・操作条件・結果を、掲載対象のPython要件だけから生成する。"""
+    sections = defaultdict(list)
+    for req, condition, article, _, _ in guide_conditions(GUIDES):
+        if article:
+            sections[article].append((req, condition))
+    destination.mkdir(parents=True, exist_ok=True)
+    for guide in GUIDES:
+        title = escape(guide.title)
+        lines = [
+            '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+            f'<title>{title}の操作条件</title><link rel="stylesheet" href="/ui.css"><main class="guide-article">',
+            f'<p><a href="/#/guide/{guide.id}">操作ガイドに戻る</a></p><h1>{title}</h1>',
+        ]
+        for req, condition in sections[guide.id]:
+            feature = FEATURES.get(f"{req.identifier}/{condition.key}")
+            heading = feature.title if feature else req.title.replace("**", "")
+            lines.append(f'<section id="{req.identifier}-{condition.key}"><h2>{escape(heading)}</h2>')
+            if feature:
+                lines.extend(
+                    f"<p>{escape(value)}</p>"
+                    for value in (feature.role, feature.procedure, feature.result)
+                )
+            lines.extend(
+                f"<p>{escape(line.replace('**', '').replace(chr(96), ''))}</p>"
+                for line in condition.text.splitlines()
+                if line.strip()
+            )
+            lines.append("</section>")
+        lines.append("</main></html>")
+        (destination / (guide.id + ".html")).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    import sys
+
+    write_references(Path(sys.argv[1]))

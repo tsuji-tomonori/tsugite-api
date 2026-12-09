@@ -174,6 +174,14 @@ def test_guide_walkthrough(
                 expect(section).to_have_count(1)
                 for detail in ("対象：" + feature.role, feature.procedure, feature.result):
                     expect(section.get_by_text(detail, exact=True)).to_be_visible()
+        reference = article.get_by_role("link", name="役割別の操作条件と結果を読む")
+        with context.new_page() as details:
+            details.goto(url + reference.get_attribute("href"))
+            expect(details.get_by_role("heading", level=1)).to_have_text(guide.title)
+            expect(details.locator("section").first).to_be_visible()
+            expect(details.get_by_role("link", name="操作ガイドに戻る")).to_have_attribute(
+                "href", "/#/guide/" + guide.id
+            )
         capture_image(request.node, f"guide/{guide.id}", article, "walkthrough", guide.title)
         entry = article.get_by_role("button", name=re.compile(r"^「.+」を開く$"))
         title = entry.inner_text().removeprefix("「").removesuffix("」を開く")

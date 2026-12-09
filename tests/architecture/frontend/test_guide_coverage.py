@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 from packages.frontend.src.web_app.content.guide_content import GUIDES
 from packages.frontend.src.web_app.content.guide_features import FEATURES
 from packages.tools.design.guide_operations import FEATURE_CASES, OPERATIONS
+from packages.tools.design.guide_scope import guide_conditions, write_references
 from packages.tools.design.requirement_model import REQUIREMENTS
 from tests.architecture.core.project import ROOT
 from tests.architecture.core.test_case_descriptions import case_functions
@@ -37,7 +38,7 @@ def test_every_guide_step_has_an_operation_test():
         assert name in {node.name for node in case_functions(ROOT / BROWSER / filename)}, case
 
 
-def test_feature_guides_cover_their_acceptance_cases():
+def test_feature_guides_cover_their_acceptance_cases(tmp_path):
     """各機能を実在する受入条件・業務E2E・記事・権限・手順・確認結果に結び付ける。"""
     conditions = {
         f"{req.identifier}/{condition.key}": req for req in REQUIREMENTS for condition in req.conditions
@@ -51,15 +52,39 @@ def test_feature_guides_cover_their_acceptance_cases():
         )
         assert BROWSER + FEATURE_CASES[key] in conditions[key].acceptance, key
 
+    from html import escape
+
+    write_references(tmp_path)
+    classified = list(guide_conditions(GUIDES))
+    assert {f"{req.identifier}/{ac.key}" for req, ac, *_ in classified} == conditions.keys()
+    for req, ac, article, kind, cases in classified:
+        if article:
+            html = (tmp_path / f"{article}.html").read_text()
+            anchor = f"{req.identifier}-{ac.key}"
+            assert html.count(f'id="{anchor}"') == 1
+            block = html.partition(f'id="{anchor}"')[2].partition("</section>")[0]
+            assert escape(ac.text.splitlines()[0].replace("**", "").replace("`", "")) in block
+            assert cases and kind in {"条件別", "要件単位"}
+        else:
+            assert kind in {"開発工程・配備", "運用・基盤"} and not cases
+
 
 def missing_passes(report: Path) -> set[str]:
     expected = {BROWSER + name for name in (*OPERATIONS, *FEATURE_CASES.values(), QUICK_START)}
     expected.update(f"{BROWSER}{ARTICLE}[{guide.id}]" for guide in GUIDES)
+    expected.update(
+        case for _, _, article, _, cases in guide_conditions(GUIDES) if article for case in cases
+    )
+    reported = {}
     for case in ElementTree.parse(report).iter("testcase"):
-        if all(case.find(status) is None for status in ("skipped", "failure", "error")):
-            identity = case.find("./properties/property[@name='nodeid']")
-            if identity is not None:
-                expected.discard(identity.get("value", ""))
+        identity = case.find("./properties/property[@name='nodeid']")
+        if identity is None:
+            continue
+        node = identity.get("value", "")
+        ok = all(case.find(status) is None for status in ("skipped", "failure", "error"))
+        for name in {node, node.partition("[")[0]}:
+            reported[name] = ok and reported.get(name, True)
+    expected.difference_update(name for name, passed in reported.items() if passed)
     return expected
 
 

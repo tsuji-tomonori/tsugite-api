@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import sys
 import tarfile
 import tomllib
 from hashlib import sha256
@@ -23,6 +24,10 @@ from tinycss2.ast import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+
 DIST = ROOT / "packages/frontend/dist"
 CACHE = ROOT / "build/vendor"
 BUNDLES = {
@@ -145,6 +150,8 @@ def screen_projection() -> dict[str, list[str]]:
 
 
 def build() -> None:
+    from packages.tools.design.guide_scope import write_references
+
     CACHE.mkdir(parents=True, exist_ok=True)
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -206,6 +213,7 @@ def build() -> None:
                 continue
             bundle.writestr(ZipInfo(target), module_file.read_binary(), ZIP_DEFLATED)
     files["/vendor/mistune.zip"] = "./mistune/*"
+    write_references(DIST / "guide-reference")
     files.update(copy_app_modules(source, DIST))
     (DIST / "screen_projection.json").write_text(json.dumps(screen_projection()))
     files["/screen_projection.json"] = "./screen_projection.json"
