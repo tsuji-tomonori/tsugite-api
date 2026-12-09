@@ -43,3 +43,14 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
     "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3)},
     "test_requirement_flows.py::test_auditor_cross_checks_exports": {"logs": (2,), "audit": (1, 2, 3)},
 }
+
+FEATURE_CASES = {
+    "REQ-009/AC-05": "test_api_docs.py::test_openapi_key_console",
+    "REQ-009/AC-06": "test_api_docs.py::test_openapi_key_console",
+    "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",
+    "REQ-091/AC-08": "test_monthly_latency.py::test_monthly_latency_view",
+    "REQ-032/AC-02": "test_version_migration.py::test_migrate_to_new_version",
+    "REQ-050/AC-04": "test_requirement_flows.py::test_release_history",
+    "REQ-038/AC-02": "test_portal.py::test_large_catalog",
+    "REQ-033/AC-03": "test_portal.py::test_home_chat_and_inquiry",
+}

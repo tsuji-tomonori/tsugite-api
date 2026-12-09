@@ -3730,6 +3730,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-09 test_guide_walkthrough で、機能別の対象者・手順・操作結果を掲載した記事を確認する。
+
 - 2026-12-07 記事を起点にして商品公開・利用申請・月間応答の実業務結果を照合し、各手順と業務E2Eの対応を画面仕様書に表示する。
 
 - 2026-11-25 閲覧専用の画面例と手順の順序を単体テストでも確認できるようにした。
@@ -4566,6 +4568,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：test_version_migration_preserves_isolation で新版SDKと版指定HTTPの共通送信枠、未承認環境と期限後の拒否、実転送回数を確認する。
 
 - 2026-12-07 規則変更なし：版移行の操作列を sandbox と production に分け、環境別の終了日時・利用権・通知・転送が相互に波及しないことをHTTP再生と変異で確認する。
 
@@ -6164,6 +6168,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         (
                             "test_api_slug_is_unique_and_fixed",
+                            "test_api_slug_openapi_matches_http",
                             "test_existing_api_keeps_grants_when_named",
                             "test_user_flow",
                         ),
@@ -6174,11 +6179,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
+- 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/register` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/edit_api_apis__key__put` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`""",
         rejected=r"""表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 AC-01 規則変更なし：登録・編集の公開入力契約に既存のUUID衝突制約を反映し、HTTPと照合する。
 
 - 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -6745,6 +6756,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/requests` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 
 ### 変更履歴
+
+- 2026-12-09 規則変更なし：test_parallel_review_integration で自己承認と履歴の観測点を区別し、同一テスト内の別の失敗による誤検出を防ぐ。
 
 - 2026-12-09 規則変更なし：利用権の状態遷移と名簿接続の移設後も、承認・却下・試行で同じ担当候補を返す。
 

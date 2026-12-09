@@ -9,16 +9,23 @@ from app.schemas.base import Input
 from app.schemas.catalog.fields import AssetTag, Env
 from app.schemas.catalog.offers import Offer
 
+UUID_SLUG_PATTERN = r"^[0-9a-f]{32}$"
+
 
 def reject_uuid_slug(value: str) -> str:
-    if re.fullmatch(r"[0-9a-f]{32}", value):
+    if re.fullmatch(UUID_SLUG_PATTERN, value):
         raise ValueError("UUIDと同じ形式のAPI識別名は指定できません")
     return value
 
 
 ApiSlug = Annotated[
     str,
-    Field(min_length=1, max_length=63, pattern=r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"),
+    Field(
+        min_length=1,
+        max_length=63,
+        pattern=r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+        json_schema_extra={"not": {"pattern": UUID_SLUG_PATTERN}},
+    ),
     AfterValidator(reject_uuid_slug),
 ]
 

@@ -10,6 +10,7 @@ MUTATIONS = (
         'actor.subject != pending["applicant"] and bool(reviewable(pending, actor, asset.owner))',
         "bool(reviewable(pending, actor, asset.owner))",
         "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.joinTest]",
+        "publication.self.review",
     ),
     Mutation(
         "approval-flow",
@@ -18,6 +19,7 @@ MUTATIONS = (
         "if grant.applicant == actor.subject:",
         "if False:",
         "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.joinTest]",
+        "usage.approve.completed",
     ),
     Mutation(
         "approval-flow",
@@ -26,6 +28,7 @@ MUTATIONS = (
         '"publication.approve" if data.approved else "publication.reject"',
         '"publication.approve" if data.approved and pending["remaining"] else "publication.reject"',
         "packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration[approvalflow.firstThenJoinTest]",
+        "publication.approve.history",
     ),
     Mutation(
         "approval-flow",

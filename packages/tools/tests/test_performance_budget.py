@@ -102,3 +102,71 @@ def test_monthly_observations_and_final_invoice(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["budget", "--month", "2020-12", "--environment", "production"])
     budget.main()
     assert json.loads(capsys.readouterr().out)["measurement"] == "欠測"
+
+
+def test_monthly_result_rejects_invalid_measurements(tmp_path):
+    """月次判定の根拠が不正・曖昧なら達成判定を生成せず、標準外の観測を分母から外す。"""
+    from datetime import UTC, datetime
+
+    import pytest
+
+    profile = tomllib.loads(budget.PROFILE.read_text(), parse_float=Decimal)
+    now = datetime(2027, 1, 1, tzinfo=UTC)
+    attempts = tmp_path / "attempts.csv"
+    invoice = tmp_path / "invoice.csv"
+
+    def result(month="2026-12", count=1, instant=now):
+        return budget.monthly_result(profile, month, "production", attempts, count, invoice, instant)
+
+    for month, count, instant, reason in (
+        ("2026-12", 1, now.replace(tzinfo=None), "タイムゾーン"),
+        ("2026-12", -1, now, "非負"),
+        ("2027-02", 1, now, "未来"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            result(month, count, instant)
+    header = "started_at,environment,observation,attempt_id,duration_ms,outcome,status\n"
+    row = "2026-12-02T00:00:00Z,production,tokyo-cloudfront-standard-sample,1,40,expected,200\n"
+    for sample, reason in (
+        ("duration_ms\n40\n", "必要な列"),
+        (header + row.replace("00Z", "00"), "タイムゾーン"),
+        (header + row.replace("expected", "unknown"), "試行結果"),
+        (header + row.replace("expected", "timeout"), "タイムアウト"),
+        (header + row.replace("200", "600"), "HTTPステータス"),
+    ):
+        attempts.write_text(sample)
+        with pytest.raises(ValueError, match=reason):
+            result()
+    attempts.write_text(header + row + row.replace("standard-sample", "other"))
+    fields = "month,status,scope,reference,total_yen\n"
+    charge = "2026-12,final,tsugite-tax-and-shared-included,confirmed,98\n"
+    for sample, reason in (
+        ("amount\n", "必要な列"),
+        (fields + charge * 2, "一意"),
+        (fields + charge.replace("98", "NaN"), "確定請求額"),
+    ):
+        invoice.write_text(sample)
+        with pytest.raises(ValueError, match=reason):
+            result()
+    invoice.write_text(fields + charge)
+    actual = result()
+    assert actual["observed_attempts"] == 1 and actual["cost_result"] == "達成"
+
+
+def test_bad_cost_inputs_and_incomplete_month_options_are_rejected(monkeypatch):
+    """負の単価・予算・試行数から性能値を作らず、環境や月が欠けたCLI入力も拒否する。"""
+    import pytest
+
+    profile = tomllib.loads(budget.PROFILE.read_text(), parse_float=Decimal)
+    with pytest.raises(ValueError, match="数量と単価"):
+        budget.capacity(profile | {"monthly": {"項目": [1, -1]}})
+    with pytest.raises(ValueError, match="正の値"):
+        budget.capacity(profile | {"budget_yen": 0})
+    with pytest.raises(ValueError, match="測定時間"):
+        budget.measured_peak(
+            profile, [{"elapsed_seconds": 1, "durations_ms": [1], "failures": 2, "variable_yen": 0}]
+        )
+    for options in (["--month", "2026-12"], ["--environment", "production"]):
+        monkeypatch.setattr(sys, "argv", ["budget", *options])
+        with pytest.raises(SystemExit):
+            budget.main()

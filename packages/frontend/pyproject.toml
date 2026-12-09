@@ -23,3 +23,7 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = ["app.authorization.policy", "app.core.auth"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["packages.tools.design.guide_scope"]
+follow_imports = "skip"

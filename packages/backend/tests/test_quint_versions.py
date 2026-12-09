@@ -1,10 +1,11 @@
 """並行公開した二版の契約、移行通知、呼び出しと監査を確認する。"""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from app.apis.consumer import gateway
-from app.core import version_lifecycle
+from app.core import upstream_limits, version_lifecycle
 from app.core.auth import DEMO_GROUPS
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -135,6 +136,29 @@ def test_version_migration_preserves_isolation(portal, monkeypatch, versions):
         assert db.scalar(select(Event.detail).where(Event.action == "version.retirement")).startswith(
             new
         )
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "frontend/src/web_app"))
+    from content.product_sdk import generate
+
+    sdk = {}
+    asset = portal.get(next_url, headers=next_reader).raise_for_status().json()
+    exec(compile(generate(asset), "tsugite_client.py", "exec"), sdk)
+    assert sdk["API_VERSION"] == "2.0"
+    token = test_auth["Authorization"].removeprefix("Bearer ")
+    client = sdk["Client"](portal, "sandbox", second_project, token)
+    monkeypatch.setattr(upstream_limits, "time_ns", lambda: 100_000_000_000)
+    portal.put(
+        next_url + "/traffic-limits/sandbox", headers=owner, json={"rate": 1, "burst": 1}
+    ).raise_for_status()
+    count = len(sent)
+    assert sdk["Client"](portal, "production", second_project, token).get_items().status_code == 403
+    assert len(sent) == count
+    assert client.get_items().json() == {"version": 2}
+    denied = portal.get(newer.replace("finance", second_project), headers=test_auth)
+    assert denied.status_code == 429 and denied.headers["Retry-After"] == "1", "[version.sdk.quota]"
+    assert client.get_items().status_code == 429
+    assert portal.get(legacy, headers=finance_auth).status_code == 410
+    assert sent[count:] == ["/new/items"]
 
 
 @pytest.mark.parametrize("states", histories("versionmigration"))

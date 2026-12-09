@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "version-sdk-quota",
+        "版をまたいだ照合で再試行待ち時間を一秒長く報告する",
+        "packages/backend/src/app/core/upstream_limits.py",
+        'headers={"Retry-After": str(wait)}',
+        'headers={"Retry-After": str(wait + 1)}',
+        "packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation",
+    ),
+    Mutation(
         "invocation-handoff",
         "最初の認可後に確定した利用権取消を見落とす",
         "packages/backend/src/app/apis/consumer/gateway.py",
@@ -282,6 +290,14 @@ MUTATIONS = (
         "return AccessLog.actor == actor.subject",
         "return AccessLog.project.in_(actor.projects)",
         "packages/backend/tests/test_org_access.py::test_access_log_scopes",
+    ),
+    Mutation(
+        "api-slug",
+        "公開契約からUUID互換の識別名制約だけを除く",
+        "packages/backend/src/app/schemas/catalog/registration.py",
+        'json_schema_extra={"not": {"pattern": UUID_SLUG_PATTERN}}',
+        "json_schema_extra={}",
+        "packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http",
     ),
     Mutation(
         "api-slug",

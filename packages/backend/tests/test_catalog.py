@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from app.apis.consumer.gateway import operation_template
+from jsonschema import Draft202012Validator
 from pytest_given import given, scenario, then, when
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
@@ -32,6 +33,48 @@ def test_api_slug_is_unique_and_fixed(portal):
     assert edited["slug"] == original["slug"]
     portal.delete(url, headers=owner, params={"revision": edited["revision"]}).raise_for_status()
     assert portal.post("/api/apis", headers=owner, json=FORM).status_code == 409
+
+
+def test_api_slug_openapi_matches_http(portal):
+    """登録・編集の公開契約が実際の識別名判定と一致し、拒否した登録が商品を残さない。"""
+    owner = headers(portal, "provider")
+    spec = portal.get("/api/openapi.json").raise_for_status().json()
+    schemas = []
+    for path, method in (
+        ("/api/apis", "post"),
+        ("/api/apis/{key}", "put"),
+        ("/api/apis/{key}/change-preview", "post"),
+    ):
+        body = spec["paths"][path][method]["requestBody"]["content"]["application/json"]["schema"]
+        model = spec["components"]["schemas"][body["$ref"].split("/")[-1]]
+        slug = Draft202012Validator(model["properties"]["slug"])
+        assert ("slug" in model["required"]) == (path == "/api/apis")
+        assert slug.is_valid(None) == (path != "/api/apis")
+        schemas.append(slug)
+    item = {}
+    for value, valid in (
+        ("g" * 32, True),
+        ("a" * 32, False),
+        ("stock-lookup", True),
+        ("Stock-Lookup", False),
+    ):
+        payload = {**FORM, "slug": value}
+        result = portal.post("/api/apis", headers=owner, json=payload)
+        assert result.status_code == (201 if valid else 422)
+        assert all(schema.is_valid(value) == valid for schema in schemas), "[slug.contract]"
+        if valid:
+            item = result.json()
+        address = "/api/apis/" + item["id"]
+        params = {"revision": item["revision"]}
+        preview = portal.post(address + "/change-preview", headers=owner, params=params, json=payload)
+        assert preview.status_code == (200 if valid else 422)
+        edited = portal.put(address, headers=owner, params=params, json=payload)
+        assert edited.status_code == (200 if valid else 422)
+        if valid:
+            item = edited.json()
+        else:
+            inventory = portal.get("/api/apis?inventory=true", headers=owner).raise_for_status().json()
+            assert all(item["slug"] != value for item in inventory)
 
 
 def test_existing_api_keeps_grants_when_named(portal):

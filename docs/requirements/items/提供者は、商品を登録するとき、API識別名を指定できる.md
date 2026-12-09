@@ -17,12 +17,16 @@
 登録時に半角小文字の英字で始まる名前を指定する。数字とハイフンを含められ、全商品で一意とする。登録済みの商品にも初回に限り設定でき、従来のUUID付きURLと承認済みの利用権はそのまま使える。
 
 > Quint slug.reservedTest — 作成・改名・削除・再登録時の識別名の予約を検査する。
-> 実装検証 test_api_slug_is_unique_and_fixed test_existing_api_keeps_grants_when_named test_user_flow — 識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。
+> 実装検証 test_api_slug_is_unique_and_fixed test_api_slug_openapi_matches_http test_existing_api_keeps_grants_when_named test_user_flow — 識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。
 
 ### 受入テスト
 
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_reserved_name_history`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_is_unique_and_fixed`
+- 受入テスト `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/register` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/edit_api_apis__key__put` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
+- 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
 
@@ -31,6 +35,8 @@
 表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-09 AC-01 規則変更なし：登録・編集の公開入力契約に既存のUUID衝突制約を反映し、HTTPと照合する。
 
 - 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

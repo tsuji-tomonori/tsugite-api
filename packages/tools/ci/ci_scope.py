@@ -117,6 +117,7 @@ def affected(path, suites):
     if path.endswith(
         (
             "/web_app/content/guide_content.py",
+            "/web_app/content/guide_features.py",
             "/web_app/content/guide_search.py",
             "/web_app/content/portal_labels.py",
         )

@@ -217,7 +217,7 @@ def build():
     )
     guide_path = Path("packages/frontend/src/web_app/content")
     (dest / guide_path).mkdir(parents=True)
-    for name in ("guide_content.py", "guide_search.py", "portal_labels.py"):
+    for name in ("guide_content.py", "guide_features.py", "guide_search.py", "portal_labels.py"):
         shutil.copy(ROOT / guide_path / name, dest / guide_path / name)
     auth = ROOT / "build/api-auth"
     if auth.exists():

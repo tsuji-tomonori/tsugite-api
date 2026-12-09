@@ -92,7 +92,9 @@ def test_parallel_review_integration(states, portal):
     url = "/api/apis/" + row["id"]
     row = portal.put(url + "/publication?published=true", headers=owner).raise_for_status().json()
     portal.put(policy, headers=admin, json={"revision": 1, "steps": ["admin"]}).raise_for_status()
-    assert not portal.get(url, headers=owner).json()["can_review_publication"]
+    assert not portal.get(url, headers=owner).json()["can_review_publication"], (
+        "[publication.self.review]"
+    )
     listed = portal.get("/api/publication-requests", headers=admin).raise_for_status().json()[0]
     assert listed["reviewable"] == [0] and listed["publication_nodes"][2]["state"] == "waiting"
     asset_id = row["id"]
@@ -140,7 +142,9 @@ def test_parallel_review_integration(states, portal):
                     for j, flag in enumerate(("first", "second", "finished"))
                     if state[flag]
                 ]
-                assert sorted(entry["detail"] for entry in history) == sorted(expected_notes)
+                assert sorted(entry["detail"] for entry in history) == sorted(expected_notes), (
+                    "[publication.approve.history]"
+                )
                 if not row["published"]:
                     assert [n["state"] == "approved" for n in row["publication_nodes"]] == [
                         state["first"],
@@ -156,7 +160,9 @@ def test_parallel_review_integration(states, portal):
                 expected_nodes = [
                     j for j, flag in enumerate(("first", "second", "finished")) if state[flag]
                 ]
-                assert sorted(row["application"]["completed"]) == expected_nodes
+                assert sorted(row["application"]["completed"]) == expected_nodes, (
+                    "[usage.approve.completed]"
+                )
                 assert sorted(d["node"] for d in row["application"]["decisions"]) == expected_nodes
                 assert (row["status"] == "approved") == state["finished"]
             assert result.status_code == state["response"], result.text

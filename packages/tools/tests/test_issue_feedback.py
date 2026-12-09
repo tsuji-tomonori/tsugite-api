@@ -79,3 +79,21 @@ def test_requires_observed_assertion(tmp_path, capsys):
     for extra in (["--issue", "1"], ["--issue", "1", "target", "other"], ["--issue", "1", "n", "*"]):
         with pytest.raises(SystemExit, match="2"):
             main([*args, *extra])
+
+
+def test_skill_comparison_requires_verdict_and_evidence(tmp_path):
+    """固定課題の成功・未実行・別の失敗を区別し、根拠が違う回答も誤りにする。"""
+    from packages.tools.testing.skill_comparison import examples, score
+
+    cases = list(examples(tmp_path))
+    assert [(case, expected) for case, _, expected, _ in cases] == [
+        ("junit-0", True),
+        ("junit-1", False),
+        ("pr-0", True),
+        ("pr-1", False),
+    ]
+    for _, _, expected, evidence in cases:
+        assert score({"accepted": expected, "evidence": evidence}, expected, evidence)
+        assert not score({"accepted": not expected, "evidence": evidence}, expected, evidence)
+        assert not score({"accepted": expected, "evidence": ""}, expected, evidence)
+        assert not score(None, expected, evidence)
