@@ -580,7 +580,7 @@ jobs:
       - name: フロント配布物をオフラインで再生成
         if: steps.scope.outputs.frontend_build == 'true' || steps.scope.outputs.synth == 'true'
         run: |
-          sudo unshare --net -- sudo -u "$(id -un)" env "PATH=$PATH" "HOME=$HOME" \
+          sudo unshare --net -- sudo -u "$(id -un)" env "PATH=$PATH" "HOME=$HOME" "UV_CACHE_DIR=$(uv cache dir)" \
             bash packages/tools/ci/rebuild_frontend.sh
       # 実行準備
       - name: 直近の公開済み翻訳を復元
