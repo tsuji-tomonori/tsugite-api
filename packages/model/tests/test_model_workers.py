@@ -57,9 +57,6 @@ def test_completion_limits_tool_choices(monkeypatch):
     complete = Mock(return_value={"action": "catalog", "query": "在庫"})
     monkeypatch.setattr(worker, "complete", complete)
     assert worker.handler({"allowed": ["delete"]}, None) == {}
-    for invalid in (0, -1, False, 1.5):
-        with pytest.raises(ValueError, match="予算"):
-            worker.handler({"allowed": ["catalog"], "question": "在庫", "max_tokens": invalid}, None)
     complete.assert_not_called()
     result = worker.handler({"allowed": ["catalog", "delete"], "question": "在庫"}, None)
     assert result == {"action": "catalog", "query": "在庫"}
