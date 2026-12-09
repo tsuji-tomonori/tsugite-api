@@ -138,9 +138,3 @@ def test_agent_generation_budget(monkeypatch):
         limits.clear()
         assert decide("登録の手順", search, model, token_budget=budget)["kind"] == "manual"
         assert limits == expected
-    monkeypatch.setenv("MODEL_ROLE", "tool")
-    before = limits.copy()
-    for invalid in (0, -1, False, 1.5):
-        with pytest.raises(ValueError, match="予算"):
-            worker.handler({"allowed": ["catalog"], "question": "在庫", "max_tokens": invalid}, None)
-    assert limits == before
