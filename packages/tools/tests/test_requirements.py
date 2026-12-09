@@ -278,3 +278,24 @@ def test_existing_requirement_can_add_an_acceptance_condition(tmp_path, monkeypa
     path.write_text(second, encoding="utf-8")
     commit()
     check_feature("feat/search", base, generate(ITEMS, out))
+
+
+def test_source_inventory_rejects_missing_duplicate_and_obsolete_paths(tmp_path, monkeypatch):
+    """再生成の前後で欠落・余分・重複を区別し、有効な閲覧版だけを残す。"""
+    decl = REQUIREMENTS[0]
+    source = tmp_path / "items"
+    source.mkdir()
+    monkeypatch.setattr(requirements.requirement_model, "REQUIREMENTS", (decl, decl))
+    with pytest.raises(ValueError, match="一意"):
+        requirements.repository_items(source, False)
+    monkeypatch.setattr(requirements.requirement_model, "REQUIREMENTS", (decl,))
+    with pytest.raises(ValueError, match="再生成"):
+        requirements.repository_items(source, False)
+    stale = source / "消滅.md"
+    stale.write_text("古い版")
+    requirements.repository_items(source, True)
+    assert not stale.exists()
+    checked = requirements.repository_items(source, False)
+    assert [item.identifier for item in checked] == [decl.identifier]
+    with pytest.raises(ValueError, match="通常のMarkdown"):
+        requirements.read_requirement(stale)

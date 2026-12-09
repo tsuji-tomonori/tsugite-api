@@ -184,3 +184,29 @@ def test_shared_imports_and_fixtures_follow_each_git_revision(repository):
     assert compare(base, head) == [
         f"REQ-001: 受入テストの変更を要件の変更履歴に記録してください　{NODE}"
     ]
+
+
+def test_class_case_tracks_relative_helpers_and_injected_fixtures(repository):
+    """テストクラスから相対インポートした関数とfixtureをたどり、別モジュールの判定変更を検出する。"""
+    path = "tests/e2e/browser/test_workspace.py"
+    case = path + "::TestWorkspace::test_closed"
+    source = (
+        "from .helpers import decision as approve\n"
+        "from .helpers import actor\n"
+        "class TestWorkspace:\n"
+        "    def test_closed(self, actor):\n"
+        "        assert approve(actor)\n"
+    )
+    helper = "tests/e2e/browser/helpers.py"
+    original = (
+        "import pytest\n@pytest.fixture\ndef actor(): return 'reviewer'\n"
+        "def decision(role): return role == 'reviewer'\n"
+    )
+    base = repository(
+        {path: source, helper: original, "docs/requirements/items/確認.md": item("501", case)}
+    )
+    assert compare(base, base) == []
+    head = repository({helper: original.replace("return role == 'reviewer'", "return False")})
+    assert compare(base, head) == [
+        f"REQ-501: 受入テストの変更を要件の変更履歴に記録してください　{case}"
+    ]

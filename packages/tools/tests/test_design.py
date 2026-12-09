@@ -351,3 +351,73 @@ def test_unknown_row_and_reassigned_guard_remain_conservative(tmp_path):
     facts = SourceIndex([tmp_path]).trace(["sample.route"])
     assert {note for _, _, note in facts.unresolved} == {"ORM書込先"}
     assert not facts.effects
+
+
+def test_route_proofs_distinguish_fallbacks_from_explicit_contracts(monkeypatch):
+    """通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。"""
+    from types import SimpleNamespace
+
+    import pytest
+
+    from packages.tools.design import refinement_evidence as proof
+
+    linked = proof.requirement_operations()
+    explicit, evidence = next(iter(linked.items()))
+    operations = (
+        explicit,
+        "portal/GET /api/invoke/{path}",
+        "sample/HEAD /",
+        "sample-root/example",
+        "sample/health_health_get",
+        "portal/unclassified",
+    )
+    monkeypatch.setattr(proof, "snapshot", lambda: operations)
+    routes = {item.operation: item for item in proof.route_obligations()}
+    assert routes[explicit].evidence == evidence
+    assert "上流呼出回数" in routes[operations[1]].assertion
+    assert "接続確認" in routes[operations[2]].assertion
+    assert [routes[op].kind for op in operations[3:]] == [
+        "根拠付き対象外",
+        "根拠付き対象外",
+        "実装適合性",
+    ]
+    public = SimpleNamespace(dependant=object(), include_in_schema=True)
+    record = (public, {"operationId": "fixture"})
+    monkeypatch.setattr(
+        proof, "catalog", lambda demo: ({}, {("/fixture", "PUT"): record} if not demo else {})
+    )
+    monkeypatch.setattr(proof, "dependencies", lambda dependant: ())
+    facts = SimpleNamespace(unresolved=[], effects=[("SQL", "records", "R"), ("SQL", "records", "U")])
+    monkeypatch.setattr(proof, "SourceIndex", lambda: SimpleNamespace(trace=lambda functions: facts))
+    writes = proof.write_obligations()
+    assert (
+        len(writes) == 1 and writes[0].operation == "PUT /fixture" and writes[0].tables == ("records",)
+    )
+    facts.effects = [("SQL", "records", "R")]
+    assert not proof.write_obligations()
+    facts.unresolved = ["unknown"]
+    with pytest.raises(AssertionError, match="PUT /fixture: 更新先を特定できません"):
+        proof.write_obligations()
+
+
+def test_security_and_schema_docs_preserve_alternatives():
+    """複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。"""
+    from packages.tools.design.generate import fields, schema_label, security
+
+    spec = {
+        "components": {
+            "securitySchemes": {
+                "token": {"type": "http", "scheme": "bearer"},
+                "key": {"type": "apiKey", "in": "header", "name": "X-Key"},
+                "oauth": {"type": "oauth2"},
+            }
+        }
+    }
+    result = security(spec, {"security": [{"token": [], "key": []}, {"oauth": ["read"]}, {}]})
+    assert (
+        result
+        == "認証ヘッダー（Authorization: Bearer <資格情報>） ＋ header の X-Key または oauth2 read または 認証不要"
+    )
+    assert schema_label({}, False) == "入力不可" and schema_label({}, True) == "任意の型"
+    assert "定義外の項目は禁止" in schema_label({}, {"type": "object", "additionalProperties": False})
+    assert not list(fields({}, False))

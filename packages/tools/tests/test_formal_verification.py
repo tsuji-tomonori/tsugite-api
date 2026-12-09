@@ -153,3 +153,90 @@ def test_replay_rejects_omitted_proof(tmp_path: Path) -> None:
     assert any(
         "証明ログ" in error for error in validate(report, commit=COMMIT, proof_dir=proof_dir).errors
     )
+
+
+def test_sampled_trace_rejects_inconsistent_provenance(tmp_path):
+    """追加探索の完走結果を受理し、種・版・期待値・観測・実行結果が異なる場合は理由を識別する。"""
+    from copy import deepcopy
+
+    report = replay_report(tmp_path)
+    tree, records = parsed(report)
+    case = deepcopy(records[0])
+    properties = case.find("properties")
+    assert properties is not None
+    fields = {prop.attrib["name"]: prop for prop in properties}
+    baseline = fields["formal_case_id"].get("value", "")
+    domain = baseline.split(".")[0]
+    sampled = f"{domain}.seed29-1"
+    fields["formal_seed"].set("value", "29")
+    fields["formal_case_id"].set("value", sampled)
+    driver = fields["nodeid"].get("value", "").split("[")[0]
+    fields["nodeid"].set("value", f"{driver}[{sampled}]")
+    tree.getroot().append(case)
+
+    def errors():
+        tree.write(report, encoding="utf-8")
+        return "\n".join(validate(report, commit=COMMIT).errors)
+
+    assert errors() == ""
+    for name, wrong, reason in (
+        ("formal_seed", "11", "探索seed"),
+        ("formal_model_sha", "0" * 64, "探索モデルSHA"),
+        ("formal_expected_sha", "abc", "探索期待値SHA"),
+        ("formal_exploration", "named-trace:1/2", "途中で打ち切"),
+        ("formal_exploration", "named-trace:423/423", "操作直後の観測"),
+        ("formal_implementation_sha", "b" * 40, "古い実装コミット"),
+        ("nodeid", "unrelated::driver", "正本に接続しない探索"),
+    ):
+        original = fields[name].attrib["value"]
+        fields[name].set("value", wrong)
+        assert reason in errors()
+        fields[name].set("value", original)
+    properties.remove(fields["assertion"])
+    ElementTree.SubElement(case, "skipped")
+    error = errors()
+    assert "成功していない探索" in error and "探索で実行したアサーション" in error
+    tree.getroot().extend((deepcopy(case), deepcopy(records[0])))
+    error = errors()
+    assert "探索証跡が重複" in error and "再生証跡が重複" in error
+
+
+def test_verification_command_writes_failure_reason_and_returns_error(tmp_path, monkeypatch, capsys):
+    """証跡未作成・破損時に出力先へ理由を残し、呼出元への終了値も失敗とする。"""
+    import sys
+
+    from packages.tools.testing import formal_verification as verification
+
+    output, report = tmp_path / "result" / "verification.md", tmp_path / "broken.xml"
+    report.write_text("<testsuite")
+    monkeypatch.setattr(
+        sys, "argv", ["formal", "--report", str(report), "--output", str(output), "--commit", COMMIT]
+    )
+    assert verification.main() == 1
+    assert "再生JUnitを読み込めません" in capsys.readouterr().err
+    assert "再生JUnitを読み込めません" in output.read_text() and COMMIT in output.read_text()
+    valid = replay_report(tmp_path)
+    report.write_bytes(valid.read_bytes())
+    assert verification.main() == 0
+    assert "未検証・不一致\n\nなし" in output.read_text()
+
+
+def test_mandatory_mutation_catalog_rejects_ambiguity_and_wrong_layer(tmp_path, monkeypatch):
+    """必須変異の重複、誤った層、存在しない対象をそれぞれ証跡に明記する。"""
+    from dataclasses import replace
+
+    from packages.tools.testing import formal_verification as verification
+
+    wanted = {item.mutation for item in MUTATION_OBLIGATIONS}
+    entries = [m for m in verification.MUTATIONS if m.name in wanted]
+    first, second, third, *others = entries
+    monkeypatch.setattr(
+        verification,
+        "MUTATIONS",
+        (first, first, replace(second, layer="other"), replace(third, source="missing.py"), *others),
+    )
+    errors = validate(replay_report(tmp_path), commit=COMMIT).errors
+    assert len(errors) == 3
+    assert any("一意に特定" in error for error in errors)
+    assert any("必須変異層が不正" in error for error in errors)
+    assert any("変異元または検出テスト" in error for error in errors)
