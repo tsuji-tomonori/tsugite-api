@@ -4,6 +4,30 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "frontend-rebuild",
+        "配布物の欠落を比較対象から除く",
+        "packages/tools/packaging/build_frontend.py",
+        "before.keys() | after.keys()",
+        "after.keys()",
+        "packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets",
+    ),
+    Mutation(
+        "frontend-rebuild",
+        "配布物の追加を比較対象から除く",
+        "packages/tools/packaging/build_frontend.py",
+        "before.keys() | after.keys()",
+        "before.keys()",
+        "packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets",
+    ),
+    Mutation(
+        "frontend-rebuild",
+        "内容が変わった既存ファイルを差分から除く",
+        "packages/tools/packaging/build_frontend.py",
+        "before.get(path) != after.get(path)",
+        "path not in before or path not in after",
+        "packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets",
+    ),
+    Mutation(
         "recovery-drill",
         "予備費を使い切る復旧演習を許可する",
         "packages/tools/operations/recovery_drill.py",

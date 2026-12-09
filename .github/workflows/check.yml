@@ -576,6 +576,12 @@ jobs:
       #: フロントエンドの配布物を生成できる。
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
         if: steps.scope.outputs.frontend_build == 'true'
+      #: 分離した二つの作業先で通信を禁止し、フロント配布物の全ファイルを照合する。
+      - name: フロント配布物をオフラインで再生成
+        if: steps.scope.outputs.frontend_build == 'true' || steps.scope.outputs.synth == 'true'
+        run: |
+          sudo unshare --net -- sudo -u "$(id -un)" env "PATH=$PATH" "HOME=$HOME" \
+            bash packages/tools/ci/rebuild_frontend.sh
       # 実行準備
       - name: 直近の公開済み翻訳を復元
         env:
