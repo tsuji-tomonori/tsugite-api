@@ -10,7 +10,7 @@
 2. [初回描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L84)でアプリをマウントし、起動処理が設定と利用者を復元します。[共通レイアウト](../../packages/frontend/src/web_app/runtime/portal_shell.py#L100)が画面の描画関数を呼びます。
 3. 各画面の「画面定義」で描画関数と初期読込関数を確認します。[URLに応じた読込](../../packages/frontend/src/web_app/routing/portal_navigation.py#L79)から初期値を、描画部品のフォームやボタンから[操作完了時の再描画](../../packages/frontend/src/web_app/runtime/portal_ui.py#L109)をたどれます。
 
-ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L147)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
+ビルドは [CI設定](../../.github/workflows/main-quality.yml) の `uv run --locked --all-packages python packages/tools/packaging/build_frontend.py` です。[ビルド処理](../../packages/tools/packaging/build_frontend.py#L167)が公開ファイル、Pythonソース、CSSとブラウザ用Python実行環境を `packages/frontend/dist` に集めます。
 
 各画面の表は入力欄ID・URL・APIクライアントの応答・その他の代入式から、ブラウザの共有辞書 `ctx` のキーと、その値を描く部品へ順に読めます。入れ子の更新は最上位のキーにまとめます。「代入」と部品名から根拠の行を開けます。APIのHTTPメソッドとパスは[画面とAPIの対応表](apis/screen-usage.md)を参照してください。
 
