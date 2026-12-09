@@ -122,7 +122,7 @@ def affected(path, suites):
             "/web_app/content/portal_labels.py",
         )
     ):
-        return {AGENT, FRONTEND, BROWSER, BACKEND, "types"}
+        return {AGENT, FRONTEND, BROWSER, BACKEND, TOOLS, "types"}
     if path == "packages/tools/packaging/build_frontend.py":
         return {FRONTEND, BROWSER, TOOLS, "aws_portal"}
     if path == "packages/frontend/src/web_app/routing/workspace_path.py":
