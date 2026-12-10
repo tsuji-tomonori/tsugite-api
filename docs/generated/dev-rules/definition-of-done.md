@@ -580,7 +580,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（284項目）
+### バックエンド（285項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -733,6 +733,7 @@
 | 指名された利用者と提供プロジェクトのリーダーが順番に承認した場合だけ利用権を発行する。 | — | [test_named_and_project_usage_approvals](../../../packages/backend/tests/test_quint_publication.py#L136) |
 | 外部登録の有効な利用者をメールから識別子に解決し、照会障害時は申請も条件変更も確定しない。 | — | [test_external_contact_is_resolved_to_stable_identity](../../../packages/backend/tests/test_quint_publication.py#L185) |
 | 旧形式の申請の現在地を申請時の順番から復元し、却下・取り下げ・再申請を区別する。 | — | [test_existing_publication_progress](../../../packages/backend/tests/test_quint_publication.py#L229) |
+| 終了した公開審査の提供者が、次回の先行段階と分岐条件を確認できる。 | 取り下げた後に次回の承認経路が見える<br>却下された後に次回の承認経路が見える | [test_owner_can_see_next_graph_publication](../../../packages/backend/tests/test_quint_publication.py#L289) |
 | プロジェクトの二人が担当を引き継ぎ、本人だけが最新の段階を完了できる。 | — | [test_project_task_assignment](../../../packages/backend/tests/test_quint_task_assignment.py#L10) |
 | 自分が手動で判断した段階だけを役割の異なる二人の完了履歴に返す。 | — | [test_personal_review_history](../../../packages/backend/tests/test_quint_task_reviews.py#L14) |
 | 2プロジェクトの転送件数と再試行時期を照合し、拒否時に上流へ送らない。 | — | [test_shared_traffic_history](../../../packages/backend/tests/test_quint_upstream_quota.py#L22) |
@@ -869,7 +870,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（337項目）
+### フロントエンド（338項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1168,7 +1169,8 @@
 | 検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。 | — | [test_catalog_recommends_guides_and_distinguishes_empty_inventory](../../../packages/frontend/tests/test_required_product_views.py#L1035) |
 | 図を選択して条件と依存を変更し、再認証後の復元と中間段階の削除で誤った合流を作らない。 | — | [test_edit_restore_and_remove_review_node](../../../packages/frontend/tests/test_review_flow_editor.py#L14) |
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
-| 最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。 | — | [test_trial_result_respects_visibility_and_current_form](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |
+| 却下と取り下げの後に次回の分岐を図とテキストで示し、現在の進捗と分ける。 | — | [test_next_publication_flow_renders_graph](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |
+| 最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。 | — | [test_trial_result_respects_visibility_and_current_form](../../../packages/frontend/tests/test_review_flow_editor.py#L143) |
 | 兼務時にも現在の権限を持つ作業だけに移動できる。 | 利用者は探索へ進む<br>提供者は担当作業へ進む<br>管理者は運営に進む<br>兼務者は双方の作業へ進む | [test_home_exposes_only_permitted_work](../../../packages/frontend/tests/test_role_workflows.py#L47) |
 | 公開審査に現在の商品だけの接続確認結果・責任者・許可操作を表示する。 | 許可操作を制限しない<br>照会の操作だけを許可する<br>すべての操作を非表示にする | [test_review_material_obeys_visible_operations](../../../packages/frontend/tests/test_role_workflows.py#L67) |
 | 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L107) |
@@ -1255,7 +1257,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（66項目）
+### ブラウザーE2E（67項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1315,7 +1317,8 @@
 | 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L869) |
 | 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L902) |
 | 提供者は保存前に環境別の終了件数と仕様差分を確認し、取消では保存せず、確定で反映できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L925) |
-| 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L13) |
+| 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L14) |
+| 公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L90) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L17) |

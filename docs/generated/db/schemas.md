@@ -1830,6 +1830,7 @@
 | 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
+| 却下・取り下げ後に提供者へ示す次回の承認経路 | publication_next_flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](#reviewnode)、最小要素数 `1`、最大要素数 `32` または 空値 |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
 | 直近の公開申請を却下した理由 | publication_reason | 任意 | 文字列、既定値 `""` |
 | 公開責任者または提供プロジェクトの表示名 | responsible_label | 任意 | 文字列、既定値 `""` |
@@ -1936,6 +1937,22 @@
       "default": "",
       "title": "公開申請時の提供ガイドライン",
       "type": "string"
+    },
+    "publication_next_flow": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/components/schemas/ReviewNode"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "却下・取り下げ後に提供者へ示す次回の承認経路"
     },
     "publication_nodes": {
       "items": {

@@ -57,6 +57,7 @@ def detail(
     steps = []
     outcome = None
     reason = ""
+    next_flow = None
     if a.owner in actor.owners and not a.published:
         if a.publication_request:
             steps = pending.get("steps", [])
@@ -93,6 +94,8 @@ def detail(
                 reason = last.detail.partition(" ")[2]
             elif last and last.action == "publication.withdraw":
                 outcome = "withdrawn"
+            if outcome:
+                next_flow = rules.flow
     counts: dict[str, dict[str, int]] = {}
     if a.owner in actor.owners:
         groups = (
@@ -110,6 +113,7 @@ def detail(
         or a.owner,
         **summary.model_dump(),
         publication_steps=steps,
+        publication_next_flow=next_flow,
         publication_outcome=outcome,
         publication_reason=reason,
         can_review_publication=can_review,

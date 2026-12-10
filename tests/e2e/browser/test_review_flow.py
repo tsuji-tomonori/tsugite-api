@@ -2,9 +2,10 @@
 
 import os
 
+import httpx
 from playwright.sync_api import expect, sync_playwright
 
-from tests.support.catalog import FORM
+from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
@@ -83,4 +84,76 @@ def test_design_review_flow(tmp_path, request):
             headers={"Authorization": "Bearer " + response["access_token"]},
         ).json()["offers"]["sandbox"]
         assert saved["route"] == "flow" and [n["after"] for n in saved["flow"]] == [[], []]
+        browser.close()
+
+
+def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
+    """公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        items = []
+        policy = "/api/publication-policy"
+        with httpx.Client(base_url=url, trust_env=False) as api:
+            admin, owner = headers(api, "admin"), headers(api, "provider")
+            api.put(
+                policy,
+                headers=admin,
+                json={"flow": [{"reviewer": "admin"}, {"reviewer": "provider", "after": [0]}]},
+            ).raise_for_status()
+            for suffix, name in (("withdrawn", "取下げの次回審査"), ("rejected", "却下の次回審査")):
+                item = (
+                    api.post(
+                        "/api/apis",
+                        headers=owner,
+                        json={**FORM, "name": name, "slug": f"review-{suffix}"},
+                    )
+                    .raise_for_status()
+                    .json()
+                )
+                path = "/api/apis/" + item["id"]
+                submission = (
+                    api.put(path + "/publication?published=true", headers=owner)
+                    .raise_for_status()
+                    .json()
+                )
+                items.append((suffix, name, path, submission["revision"]))
+            next_flow = [
+                {"reviewer": "admin"},
+                {
+                    "reviewer": "project_leader",
+                    "after": [0],
+                    "when": {"field": "environment", "value": "production"},
+                },
+                {"reviewer": "provider", "after": [0]},
+            ]
+            api.put(policy, headers=admin, json={"revision": 1, "flow": next_flow}).raise_for_status()
+            for suffix, _, path, revision in items:
+                if suffix == "withdrawn":
+                    api.put(path + "/publication?published=false", headers=owner).raise_for_status()
+                else:
+                    api.post(
+                        path + "/publication-decisions",
+                        headers=admin,
+                        json={"node": 0, "approved": False, "revision": revision, "reason": "要修正"},
+                    ).raise_for_status()
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page()
+        page.set_default_timeout(30_000)
+        page.goto(url)
+        page.get_by_role("button", name="提供チーム", exact=True).click()
+        for suffix, name, _, _ in items:
+            navigate(page, "提供するAPI")
+            page.get_by_role("link", name=name, exact=True).click()
+            expect(page.get_by_role("heading", name="次回の公開申請の承認経路")).to_be_visible(
+                timeout=30_000
+            )
+            expect(page.get_by_role("heading", name="公開申請の進捗")).to_have_count(0)
+            expect(
+                page.get_by_text("1 → 提供プロジェクトのリーダー（対象環境 ＝ production）")
+            ).to_be_visible()
+            expect(page.get_by_text("1 → 提供プロジェクトのメンバー", exact=True)).to_be_visible()
+            expect(page.get_by_role("img", name="承認経路図")).to_be_visible()
+            capture_image(
+                request.node, "approval", page, f"graph-next-{suffix}", "次回の公開申請の承認経路"
+            )
         browser.close()
