@@ -12,6 +12,22 @@ MUTATIONS = (
         "packages/tools/tests/test_dev_rules.py::test_development_rule_results",
     ),
     Mutation(
+        "development-rules",
+        "旧配置に混入した開発ルールを許可する",
+        "packages/tools/testing/dev_rules.py",
+        "if legacy.exists() and any(legacy.iterdir()):",
+        "if False:",
+        "packages/tools/tests/test_dev_rules.py::test_development_rule_registration",
+    ),
+    Mutation(
+        "development-rules",
+        "日本語のファイル名を含む文書リンクを到達性の検査から外す",
+        "tests/architecture/core/test_asset_reachability.py",
+        'if source.suffix == ".md":',
+        "if False:",
+        "tests/architecture/core/test_asset_reachability.py::test_unreferenced_and_cyclic_resources_are_rejected",
+    ),
+    Mutation(
         "python-usage",
         "孤立した相互参照をすべて到達可能にする",
         "tests/architecture/core/python_usage.py",
