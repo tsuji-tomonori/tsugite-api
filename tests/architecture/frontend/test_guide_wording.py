@@ -119,6 +119,16 @@ FEATURE_SCREENS = {
         ("components/login_views",),
         ("ログイン",),
     ),
+    "REQ-028/AC-02": (
+        ("pages/consumer/dashboard", "components/dashboard"),
+        (
+            "利用状況",
+            "直近24時間の呼び出し",
+            "自分の最近の呼び出し",
+            "メトリクスを取得できませんでした。",
+            "利用状況を再読み込み",
+        ),
+    ),
     "REQ-091/AC-08": (
         ("pages/organization/metrics", "components/metrics"),
         ("メトリクス", "月間p95応答時間", "提供環境", "月間p95を集計"),

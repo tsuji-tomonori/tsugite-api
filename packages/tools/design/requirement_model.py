@@ -3801,6 +3801,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：メトリクスの同値と記録がない場合の表示を操作ガイドに記載する。
+
+- 2026-12-11 AC-04 規則変更なし：利用状況でグラフだけが取得できない場合の表示と再読み込みの手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：招待とプロフィール更新の必須入力、表示名の解除を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：宛先の登録名・識別子と、提供者が商品・環境を確認する手順を操作ガイドに記載する。
@@ -4365,8 +4369,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_dashboard_recovers_from_metrics_failure",),
-                        r"""DBの集計期間と画面のエラー時の表示を照合する。""",
+                        (
+                            "test_dashboard_recovers_from_metrics_failure",
+                            "test_dashboard_recovers_after_metrics_only_failure",
+                        ),
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。""",
                     ),
                 ),
             ),
@@ -4392,13 +4399,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_metrics_investigation",),
-                        r"""表示のみ：集計値と調査先を照合する。""",
+                        ("test_metrics_investigation", "test_metrics_open_latest_matching_log_window"),
+                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内を確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -4411,6 +4419,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `metrics.png`
 - 受入テスト `packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure` / `dashboard-metrics-unavailable.png` / `dashboard-metrics-recovered.png`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -4422,6 +4431,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：エラー件数・最大応答時間が同値なら直近の枠を選び、検索期間と重なるUTC範囲でログを開くことを実画面で追試する。
+
+- 2026-12-11 AC-02 規則変更なし：集計だけが取得できないときの件数・ログと、再読み込みでグラフが戻ることを実画面で確認する。
 
 - 2026-12-09 規則変更なし：名簿照会を共通化し、利用統計の閲覧範囲を既存ケースで照合する。
 

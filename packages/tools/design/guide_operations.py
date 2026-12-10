@@ -55,6 +55,7 @@ FEATURE_CASES = {
     "REQ-062/AC-01": "test_requirement_flows.py::test_notification_read_state_is_personal",
     "REQ-062/AC-02": "test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id",
     "REQ-091/AC-07": "test_portal.py::test_old_browser_session_requires_sign_in",
+    "REQ-028/AC-02": "test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure",
     "REQ-091/AC-08": "test_monthly_latency.py::test_monthly_latency_view",
     "REQ-032/AC-02": "test_version_migration.py::test_migrate_to_new_version",
     "REQ-049/AC-01": "test_product_publication.py::test_provider_sees_next_review_after_termination",
