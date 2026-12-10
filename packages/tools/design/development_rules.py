@@ -1028,4 +1028,11 @@ DEVELOPMENT_RULES = (
         "モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。",
         ("tests/architecture/model/test_development_rules.py::test_model_compute",),
     ),
+    (
+        "DEV-169",
+        "運用ログ一覧や生成元を変えたPRでは、CDK合成から一覧を再生成し、コミット済みの一覧と照合する。",
+        (
+            "tests/architecture/core/test_ci_scope.py::test_log_inventory_freshness_runs_when_its_inputs_change",
+        ),
+    ),
 )
