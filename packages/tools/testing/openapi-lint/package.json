@@ -3,6 +3,6 @@
   "private": true,
   "devDependencies": {
     "@redocly/cli": "2.84.0",
-    "ibm-openapi-validator": "1.38.9"
+    "ibm-openapi-validator": "1.38.10"
   }
 }
