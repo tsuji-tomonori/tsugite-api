@@ -1037,3 +1037,44 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     assert saved["spec"] == update
     assert saved["access_counts"] == {}
     assert statuses() == {"sandbox": "revoked", "production": "rejected"}
+
+
+def test_unregistered_notice_recipient_shows_project_id(portal_session: PortalSession) -> None:
+    """名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。"""
+    api, admin_page, capture = portal_session
+    owner, consumer = (headers(api, persona) for persona in ("provider", "consumer"))
+    asset, _, _ = approved(api, owner, consumer)
+    browser = admin_page.context.browser
+    assert browser is not None
+    provider_page = browser.new_page()
+    try:
+        for page, role, field, expected, label, point in (
+            (
+                admin_page,
+                "管理者",
+                "送信先",
+                "finance",
+                "名称未登録（finance）",
+                "notice-admin-project-fallback",
+            ),
+            (
+                provider_page,
+                "提供チーム",
+                "送信先のAPIと利用プロジェクト",
+                f"{asset}/finance/sandbox",
+                "在庫 · 名称未登録（finance） · 検証",
+                "notice-provider-project-fallback",
+            ),
+        ):
+            open_portal(api, page, role)
+            navigate(page, "通知")
+            page.get_by_role("link", name="利用者に通知を送る", exact=True).click()
+            recipient = page.get_by_label(field, exact=True)
+            expect(recipient).to_be_visible()
+            option = recipient.locator(f'option[value="{expected}"]')
+            assert option.text_content() == label, f"[{point}] 宛先の識別子を表示していません"
+            assert recipient.select_option(label=label) == [expected]
+            expect(recipient).to_have_value(expected)
+            capture(page, point, "名称未登録のプロジェクトを識別して送信先を選ぶ画面")
+    finally:
+        provider_page.close()
