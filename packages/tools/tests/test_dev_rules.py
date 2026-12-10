@@ -1,6 +1,7 @@
 """開発要件の検査登録と実行結果が一致した場合だけ、ルールを完了と判定する。"""
 
 import ast
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,9 @@ from packages.tools.testing import dev_rules
 def test_development_rule_results(tmp_path):
     """登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。"""
     node = "tests/test_example.py::test_result"
-    item = dev_rules.Rule(Path("dev-rule/DEV-001.md"), "実行結果が一致する。", (node,))
+    item = dev_rules.Rule(
+        "DEV-001", Path("docs/dev-rules/実行結果が一致する.md"), "実行結果が一致する。", (node,)
+    )
     xml = tmp_path / "out.xml"
     for contents, expected in (
         ("", True),
@@ -37,17 +40,22 @@ def test_development_rule_results(tmp_path):
 
 def test_development_rule_registration(tmp_path, monkeypatch):
     """開発要件の重複した検査、欠番、壊れた参照を拒否し、実行結果の保存まで確認する。"""
-    directory = tmp_path / "dev-rule"
-    directory.mkdir()
-    path = directory / "DEV-001.md"
     source = tmp_path / "test_example.py"
     source.write_text("def test_value():\n    assert 1 + 2 == 3\n")
     check = "test_example.py::test_value"
     good = ("DEV-001", "演算結果が一致する。", (check,))
     items = dev_rules.rules(tmp_path, [good])
+    (item,) = items
+    assert item.identifier == "DEV-001"
+    assert item.path == Path("docs/dev-rules/演算結果が一致する.md")
+    path = tmp_path / item.path
     dev_rules.rule_pages(tmp_path, items, write=True)
     dev_rules.rule_pages(tmp_path, items)
+    assert "`DEV-001`" in path.read_text(encoding="utf-8")
     path.write_text("手編集")
+    with pytest.raises(ValueError, match="再生成"):
+        dev_rules.rule_pages(tmp_path, items)
+    path.unlink()
     with pytest.raises(ValueError, match="再生成"):
         dev_rules.rule_pages(tmp_path, items)
     for definition in (
@@ -57,28 +65,56 @@ def test_development_rule_registration(tmp_path, monkeypatch):
     ):
         with pytest.raises(ValueError, match="重複|pytest|欠落"):
             dev_rules.rules(tmp_path, [definition])
+    for invalid in ("DEV-001", "001", "../別の場所", "先頭\n次の行"):
+        with pytest.raises(ValueError, match="ファイル名"):
+            dev_rules.rules(tmp_path, [(good[0], invalid, good[2])])
+    with pytest.raises(ValueError, match="ファイル名が重複"):
+        dev_rules.rules(tmp_path, [good, ("DEV-002", "演算結果が一致する", (check,))])
+    with pytest.raises(ValueError, match="固定ID"):
+        dev_rules.rules(tmp_path, [good, (good[0], "別の演算結果が一致する", (check,))])
     dev_rules.rule_pages(tmp_path, items, write=True)
+    stale = path.with_name("DEV-001.md")
+    stale.touch()
+    with pytest.raises(ValueError, match="正本にない"):
+        dev_rules.rule_pages(tmp_path, items, write=True)
+    stale.unlink()
     monkeypatch.setattr(dev_rules, "rules", lambda root: items)
-    import subprocess
 
-    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    subprocess.run(
-        [
-            "git",
-            "-c",
-            "user.name=test",
-            "-c",
-            "user.email=test@example.invalid",
-            "commit",
-            "--allow-empty",
-            "-qm",
-            "test",
-        ],
-        cwd=tmp_path,
-        check=True,
-    )
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", *args],
+            cwd=tmp_path,
+            text=True,
+        ).strip()
+
+    git("init", "-q")
+    canonical = tmp_path / dev_rules.CANONICAL_SOURCE
+    canonical.parent.mkdir(parents=True)
+    canonical.write_text(f"DEVELOPMENT_RULES = {(good,)!r}\n", encoding="utf-8")
+    legacy = tmp_path / "dev-rule/DEV-001.md"
+    legacy.parent.mkdir()
+    legacy.touch()
+    with pytest.raises(ValueError, match="旧配置"):
+        dev_rules.rule_pages(tmp_path, items)
+    git("add", "--", dev_rules.CANONICAL_SOURCE, "dev-rule")
+    git("commit", "-qm", "legacy")
+    base = git("rev-parse", "HEAD")
+    legacy.unlink()
+    legacy.parent.rmdir()
+    dev_rules.preserve_rule_ids(tmp_path, base, items)
+    with pytest.raises(ValueError, match="DEV-001"):
+        dev_rules.preserve_rule_ids(tmp_path, base, [])
+    git("add", "-A")
+    git("commit", "-qm", "migrate")
+    migrated = git("rev-parse", "HEAD")
+    dev_rules.preserve_rule_ids(tmp_path, migrated, items)
+    with pytest.raises(ValueError, match="DEV-001"):
+        dev_rules.preserve_rule_ids(tmp_path, migrated, [])
     monkeypatch.setattr(dev_rules, "ROOT", tmp_path)
-    monkeypatch.setattr("sys.argv", ["dev_rules", "--output", str(tmp_path / "results")])
+    monkeypatch.setattr(
+        "sys.argv",
+        ["dev_rules", "--base", base, "--output", str(tmp_path / "results")],
+    )
     assert dev_rules.main() == 0
     assert "合格 1 件" in (tmp_path / "results/results.md").read_text()
 

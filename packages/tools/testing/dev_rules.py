@@ -1,9 +1,11 @@
 """開発要件ごとの検査を実行し、観測した結果と再現コマンドを証跡にまとめる。"""
 
 import argparse
+import ast
 import shlex
 import subprocess
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
@@ -11,11 +13,14 @@ from xml.etree import ElementTree
 from packages.tools.design.development_rules import DEVELOPMENT_RULES
 
 ROOT = Path(__file__).resolve().parents[3]
-DIRECTORY = Path("dev-rule")
+DIRECTORY = Path("docs/dev-rules")
+LEGACY_DIRECTORY = Path("dev-rule")
+CANONICAL_SOURCE = "packages/tools/design/development_rules.py"
 
 
 @dataclass(frozen=True)
 class Rule:
+    identifier: str
     path: Path
     condition: str
     checks: tuple[str, ...]
@@ -23,10 +28,25 @@ class Rule:
 
 def rules(root, definitions=DEVELOPMENT_RULES):
     found = []
+    names = set()
     for index, (identifier, condition, checks) in enumerate(definitions, 1):
-        path = DIRECTORY / f"{identifier}.md"
         if identifier != f"DEV-{index:03}" or not condition.strip() or not checks:
-            raise ValueError(f"{path}: 固定IDの欠落または空の条件があります")
+            raise ValueError(f"{identifier}: 固定IDの欠落または空の条件があります")
+        name = unicodedata.normalize("NFC", condition.removesuffix("。"))
+        if (
+            not any(character.isalpha() for character in name)
+            or name.upper().startswith("DEV-")
+            or name.startswith(".")
+            or not name[-1:].strip()
+            or name.endswith(".")
+            or len(name.encode("utf-8")) > 252
+            or any(ord(character) < 32 or character in '<>:"/\\|?*' for character in name)
+        ):
+            raise ValueError(f"{identifier}: あるべき状態をファイル名に使える条件で指定してください")
+        if name.casefold() in names:
+            raise ValueError(f"{identifier}: ファイル名が重複しています: {name}")
+        names.add(name.casefold())
+        path = DIRECTORY / f"{name}.md"
         if len(set(checks)) != len(checks):
             raise ValueError(f"{path}: 同じ検査が重複しています")
         for check in checks:
@@ -41,7 +61,7 @@ def rules(root, definitions=DEVELOPMENT_RULES):
                 or not (root / file).is_file()
             ):
                 raise ValueError(f"{path}: pytestのファイルと関数を指定してください: {check}")
-        found.append(Rule(path, condition, checks))
+        found.append(Rule(identifier, path, condition, checks))
     if not found:
         raise ValueError("開発要件の固定IDに欠落があります")
     return found
@@ -49,17 +69,48 @@ def rules(root, definitions=DEVELOPMENT_RULES):
 
 def rule_pages(root, items, *, write=False):
     expected = {item.path for item in items}
-    extra = {path.relative_to(root) for path in (root / DIRECTORY).glob("*.md")} - expected
+    legacy = root / LEGACY_DIRECTORY
+    if legacy.exists() and any(legacy.iterdir()):
+        raise ValueError(f"{LEGACY_DIRECTORY}: 旧配置の開発要件は残せません")
+    extra = {
+        path.relative_to(root)
+        for path in (root / DIRECTORY).rglob("*")
+        if not path.is_dir() or path.is_symlink()
+    } - expected
     if extra:
         raise ValueError(f"正本にない開発要件があります: {sorted(extra)}")
     for item in items:
         page = root / item.path
-        content = f"# {item.condition}\n\n## 判定ツール\n\n" + "".join(f"- `{n}`\n" for n in item.checks)
+        content = f"# {item.condition}\n\nルールID：`{item.identifier}`\n\n## 判定ツール\n\n" + "".join(
+            f"- `{n}`\n" for n in item.checks
+        )
         if write:
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text(content, encoding="utf-8")
-        elif not page.is_file() or page.read_bytes() != content.encode():
+        elif page.is_symlink() or not page.is_file() or page.read_bytes() != content.encode():
             raise ValueError(f"{item.path}: --write-pages で開発要件を再生成してください")
+
+
+def preserve_rule_ids(root, base, items):
+    """ファイル名ではなく、比較元のPython正本に登録済みの固定IDを保護する。"""
+    source = subprocess.check_output(["git", "ls-tree", base, "--", CANONICAL_SOURCE], cwd=root)
+    if not source:
+        return
+    previous = subprocess.check_output(["git", "show", f"{base}:{CANONICAL_SOURCE}"], cwd=root)
+    assignments = (
+        node.value
+        for node in ast.parse(previous).body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "DEVELOPMENT_RULES" for target in node.targets
+        )
+    )
+    (definitions,) = assignments
+    missing = {identifier for identifier, _, _ in ast.literal_eval(definitions)} - {
+        item.identifier for item in items
+    }
+    if missing:
+        raise ValueError(f"登録済みの開発要件が消えています: {sorted(missing)}")
 
 
 def summarize(items, xml, head):
@@ -100,7 +151,7 @@ def summarize(items, xml, head):
     ]
     passed = True
     for item in items:
-        lines.extend(["", f"## {item.path.stem}　{item.condition}", ""])
+        lines.extend(["", f"## {item.identifier}　{item.condition}", ""])
         for node in item.checks:
             cases = observed.get(node, [])
             failures = [f"{name}（{state}）" for name, state in cases if state != "合格"]
@@ -128,14 +179,7 @@ def main():
     if args.write_pages:
         return 0
     if args.base:
-        before = subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", args.base, "--", DIRECTORY.as_posix()],
-            cwd=ROOT,
-            text=True,
-        )
-        missing = set(before.splitlines()) - {item.path.as_posix() for item in items}
-        if missing:
-            raise ValueError(f"登録済みの開発要件が消えています: {sorted(missing)}")
+        preserve_rule_ids(ROOT, args.base, items)
     nodes = list(dict.fromkeys(n for item in items for n in item.checks))
     args.output.mkdir(parents=True, exist_ok=True)
     xml = (args.output / "results.xml").resolve()

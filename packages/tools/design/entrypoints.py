@@ -49,7 +49,7 @@ task setup
 task demo
 ```
 
-[要件一覧](docs/requirements/index.md) · [設計書](docs/generated/README.md) · [配備の初回設定](deploy/README.md) · [検証証跡](https://github.com/tsuji-tomonori/tsugite-api/blob/evidence/evidence/report.md)
+[要件一覧](docs/requirements/index.md) · [設計書](docs/generated/README.md) · [開発ルール](docs/generated/dev-rules/definition-of-done.md#開発要件ごとの完了条件) · [配備の初回設定](deploy/README.md) · [検証証跡](https://github.com/tsuji-tomonori/tsugite-api/blob/evidence/evidence/report.md)
 """
     deploy = [
         "# 配備の初回設定",

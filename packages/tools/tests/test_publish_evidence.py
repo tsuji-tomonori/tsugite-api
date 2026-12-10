@@ -33,6 +33,9 @@ def test_publish_each_merged_pull_once(tmp_path: Path) -> None:
     workflow = repo / ".github/workflows/evidence.yml"
     workflow.parent.mkdir(parents=True)
     workflow.touch()
+    rules = repo / "packages/tools/design/development_rules.py"
+    rules.parent.mkdir(parents=True)
+    rules.write_text("DEVELOPMENT_RULES = ()\n", encoding="utf-8")
     git("add", ".")
     normal_head = commit("証跡の保存を追加")
     git("switch", "-q", "main")
@@ -99,6 +102,11 @@ case "$1 $2" in
         if [[ "$head" == "${BAD_HEAD:-}" ]]; then head=wrong; fi
         echo "対象コミット　\`$head\`" > "$dir/report.md"
         echo '<testsuite/>' > "$dir/requirements.xml"
+        if [[ "$head" != "${NO_DEV_RULE_HEAD:-}" ]]; then
+          mkdir "$dir/dev-rule"
+          echo "検証コミット　\`$head\`" > "$dir/dev-rule/results.md"
+          echo '<testsuite/>' > "$dir/dev-rule/results.xml"
+        fi
         printf 'subject=key-%032x\nrequest_id=trace-018\nHTTP 200\n' 1 > "$dir/items/REQ-018.md"
         printf '<testsuite><system-out>subject=key-%032x</system-out></testsuite>\n' 1 > "$dir/items/REQ-018.xml"
         ;;
@@ -117,7 +125,7 @@ esac
     sleep.write_text("#!/bin/sh\nexit 0\n")
     sleep.chmod(0o755)
 
-    def publish(tip: str, bad: str = "") -> subprocess.CompletedProcess:
+    def publish(tip: str, bad: str = "", no_dev_rule: str = "") -> subprocess.CompletedProcess:
         env = {
             **os.environ,
             "PATH": f"{tmp_path}:{os.environ['PATH']}",
@@ -126,6 +134,7 @@ esac
             "SQUASH_HEAD": checked[squash],
             "ASSOCIATED": str(associated),
             "BAD_HEAD": bad,
+            "NO_DEV_RULE_HEAD": no_dev_rule,
             "GITHUB_REPOSITORY": repository,
             "GITHUB_SERVER_URL": "https://github.com",
             "GITHUB_SHA": tip,
@@ -138,6 +147,7 @@ esac
             "log", "--reverse", f"--format=%(trailers:key={trailer},valueonly)", "origin/evidence"
         ).split()
 
+    assert publish(latest, no_dev_rule=normal_head).returncode != 0
     assert publish(latest, bad=checked[squash]).returncode != 0
     assert saved("Source-merge") == [normal]
     records.write_text(json.dumps([[pull for pull in pulls if pull["merge_commit_sha"] != rebase]]))

@@ -16,7 +16,7 @@ AGENTS.md README.md Taskfile.yml pyproject.toml uv.lock
 .github/workflows/*.yml .github/pull_request_template.md .github/dependabot.yml
 deploy/README.md deploy/rollback.json deploy/aws/*.yml deploy/config/*.toml docs/examples/*.json
 docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-rules.md
-dev-rule/DEV-[0-9][0-9][0-9].md docs/requirements/decisions.md docs/requirements/template.md
+docs/dev-rules/*.md docs/requirements/decisions.md docs/requirements/template.md
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
 docs/generated/README.md docs/generated/logging.md docs/generated/apis/*.md docs/generated/db/*.md
 docs/generated/security/cryptography.md docs/generated/screens.md
@@ -94,6 +94,7 @@ def test_layout_rejects_misplaced_files():
         "packages/frontend/src/web_app/pages/organization/login.css",
         "packages/backend/tests/test_routes.py",
         "packages/model/decision-model/typings/tokenizers/__init__.pyi",
+        "docs/dev-rules/画面から永続化層をインポートしない.md",
     ):
         assert permitted(PurePosixPath(path)), path
     for path in (
@@ -106,6 +107,7 @@ def test_layout_rejects_misplaced_files():
         "packages/frontend/src/web_app/apis/login.css",
         "packages/database/src/tsugite_db/manifest.json",
         "docs/generated/formal/note.md",
+        "dev-rule/DEV-001.md",
     ):
         assert not permitted(PurePosixPath(path)), path
 
