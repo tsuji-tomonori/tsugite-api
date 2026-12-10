@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`4b6d7efd99d74dd22f9c977e76a87c322eed0da7`
+検証コミット　`588726d6bd7f89cc6c5cae201d0216aab8b714bd`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -718,3 +718,7 @@
 ## DEV-168　モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。
 
 - `python -m pytest tests/architecture/model/test_development_rules.py::test_model_compute` → 合格 1 件
+
+## DEV-169　運用ログ一覧や生成元を変えたPRでは、CDK合成から一覧を再生成し、コミット済みの一覧と照合する。
+
+- `python -m pytest tests/architecture/core/test_ci_scope.py::test_log_inventory_freshness_runs_when_its_inputs_change` → 合格 1 件
