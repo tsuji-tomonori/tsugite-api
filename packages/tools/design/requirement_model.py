@@ -3530,6 +3530,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_profile_edits_filter_directory_and_audit",),
                         r"""表示名と監査の対象者IDを所属詳細の応答で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_member_profile_management", "test_invite_email_and_profile_edits"),
+                        r"""ブラウザーで招待時の必須入力、所属一覧の氏名と表示名、本人と管理者の更新・表示名の解除、再読込後の値を確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -3560,12 +3565,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_people_workspace.py::test_load_more_candidates_for_membership`
 
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_profile_management` / `directory-names.png`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_invite_email_and_profile_edits` / `profile-edits.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_cognito_member_lifecycle`
 - 受入テスト `packages/backend/tests/test_member_profiles.py::test_profile_edits_filter_directory_and_audit`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_profile_history`""",
         rejected=r"""ログイン名から氏名を推測すると、通称やメールアドレス以外のログイン名を正確に扱えない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：メール未入力の招待と氏名の空欄保存が確定されず、本人の更新・表示名の解除と管理者の更新を実画面で読み戻せることを追試する。
 
 - 2026-11-25 #48 の画面証跡を受入テスト欄にまとめた。
 
@@ -3772,6 +3780,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：招待とプロフィール更新の必須入力、表示名の解除を操作ガイドに記載する。
+
+- 2026-12-11 AC-04 規則変更なし：宛先の登録名・識別子と、提供者が商品・環境を確認する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：API仕様のスキーマとデータモデルの見方、JSONのコピー操作をガイドに記載する。
 - 2026-12-11 AC-04 規則変更なし：公開審査の進捗と、取り下げ・却下の後の次回の承認順を確認する手順をガイドに記載する。
@@ -6948,13 +6960,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_notification_recipient_dropdown_uses_display_names",),
-                        r"""宛先名称と所属先ごとの通知の配信を確認する。""",
+                        (
+                            "test_notification_recipient_dropdown_uses_display_names",
+                            "test_governance_console",
+                            "test_unregistered_notice_recipient_shows_project_id",
+                        ),
+                        r"""表示のみ：管理者・提供者の実画面で登録名と親部署、商品名と環境、未登録時の識別子を確認し、選択した値を照合する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id` / `notice-admin-project-fallback.png` / `notice-provider-project-fallback.png`
 - 受入テスト `packages/frontend/tests/test_notification_recipients.py::test_notification_recipient_dropdown_uses_display_names`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_read_history`
 - 受入テスト `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`
@@ -6962,6 +6979,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""一人が読んだ時点で全員を既読にする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：登録名を表示し識別子で送信する既存の受入結果に加え、管理者・提供者の画面で未登録のプロジェクトが識別子で表示されることを追試する。
 
 - 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

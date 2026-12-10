@@ -86,9 +86,29 @@ FEATURE_SCREENS = {
         ("pages/provider/inventory", "components/traffic_limits"),
         ("提供するAPI", "共有送信枠を確認", "秒間の持続件数", "同時に許す件数", "送信枠を保存"),
     ),
+    "REQ-020/AC-01": (
+        (
+            "pages/organization/members",
+            "pages/organization/profile",
+            "components/members",
+            "components/profile",
+        ),
+        (
+            "ユーザー管理",
+            "ユーザーを追加",
+            "追加する",
+            "自分のプロフィール",
+            "プロフィールを編集",
+            "保存する",
+        ),
+    ),
     "REQ-058/AC-05": (
         ("pages/organization/members", "components/members"),
         ("ユーザー管理", "検索", "ユーザーを追加", "追加する"),
+    ),
+    "REQ-062/AC-02": (
+        ("components/notifications",),
+        ("利用者に通知を送る", "送信先", "送信先のAPIと利用プロジェクト"),
     ),
     "REQ-091/AC-07": (
         ("components/login_views",),

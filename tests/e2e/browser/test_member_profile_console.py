@@ -205,3 +205,119 @@ def test_member_directory_retry_keeps_search_and_invitation(portal_session: Port
     expect(row).to_contain_text("finance")
     assert registered_emails() == {existing, invitee}
     capture(page, "directory-retry", "一時障害後の再送で同じ利用者を一度だけ招待した一覧")
+
+
+def test_invite_email_and_profile_edits(portal_session: PortalSession) -> None:
+    """招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。"""
+    from playwright.sync_api import Page
+
+    api, admin_page, capture = portal_session
+    admin = headers(api, "admin")
+    address, name = "profile-edits@example.test", "合成 初期"
+    invited = (
+        api.post(
+            "/api/members",
+            headers=admin,
+            json={"email": address, "full_name": name, "project": "finance"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    actor = headers(api, address)
+    owner_endpoint = "/api/me/profile"
+    admin_endpoint = "/api/members/" + invited["subject"] + "/profile"
+
+    def stored() -> dict[str, str | int | None]:
+        return api.get(owner_endpoint, headers=actor).raise_for_status().json()
+
+    def save(page: Page, endpoint: str) -> None:
+        with page.expect_response(
+            lambda r: r.request.method == "PATCH" and urlsplit(r.url).path == endpoint
+        ) as result:
+            page.get_by_role("button", name="保存する", exact=True).click()
+        assert result.value.ok
+        expect(page.get_by_text("プロフィールを保存しました", exact=True)).to_be_visible()
+
+    initial = stored()
+    open_portal(api, admin_page, "管理者")
+    open_guide_action(admin_page, "ユーザーを招待してログインできるようにする", "ユーザー管理")
+    admin_page.get_by_role("link", name="ユーザーを追加", exact=True).click()
+    invite_name = admin_page.get_by_label("氏名（必須）", exact=True)
+    invite_name.fill("メール未入力の利用者")
+    email = admin_page.locator("#member-email")
+    invited_writes: list[str] = []
+    admin_page.on(
+        "request",
+        lambda request: (
+            invited_writes.append(request.url)
+            if request.method == "POST" and urlsplit(request.url).path == "/api/members"
+            else None
+        ),
+    )
+    admin_page.get_by_role("button", name="追加する", exact=True).click()
+    assert email.evaluate("input => input.validity.valueMissing"), (
+        "[profile-invite-email-required] メールアドレス未入力で招待を送れます"
+    )
+    expect(email).to_be_focused()
+    expect(invite_name).to_have_value("メール未入力の利用者")
+    assert not invited_writes
+    admin_page.get_by_role("link", name="キャンセル").click()
+
+    browser = admin_page.context.browser
+    assert browser is not None
+    user = browser.new_page()
+    try:
+        user.goto(str(api.base_url))
+        user.get_by_text("追加したユーザーでログイン", exact=True).click()
+        user.get_by_label("登録メールアドレス").fill(address)
+        user.get_by_role("button", name="このユーザーでログイン").click()
+        menu(user, "自分のプロフィール")
+        full_name = user.get_by_label("氏名（必須）", exact=True)
+        display = user.get_by_label("表示名（任意）", exact=True)
+        full_name.fill("")
+        display.fill("変更を保持する表示名")
+        user.get_by_role("button", name="保存する", exact=True).click()
+        expect(user.get_by_role("alert").filter(has_text="氏名を入力してください")).to_be_visible()
+        expect(display).to_have_value("変更を保持する表示名")
+        assert stored() == initial
+
+        full_name.fill("合成 本人更新")
+        display.fill("本人の表示名")
+        save(user, owner_endpoint)
+        mine = stored()
+        assert (mine["full_name"], mine["display_name"], mine["email"]) == (
+            "合成 本人更新",
+            "本人の表示名",
+            address,
+        )
+        display.fill("")
+        save(user, owner_endpoint)
+        cleared = stored()
+        assert cleared["display_name"] is None, (
+            "[profile-own-display-clear] 表示名の空欄が保存されません"
+        )
+        assert cleared["full_name"] == "合成 本人更新"
+        expect(display).to_have_value("")
+
+        admin_page.get_by_role("row").filter(has_text=address).get_by_role(
+            "button", name="プロフィールを編集", exact=True
+        ).click()
+        admin_name = admin_page.get_by_label("氏名（必須）", exact=True)
+        admin_display = admin_page.get_by_label("表示名（任意）", exact=True)
+        expect(admin_name).to_have_value("合成 本人更新")
+        expect(admin_display).to_have_value("")
+        admin_name.fill("合成 管理者更新")
+        admin_display.fill("管理者が設定した表示名")
+        save(admin_page, admin_endpoint)
+        user.get_by_role("button", name="再読み込み", exact=True).click()
+        expect(full_name).to_have_value("合成 管理者更新")
+        expect(display).to_have_value("管理者が設定した表示名")
+        latest = stored()
+        assert (latest["full_name"], latest["display_name"], latest["email"]) == (
+            "合成 管理者更新",
+            "管理者が設定した表示名",
+            address,
+        )
+        capture(user, "profile-edits", "管理者の編集結果を読み直した本人のプロフィール")
+    finally:
+        user.close()
