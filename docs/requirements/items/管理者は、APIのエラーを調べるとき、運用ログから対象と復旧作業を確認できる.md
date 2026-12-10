@@ -39,7 +39,8 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 <!-- AC-05 -->
 利用者一覧を取得する際、外部名簿との通信や名簿サービスの障害で結果を確認できなければ503を返す。復旧後、管理者は同じページを再取得できる。招待先のアカウントを作成する前に名簿サービスが一時停止した場合も503を返し、復旧後に同じ利用者を招待できる。
 
-> 実装検証 test_directory_temporarily_unavailable — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
+> 実装検証 test_directory_temporarily_unavailable test_external_list_recovers_from_transient_errors test_account_creation_outage_can_be_retried — 外部名簿アダプターの一時障害を503で返し、同じ一覧取得・招待の再試行後に回復することをAPIで確認する。
+> 実装検証 test_member_directory_retry_keeps_search_and_invitation — 業務画面：管理者がガイドから一覧を開き、503後も同じ検索と招待を再試行でき、同じ招待先が一件だけ表示されることを照合する。
 
 <!-- AC-06 -->
 アプリケーションの運用ログは共通の型で検証したJSONを1件ずつ出力する。運用担当者は、型から生成した項目表で項目名・和名・内容・出力条件・すべての列挙値を確認できる。
@@ -63,6 +64,9 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 受入テスト `tests/architecture/logging/test_contract.py::test_log_document_matches_contract`
 
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_list_recovers_from_transient_errors`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_account_creation_outage_can_be_retried`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_directory_retry_keeps_search_and_invitation` / `directory-retry.png`
 
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_http_log`
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_member_partial_deletion`
@@ -74,6 +78,7 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 ### 変更履歴
 
+- 2026-12-10 AC-05 規則変更なし：一時503後に同じ条件で利用者一覧を再取得し、入力を失わず招待を一件だけ完了する操作ガイドと実画面試験を追加する。
 - 2026-11-25 一時的な外部名簿障害と復旧後の再試行を再現できるようにした。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。

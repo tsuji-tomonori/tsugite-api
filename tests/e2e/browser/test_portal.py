@@ -744,6 +744,65 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         browser.close()
 
 
+def test_old_browser_session_requires_sign_in(demo_url: str, request: pytest.FixtureRequest) -> None:
+    """古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。"""
+    from urllib.parse import parse_qs, urlsplit
+
+    import httpx
+    from playwright.sync_api import expect, sync_playwright
+
+    from tests.support.catalog import FORM, headers
+    from tests.support.catalog_journey import navigate
+
+    name = "再ログインして確認する提供商品"
+    with httpx.Client(base_url=demo_url, trust_env=False) as api:
+        api.post(
+            "/api/apis", headers=headers(api, "provider"), json={**FORM, "name": name}
+        ).raise_for_status()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(demo_url)
+        sign_in = page.get_by_role("button", name="提供チーム", exact=True)
+        sign_in.click()
+        navigate(page, "提供するAPI")
+        inventory = page.url
+        row = page.get_by_role("row").filter(has_text=name)
+        expect(row).to_be_visible()
+
+        def inventory_reads(url: str) -> bool:
+            uri = urlsplit(url)
+            return uri.path == "/api/catalog-page" and parse_qs(uri.query).get("inventory") == ["true"]
+
+        reads = []
+        page.on("request", lambda req: reads.append(req.url) if inventory_reads(req.url) else None)
+        page.route(
+            "**/api/me",
+            lambda route: route.fulfill(status=401, json={"detail": "再度ログインしてください"}),
+            times=1,
+        )
+        with page.expect_response(demo_url + "/api/me") as rejected:
+            page.reload()
+        assert rejected.value.status == 401
+        expect(page.get_by_role("heading", name="継手APIにログイン", exact=True)).to_be_visible()
+        expect(page.get_by_role("alert")).to_have_text("再度ログインしてください")
+        expect(row).to_have_count(0)
+        assert not reads, "ログイン前に提供商品の一覧を取得しました"
+        assert page.evaluate("window.portalSession.getItem('access') === null"), (
+            "[stale-browser-session-cleared] 拒否されたセッションが残っています"
+        )
+        capture_image(request.node, "login", page, "stale-session", "再ログインが必要なときの案内")
+
+        with page.expect_response(lambda res: inventory_reads(res.url)) as restored:
+            sign_in.click()
+        assert restored.value.ok
+        expect(page).to_have_url(inventory)
+        expect(row).to_be_visible()
+        expect(page.get_by_role("alert").filter(has_text="再度ログインしてください")).to_have_count(0)
+        capture_image(request.node, "login", page, "sign-in-restored", "再ログイン後に戻った提供一覧")
+        browser.close()
+
+
 def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -> None:
     """登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。"""
     from playwright.sync_api import expect, sync_playwright

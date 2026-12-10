@@ -2,15 +2,19 @@
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.e2e.browser.test_workspace_console import menu
 from tests.support.catalog import headers
-from tests.support.catalog_journey import browser_evidence
+from tests.support.catalog_journey import browser_evidence, open_guide_action
 from tests.support.portal_server import serve_portal
+
+__all__ = ["portal_session"]
 
 
 def test_member_profile_management(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -120,3 +124,84 @@ def test_member_profile_management(tmp_path: Path, request: pytest.FixtureReques
             entry = admin.get_by_role("row").filter(has_text="管理者によるプロフィール変更")
             expect(entry.get_by_text(f"対象利用者 {subject}")).to_be_visible()
         browser.close()
+
+
+def test_member_directory_retry_keeps_search_and_invitation(portal_session: PortalSession) -> None:
+    """管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。"""
+    api, page, capture = portal_session
+    admin = headers(api, "admin")
+    prefix = "directory-retry-"
+    existing, invitee = (f"{prefix}{name}@example.test" for name in ("existing", "new"))
+    payload = {"email": invitee, "full_name": "試験 太郎", "project": "finance"}
+    api.post("/api/members", headers=admin, json={**payload, "email": existing}).raise_for_status()
+    open_portal(api, page, "管理者")
+    open_guide_action(page, "ユーザーを招待してログインできるようにする", "ユーザー管理")
+    table = page.get_by_role("table", name="登録ユーザー")
+    search = page.get_by_label("ユーザー名の前方一致")
+    expect(search).to_be_visible()
+    query = "**/api/members?*"
+    unavailable = "外部名簿を一時的に確認できません"
+    page.route(query, lambda route: route.fulfill(status=503, json={"detail": unavailable}), times=1)
+    search.fill(prefix)
+    with page.expect_response(lambda res: urlsplit(res.url).path == "/api/members") as failed_list:
+        page.get_by_role("button", name="検索", exact=True).click()
+    assert failed_list.value.status == 503
+    expect(page.get_by_role("alert").filter(has_text=unavailable)).to_be_visible()
+    expect(search).to_have_value(prefix)
+
+    with page.expect_response(lambda res: urlsplit(res.url).path == "/api/members") as retried_list:
+        page.get_by_role("button", name="検索", exact=True).click()
+    assert retried_list.value.ok
+    assert urlsplit(failed_list.value.url).query == urlsplit(retried_list.value.url).query
+    assert parse_qs(urlsplit(retried_list.value.url).query)["prefix"] == [prefix]
+    expect(table.get_by_role("rowheader")).to_have_text([existing])
+    expect(page.get_by_role("alert").filter(has_text=unavailable)).to_have_count(0)
+
+    page.get_by_role("link", name="ユーザーを追加", exact=True).click()
+    email = page.get_by_label("ユーザー名（メールアドレス）（必須）", exact=True)
+    full_name = page.get_by_label("氏名（必須）", exact=True)
+    project = page.get_by_label("所属プロジェクト")
+    submit = page.get_by_role("button", name="追加する", exact=True)
+    email.fill(invitee)
+    full_name.fill(payload["full_name"])
+    project.select_option("finance")
+    page.route(
+        "**/api/members",
+        lambda route: route.fulfill(status=503, json={"detail": unavailable}),
+        times=1,
+    )
+    with page.expect_response(
+        lambda res: urlsplit(res.url).path == "/api/members" and res.request.method == "POST"
+    ) as failed_invite:
+        submit.click()
+    assert failed_invite.value.status == 503
+    expect(page.get_by_role("alert").filter(has_text=unavailable)).to_be_visible()
+    assert (email.input_value(), full_name.input_value(), project.input_value()) == (
+        invitee,
+        payload["full_name"],
+        "finance",
+    ), "[directory-retry-keeps-invitation] 再試行に必要な入力が失われています"
+    expect(page.get_by_text("ユーザーを追加しました", exact=True)).to_have_count(0)
+
+    def registered_emails() -> set[str]:
+        return {
+            row["email"]
+            for row in api.get("/api/members", headers=admin, params={"prefix": prefix})
+            .raise_for_status()
+            .json()["items"]
+        }
+
+    assert registered_emails() == {existing}
+    with page.expect_response(
+        lambda res: urlsplit(res.url).path == "/api/members" and res.request.method == "POST"
+    ) as retried_invite:
+        submit.click()
+    assert retried_invite.value.status == 201
+    assert failed_invite.value.request.post_data_json == retried_invite.value.request.post_data_json
+    expect(page.get_by_text("ユーザーを追加しました", exact=True)).to_be_visible()
+    row = table.get_by_role("row").filter(has=page.get_by_role("rowheader", name=invitee, exact=True))
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text(payload["full_name"])
+    expect(row).to_contain_text("finance")
+    assert registered_emails() == {existing, invitee}
+    capture(page, "directory-retry", "一時障害後の再送で同じ利用者を一度だけ招待した一覧")
