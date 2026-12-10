@@ -6,7 +6,7 @@ GET `/api/credential-limits/{kind}/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_limit_api_credential_limits__kind___key__get` · [get_limit:145](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L145)
+共通 · `get_limit_api_credential_limits__kind___key__get` · [get_limit:144](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L144)
 
 ## 入力
 
@@ -79,7 +79,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:131](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L131) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:130](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L130) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
