@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`7bfe2c1d08fc395cf14216c4415590a6ff234dcd`
+検証コミット　`72301344fe1ab9381e35eb6203ce64b5c3bc1e0d`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -143,7 +143,7 @@
 
 ## DEV-032　モデル呼び出しの障害を元の要求に関連付け質問本文は記録しない
 
-- `python -m pytest packages/backend/tests/test_request_logs.py::test_model_worker_error_has_request_context` → 合格 1 件
+- `python -m pytest packages/backend/tests/test_request_logs.py::test_model_worker_error_has_request_context` → 合格 2 件
 
 ## DEV-033　画面コードのTailwindクラスに任意値を埋め込まない
 
@@ -233,7 +233,7 @@
 
 ## DEV-054　検索計画と回答生成は質問ごとの出力トークン予算を共有する
 
-- `python -m pytest tests/architecture/model/test_development_rules.py::test_agent_generation_budget` → 合格 1 件
+- `python -m pytest tests/architecture/model/test_development_rules.py::test_agent_generation_budget` → 合格 4 件
 
 ## DEV-055　検索エージェントの関数呼び出しで再帰を禁止する
 
@@ -463,7 +463,7 @@
 
 ## DEV-105　登録済みの開発検査を成功させ未実行と失敗を証跡で区別する
 
-- `python -m pytest packages/tools/tests/test_dev_rules.py::test_development_rule_results` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_dev_rules.py::test_development_rule_results` → 合格 6 件
 
 ## DEV-106　開発ルールを欠番なく有効な検査と掲載ページに対応付ける
 
