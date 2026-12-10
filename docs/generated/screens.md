@@ -1416,11 +1416,11 @@
 | REQ-059/AC-01 | `/guide-reference/suspend.html#REQ-059-AC-01`（条件別の試験） | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-060/AC-01 | 操作ガイド対象外（運用コマンドによる外部名簿の補完） | 直接の参照なし |
 | REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
-| REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-064/AC-02 | `/guide-reference/organization.html#REQ-064-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-064/AC-02 | `/guide-reference/organization.html#REQ-064-AC-02`（条件別の試験） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py) |
 | REQ-065/AC-01 | `/guide-reference/review.html#REQ-065-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-065/AC-04 | `/guide-reference/review.html#REQ-065-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-065/AC-02 | `/guide-reference/review.html#REQ-065-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
