@@ -162,7 +162,7 @@ jobs:
           if-no-files-found: error
 
   table-contracts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 70
     services:
       postgres:
@@ -352,7 +352,7 @@ jobs:
   browser:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -386,7 +386,7 @@ jobs:
   emulator:
     needs: plan
     if: needs.plan.outputs.aws == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -399,7 +399,7 @@ jobs:
           node-version: "22"
       # 実行準備
       - run: uv tool install go-task-bin==3.54.0
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ runner.temp }}/tsugite-ccache/
           key: tsugite-native-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/tools/packaging/build_chat.py', 'packages/tools/ci/setup_ccache.sh', 'packages/model/src/manifest.json', 'uv.lock') }}
@@ -448,7 +448,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # 計測対象が変わった回は比較元でもブラウザーE2Eを再実行する。
     timeout-minutes: 45
     steps:
@@ -602,6 +602,12 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
           INFRA_PREVIOUS_TRANSLATIONS: ${{ runner.temp }}/infra-translations.json
         run: task docs:infra:render
+      #: 再生成した運用ログ一覧がPRのコミットに含まれ、内容も一致する。
+      - name: 運用ログ一覧の掲載版を検査
+        if: steps.scope.outputs.synth == 'true'
+        run: |
+          git cat-file -e HEAD:docs/generated/log-events.md
+          git diff --exit-code HEAD -- docs/generated/log-events.md
       #: インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。
       - name: インフラ設計書の混入と手編集を検査
         if: steps.scope.outputs.synth == 'true'

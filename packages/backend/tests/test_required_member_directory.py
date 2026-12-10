@@ -72,6 +72,8 @@ def test_external_directory_pagination(portal, monkeypatch):
         ("staff-002", "another@example.com")
     ]
     assert not following.json()["next"]
+    tokens = [call.kwargs.get("PaginationToken") for call in client.list_users.call_args_list]
+    assert tokens == [None, "page-two"], f"[directory-next-token-forwarded] {tokens}"
 
 
 @pytest.mark.parametrize(

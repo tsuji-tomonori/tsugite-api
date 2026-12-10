@@ -3,14 +3,17 @@
 import ast
 import json
 import os
+import posixpath
 import subprocess
 from collections import Counter
 from fnmatch import fnmatchcase
 from pathlib import PurePosixPath
+from urllib.parse import quote
 
 import yaml
 
 from .project import ROOT
+from .test_document_sources import local_link_paths
 
 
 def local_actions(definition):
@@ -247,6 +250,13 @@ def resource_errors(files, contents):
     graph = {path: set() for path in paths}
     for source in paths:
         text = contents.get(source.as_posix(), "")
+        if source.suffix == ".md":
+            graph[source].update(
+                target
+                for href in local_link_paths(text)
+                if (target := PurePosixPath(posixpath.normpath(source.parent / href))) in non_python
+                and target != source
+            )
         for target in non_python - {source}:
             references = {target.as_posix(), os.path.relpath(target, source.parent)}
             if names[target.name] == 1:
@@ -304,6 +314,13 @@ def test_unreferenced_and_cyclic_resources_are_rejected():
         "first.css: 起動・ビルド・配備・テスト・生成元から到達できません",
         "second.css: 起動・ビルド・配備・テスト・生成元から到達できません",
         "unused.css: 起動・ビルド・配備・テスト・生成元から到達できません",
+    ]
+
+    rule = "docs/dev-rules/frontend/利用状態が表示される.md"
+    encoded = quote(rule)
+    assert resource_errors({"README.md", rule}, {"README.md": f"[ルール]({encoded})"}) == []
+    assert resource_errors({"README.md", rule}, {"README.md": f"`{encoded}`"}) == [
+        f"{rule}: 起動・ビルド・配備・テスト・生成元から到達できません"
     ]
 
     files = {"build.py", "assets/direct.css", "assets/nested/bundled.css", "outside.css"}

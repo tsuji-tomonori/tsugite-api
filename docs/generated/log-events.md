@@ -365,7 +365,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:25](../../packages/model/src/model_runtime.py#L25) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:29](../../packages/model/src/model_runtime.py#L29) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-model-failure"></a>
 
@@ -373,7 +373,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [model_runtime.py:25](../../packages/model/src/model_runtime.py#L25) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
+| [model_runtime.py:29](../../packages/model/src/model_runtime.py#L29) | `source='model', operation=role, failed=exc is not None, action=action, reason=type(exc).__name__ if exc else None` |
 
 <a id="event-schema-migration"></a>
 

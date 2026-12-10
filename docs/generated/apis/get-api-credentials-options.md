@@ -6,7 +6,7 @@ GET `/api/credentials/options`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `options_api_credentials_options_get` · [options:184](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L184)
+共通 · `options_api_credentials_options_get` · [options:183](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L183)
 
 ## 入力
 
@@ -147,7 +147,6 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.credential_policy.approved_assets`
-- `app.core.credential_policy.effective`
 - `app.core.credential_policy.minutes`
 - `app.core.credential_policy.operations`
 - `app.core.credential_policy.unit_bounds`

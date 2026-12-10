@@ -6,7 +6,7 @@ PUT `/api/credential-limits/{kind}/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `set_limit_api_credential_limits__kind___key__put` · [set_limit:159](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L159)
+共通 · `set_limit_api_credential_limits__kind___key__put` · [set_limit:158](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L158)
 
 ## 入力
 
@@ -89,14 +89,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:131](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L131) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [bound_resource:130](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L130) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:32](../../../packages/backend/src/app/apis/organization/directory.py#L32) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_limit:175](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L175) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [set_limit:172](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L172) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_limit:174](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L174) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [set_limit:171](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L171) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | トークン有効期間の上限（分）を設定 | limit_minutes に代入 | [set_limit:176](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L176) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | トークン有効期間の上限（分）を設定 | limit_minutes に代入 | [set_limit:175](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L175) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |

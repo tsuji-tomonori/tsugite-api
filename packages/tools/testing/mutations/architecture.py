@@ -12,6 +12,22 @@ MUTATIONS = (
         "packages/tools/tests/test_dev_rules.py::test_development_rule_results",
     ),
     Mutation(
+        "development-rules",
+        "旧配置に混入した開発ルールを許可する",
+        "packages/tools/testing/dev_rules.py",
+        "if legacy.exists() and any(legacy.iterdir()):",
+        "if False:",
+        "packages/tools/tests/test_dev_rules.py::test_development_rule_registration",
+    ),
+    Mutation(
+        "development-rules",
+        "日本語のファイル名を含む文書リンクを到達性の検査から外す",
+        "tests/architecture/core/test_asset_reachability.py",
+        'if source.suffix == ".md":',
+        "if False:",
+        "tests/architecture/core/test_asset_reachability.py::test_unreferenced_and_cyclic_resources_are_rejected",
+    ),
+    Mutation(
         "python-usage",
         "孤立した相互参照をすべて到達可能にする",
         "tests/architecture/core/python_usage.py",
@@ -42,6 +58,15 @@ MUTATIONS = (
         '("skipped", "failure", "error")',
         '("failure", "error")',
         "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
+    ),
+    Mutation(
+        "manual-e2e",
+        "追加された条件でも要件単位の試験を個別追試の代わりにする",
+        "packages/tools/design/guide_scope.py",
+        "if identity not in BROWSER_FOLLOW_UP:",
+        "if False:",
+        "tests/architecture/frontend/test_guide_coverage.py::test_feature_guides_cover_their_acceptance_cases",
+        "guide-new-ac-needs-direct-proof",
     ),
     Mutation(
         "repository-layout",
