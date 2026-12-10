@@ -251,6 +251,14 @@ def measure_base_coverage(sha):
                 roots = ["tools" if root == "packages/tools" else root for root in roots]
             with (path / "pyproject.toml").open("rb") as file:
                 suites = tomllib.load(file)["tool"]["pytest"]["ini_options"]["testpaths"]
+            architecture = "tests/architecture/frontend"
+            if "tests/architecture" in suites and (path / architecture / "package-lock.json").is_file():
+                subprocess.run(
+                    ["npm", "ci", "--prefix", architecture, "--ignore-scripts", "--no-audit"],
+                    cwd=path,
+                    env=env,
+                    check=True,
+                )
             uv = ["uv", "run", "--locked", "--all-packages"]
             parts = path / "artifacts/baseline-coverage"
             parts.mkdir()
