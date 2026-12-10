@@ -203,6 +203,69 @@ def test_baseline_measurement_uses_clean_checkout(project, monkeypatch, per_suit
 
 
 @pytest.mark.parametrize(
+    "npm_result",
+    [
+        pytest.param(0, id="locked", marks=pytest.mark.case_detail("比較元のロックで先に導入する")),
+        pytest.param(None, id="old-base", marks=pytest.mark.case_detail("旧版は依存を導入しない")),
+        pytest.param(1, id="failed", marks=pytest.mark.case_detail("依存を導入できなければ失敗する")),
+    ],
+)
+def test_full_baseline_prepares_its_locked_architecture_dependencies(project, monkeypatch, npm_result):
+    """比較元のJS依存をアーキテクチャテストより先に入れ、導入失敗は伝える。"""
+    suite = "tests/architecture"
+    prefix = Path(suite) / "frontend"
+    lock = prefix / "package-lock.json"
+    (project / prefix).mkdir(parents=True)
+    if npm_result is not None:
+        (project / lock).write_text("base-lock\n")
+    config = project / "pyproject.toml"
+    config.write_text(config.read_text().replace('"packages/tools/tests"]', f'"{suite}"]', 1))
+    git(project, "add", ".")
+    git(project, "commit", "-qm", "base with architecture tests")
+    base = git(project, "rev-parse", "HEAD")
+    (project / lock).write_text("PR-lock\n")
+    real_run = subprocess.run
+    observed = []
+
+    def run(command, *args, **kwargs):
+        if command[0] == "git":
+            return real_run(command, *args, **kwargs)
+        directory = Path(kwargs["cwd"])
+        assert directory != project
+        if command[0] == "npm":
+            observed.append("npm")
+            assert command == [
+                "npm",
+                "ci",
+                "--prefix",
+                prefix.as_posix(),
+                "--ignore-scripts",
+                "--no-audit",
+            ]
+            assert (directory / lock).read_text() == "base-lock\n"
+            assert kwargs["check"] is True
+            if npm_result:
+                raise subprocess.CalledProcessError(npm_result, command)
+        elif "pytest" in command and suite in command:
+            assert observed == ([] if npm_result is None else ["npm"]), "[baseline-npm-first]"
+            observed.append("architecture")
+        elif "xml" in command:
+            (directory / command[-1]).write_text('<coverage lines-covered="91" lines-valid="100"/>')
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    if npm_result == 1:
+        with pytest.raises(subprocess.CalledProcessError) as failure:
+            check_coverage.measure_base_coverage(base)
+        assert failure.value.cmd[:2] == ["npm", "ci"]
+        assert observed == ["npm"]
+    else:
+        assert check_coverage.measure_base_coverage(base) == 91
+        assert observed == (["architecture"] if npm_result is None else ["npm", "architecture"])
+    assert (project / lock).read_text() == "PR-lock\n"
+
+
+@pytest.mark.parametrize(
     ("changed", "checks", "suites"),
     [
         pytest.param(
