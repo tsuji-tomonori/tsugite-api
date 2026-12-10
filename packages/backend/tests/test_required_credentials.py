@@ -638,3 +638,68 @@ def test_project_system_credential_cannot_be_rotated_after_retirement(portal):
     assert rotated.status_code in (403, 404) and "client_secret" not in rotated.json()
     keys = portal.get("/api/keys", headers=user).json()
     assert any(key["id"] == key_id and key["revoked"] for key in keys)
+
+
+def test_credential_options_batch_approved_product_limits(portal, record_property):
+    """承認済み商品が増えても発行条件の照会回数を増やさず、上限と閲覧範囲を保つ。"""
+    from sqlalchemy import event
+    from tsugite_db.session import engine
+
+    from tests.support.catalog import FORM, publish_asset
+
+    owner = headers(portal, "provider")
+    user = headers(portal, "consumer")
+    endpoint = "/api/credentials/options"
+    assert portal.get(endpoint, headers=user, params={"project": "supply"}).status_code == 403
+
+    def register(slug, limit, *, published):
+        product = (
+            portal.post("/api/apis", headers=owner, json={**FORM, "slug": slug})
+            .raise_for_status()
+            .json()["id"]
+        )
+        if published:
+            publish_asset(portal, "/api/apis/" + product, owner).raise_for_status()
+        portal.put(
+            f"/api/credential-limits/apis/{product}",
+            headers=owner,
+            json={"max_minutes": limit},
+        ).raise_for_status()
+        return product
+
+    unapproved = register("options-visible", 3, published=True)
+    draft = register("options-draft", 2, published=False)
+    assets, counts = {}, []
+    database = engine()
+    selects = []
+
+    def observe(_connection, _cursor, statement, _parameters, _context, _many):
+        if statement.lstrip().upper().startswith("SELECT"):
+            selects.append(statement)
+
+    for product_count in (1, 8):
+        for index in range(len(assets), product_count):
+            asset_id, _, _ = approved(portal, owner, user, slug=f"options-approved-{index}")
+            limit = 9 + index
+            portal.put(
+                f"/api/credential-limits/apis/{asset_id}", headers=owner, json={"max_minutes": limit}
+            ).raise_for_status()
+            assets[asset_id] = limit
+        selects.clear()
+        event.listen(database, "before_cursor_execute", observe)
+        try:
+            result = portal.get(endpoint, headers=user, params={"project": "finance"})
+        finally:
+            event.remove(database, "before_cursor_execute", observe)
+        options = result.raise_for_status().json()
+        visible = {row["id"]: row for row in options["assets"]}
+        assert set(visible) == {unapproved, *assets} and draft not in visible
+        assert {key: row["max_minutes"] for key, row in visible.items()} == {unapproved: 3, **assets}
+        assert all(row["operations"] == ["GET /items"] for row in visible.values())
+        assert options["max_minutes"] == 9
+        counts.append(len(selects))
+        record_property(
+            "measurement",
+            f"承認済み商品{product_count}件、SELECT {len(selects)}回、プロジェクト上限9分",
+        )
+    assert counts[0] == counts[1], f"[credential-options-query-count] SELECT回数 {counts}"

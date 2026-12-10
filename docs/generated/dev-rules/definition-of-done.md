@@ -543,7 +543,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（282項目）
+### バックエンド（283項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -729,6 +729,7 @@
 | API Docsの交換フォームで未対応の方式や種別を指定したとき、短期トークンを発行しない。 | トークン交換以外の方式は入力エラーとして返す<br>交換元の種類にIDトークンを選んだフォームを拒否する<br>アクセストークン以外の応答種別を指定したフォームを拒否する | [test_oauth_exchange_form_accepts_only_documented_token_types](../../../packages/backend/tests/test_required_credentials.py#L572) |
 | 短期Bearer方式には更新するクライアントシークレットがなく、本人はポータルからトークンを更新できる。 | — | [test_personal_bearer_has_no_client_secret_to_rotate](../../../packages/backend/tests/test_required_credentials.py#L598) |
 | リーダーがシステム認証を失効させた後はシークレットを再発行できず、一覧でも失効状態を保つ。 | — | [test_project_system_credential_cannot_be_rotated_after_retirement](../../../packages/backend/tests/test_required_credentials.py#L615) |
+| 承認済み商品が増えても発行条件の照会回数を増やさず、上限と閲覧範囲を保つ。 | — | [test_credential_options_batch_approved_product_limits](../../../packages/backend/tests/test_required_credentials.py#L643) |
 | 同名のパス引数を操作ごとに和名化し、依存から受ける検索件数の範囲と既定値を保持する。 | — | [test_portal_schema_localizes_operation_and_parameter_by_context](../../../packages/backend/tests/test_required_design_contract.py#L43) |
 | 和名を適用しても配列と辞書の返却型・共通モデル参照・必須フィールドは元の仕様と一致する。 | — | [test_localized_schema_preserves_arrays_maps_responses_and_required_fields](../../../packages/backend/tests/test_required_design_contract.py#L64) |
 | 厳格な設計チェックは和名を取得できない定義の位置を開発者に報告する。 | 和名を取得できない操作にはHTTPメソッドとパスを示す<br>和名のない新規モデルにはモデル名を示す<br>新しい項目だけの和名が不足した場合はモデル名と項目名を示す | [test_strict_design_check_identifies_the_missing_name](../../../packages/backend/tests/test_required_design_contract.py#L115) |
@@ -743,26 +744,26 @@
 | 従来のプロジェクト所属を実績画面に表示し、退会済みデモ利用者を標準の所属から復活させない。 | — | [test_local_directory_keeps_legacy_members_but_excludes_deleted_demo_accounts](../../../packages/backend/tests/test_required_directory_usage.py#L176) |
 | 既定プロジェクトの移管後も旧グループや旧形式の所属から廃止したプロジェクトを再表示しない。 | — | [test_retired_configured_project_stays_hidden_with_stale_local_memberships](../../../packages/backend/tests/test_required_directory_usage.py#L195) |
 | 外部名簿の続きがあるとき、公開カーソルで次ページに進み、各人のメールと識別子を保持する。 | — | [test_external_directory_pagination](../../../packages/backend/tests/test_required_member_directory.py#L42) |
-| Cognitoで招待を受け付けた対象者のプロフィールを保存し、退会時も同じアカウントを操作する。 | 招待した利用者の氏名とメールアドレスを取得できる<br>提供者として招待した人も同じ名簿で退会できる | [test_external_invitation_and_retirement](../../../packages/backend/tests/test_required_member_directory.py#L92) |
-| Cognitoで既存のメールアドレスを再招待すると競合を通知し、既存アカウントを削除しない。 | — | [test_duplicate_external_invitation_preserves_original_member](../../../packages/backend/tests/test_required_member_directory.py#L129) |
-| 外部名簿が一時的に利用できなければ一覧APIはサービス障害を返し、復旧後に同じページを読める。 | — | [test_directory_temporarily_unavailable](../../../packages/backend/tests/test_required_member_directory.py#L149) |
-| 招待先の役割を付与できなければ作成途中のアカウントを取り消し、同じ人を改めて招待できる。 | — | [test_failed_group_assignment_cleans_up_new_invitation](../../../packages/backend/tests/test_required_member_directory.py#L165) |
-| Cognitoで登録した人を部署に所属させると、その識別子・ログイン名・役職で名簿を更新できる。 | — | [test_external_directory_source_for_membership](../../../packages/backend/tests/test_required_member_directory.py#L188) |
-| 名簿に該当する利用者がいない場合は、組織への所属を作成しない。 | — | [test_unknown_cognito_member_cannot_be_assigned](../../../packages/backend/tests/test_required_member_directory.py#L230) |
-| 外部名簿から退会済みの利用者を再編集したとき、対象者が見つからないことを管理者へ返す。 | — | [test_external_member_disappears_before_profile_edit](../../../packages/backend/tests/test_required_member_directory.py#L249) |
-| 招待先のアカウントをまだ作成できなかった場合、復旧後に同じ内容で招待を完了できる。 | — | [test_account_creation_outage_can_be_retried](../../../packages/backend/tests/test_required_member_directory.py#L275) |
-| 退会した人と同じメールで別の利用者が登録されても、以前の氏名や表示名を引き継がない。 | — | [test_external_and_locally_retired_members_listed_by_subject](../../../packages/backend/tests/test_required_member_directory.py#L296) |
-| 外部名簿の退会処理後は、その利用者を組織の有効な所属として表示しない。 | — | [test_removed_cognito_group_member_stays_retired](../../../packages/backend/tests/test_required_member_directory.py#L328) |
-| 外部名簿との通信・流量制限で一覧が取れない場合は、一時障害を示し、復旧後に再取得できる。 | 外部名簿の一時的な流量制限を503で返す<br>名簿サービスへの接続が途切れても同じページを再取得できる | [test_external_list_recovers_from_transient_errors](../../../packages/backend/tests/test_required_member_directory.py#L373) |
-| 外部名簿で無効になった利用者を所属に追加しようとしても、有効な所属を作成しない。 | — | [test_disabled_external_user_is_not_assignable](../../../packages/backend/tests/test_required_member_directory.py#L397) |
-| 再利用されたログイン名の現在の識別子が異なる場合、以前の会員としてプロフィールを変更しない。 | — | [test_external_username_lookup_keeps_distinct_subjects](../../../packages/backend/tests/test_required_member_directory.py#L420) |
-| ポータルで新設したプロジェクトへ招待すると、外部グループの設定がなくても所属が作られる。 | — | [test_invitation_to_portal_project_without_external_group](../../../packages/backend/tests/test_required_member_directory.py#L448) |
-| 外部のアカウントが消えた後に退会操作を繰り返しても、ポータルの会員資格は復活しない。 | — | [test_retirement_retry_after_remote_account_has_gone](../../../packages/backend/tests/test_required_member_directory.py#L474) |
-| 以前の人と同じログイン名に別の識別子が割り当てられた場合、退会操作で後任を削除しない。 | — | [test_retirement_does_not_delete_replacement_username](../../../packages/backend/tests/test_required_member_directory.py#L517) |
-| Cognito名簿から選んだ外部登録の利用者も、管理者が識別子とログイン名を照合して退会させられる。 | — | [test_external_only_member_can_retire](../../../packages/backend/tests/test_required_member_directory.py#L543) |
-| 招待画面を開いてから対象プロジェクトが廃止されたとき、外部名簿に宛先だけの人を残さない。 | — | [test_invitation_with_unavailable_project_does_not_create_external_account](../../../packages/backend/tests/test_required_member_directory.py#L563) |
-| 招待のロール付与と後片付けがともに失敗したら、復旧対象を運用担当者がログから確認できる。 | — | [test_incomplete_external_invitation_reports_required_recovery](../../../packages/backend/tests/test_required_member_directory.py#L584) |
-| 既存の管理者を全ページから引き継ぎ、同じメールでも識別子が異なる利用者には付与しない。 | — | [test_external_admin_handover](../../../packages/backend/tests/test_required_member_directory.py#L616) |
+| Cognitoで招待を受け付けた対象者のプロフィールを保存し、退会時も同じアカウントを操作する。 | 招待した利用者の氏名とメールアドレスを取得できる<br>提供者として招待した人も同じ名簿で退会できる | [test_external_invitation_and_retirement](../../../packages/backend/tests/test_required_member_directory.py#L94) |
+| Cognitoで既存のメールアドレスを再招待すると競合を通知し、既存アカウントを削除しない。 | — | [test_duplicate_external_invitation_preserves_original_member](../../../packages/backend/tests/test_required_member_directory.py#L131) |
+| 外部名簿が一時的に利用できなければ一覧APIはサービス障害を返し、復旧後に同じページを読める。 | — | [test_directory_temporarily_unavailable](../../../packages/backend/tests/test_required_member_directory.py#L151) |
+| 招待先の役割を付与できなければ作成途中のアカウントを取り消し、同じ人を改めて招待できる。 | — | [test_failed_group_assignment_cleans_up_new_invitation](../../../packages/backend/tests/test_required_member_directory.py#L167) |
+| Cognitoで登録した人を部署に所属させると、その識別子・ログイン名・役職で名簿を更新できる。 | — | [test_external_directory_source_for_membership](../../../packages/backend/tests/test_required_member_directory.py#L190) |
+| 名簿に該当する利用者がいない場合は、組織への所属を作成しない。 | — | [test_unknown_cognito_member_cannot_be_assigned](../../../packages/backend/tests/test_required_member_directory.py#L232) |
+| 外部名簿から退会済みの利用者を再編集したとき、対象者が見つからないことを管理者へ返す。 | — | [test_external_member_disappears_before_profile_edit](../../../packages/backend/tests/test_required_member_directory.py#L251) |
+| 招待先のアカウントをまだ作成できなかった場合、復旧後に同じ内容で招待を完了できる。 | — | [test_account_creation_outage_can_be_retried](../../../packages/backend/tests/test_required_member_directory.py#L277) |
+| 退会した人と同じメールで別の利用者が登録されても、以前の氏名や表示名を引き継がない。 | — | [test_external_and_locally_retired_members_listed_by_subject](../../../packages/backend/tests/test_required_member_directory.py#L298) |
+| 外部名簿の退会処理後は、その利用者を組織の有効な所属として表示しない。 | — | [test_removed_cognito_group_member_stays_retired](../../../packages/backend/tests/test_required_member_directory.py#L330) |
+| 外部名簿との通信・流量制限で一覧が取れない場合は、一時障害を示し、復旧後に再取得できる。 | 外部名簿の一時的な流量制限を503で返す<br>名簿サービスへの接続が途切れても同じページを再取得できる | [test_external_list_recovers_from_transient_errors](../../../packages/backend/tests/test_required_member_directory.py#L375) |
+| 外部名簿で無効になった利用者を所属に追加しようとしても、有効な所属を作成しない。 | — | [test_disabled_external_user_is_not_assignable](../../../packages/backend/tests/test_required_member_directory.py#L399) |
+| 再利用されたログイン名の現在の識別子が異なる場合、以前の会員としてプロフィールを変更しない。 | — | [test_external_username_lookup_keeps_distinct_subjects](../../../packages/backend/tests/test_required_member_directory.py#L422) |
+| ポータルで新設したプロジェクトへ招待すると、外部グループの設定がなくても所属が作られる。 | — | [test_invitation_to_portal_project_without_external_group](../../../packages/backend/tests/test_required_member_directory.py#L450) |
+| 外部のアカウントが消えた後に退会操作を繰り返しても、ポータルの会員資格は復活しない。 | — | [test_retirement_retry_after_remote_account_has_gone](../../../packages/backend/tests/test_required_member_directory.py#L476) |
+| 以前の人と同じログイン名に別の識別子が割り当てられた場合、退会操作で後任を削除しない。 | — | [test_retirement_does_not_delete_replacement_username](../../../packages/backend/tests/test_required_member_directory.py#L519) |
+| Cognito名簿から選んだ外部登録の利用者も、管理者が識別子とログイン名を照合して退会させられる。 | — | [test_external_only_member_can_retire](../../../packages/backend/tests/test_required_member_directory.py#L545) |
+| 招待画面を開いてから対象プロジェクトが廃止されたとき、外部名簿に宛先だけの人を残さない。 | — | [test_invitation_with_unavailable_project_does_not_create_external_account](../../../packages/backend/tests/test_required_member_directory.py#L565) |
+| 招待のロール付与と後片付けがともに失敗したら、復旧対象を運用担当者がログから確認できる。 | — | [test_incomplete_external_invitation_reports_required_recovery](../../../packages/backend/tests/test_required_member_directory.py#L586) |
+| 既存の管理者を全ページから引き継ぎ、同じメールでも識別子が異なる利用者には付与しない。 | — | [test_external_admin_handover](../../../packages/backend/tests/test_required_member_directory.py#L618) |
 | 同じ所属先の二人が通知を受け、一人が複数回開いても既読件数は本人の一件分だけ変わる。 | — | [test_independent_notification_counts](../../../packages/backend/tests/test_required_messages.py#L10) |
 | 問い合わせを同じ受付番号で再送すると一件だけ残り、運営の回答は本人の履歴に反映される。 | 本文と回答が最短の二文字でも同じ受付に記録される<br>本文と回答が各二千文字でも全文を保持する | [test_retry_and_reply_in_inquiry_history](../../../packages/backend/tests/test_required_messages.py#L70) |
 | 短すぎる問い合わせを訂正すると、元の受付番号で送信し直せる。 | — | [test_invalid_inquiry_does_not_consume_receipt](../../../packages/backend/tests/test_required_messages.py#L97) |

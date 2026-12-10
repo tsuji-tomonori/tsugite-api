@@ -7,7 +7,6 @@ from app.apis.organization.directory import audit, federated_members, manages, r
 from app.core.catalog import record
 from app.core.credential_policy import (
     approved_assets,
-    effective,
     minutes,
     operations,
     unit_bounds,
@@ -192,7 +191,8 @@ def options(
     rows = credential_assets(actor, db)
     bounds = unit_bounds(db, project, actor.departments)
     cap = min([60, *(r["minutes"] for r in bounds)])
-    ids = ["api/" + r.id for r in rows]
+    approved = approved_assets(db, project, actor.subject)
+    ids = {"api/" + key for key in approved | {row.id for row in rows}}
     limits = dict(
         db.execute(
             select(CredentialRule.id, CredentialRule.limit_minutes).where(CredentialRule.id.in_(ids))
@@ -211,8 +211,6 @@ def options(
         "assets": assets,
         "members": members_for(db, {project}, [actor.subject]),
         "limits": bounds,
-        "max_minutes": effective(
-            db, project, actor.departments, approved_assets(db, project, actor.subject)
-        ),
+        "max_minutes": min([cap, *(limits.get("api/" + key) or 60 for key in approved)]),
         "may_manage": manages(actor, units(db), project),
     }
