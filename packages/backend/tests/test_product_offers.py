@@ -213,8 +213,11 @@ def test_publication_transaction_can_retry_after_failure(portal, monkeypatch, ch
         patch.setattr(publish, "record_release", observe_release)
         assert decide().status_code == 500
         assert interruptions == [checkpoint]
-    assert snapshot() == before, "公開確定前の例外で業務データが部分確定した"
-    assert decide().raise_for_status().json()["published"]
+    assert snapshot() == before, "[publication-rollback] 公開確定前の例外で業務データが部分確定した"
+    retry = decide()
+    assert retry.status_code == 200 and retry.json().get("published") is True, (
+        f"[publication-retry] 同じ申請を再試行して公開できなかった: {retry.status_code} {retry.text}"
+    )
     after = snapshot()
     assert set(after["spec_releases"]) - set(before["spec_releases"]) == {(asset, 1)}
     assert sorted(

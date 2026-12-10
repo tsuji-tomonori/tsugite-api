@@ -325,11 +325,11 @@
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | 許可した識別子・数値・日付だけを記録し、秘密値と自由入力をマスクする。 | — | [test_identity_and_parameter_privacy](../../../packages/logging/tests/test_logging.py#L13) |
-| 実行中だけセッションと別名を付与し、例外時にも出力先と利用者情報を戻す。 | — | [test_invocation_restores_handlers_and_context](../../../packages/logging/tests/test_logging.py#L47) |
-| ブラウザー・API・モデルが同じ重要度、操作指示、安全な画面名と識別子を使う。 | — | [test_shared_record_levels_and_identifiers](../../../packages/logging/tests/test_logging.py#L102) |
-| 必須項目の欠落、未知の項目、型や列挙値の違反を出力前に拒否する。 | — | [test_writer_rejects_invalid_records](../../../packages/logging/tests/test_logging.py#L117) |
-| コンソールへ書く前にブラウザー用の必須項目・値域・追加項目を検証する。 | — | [test_browser_writer_validates_output](../../../packages/logging/tests/test_logging.py#L138) |
-| ライブラリの重大度を共通の四段階に収め、自由記述や引数を出力しない。 | — | [test_dependency_levels](../../../packages/logging/tests/test_logging.py#L154) |
+| 実行中だけセッションと別名を付与し、例外時にも出力先と利用者情報を戻す。 | — | [test_invocation_restores_handlers_and_context](../../../packages/logging/tests/test_logging.py#L54) |
+| ブラウザー・API・モデルが同じ重要度、操作指示、安全な画面名と識別子を使う。 | — | [test_shared_record_levels_and_identifiers](../../../packages/logging/tests/test_logging.py#L109) |
+| 必須項目の欠落、未知の項目、型や列挙値の違反を出力前に拒否する。 | — | [test_writer_rejects_invalid_records](../../../packages/logging/tests/test_logging.py#L139) |
+| コンソールへ書く前にブラウザー用の必須項目・値域・追加項目を検証する。 | — | [test_browser_writer_validates_output](../../../packages/logging/tests/test_logging.py#L160) |
+| ライブラリの重大度を共通の四段階に収め、自由記述や引数を出力しない。 | — | [test_dependency_levels](../../../packages/logging/tests/test_logging.py#L176) |
 
 ### API呼び出し認証（8項目）
 
@@ -561,7 +561,7 @@
 | モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。 | — | [test_model_compute](../../../tests/architecture/model/test_development_rules.py#L80) |
 | 各生成ワーカーで実際に使ったシステム指示の版を識別する。 | — | [test_prompt_version](../../../tests/architecture/model/test_development_rules.py#L85) |
 | チャット受付・応答・照会・保存キーで同じ専用のジョブ識別子型を使用する。 | — | [test_chat_identifier_boundary](../../../tests/architecture/model/test_development_rules.py#L102) |
-| 検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。 | — | [test_agent_generation_budget](../../../tests/architecture/model/test_development_rules.py#L115) |
+| 検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。 | 予算が0なら検索計画と回答生成のどちらにもリクエストしない。<br>検索計画だけで予算を使い切ったら回答生成を呼ばない。<br>計画に76トークンを割り当てたら、回答には残り4だけ割り当てる。<br>十分な予算があっても各モデルには役割ごとの上限を渡す。 | [test_agent_generation_budget](../../../tests/architecture/model/test_development_rules.py#L150) |
 | エージェントが使う推論モデルの役割、取得元、ハッシュを検査する。 | — | [test_model_distributes_pinned_weights](../../../tests/architecture/model/test_distribution.py#L7) |
 | 推論関数の配布物から業務パッケージを読み込まずにハンドラーを起動準備できる。 | 判定関数は業務パッケージなしで読み込める<br>生成関数は業務パッケージと判定用依存なしで読み込める | [test_packaged_worker_imports_independently](../../../tests/architecture/model/test_workers.py#L27) |
 | 商品ごとにルート、入出力モデル、公開用OpenAPIが一対一で対応する。 | — | [test_each_product_has_a_published_contract](../../../tests/architecture/sample_api/test_products.py#L6) |
@@ -580,7 +580,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（283項目）
+### バックエンド（284項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -746,9 +746,10 @@
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L117) |
 | 履歴の出力時にも記録時点の復旧手順を保ち、旧形式の行も読み出せる。 | — | [test_export_preserves_repair](../../../packages/backend/tests/test_request_logs.py#L130) |
 | ポータル停止後のCognito障害では、操作した管理者と対象利用者を分けて復旧方法を記録する。 | — | [test_member_partial_deletion](../../../packages/backend/tests/test_request_logs.py#L148) |
-| モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | — | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L202) |
-| モデルが共通のJSON形式を使い、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L226) |
-| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L267) |
+| 合成レコード上で、質問が残った場合と質問を含まない場合を観測点で区別する。 | — | [test_model_worker_privacy_guard_rejects_synthetic_text](../../../packages/backend/tests/test_request_logs.py#L207) |
+| モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。 | モデルの失敗応答はHTTP要求の文脈と不正応答の理由を記録する。<br>接続例外は元の要求の文脈・例外型・フレームを残し、例外本文を隠す。 | [test_model_worker_error_has_request_context](../../../packages/backend/tests/test_request_logs.py#L238) |
+| モデルが共通のJSON形式を使い、重み不一致時は復元作業を記録する。 | — | [test_packaged_model_reports_weight_repair](../../../packages/backend/tests/test_request_logs.py#L317) |
+| リソースIDと件数を記録し、自由入力・資格情報・未定義パラメータと前回の実行情報を残さない。 | — | [test_trace_fields_and_parameter_privacy](../../../packages/backend/tests/test_request_logs.py#L358) |
 | 管轄部署の変更前後に呼び出すと、各部署のリーダーは実行時点で配下にあった記録を取得できる。 | — | [test_department_audit_uses_hierarchy_at_call_time](../../../packages/backend/tests/test_required_audit_scope.py#L8) |
 | 認証方式に応じた手順で期限付きトークンを発行し、利用後は対象の認証情報だけを失効させる。 | 本人の短期Bearerで承認済みAPI全体を呼べる<br>共有の短期Bearerを指定のAPIで利用できる<br>アプリと本人の資格で指定のAPIを利用できる<br>共有アプリで指定したメンバーが承認済み操作を利用できる<br>プロジェクトのリーダーがシステム認証を発行し、利用者のログインなしで交換できる | [test_issue_use_and_retire_credentials](../../../packages/backend/tests/test_required_credentials.py#L50) |
 | 提供APIと利用プロジェクトの両方で有効期間を制限したとき、短い方の上限が発行条件に反映される。 | — | [test_choose_shortest_scope_limit](../../../packages/backend/tests/test_required_credentials.py#L111) |
@@ -1432,11 +1433,11 @@
 | 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L349) |
 | 通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。 | — | [test_route_proofs_distinguish_fallbacks_from_explicit_contracts](../../../packages/tools/tests/test_design.py#L361) |
 | 複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。 | — | [test_security_and_schema_docs_preserve_alternatives](../../../packages/tools/tests/test_design.py#L408) |
-| 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | — | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L12) |
-| 開発要件の欠番、分類・対象・理由や数値の根拠の欠落、索引や参照の破損を拒否する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L49) |
-| アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。 | — | [test_architecture_checks_have_development_rules](../../../packages/tools/tests/test_dev_rules.py#L192) |
-| 現在は対象のない決済・ワークフローにも正例と違反例を与え、実際の規則で区別する。 | — | [test_rules_with_no_current_targets_detect_violations](../../../packages/tools/tests/test_dev_rules.py#L207) |
-| 正常なコードと規則を一つ破ったコードを同じ判定に渡し、想定箇所と理由を照合する。 | — | [test_development_lints_distinguish_concrete_edits](../../../packages/tools/tests/test_dev_rules.py#L238) |
+| 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | 同じ検査の正常な2例を合格2件として記録する。<br>1例がスキップされた検査は未実行の理由を記録して不合格とする。<br>準備中のエラーを通常のアサーション失敗と区別する。<br>1例でも期待と異なれば、最初の理由を記録して不合格とする。<br>別の検査が成功しても、登録した検査が見つからなければ不合格とする。<br>適用対象が0件の検査を実例の合格と区別して記録する。 | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L63) |
+| 開発要件の欠番、分類・対象・理由や数値の根拠の欠落、索引や参照の破損を拒否する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L104) |
+| アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。 | — | [test_architecture_checks_have_development_rules](../../../packages/tools/tests/test_dev_rules.py#L266) |
+| 現在は対象のない決済・ワークフローにも正例と違反例を与え、実際の規則で区別する。 | — | [test_rules_with_no_current_targets_detect_violations](../../../packages/tools/tests/test_dev_rules.py#L281) |
+| 正常なコードと規則を一つ破ったコードを同じ判定に渡し、想定箇所と理由を照合する。 | — | [test_development_lints_distinguish_concrete_edits](../../../packages/tools/tests/test_dev_rules.py#L312) |
 | Task の導入版と環境別の変数・シークレットをワークフローの値で掲載する。 | — | [test_entrypoints_follow_workflow_changes](../../../packages/tools/tests/test_entrypoints.py#L8) |
 | 全ケースのID・操作列・期待値・seed・モデルSHAをPythonから同じ順序で生成する。 | — | [test_python_case_generation_is_deterministic_and_direct](../../../packages/tools/tests/test_formal_case_generation.py#L21) |
 | 空生成・一状態への打切り・seedずれ・再生先のない領域を合格にしない。 | — | [test_generation_rejects_empty_truncated_seed_and_missing_driver](../../../packages/tools/tests/test_formal_case_generation.py#L32) |

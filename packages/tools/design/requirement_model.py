@@ -216,6 +216,8 @@ REQUIREMENTS = (
                         (
                             "test_verified_session_logs_survive_refresh",
                             "test_trace_fields_and_parameter_privacy",
+                            "test_identity_and_parameter_privacy",
+                            "test_model_worker_error_has_request_context",
                             "test_lambda_alert_coverage",
                         ),
                         r"""信頼境界：JWT更新、共有グループへの配備、例外と機微な入力の記録結果を照合する。""",
@@ -319,6 +321,8 @@ REQUIREMENTS = (
 
 - 受入テスト `packages/backend/tests/test_auth.py::test_verified_session_logs_survive_refresh`
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_trace_fields_and_parameter_privacy`
+- 受入テスト `packages/logging/tests/test_logging.py::test_identity_and_parameter_privacy`
+- 受入テスト `packages/backend/tests/test_request_logs.py::test_model_worker_error_has_request_context`　必須条件 `function-error` `transport-error`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 公開操作 `portal/start_chat_api_chat_post` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_keeps_original_token_valid`
@@ -343,6 +347,7 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-11 AC-06 規則変更なし：合成の入力で、資格情報型の文字列と自由入力の伏せ字、対応するモデル障害の追跡ID・例外フレームを別々の観測点で照合する。
 - 2026-12-10 AC-07 規則変更なし：旧セッションの本人照会が拒否されたとき、画面に再ログインを案内し、再ログイン後に同じ一覧を確認する試験を追加する。
 - 2026-12-07 規則変更なし：test_monthly_latency_view でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 - 2026-12-08 AC-11 隔離先と費用を確認する手動復旧演習を追加し、障害別の演習目標を承認した。
@@ -1531,7 +1536,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     Observation(
                         "実装検証",
                         ("test_development_rule_results", "test_development_rule_registration"),
-                        r"""開発工程：分類・対象・理由・数値根拠の欠落と掲載版の差分を拒否し、今回のJUnit結果から完了条件の合否を判定する。""",
+                        r"""開発工程：分類・対象・理由・数値根拠の欠落と掲載版の差分を拒否する。今回のJUnitで合格・失敗・エラー・スキップ・未収集・対象なしを区別し、参照が壊れた検査を前回の成功で代用しない。""",
                     ),
                 ),
             ),
@@ -1542,10 +1547,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_completion.py::test_workflow_comments_follow_steps`
 - 受入テスト `packages/tools/tests/test_required_ci_plan.py::test_quality_document_links_selected_commit_and_live_policy`
 
-- 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_results`
+- 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_results`　必須条件 `pass` `skip` `error` `failure` `missing` `no-target`
 - 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_registration`
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：合成JUnitで合否・未収集の表示を個別に照合し、参照が壊れたときに保存済みの成功を残さないことを検証する。
 
 - 2026-11-25 #35 で導入した分野別の完了の定義を開発者の要件にした。
 - 2026-11-25 開発ツールとアーキテクチャテストをパッケージ構成に合わせて移設したため、受入テストの参照先を更新した。
@@ -4642,6 +4649,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_model_resolves_paraphrase_with_hybrid_retrieval",),
                         r"""固定応答で元の質問・言い換えが商品候補になる経路を確認する。実際の判定モデルはCIで複数商品の順位と該当なしを個別に観測する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_agent_generation_budget",),
+                        r"""合成応答で検索計画と回答生成への割当を照合し、予算がないときは生成を要求せず、残りの範囲で回答を生成することを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4690,6 +4702,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
+- 受入テスト `tests/architecture/model/test_development_rules.py::test_agent_generation_budget`　必須条件 `zero` `exhausted` `residual` `role-limit`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_only_returns_currently_visible_products`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_cites_authored_guide_steps`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_audience_policy`""",
@@ -4697,6 +4710,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：合成応答で検索計画と回答生成の共有予算を検証する。予算ゼロと検索計画後の残額を個別に観測する。
 - 2026-11-28 検索資料の取得をバックエンドに移したため、実資料を照合する受入テストの参照先を更新した。
 
 - 2026-11-25 #9 の候補件数と回答取得時の権限確認を明記した。
@@ -5444,7 +5458,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_cognito_browser",
                             "test_registration_validation",
                         ),
-                        r"""接続確認の失敗とOpenAPI形式・サイズの受入条件を実装で検証する。""",
+                        r"""接続確認の失敗とOpenAPI形式・サイズを検証し、公開中の書込みに失敗したときの全表の復元と再試行の成功を別々に確認する。""",
                     ),
                 ),
             ),
@@ -5496,6 +5510,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：公開承認途中の部分確定と、同じ申請を再送しても掲載されない場合を別々の観測点で検出する。
 - 2026-12-07 公開承認の審査・仕様版・掲載の各書込み後に障害を注入し、全表の変更が戻り、同じ承認を再送して一度だけ公開できることを検証する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
@@ -6485,8 +6500,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_http_log",),
-                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+                        ("test_http_log", "test_shared_record_levels_and_identifiers"),
+                        r"""HTTPの構造化ログと、ブラウザー・API・モデル共通の重要度および復旧指示を確認する。""",
                     ),
                 ),
             ),
@@ -6496,7 +6511,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_http_log", "test_screen_error_context"),
+                        (
+                            "test_http_log",
+                            "test_screen_error_context",
+                            "test_model_worker_error_has_request_context",
+                        ),
                         r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
@@ -6507,7 +6526,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_http_log",),
+                        (
+                            "test_http_log",
+                            "test_model_worker_error_has_request_context",
+                            "test_model_worker_privacy_guard_rejects_synthetic_text",
+                        ),
                         r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
                     ),
                 ),
@@ -6582,11 +6605,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_http_log`
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_member_partial_deletion`
-- 受入テスト `packages/frontend/tests/test_screen_logs.py::test_screen_error_context`""",
+- 受入テスト `packages/frontend/tests/test_screen_logs.py::test_screen_error_context`
+- 受入テスト `packages/logging/tests/test_logging.py::test_shared_record_levels_and_identifiers`
+- 受入テスト `packages/backend/tests/test_request_logs.py::test_model_worker_error_has_request_context`　必須条件 `function-error` `transport-error`
+- 受入テスト `packages/backend/tests/test_request_logs.py::test_model_worker_privacy_guard_rejects_synthetic_text`""",
         rejected=r"""すべての5xxを一律にCRITICALとする案では、担当者による復旧が必要なものを識別できない。
 
 ### 変更履歴
 
+- 2026-12-11 AC-01・AC-02・AC-03 規則変更なし：重要度と復旧指示、画面・モデルの役割・追跡ID、失敗理由・例外フレーム、質問本文の非記録を合成試験の別の観測点で確認する。
 - 2026-12-10 AC-05 規則変更なし：一時503後に同じ条件で利用者一覧を再取得し、入力を失わず招待を一件だけ完了する操作ガイドと実画面試験を追加する。
 - 2026-11-25 一時的な外部名簿障害と復旧後の再試行を再現できるようにした。
 

@@ -19,17 +19,17 @@
 | ERROR | サーバー・接続先・画面の処理で失敗した | DB接続失敗、予期しない描画例外 |
 | CRITICAL | 運用担当者による復旧作業が必要と判明した | カタログの保存JSONの破損、Cognitoとポータル間の利用者削除の未完了 |
 
-> 実装検証 test_http_log — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
+> 実装検証 test_http_log test_shared_record_levels_and_identifiers — HTTPの構造化ログと、ブラウザー・API・モデル共通の重要度および復旧指示を確認する。
 
 <!-- AC-02 -->
 サーバーの各イベントはCloudWatch Logs、画面内で起きたイベントはブラウザーコンソールに出力する。UTCの発生日時は `at`、発生元は `source`、原因は `reason` を見る。APIの呼び出しは `request_id` で応答ヘッダーの `X-Request-ID` と照合する。画面からのアクセスでは `screen` に画面IDを記録する。
 
-> 実装検証 test_http_log test_screen_error_context — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
+> 実装検証 test_http_log test_screen_error_context test_model_worker_error_has_request_context — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
 
 <!-- AC-03 -->
 `method` と `route` は呼び出したAPI、`asset_id` はカタログの商品、`operation` は転送先の操作や画面内の処理を示す。`actor_id` は操作した利用者またはシステム、`target_subject_id` は操作対象として特定した利用者を示す。該当しない項目や特定できない項目は null とする。認証ヘッダー、クエリ文字列、リクエスト本文、例外の自由記述は記録しない。
 
-> 実装検証 test_http_log — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
+> 実装検証 test_http_log test_model_worker_error_has_request_context test_model_worker_privacy_guard_rejects_synthetic_text — ログに必要な項目と復旧手順を実際の構造化ログで確認する。
 
 <!-- AC-04 -->
 CRITICAL の `operator_action` には対象、照合するデータ、修正または再実行する操作、復旧の確認方法を日本語で記載する。API呼び出し履歴のJSONLには発生時の分類を引き継ぐ。旧形式の履歴は保存済みのHTTPステータスから分類し、当時記録していない画面や作業は null とする。
@@ -71,6 +71,9 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_http_log`
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_member_partial_deletion`
 - 受入テスト `packages/frontend/tests/test_screen_logs.py::test_screen_error_context`
+- 受入テスト `packages/logging/tests/test_logging.py::test_shared_record_levels_and_identifiers`
+- 受入テスト `packages/backend/tests/test_request_logs.py::test_model_worker_error_has_request_context`　必須条件 `function-error` `transport-error`
+- 受入テスト `packages/backend/tests/test_request_logs.py::test_model_worker_privacy_guard_rejects_synthetic_text`
 
 ## 却下した方針
 
@@ -78,6 +81,7 @@ CRITICAL の `operator_action` には対象、照合するデータ、修正ま�
 
 ### 変更履歴
 
+- 2026-12-11 AC-01・AC-02・AC-03 規則変更なし：重要度と復旧指示、画面・モデルの役割・追跡ID、失敗理由・例外フレーム、質問本文の非記録を合成試験の別の観測点で確認する。
 - 2026-12-10 AC-05 規則変更なし：一時503後に同じ条件で利用者一覧を再取得し、入力を失わず招待を一件だけ完了する操作ガイドと実画面試験を追加する。
 - 2026-11-25 一時的な外部名簿障害と復旧後の再試行を再現できるようにした。
 
