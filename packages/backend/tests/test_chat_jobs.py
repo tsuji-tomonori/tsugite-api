@@ -3,7 +3,9 @@
 import json
 from io import BytesIO
 from unittest.mock import Mock
+from uuid import UUID
 
+import pytest
 from app.core import chat_jobs as jobs
 from app.core.auth import Actor
 
@@ -109,22 +111,84 @@ def test_concurrent_submission_and_result_updates(monkeypatch):
     assert table.put_item.call_count == table.update_item.call_count == 2
 
 
-def test_worker_dispatch_failure_persists_retry_result(monkeypatch):
+@pytest.mark.parametrize(
+    "interface",
+    (
+        pytest.param(
+            "submit",
+            id="submit",
+            marks=pytest.mark.case_detail("起動例外を保存後に同じ例外を呼び出し側へ返す。"),
+        ),
+        pytest.param(
+            "http",
+            id="http",
+            marks=pytest.mark.case_detail(
+                "本人への受付は成功でなく503、同じ受付番号の照会は失敗結果になる。"
+            ),
+        ),
+    ),
+)
+def test_worker_dispatch_failure_persists_retry_result(monkeypatch, portal, record_property, interface):
     """ワーカーの起動に失敗したときは失敗結果を保存し、受付側へ起動例外を返す。"""
-    import pytest
+    from app.schemas.chat import ChatJobId
+    from botocore.exceptions import EndpointConnectionError
 
-    table, invoke = Mock(), Mock()
-    table.get_item.return_value = {}
-    invoke.invoke.side_effect = OSError("dispatch")
+    from tests.support.catalog import headers
+
+    table, queue = Mock(), Mock()
+    failure = EndpointConnectionError(endpoint_url="https://example.invalid")
+    queue.invoke.side_effect = failure
+    rows = {}
+    table.get_item.side_effect = lambda Key, **kwargs: {"Item": rows.get(Key["pk"])}
+    table.put_item.side_effect = lambda Item, **kwargs: rows.update({Item["pk"]: Item.copy()})
+
+    def update(Key, ExpressionAttributeValues, **kwargs):
+        rows[Key["pk"]]["result"] = ExpressionAttributeValues[":result"]
+
+    table.update_item.side_effect = update
+    monkeypatch.setattr(jobs, "time", lambda: 100)
     monkeypatch.setattr(jobs, "table", lambda: table)
-    monkeypatch.setattr(jobs, "lambda_client", lambda: invoke)
-    monkeypatch.setenv("CHAT_WORKER", "worker")
-    actor = Actor("利用者", frozenset(), frozenset(), False, False)
-    with pytest.raises(OSError, match="dispatch"):
-        jobs.submit("質問", actor, "request")
-    update = table.update_item.call_args.kwargs
-    assert update["Key"] == {"pk": jobs.key_for(actor.subject, "request")}
-    assert json.loads(update["ExpressionAttributeValues"][":result"]) == jobs.FAILED
+    monkeypatch.setattr(jobs, "lambda_client", lambda: queue)
+    monkeypatch.setenv("CHAT_WORKER", "synthetic-worker")
+    actor = Actor("consumer", frozenset(), frozenset(), False, False)
+    job_id = ChatJobId(UUID(int=96))
+    key = jobs.key_for(actor.subject, job_id)
+    raised = None
+    if interface == "submit":
+        try:
+            jobs.submit("検索", actor, job_id)
+        except EndpointConnectionError as error:
+            raised = error
+    else:
+        authorized = headers(portal, "consumer")
+        reply = portal.post(
+            "/api/chat", headers=authorized, json={"job_id": str(job_id), "question": "検索"}
+        )
+
+    assert queue.invoke.call_count == 1, "[worker-dispatch-invoke-count]"
+    event = queue.invoke.call_args.kwargs
+    assert event["InvocationType"] == "Event" and json.loads(event["Payload"])["key"] == key, (
+        "[worker-dispatch-event-job]"
+    )
+    assert (
+        table.update_item.call_count == 1
+        and json.loads(rows.get(key, {}).get("result", "null")) == jobs.FAILED
+    ), "[worker-dispatch-failure-state] 同じ受付番号に失敗が保存されていない"
+    record_property("stored_job_result", "error")
+    if interface == "submit":
+        assert raised is failure, "[worker-dispatch-caller-exception] 元の起動例外が伝わっていない"
+        record_property("caller_exception", type(raised).__name__)
+    else:
+        assert reply.status_code == 503, f"[worker-dispatch-http-unavailable] {reply.status_code}"
+        assert reply.json()["detail"] == "チャットに接続できませんでした"
+        result = portal.get("/api/chat", headers=authorized, params={"job_id": str(job_id)})
+        assert (result.status_code, result.json().get("kind"), result.json().get("answer")) == (
+            200,
+            jobs.FAILED["kind"],
+            jobs.FAILED["answer"],
+        ), "[worker-dispatch-http-status] 同じ受付番号で失敗結果を照会できない"
+        record_property("submission_http_status", reply.status_code)
+        record_property("poll_http_status", result.status_code)
 
 
 def test_unknown_job_and_worker_storage_failure(monkeypatch):

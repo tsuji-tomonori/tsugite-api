@@ -1540,6 +1540,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_development_rule_results", "test_development_rule_registration"),
                         r"""開発工程：分類・対象・理由・数値根拠の欠落と掲載版の差分を拒否する。今回のJUnitで合格・失敗・エラー・スキップ・未収集・対象なしを区別し、参照が壊れた検査を前回の成功で代用しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_external_retry_policy",),
+                        r"""合成SDK：提供元へのLambda接続・資格情報取得・チャット用Lambda接続それぞれの明示した総試行回数とSDKに渡る設定を同時に確認する。実通信での再試行回数を計測するものではない。""",
+                    ),
                 ),
             ),
         ),
@@ -1554,6 +1559,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：DEV-027の対象ごとに、明示した総試行回数と合成SDKへ渡す設定を照合する。
+
 - 2026-12-11 AC-04 規則変更なし：合成JUnitで合否・未収集の表示を個別に照合し、参照が壊れたときに保存済みの成功を残さないことを検証する。
 
 - 2026-11-25 #35 で導入した分野別の完了の定義を開発者の要件にした。
@@ -1567,7 +1574,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-09 AC-04 規則変更なし：Python正本から固定ID別の掲載版を生成し、適用対象がない検査と実例による合格を区別する。
 - 2026-12-09 個別の開発要件と実行した判定ツールを同じ証跡で追跡できるようにした。
 - 2026-12-10 AC-04 文書配下の掲載先と、あるべき状態を表すファイル名を明記する。固定IDの保持、欠落と重複、旧配置の混入を検査する。
-- 2026-12-11 AC-04 分野別の掲載先、守る規則を表す名前、対象・理由・数値根拠を明記し、生成した索引と掲載内容を検査する。""",
+- 2026-12-11 AC-04 分野別の掲載先、守る規則を表す名前、対象・理由・数値根拠を明記し、生成した索引と掲載内容を検査する。
+- 受入テスト `tests/architecture/core/test_development_policy.py::test_external_retry_policy`　必須条件 `provider-lambda` `provider-secret` `chat-lambda`""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、実装設計書を更新するとき、APIとデータベースの仕様を自動生成できる.md",
@@ -4681,6 +4689,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_agent_generation_budget",),
                         r"""合成応答で検索計画と回答生成への割当を照合し、予算がないときは生成を要求せず、残りの範囲で回答を生成することを確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_worker_dispatch_failure_persists_retry_result",),
+                        r"""検索前のワーカー起動に失敗したとき、同じ受付番号への失敗の保存と受付側への例外、HTTP 503と結果照会を合成した接続で確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4732,10 +4745,13 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/architecture/model/test_development_rules.py::test_agent_generation_budget`　必須条件 `zero` `exhausted` `residual` `role-limit`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_only_returns_currently_visible_products`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_cites_authored_guide_steps`
-- 受入テスト `packages/backend/tests/test_quint_policy.py::test_audience_policy`""",
+- 受入テスト `packages/backend/tests/test_quint_policy.py::test_audience_policy`
+- 受入テスト `packages/backend/tests/test_chat_jobs.py::test_worker_dispatch_failure_persists_retry_result`　必須条件 `submit` `http`""",
         rejected=r"""AgentCore・Bedrockを使う構成や、モデルに業務操作の実行を一任する構成は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：DEV-030のワーカー起動失敗について、保存結果と呼び出し側への例外・HTTP応答を別の観測点で照合する。
 
 - 2026-12-11 AC-01 規則変更なし：合成応答で検索計画と回答生成の共有予算を検証する。予算ゼロと検索計画後の残額を個別に観測する。
 - 2026-11-28 検索資料の取得をバックエンドに移したため、実資料を照合する受入テストの参照先を更新した。

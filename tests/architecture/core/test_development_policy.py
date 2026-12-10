@@ -7,6 +7,8 @@ import subprocess
 import tokenize
 from graphlib import TopologicalSorter
 
+import pytest
+
 from .dependencies import dependencies, source_module
 from .project import ROOT, project_files
 from .rule_sources import API, calls, keyword, modules, require_clean, routed_functions
@@ -281,23 +283,77 @@ def test_payment_idempotency(record_property):
     )
 
 
-def test_external_retry_policy():
+@pytest.mark.parametrize(
+    ("case", "module_name", "service"),
+    (
+        pytest.param(
+            "provider-lambda",
+            "upstream",
+            "lambda",
+            id="provider-lambda",
+            marks=pytest.mark.case_detail("提供元Lambdaに渡す設定に総試行回数が明示されている。"),
+        ),
+        pytest.param(
+            "provider-secret",
+            "upstream",
+            "secretsmanager",
+            id="provider-secret",
+            marks=pytest.mark.case_detail("提供元接続の資格情報を取得するSDKにも同じ設定を渡す。"),
+        ),
+        pytest.param(
+            "chat-lambda",
+            "chat_jobs",
+            "lambda",
+            id="chat-lambda",
+            marks=pytest.mark.case_detail("チャットがワーカーとモデルを呼ぶSDKに総試行回数を指定する。"),
+        ),
+    ),
+)
+def test_external_retry_policy(monkeypatch, record_property, case, module_name, service):
     """提供元APIとモデルワーカー用LambdaのAWS接続には明示的な再試行回数を設定する。"""
-    for path in (
-        "packages/backend/src/app/integrations/upstream.py",
-        "packages/backend/src/app/core/chat_jobs.py",
-    ):
-        clients = [c for t in modules(path).values() for name, c in calls(t) if name == "boto3.client"]
-        assert clients, path
-        for c in clients:
-            config = keyword(c, "config")
-            assert isinstance(config, ast.Call), path
-            retry = keyword(config, "retries")
-            assert isinstance(retry, ast.Dict), path
-            values = ast.literal_eval(retry)
-            assert (
-                isinstance(values.get("total_max_attempts"), int) and values["total_max_attempts"] >= 1
-            ), path
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from app.core import chat_jobs
+    from app.integrations import upstream
+
+    module = upstream if module_name == "upstream" else chat_jobs
+    path = "packages/backend/src/app/" + (
+        "integrations/upstream.py" if module is upstream else "core/chat_jobs.py"
+    )
+    clients = [c for t in modules(path).values() for name, c in calls(t) if name == "boto3.client"]
+    assert clients, f"[sdk-retry-{case}-declaration] {path}"
+    limits = set()
+    for c in clients:
+        config = keyword(c, "config")
+        assert isinstance(config, ast.Call), f"[sdk-retry-{case}-declaration] {path}"
+        retry = keyword(config, "retries")
+        assert isinstance(retry, ast.Dict), f"[sdk-retry-{case}-declaration] {path}"
+        limit = ast.literal_eval(retry).get("total_max_attempts")
+        assert type(limit) is int and limit >= 1, f"[sdk-retry-{case}-attempts] {limit=!r}"
+        limits.add(limit)
+
+    factory = module.aws if module is upstream else module.lambda_client
+    sdk = Mock()
+    monkeypatch.setattr(module, "boto3", SimpleNamespace(client=sdk))
+    factory.cache_clear()
+    try:
+        client = factory(service) if module is upstream else factory()
+    finally:
+        factory.cache_clear()
+    assert sdk.call_count == 1 and client is sdk.return_value, (
+        f"[sdk-retry-{case}-factory] SDKへの生成要求が一意でない"
+    )
+    actual = sdk.call_args
+    assert actual.args == (service,), f"[sdk-retry-{case}-service] {actual.args=!r}"
+    configured = actual.kwargs.get("config")
+    retries = getattr(configured, "retries", {}) or {}
+    actual_limit = retries.get("total_max_attempts")
+    assert type(actual_limit) is int and actual_limit in limits, (
+        f"[sdk-retry-{case}-effective] {actual_limit=!r} {limits=!r}"
+    )
+    record_property("sdk_service", service)
+    record_property("total_max_attempts", actual_limit)
 
 
 def test_no_python_eval():
