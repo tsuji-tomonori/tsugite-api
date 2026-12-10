@@ -1545,6 +1545,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_external_retry_policy",),
                         r"""合成SDK：提供元へのLambda接続・資格情報取得・チャット用Lambda接続それぞれの明示した総試行回数とSDKに渡る設定を同時に確認する。実通信での再試行回数を計測するものではない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_domain_import_graph",
+                            "test_feature_graph_reports_cycle_in_dependency_order",
+                        ),
+                        r"""配布コードの画面とAPIで機能間の循環がないことを確認する。合成の正例は通過し、短いモジュール名・相対参照・完全修飾名で作った循環はインポート順に拒否理由を出す。""",
+                    ),
                 ),
             ),
         ),
@@ -1558,6 +1566,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_dev_rules.py::test_development_rule_registration`
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：DEV-004で配布時の画面モジュール名でも循環を拒否し、インポート方向に沿った経路を報告する。
 
 - 2026-12-11 AC-04 規則変更なし：DEV-027の対象ごとに、明示した総試行回数と合成SDKへ渡す設定を照合する。
 
@@ -1575,7 +1585,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-09 個別の開発要件と実行した判定ツールを同じ証跡で追跡できるようにした。
 - 2026-12-10 AC-04 文書配下の掲載先と、あるべき状態を表すファイル名を明記する。固定IDの保持、欠落と重複、旧配置の混入を検査する。
 - 2026-12-11 AC-04 分野別の掲載先、守る規則を表す名前、対象・理由・数値根拠を明記し、生成した索引と掲載内容を検査する。
-- 受入テスト `tests/architecture/core/test_development_policy.py::test_external_retry_policy`　必須条件 `provider-lambda` `provider-secret` `chat-lambda`""",
+- 受入テスト `tests/architecture/core/test_development_policy.py::test_external_retry_policy`　必須条件 `provider-lambda` `provider-secret` `chat-lambda`
+- 受入テスト `tests/architecture/core/test_development_policy.py::test_domain_import_graph`
+- 受入テスト `packages/tools/tests/test_dev_rules.py::test_feature_graph_reports_cycle_in_dependency_order`　必須条件 `frontend` `api`""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、実装設計書を更新するとき、APIとデータベースの仕様を自動生成できる.md",

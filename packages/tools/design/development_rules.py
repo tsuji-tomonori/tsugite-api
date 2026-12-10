@@ -67,7 +67,7 @@ RULE_DETAILS = (
         "DEV-004",
         "architecture",
         "画面とポータルAPIの機能間で循環参照を禁止する",
-        "画面とポータルAPIそれぞれの機能別インポートが対象。同一機能内と両者をまたぐ全依存は対象外。拒否時には循環経路を示す。",
+        "画面とポータルAPIそれぞれの機能別インポートが対象。同一機能内と両者をまたぐ全依存は対象外。配布時の画面の pages.* と完全修飾名は同じ機能として扱い、循環は実際のインポート順で示す。",
         "機能同士が互いの定義に頼ると、読み込み順で失敗し、一方を単独で変更しにくい。",
         None,
     ),
@@ -1744,7 +1744,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-004",
         "画面とポータルAPIの機能間依存を検査し、循環があれば経路を報告する。",
-        ("tests/architecture/core/test_development_policy.py::test_domain_import_graph",),
+        (
+            "tests/architecture/core/test_development_policy.py::test_domain_import_graph",
+            "packages/tools/tests/test_dev_rules.py::test_feature_graph_reports_cycle_in_dependency_order",
+        ),
     ),
     (
         "DEV-005",

@@ -278,6 +278,56 @@ def test_architecture_checks_have_development_rules():
     assert not missing, "対応するdev-ruleに判定ツールを登録してください：" + "、".join(missing)
 
 
+@pytest.mark.parametrize(
+    "root, first, second, third",
+    [
+        pytest.param(
+            "packages/frontend/src/web_app/pages",
+            "from pages.beta import detail as selected",
+            "from ..gamma import detail",
+            "import pages.alpha.entry as entry",
+            id="frontend",
+            marks=pytest.mark.case_detail(
+                "配布した画面で使う短いインポート名と相対参照を結び、機能間の循環を拒否する。"
+            ),
+        ),
+        pytest.param(
+            "packages/backend/src/app/apis",
+            "from app.apis.beta import detail as selected",
+            "from ..gamma import detail",
+            "from app.apis.alpha import entry",
+            id="api",
+            marks=pytest.mark.case_detail(
+                "APIの完全修飾名と相対参照を結び、実際のインポート方向で循環を報告する。"
+            ),
+        ),
+    ],
+)
+def test_feature_graph_reports_cycle_in_dependency_order(monkeypatch, root, first, second, third):
+    """片方向の依存と同一機能内の参照を許し、別機能の循環だけを実際のインポート順に報告する。"""
+    from tests.architecture.core import test_development_policy as policy
+
+    alpha = Path(root) / "alpha/entry.py"
+    beta = Path(root) / "beta/detail.py"
+    gamma = Path(root) / "gamma/detail.py"
+    sources = {
+        alpha: ast.parse(first + "\nfrom . import helper"),
+        beta: ast.parse(second),
+        gamma: ast.parse("import collections"),
+    }
+    monkeypatch.setattr(policy, "modules", lambda area: sources if area == root else {})
+    policy.test_domain_import_graph()
+    sources[gamma] = ast.parse(third)
+    try:
+        policy.test_domain_import_graph()
+    except AssertionError as error:
+        assert "alpha -> beta -> gamma -> alpha" in str(error), (
+            f"[feature-cycle-order] インポート順に循環を報告してください: {error}"
+        )
+    else:
+        raise AssertionError("[feature-cycle-not-rejected] 機能間の循環参照を拒否してください")
+
+
 def test_rules_with_no_current_targets_detect_violations(monkeypatch):
     """現在は対象のない決済・ワークフローにも正例と違反例を与え、実際の規則で区別する。"""
     from tests.architecture.core import test_development_policy as policy

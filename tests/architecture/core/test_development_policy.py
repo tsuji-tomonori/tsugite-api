@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 import tokenize
-from graphlib import TopologicalSorter
+from graphlib import CycleError, TopologicalSorter
 
 import pytest
 
@@ -58,11 +58,20 @@ def test_domain_import_graph():
             module = source_module(path)
             feature = module.removeprefix(prefix).split(".")[0]
             for _, name in dependencies(tree, module.rpartition(".")[0]):
+                if prefix == "web_app.pages." and name.startswith("pages."):
+                    name = "web_app." + name
                 if name.startswith(prefix):
                     target = name.removeprefix(prefix).split(".")[0]
                     if target != feature and feature != "__init__":
                         graph.setdefault(feature, set()).add(target)
-        tuple(TopologicalSorter(graph).static_order())
+        try:
+            tuple(TopologicalSorter({f: sorted(targets) for f, targets in graph.items()}).static_order())
+        except CycleError as error:
+            # TopologicalSorter は逆向きの前提関係を返すので、インポート方向に戻す。
+            cycle = error.args[1][-1:0:-1]
+            start = cycle.index(min(cycle))
+            trace = " -> ".join(cycle[start:] + cycle[: start + 1])
+            raise AssertionError(f"{prefix} の機能間に循環参照があります: {trace}") from None
 
 
 def test_routes_use_sdk_factory():
