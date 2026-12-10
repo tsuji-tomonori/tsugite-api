@@ -125,6 +125,27 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
     } == set(jobs["test"]["needs"])
 
 
+def test_log_inventory_freshness_runs_when_its_inputs_change(tmp_path):
+    """ログ一覧とその生成元の変更時に、再生成の直後にコミット済みの一覧と比較する。"""
+    for path in (
+        "docs/generated/log-events.md",
+        "packages/tools/design/log_inventory.py",
+        "packages/tools/design/effects.py",
+        "packages/tools/design/generate.py",
+        "packages/model/src/model_runtime.py",
+    ):
+        assert ci.select([path], ci.configured_suites(), tmp_path)["synth"], path
+    workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["test"]["steps"]
+    index = next(i for i, step in enumerate(steps) if step.get("run") == "task docs:infra:render")
+    guard = steps[index + 1]
+    assert guard["if"] == steps[index]["if"] == "steps.scope.outputs.synth == 'true'"
+    assert guard["run"].splitlines() == [
+        "git cat-file -e HEAD:docs/generated/log-events.md",
+        "git diff --exit-code HEAD -- docs/generated/log-events.md",
+    ]
+
+
 def test_http_contract_failure_blocks_the_aggregate_job():
     """HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。"""
     workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8"))
