@@ -198,7 +198,7 @@ jobs:
     if: needs.deploy.outputs.deployed == 'true'
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: cloudfront-e2e
     timeout-minutes: 15
     concurrency:

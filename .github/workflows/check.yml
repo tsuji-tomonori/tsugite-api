@@ -162,7 +162,7 @@ jobs:
           if-no-files-found: error
 
   table-contracts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 70
     services:
       postgres:
@@ -352,7 +352,7 @@ jobs:
   browser:
     needs: plan
     if: contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -386,7 +386,7 @@ jobs:
   emulator:
     needs: plan
     if: needs.plan.outputs.aws == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -448,7 +448,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # 計測対象が変わった回は比較元でもブラウザーE2Eを再実行する。
     timeout-minutes: 45
     steps:

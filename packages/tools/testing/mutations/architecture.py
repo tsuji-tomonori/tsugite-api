@@ -60,6 +60,15 @@ MUTATIONS = (
         "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
     ),
     Mutation(
+        "manual-e2e",
+        "追加された条件でも要件単位の試験を個別追試の代わりにする",
+        "packages/tools/design/guide_scope.py",
+        "if identity not in BROWSER_FOLLOW_UP:",
+        "if False:",
+        "tests/architecture/frontend/test_guide_coverage.py::test_feature_guides_cover_their_acceptance_cases",
+        "guide-new-ac-needs-direct-proof",
+    ),
+    Mutation(
         "repository-layout",
         "通常の配置検査を常に通過させる",
         "tests/architecture/core/test_layout.py",

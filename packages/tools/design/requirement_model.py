@@ -231,6 +231,11 @@ REQUIREMENTS = (
                         ("test_browser_session_lifecycle", "test_browser_selected_legacy_key"),
                         r"""信頼境界：正規の本人照会とCookieの欠落・不一致、認証情報発行・交換の拒否をHTTP応答で検証する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_old_browser_session_requires_sign_in",),
+                        r"""業務画面：旧セッションの本人照会拒否を境に保護された一覧を隠し、同じ利用者の再ログイン後に一覧へ戻る。Cookieの属性と同一性はAPI試験で照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -308,6 +313,7 @@ REQUIREMENTS = (
 - 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 
 - 受入テスト `packages/backend/tests/test_auth.py::test_browser_session_lifecycle`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_old_browser_session_requires_sign_in` / `stale-session.png`
 - 公開操作 `portal/open_browser_session_api_auth_session_post` → `packages/backend/tests/test_auth.py::test_browser_session_lifecycle`
 - 公開操作 `portal/close_browser_session_api_auth_session_delete` → `packages/backend/tests/test_auth.py::test_browser_session_lifecycle`
 
@@ -337,6 +343,7 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-10 AC-07 規則変更なし：旧セッションの本人照会が拒否されたとき、画面に再ログインを案内し、再ログイン後に同じ一覧を確認する試験を追加する。
 - 2026-12-07 規則変更なし：test_monthly_latency_view でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 - 2026-12-08 AC-11 隔離先と費用を確認する手動復旧演習を追加し、障害別の演習目標を承認した。
 
@@ -2652,6 +2659,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("producttags.previewTest",),
                         r"""下書きと公開済み商品で現時点の辞書を使って候補を取得しても、保存済みの版とタグを維持する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_publish_and_apply_from_product_page",),
+                        r"""業務画面：提供ガイドから商品登録を開き、既存タグを残して自動候補を追加し、再実行で追加がなく、保存前に不要な候補を削除できることを確認する。保存の副作用はQuintの照合を維持する。""",
+                    ),
                 ),
             ),
         ),
@@ -2690,6 +2702,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-10 AC-04 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-09 規則変更なし：認証に使える商品の取得を共通化し、利用者から見える商品を照合する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -3743,6 +3756,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-10 AC-04 規則変更なし：名簿障害後の再試行と旧セッションの再ログインについて、ガイドの案内と役割別の実画面試験を対応付ける。
 - 2026-12-09 test_guide_walkthrough で、機能別の対象者・手順・操作結果を掲載した記事を確認する。
 
 - 2026-12-07 記事を起点にして商品公開・利用申請・月間応答の実業務結果を照合し、各手順と業務E2Eの対応を画面仕様書に表示する。
@@ -4460,6 +4474,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_applicant_sees_request_progress",),
                         r"""表示のみ：同じ担当を含む経路の現在地と終了後の各段階を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_applicant_tracks_review",),
+                        r"""業務画面：申請者が「自分の申請」を開き、中間承認によって変わった現在の担当と全段階の状態・判断理由を確認する。""",
+                    ),
                 ),
             ),
         ),
@@ -4469,6 +4488,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-10 AC-01 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-07 規則変更なし：test_applicant_tracks_review でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-11-28 利用申請の一覧で、現在の担当と申請時の経路を確認できるようにした。
@@ -6393,6 +6413,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("audit.personalLogTest",),
                         r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_auditor_cross_checks_exports",),
+                        r"""業務画面：監査担当がリクエストIDで絞り込んだアクセスログと業務監査をダウンロードし、JSON Linesの行、呼び出しの主体と結果、開始と終了を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6424,6 +6449,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-10 AC-01 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-07 規則変更なし：test_auditor_cross_checks_exports でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 ログ出力の検証データを番号選択でも使い、本人と別の利用者で件数が分かれることを確認する。
@@ -6502,8 +6528,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_directory_temporarily_unavailable",),
-                        r"""ログに必要な項目と復旧手順を実際の構造化ログで確認する。""",
+                        (
+                            "test_directory_temporarily_unavailable",
+                            "test_external_list_recovers_from_transient_errors",
+                            "test_account_creation_outage_can_be_retried",
+                        ),
+                        r"""外部名簿アダプターの一時障害を503で返し、同じ一覧取得・招待の再試行後に回復することをAPIで確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_member_directory_retry_keeps_search_and_invitation",),
+                        r"""業務画面：管理者がガイドから一覧を開き、503後も同じ検索と招待を再試行でき、同じ招待先が一件だけ表示されることを照合する。""",
                     ),
                 ),
             ),
@@ -6540,6 +6575,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/architecture/logging/test_contract.py::test_log_document_matches_contract`
 
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_directory_temporarily_unavailable`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_list_recovers_from_transient_errors`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_account_creation_outage_can_be_retried`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_directory_retry_keeps_search_and_invitation` / `directory-retry.png`
 
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_http_log`
 - 受入テスト `packages/backend/tests/test_request_logs.py::test_member_partial_deletion`
@@ -6548,6 +6586,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-10 AC-05 規則変更なし：一時503後に同じ条件で利用者一覧を再取得し、入力を失わず招待を一件だけ完了する操作ガイドと実画面試験を追加する。
 - 2026-11-25 一時的な外部名簿障害と復旧後の再試行を再現できるようにした。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -7185,6 +7224,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_inquiry_requires_explicit_submission_and_private_reply",),
                         r"""受付番号と回答本文・閲覧者を実際の問い合わせ履歴で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_submit_from_inquiries",),
+                        r"""業務画面：管理者が「運営あて」から受付番号で照合して回答し、送信者が自分の一覧で回答を読み戻す。第三者の拒否は既存のAPI・形式検証にも対応する。""",
+                    ),
                 ),
             ),
         ),
@@ -7196,6 +7240,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-10 AC-01 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-01 問い合わせの回答後に本人の確認を記録するため、既存の受付・回答・再送と併せて形式仕様で検証する。
 
 - 2026-12-01 問い合わせの同時回答を形式仕様で再現し、初回の確定と同時に受付番号だけを判断の対象として監査に残す。

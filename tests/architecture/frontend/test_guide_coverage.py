@@ -4,12 +4,14 @@ import os
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from packages.tools.design import guide_scope
 from packages.tools.design.guide_operations import FEATURE_CASES, OPERATIONS
 from packages.tools.design.guide_scope import guide_conditions, write_references
 from packages.tools.design.requirement_model import REQUIREMENTS
@@ -38,7 +40,7 @@ def test_every_guide_step_has_an_operation_test():
         assert name in {node.name for node in case_functions(ROOT / BROWSER / filename)}, case
 
 
-def test_feature_guides_cover_their_acceptance_cases(tmp_path):
+def test_feature_guides_cover_their_acceptance_cases(tmp_path, monkeypatch):
     """各機能を実在する受入条件・業務E2E・記事・権限・手順・確認結果に結び付ける。"""
     conditions = {
         f"{req.identifier}/{condition.key}": req for req in REQUIREMENTS for condition in req.conditions
@@ -64,9 +66,27 @@ def test_feature_guides_cover_their_acceptance_cases(tmp_path):
             assert html.count(f'id="{anchor}"') == 1
             block = html.partition(f'id="{anchor}"')[2].partition("</section>")[0]
             assert escape(ac.text.splitlines()[0].replace("**", "").replace("`", "")) in block
-            assert cases and kind in {"条件別", "要件単位"}
+            assert cases and kind in {"条件別", "個別未確認"}
         else:
-            assert kind in {"開発工程・配備", "運用・基盤"} and not cases
+            assert kind.startswith(("開発工程・配備", "操作ガイド対象外（"))
+            assert not cases
+
+    # 既存の案件から同じ要件内のテストを借りても、追加された条件まで成功に数えない。
+    req = conditions["REQ-038/AC-02"]
+    seed = next(ac for candidate, ac, _, kind, _ in classified if candidate == req and kind == "条件別")
+    unrelated = conditions["REQ-009/AC-04"].conditions[-1].observations
+    added = replace(seed, key="AC-99", observations=unrelated)
+    extended = tuple(
+        replace(item, conditions=(*item.conditions, added)) if item == req else item
+        for item in REQUIREMENTS
+    )
+    monkeypatch.setattr(guide_scope, "REQUIREMENTS", extended)
+    try:
+        list(guide_conditions(GUIDES))
+    except ValueError as error:
+        assert str(error) == "REQ-038/AC-99: 条件別の業務画面試験が必要です"
+    else:
+        raise AssertionError("[guide-new-ac-needs-direct-proof] 新しい条件の追試が必要です")
 
 
 def missing_passes(report: Path) -> set[str]:
