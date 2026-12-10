@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`6f53f47d90bb8cf10e4f954f435ee4141a156953`
+検証コミット　`a4bd30a3bbbee68dcadaba776ad983dfe752d86d`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -19,6 +19,7 @@
 ## DEV-004　画面とポータルAPIの機能間で循環参照を禁止する
 
 - `python -m pytest tests/architecture/core/test_development_policy.py::test_domain_import_graph` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_dev_rules.py::test_feature_graph_reports_cycle_in_dependency_order` → 合格 2 件
 
 ## DEV-005　配布単位を越える依存は許可された組み合わせに限る
 
