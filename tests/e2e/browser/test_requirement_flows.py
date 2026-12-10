@@ -177,6 +177,7 @@ def test_release_history(portal_session: PortalSession) -> None:
     guide_page(editor.get_by_role("button", name="公開申請する"), "edit-3", "publish-6")
     editor.get_by_role("button", name="公開申請する").click()
     approve_in_browser(browser, editor, str(api.base_url).rstrip("/"), "在庫")
+    expect(editor.get_by_role("heading", level=1, name="在庫", exact=True)).to_be_visible(timeout=30000)
     expect(editor.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
     editor.get_by_role("button", name="内容を編集").click()
     editor.locator("#summary").fill("棚卸しで使う在庫の説明")
@@ -919,3 +920,120 @@ def test_compact_task_board(portal_session: PortalSession) -> None:
     capture(page, "compact-mobile", "要対応12件と空の状態を区別する390px幅のタスクボード")
     page.locator("#task-filter-担当中").press("Enter")
     expect(page.get_by_role("region", name="担当中", exact=True)).to_contain_text("タスクはありません")
+
+
+def test_provider_reviews_impact_before_saving(portal_session: PortalSession) -> None:
+    """提供者は保存前に環境別の終了件数と仕様差分を確認し、取消では保存せず、確定で反映できる。"""
+    from yaml import safe_load
+
+    from tests.support.catalog_journey import open_guide_action
+
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    original = deepcopy(FORM)
+    spec = original["spec"]
+    spec["paths"]["/legacy"] = deepcopy(spec["paths"]["/items"])
+    url, asset = publish(api, owner, original)
+    for environment in ("sandbox", "production"):
+        request = (
+            api.post(
+                url + "/requests",
+                headers=user,
+                json={"project": "finance", "environment": environment, "reason": "在庫確認"},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert request["status"] == "pending"
+        if environment == "sandbox":
+            approved_request = api.post(
+                "/api/requests/" + request["id"],
+                headers=owner,
+                json={"action": "approve", "revision": request["revision"], "reason": "確認済み"},
+            )
+            assert approved_request.raise_for_status().json()["status"] == "approved"
+
+    def stored() -> dict[str, Any]:
+        return api.get(url, headers=owner).raise_for_status().json()
+
+    def statuses() -> dict[str, str]:
+        requests = (
+            api.get("/api/requests", headers=user, params={"asset_id": asset["id"]})
+            .raise_for_status()
+            .json()
+        )
+        return {row["environment"]: row["status"] for row in requests}
+
+    initial = stored()
+    before = {"sandbox": "approved", "production": "pending"}
+    assert statuses() == before
+    assert initial["published"]
+    assert initial["access_counts"] == {"sandbox": {"approved": 1}, "production": {"pending": 1}}
+    update = deepcopy(spec)
+    update["info"]["version"] = "2.0"
+    del update["paths"]["/legacy"]
+    update["paths"]["/health"] = deepcopy(spec["paths"]["/items"])
+    update["paths"]["/items"]["get"]["parameters"] = [
+        {"in": "query", "name": "sku", "required": True, "schema": {"type": "string"}, "example": "A"}
+    ]
+
+    writes: list[str] = []
+    page.on(
+        "request",
+        lambda req: (
+            writes.append(req.url) if req.method == "PUT" and urlsplit(req.url).path == url else None
+        ),
+    )
+    open_portal(api, page, "提供チーム")
+    open_guide_action(page, "公開中のAPIの説明や仕様を変更する", "提供するAPI")
+    page.get_by_role("link", name="在庫", exact=True).click()
+    page.get_by_role("button", name="内容を編集", exact=True).click()
+    definition = page.locator("#spec")
+    edited = json.dumps(update)
+    definition.fill(edited)
+    release_note = page.locator("#release-note")
+    release_note.fill("在庫番号を必須化")
+    page.get_by_role("button", name="変更の影響を確認", exact=True).click()
+    panel = page.locator("#listing-impact")
+    expect(panel).not_to_be_empty()
+    rows = panel.inner_text().splitlines()
+    counts = {
+        "基本版（検証）　終了する利用権 1件・審査中の申請 0件",
+        "本番　終了する利用権 0件・審査中の申請 1件",
+    }
+    assert {line for line in rows if "終了する利用権" in line} == counts, (
+        "[listing-preview-environment-counts] 利用権と審査中の申請の環境別件数が異なります"
+    )
+    differences = {"追加：GET /health", "削除：GET /legacy", "変更：GET /items"}
+    assert differences <= set(rows)
+    warning = "既存呼び出しへの注意：GET /items の必須入力追加：query.sku"
+    assert warning in rows, "[listing-preview-required-input] 必須入力の追加が表示されません"
+    assert not writes and stored() == initial, "影響の確認だけでは公開版や利用権を変更しません"
+    capture(page, "environment-impact", "保存前に表示された検証・本番の終了件数とOpenAPI差分")
+
+    save = page.get_by_role("button", name="変更を保存", exact=True)
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    with page.expect_event("dialog") as cancelled:
+        save.click()
+    assert counts | differences | {warning, "保存しますか？"} <= set(
+        cancelled.value.message.splitlines()
+    )
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    # 入力は検証後にYAMLへ整形されるため、元の文字列でなく定義の内容を比べる。
+    assert safe_load(definition.input_value()) == update
+    expect(release_note).to_have_value("在庫番号を必須化")
+    assert statuses() == before
+    assert not writes and stored() == initial, "保存を取り消した後は公開版や利用権を維持します"
+
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_event("dialog"):
+        save.click()
+    expect(
+        page.get_by_text("下書きを保存しました。仕様を確認して公開してください。", exact=True)
+    ).to_be_visible()
+    saved = stored()
+    assert len(writes) == 1
+    assert not saved["published"] and saved["revision"] > initial["revision"]
+    assert saved["spec"] == update
+    assert saved["access_counts"] == {}
+    assert statuses() == {"sandbox": "revoked", "production": "rejected"}

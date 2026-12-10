@@ -272,3 +272,106 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
         browser.close()
+
+
+def test_provider_sees_next_review_after_termination(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
+    """提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。"""
+    import httpx
+
+    from tests.support.catalog import FORM, headers
+
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with (
+        serve_portal(env) as url,
+        httpx.Client(base_url=url, trust_env=False) as api,
+        sync_playwright() as pw,
+    ):
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        provider = browser.new_page()
+        reviewer = browser.new_page()
+        owner, admin = (headers(api, persona) for persona in ("provider", "admin"))
+
+        def set_order(steps: list[str]) -> None:
+            endpoint = "/api/publication-policy"
+            old = api.get(endpoint, headers=admin).raise_for_status().json()
+            changed = api.put(endpoint, headers=admin, json={**old, "steps": steps})
+            assert changed.raise_for_status().json()["steps"] == steps
+
+        old_order = ["admin", "admin", "admin"]
+        next_order = ["provider", "admin"]
+        next_label = "次回の公開申請（全2段階）　提供プロジェクトのメンバー → 管理者"
+        provider.goto(url)
+        provider.get_by_role("button", name="提供チーム", exact=True).click()
+        reviewer.goto(url)
+        reviewer.get_by_role("button", name="管理者", exact=True).click()
+        reason = "公開する内容を確認し直してください"
+        for outcome, name in (("withdrawn", "在庫の取り下げ"), ("rejected", "在庫の却下")):
+            set_order(old_order)
+            product = (
+                api.post("/api/apis", headers=owner, json={**FORM, "name": name, "slug": outcome})
+                .raise_for_status()
+                .json()
+            )
+            item = "/api/apis/" + product["id"]
+            open_guide_action(provider, "APIを下書き登録して公開する", "提供するAPI")
+            link = provider.get_by_role("link", name=name, exact=True)
+            link.click()
+            provider.get_by_role("button", name="公開申請する", exact=True).click()
+            expect(provider.get_by_text("公開承認待ち（1/3段階）　管理者", exact=True)).to_be_visible()
+            initial = api.get(item, headers=owner).raise_for_status().json()
+            assert initial["publication_steps"] == old_order
+            api.post(
+                item + "/publication-decisions",
+                headers=admin,
+                json={"approved": True, "reason": "初回の確認", "revision": initial["revision"]},
+            ).raise_for_status()
+            set_order(next_order)
+
+            navigate(provider, "提供するAPI")
+            row = provider.get_by_role("row").filter(has=link)
+            expect(row).to_contain_text("公開承認待ち（2/3段階）　管理者")
+            link.click()
+            expect(provider.get_by_role("heading", name="公開申請の進捗")).to_be_visible()
+            expect(provider.locator(".content ol > li")).to_have_text(
+                ["管理者（承認済み）", "管理者（承認待ち）", "管理者（未到達）"]
+            )
+            expect(provider.locator('li[aria-current="step"]')).to_have_text("管理者（承認待ち）")
+            expect(provider.get_by_text(next_label, exact=True)).to_have_count(0)
+
+            if outcome == "withdrawn":
+                provider.once("dialog", lambda dialog: dialog.accept())
+                with provider.expect_event("dialog"):
+                    provider.get_by_role("button", name="公開申請を取り下げる", exact=True).click()
+                result = "公開申請を取り下げました。"
+            else:
+                reviewer.goto(url + "/#/api/" + product["id"])
+                reviewer.get_by_label("公開判断の理由", exact=False).fill(reason)
+                reviewer.once("dialog", lambda dialog: dialog.accept(reason))
+                with reviewer.expect_event("dialog"):
+                    reviewer.get_by_role("button", name="公開申請を却下", exact=True).click()
+                expect(reviewer.get_by_text("公開申請の判断を記録しました")).to_be_visible()
+                provider.reload()
+                expect(provider.get_by_role("heading", level=1, name=name, exact=True)).to_be_visible(
+                    timeout=30000
+                )
+                result = "公開申請は却下されました。理由：" + reason
+
+            expect(provider.get_by_text(result, exact=True).last).to_be_visible()
+            expect(provider.locator('li[aria-current="step"]')).to_have_count(0)
+            assert provider.get_by_text(next_label, exact=True).is_visible(), (
+                f"[publication-next-{outcome}] 次回の承認順が終了後の詳細に表示されません"
+            )
+            closed = api.get(item, headers=owner).raise_for_status().json()
+            assert closed["publication_outcome"] == outcome and not closed["published"]
+            assert closed["publication_stage"] is None and closed["publication_steps"] == next_order
+            if outcome == "rejected":
+                assert closed["publication_reason"] == reason
+            capture_image(
+                request.node, "publication", provider, outcome + "-next-order", result + next_label
+            )
+            navigate(provider, "提供するAPI")
+            expect(row).to_contain_text("未掲載")
+            expect(row).not_to_contain_text("公開承認待ち")
+        browser.close()

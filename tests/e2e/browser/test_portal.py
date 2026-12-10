@@ -918,3 +918,152 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
             "申請前の商品閲覧者・所属プロジェクトと検索時の質問",
         )
         browser.close()
+
+
+def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureRequest) -> None:
+    """ログイン前後の成功・エラーを閉じても入力が残り、次の操作結果を表示できる。"""
+    import httpx
+    from playwright.sync_api import Page, expect, sync_playwright
+
+    from tests.support.catalog import FORM, headers
+    from tests.support.catalog_journey import navigate
+
+    def dismiss(page: Page, message: str, role: str, field: Locator, *, keyboard: bool = False) -> None:
+        banner = page.locator(".notice")
+        expect(banner.get_by_role(role)).to_have_text(message)
+        close = banner.get_by_role("button", name="メッセージを閉じる", exact=True)
+        expect(close).to_have_text("×")
+        assert close.evaluate(
+            "el => el.getBoundingClientRect().left >= "
+            "el.previousElementSibling.getBoundingClientRect().right"
+        )
+        draft = field.input_value()
+        assert draft
+        if keyboard:
+            close.press("Enter")
+        else:
+            close.click()
+        expect(banner, "[banner-dismiss-current-only] 閉じた結果が残っています").to_have_count(0)
+        expect(field).to_have_value(draft)
+
+    with sync_playwright() as pw, httpx.Client(base_url=demo_url, trust_env=False) as api:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        login = browser.new_page(viewport={"width": 390, "height": 844})
+        login.route(
+            "**/api/config",
+            lambda route: route.fulfill(
+                json={"demo": False, "client_id": "portal", "identity_endpoint": demo_url + "/identity"}
+            ),
+        )
+
+        def identity(route: Route) -> None:
+            operation = route.request.headers["x-amz-target"].split(".")[-1]
+            body = route.request.post_data_json
+            if operation == "ForgotPassword":
+                assert body["Username"] == "sample@example.test"
+                route.fulfill(json={})
+            elif operation == "ConfirmForgotPassword" and body["ConfirmationCode"] == "654321":
+                route.fulfill(json={})
+            elif operation == "ConfirmForgotPassword":
+                route.fulfill(status=400, json={"__type": "CodeMismatchException"})
+            else:
+                assert operation == "InitiateAuth", operation
+                route.fulfill(status=400, json={"__type": "UserNotFoundException"})
+
+        # 認証サービスの応答だけを合成し、パスワード再設定の画面は実ブラウザーで操作する。
+        login.route(demo_url + "/identity", identity)
+        login.goto(demo_url)
+        username = login.get_by_label("ユーザー名")
+        login.get_by_role("button", name="パスワードを忘れた方").click()
+        username.fill("sample@example.test")
+        login.get_by_role("button", name="確認コードを送信").click()
+        code = login.get_by_label("確認コード", exact=True)
+        passwords = (
+            login.get_by_label("新しいパスワード", exact=True),
+            login.get_by_label("新しいパスワード（確認）", exact=True),
+        )
+        reset = login.get_by_role("button", name="パスワードを再設定")
+        code.fill("123456")
+        for password in passwords:
+            password.fill("Synthetic-only123!")
+        reset.click()
+        error = "確認コードが一致しません。最新のコードを入力してください。"
+        expect(login.locator(".notice").get_by_role("alert")).to_have_text(error)
+        code.fill("654321")
+        dismiss(login, error, "alert", code)
+        for password in passwords:
+            password.fill("Synthetic-only123!")
+        reset.click()
+        success = "パスワードを再設定しました。新しいパスワードでログインしてください。"
+        expect(login.locator(".notice").get_by_role("status")).to_have_text(success)
+        username.fill("sample@example.test")
+        dismiss(login, success, "status", username, keyboard=True)
+        login.get_by_label("パスワード", exact=True).fill("Synthetic-only123!")
+        login.get_by_role("button", name="ログイン", exact=True).click()
+        expect(login.locator(".notice").get_by_role("alert")).to_have_text(
+            "ユーザー名とパスワードを確認してください。"
+        )
+        login.close()
+
+        profile = browser.new_page()
+        profile.goto(demo_url)
+        profile.get_by_role("button", name="管理者", exact=True).click()
+        navigate(profile, "自分のプロフィール")
+        profile.get_by_label("氏名（必須）").fill("試験 太郎")
+        display = profile.get_by_label("表示名（任意）")
+        display.fill("試験利用者")
+        save = profile.get_by_role("button", name="保存する", exact=True)
+        save.click()
+        expect(profile.locator(".notice").get_by_role("status")).to_have_text(
+            "プロフィールを保存しました"
+        )
+        display.fill("入力を続けた表示名")
+        dismiss(profile, "プロフィールを保存しました", "status", display, keyboard=True)
+
+        save.click()
+        expect(profile.locator(".notice").get_by_role("status")).to_have_text(
+            "プロフィールを保存しました"
+        )
+        admin, owner = (headers(api, role) for role in ("admin", "provider"))
+        endpoint = "/api/me/profile"
+        assert api.get(endpoint, headers=admin).raise_for_status().json()["display_name"] == (
+            "入力を続けた表示名"
+        )
+
+        # ボードの競合は入力欄付きエラーでなく全画面共通の結果として通知する。
+        asset = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
+        item = "/api/apis/" + asset["id"]
+        pending = (
+            api.put(item + "/publication", params={"published": True}, headers=owner)
+            .raise_for_status()
+            .json()
+        )
+        navigate(profile, "自分の対応待ち")
+        pending_card = profile.get_by_role("region", name="要対応", exact=True).get_by_role(
+            "button", name=re.compile("公開承認依頼")
+        )
+        pending_card.click()
+        detail = profile.get_by_role("region", name="タスク詳細")
+        detail.get_by_label("判断理由").fill("手元の審査")
+        decided = api.post(
+            item + "/publication-decisions",
+            headers=admin,
+            json={"approved": True, "reason": "別の担当が承認", "revision": pending["revision"]},
+        )
+        assert decided.raise_for_status().json()["published"]
+        detail.get_by_role("button", name="この段階を承認", exact=True).click()
+        conflict = "公開申請が更新されました。再読み込みしてください　最新のタスクを表示しました。"
+        # 詳細を閉じて一覧に戻り、履歴遷移後のバナーとフォームを検証する。
+        expect(profile).to_have_url(demo_url + "/#/tasks")
+        expect(detail).to_have_count(0)
+        expect(profile.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        expect(profile.locator(".notice").get_by_role("alert")).to_have_text(conflict)
+        search = profile.get_by_role("searchbox", name="画面・API・マニュアルを検索")
+        search.fill("在庫")
+        capture_image(
+            request.node, "result-banner", profile, "close-current-result", "入力欄と閉じるボタン"
+        )
+        dismiss(profile, conflict, "alert", search, keyboard=True)
+        expect(profile.get_by_role("region", name="完了", exact=True)).to_contain_text("公開承認依頼")
+        assert api.get(item, headers=owner).raise_for_status().json()["published"]
+        browser.close()
