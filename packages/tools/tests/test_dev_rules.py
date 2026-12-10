@@ -13,7 +13,15 @@ def test_development_rule_results(tmp_path):
     """登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。"""
     node = "tests/test_example.py::test_result"
     item = dev_rules.Rule(
-        "DEV-001", Path("docs/dev-rules/実行結果が一致する.md"), "実行結果が一致する。", (node,)
+        "DEV-001",
+        Path("docs/dev-rules/testing/実行結果を一致させる.md"),
+        "実行結果が一致する。",
+        (node,),
+        "testing",
+        "実行結果を一致させる",
+        "対象の検証結果。",
+        "別の結果を合格と取り違えないためです。",
+        None,
     )
     xml = tmp_path / "out.xml"
     for contents, expected in (
@@ -39,19 +47,45 @@ def test_development_rule_results(tmp_path):
 
 
 def test_development_rule_registration(tmp_path, monkeypatch):
-    """開発要件の重複した検査、欠番、壊れた参照を拒否し、実行結果の保存まで確認する。"""
+    """開発要件の欠番、分類・対象・理由や数値の根拠の欠落、索引や参照の破損を拒否する。"""
     source = tmp_path / "test_example.py"
     source.write_text("def test_value():\n    assert 1 + 2 == 3\n")
     check = "test_example.py::test_value"
     good = ("DEV-001", "演算結果が一致する。", (check,))
-    items = dev_rules.rules(tmp_path, [good])
+    detail = (
+        "DEV-001",
+        "testing",
+        "演算結果を一致させる",
+        "テスト用の演算関数。",
+        "誤った値を後続の計算へ渡さないためです。",
+        None,
+    )
+    items = dev_rules.rules(tmp_path, [good], [detail])
     (item,) = items
     assert item.identifier == "DEV-001"
-    assert item.path == Path("docs/dev-rules/演算結果が一致する.md")
+    assert item.title == "演算結果を一致させる"
+    assert item.path == Path("docs/dev-rules/testing/演算結果を一致させる.md")
     path = tmp_path / item.path
     dev_rules.rule_pages(tmp_path, items, write=True)
     dev_rules.rule_pages(tmp_path, items)
-    assert "`DEV-001`" in path.read_text(encoding="utf-8")
+    content = path.read_text(encoding="utf-8")
+    assert content.startswith("# 演算結果を一致させる\n")
+    assert "`DEV-001`" in content
+    assert "## 対象\n\nテスト用の演算関数。" in content
+    assert "## なぜ必要か\n\n誤った値を後続の計算へ渡さないためです。" in content
+    assert "## 判定ツール" in content and "## 数値の根拠" not in content
+    main_index = tmp_path / "docs/dev-rules/README.md"
+    index = path.parent / "README.md"
+    assert "[テスト・品質・CI](testing/README.md)" in main_index.read_text()
+    assert "%E6%BC%94" in index.read_text()
+    index.unlink()
+    with pytest.raises(ValueError, match="testing/README.md"):
+        dev_rules.rule_pages(tmp_path, items)
+    dev_rules.rule_pages(tmp_path, items, write=True)
+    main_index.write_text(main_index.read_text().replace("testing/README.md", "another/README.md"))
+    with pytest.raises(ValueError, match="docs/dev-rules/README.md"):
+        dev_rules.rule_pages(tmp_path, items)
+    dev_rules.rule_pages(tmp_path, items, write=True)
     path.write_text("手編集")
     with pytest.raises(ValueError, match="再生成"):
         dev_rules.rule_pages(tmp_path, items)
@@ -64,16 +98,52 @@ def test_development_rule_registration(tmp_path, monkeypatch):
         ("DEV-002", *good[1:]),
     ):
         with pytest.raises(ValueError, match="重複|pytest|欠落"):
-            dev_rules.rules(tmp_path, [definition])
+            dev_rules.rules(tmp_path, [definition], [detail])
+    for position, invalid, diagnosis in (
+        (1, "不明な分類", "分類"),
+        (3, "", "対象と理由"),
+        (4, " ", "対象と理由"),
+    ):
+        record = list(detail)
+        record[position] = invalid
+        with pytest.raises(ValueError, match=diagnosis):
+            dev_rules.rules(tmp_path, [good], [record])
+    with pytest.raises(ValueError, match="掲載情報がありません"):
+        dev_rules.rules(tmp_path, [good], [])
+    with pytest.raises(ValueError, match="正本にない掲載情報"):
+        dev_rules.rules(tmp_path, [good], [detail, ("DEV-002", *detail[1:])])
+    with pytest.raises(ValueError, match="掲載情報が重複"):
+        dev_rules.rules(tmp_path, [good], [detail, detail])
     for invalid in ("DEV-001", "001", "../別の場所", "先頭\n次の行"):
         with pytest.raises(ValueError, match="ファイル名"):
-            dev_rules.rules(tmp_path, [(good[0], invalid, good[2])])
+            dev_rules.rules(tmp_path, [good], [(*detail[:2], invalid, *detail[3:])])
+    with pytest.raises(ValueError, match="検査手段でなく守る条件"):
+        dev_rules.rules(tmp_path, [good], [(*detail[:2], "演算結果の違いを検出する", *detail[3:])])
     with pytest.raises(ValueError, match="ファイル名が重複"):
-        dev_rules.rules(tmp_path, [good, ("DEV-002", "演算結果が一致する", (check,))])
+        dev_rules.rules(
+            tmp_path,
+            [good, ("DEV-002", *good[1:])],
+            [detail, ("DEV-002", *detail[1:])],
+        )
     with pytest.raises(ValueError, match="固定ID"):
-        dev_rules.rules(tmp_path, [good, (good[0], "別の演算結果が一致する", (check,))])
+        dev_rules.rules(tmp_path, [good, good], [detail])
+    number = ("DEV-001", "実行を90秒で打ち切る。", (check,))
+    with pytest.raises(ValueError, match="数値の根拠"):
+        dev_rules.rules(tmp_path, [number], [detail])
+    numerical = (
+        "現行の試験環境に合わせた時間の上限です。",
+        (("根拠", "https://example.invalid/rules"),),
+    )
+    quantified = dev_rules.rules(tmp_path, [number], [(*detail[:-1], numerical)])
+    quantified_content = dev_rules.rule_documents(quantified)[quantified[0].path]
+    assert (
+        "## 数値の根拠" in quantified_content
+        and "[根拠](https://example.invalid/rules)" in quantified_content
+    )
+    with pytest.raises(ValueError, match="数値の理由と参照資料"):
+        dev_rules.rules(tmp_path, [number], [(*detail[:-1], ("測定結果", ()))])
     dev_rules.rule_pages(tmp_path, items, write=True)
-    stale = path.with_name("DEV-001.md")
+    stale = path.parent.parent / path.name
     stale.touch()
     with pytest.raises(ValueError, match="正本にない"):
         dev_rules.rule_pages(tmp_path, items, write=True)
