@@ -172,7 +172,7 @@ def render(rules, branch, source_prefix):
         "",
         "## 開発要件ごとの完了条件",
         "",
-        *(f"- {link(item.path.stem, item.path)}　{item.condition}" for item in development_rules(ROOT)),
+        *(f"- {link(item.identifier, item.path)}　{item.condition}" for item in development_rules(ROOT)),
         "",
         "## 全体の行カバレッジ",
         "",
