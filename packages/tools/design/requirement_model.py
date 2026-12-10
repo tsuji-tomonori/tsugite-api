@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：審査担当を解除する手順と、問い合わせた本人が回答を確認して完了する手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：メトリクスの同値と記録がない場合の表示を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：利用状況でグラフだけが取得できない場合の表示と再読み込みの手順を操作ガイドに記載する。
@@ -5221,6 +5223,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("taskassignment.handoffTest",),
                         r"""所属外・申請者・古い版を拒否し、担当変更後の承認者と未割当への復帰を両方の申請で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_assign_review_from_board",),
+                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5231,6 +5238,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "Quint",
                         ("inquiries.confirmationTest",),
                         r"""未回答・第三者の確認を拒否し、本人の確認と再送で完了を維持する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_notification_task_board", "test_confirmation_pages"),
+                        r"""管理者には確認操作がなく、本人の画面で完了へ移り、確認を再送しても同じ応答になる。旧形式の回答済みは一覧の完了列で確認する。""",
                     ),
                 ),
             ),
@@ -5309,7 +5321,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/setTaskAssignee` → `packages/backend/tests/test_quint_task_assignment.py::test_project_task_assignment`
 - 公開操作 `portal/confirmInquiry` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_assign_review_from_board` / `assigned-review.png` / `mobile-task-detail.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_assign_review_from_board` / `assigned-review.png` / `mobile-task-detail.png` / `review-unassigned.png`
 
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_consumer_inquiry_board`
 
@@ -5317,12 +5329,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/submit_inquiry_api_inquiries_post` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-11 AC-05・AC-06 規則変更なし：担当解除後に未割当に戻ること、本人だけが回答を確認し完了でき、再送でも同じ結果を返すことを追試する。
 
 - 2026-12-09 規則変更なし：所属と担当候補の照会を一括化し、操作できるタスクの範囲を維持する。
 

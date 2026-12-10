@@ -682,19 +682,31 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     assert (
         page.evaluate("navigator.clipboard.readText()") == f"[INQ-{inquiry_id}] {question}\n{shared_url}"
     )
-    expect(detail.get_by_role("button", name="回答を確認して完了")).to_have_count(0)
+    expect(
+        detail.get_by_role("button", name="回答を確認して完了"),
+        message="[inquiry-confirmation-only-requester]",
+    ).to_have_count(0)
     reader = browser.new_page()
     try:
         reader.goto(shared_url)
         reader.get_by_role("button", name="利用チーム", exact=True).click()
         expect(reader.get_by_role("region", name="タスク詳細")).to_contain_text(question)
         reader.reload()
-        reader.get_by_role("button", name="回答を確認して完了").click()
+        confirm = reader.get_by_role("button", name="回答を確認して完了")
+        expect(confirm).to_be_visible(timeout=30_000)
+        capture(reader, "own-inquiry-confirmation", "問い合わせた本人に回答と確認操作を表示")
+        endpoint = f"/api/inquiries/{inquiry_id}/confirmation"
+        with reader.expect_response(lambda response: response.url.endswith(endpoint)) as reply:
+            confirm.click()
+        assert reply.value.ok
+        confirmed = reply.value.json()
+        assert not confirmed["awaiting_confirmation"]
         expect(reader.get_by_role("region", name="完了", exact=True)).to_contain_text(question)
+        assert api.put(endpoint, headers=user).raise_for_status().json() == confirmed
     finally:
         reader.close()
     page.reload()
-    expect(detail).to_contain_text(question)
+    expect(detail).to_contain_text(question, timeout=30_000)
     page.get_by_role("link", name="タスクボードへ戻る").click()
     expect(done).to_contain_text("公開承認依頼", timeout=30000)
     expect(done).to_contain_text(question)
@@ -765,6 +777,13 @@ def test_assign_review_from_board(portal_session: PortalSession) -> None:
     expect(card.get_by_role("button")).to_be_focused()
     card.get_by_role("button").press("Enter")
     expect(detail.get_by_role("button", name="この段階を承認")).to_have_count(0)
+    change.click()
+    detail.get_by_label("担当者", exact=True).select_option("")
+    detail.get_by_role("button", name="担当を保存").click()
+    expect(pending.get_by_role("article"), message="[task-assignment-cleared]").to_have_count(1)
+    pending.get_by_role("article").get_by_role("button").click()
+    expect(detail, message="[task-assignment-cleared]").to_contain_text("未割当")
+    capture(page, "review-unassigned", "担当を解除し、同じ利用審査が未割当に戻った状態")
     change.click()
     detail.get_by_label("担当者", exact=True).select_option("provider")
     detail.get_by_role("button", name="担当を保存").click()
