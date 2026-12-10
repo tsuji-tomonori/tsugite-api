@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "feature-import-graph",
+        "配布した画面の短いモジュール名で循環するときに依存を記録しない",
+        "tests/architecture/core/test_development_policy.py",
+        'if prefix == "web_app.pages." and name.startswith("pages."):',
+        "if False:",
+        "packages/tools/tests/test_dev_rules.py::test_feature_graph_reports_cycle_in_dependency_order[frontend]",
+        "feature-cycle-not-rejected",
+    ),
+    Mutation(
+        "feature-import-graph",
+        "循環の診断をインポートとは逆の向きで表示する",
+        "tests/architecture/core/test_development_policy.py",
+        "cycle = error.args[1][-1:0:-1]",
+        "cycle = error.args[1][:-1]",
+        "packages/tools/tests/test_dev_rules.py::test_feature_graph_reports_cycle_in_dependency_order[api]",
+        "feature-cycle-order",
+    ),
+    Mutation(
         "development-rules",
         "スキップされた開発要件を完了にする",
         "packages/tools/testing/dev_rules.py",
