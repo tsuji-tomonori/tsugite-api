@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -40,6 +41,11 @@ def run_test(workspace, target):
     report.unlink(missing_ok=True)
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
     if target.startswith("tests/e2e/browser/"):
+        # pytestのpythonpathはポータルの子プロセスには継承されない。
+        # 元のチェックアウトやeditable installではなく、変異を入れた一時コピーを使う。
+        with (workspace / "pyproject.toml").open("rb") as manifest:
+            sources = tomllib.load(manifest)["tool"]["pytest"]["ini_options"]["pythonpath"]
+        env["PYTHONPATH"] = os.pathsep.join(str(workspace / path) for path in sources)
         subprocess.run(
             [sys.executable, "packages/tools/packaging/build_frontend.py"],
             cwd=workspace,
