@@ -113,6 +113,33 @@ def test_parallel_progress_labels(portal_module: Module) -> None:
     assert "公開申請の進捗" in visible(render(lambda: product.publication_progress(asset))[1])
 
 
+def test_next_publication_flow_renders_graph(portal_module: Module) -> None:
+    """却下と取り下げの後に次回の分岐を図とテキストで示し、現在の進捗と分ける。"""
+    product = portal_module("components.product_views")
+    next_flow = [
+        {"reviewer": "admin", "after": []},
+        {
+            "reviewer": "project_leader",
+            "after": [0],
+            "when": {"field": "environment", "value": "sandbox"},
+        },
+        {"reviewer": "provider", "after": [0]},
+    ]
+    for outcome, label in (("rejected", "却下されました"), ("withdrawn", "取り下げました")):
+        asset = {
+            "published": False,
+            "publication_outcome": outcome,
+            "publication_reason": "用途を確認してください",
+            "publication_next_flow": next_flow,
+        }
+        page = render(lambda: product.publication_progress(asset))[1]
+        text = visible(page)
+        assert label in text and "次回の公開申請の承認経路" in text, "[next-flow-heading]"
+        assert "1 → 提供プロジェクトのリーダー（対象環境 ＝ sandbox）" in text, "[next-flow-condition]"
+        assert "1 → 提供プロジェクトのメンバー" in text and "公開申請の進捗" not in text
+        assert page.getElementsByTagName("img")[0].getAttribute("alt") == "承認経路図"
+
+
 def test_trial_result_respects_visibility_and_current_form(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch
 ) -> None:

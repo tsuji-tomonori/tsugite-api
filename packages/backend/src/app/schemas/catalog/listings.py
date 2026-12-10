@@ -9,6 +9,7 @@ from app.schemas.catalog.fields import Env
 from app.schemas.catalog.tasks import TaskStage
 from app.schemas.catalog.versions import Retirement
 from app.schemas.product_contract import PublishedOffer, PublishedShape, ReleaseEntry
+from app.schemas.review_flow import ReviewFlow
 
 
 #: カタログ掲載APIの概要
@@ -91,6 +92,8 @@ class Detail(ReviewListing):
     access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     #: 提供者に示す申請時点の承認順、または次回申請の予定順
     publication_steps: list[str] = Field(default_factory=list[str])
+    #: 却下・取り下げ後に提供者へ示す次回の承認経路
+    publication_next_flow: ReviewFlow | None = Field(default=None, exclude_if=lambda flow: flow is None)
     #: 未掲載の商品で直近の公開申請が終了した理由
     publication_outcome: Literal["rejected", "withdrawn"] | None = None
     #: 直近の公開申請を却下した理由

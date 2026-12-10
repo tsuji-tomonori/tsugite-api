@@ -277,3 +277,61 @@ def test_existing_publication_progress(portal):
     portal.put(url + "/publication?published=false", headers=owner).raise_for_status()
     withdrawn = portal.get(url, headers=owner).raise_for_status().json()
     assert withdrawn["publication_outcome"] == "withdrawn" and withdrawn["publication_reason"] == ""
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        pytest.param("withdrawn", marks=pytest.mark.case_detail("取り下げた後に次回の承認経路が見える")),
+        pytest.param("rejected", marks=pytest.mark.case_detail("却下された後に次回の承認経路が見える")),
+    ],
+)
+def test_owner_can_see_next_graph_publication(portal, outcome):
+    """終了した公開審査の提供者が、次回の先行段階と分岐条件を確認できる。"""
+    owner, admin = headers(portal, "provider"), headers(portal, "admin")
+    policy = "/api/publication-policy"
+    old_flow = [
+        {"reviewer": "admin"},
+        {"reviewer": "provider", "after": [0]},
+    ]
+    portal.put(policy, headers=admin, json={"flow": old_flow}).raise_for_status()
+    asset = portal.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
+    url = "/api/apis/" + asset["id"]
+    assert "publication_next_flow" not in portal.get(url, headers=owner).raise_for_status().json()
+    submitted = portal.put(url + "/publication?published=true", headers=owner).raise_for_status().json()
+
+    condition = {"field": "environment", "value": "sandbox", "matches": True}
+    new_flow = [
+        {"reviewer": "admin", "after": []},
+        {"reviewer": "project_leader", "after": [0], "when": condition},
+        {"reviewer": "admin", "after": [0]},
+    ]
+    portal.put(policy, headers=admin, json={"flow": new_flow, "revision": 1}).raise_for_status()
+    active = portal.get(url, headers=owner).raise_for_status().json()
+    assert active["publication_nodes"] == [
+        {"reviewer": "admin", "state": "ready"},
+        {"reviewer": "provider", "state": "waiting"},
+    ]
+    assert "publication_next_flow" not in active
+    if outcome == "withdrawn":
+        portal.put(url + "/publication?published=false", headers=owner).raise_for_status()
+    else:
+        portal.post(
+            url + "/publication-decisions",
+            headers=admin,
+            json={
+                "node": 0,
+                "approved": False,
+                "revision": submitted["revision"],
+                "reason": "接続仕様の説明を追記してください",
+            },
+        ).raise_for_status()
+    ended = portal.get(url, headers=owner).raise_for_status().json()
+    assert ended["publication_outcome"] == outcome and ended["publication_nodes"] == []
+    observed = ended.get("publication_next_flow")
+    assert observed is not None, "[publication-next-flow]"
+    assert [(node["reviewer"], node["after"], node.get("when")) for node in observed] == [
+        ("admin", [], None),
+        ("project_leader", [0], condition),
+        ("admin", [0], None),
+    ]

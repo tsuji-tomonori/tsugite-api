@@ -66,6 +66,13 @@ GET `/api/apis/{key}`
 | 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
+| 却下・取り下げ後に提供者へ示す次回の承認経路 | publication_next_flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](../db/schemas.md#reviewnode)、最小要素数 `1`、最大要素数 `32` または 空値 |
+| 審査できる担当 | publication_next_flow[].reviewer | 必須 | 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"` |
+| すべて完了している必要がある先行段階の添字 | publication_next_flow[].after | 任意 | 配列 / 整数、最大要素数 `32` |
+| この段階を実行する条件 | publication_next_flow[].when | 任意 | [申請を受け付けた時点で評価する分岐条件（ReviewCondition）](../db/schemas.md#reviewcondition) または 空値、既定値 `null` |
+| 判定に用いる申請属性 | publication_next_flow[].when(ReviewCondition).field | 必須 | 文字列、指定値 判定に用いる申請属性（`environment`）、判定に用いる申請属性（`project`）、判定に用いる申請属性（`department`） |
+| 属性と比較する値 | publication_next_flow[].when(ReviewCondition).value | 必須 | 文字列、最小文字数 `1`、最大文字数 `63` |
+| 値を含む場合に段階を実行するか | publication_next_flow[].when(ReviewCondition).matches | 任意 | 真偽値、既定値 `true` |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
 | 直近の公開申請を却下した理由 | publication_reason | 任意 | 文字列、既定値 `""` |
 | 公開責任者または提供プロジェクトの表示名 | responsible_label | 任意 | 文字列、既定値 `""` |
@@ -146,11 +153,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:37](../../../packages/backend/src/app/apis/discover/detail.py#L37) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:99](../../../packages/backend/src/app/apis/discover/detail.py#L99) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:102](../../../packages/backend/src/app/apis/discover/detail.py#L102) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:66](../../../packages/backend/src/app/apis/discover/detail.py#L66) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:81](../../../packages/backend/src/app/apis/discover/detail.py#L81) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:67](../../../packages/backend/src/app/apis/discover/detail.py#L67) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:82](../../../packages/backend/src/app/apis/discover/detail.py#L82) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |

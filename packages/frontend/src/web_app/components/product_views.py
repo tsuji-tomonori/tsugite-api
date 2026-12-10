@@ -126,6 +126,9 @@ def publication_progress(asset: dict[str, Any]) -> None:
             + "段階）　"
             + " → ".join(step_label(s) for s in steps)
         )
+    elif next_flow := asset.get("publication_next_flow"):
+        t.h2("次回の公開申請の承認経路")
+        flow_preview(next_flow, dict(approval_options()))
 
 
 def approval_options() -> list[tuple[str, str]]:

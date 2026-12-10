@@ -5919,15 +5919,36 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""分岐や並列のある公開申請が却下または取り下げで終了した後、提供者の商品詳細に、次回の申請で適用する承認経路の先行段階と分岐条件を表示する。審査中の申請では、設定が更新されても提出時の経路の進捗を維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_owner_can_see_next_graph_publication",
+                            "test_next_publication_flow_renders_graph",
+                            "test_owner_reads_future_graph_after_closed_review",
+                        ),
+                        r"""表示のみ：審査状態や承認判定は変えず、提出済みの経路と次回の経路を分けて、却下と取り下げの両方で先行段階と条件をAPI・実画面から確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_provider_inventory_distinguishes_listing_status`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-next-order.png` / `rejected-next-order.png`
-- 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`""",
+- 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
+- 受入テスト `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`
+- 受入テスト `packages/frontend/tests/test_review_flow_editor.py::test_next_publication_flow_renders_graph`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_owner_reads_future_graph_after_closed_review` / `graph-next-withdrawn.png` / `graph-next-rejected.png`
+- 公開操作 `portal/detail` → `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`""",
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 却下・取り下げ後に次回の分岐と並列の承認経路を確認できるようにし、申請中の経路とは区別する。
 
 - 2026-12-11 AC-01 規則変更なし：順番を指定した審査中に設定を変更しても提出時の順序が維持され、取り下げ・却下後には次回の順序を確認できることをブラウザーで追試する。却下後は再読込が終わってから表示を照合する。
 
