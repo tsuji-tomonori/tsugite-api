@@ -5,6 +5,7 @@ import re
 from functools import cache
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS
+from packages.frontend.src.web_app.content.guide_features import FEATURES
 from tests.architecture.core.project import ROOT
 
 # 各記事で利用する業務画面・操作。画面名と共通部品の文言も実装から読み取る。
@@ -60,6 +61,60 @@ SCREENS = {
 }
 
 
+# 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
+FEATURE_SCREENS = {
+    "REQ-009/AC-05": (
+        ("components/api_docs",),
+        ("API仕様", "模擬実行（送信しない）"),
+    ),
+    "REQ-009/AC-06": (
+        ("components/listing_detail",),
+        ("Python SDKをダウンロード",),
+    ),
+    "REQ-043/AC-02": (
+        ("pages/provider/inventory", "components/traffic_limits"),
+        ("提供するAPI", "共有送信枠を確認", "秒間の持続件数", "同時に許す件数", "送信枠を保存"),
+    ),
+    "REQ-058/AC-05": (
+        ("pages/organization/members", "components/members"),
+        ("ユーザー管理", "検索", "ユーザーを追加", "追加する"),
+    ),
+    "REQ-091/AC-07": (
+        ("components/login_views",),
+        ("ログイン",),
+    ),
+    "REQ-091/AC-08": (
+        ("pages/organization/metrics", "components/metrics"),
+        ("メトリクス", "月間p95応答時間", "提供環境", "月間p95を集計"),
+    ),
+    "REQ-032/AC-02": (
+        ("components/listing_detail", "components/version_retirement", "components/notifications"),
+        (
+            "旧版の提供終了を予約",
+            "終了する環境",
+            "移行先のAPI識別名",
+            "終了日時（タイムゾーン付き）",
+            "提供終了を予約",
+            "関連するAPIを開く",
+            "移行先の版を開く",
+            "利用申請へ進む",
+        ),
+    ),
+    "REQ-050/AC-04": (
+        ("components/listing_detail", "components/listing_editor"),
+        ("内容を編集", "変更の影響を確認"),
+    ),
+    "REQ-038/AC-02": (
+        ("pages/discover/catalog", "components/catalog"),
+        ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),
+    ),
+    "REQ-033/AC-03": (
+        ("pages/discover/home", "components/home", "components/chat_views"),
+        ("ホーム", "チャットでAPIを探す", "送信"),
+    ),
+}
+
+
 @cache
 def screen_literals(module: str) -> set[str]:
     path = ROOT / "packages/frontend/src/web_app" / module
@@ -84,6 +139,16 @@ def test_all_guide_references_match_their_screens():
         for number, step in enumerate(guide.walkthrough, 1):
             quoted = set(re.findall("［([^］]+)］", step.instruction))
             assert quoted <= labels.union(step.targets), (guide.id, number, quoted - labels)
+
+    assert FEATURES.keys() == FEATURE_SCREENS.keys()
+    for key, feature in FEATURES.items():
+        modules, essential = FEATURE_SCREENS[key]
+        labels = set().union(*(screen_literals(module) for module in modules))
+        procedure_labels = set(re.findall("［([^］]+)］", feature.procedure))
+        quoted = procedure_labels | set(re.findall("［([^］]+)］", feature.result))
+        assert quoted <= labels, f"[guide-feature-unknown-label] {key}: {sorted(quoted - labels)}"
+        missing = set(essential) - procedure_labels
+        assert not missing, f"[guide-feature-missing-action] {key}: {sorted(missing)}"
 
 
 def test_guide_explains_review_outcomes_and_time_basis():

@@ -9,7 +9,7 @@ permissions:
 jobs:
   portal:
     if: github.repository == 'tsuji-tomonori/tsugite-api' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: cloudfront-e2e
     timeout-minutes: 15
     concurrency:

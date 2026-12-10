@@ -218,7 +218,7 @@ def test_tag_preview(portal):
     assert portal.get("/api/apis", headers=owner).raise_for_status().json() == []
 
 
-def test_catalog_page_transfer(portal):
+def test_catalog_page_transfer(portal, record_property):
     """末尾の取得でもSQL回数は一定で、応答と更新日の集計は指定ページの商品に限られる。"""
     from sqlalchemy import event
     from tsugite_db.session import engine
@@ -245,13 +245,15 @@ def test_catalog_page_transfer(portal):
             ).raise_for_status()
             items = response.json()["items"]
             assert len(items) == expected and len(response.content) < 1024 * (expected + 1)
-            assert all(item["updated_at"] and item["sample"] for item in items)
             assert not any("assets.spec" in sql for sql, _ in queries)
             aggregates = [params for sql, params in queries if "max(audit_events.at)" in sql.lower()]
-            assert len(aggregates) == 1
-            assert set(aggregates[0]) == {"register", "edit", "publish", *(item["id"] for item in items)}
+            assert len(aggregates) == 1, "[catalog-page-audit-query-count]"
+            target = {"register", "edit", "publish", *(item["id"] for item in items)}
+            assert set(aggregates[0]) == target, "[catalog-page-audit-product-scope]"
+            assert all(item["updated_at"] and item["sample"] for item in items)
             counts.append(len(queries))
-        assert len(set(counts)) == 1
+            record_property("measurement", f"商品{len(items)}件、SELECT {len(queries)}回")
+        assert len(set(counts)) == 1, f"[catalog-page-query-count] SELECT回数 {counts}"
     finally:
         event.remove(database, "before_cursor_execute", observe)
     assert portal.get("/api/catalog-page", headers=owner, params={"size": 49}).status_code == 422

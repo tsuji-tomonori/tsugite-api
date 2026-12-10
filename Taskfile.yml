@@ -71,8 +71,10 @@ tasks:
     cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.entrypoints']
 
   docs:quality:
-    desc: 検査設定とテスト定義から完了の定義の掲載版を生成
-    cmds: ['uv run --locked --only-group quality-docs python -m packages.tools.design.completion {{.CLI_ARGS}}']
+    desc: 開発ルールと完了の定義の掲載版を生成
+    cmds:
+      - uv run --locked --only-group quality-docs python -m packages.tools.testing.dev_rules --write-pages
+      - 'uv run --locked --only-group quality-docs python -m packages.tools.design.completion {{.CLI_ARGS}}'
   docs:formal:
     desc: Quintの定義からドメインと不変条件の一覧を生成
     cmds: ['python3 tests/formal/document.py']

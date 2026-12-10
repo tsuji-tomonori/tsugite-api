@@ -21,11 +21,32 @@ MUTATIONS = (
     ),
     Mutation(
         "catalog-page",
+        "カタログの商品ごとに監査履歴を余分に読み取る",
+        "packages/backend/src/app/apis/discover/catalog.py",
+        '            bindings = asset_object(row, "targets")',
+        "            db.scalar(select(func.count()).select_from(Event).where(Event.asset_id == row.id))\n"
+        '            bindings = asset_object(row, "targets")',
+        "packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer",
+        "catalog-page-query-count",
+    ),
+    Mutation(
+        "catalog-page",
         "更新日の集計を先頭の商品だけに限る",
         "packages/backend/src/app/apis/discover/catalog.py",
         "Event.asset_id.in_(selected)",
         "Event.asset_id.in_(selected[:1])",
         "packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer",
+        "catalog-page-audit-product-scope",
+    ),
+    Mutation(
+        "credential-options",
+        "発行条件の表示時に承認済み商品ごとの有効期間照会を復活させる",
+        "packages/backend/src/app/apis/consumer/credential_settings.py",
+        '    return {\n        "assets": assets,',
+        '    for key in approved:\n        db.get(CredentialRule, "api/" + key)\n    return {\n        "assets": assets,',
+        "packages/backend/tests/test_required_credentials.py::"
+        "test_credential_options_batch_approved_product_limits",
+        "credential-options-query-count",
     ),
     Mutation(
         "actionable-badge",
@@ -258,6 +279,15 @@ MUTATIONS = (
         "elif row.active and destination.active:",
         "elif row.active:",
         "packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects",
+    ),
+    Mutation(
+        "directory-pagination",
+        "外部利用者名簿への次ページトークンを渡さない",
+        "packages/backend/src/app/apis/organization/members.py",
+        '                **({"PaginationToken": cursor} if cursor else {}),',
+        "",
+        "packages/backend/tests/test_required_member_directory.py::test_external_directory_pagination",
+        "directory-next-token-forwarded",
     ),
     Mutation(
         "backend",

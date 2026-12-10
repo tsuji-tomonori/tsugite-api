@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlsplit
 
 from packages.tools.design.entrypoints import entrypoints, read_yaml
 from packages.tools.design.requirements import ITEMS, read_requirement
-from packages.tools.testing.dev_rules import rules
+from packages.tools.testing.dev_rules import DIRECTORY, rule_pages, rules
 
 from .project import ROOT
 
@@ -19,11 +19,17 @@ AUTHORING = {
 }
 
 
-def local_links(page):
-    for href in re.findall(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
+def local_link_paths(content):
+    """掲載するMarkdownのローカルリンクを、URLのエスケープを戻して列挙する。"""
+    for href in re.findall(r"\]\(([^)\s]+)\)", content):
         url = urlsplit(href)
         if url.path and not url.scheme and not url.netloc:
-            yield (page.parent / unquote(url.path)).resolve()
+            yield unquote(url.path)
+
+
+def local_links(page):
+    for target in local_link_paths(page.read_text(encoding="utf-8")):
+        yield (page.parent / target).resolve()
 
 
 def test_published_entrypoints_match_sources():
@@ -37,7 +43,32 @@ def test_documents_have_sources():
     published = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     markdown = {ROOT / p for p in published if p.lower().endswith(".md")}
     allowed = {ROOT / p for p in AUTHORING | {"README.md", "deploy/README.md"}}
-    allowed.update(ROOT / item.path for item in rules(ROOT))
+    items = rules(ROOT)
+    rule_paths = {ROOT / path for path in rule_pages(ROOT, items)}
+    rule_documents = {ROOT / item.path for item in items}
+    main_index = ROOT / DIRECTORY / "README.md"
+    links = [
+        path
+        for path in local_links(ROOT / "docs/generated/dev-rules/definition-of-done.md")
+        if path.is_relative_to(ROOT / DIRECTORY)
+    ]
+    assert len(links) == len(items) + 1 and set(links) == rule_documents | {main_index}, (
+        "開発ルールの索引が正本と一致しません"
+    )
+    category_indexes = {path.parent / "README.md" for path in rule_documents}
+    assert (
+        list(local_links(main_index)).count(ROOT / "docs/generated/dev-rules/definition-of-done.md") == 1
+    )
+    assert {
+        path for path in local_links(main_index) if path.is_relative_to(ROOT / DIRECTORY)
+    } == category_indexes
+    for index in category_indexes:
+        local = list(local_links(index))
+        expected = {path for path in rule_documents if path.parent == index.parent} | {main_index}
+        assert len(local) == len(expected) and set(local) == expected, (
+            f"{index}: 分野の索引が一致しません"
+        )
+    allowed.update(rule_paths)
     indexes = ("index.md", "glossary.md", "dev-rules.md", "decisions.md")
     allowed.update(ROOT / ITEMS.parent / name for name in indexes)
     generated = ROOT / "docs/generated"
