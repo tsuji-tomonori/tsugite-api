@@ -6965,8 +6965,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_independent_notification_counts",),
-                        r"""宛先名称と所属先ごとの通知の配信を確認する。""",
+                        (
+                            "test_independent_notification_counts",
+                            "test_governance_console",
+                            "test_notification_read_state_is_personal",
+                        ),
+                        r"""管理者の全体・所属先への配信と提供者の申請元への配信、ベルの件数、二人の受信者それぞれの既読状態を照合する。""",
                     ),
                 ),
             ),
@@ -6987,6 +6991,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal` / `notification-own-read.png` / `notification-other-unread.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id` / `notice-admin-project-fallback.png` / `notice-provider-project-fallback.png`
 - 受入テスト `packages/frontend/tests/test_notification_recipients.py::test_notification_recipient_dropdown_uses_display_names`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_read_history`
@@ -6995,6 +7000,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""一人が読んだ時点で全員を既読にする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：管理者から全体と所属先に配信し、別々の実ブラウザーセッションで受信者ごとの未読数と既読状態を照合する。
 
 - 2026-12-11 AC-02 規則変更なし：登録名を表示し識別子で送信する既存の受入結果に加え、管理者・提供者の画面で未登録のプロジェクトが識別子で表示されることを追試する。
 
@@ -7134,8 +7141,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_profile_lists_assigned_values_and_roles",),
-                        r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
+                        (
+                            "test_profile_lists_assigned_values_and_roles",
+                            "test_metadata_assignment_console",
+                        ),
+                        r"""本人の実ブラウザーで、管理者が割り当てた属性値・役割名・リーダーの表示と、他人の値と役割が出ないことを照合する。""",
                     ),
                 ),
             ),
@@ -7152,6 +7162,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署以外の属性を一律にプロジェクトとして扱うと、所属会社や雇用区分を登録しただけでAPIの利用範囲が変わる。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：本人の属性値と役割が表示され、別の利用者の値・役割が表示されないことを実画面で確認する。
 
 - 2026-11-25 #51 のプロフィール表示と属性別の閲覧制御を受入テスト欄から追跡できるようにした。
 - 2026-11-25 属性名の公開範囲と本人のプロフィール表示を単体テストでも確認できるようにした。

@@ -106,6 +106,11 @@ FEATURE_SCREENS = {
         ("pages/organization/members", "components/members"),
         ("ユーザー管理", "検索", "ユーザーを追加", "追加する"),
     ),
+    "REQ-064/AC-02": (
+        ("pages/organization/profile", "components/profile"),
+        ("自分のプロフィール", "利用者のメタデータ", "設定されている値", "グループ内の役割"),
+    ),
+    "REQ-062/AC-01": (("components/notifications",), ("既読にする",)),
     "REQ-062/AC-02": (
         ("components/notifications",),
         ("利用者に通知を送る", "送信先", "送信先のAPIと利用プロジェクト"),

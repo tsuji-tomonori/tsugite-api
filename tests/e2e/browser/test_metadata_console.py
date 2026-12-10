@@ -10,7 +10,7 @@ from tests.support.screenshots import capture_image
 
 
 def test_metadata_assignment_console(tmp_path, request):
-    """雇用区分を登録して利用者に割り当てると本人のプロフィールに値が表示される。"""
+    """本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。"""
     env = {
         **os.environ,
         "TSUGITE_DEMO": "1",
@@ -36,17 +36,44 @@ def test_metadata_assignment_console(tmp_path, request):
         admin.get_by_role("button", name="保存", exact=True).click()
         admin.get_by_role("link", name="メンバーを追加").click()
         admin.get_by_label("ユーザー", exact=True).select_option("consumer")
+        admin.get_by_label("グループ内の役割").fill("契約窓口")
+        admin.get_by_label("メンバーの閲覧権限").select_option("yes")
         admin.get_by_role("button", name="所属を保存").click()
-        expect(admin.get_by_role("table", name="直接の所属メンバー")).to_contain_text("consumer")
+        members = admin.get_by_role("table", name="直接の所属メンバー")
+        expect(members).to_contain_text("consumer")
+        expect(members).to_contain_text("契約窓口")
+
+        navigate(admin, "雇用区分")
+        admin.get_by_role("link", name="値を追加").click()
+        admin.get_by_label("名称", exact=True).fill("正社員")
+        admin.get_by_label("識別子", exact=True).fill("employee")
+        admin.get_by_role("button", name="保存", exact=True).click()
+        admin.get_by_role("link", name="メンバーを追加").click()
+        admin.get_by_label("ユーザー", exact=True).select_option("provider")
+        admin.get_by_label("グループ内の役割").fill("別の連絡係")
+        admin.get_by_role("button", name="所属を保存").click()
+        expect(members).to_contain_text("provider")
         user = browser.new_page()
         user.goto(url)
         user.get_by_role("button", name="利用チーム", exact=True).click()
         navigate(user, "自分のプロフィール")
         profile = user.get_by_role("table", name="利用者のメタデータ")
-        expect(profile.get_by_role("row").filter(has_text="雇用区分")).to_contain_text("業務委託")
+        employment = profile.get_by_role("row").filter(has_text="雇用区分")
+        expect(employment).to_have_count(1)
+        expect(employment.get_by_role("cell", name="業務委託", exact=True)).to_be_visible()
+        expect(
+            employment.get_by_role("cell", name="リーダー / 契約窓口", exact=True),
+            "[profile-attribute-role] 本人の役割名とリーダー表示を保持する",
+        ).to_be_visible()
+        expect(profile).not_to_contain_text("正社員")
+        expect(profile).not_to_contain_text("別の連絡係")
         expect(profile.get_by_role("row").filter(has_text="プロジェクト")).to_contain_text("finance")
         capture_image(
-            request.node, "metadata", profile, "user-metadata", "本人の雇用区分とプロジェクトを確認"
+            request.node,
+            "metadata",
+            user,
+            "user-metadata",
+            "本人の雇用区分・グループ内の役割と所属プロジェクトを確認",
         )
         navigate(user, "属性一覧")
         expect(user.get_by_role("link", name="項目を追加")).to_have_count(0)

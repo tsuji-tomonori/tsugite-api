@@ -1078,3 +1078,63 @@ def test_unregistered_notice_recipient_shows_project_id(portal_session: PortalSe
             capture(page, point, "名称未登録のプロジェクトを識別して送信先を選ぶ画面")
     finally:
         provider_page.close()
+
+
+def test_notification_read_state_is_personal(portal_session: PortalSession) -> None:
+    """管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。"""
+    api, admin, capture = portal_session
+    credential = headers(api, "admin")
+    project = "notice-read-team"
+    api.put(
+        f"/api/workspace/units/{project}",
+        headers=credential,
+        json={"name": "通知確認チーム", "kind": "project"},
+    ).raise_for_status()
+    for subject in ("consumer", "provider"):
+        api.put(
+            "/api/workspace/memberships",
+            headers=credential,
+            json={"subject": subject, "unit_id": project},
+        ).raise_for_status()
+
+    open_portal(api, admin, "管理者")
+    navigate(admin, "通知")
+    titles = ("全体通知の案内", "通知確認チームの案内")
+    for recipient, title in zip(("*", project), titles, strict=True):
+        admin.get_by_role("link", name="利用者に通知を送る", exact=True).click()
+        admin.get_by_label("送信先", exact=True).select_option(recipient)
+        admin.get_by_label("件名", exact=True).fill(title)
+        admin.get_by_label("お知らせ本文").fill("合成の確認用通知です。")
+        admin.get_by_role("button", name="通知を送信", exact=True).click()
+        expect(admin.get_by_text("通知を送信しました", exact=True)).to_be_visible()
+
+    browser = admin.context.browser
+    assert browser is not None
+    first, second = browser.new_page(), browser.new_page()
+    try:
+        for page, role in ((first, "利用チーム"), (second, "提供チーム")):
+            open_portal(api, page, role)
+            page.get_by_role("button", name=re.compile(r"^通知を開く（未読2件")).click()
+            expect(page.get_by_text("未読通知 2件", exact=True)).to_be_visible()
+            for title in titles:
+                notice = page.get_by_role("row").filter(has_text=title)
+                expect(notice.get_by_role("cell", name="未読", exact=True)).to_be_visible()
+
+        first_notice = first.get_by_role("row").filter(has_text=titles[1])
+        first_notice.get_by_role("button", name="既読にする", exact=True).click()
+        expect(
+            first_notice.get_by_role("cell", name="既読", exact=True),
+            "[notice-own-read-display] 既読操作後に本人の通知行を更新する",
+        ).to_be_visible()
+        expect(first.get_by_text("未読通知 1件", exact=True)).to_be_visible()
+        expect(first.get_by_role("button", name=re.compile(r"^通知を開く（未読1件"))).to_be_visible()
+
+        second.reload()
+        other_notice = second.get_by_role("row").filter(has_text=titles[1])
+        expect(other_notice.get_by_role("cell", name="未読", exact=True)).to_be_visible()
+        expect(second.get_by_text("未読通知 2件", exact=True)).to_be_visible()
+        capture(first, "notification-own-read", "本人のみ既読になり、未読は1件に減る")
+        capture(second, "notification-other-unread", "別の受信者では同じ通知が未読のまま")
+    finally:
+        first.close()
+        second.close()

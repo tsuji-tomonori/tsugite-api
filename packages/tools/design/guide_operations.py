@@ -51,6 +51,8 @@ FEATURE_CASES = {
     "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",
     "REQ-020/AC-01": "test_member_profile_console.py::test_invite_email_and_profile_edits",
     "REQ-058/AC-05": "test_member_profile_console.py::test_member_directory_retry_keeps_search_and_invitation",
+    "REQ-064/AC-02": "test_metadata_console.py::test_metadata_assignment_console",
+    "REQ-062/AC-01": "test_requirement_flows.py::test_notification_read_state_is_personal",
     "REQ-062/AC-02": "test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id",
     "REQ-091/AC-07": "test_portal.py::test_old_browser_session_requires_sign_in",
     "REQ-091/AC-08": "test_monthly_latency.py::test_monthly_latency_view",
