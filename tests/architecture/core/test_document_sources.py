@@ -19,11 +19,17 @@ AUTHORING = {
 }
 
 
-def local_links(page):
-    for href in re.findall(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
+def local_link_paths(content):
+    """掲載するMarkdownのローカルリンクを、URLのエスケープを戻して列挙する。"""
+    for href in re.findall(r"\]\(([^)\s]+)\)", content):
         url = urlsplit(href)
         if url.path and not url.scheme and not url.netloc:
-            yield (page.parent / unquote(url.path)).resolve()
+            yield unquote(url.path)
+
+
+def local_links(page):
+    for target in local_link_paths(page.read_text(encoding="utf-8")):
+        yield (page.parent / target).resolve()
 
 
 def test_published_entrypoints_match_sources():
