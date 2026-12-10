@@ -602,6 +602,12 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION || 'ap-northeast-1' }}
           INFRA_PREVIOUS_TRANSLATIONS: ${{ runner.temp }}/infra-translations.json
         run: task docs:infra:render
+      #: 再生成した運用ログ一覧がPRのコミットに含まれ、内容も一致する。
+      - name: 運用ログ一覧の掲載版を検査
+        if: steps.scope.outputs.synth == 'true'
+        run: |
+          git cat-file -e HEAD:docs/generated/log-events.md
+          git diff --exit-code HEAD -- docs/generated/log-events.md
       #: インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。
       - name: インフラ設計書の混入と手編集を検査
         if: steps.scope.outputs.synth == 'true'

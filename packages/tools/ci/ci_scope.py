@@ -74,6 +74,13 @@ def affected(path, suites):
         or path == "packages/tools/design/sample_openapi.py"
     ):
         return {SAMPLE_API, INFRA, BACKEND, BROWSER, TOOLS, "design", "audit", "aws"}
+    if path in {
+        "docs/generated/log-events.md",
+        "packages/tools/design/log_inventory.py",
+        "packages/tools/design/effects.py",
+        "packages/tools/design/generate.py",
+    }:
+        return {TOOLS, "design", "infra_design"}
     if path.startswith("docs/generated/infra/") or path in {
         "packages/tools/design/infrastructure.py",
         "packages/tools/design/infra_schema.py",
