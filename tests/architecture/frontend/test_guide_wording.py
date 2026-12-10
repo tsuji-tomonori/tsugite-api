@@ -61,8 +61,19 @@ SCREENS = {
 }
 
 
+EDIT_PREVIEW = (
+    (
+        "pages/provider/inventory",
+        "components/listing_detail",
+        "components/listing_editor",
+        "content/portal_labels",
+    ),
+    ("提供するAPI", "内容を編集", "変更の影響を確認", "変更を保存"),
+)
+
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
+    "REQ-009/AC-03": (("components/api_docs",), ("API仕様", "データモデル")),
     "REQ-009/AC-05": (
         ("components/api_docs",),
         ("API仕様", "模擬実行（送信しない）"),
@@ -100,10 +111,17 @@ FEATURE_SCREENS = {
             "利用申請へ進む",
         ),
     ),
+    "REQ-049/AC-01": (
+        ("pages/provider/inventory", "components/product_views", "components/listing_detail"),
+        ("提供するAPI", "公開申請の進捗", "公開申請を取り下げる"),
+    ),
+    "REQ-050/AC-03": EDIT_PREVIEW,
     "REQ-050/AC-04": (
         ("components/listing_detail", "components/listing_editor"),
         ("内容を編集", "変更の影響を確認"),
     ),
+    "REQ-092/AC-03": EDIT_PREVIEW,
+    "REQ-036/AC-01": (("runtime/portal_shell",), ("メッセージを閉じる",)),
     "REQ-038/AC-02": (
         ("pages/discover/catalog", "components/catalog"),
         ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),

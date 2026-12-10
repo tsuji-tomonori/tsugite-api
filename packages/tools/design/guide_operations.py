@@ -45,6 +45,7 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
 }
 
 FEATURE_CASES = {
+    "REQ-009/AC-03": "test_api_docs.py::test_schema_colors_and_native_copy",
     "REQ-009/AC-05": "test_api_docs.py::test_openapi_key_console",
     "REQ-009/AC-06": "test_api_docs.py::test_openapi_key_console",
     "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",
@@ -52,7 +53,11 @@ FEATURE_CASES = {
     "REQ-091/AC-07": "test_portal.py::test_old_browser_session_requires_sign_in",
     "REQ-091/AC-08": "test_monthly_latency.py::test_monthly_latency_view",
     "REQ-032/AC-02": "test_version_migration.py::test_migrate_to_new_version",
+    "REQ-049/AC-01": "test_product_publication.py::test_provider_sees_next_review_after_termination",
+    "REQ-050/AC-03": "test_requirement_flows.py::test_provider_reviews_impact_before_saving",
     "REQ-050/AC-04": "test_requirement_flows.py::test_release_history",
+    "REQ-092/AC-03": "test_requirement_flows.py::test_provider_reviews_impact_before_saving",
+    "REQ-036/AC-01": "test_portal.py::test_close_result_banner_keeps_draft",
     "REQ-038/AC-02": "test_portal.py::test_large_catalog",
     "REQ-033/AC-03": "test_portal.py::test_home_chat_and_inquiry",
 }

@@ -592,3 +592,150 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     "ブラウザーのAPI仕様で個人キーを選び、パス・クエリ・JSON本文を入力。HTTPS接続先で受け取った3個に対し1,050円を計算。応答と接続先のリクエストIDを照合し、キー失効後の転送が0件であることを確認。",
                 )
             )
+
+
+def test_schema_colors_and_native_copy(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。"""
+    from tests.support.catalog import FORM
+    from tests.support.catalog_journey import open_guide_action
+
+    name = "書式を確認するAPI"
+    text = '在庫 "A"\\\n<tag>&'
+    schemas = {
+        kind: {
+            "title": kind,
+            "type": "object",
+            "example": {"label": text, "quantity": -12.5, "enabled": True, "done": False, "note": None},
+        }
+        for kind in ("Request", "Response", "Model")
+    }
+
+    def reference(kind: str) -> dict[str, dict[str, str]]:
+        return {"schema": {"$ref": "#/components/schemas/" + kind}}
+
+    body = {**reference("Request"), "example": schemas["Request"]["example"]}
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": name, "version": "1.0"},
+        "components": {"schemas": schemas},
+        "paths": {
+            "/items": {
+                "post": {
+                    "requestBody": {"content": {"application/json": body}},
+                    "responses": {
+                        "200": {
+                            "description": "在庫の応答",
+                            "content": {"application/json": reference("Response")},
+                        }
+                    },
+                }
+            }
+        },
+    }
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with (
+        serve_portal(env) as url,
+        httpx.Client(base_url=url, trust_env=False) as api,
+        sync_playwright() as pw,
+    ):
+        owner = headers(api, "provider")
+        asset = (
+            api.post(
+                "/api/apis",
+                headers=owner,
+                json={**FORM, "name": name, "spec": spec},
+            )
+            .raise_for_status()
+            .json()
+        )
+        publish_asset(api, "/api/apis/" + asset["id"], owner).raise_for_status()
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page(viewport={"width": 1280, "height": 1000})
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url)
+        page.goto(url)
+        page.get_by_role("button", name="利用チーム", exact=True).click()
+        open_guide_action(page, "APIを探して利用を申請する", "APIカタログ")
+        page.get_by_role("link", name=name, exact=True).click()
+        docs = page.get_by_role("heading", name="API仕様", exact=True).locator("..")
+        definition = docs.locator(".operation-definition")
+        disclosures = definition.get_by_text("application/json のスキーマ", exact=True)
+        expect(disclosures).to_have_count(2)
+        expect(definition.get_by_role("heading", name="リクエスト本文")).to_be_visible()
+        expect(definition.get_by_role("heading", name="レスポンス")).to_be_visible()
+        request_block = disclosures.nth(0).locator("..").locator("pre")
+        response_block = disclosures.nth(1).locator("..").locator("pre")
+        models = docs.get_by_text("データモデル", exact=True)
+        model_block = docs.get_by_role("heading", name="Model", exact=True).locator(
+            "xpath=following-sibling::pre[1]"
+        )
+        examples = (request_block, response_block, model_block)
+        light_colors: dict[str, dict[str, str]] = {}
+        for mode in ("light", "dark"):
+            page.get_by_label("表示モード").select_option(mode)
+            # 設定の再描画で閉じた場合だけ、各スキーマを開き直す。
+            for block, disclosure in zip(
+                examples, (disclosures.nth(0), disclosures.nth(1), models), strict=True
+            ):
+                if not block.is_visible():
+                    disclosure.click()
+                expect(block).to_be_visible()
+
+            for kind, block in zip(schemas, examples, strict=True):
+                original = json.dumps(schemas[kind], ensure_ascii=False, indent=2)
+                assert block.text_content() == original
+                colors = block.evaluate(
+                    """(el, tokens) => Object.fromEntries(tokens.map(([kind, value]) => {
+                        const marks = [...el.querySelectorAll('.json-' + kind)];
+                        const node = marks.find(mark => mark.textContent === value);
+                        return [kind, node ? getComputedStyle(node).color : null];
+                    }))""",
+                    [
+                        ["key", '"label"'],
+                        ["string", json.dumps(text, ensure_ascii=False)],
+                        ["number", "-12.5"],
+                        ["boolean", "true"],
+                        ["null", "null"],
+                    ],
+                )
+                assert all(colors.values()) and len(set(colors.values())) == 5, (
+                    f"[schema-token-colors] {mode}・{kind} {colors}"
+                )
+                expect(block.locator(".json-boolean")).to_have_text(["true", "false"])
+                if mode == "light":
+                    light_colors[kind] = colors
+                else:
+                    assert all(colors[token] != light_colors[kind][token] for token in colors)
+
+                # 実際の文字の位置を調べ、ユーザーと同じドラッグとCtrl+Cで選択・コピーする。
+                block.scroll_into_view_if_needed()
+                start, end = block.evaluate("""el => {
+                    const rect = (node, offset) => {
+                        const range = new Range();
+                        range.setStart(node, offset);
+                        range.setEnd(node, offset + 1);
+                        return range.getBoundingClientRect();
+                    };
+                    const first = rect(el.firstChild, 0);
+                    const last = rect(el.lastChild, el.lastChild.length - 1);
+                    return [[first.left + 0.2, first.top + first.height / 2],
+                            [last.right + 0.2, last.top + last.height / 2]];
+                }""")
+                page.evaluate("window.getSelection().removeAllRanges()")
+                page.evaluate("navigator.clipboard.writeText('unset')")
+                page.mouse.move(*start)
+                page.mouse.down()
+                page.mouse.move(*end, steps=12)
+                page.mouse.up()
+                assert page.evaluate("window.getSelection().toString()") == original, (
+                    f"[schema-native-selection] {mode}・{kind} の字下げまたは内容が失われました"
+                )
+                page.keyboard.press("Control+c")
+                assert page.evaluate("navigator.clipboard.readText()") == original, (
+                    f"[schema-native-copy] {mode}・{kind} の字下げまたは内容が失われました"
+                )
+                page.evaluate("window.getSelection().removeAllRanges()")
+                if kind == "Request":
+                    capture_image(
+                        request.node, "schema-copy", page, f"schema-{mode}", f"{mode}のスキーマ表示"
+                    )
+        browser.close()

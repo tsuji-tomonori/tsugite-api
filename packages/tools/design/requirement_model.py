@@ -2783,8 +2783,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_schema_block_preserves_json_tokens",),
-                        r"""表示した文字列と色分けの単位を照合する。""",
+                        (
+                            "test_schema_block_preserves_json_tokens",
+                            "test_schema_colors_and_native_copy",
+                        ),
+                        r"""表示のみ：リクエスト、レスポンス、モデルそれぞれの5種類の色と両テーマの切替を照合し、ドラッグとブラウザーのコピー後に元のJSONを確認する。""",
                     ),
                 ),
             ),
@@ -2830,6 +2833,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens`
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_schema_colors_and_native_copy` / `schema-light.png` / `schema-dark.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png` / `console-actions-desktop.png` / `console-actions-mobile.png`
 
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types`
@@ -2844,6 +2848,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-03 規則変更なし：本文・応答・モデルを両テーマで読み、色の違い、ドラッグによる選択、ブラウザーがコピーしたJSONを照合する。
 - 2026-11-25 OAuth交換に失敗した際の入力修正に必要な応答と、操作実行の受入テストを明記した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -3764,6 +3769,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：API仕様のスキーマとデータモデルの見方、JSONのコピー操作をガイドに記載する。
+- 2026-12-11 AC-04 規則変更なし：公開審査の進捗と、取り下げ・却下の後の次回の承認順を確認する手順をガイドに記載する。
+- 2026-12-11 AC-04 規則変更なし：共通の操作結果を閉じるボタンと、入力を保ったまま続ける手順を操作ガイドに掲載する。
+- 2026-12-11 AC-04 規則変更なし：商品を更新する提供者に、保存前の環境別の件数とOpenAPIの差分の見方を案内し、実画面と照合する。
 - 2026-12-10 AC-04 規則変更なし：名簿障害後の再試行と旧セッションの再ログインについて、ガイドの案内と役割別の実画面試験を対応付ける。
 - 2026-12-09 test_guide_walkthrough で、機能別の対象者・手順・操作結果を掲載した記事を確認する。
 
@@ -4610,6 +4619,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：版履歴を確認するブラウザー試験では、再公開後の商品詳細の再読込を待ってから既存の検証を続ける。
+
 - 2026-12-09 規則変更なし：test_version_migration_preserves_isolation で新版SDKと版指定HTTPの共通送信枠、未承認環境と期限後の拒否、実転送回数を確認する。
 
 - 2026-12-07 規則変更なし：版移行の操作列を sandbox と production に分け、環境別の終了日時・利用権・通知・転送が相互に波及しないことをHTTP再生と変異で確認する。
@@ -4830,8 +4841,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_owner_sees_counts_for_edit",),
-                        r"""表示のみ：提供者の商品詳細に環境別の件数が含まれることを確認する。""",
+                        (
+                            "test_owner_sees_counts_for_edit",
+                            "test_provider_reviews_impact_before_saving",
+                        ),
+                        r"""表示のみ：提供者の商品詳細に含まれる件数と編集画面の終了件数を確認し、保存を取り消した場合に版と申請を変えないことを照合する。""",
                     ),
                 ),
             ),
@@ -4839,12 +4853,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`""",
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
 
+- 2026-12-11 AC-03 規則変更なし：終了する環境別の件数と、保存を取り消した場合の入力・公開版・申請の維持を実画面で確認する。
 - 2026-12-07 規則変更なし：test_withdraw_pending でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-05 カタログに載せる利用権状態が表示ページと本人の閲覧範囲に限定されることを確認する。
@@ -4913,16 +4929,19 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_dismiss_current_notice",),
-                        r"""ログイン状態と結果種別ごとに、閉じた後と次の結果の表示を確かめる。""",
+                        ("test_dismiss_current_notice", "test_close_result_banner_keeps_draft"),
+                        r"""表示のみ：認証の前後で成功・エラーを閉じ、入力保持と次の実操作の結果を確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_dismiss_current_notice`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_profile_management` / `dismissible-notice.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_close_result_banner_keeps_draft` / `close-current-result.png`
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：認証前の入力とプロフィールの入力を使い、クリック・キーボードで結果だけを閉じて次の操作を続けられることを実画面で確認する。
 
 - 2026-11-28 確認済みの操作結果を利用者が任意に閉じられるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -5892,18 +5911,25 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_owner_sees_publication_progress",),
-                        r"""表示のみ：商品詳細で同じ担当が複数回登場する場合の現在地と終了後の案内を確認する。""",
+                        (
+                            "test_owner_sees_publication_progress",
+                            "test_provider_sees_next_review_after_termination",
+                        ),
+                        r"""表示のみ：順番を指定した公開審査について、提供一覧の担当、提出時の順序と進捗、取下げ・却下後に次回適用される最新の承認順を確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_owner_sees_publication_progress`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_provider_inventory_distinguishes_listing_status`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`""",
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-next-order.png` / `rejected-next-order.png`
+- 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`""",
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：順番を指定した審査中に設定を変更しても提出時の順序が維持され、取り下げ・却下後には次回の順序を確認できることをブラウザーで追試する。却下後は再読込が終わってから表示を照合する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -5964,8 +5990,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_preview_listing_change",),
-                        r"""表示のみ：試行結果と実際の操作を照合する。""",
+                        ("test_preview_listing_change", "test_provider_reviews_impact_before_saving"),
+                        r"""表示のみ：編集画面で環境別の終了件数、追加・削除・変更の操作、必須入力の追加を確認し、取消と保存が公開版・申請に与える実際の結果を照合する。""",
                     ),
                 ),
             ),
@@ -5988,6 +6014,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_release_history` / `change-impact.png`
 
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png`
 - 受入テスト `packages/backend/tests/test_preflight.py::test_preview_listing_change`
 - 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_preflight.py::test_preview_listing_change`
 
@@ -5998,6 +6025,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-03 規則変更なし：編集案のOpenAPI差分、必須入力の追加、環境別の終了件数を保存前に表示し、その後の取消と確定を実画面で照合する。
+- 2026-12-11 AC-04 規則変更なし：再公開後は商品詳細の再読込が終わってから掲載状態と変更履歴を照合する。
 - 2026-12-07 規則変更なし：test_governance_console、test_release_history でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。

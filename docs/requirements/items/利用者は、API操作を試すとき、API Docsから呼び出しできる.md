@@ -26,7 +26,7 @@
 <!-- AC-03 -->
 リクエスト本文、レスポンス、データモデルの各スキーマを整形したJSONで表示する。ライト・ダークの両テーマでキー、文字列、数値、真偽値、nullを色分けし、コピー時も元の字下げと内容を保つ。
 
-> 実装検証 test_schema_block_preserves_json_tokens — 表示した文字列と色分けの単位を照合する。
+> 実装検証 test_schema_block_preserves_json_tokens test_schema_colors_and_native_copy — 表示のみ：リクエスト、レスポンス、モデルそれぞれの5種類の色と両テーマの切替を照合し、ドラッグとブラウザーのコピー後に元のJSONを確認する。
 
 <!-- AC-04 -->
 トークン交換で未対応の方式を指定した場合はHTTP 400と `unsupported_grant_type`、トークン種別が不正な場合はHTTP 400と `invalid_request` を返す。利用者は応答の `error_description` で入力のどこを見直すか確認できる。
@@ -53,6 +53,7 @@
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_schema_block_preserves_json_tokens`
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_schema_colors_and_native_copy` / `schema-light.png` / `schema-dark.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png` / `console-actions-desktop.png` / `console-actions-mobile.png`
 
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types`
@@ -70,6 +71,7 @@
 
 ### 変更履歴
 
+- 2026-12-11 AC-03 規則変更なし：本文・応答・モデルを両テーマで読み、色の違い、ドラッグによる選択、ブラウザーがコピーしたJSONを照合する。
 - 2026-11-25 OAuth交換に失敗した際の入力修正に必要な応答と、操作実行の受入テストを明記した。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
