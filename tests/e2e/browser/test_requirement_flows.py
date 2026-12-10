@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import Locator, Page, expect, sync_playwright
+from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
 from tests.e2e.deployed.test_portal import verify_board_snapshot
 from tests.support.accessibility import axe_script as axe_script
@@ -1138,3 +1138,112 @@ def test_notification_read_state_is_personal(portal_session: PortalSession) -> N
     finally:
         first.close()
         second.close()
+
+
+def test_dashboard_recovers_after_metrics_only_failure(portal_session: PortalSession) -> None:
+    """メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    _, _, invoke = approved(api, owner, user)
+    api.get(invoke, headers=invocation_headers(api, user)).raise_for_status()
+    open_portal(api, page, "利用チーム")
+    metrics = "**/api/metrics?minutes=60"
+    page.route(
+        metrics,
+        lambda route: route.fulfill(status=503, json={"detail": "一時的に集計できません"}),
+        times=1,
+    )
+    navigate(page, "利用状況")
+    warning = page.get_by_text("メトリクスを取得できませんでした。", exact=True)
+    retry = page.get_by_role("button", name="利用状況を再読み込み", exact=True)
+    expect(warning).to_be_visible()
+    for label, count in (
+        ("直近24時間の呼び出し", "1"),
+        ("直近24時間のエラー", "0"),
+        ("承認待ち", "0"),
+        ("利用中の契約", "1"),
+    ):
+        expect(
+            page.locator(".stat").filter(has=page.get_by_text(label, exact=True)).locator("strong"),
+            message="[dashboard-counts-retained]",
+        ).to_have_text(count)
+    recent = page.locator(".recent-call")
+    expect(recent, message="[dashboard-recent-retained]").to_contain_text("GET /items")
+    capture(
+        page, "dashboard-metrics-unavailable", "集計だけが取得できない間も件数と直近の呼び出しを表示"
+    )
+    with page.expect_response(
+        lambda response: response.url.endswith("/api/metrics?minutes=60")
+    ) as updated:
+        expect(retry, message="[dashboard-retry-available]").to_be_visible()
+        retry.click()
+    assert updated.value.ok
+    expect(page.locator(".time-chart"), message="[dashboard-recovered]").to_be_visible()
+    expect(warning).to_have_count(0)
+    expect(retry).to_have_count(0)
+    expect(recent).to_contain_text("GET /items")
+    capture(
+        page, "dashboard-metrics-recovered", "再読み込み後、件数と履歴を保って呼び出し件数の推移を表示"
+    )
+
+
+def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) -> None:
+    """エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。"""
+    api, page, capture = portal_session
+    open_portal(api, page, "利用チーム")
+    query = re.compile(r"/api/metrics\?")
+    start, end = "2026-11-20T00:00:00Z", "2026-11-20T00:17:00Z"
+    rows = [(0, 3, 2, 1, 450), (5, 3, 2, 0, 150), (10, 4, 1, 0, 500), (15, 1, 0, 0, 500)]
+
+    def metrics_response(body: dict[str, Any]) -> Callable[[Route], None]:
+        return lambda route: route.fulfill(json=body)
+
+    for case in ("errors", "latency", "empty"):
+        points = [
+            {
+                "at": f"2026-11-20T00:{minute:02d}:00Z",
+                "calls": calls,
+                "errors": errors if case == "errors" else 0,
+                "denied": denied if case == "errors" else 0,
+                "max_ms": maximum,
+            }
+            for minute, calls, errors, denied, maximum in rows
+            if case != "empty"
+        ]
+        payload = {"start": start, "end": end, "minutes": 5, "points": points}
+        page.route(query, metrics_response(payload), times=1)
+        navigate(page, "メトリクス")
+        expect(page.get_by_role("heading", name="選択期間の呼び出し結果")).to_be_visible()
+        logs = page.get_by_role("button", name="この時間帯のログを開く", exact=True)
+        if case == "empty":
+            expect(
+                page.get_by_text("この期間に呼び出しの記録はありません。", exact=False)
+            ).to_contain_text("検索条件で期間や対象APIを変更できます。")
+            expect(logs).to_have_count(0)
+            capture(page, "metrics-empty-window", "呼び出しが記録されていない場合の案内")
+            continue
+        is_errors = case == "errors"
+        for label, count in (
+            ("呼び出し", "11 件"),
+            ("エラー（HTTP 400以上）", "5 件" if is_errors else "0 件"),
+            ("エラーのうち拒否（401・403・429）", "1 件" if is_errors else "0 件"),
+            ("最大応答時間", "500 ms"),
+        ):
+            expect(
+                page.locator(".stat").filter(has=page.get_by_text(label, exact=True)).locator("strong")
+            ).to_have_text(count)
+        title = "エラーが最も多い時間帯" if is_errors else "応答に最も時間がかかった時間帯"
+        expect(page.get_by_role("heading", name=title)).to_be_visible()
+        minute_from, minute_to = ("05", "10") if is_errors else ("15", "17")
+        detail = "エラー 2 件" if is_errors else "最大応答時間 500 ms"
+        expect(
+            page.get_by_text(re.compile(f"09:{minute_from}:00.* ～ .*09:{minute_to}:00.* · {detail}")),
+            message="[metrics-latest-tied-window]",
+        ).to_be_visible()
+        capture(page, f"metrics-{case}-window", title)
+        with page.expect_request(lambda req: "/api/access-logs?" in req.url) as requested:
+            logs.click()
+        filters = parse_qs(urlsplit(requested.value.url).query)
+        assert filters["start"] == [f"2026-11-20T00:{minute_from}:00+00:00"]
+        assert filters["end"] == [f"2026-11-20T00:{minute_to}:00+00:00"]
+        expect(page.get_by_role("heading", level=1, name="アクセスログ", exact=True)).to_be_visible()

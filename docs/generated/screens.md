@@ -1152,7 +1152,7 @@
 **関連する操作例**
 
 - ［メトリクス］の［検索条件］を開き、期間、対象API、表示指標、集計間隔を選び、［条件を適用］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順1（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
-- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順2（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- エラーが最も多い時間帯（エラーがないときは最大応答時間の時間帯）の［この時間帯のログを開く］を押します。同値の場合は記録のある直近の時間帯を示します。別の時間帯はグラフの棒を選ぶか、［データを表で確認］を開き、該当行の［ログを見る］を押します。 呼び出し結果から調べる時間帯を選び、ログを確認する・手順2（`#/guide/metrics`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/metrics.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-profile"></a>
 
@@ -1348,9 +1348,9 @@
 | REQ-027/AC-13 | `/guide-reference/invoke.html#REQ-027-AC-13`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-027/AC-14 | `/guide-reference/invoke.html#REQ-027-AC-14`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-028/AC-01 | `/guide-reference/metrics.html#REQ-028-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（条件別の試験） | [`test_dashboard_recovers_after_metrics_only_failure`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_dashboard_recovers_after_metrics_only_failure`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の試験） | [`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-01 | `/guide-reference/status.html#REQ-029-AC-01`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-02 | `/guide-reference/status.html#REQ-029-AC-02`（条件別の試験） | [`test_reapply_shortcut`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-030/AC-01 | `/guide-reference/status.html#REQ-030-AC-01`（条件別の試験） | [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py) |
