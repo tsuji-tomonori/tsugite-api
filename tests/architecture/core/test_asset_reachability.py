@@ -316,7 +316,7 @@ def test_unreferenced_and_cyclic_resources_are_rejected():
         "unused.css: 起動・ビルド・配備・テスト・生成元から到達できません",
     ]
 
-    rule = "docs/dev-rules/利用状態が表示される.md"
+    rule = "docs/dev-rules/frontend/利用状態が表示される.md"
     encoded = quote(rule)
     assert resource_errors({"README.md", rule}, {"README.md": f"[ルール]({encoded})"}) == []
     assert resource_errors({"README.md", rule}, {"README.md": f"`{encoded}`"}) == [

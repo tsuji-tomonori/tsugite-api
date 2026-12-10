@@ -14,6 +14,7 @@ import yaml
 
 from packages.tools.ci import ci_scope
 from packages.tools.ci.check_coverage import branch_rules, coverage_limits
+from packages.tools.design.development_rules import RULE_CATEGORIES
 from packages.tools.testing.dev_rules import rules as development_rules
 from packages.tools.testing.emulator_e2e import AWS_SUITE
 
@@ -156,6 +157,20 @@ def render(rules, branch, source_prefix):
     def code(values):
         return "、".join(f"`{value}`" for value in values)
 
+    grouped_rules = development_rules(ROOT)
+    rule_links = []
+    for category, label in RULE_CATEGORIES.items():
+        rows = [item for item in grouped_rules if item.category == category]
+        if rows:
+            rule_links.extend(
+                [
+                    f"### {label}",
+                    "",
+                    *(f"- {link(item.identifier, item.path)}　{item.title}" for item in rows),
+                    "",
+                ]
+            )
+
     lines = [
         "# 開発完了の定義",
         "",
@@ -172,8 +187,9 @@ def render(rules, branch, source_prefix):
         "",
         "## 開発要件ごとの完了条件",
         "",
-        *(f"- {link(item.identifier, item.path)}　{item.condition}" for item in development_rules(ROOT)),
+        f"対象・理由と数値の根拠は{link('分野別の開発ルール', Path('docs/dev-rules/README.md'))}で確認できます。",
         "",
+        *rule_links,
         "## 全体の行カバレッジ",
         "",
         "単体・結合テストとブラウザーE2Eの計測を合算します。分野別の数値は内訳です。"
