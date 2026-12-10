@@ -74,12 +74,12 @@ def measured_calls(monkeypatch, capsys):
 
 def test_model_latency(measured_calls):
     """モデル呼び出しの処理時間を成否にかかわらずミリ秒で記録する。"""
-    assert [r["model_duration_ms"] for r in measured_calls] == [250, 250]
+    assert [r.get("model_duration_ms") for r in measured_calls] == [250, 250], "[model-duration-ms]"
 
 
 def test_model_compute(measured_calls):
     """モデル呼び出しの計算使用量を成否にかかわらずGB秒で記録する。"""
-    assert [r["model_compute_gb_seconds"] for r in measured_calls] == [0.5, 0.5]
+    assert [r.get("model_compute_gb_seconds") for r in measured_calls] == [0.5, 0.5], "[model-gb-s]"
 
 
 def test_prompt_version(monkeypatch):
@@ -96,7 +96,7 @@ def test_prompt_version(monkeypatch):
         monkeypatch.setenv("MODEL_ROLE", role)
         worker.handler(event, None)
         _, system, _, _, _ = captured.call_args.args
-        assert event["prompt_id"] == role + "-" + sha256(system.encode()).hexdigest()[:16]
+        assert event.get("prompt_id") == f"{role}-{sha256(system.encode()).hexdigest()[:16]}", "[prompt]"
 
 
 def test_chat_identifier_boundary():

@@ -2479,11 +2479,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_credentials_console", "test_issue_use_and_retire_credentials"),
                         r"""発行画面で指定した更新時刻を実際のトークンの応答と照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_credential_options_batch_approved_product_limits",),
+                        r"""発行条件の取得で承認済み商品を増やし、商品別・全体の上限、閲覧範囲、DB照会数を照合する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
 - 公開操作 `portal/options_api_credentials_options_get` → `packages/backend/tests/test_required_credentials.py::test_project_with_no_approvals_can_see_empty_options`
+- 受入テスト `packages/backend/tests/test_required_credentials.py::test_credential_options_batch_approved_product_limits`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
@@ -2491,6 +2497,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-10 AC-01 規則変更なし：商品別と全体の有効期間上限を一括照会で算出し、承認済み商品が増えても照会回数と閲覧範囲を維持することを受入テストで確認する。
 
 - 2026-12-09 規則変更なし：認証情報の選択肢を一括取得し、所属するプロジェクトによる絞り込みを照合する。
 
@@ -4983,6 +4991,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-10 AC-02 規則変更なし：更新日の集計対象が表示商品と一致することと、表示品数によらずDB照会回数が一定であることを、変異時の異なる観測点で確認する。
+
 - 2026-12-05 サンプル商品の末尾ページを番号で選択し、最後の商品まで到達できることを検証する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -6881,6 +6891,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""招待・退職後の既発行資格は外部名簿との連携を含めて確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_external_directory_pagination",),
+                        r"""実装の利用者一覧を開き、次ページの取得で外部名簿に同じトークンを渡すことを確認する。""",
+                    ),
                 ),
             ),
         ),
@@ -6896,12 +6911,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/invite_api_members_post` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/list_members_api_members_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_directory_pagination`
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/remove_member_api_members__subject__delete` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`""",
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-10 AC-01 規則変更なし：外部名簿で次ページを開くとき、公開カーソルを外部名簿に渡すことを受入テストで確認する。
 
 - 2026-12-09 規則変更なし：Cognitoの接続設定を共通化し、招待・照会・更新・削除の既存結果を照合する。
 
