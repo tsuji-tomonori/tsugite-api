@@ -112,20 +112,56 @@ def test_chat_identifier_boundary():
         assert get_type_hints(f)["job_id"] is ChatJobId
 
 
-def test_agent_generation_budget(monkeypatch):
+@pytest.mark.parametrize(
+    ("budget", "expected", "observation"),
+    (
+        pytest.param(
+            0,
+            [],
+            "generation-budget-zero",
+            id="zero",
+            marks=pytest.mark.case_detail("予算が0なら検索計画と回答生成のどちらにもリクエストしない。"),
+        ),
+        pytest.param(
+            3,
+            [("tool", 3)],
+            "generation-budget-exhausted",
+            id="exhausted",
+            marks=pytest.mark.case_detail("検索計画だけで予算を使い切ったら回答生成を呼ばない。"),
+        ),
+        pytest.param(
+            80,
+            [("tool", 76), ("generate", 4)],
+            "generation-budget-residual",
+            id="residual",
+            marks=pytest.mark.case_detail(
+                "計画に76トークンを割り当てたら、回答には残り4だけ割り当てる。"
+            ),
+        ),
+        pytest.param(
+            200,
+            [("tool", 76), ("generate", 64)],
+            "generation-budget-role-limit",
+            id="role-limit",
+            marks=pytest.mark.case_detail("十分な予算があっても各モデルには役割ごとの上限を渡す。"),
+        ),
+    ),
+)
+def test_agent_generation_budget(monkeypatch, budget, expected, observation):
     """検索計画と回答生成の合計が質問ごとの予算以内に収まり、予算ゼロなら生成を呼ばない。"""
     from chat_retrieval import Candidates, decide
 
     worker = load_worker("completion", monkeypatch, model_runtime=Mock())
-    limits = []
+    requests, limits = [], []
 
     def model(role, payload):
         if role == "decision":
             return {}
+        requests.append((role, payload.get("max_tokens")))
         monkeypatch.setenv("MODEL_ROLE", role)
 
         def complete(role, system, data, schema, tokens):
-            limits.append(tokens)
+            limits.append((role, tokens))
             return {"action": "manual", "query": "手順"} if role == "tool" else {"source": 0, "step": 0}
 
         monkeypatch.setattr(worker, "complete", complete)
@@ -134,7 +170,6 @@ def test_agent_generation_budget(monkeypatch):
     def search(kind, query):
         return Candidates("手順", ["guide"], [], [], {"guide"}, {"guide": ("手順", ["登録"])})
 
-    for budget, expected in ((0, []), (3, [3]), (80, [76, 4]), (200, [76, 64])):
-        limits.clear()
-        assert decide("登録の手順", search, model, token_budget=budget)["kind"] == "manual"
-        assert limits == expected
+    result = decide("登録の手順", search, model, token_budget=budget)
+    assert (requests, limits) == (expected, expected), f"[{observation}] {requests=} {limits=}"
+    assert result == {"kind": "manual", "keys": ["guide"], "focus": ["guide", 0]}

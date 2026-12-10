@@ -9,41 +9,96 @@ import pytest
 from packages.tools.testing import dev_rules
 
 
-def test_development_rule_results(tmp_path):
+@pytest.mark.parametrize(
+    ("result", "passed", "evidence"),
+    (
+        pytest.param(
+            "pass",
+            True,
+            "合格 2 件",
+            id="pass",
+            marks=pytest.mark.case_detail("同じ検査の正常な2例を合格2件として記録する。"),
+        ),
+        pytest.param(
+            "skip",
+            False,
+            "test_result[second]（未実行：利用できない）",
+            id="skip",
+            marks=pytest.mark.case_detail(
+                "1例がスキップされた検査は未実行の理由を記録して不合格とする。"
+            ),
+        ),
+        pytest.param(
+            "error",
+            False,
+            "test_result[second]（エラー：準備に失敗）",
+            id="error",
+            marks=pytest.mark.case_detail("準備中のエラーを通常のアサーション失敗と区別する。"),
+        ),
+        pytest.param(
+            "failure",
+            False,
+            "test_result[second]（失敗：期待と不一致）",
+            id="failure",
+            marks=pytest.mark.case_detail("1例でも期待と異なれば、最初の理由を記録して不合格とする。"),
+        ),
+        pytest.param(
+            "missing",
+            False,
+            "未収集",
+            id="missing",
+            marks=pytest.mark.case_detail(
+                "別の検査が成功しても、登録した検査が見つからなければ不合格とする。"
+            ),
+        ),
+        pytest.param(
+            "no-target",
+            True,
+            "適用対象なし（検査対象 0 件）",
+            id="no-target",
+            marks=pytest.mark.case_detail("適用対象が0件の検査を実例の合格と区別して記録する。"),
+        ),
+    ),
+)
+def test_development_rule_results(tmp_path, result, passed, evidence):
     """登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。"""
-    node = "tests/test_example.py::test_result"
+    file = "tests/test_example.py"
+    node, control = f"{file}::test_result", f"{file}::test_control"
     item = dev_rules.Rule(
         "DEV-001",
         Path("docs/dev-rules/testing/実行結果を一致させる.md"),
         "実行結果が一致する。",
-        (node,),
+        (node, control),
         "testing",
         "実行結果を一致させる",
         "対象の検証結果。",
         "別の結果を合格と取り違えないためです。",
         None,
     )
+
+    def case(name, contents=""):
+        return f'<testcase file="{file}" name="{name}">{contents}</testcase>'
+
+    second = {
+        "pass": "",
+        "skip": '<skipped message="利用できない"/>',
+        "error": '<error message="準備に失敗"/>',
+        "failure": '<failure message="期待と不一致&#10;2行目は本文に残さない"/>',
+    }
+    cases = case("test_control")
+    if result in second:
+        cases += case("test_result[first]") + case("test_result[second]", second[result])
+    elif result == "no-target":
+        cases += case("test_result", '<properties><property name="対象件数" value="0"/></properties>')
     xml = tmp_path / "out.xml"
-    for contents, expected in (
-        ("", True),
-        ("<skipped/>", False),
-        ("<error/>", False),
-        ("<failure/>", False),
-    ):
-        xml.write_text(
-            f'<testsuite><testcase file="tests/test_example.py" name="test_result[first]">{contents}</testcase></testsuite>'
-        )
-        passed, report = dev_rules.summarize([item], xml, "abc")
-        assert passed is expected
-        assert node in report and "DEV-001" in report and "abc" in report
-    xml.write_text(
-        '<testsuite><testcase file="tests/test_example.py" name="test_result"><properties><property name="対象件数" value="0"/></properties></testcase></testsuite>'
+    xml.write_text(f"<testsuite>{cases}</testsuite>", encoding="utf-8")
+    actual_passed, report = dev_rules.summarize([item], xml, "abc")
+    line = f"- `python -m pytest {node}` → {evidence}"
+    assert (actual_passed, line in report.splitlines()) == (passed, True), (
+        f"[development-results-{result}] {actual_passed=} {report=}"
     )
-    passed, report = dev_rules.summarize([item], xml, "abc")
-    assert passed and "適用対象なし（検査対象 0 件）" in report and "合格 1 件" not in report
-    xml.write_text("<testsuite/>")
-    passed, report = dev_rules.summarize([item], xml, "abc")
-    assert not passed and "未収集" in report
+    assert f"- `python -m pytest {control}` → 合格 1 件" in report.splitlines()
+    assert "## DEV-001　実行結果を一致させる" in report and "`abc`" in report
 
 
 def test_development_rule_registration(tmp_path, monkeypatch):
@@ -92,13 +147,21 @@ def test_development_rule_registration(tmp_path, monkeypatch):
     path.unlink()
     with pytest.raises(ValueError, match="再生成"):
         dev_rules.rule_pages(tmp_path, items)
-    for definition in (
-        (*good[:2], (check, check)),
-        (*good[:2], ("missing.py::test_value",)),
-        ("DEV-002", *good[1:]),
+
+    def rejection(func, *args):
+        try:
+            func(*args)
+        except ValueError as error:
+            return str(error)
+        return ""
+
+    for definition, expected, observation in (
+        ((*good[:2], (check, check)), "同じ検査が重複", "duplicate"),
+        ((*good[:2], ("missing.py::test_value",)), "missing.py::test_value", "broken-file"),
+        (("DEV-002", *good[1:]), "DEV-002: 固定IDの欠落", "missing-id"),
     ):
-        with pytest.raises(ValueError, match="重複|pytest|欠落"):
-            dev_rules.rules(tmp_path, [definition], [detail])
+        reason = rejection(dev_rules.rules, tmp_path, [definition], [(definition[0], *detail[1:])])
+        assert expected in reason, f"[development-registration-{observation}] {reason!r}"
     for position, invalid, diagnosis in (
         (1, "不明な分類", "分類"),
         (3, "", "対象と理由"),
@@ -164,8 +227,10 @@ def test_development_rule_registration(tmp_path, monkeypatch):
     legacy = tmp_path / "dev-rule/DEV-001.md"
     legacy.parent.mkdir()
     legacy.touch()
-    with pytest.raises(ValueError, match="旧配置"):
-        dev_rules.rule_pages(tmp_path, items)
+    reason = rejection(dev_rules.rule_pages, tmp_path, items)
+    assert reason == "dev-rule: 旧配置の開発要件は残せません", (
+        f"[development-registration-legacy] {reason!r}"
+    )
     git("add", "--", dev_rules.CANONICAL_SOURCE, "dev-rule")
     git("commit", "-qm", "legacy")
     base = git("rev-parse", "HEAD")
@@ -186,7 +251,16 @@ def test_development_rule_registration(tmp_path, monkeypatch):
         ["dev_rules", "--base", base, "--output", str(tmp_path / "results")],
     )
     assert dev_rules.main() == 0
-    assert "合格 1 件" in (tmp_path / "results/results.md").read_text()
+    evidence = tmp_path / "results/results.md"
+    assert evidence.is_file() and "合格 1 件" in evidence.read_text(encoding="utf-8"), (
+        "[development-registration-report] 登録した検査の結果を保存する"
+    )
+    source.write_text("def test_other():\n    assert True\n")
+    exit_code = dev_rules.main()
+    report = evidence.read_text(encoding="utf-8")
+    assert exit_code != 0 and f"`python -m pytest {check}` → 未収集" in report, (
+        f"[development-registration-broken-node] {exit_code=} {report=}"
+    )
 
 
 def test_architecture_checks_have_development_rules():

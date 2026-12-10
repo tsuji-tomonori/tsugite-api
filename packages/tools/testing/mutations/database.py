@@ -10,6 +10,16 @@ MUTATIONS = (
         "        classify_publication(db, a)",
         "        db.commit()\n        classify_publication(db, a)",
         "packages/backend/tests/test_product_offers.py::test_publication_transaction_can_retry_after_failure[release]",
+        "publication-rollback",
+    ),
+    Mutation(
+        "refinement",
+        "再試行で公開版を作っても商品を掲載しない",
+        "packages/backend/src/app/apis/provider/publish.py",
+        "a.published = True",
+        "a.published = False",
+        "packages/backend/tests/test_product_offers.py::test_publication_transaction_can_retry_after_failure[release]",
+        "publication-retry",
     ),
     Mutation(
         "sql-injection",

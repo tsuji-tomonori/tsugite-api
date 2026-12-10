@@ -14,7 +14,7 @@ def test_identity_and_parameter_privacy():
     """許可した識別子・数値・日付だけを記録し、秘密値と自由入力をマスクする。"""
     values = {
         "job_id": "job-123",
-        "subject": "tsc_secret",
+        "subject": "tsc_fixture",
         "limit": "10",
         "offset": "invalid",
         "published": "True",
@@ -22,10 +22,16 @@ def test_identity_and_parameter_privacy():
         "start": "2026-12-03",
         "end": "invalid",
         "until": "2026-12-03T01:02:03",
-        "q": "private",
+        "q": "合成の自由入力",
         "unknown": "hidden",
     }
-    assert logs.parameters(values.items(), values.keys()) == {
+    actual = logs.parameters(values.items(), values.keys())
+    assert actual.get("subject") == "[redacted]", "[logging-parameter-credential-placeholder]"
+    assert actual.get("q") == "[redacted]", "[logging-parameter-private-placeholder]"
+    assert set(actual).isdisjoint({"unknown"}) and logs.parameters([("job_id", "hidden")], {}) == {}, (
+        "[logging-parameter-unreviewed]"
+    )
+    assert actual == {
         "job_id": "job-123",
         "subject": "[redacted]",
         "limit": "10",
@@ -36,12 +42,13 @@ def test_identity_and_parameter_privacy():
         "end": "[redacted]",
         "until": "2026-12-03T01:02:03",
         "q": "[redacted]",
-    }
-    assert logs.parameters([("job_id", "hidden")], {}) == {}
+    }, "[logging-parameter-reviewed-values]"
     assert logs.resource_id(None) is None
-    assert logs.session_id({"origin_jti": "session", "jti": "token"}, "raw") == "session"
-    assert logs.session_id({"jti": "token"}, "raw") == "token"
-    assert logs.session_id({}, "raw") == sha256(b"raw").hexdigest()
+    assert logs.session_id({"origin_jti": "session", "jti": "token"}, "synthetic") == "session"
+    assert logs.session_id({"jti": "token"}, "synthetic") == "token"
+    assert logs.session_id({}, "synthetic") == sha256(b"synthetic").hexdigest(), (
+        "[logging-session-fingerprint]"
+    )
 
 
 def test_invocation_restores_handlers_and_context(monkeypatch, capsys):
@@ -102,16 +109,31 @@ def test_invocation_restores_handlers_and_context(monkeypatch, capsys):
 def test_shared_record_levels_and_identifiers():
     """ブラウザー・API・モデルが同じ重要度、操作指示、安全な画面名と識別子を使う。"""
 
-    def entry(**fields):
-        return log_record("request", source="portal", **fields)
-
-    assert entry(status=200, screen="api", request_id="req")["screen"] == "api"
-    assert entry(request_id="tsu_private")["request_id"] is None
-    assert entry(status=401)["reason"] == "http_401"
-    assert entry(user_error=True)["level"] == "WARN"
-    assert entry(status=500)["level"] == entry(failed=True)["level"] == "ERROR"
-    assert entry(action="restore")["level"] == "CRITICAL"
-    assert entry()["level"] == "INFO"
+    common = {"screen": "api", "request_id": "synthetic-request", "actor_id": "synthetic-actor"}
+    action = "固定版を復元し、再実行結果を確認する。"
+    for source, event in (("browser", "ui.error"), ("api", "http.access"), ("model", "model.failure")):
+        normal = log_record(event, source=source, status=200, **common)
+        assert {name: normal.get(name) for name in common} == common, (
+            f"[logging-shared-identifiers] {source}"
+        )
+        unsafe = log_record(event, source=source, screen="画面の自由入力", request_id="tsu_fixture")
+        assert (unsafe.get("screen"), unsafe.get("request_id")) == (None, None), (
+            f"[logging-shared-unknown-screen] {source}"
+        )
+        warnings = log_record(event, source=source, status=401)
+        repaired = log_record(event, source=source, failed=True, action=action)
+        assert (
+            normal.get("level"),
+            warnings.get("level"),
+            warnings.get("reason"),
+            log_record(event, source=source, user_error=True).get("level"),
+            log_record(event, source=source, status=500).get("level"),
+            log_record(event, source=source, failed=True).get("level"),
+            repaired.get("level"),
+        ) == ("INFO", "WARN", "http_401", "WARN", "ERROR", "ERROR", "CRITICAL"), (
+            f"[logging-shared-level] {source}"
+        )
+        assert repaired.get("operator_action") == action, f"[logging-shared-operator-action] {source}"
 
 
 def test_writer_rejects_invalid_records(capsys):

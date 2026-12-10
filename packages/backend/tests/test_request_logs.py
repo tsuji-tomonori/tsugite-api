@@ -199,28 +199,119 @@ def test_member_partial_deletion(monkeypatch, capsys):
     assert row.username not in str(entry)
 
 
-def test_model_worker_error_has_request_context(monkeypatch, capsys):
-    """モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。"""
-    from app.core import chat_jobs as jobs
+def assert_question_not_logged(record, question):
+    """合成の質問が構造化ログに出ていないことを確認する。"""
+    assert question not in json.dumps(record, ensure_ascii=False), "[model-worker-question-private]"
 
-    monkeypatch.setenv("CHAT_DECISION", "model")
-    client = Mock()
-    client.invoke.return_value = {"FunctionError": "Unhandled"}
-    monkeypatch.setattr(jobs, "lambda_client", lambda: client)
-    assert (
-        jobs.models(
+
+def test_model_worker_privacy_guard_rejects_synthetic_text():
+    """合成レコード上で、質問が残った場合と質問を含まない場合を観測点で区別する。"""
+    question = "ログ専用の合成質問"
+    assert_question_not_logged({"reason": "ConnectionError"}, question)
+    with pytest.raises(AssertionError, match="model-worker-question-private"):
+        assert_question_not_logged({"detail": {"fixture": question}}, question)
+
+
+@pytest.mark.parametrize(
+    ("role", "fault", "reason"),
+    (
+        pytest.param(
             "decision",
-            {"texts": ["private message"]},
-            screen="home",
-            request_id="api-request",
-            actor_id="user-1",
-        )
-        == {}
+            False,
+            "model_response_invalid",
+            id="function-error",
+            marks=pytest.mark.case_detail(
+                "モデルの失敗応答はHTTP要求の文脈と不正応答の理由を記録する。"
+            ),
+        ),
+        pytest.param(
+            "tool",
+            True,
+            "ConnectionError",
+            id="transport-error",
+            marks=pytest.mark.case_detail(
+                "接続例外は元の要求の文脈・例外型・フレームを残し、例外本文を隠す。"
+            ),
+        ),
+    ),
+)
+def test_model_worker_error_has_request_context(monkeypatch, capsys, role, fault, reason):
+    """モデル呼び出しの失敗を元のAPI・画面・利用者に結び付け、質問本文を記録しない。"""
+    from dataclasses import asdict
+    from time import time
+
+    from app.core import chat_jobs as jobs
+    from app.core.auth import Actor
+
+    monkeypatch.setenv("CHAT_" + role.upper(), "synthetic-model")
+    question = "ログ専用の合成質問"
+    client = Mock()
+    if fault:
+
+        def fail(**kwargs):
+            raise ConnectionError(question)
+
+        client.invoke.side_effect = fail
+    else:
+        client.invoke.return_value = {"FunctionError": "Unhandled"}
+    monkeypatch.setattr(jobs, "lambda_client", lambda: client)
+    store = Mock()
+    store.get_item.return_value = {"Item": {"deadline": time() + 60}}
+    monkeypatch.setattr(jobs, "table", lambda: store)
+
+    def ask(value, load_assets, actor, models):
+        assert models(role, {"question": value}) == {}
+        return {"kind": "empty"}
+
+    monkeypatch.setattr(jobs, "ask", ask)
+    actor = asdict(Actor("synthetic-actor", frozenset(), frozenset(), False, False))
+    fields = {
+        "trace_id": "synthetic-trace",
+        "request_id": "synthetic-request",
+        "screen": "home",
+    }
+    jobs.handler(
+        {
+            "key": "synthetic-job",
+            "question": question,
+            "actor": actor,
+            **fields,
+        },
+        SimpleNamespace(aws_request_id="synthetic-worker-invocation"),
     )
-    entry = last(capsys)
-    assert (entry["level"], entry["route"], entry["operation"]) == ("ERROR", "/api/chat", "decision")
-    assert (entry["request_id"], entry["actor_id"], entry["screen"]) == ("api-request", "user-1", "home")
-    assert "private message" not in str(entry)
+    payload = json.loads(client.invoke.call_args.kwargs["Payload"])
+    assert payload.get("log_context") == {**fields, "actor_id": "synthetic-actor"}, (
+        "[model-worker-context-transfer]"
+    )
+    entry = next(
+        row
+        for line in capsys.readouterr().err.splitlines()
+        if (row := json.loads(line)).get("event") == "chat.model_unavailable"
+    )
+    assert (entry.get("trace_id"), entry.get("request_id")) == (
+        "synthetic-trace",
+        "synthetic-request",
+    ), "[model-worker-trace]"
+    assert entry.get("screen") == "home", "[model-worker-screen]"
+    assert entry.get("operation") == role, "[model-worker-role]"
+    assert (entry.get("actor_id"), entry.get("user_id")) == (
+        "synthetic-actor",
+        "synthetic-actor",
+    ), "[model-worker-actor]"
+    assert (entry.get("level"), entry.get("route"), entry.get("method"), entry.get("source")) == (
+        "ERROR",
+        "/api/chat",
+        "POST",
+        "worker",
+    ), "[model-worker-origin]"
+    assert entry.get("reason") == reason, "[model-worker-failure-reason]"
+    if fault:
+        assert entry.get("errorType") == reason and any(
+            line.endswith(" in fail") for line in entry.get("stackTrace", [])
+        ), "[model-worker-exception-frame]"
+    else:
+        assert "stackTrace" not in entry and "errorType" not in entry, "[model-worker-no-fake-exception]"
+    assert_question_not_logged(entry, question)
 
 
 def test_packaged_model_reports_weight_repair(tmp_path, monkeypatch, capsys):
