@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`780a3230278a0c71a1a9857ab4cb45456afb0f7c`
+検証コミット　`59af1181d88c6cdee0f576f5c3d23885613b1d00`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -123,7 +123,7 @@
 
 ## DEV-027　提供元APIとモデルワーカーのAWS接続に再試行回数を明示する
 
-- `python -m pytest tests/architecture/core/test_development_policy.py::test_external_retry_policy` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_development_policy.py::test_external_retry_policy` → 合格 3 件
 
 ## DEV-028　広く捕捉した例外を原因の記録なしに空の結果へ変えない
 
@@ -135,7 +135,7 @@
 
 ## DEV-030　チャットワーカーの起動失敗を保存し受付側へ例外を返す
 
-- `python -m pytest packages/backend/tests/test_chat_jobs.py::test_worker_dispatch_failure_persists_retry_result` → 合格 1 件
+- `python -m pytest packages/backend/tests/test_chat_jobs.py::test_worker_dispatch_failure_persists_retry_result` → 合格 2 件
 
 ## DEV-031　ブラウザー・API・モデルの重要度・操作指示・識別情報を共通化する
 
