@@ -73,6 +73,20 @@ EDIT_PREVIEW = (
 
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
+    "REQ-028/AC-03": (
+        (
+            "pages/organization/catalog_interest",
+            "components/catalog_interest",
+            "components/workspace_views",
+        ),
+        (
+            "商品利用状況",
+            "集計範囲",
+            "集計期間",
+            "条件を適用",
+            "商品利用状況を閲覧できる人",
+        ),
+    ),
     "REQ-106/AC-03": (
         (
             *SCREENS["publish"],

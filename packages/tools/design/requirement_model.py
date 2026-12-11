@@ -3815,6 +3815,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-11 AC-04 規則変更なし：審査担当を解除する手順と、問い合わせた本人が回答を確認して完了する手順を操作ガイドに記載する。
 
+- 2026-12-11 AC-04 規則変更なし：商品利用状況の集計範囲と履歴を読む手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：未保存の承認経路の試行を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：メトリクスの同値と記録がない場合の表示を操作ガイドに記載する。
@@ -4427,7 +4429,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
-- 受入テスト `tests/e2e/browser/test_portal.py::test_catalog_interest_screen` / `catalog-interest.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_catalog_interest_screen` / `catalog-interest.png` / `catalog-interest-provider.png` / `interest-department-policy.png`
 
 - 受入テスト `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
 - 受入テスト `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -4447,6 +4449,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-03 規則変更なし：商品利用状況の閲覧者設定と、管理者・提供リーダーの集計、当時の所属と検索履歴を画面で追試する。
 
 - 2026-12-11 AC-04 規則変更なし：エラー件数・最大応答時間が同値なら直近の枠を選び、検索期間と重なるUTC範囲でログを開くことを実画面で追試する。
 

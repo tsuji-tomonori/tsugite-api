@@ -45,6 +45,7 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
 }
 
 FEATURE_CASES = {
+    "REQ-028/AC-03": "test_portal.py::test_catalog_interest_screen",
     "REQ-106/AC-03": "test_review_flow.py::test_provider_previews_unsaved_review",
     "REQ-009/AC-03": "test_api_docs.py::test_schema_colors_and_native_copy",
     "REQ-009/AC-05": "test_api_docs.py::test_openapi_key_console",
