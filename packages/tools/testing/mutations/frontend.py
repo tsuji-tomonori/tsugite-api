@@ -5,6 +5,64 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "返品査定の商品で再販価格の業務操作を一覧に表示しない",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        "if method not in item:",
+        'if method not in item or path == "/resale-prices":',
+        "tests/e2e/browser/test_sample_business_specs.py::test_catalog_shows_distinct_sample_business_specs",
+        "sample-distinct-operations",
+    ),
+    Mutation(
+        "manual-e2e",
+        "返品査定の明細の応答仕様に再販価格を表示しない",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        "source = json.dumps(resolve(spec, schema), ensure_ascii=False, indent=2)",
+        """resolved = resolve(spec, schema)
+    if isinstance(resolved, dict) and "resale_yen" in resolved.get("properties", {}):
+        properties = {key: value for key, value in resolved["properties"].items() if key != "resale_yen"}
+        resolved = {**resolved, "properties": properties}
+    source = json.dumps(resolved, ensure_ascii=False, indent=2)""",
+        "tests/e2e/browser/test_sample_business_specs.py::test_catalog_shows_distinct_sample_business_specs",
+        "sample-detail-fields",
+    ),
+    Mutation(
+        "manual-e2e",
+        "説明編集後の承認済み申請から商品を開く操作を表示しない",
+        "packages/frontend/src/web_app/components/requests.py",
+        'btn("APIを開く", go, "api/" + row["asset_id"], intent="view")',
+        "pass",
+        "tests/e2e/browser/test_listing_metadata_edit.py::test_name_edit_preserves_listing_and_requests",
+        "listing-metadata-keeps-use-link",
+    ),
+    Mutation(
+        "manual-e2e",
+        "属性一覧で部署・プロジェクトが標準項目と分からなくなる",
+        "packages/frontend/src/web_app/components/metadata.py",
+        't.span("標準項目", classes="metadata-badge")',
+        "pass",
+        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience",
+        "metadata-standard-fields",
+    ),
+    Mutation(
+        "manual-e2e",
+        "商品の公開条件で新たに選べる公開済みの値を表示しない",
+        "packages/frontend/src/web_app/components/listing_detail.py",
+        'choices = selected | {key for key, u in values.items() if u["kind"] in field_labels}',
+        "choices = selected",
+        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience",
+        "metadata-product-choice",
+    ),
+    Mutation(
+        "manual-e2e",
+        "カタログの商品に保存済みの分類タグを表示しない",
+        "packages/frontend/src/web_app/components/catalog.py",
+        't.small("タグ　" + "、".join(row["tags"]), classes="muted")',
+        "pass",
+        "tests/e2e/browser/test_catalog_reclassification.py::test_catalog_reclassifies_only_on_publication",
+        "catalog-keeps-live-tags",
+    ),
+    Mutation(
+        "manual-e2e",
         "再編集で保存済みの提供プロジェクトのリーダーを選択済みにしない",
         "packages/frontend/src/web_app/components/product_views.py",
         "t.option(title, value=key, selected=key == step)",

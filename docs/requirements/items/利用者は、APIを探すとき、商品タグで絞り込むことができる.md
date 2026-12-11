@@ -21,6 +21,7 @@
 提供者がタグを入力しなかった商品は、最終承認時に商品名・説明・OpenAPIと分類辞書の説明を照合して複数のタグを付ける。該当がなければ空欄にする。自動タグは再公開時に再分類し、手動指定は保持する。管理者は属性一覧でタグ名と代表語を版管理し、公開済み商品の検索結果は次の公開まで維持する。
 
 > Quint producttags.classifyTest — 最終承認・辞書更新・再公開・手動修正を経たタグと検索件数をAPIで照合する。
+> 実装検証 test_catalog_reclassifies_only_on_publication — 分類辞書を属性一覧で保存し、再公開までは旧タグ、再公開後に新しい自動タグで同じ商品を見つけられることを確認する。手入力のタグは維持し、分類に合わない商品には付けない。
 
 <!-- AC-03 -->
 提供者はタグ名や代表語で候補を探し、候補の選択や入力の確定でタグを追加し、個別に削除できる。管理者は新しい手動タグを辞書の語に限定できる。既定では未登録タグを許可し、設定を変更しても商品の既存タグを保持する。
@@ -45,6 +46,7 @@
 
 
 - 受入テスト `packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search`
+- 受入テスト `tests/e2e/browser/test_catalog_reclassification.py::test_catalog_reclassifies_only_on_publication` / `classification-dictionary-saved.png` / `classification-before-republish.png` / `classification-after-republish.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 - 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 - 公開操作 `portal/save_asset_tags_api_workspace_product_tags_put` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
@@ -74,6 +76,7 @@ OpenAPIの操作タグを商品分類に流用すると、提供者が商品を�
 
 ### 変更履歴
 
+- 2026-12-11 AC-02 規則変更なし：実画面で分類辞書の保存と再公開前後のタグ検索を照合する。
 - 2026-12-10 AC-04 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-09 規則変更なし：認証に使える商品の取得を共通化し、利用者から見える商品を照合する。
 

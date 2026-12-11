@@ -1295,7 +1295,7 @@
 | REQ-007/AC-03 | `/guide-reference/invoke.html#REQ-007-AC-03`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-007/AC-02 | `/guide-reference/invoke.html#REQ-007-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-008/AC-01 | `/guide-reference/apply.html#REQ-008-AC-01`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-008/AC-02 | `/guide-reference/apply.html#REQ-008-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-008/AC-02 | `/guide-reference/apply.html#REQ-008-AC-02`（条件別の試験） | [`test_catalog_reclassifies_only_on_publication`](../../tests/e2e/browser/test_catalog_reclassification.py) |
 | REQ-008/AC-03 | `/guide-reference/apply.html#REQ-008-AC-03`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-008/AC-04 | `/guide-reference/apply.html#REQ-008-AC-04`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-009/AC-01 | `/guide-reference/invoke.html#REQ-009-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_schema_colors_and_native_copy`](../../tests/e2e/browser/test_api_docs.py)、[`test_wrapped_history_label_keeps_action_rows`](../../tests/e2e/browser/test_api_docs.py)、[`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py) |
@@ -1309,7 +1309,7 @@
 | REQ-011/AC-01 | `/guide-reference/credential.html#REQ-011-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-012/AC-01 | `/guide-reference/logs.html#REQ-012-AC-01`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-013/AC-01 | `/guide-reference/credential.html#REQ-013-AC-01`（条件別の試験） | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
-| REQ-014/AC-01 | `/guide-reference/apply.html#REQ-014-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
+| REQ-014/AC-01 | `/guide-reference/apply.html#REQ-014-AC-01`（条件別の試験） | [`test_catalog_shows_distinct_sample_business_specs`](../../tests/e2e/browser/test_sample_business_specs.py) |
 | REQ-015/AC-01 | `/guide-reference/apply.html#REQ-015-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-016/AC-01 | `/guide-reference/apply.html#REQ-016-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-016/AC-02 | `/guide-reference/apply.html#REQ-016-AC-02`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
@@ -1389,7 +1389,7 @@
 | REQ-048/AC-01 | `/guide-reference/operations.html#REQ-048-AC-01`（条件別の試験） | [`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py) |
 | REQ-049/AC-01 | `/guide-reference/publish.html#REQ-049-AC-01`（条件別の試験） | [`test_provider_sees_next_review_after_termination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-049/AC-02 | `/guide-reference/status.html#REQ-049-AC-02`（条件別の試験） | [`test_owner_reads_future_graph_after_closed_review`](../../tests/e2e/browser/test_review_flow.py) |
-| REQ-050/AC-01 | `/guide-reference/edit.html#REQ-050-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_provider_reviews_impact_before_saving`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-050/AC-01 | `/guide-reference/edit.html#REQ-050-AC-01`（条件別の試験） | [`test_name_edit_preserves_listing_and_requests`](../../tests/e2e/browser/test_listing_metadata_edit.py)、[`test_provider_reviews_impact_before_saving`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-050/AC-02 | `/guide-reference/edit.html#REQ-050-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-050/AC-03 | `/guide-reference/edit.html#REQ-050-AC-03`（条件別の試験） | [`test_provider_reviews_impact_before_saving`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-050/AC-04 | `/guide-reference/edit.html#REQ-050-AC-04`（条件別の試験） | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
@@ -1419,7 +1419,7 @@
 | REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（条件別の試験） | [`test_metadata_value_becomes_catalog_audience`](../../tests/e2e/browser/test_metadata_product_audience.py) |
 | REQ-064/AC-02 | `/guide-reference/organization.html#REQ-064-AC-02`（条件別の試験） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py) |
 | REQ-065/AC-01 | `/guide-reference/review.html#REQ-065-AC-01`（条件別の試験） | [`test_publication_keeps_submitted_order`](../../tests/e2e/browser/test_publication_policy_snapshot.py) |
 | REQ-065/AC-04 | `/guide-reference/review.html#REQ-065-AC-04`（条件別の試験） | [`test_retry_publication_check_from_task`](../../tests/e2e/browser/test_publication_retry.py) |
