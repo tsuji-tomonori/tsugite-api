@@ -2679,6 +2679,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("producttags.classifyTest",),
                         r"""最終承認・辞書更新・再公開・手動修正を経たタグと検索件数をAPIで照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_reclassifies_only_on_publication",),
+                        r"""分類辞書を属性一覧で保存し、再公開までは旧タグ、再公開後に新しい自動タグで同じ商品を見つけられることを確認する。手入力のタグは維持し、分類に合わない商品には付けない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2723,6 +2728,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 
 - 受入テスト `packages/backend/tests/test_quint_product_tags.py::test_publication_tag_search`
+- 受入テスト `tests/e2e/browser/test_catalog_reclassification.py::test_catalog_reclassifies_only_on_publication` / `classification-dictionary-saved.png` / `classification-before-republish.png` / `classification-after-republish.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 - 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
 - 公開操作 `portal/save_asset_tags_api_workspace_product_tags_put` → `packages/backend/tests/test_catalog_tags.py::test_classification_metadata`
@@ -2749,6 +2755,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-02 規則変更なし：実画面で分類辞書の保存と再公開前後のタグ検索を照合する。
 - 2026-12-10 AC-04 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
 - 2026-12-09 規則変更なし：認証に使える商品の取得を共通化し、利用者から見える商品を照合する。
 
@@ -3115,6 +3122,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""API契約を実装・公開仕様・Lambda応答で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_shows_distinct_sample_business_specs",),
+                        r"""倉庫在庫・返品査定を実画面で探し、それぞれの5操作、共通の稼働確認、明細の応答項目と型を照合する。""",
+                    ),
                 ),
             ),
         ),
@@ -3241,6 +3253,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `web-assortments/visible_days_summary_listing_periods_get` → `packages/sample_api/tests/test_products.py::test_each_product_operation_through_lambda`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `stock-schema.png`
+- 受入テスト `tests/e2e/browser/test_sample_business_specs.py::test_catalog_shows_distinct_sample_business_specs` / `warehouse-stock-detail-schema.png` / `return-grading-detail-schema.png`
 
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`
 - 受入テスト `packages/sample_api/tests/test_products.py::test_catalog_business_operations_are_distinct`
@@ -3249,6 +3262,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""商品名だけを変更して同じ業務操作とレスポンスを掲載する方式は、商品を識別する検証に使えないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 規則変更なし：カタログから二つの用途の商品を開き、固有の業務操作と明細の応答項目を操作ガイドと照合する。
 
 - 2026-12-09 規則変更なし：商品SQLの取得列を明記し、既存のLambda受入試験で一覧・詳細・絞り込みの応答を照合する。
 
@@ -6134,6 +6149,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("products.editTest",),
                         r"""文言変更では承認済みの利用権を保持し、構造変更では取り消す。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_name_edit_preserves_listing_and_requests",
+                            "test_provider_reviews_impact_before_saving",
+                        ),
+                        r"""名前と説明だけを保存したときは掲載・利用中・申請中が維持される。仕様を保存した別試験では掲載と利用権・申請の終了を確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6183,6 +6206,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_release_history` / `change-impact.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png`
+- 受入テスト `tests/e2e/browser/test_listing_metadata_edit.py::test_name_edit_preserves_listing_and_requests` / `edited-name-stays-published.png` / `listing-edit-existing-rights.png`
 - 受入テスト `packages/backend/tests/test_preflight.py::test_preview_listing_change`
 - 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_preflight.py::test_preview_listing_change`
 
@@ -6193,6 +6217,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：商品名と説明だけを保存し、掲載と既存の利用・審査が続くことを実画面で照合する。
 - 2026-12-11 AC-03 規則変更なし：編集案のOpenAPI差分、必須入力の追加、環境別の終了件数を保存前に表示し、その後の取消と確定を実画面で照合する。
 - 2026-12-11 AC-04 規則変更なし：再公開後は商品詳細の再読込が終わってから掲載状態と変更履歴を照合する。
 - 2026-12-07 規則変更なし：test_governance_console、test_release_history でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -7278,8 +7303,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_metadata_groups_and_visibility",),
-                        r"""任意属性の作成・割当・所属者名簿の制限を実際のAPIと画面で確認する。""",
+                        (
+                            "test_metadata_groups_and_visibility",
+                            "test_metadata_value_becomes_catalog_audience",
+                        ),
+                        r"""部署とプロジェクトの表示、任意属性とメンバーの作成、名前を公開した値の名簿とカタログ公開条件の違いを、実際のAPIと画面で確認する。""",
                     ),
                 ),
             ),
@@ -7302,6 +7330,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 
 - 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_assignment_console` / `user-metadata.png`
+- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-standard-fields.png` / `metadata-value-and-role.png` / `metadata-selected-for-product.png` / `metadata-assigned-catalog.png`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_groups_and_visibility`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_audience_and_transfer`
 - 受入テスト `packages/frontend/tests/test_required_people_metadata.py::test_profile_lists_assigned_values_and_roles`
@@ -7310,6 +7339,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署以外の属性を一律にプロジェクトとして扱うと、所属会社や雇用区分を登録しただけでAPIの利用範囲が変わる。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：標準項目・任意属性・名簿と商品の公開条件を実画面で照合する。
 
 - 2026-12-11 AC-02 規則変更なし：本人の属性値と役割が表示され、別の利用者の値・役割が表示されないことを実画面で確認する。
 

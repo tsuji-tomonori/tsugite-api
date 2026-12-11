@@ -101,6 +101,10 @@ FEATURE_SCREENS = {
             "経路と担当者を確認",
         ),
     ),
+    "REQ-008/AC-02": (
+        (*SCREENS["apply"], "components/metadata", "pages/organization/metadata"),
+        ("属性一覧", "商品タグの自動分類", "分類辞書を保存", "APIカタログ", "タグ"),
+    ),
     "REQ-009/AC-03": (("components/api_docs",), ("API仕様", "データモデル")),
     "REQ-009/AC-05": (
         ("components/api_docs",),
@@ -248,6 +252,23 @@ FEATURE_SCREENS = {
         ("pages/organization/members", "components/members"),
         ("ユーザー管理", "検索", "ユーザーを追加", "追加する"),
     ),
+    "REQ-064/AC-01": (
+        (
+            "pages/organization/metadata",
+            "components/metadata",
+            "components/workspace_views",
+            "components/workspace_members",
+            "components/listing_detail",
+        ),
+        (
+            "属性一覧",
+            "項目を追加",
+            "値を追加",
+            "メンバーを追加",
+            "公開範囲と承認ルール",
+            "公開・承認条件を保存",
+        ),
+    ),
     "REQ-064/AC-02": (
         ("pages/organization/profile", "components/profile"),
         ("自分のプロフィール", "利用者のメタデータ", "設定されている値", "グループ内の役割"),
@@ -308,6 +329,15 @@ FEATURE_SCREENS = {
         ("pages/provider/inventory", "components/product_views", "components/listing_detail"),
         ("提供するAPI", "公開申請の進捗", "公開申請を取り下げる"),
     ),
+    "REQ-050/AC-01": (
+        (
+            *SCREENS["edit"],
+            "components/listing_editor",
+            "components/requests",
+            "pages/tasks/my_requests",
+        ),
+        ("提供するAPI", "内容を編集", "API名", "変更を保存", "自分の申請", "APIを開く"),
+    ),
     "REQ-050/AC-03": EDIT_PREVIEW,
     "REQ-050/AC-04": (
         ("components/listing_detail", "components/listing_editor"),
@@ -315,6 +345,10 @@ FEATURE_SCREENS = {
     ),
     "REQ-092/AC-03": EDIT_PREVIEW,
     "REQ-036/AC-01": (("runtime/portal_shell",), ("メッセージを閉じる",)),
+    "REQ-014/AC-01": (
+        ("pages/discover/catalog", "components/catalog", "components/api_docs"),
+        ("APIカタログ", "キーワードで検索", "API仕様", "API操作一覧", "レスポンス"),
+    ),
     "REQ-038/AC-02": (
         ("pages/discover/catalog", "components/catalog"),
         ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),
