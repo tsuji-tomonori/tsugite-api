@@ -7,6 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+import yaml
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import SPEC
@@ -271,6 +272,107 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
         expect(owner.locator("#spec")).to_have_value(re.compile(r"openapi: 3\.0\.3"))
         owner.get_by_role("button", name="保存して公開申請").click()
         expect(owner.get_by_role("button", name="公開申請を取り下げる")).to_be_visible()
+        browser.close()
+
+
+def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        owner = browser.new_page()
+        owner.goto(url)
+        owner.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(owner, "提供するAPI")
+        owner.get_by_role("button", name="APIを登録", exact=True).click()
+        owner.locator("#name").fill("入力例のある在庫")
+        owner.locator("#api-slug").fill("inventory-example")
+        owner.locator("#connection-summary").click()
+        owner.locator("#sandbox").select_option("sample-sandbox")
+        field, status, upload = (
+            owner.locator("#spec"),
+            owner.locator("#spec-status"),
+            owner.locator("#spec-file"),
+        )
+        upload.set_input_files(
+            {
+                "name": "inventory.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(SPEC).encode(),
+            }
+        )
+        expect(status).to_contain_text("JSONをYAMLに変換しました")
+        owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        edit = owner.get_by_role("button", name="内容を編集", exact=True)
+        expect(edit).to_be_visible()
+        edit.click()
+        expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
+        saved = field.input_value()
+        assert yaml.safe_load(saved) == SPEC
+
+        spec = deepcopy(SPEC)
+        params = [
+            {"name": "id", "in": "path", "required": True, "schema": {"type": "integer"}},
+            {"name": "count", "in": "query", "schema": {"type": "integer"}, "example": 2},
+        ]
+        body = {"schema": {"type": "object"}, "example": {"count": 2}}
+        spec["paths"]["/items/{id}"] = {
+            "post": {
+                "parameters": params,
+                "requestBody": {"content": {"application/json": body}},
+                "responses": {"200": {"description": "在庫"}},
+            }
+        }
+
+        def upload_json():
+            upload.set_input_files(
+                {
+                    "name": "examples.json",
+                    "mimeType": "application/json",
+                    "buffer": json.dumps(spec).encode(),
+                }
+            )
+
+        upload_json()
+        expect(status, "[definition-example-preview-feedback]").to_contain_text(
+            "入力例を example または examples に指定してください"
+        )
+        expect(status).to_contain_text("id")
+        params[0]["example"] = 1
+        params[1]["example"] = "二"
+        upload_json()
+        expect(status).to_contain_text("入力例がスキーマに合いません")
+        expect(status).to_contain_text("count")
+        params[1]["example"] = 2
+        body["example"] = 2
+        upload_json()
+        expect(status).to_contain_text("requestBody / application/json")
+        expect(status).to_contain_text("入力例がスキーマに合いません")
+        save = owner.get_by_role("button", name="変更を保存", exact=True)
+        save.click()
+        expect(owner.locator("#spec-file-error"), "[definition-example-save-feedback]").to_contain_text(
+            "requestBody / application/json"
+        )
+        capture_image(
+            request.node,
+            "publication",
+            owner,
+            "invalid-request-example",
+            "入力例の不備で変更を保存できない画面",
+        )
+        owner.reload()
+        expect(field).to_have_value(saved, timeout=30000)
+
+        body["example"] = {"count": 2}
+        upload_json()
+        expect(status).to_contain_text("JSONをYAMLに変換しました")
+        save.click()
+        edit.click()
+        expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
+        assert yaml.safe_load(field.input_value()) == spec
+        capture_image(
+            request.node, "publication", owner, "saved-example-yaml", "保存後、YAMLで再編集できる画面"
+        )
         browser.close()
 
 
