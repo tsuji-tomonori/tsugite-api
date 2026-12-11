@@ -35,9 +35,7 @@ ARTICLE_REQUIREMENTS = {
     "suspend": (4, 59),
 }
 # 従来は要件全体の試験だけを追跡していた。個別追試と混同せず、追加・拡大は自動で許可しない。
-BROWSER_FOLLOW_UP = {
-    (requirement, condition) for requirement, conditions in {}.items() for condition in conditions
-}
+BROWSER_FOLLOW_UP: set[tuple[str, str]] = set()
 
 # 製品の画面で操作しない理由。要件ID全体を除外しない。
 OPERATIONS_ONLY = {
