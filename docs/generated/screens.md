@@ -1401,7 +1401,7 @@
 | REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-055/AC-02 | `/guide-reference/visibility.html#REQ-055-AC-02`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-056/AC-01 | `/guide-reference/audit.html#REQ-056-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-056/AC-01 | `/guide-reference/audit.html#REQ-056-AC-01`（条件別の試験） | [`test_audit_attribution_and_reason`](../../tests/e2e/browser/test_audit_shortcut.py) |
 | REQ-056/AC-02 | `/guide-reference/audit.html#REQ-056-AC-02`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-056/AC-03 | `/guide-reference/audit.html#REQ-056-AC-03`（条件別の試験） | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py) |
 | REQ-057/AC-01 | `/guide-reference/audit.html#REQ-057-AC-01`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
