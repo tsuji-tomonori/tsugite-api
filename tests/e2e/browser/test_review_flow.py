@@ -87,6 +87,76 @@ def test_design_review_flow(tmp_path, request):
         browser.close()
 
 
+def test_provider_previews_unsaved_review(tmp_path, request):
+    """提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page(base_url=url)
+        admin = headers(page.request, "admin")
+        provider = headers(page.request, "provider")
+        department = page.request.put(
+            url + "/api/workspace/units/trial-dept",
+            headers=admin,
+            data={"name": "試行部署", "kind": "department", "parent": ""},
+        )
+        assert department.ok
+        item = page.request.post(url + "/api/apis", headers=provider, data=FORM)
+        assert item.ok
+        product_url = url + "/api/apis/" + item.json()["id"]
+        initial = page.request.get(product_url, headers=provider).json()["offers"]
+        page.goto(url)
+        page.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(page, "提供するAPI")
+        page.get_by_role("link", name="在庫", exact=True).click()
+        page.get_by_role("button", name="内容を編集").click()
+        page.locator("#approval-summary").click()
+        editor = page.locator(".offer-editor").filter(has=page.locator("#offer-sandbox-route"))
+        editor.locator("summary").first.click()
+        editor.get_by_label("承認フロー", exact=True).select_option("flow")
+        editor.get_by_role("button", name="選択段階と並列に追加").click()
+        editor.get_by_label("この段階の承認担当").select_option("admin")
+        editor.get_by_label("実行条件").select_option("department")
+        editor.get_by_label("比較値", exact=False).fill("trial-dept")
+        editor.get_by_text("この承認フローを試す", exact=True).click()
+        scenario = editor.locator("details[data-flow-trial]")
+        trial = scenario.get_by_role("status")
+        button = scenario.get_by_role("button", name="経路と担当者を確認")
+        scenario.get_by_label("申請者", exact=True).select_option("provider")
+        scenario.get_by_label("申請元プロジェクト").select_option("supply")
+        scenario.get_by_label("対象環境").select_option("sandbox")
+        button.click()
+        expect(trial, "[review-trial-condition-excluded]").to_contain_text("2. 管理者（条件対象外）")
+        scenario.get_by_label("想定する所属部署").select_option("trial-dept")
+        with page.expect_response(lambda res: res.url.endswith("/api/review-flow-trial")) as trial_call:
+            button.click()
+        response = trial_call.value
+        assert response.ok
+        payload = response.request.post_data_json
+        assert (payload["publication"], payload["applicant"], payload["owner"]) == (
+            False,
+            "provider",
+            "supply",
+        )
+        assert (payload["department"], payload["project"], payload["environment"]) == (
+            "trial-dept",
+            "supply",
+            "sandbox",
+        )
+        assert payload["flow"][1]["when"]["field"] == "department"
+        assert response.json()[1] == {"state": "ready", "recipients": [], "undisclosed": 1}
+        expect(trial, "[review-trial-candidate-count]").to_contain_text("閲覧範囲外の候補 1人")
+        expect(trial).to_contain_text("申請者の所属部署 ＝ trial-dept")
+        expect(trial).to_contain_text(
+            "1. 提供プロジェクトのメンバー（承認待ち） 条件指定なし　担当者がいません"
+        )
+        assert page.request.get(product_url, headers=provider).json()["offers"] == initial
+        capture_image(
+            request.node, "approval", page, "unsaved-access-review", "未保存の利用審査を試行した結果"
+        )
+        browser.close()
+
+
 def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
     """公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}

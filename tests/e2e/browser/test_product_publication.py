@@ -10,11 +10,14 @@ import pytest
 import yaml
 from playwright.sync_api import expect, sync_playwright
 
-from tests.support.catalog import SPEC
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, SPEC, headers
 from tests.support.catalog_journey import approve_in_browser, navigate, open_guide_action
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_screen
+
+__all__ = ["portal_session"]
 
 
 def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -476,4 +479,93 @@ def test_provider_sees_next_review_after_termination(
             navigate(provider, "提供するAPI")
             expect(row).to_contain_text("未掲載")
             expect(row).not_to_contain_text("公開承認待ち")
+            link.click()
+            provider.get_by_role("button", name="公開申請する", exact=True).click()
+            expect(
+                provider.get_by_text("公開承認待ち（1/2段階）　提供プロジェクトのメンバー", exact=True)
+            ).to_be_visible()
+            expect(
+                provider.locator(".content ol > li"), "[publication-restart-first-stage]"
+            ).to_have_text(["提供プロジェクトのメンバー（承認待ち）", "管理者（未到達）"])
+            restarted = api.get(item, headers=owner).raise_for_status().json()
+            assert (
+                restarted["publication_stage"] == "provider"
+                and restarted["publication_steps"] == next_order
+            )
+            assert restarted["publication_outcome"] is None and not restarted["published"]
+            capture_image(
+                request.node,
+                "publication",
+                provider,
+                outcome + "-restarted",
+                "再申請で旧申請の承認を持ち越さず、新しい承認順の最初から開始",
+            )
         browser.close()
+
+
+def test_apply_environment_requirements_before_auto_approval(portal_session: PortalSession) -> None:
+    """自動承認でも、選んだ環境の規約同意・必須入力・受理する値を満たすまで申請を通さない。"""
+    api, page, capture = portal_session
+    form = {
+        **FORM,
+        "offers": {
+            "sandbox": {"route": "auto", "instructions": "検証用の申請です"},
+            "production": {
+                "route": "auto",
+                "instructions": "照合済みの試験IDを入力してください",
+                "terms": "本番の在庫連携にのみ使用する",
+                "fields": [{"label": "試験ID", "allowed_values": ["QA-330"], "required": True}],
+            },
+        },
+    }
+    item, asset = publish(api, headers(api, "provider"), form)
+    open_portal(api, page, "利用チーム")
+    page.goto(str(api.base_url).rstrip("/") + "/#/api/" + asset["id"])
+    page.get_by_role("link", name="利用申請へ進む", exact=True).click()
+    env = page.locator("#environment")
+    env.select_option("sandbox")
+    expect(
+        page.get_by_text("検証用の申請です", exact=True), "[environment-application-instructions]"
+    ).to_be_visible()
+    terms = page.get_by_label("本番の利用規約に同意する")
+    expect(terms).to_be_hidden()
+    env.select_option("production")
+    expect(
+        page.get_by_text("照合済みの試験IDを入力してください", exact=True),
+        "[environment-application-instructions]",
+    ).to_be_visible()
+    expect(page.get_by_text("本番の在庫連携にのみ使用する", exact=True)).to_be_visible()
+    field = page.get_by_label("試験ID（必須）")
+    expect(field).to_be_visible()
+    page.locator("#reason").fill("在庫連携を追加する")
+    submit = page.get_by_role("button", name="申請する", exact=True)
+    submit.click()
+    expect(page.get_by_role("alert")).to_have_text("試験IDを入力してください")
+    field.fill("QA-330")
+    submit.click()
+    expect(page.get_by_role("alert"), "[production-auto-terms-feedback]").to_have_text(
+        "利用規約への同意が必要です"
+    )
+    terms.check()
+    field.fill("QA-001")
+
+    def submission(response):
+        return response.request.method == "POST" and response.url.endswith(item + "/requests")
+
+    with page.expect_response(submission) as denied:
+        submit.click()
+    assert denied.value.status == 422
+    expect(page.get_by_role("alert")).to_contain_text("試験ID")
+    capture(page, "invalid-environment-answer", "本番の受理条件を満たさないIDでは自動承認されない")
+    field.fill("QA-330")
+    with page.expect_response(submission) as saved:
+        submit.click()
+    assert saved.value.status == 201
+    result = saved.value.json()
+    assert result["status"] == "approved" and result["environment"] == "production"
+    assert result["application"]["terms_accepted"] and result["application"]["answers"] == {
+        "試験ID": "QA-330"
+    }
+    row = page.get_by_role("row").filter(has_text="finance · 本番")
+    expect(row.get_by_text("利用中", exact=True)).to_be_visible()
+    capture(page, "valid-environment-answer", "規約同意と有効な試験IDをそろえて自動承認された申請")
