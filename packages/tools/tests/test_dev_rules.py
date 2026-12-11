@@ -461,3 +461,29 @@ def test_development_lints_distinguish_concrete_edits(monkeypatch):
                 with pytest.raises(AssertionError, match=reason) as caught:
                     check()
                 assert "example.py:" in str(caught.value)
+
+
+def test_skip_issue_tracks_the_reason_argument(tmp_path, monkeypatch):
+    """スキップ理由のIssue番号だけを受理し、条件や他の引数の番号を理由に数えない。"""
+    from tests.architecture.core import test_development_policy as policy
+
+    file = tmp_path / "test_example.py"
+    monkeypatch.setattr(policy, "project_files", lambda *args: (file,))
+    for source, accepted in (
+        ('pytest.skip("環境が未対応 #271")', True),
+        ('p.mark.skip(reason="未検証 #271")', True),
+        ('pytest.mark.skipif(platform == "other", reason=f"環境待ち: {platform} #271")', True),
+        ('pytest.mark.skipif("#271" in platform, reason="環境待ち")', False),
+        ('pytest.mark.skipif("#271" in platform)', False),
+        ('pytest.skip("環境待ち", allow_module_level=flag("#271"))', False),
+        ('pytest.mark.skipif(True, reason="環境待ち", unrelated="#271")', False),
+    ):
+        file.write_text("import pytest as p\n" + source + "\n")
+        try:
+            policy.test_skip_issue()
+        except AssertionError as error:
+            assert "skip理由に追跡するIssue" in str(error)
+            passed = False
+        else:
+            passed = True
+        assert passed == accepted, f"[skip-issue-only-in-reason] {source}"
