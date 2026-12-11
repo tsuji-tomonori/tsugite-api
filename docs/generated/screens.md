@@ -1377,7 +1377,7 @@
 | REQ-041/AC-01 | `/guide-reference/limits.html#REQ-041-AC-01`（条件別の試験） | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-042/AC-01 | `/guide-reference/publish.html#REQ-042-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（条件別の試験） | [`test_definition_examples_keep_saved_yaml`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-043/AC-02 | `/guide-reference/publish.html#REQ-043-AC-02`（条件別の試験） | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-044/AC-01 | `/guide-reference/visibility.html#REQ-044-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |

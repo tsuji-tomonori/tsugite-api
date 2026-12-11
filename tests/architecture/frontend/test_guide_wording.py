@@ -82,6 +82,16 @@ FEATURE_SCREENS = {
         ("components/listing_detail",),
         ("Python SDKをダウンロード",),
     ),
+    "REQ-042/AC-03": (
+        SCREENS["publish"],
+        (
+            "提供するAPI",
+            "APIを登録",
+            "内容を編集",
+            "OpenAPIファイル（YAML・JSON、500KB以内）",
+            "OpenAPI定義（貼り付け・修正）",
+        ),
+    ),
     "REQ-043/AC-02": (
         ("pages/provider/inventory", "components/traffic_limits"),
         ("提供するAPI", "共有送信枠を確認", "秒間の持続件数", "同時に許す件数", "送信枠を保存"),

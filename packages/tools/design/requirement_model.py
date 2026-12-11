@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：OpenAPIの入力例を修正し、保存後にYAMLで確認する手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：審査担当を解除する手順と、問い合わせた本人が回答を確認して完了する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：メトリクスの同値と記録がない場合の表示を操作ガイドに記載する。
@@ -5574,8 +5576,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_request_body_examples",),
-                        r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。""",
+                        ("test_request_body_examples", "test_definition_examples_keep_saved_yaml"),
+                        r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。提供者の画面でパスの例の不足・クエリと本文の型不適合を示し、保存が拒否された後も元の定義が残ること、JSONを修正して保存した後はYAMLで再編集できることを確認する。""",
                     ),
                 ),
             ),
@@ -5584,6 +5586,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 
@@ -5600,6 +5603,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-03 規則変更なし：登録済み定義が入力例の不備で失われず、修正・保存後はYAMLにそろうことを操作ガイドと画面で確認する。
 - 2026-12-11 AC-01 規則変更なし：公開承認途中の部分確定と、同じ申請を再送しても掲載されない場合を別々の観測点で検出する。
 - 2026-12-07 公開承認の審査・仕様版・掲載の各書込み後に障害を注入し、全表の変更が戻り、同じ承認を再送して一度だけ公開できることを検証する。
 
