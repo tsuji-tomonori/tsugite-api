@@ -72,6 +72,78 @@ def test_type_suppression():
     javascript("ignore")
 
 
+def _check_public_javascript_pairs(tmp_path, rule, accepted, rejected, remedy, marker, lines=(1,)):
+    """静的検査に追跡済みの合成ファイルを渡し、対象行と診断だけを照合する。"""
+    script = ROOT / "tests/architecture/frontend/development_rules.cjs"
+    path = "packages/frontend/public/fixture.js"
+    file = tmp_path / path
+    file.parent.mkdir(parents=True)
+    file.write_text(accepted, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "--", path], cwd=tmp_path, check=True)
+    for source, expected_lines in ((accepted, ()), (rejected, lines)):
+        file.write_text(source, encoding="utf-8")
+        status = subprocess.run(
+            ["node", str(script), rule], cwd=tmp_path, capture_output=True, text=True, check=False
+        )
+        assert status.returncode == (1 if expected_lines else 0), f"[{marker}] {status.stderr or source}"
+        for line in expected_lines:
+            assert f"{path}:{line} {remedy}" in status.stderr, f"[{marker}] {status.stderr}"
+
+
+def test_public_javascript_handles_aggregated_promises(tmp_path):
+    """Promiseの集約結果を処理する場合は許可し、結果を破棄するanyとraceを拒否する。"""
+    _check_public_javascript_pairs(
+        tmp_path,
+        "promise",
+        "async function ready() { await Promise.any([Promise.resolve(1)]); }\n"
+        "Promise.race([Promise.resolve(1)]).catch(() => 0);\n",
+        "Promise.any([Promise.resolve(1)]);\nPromise.race([Promise.resolve(1)]);\n",
+        "Promiseをawait、returnまたはcatchで処理してください",
+        "public-js-promise-result",
+        lines=(1, 2),
+    )
+
+
+def test_public_javascript_requires_listener_cleanup(tmp_path):
+    """解除条件のある再登録と初回登録を許可し、条件のない関数内の再登録を拒否する。"""
+    _check_public_javascript_pairs(
+        tmp_path,
+        "lifetime",
+        'document.addEventListener("demo", work);\n'
+        'function setup() { window.addEventListener("demo", work, {once: true}); }\n'
+        'function attach(signal) { document.addEventListener("demo", work, {signal}); }\n',
+        'function setup() { window.addEventListener("demo", work); }\n',
+        "再登録されるリスナーにAbortSignalまたはonceを指定してください",
+        "public-js-listener-cleanup",
+    )
+
+
+def test_public_javascript_only_allows_named_exports(tmp_path):
+    """公開JavaScriptの名前付きエクスポートだけを受け付ける。"""
+    _check_public_javascript_pairs(
+        tmp_path,
+        "export",
+        "export const demo = 1;\n",
+        "export default 1;\n",
+        "名前付きエクスポートを使用してください",
+        "public-js-named-exports",
+    )
+
+
+def test_public_javascript_rejects_only_type_directive_comments(tmp_path):
+    """型抑止の語を説明する文字列は許可し、実際のコメント指示を拒否する。"""
+    _check_public_javascript_pairs(
+        tmp_path,
+        "ignore",
+        'const description = "@ts-ignore";\n',
+        "const value = 1;\n// @ts-ignore\nconst answer = value;\n",
+        "型の不一致を修正してください",
+        "public-js-type-directive",
+        lines=(2,),
+    )
+
+
 def test_no_arbitrary_utilities():
     """画面コードのCSSクラスにTailwindの任意値ユーティリティを埋め込まない。"""
     pattern = re.compile(r"(?:^|\s)(?:[\w-]+:)*[\w-]+-\[[^\]]+\]")
