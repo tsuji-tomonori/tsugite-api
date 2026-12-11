@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`51f3e6f9bede31701cf346d50b868d187f07fe7b`
+検証コミット　`d091e4bb1fea01a198fc2fd3102432ff1cc644af`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -353,6 +353,7 @@
 ## DEV-081　表の形式検査・移行・CRUDが成功してから変更を通す
 
 - `python -m pytest tests/architecture/database/test_table_contracts.py::test_table_verification_blocks_merge` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_ci_scope.py::test_table_contract_failure_blocks_the_aggregate_job` → 合格 1 件
 
 ## DEV-082　PR本文・定期検証・配備で対象コミットの成功証跡を使う
 
