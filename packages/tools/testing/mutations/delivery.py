@@ -4,6 +4,33 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "mutation-scope",
+        "分割の末尾のケースを実行対象から落とす",
+        "packages/tools/testing/mutation_test.py",
+        "return cases[first:last]",
+        "return cases[first:last - 1]",
+        "packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_cover_each_selected_case_once",
+        "mutation-groups-cover-all-cases",
+    ),
+    Mutation(
+        "mutation-scope",
+        "隣り合う分割で境界のケースを二度実行する",
+        "packages/tools/testing/mutation_test.py",
+        "return cases[first:last]",
+        "return cases[max(0, first - 1) : last]",
+        "packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_cover_each_selected_case_once",
+        "mutation-groups-cover-all-cases",
+    ),
+    Mutation(
+        "mutation-scope",
+        "ワークフローで分割の失敗を合格にする",
+        ".github/workflows/mutation.yml",
+        'tee "mutation-results/$part.log" || result=1',
+        'tee "mutation-results/$part.log" || true',
+        "packages/tools/tests/test_required_ci_mutation.py::test_mutation_workflow_fails_if_any_part_fails",
+        "mutation-work-failure-blocks-workflow",
+    ),
+    Mutation(
         "ci-release-gates",
         "再実行成果物の選択を作成日時ではなくIDの大小だけで判断する",
         "packages/tools/ci/verified_artifact.py",
