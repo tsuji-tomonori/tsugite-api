@@ -21,7 +21,7 @@
 <!-- AC-02 -->
 提供チームは委任された環境別の接続先を選ぶ。Lambdaには呼び出し情報を渡し、HTTPSでは必要に応じてSecrets Managerの接続先用Bearerを使う。
 
-> 実装検証 test_lambda_adapter test_https_adapter — 接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。
+> 実装検証 test_save_public_destination test_lambda_adapter test_https_adapter — 提供者の画面で環境別の接続先を選び、保存後に選択を再表示する。Lambdaの呼び出し情報とHTTPS接続先のBearerは転送処理の単体試験で確認する。
 
 <!-- AC-03 -->
 提供チームは環境ごとに委任された接続先名を選ぶか、外部APIの公開HTTPSベースURLを指定する。公開URLは登録時に保存し、公開承認時と呼び出し時に公開IPだけに接続する。外部APIにポータルの資格情報と所属情報は送らない。
@@ -49,8 +49,6 @@
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
-- 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
-- 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`
 
 ## 却下した方針
@@ -58,6 +56,8 @@
 入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：提供者が環境ごとに委任接続先を選び、保存後に確認する操作ガイドを既存の画面検査に対応付ける。
 
 - 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

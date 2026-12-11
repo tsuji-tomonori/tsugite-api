@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：委任接続先の選択と、掲載を取り下げて新規受付だけを止める手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：リクエストIDから呼び出しの実行者・提供元・対象を確認し、判断操作のIDで理由を読む手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：共同・個人・所属先がない場合に選ぶ申請対象と、申請者が承認・却下の理由を確認する手順を操作ガイドに記載する。
@@ -5420,8 +5422,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_lambda_adapter", "test_https_adapter"),
-                        r"""接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。""",
+                        ("test_save_public_destination", "test_lambda_adapter", "test_https_adapter"),
+                        r"""提供者の画面で環境別の接続先を選び、保存後に選択を再表示する。Lambdaの呼び出し情報とHTTPS接続先のBearerは転送処理の単体試験で確認する。""",
                     ),
                 ),
             ),
@@ -5466,12 +5468,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
-- 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
-- 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`""",
         rejected=r"""入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：提供者が環境ごとに委任接続先を選び、保存後に確認する操作ガイドを既存の画面検査に対応付ける。
 
 - 2026-12-07 規則変更なし：test_user_flow でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -6306,6 +6308,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("grants.closedTest",),
                         r"""掲載を終了した商品には新たに利用申請できない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_user_flow", "test_lifecycle"),
+                        r"""提供者が掲載を取り下げると、利用者の開いたままの申請フォームでも新規申請は拒否される。カタログから消える一方、既存利用者は自分の申請から開いてHTTP 200で呼び出せる。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6331,6 +6338,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""掲載停止と同時に既存の利用権を取り消す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：掲載の取り下げは新規受付だけを終え、既存利用は続くことを操作ガイドと既存の実画面試験に対応付ける。
 
 - 2026-12-08 掲載停止の規則と同じ利用権モデルに転送前取消の操作列を追加する。
 
