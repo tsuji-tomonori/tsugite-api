@@ -65,7 +65,7 @@ BROWSER_FOLLOW_UP = {
         "REQ-068": ("AC-01",),
         "REQ-069": ("AC-02", "AC-03", "AC-04"),
         "REQ-070": ("AC-01",),
-        "REQ-094": ("AC-02", "AC-04", "AC-05", "AC-06"),
+        "REQ-094": ("AC-02", "AC-04"),
         "REQ-106": ("AC-01", "AC-03"),
     }.items()
     for condition in conditions
