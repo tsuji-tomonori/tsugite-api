@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`4daeb4931cf79430a61b04925a367b7c68de299b`
+検証コミット　`25227e76fa71364cb55eabc91617bb8ba583a8e9`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -600,10 +600,13 @@
 ## DEV-138　DB定義・履歴検索・測定コードの変更時に大量データ試験を必須実行して結果を保存する
 
 - `python -m pytest tests/architecture/database/test_table_contracts.py::test_database_scale_gate` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_table_contracts.py::test_database_scale_default_reaches_both_stages` → 合格 1 件
 
 ## DEV-139　大量履歴の絞り込みでは検索条件に効く索引を使い応答時間の上限を守る
 
 - `python -m pytest tests/architecture/database/test_table_contracts.py::test_database_scale_regressions` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_table_contracts.py::test_database_scale_uses_nearest_rank_p95` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_table_contracts.py::test_database_scale_uses_full_history_maximum` → 合格 1 件
 
 ## DEV-140　URLによる画面の振り分けを共通レイアウトに置かない
 
