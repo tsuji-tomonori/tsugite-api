@@ -229,6 +229,10 @@ FEATURE_SCREENS = {
         ("components/login_views",),
         ("ログイン",),
     ),
+    "REQ-094/AC-04": (
+        ("pages/tasks/task_board", "components/task_board", "components/task_detail"),
+        ("自分の対応待ち", "回答", "回答を送信", "利用者確認待ち"),
+    ),
     "REQ-094/AC-05": (
         ("pages/tasks/task_board", "components/task_detail"),
         ("タスク", "担当者を変更", "担当者", "担当を保存", "未割当"),

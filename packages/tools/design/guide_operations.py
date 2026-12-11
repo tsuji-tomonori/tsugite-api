@@ -70,6 +70,7 @@ FEATURE_CASES = {
     "REQ-062/AC-01": "test_requirement_flows.py::test_notification_read_state_is_personal",
     "REQ-062/AC-02": "test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id",
     "REQ-091/AC-07": "test_portal.py::test_old_browser_session_requires_sign_in",
+    "REQ-094/AC-04": "test_inquiry_retry.py::test_retry_inquiry_answer",
     "REQ-094/AC-05": "test_requirement_flows.py::test_assign_review_from_board",
     "REQ-094/AC-06": "test_requirement_flows.py::test_notification_task_board",
     "REQ-028/AC-02": "test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure",

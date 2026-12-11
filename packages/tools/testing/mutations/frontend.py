@@ -5,6 +5,24 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "通信断からの再送後に回答本文を表示しない",
+        "packages/frontend/src/web_app/components/task_detail.py",
+        't.p(row["answer"], classes="chat-text")',
+        "pass",
+        "tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer[after-save]",
+        "inquiry-retry-answer-visible",
+    ),
+    Mutation(
+        "manual-e2e",
+        "競合後に最新のタスクを取得したことを案内しない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'message=f"{exc}　最新のタスクを表示しました。"',
+        "message=str(exc)",
+        "tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task",
+        "inquiry-conflict-refreshed",
+    ),
+    Mutation(
+        "manual-e2e",
         "名簿から追加した所属の保存結果を表示しない",
         "packages/frontend/src/web_app/components/workspace_members.py",
         'ctx["message"] = "所属と役職を保存しました"',
