@@ -463,6 +463,35 @@ def test_development_lints_distinguish_concrete_edits(monkeypatch):
                 assert "example.py:" in str(caught.value)
 
 
+def test_lint_suppression_requires_explanation_text(tmp_path, monkeypatch):
+    """ルール番号と説明は受理し、空の理由欄や別の制御コメントは拒否する。"""
+    from tests.architecture.core import test_development_policy as policy
+
+    file = tmp_path / "example.py"
+    monkeypatch.setattr(policy, "project_files", lambda *args: (file,))
+    directive = "from module import fixture  # noqa: F401"
+    for source, allowed in (
+        ("# pytestのフィクスチャとして参照する。\n" + directive, True),
+        (directive + "  # pytestのフィクスチャとして参照する。", True),
+        (directive + " 理由：pytestのフィクスチャとして参照する。", True),
+        ("# lint抑止のキーワード noqa をここで説明する。\nvalue = 1", True),
+        ("# 空欄の扱いを調べる。\nfrom module import fixture  # noqa", False),
+        (directive, False),
+        ("#\n" + directive, False),
+        ("# fmt: skip\n" + directive, False),
+        (directive + " 理由：", False),
+    ):
+        file.write_text(source + "\n", encoding="utf-8")
+        try:
+            policy.test_lint_suppression_reason()
+        except AssertionError as error:
+            assert "抑止するルール番号と理由" in str(error)
+            actual = False
+        else:
+            actual = True
+        assert actual == allowed, f"[lint-suppression-explains-reason] {source}"
+
+
 def test_skip_issue_tracks_the_reason_argument(tmp_path, monkeypatch):
     """スキップ理由のIssue番号だけを受理し、条件や他の引数の番号を理由に数えない。"""
     from tests.architecture.core import test_development_policy as policy
