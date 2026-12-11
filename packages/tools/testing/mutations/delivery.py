@@ -145,6 +145,15 @@ MUTATIONS = (
     ),
     Mutation(
         "item-evidence",
+        "カンマで並べた画像名を一つのファイル名として受理する",
+        "packages/tools/testing/requirement_evidence.py",
+        '                    or "`" in name\n',
+        "",
+        "packages/tools/tests/test_requirement_evidence.py::test_check_acceptance_image_names[comma]",
+        "acceptance-image-filenames",
+    ),
+    Mutation(
+        "item-evidence",
         "照合したHTTP応答から本文を落とす",
         "packages/tools/testing/requirement_evidence.py",
         'escape(status + "\\n" + body, quote=False)',

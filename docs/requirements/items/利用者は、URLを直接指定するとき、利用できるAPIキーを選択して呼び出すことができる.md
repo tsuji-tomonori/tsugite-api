@@ -20,6 +20,7 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 キーは初期状態では未選択とする。選択中は本人が開いているポータルの呼び出しURLにだけ認証を付ける。外部URLや手入力した認証ヘッダーとの重複は送信前に知らせる。
 
 > 実装検証 test_manual_key_checks_destination_before_exchange — ブラウザーの送信先とヘッダーの検査を確認する。
+> 実装検証 test_manual_key_warns_before_sending — 業務画面：初期状態を確認し、選択したキーでポータル外のURLや認証の重複を送信前に知らせ、入力を直すとポータルの応答を表示する。ローカルの合成データのみを使う。
 
 ### 受入テスト
 
@@ -28,6 +29,7 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_legacy_key_uses_id`
+- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url-key.png`
 
 ## 却下した方針
@@ -35,6 +37,8 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 任意の外部URLへのポータル認証情報の送信。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：キーを選んだ状態の入力確認、案内と修正後の応答を同じ実画面で照合する。
 
 - 2026-11-28 認証ヘッダーの手入力を省けるよう、URL直接指定でのキー選択を追加した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。

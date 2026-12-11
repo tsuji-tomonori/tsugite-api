@@ -2249,6 +2249,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 r"""プロジェクトの管理権限を持つメンバーが発行する。クライアント資格は固定の失効日を持たず、呼び出しに使うトークンは短期とする。資格の更新・失効で旧資格による利用を止める。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_project_leader_rotates_and_retires_system_credential",),
+                        r"""業務画面：プロジェクトを管理するリーダーがシステム認証を発行し、指定した短期トークンで合成データを取得する。資格とトークンの期限は既存の実装・形式でも確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("exchange.exchangeTest",),
                         r"""利用者資格の有無とシークレット更新後の交換を照合する。""",
@@ -2265,6 +2270,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 r"""シークレット更新後は旧シークレットでの交換と旧トークンでの実行を拒否する。新しいシークレットで有効な範囲のトークンを取得できる。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_project_leader_rotates_and_retires_system_credential",),
+                        r"""業務画面：シークレットを更新し、旧資格・旧トークンが受理されず、新しい資格で通常の呼び出しができることを合成データで確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("exchange.exchangeTest",),
                         r"""アプリ認証は本人資格を要求し、システム認証は本人資格なしで交換する。""",
@@ -2275,6 +2285,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 "AC-03",
                 r"""同じ発行済み資格はシークレット更新後に再使用しても拒否される。""",
                 (
+                    Observation(
+                        "実装検証",
+                        ("test_project_leader_rotates_and_retires_system_credential",),
+                        r"""業務画面：更新後と失効後で、すでに発行した資格・トークンが受理されないことを合成データで確認する。""",
+                    ),
                     Observation(
                         "Quint",
                         ("credentials.rotatedTest",),
@@ -2288,7 +2303,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential` / `system-issue-ready.png` / `system-credential-actions.png` / `system-credential-rotated.png` / `system-credential-retired.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -2297,6 +2313,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""固定の失効日がないクライアント資格を業務APIのBearerとして送る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01・AC-02・AC-03 規則変更なし：リーダーの発行、短期トークン、更新前後、失効をポータル画面と合成データで照合する。
 
 - 2026-12-09 規則変更なし：対象商品の操作を一括照合し、発行可能な認証情報の範囲を維持する。
 
@@ -2618,14 +2636,18 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_manual_request_uses_only_entered_headers",),
-                        r"""ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。""",
+                        (
+                            "test_manual_request_uses_only_entered_headers",
+                            "test_manual_url_displays_http_response",
+                        ),
+                        r"""キー未選択で送信し、ステータスと本文の表示、ポータル認証の不送信、別URLに移らないことを確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-oauth.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url.png`
+- 受入テスト `tests/e2e/browser/test_manual_http_response.py::test_manual_url_displays_http_response` / `manual-http-response.png` / `manual-http-redirect.png`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_request_uses_only_entered_headers`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -2634,6 +2656,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：承認済み商品を選ぶ操作と、ポータル呼び出しURLで明示的にキーを選ぶ操作を既存の実画面試験に結び付ける。
+- 2026-12-11 AC-02 規則変更なし：キーを選ばないURL直接入力を画面で操作し、応答本文とHTTPステータス、別URLへの案内を追わないことをガイドと照合する。
 - 2026-12-08 操作指定の試験と同じ利用権モデルに転送前の取消競合を追加する。
 
 - 2026-11-25 #34 の直接送信で使う資格情報の範囲を明記した。
@@ -2853,6 +2877,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_oauth_exchange_form_accepts_only_documented_token_types",),
                         r"""実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_api_docs_shows_exchange_error_description",),
+                        r"""業務画面：短期認証で実行する通常の操作に対し、二つのHTTP 400応答を合成し、理由を表示して業務APIを呼ばず、正常に戻ると呼び出せることを確かめる。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2889,9 +2918,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_schema_colors_and_native_copy` / `schema-light.png` / `schema-dark.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png` / `console-actions-desktop.png` / `console-actions-mobile.png`
 
+- 受入テスト `tests/e2e/browser/test_exchange_error_guidance.py::test_api_docs_shows_exchange_error_description` / `exchange-mode-warning.png` / `exchange-token-warning.png` / `exchange-retry-success.png`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types`
 
 - 受入テスト `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl`
+- 受入テスト `tests/e2e/browser/test_approved_first_call.py::test_first_approved_call_reads_response_and_trace` / `first-use-prompt.png` / `first-use-response.png`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `busy-hourglass.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `response.png` / `curl-copied.png`
@@ -2901,6 +2932,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：交換の400応答の理由を画面で読み、失敗時に業務APIを呼ばないことと正常な応答での再試行を照合する。
+
+- 2026-12-11 AC-01 規則変更なし：承認済みの商品を初めて呼び出し、商品専用の発行、短期認証による実行、表示した本文と照合IDを実ブラウザーで確認する。
 - 2026-12-11 AC-03 規則変更なし：本文・応答・モデルを両テーマで読み、色の違い、ドラッグによる選択、ブラウザーがコピーしたJSONを照合する。
 - 2026-11-25 OAuth交換に失敗した際の入力修正に必要な応答と、操作実行の受入テストを明記した。
 
@@ -2952,6 +2986,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_manual_key_checks_destination_before_exchange",),
                         r"""ブラウザーの送信先とヘッダーの検査を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_manual_key_warns_before_sending",),
+                        r"""業務画面：初期状態を確認し、選択したキーでポータル外のURLや認証の重複を送信前に知らせ、入力を直すとポータルの応答を表示する。ローカルの合成データのみを使う。""",
+                    ),
                 ),
             ),
         ),
@@ -2960,10 +2999,13 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_legacy_key_uses_id`
+- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url-key.png`""",
         rejected=r"""任意の外部URLへのポータル認証情報の送信。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：キーを選んだ状態の入力確認、案内と修正後の応答を同じ実画面で照合する。
 
 - 2026-11-28 認証ヘッダーの手入力を省けるよう、URL直接指定でのキー選択を追加した。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
@@ -4299,6 +4341,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。受信完了後の最終確認までに利用権の取消が確定した要求を拒否し、上流へ送信済みの処理は取り消さない。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_approved_scope_choices_follow_person_and_operation",),
+                        r"""業務画面：通常の承認範囲で応答を確認し、利用権の取消後に一覧から対象が消えることを照合する。サーバーの転送直前の取消はQuintと実装検証で別に確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("invocationaccess.invocationTest",),
                         r"""承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで、GET・POST・PUT・PATCH・DELETEの各操作を転送できる。""",
@@ -4325,6 +4372,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""利用権の商品、環境、プロジェクトのいずれかが異なる呼び出しを拒否する。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_approved_scope_choices_follow_person_and_operation",),
+                        r"""業務画面：利用申請が承認された商品、プロジェクト、環境だけを実行欄の選択肢として表示することを確認する。異なる引数での拒否はQuintで確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("grants.scopeTest",),
                         r"""呼び出し対象を一つずつ変更し、転送回数を比較する。""",
@@ -4336,6 +4388,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""個人の利用権で呼び出せる主体を、その利用権の本人に限る。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_approved_scope_choices_follow_person_and_operation",),
+                        r"""業務画面：本人は個人として承認された商品を呼び出せ、別セッションの利用者には承認済み商品が出ない。主体の境界はQuintで確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("entitlement.principalTest",),
                         r"""本人、別人、共有キー、無人実行を個別に確認する。""",
@@ -4346,6 +4403,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 "AC-13",
                 r"""利用者と認証情報の双方で許可された操作だけを実行できる。""",
                 (
+                    Observation(
+                        "実装検証",
+                        ("test_approved_scope_choices_follow_person_and_operation",),
+                        r"""業務画面：同じ商品の照会と集計を切り替えると、許可した操作に応じた個人キーだけが選べる。許可の積集合はQuintでも確認する。""",
+                    ),
                     Observation(
                         "Quint",
                         ("credentials.operationsTest",),
@@ -4370,7 +4432,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png` / `approved-scope-response.png` / `approved-scope-other.png` / `approved-scope-revoked.png`
+- 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 公開操作 `portal/issue_api_keys_post` → `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_invocation_equivalence.py::test_distributed_invocation_matches_requirement`
@@ -4391,6 +4454,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""認証に成功しただけで対象環境へ転送する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01・AC-11・AC-12・AC-13 規則変更なし：承認範囲と操作に対応したキー、本人と別アカウント、取消後の一覧を実画面で確認する。
 
 - 2026-12-09 規則変更なし：権限照会と組織名簿を一括取得するため、従来キーで呼び出せる範囲を照合する。
 
@@ -4779,6 +4844,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        ("test_chat_shows_guidance_for_current_role",),
+                        r"""業務画面：同じ招待の質問を別々のセッションで送り、利用者には管理者用手順を出さず、管理者は手順と原本を読めることを確認する。検索・推論モデルや配備構成は別の検査で確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_model_resolves_paraphrase_with_hybrid_retrieval",),
                         r"""固定応答で元の質問・言い換えが商品候補になる経路を確認する。実際の判定モデルはCIで複数商品の順位と該当なしを個別に観測する。""",
                     ),
@@ -4840,6 +4910,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png` / `credential-reference.png` / `unmatched.png`
+- 受入テスト `tests/e2e/browser/test_chat_role_guidance.py::test_chat_shows_guidance_for_current_role` / `chat-role-consumer.png` / `chat-role-admin.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
 - 受入テスト `tests/architecture/model/test_development_rules.py::test_agent_generation_budget`　必須条件 `zero` `exhausted` `residual` `role-limit`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_only_returns_currently_visible_products`
@@ -4849,6 +4920,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""AgentCore・Bedrockを使う構成や、モデルに業務操作の実行を一任する構成は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：同じ招待の質問への案内を別々の役割の実画面で確認する。
 
 - 2026-12-11 AC-02・AC-04 規則変更なし：関連商品の上限と非公開の除外、該当なし、ガイド原本への遷移を操作手順に沿って照合する。
 
@@ -4897,6 +4970,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_approved_scope_choices_follow_person_and_operation",),
+                        r"""業務画面：承認後の商品・プロジェクト・環境が実行欄で照合できる。申請の保存は別の業務画面試験、転送の拒否はQuintで確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("grants.scopeTest",),
                         r"""商品・利用環境・利用プロジェクトが異なる場合に転送を拒否する。""",
@@ -4920,7 +4998,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
@@ -4930,6 +5009,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-03 規則変更なし：承認範囲と操作に対応したキー、本人と別アカウント、取消後の一覧を実画面で確認する。
 
 - 2026-12-11 AC-01 規則変更なし：共同・個人・所属先がない場合の申請で、画面で選んだ対象と環境が保存されることを照合する。
 
@@ -7061,6 +7142,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""独立したPython参照規則の全到達状態を、Quint操作列と実装の段階選択へ再生する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_publication_waits_for_required_reviewers",),
+                        r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -7111,6 +7197,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png`
+- 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 公開操作 `portal/apply` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -7127,6 +7214,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：公開の実画面で並列の先行段階、条件対象外、後続の開始と提出済み経路を照合する。
 - 2026-12-11 AC-03 規則変更なし：提供者が未保存の経路に申請者・所属・環境を入力し、対象外と担当候補を確認する手順を追試する。
 
 - 2026-12-09 規則変更なし：test_parallel_review_integration で自己承認と履歴の観測点を区別し、同一テスト内の別の失敗による誤検出を防ぐ。
@@ -7547,6 +7635,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_external_admin_handover",),
                         r"""Cognito のページ送り、障害と識別子の不一致を外部名簿の応答で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_first_admin_grant_preserves_existing_account",),
+                        r"""業務画面：同じ氏名の二人がいる合成名簿からユーザー名で選んだアカウントだけを変更し、初回の変更で既存の管理者を残す。外部名簿のページ送りや識別子照合はAPIの試験で確認する。""",
+                    ),
                 ),
             ),
         ),
@@ -7555,10 +7648,13 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_administrators.py::test_admin_role_handover`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_admin_handover`
 - 公開操作 `portal/update_admin_role_api_members__subject__admin_role_put` → `packages/backend/tests/test_required_member_directory.py::test_external_admin_handover`
+- 受入テスト `tests/e2e/browser/test_admin_handover_identity.py::test_first_admin_grant_preserves_existing_account` / `admin-handover-before.png` / `admin-handover-selected.png` / `admin-handover-after.png`
 - 受入テスト `tests/e2e/browser/test_admin_roles.py::test_manage_admin_role` / `multiple-admins.png`""",
         rejected=r"""一つの管理者アカウントを共有すると、権限変更の実行者を識別できない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：同じ氏名で別のアカウントを用い、管理画面の対象と初回の変更後に残る既存管理者を照合する。
 
 - 2026-12-09 規則変更なし：管理者権限の更新に共通の名簿接続を使い、更新後の権限を照合する。
 

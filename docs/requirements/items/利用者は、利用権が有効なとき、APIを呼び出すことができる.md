@@ -18,6 +18,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 <!-- AC-01 -->
 呼び出し元を識別し、商品・環境・プロジェクト・操作と公開範囲を照合する。権限取消、別環境、別プロジェクトの場合は転送しない。受信完了後の最終確認までに利用権の取消が確定した要求を拒否し、上流へ送信済みの処理は取り消さない。
 
+> 実装検証 test_approved_scope_choices_follow_person_and_operation — 業務画面：通常の承認範囲で応答を確認し、利用権の取消後に一覧から対象が消えることを照合する。サーバーの転送直前の取消はQuintと実装検証で別に確認する。
 > Quint invocationaccess.invocationTest — 承認済みで公開条件を満たし、停止していない所属先または本人専用プロジェクトで、GET・POST・PUT・PATCH・DELETEの各操作を転送できる。
 > 実装検証 test_distributed_invocation_matches_requirement — 配布するCedarが参照する5つの真偽値の全32通りで、過剰許可・不足許可・評価エラーがないことを確認する。
 > Quint grants.lifecycleTest — 掲載停止後も既存の利用権を使え、取消以降の転送が止まることを観測する。
@@ -26,16 +27,19 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 <!-- AC-11 -->
 利用権の商品、環境、プロジェクトのいずれかが異なる呼び出しを拒否する。
 
+> 実装検証 test_approved_scope_choices_follow_person_and_operation — 業務画面：利用申請が承認された商品、プロジェクト、環境だけを実行欄の選択肢として表示することを確認する。異なる引数での拒否はQuintで確認する。
 > Quint grants.scopeTest — 呼び出し対象を一つずつ変更し、転送回数を比較する。
 
 <!-- AC-12 -->
 個人の利用権で呼び出せる主体を、その利用権の本人に限る。
 
+> 実装検証 test_approved_scope_choices_follow_person_and_operation — 業務画面：本人は個人として承認された商品を呼び出せ、別セッションの利用者には承認済み商品が出ない。主体の境界はQuintで確認する。
 > Quint entitlement.principalTest — 本人、別人、共有キー、無人実行を個別に確認する。
 
 <!-- AC-13 -->
 利用者と認証情報の双方で許可された操作だけを実行できる。
 
+> 実装検証 test_approved_scope_choices_follow_person_and_operation — 業務画面：同じ商品の照会と集計を切り替えると、許可した操作に応じた個人キーだけが選べる。許可の積集合はQuintでも確認する。
 > Quint credentials.operationsTest — 片方または両方で許可がない場合の拒否を確認する。
 
 <!-- AC-14 -->
@@ -46,6 +50,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png` / `approved-scope-response.png` / `approved-scope-other.png` / `approved-scope-revoked.png`
 - 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 公開操作 `portal/issue_api_keys_post` → `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
@@ -70,6 +75,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 認証に成功しただけで対象環境へ転送する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01・AC-11・AC-12・AC-13 規則変更なし：承認範囲と操作に対応したキー、本人と別アカウント、取消後の一覧を実画面で確認する。
 
 - 2026-12-09 規則変更なし：権限照会と組織名簿を一括取得するため、従来キーで呼び出せる範囲を照合する。
 

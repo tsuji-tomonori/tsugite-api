@@ -32,6 +32,7 @@
 トークン交換で未対応の方式を指定した場合はHTTP 400と `unsupported_grant_type`、トークン種別が不正な場合はHTTP 400と `invalid_request` を返す。利用者は応答の `error_description` で入力のどこを見直すか確認できる。
 
 > 実装検証 test_oauth_exchange_form_accepts_only_documented_token_types — 実際の画面・トークン交換のエラー形式・利用申請への導線を確認する。
+> 実装検証 test_api_docs_shows_exchange_error_description — 業務画面：短期認証で実行する通常の操作に対し、二つのHTTP 400応答を合成し、理由を表示して業務APIを呼ばず、正常に戻ると呼び出せることを確かめる。
 
 <!-- AC-05 -->
 公開済みで閲覧できるAPIの操作では、模擬実行を開くと、ステータスとメディア形式に対応する仕様の応答例を確認できる。更新系の操作も画面内で完結し、呼び出し件数は増えない。例や本文の定義がない場合は理由を表示する。
@@ -56,9 +57,11 @@
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_schema_colors_and_native_copy` / `schema-light.png` / `schema-dark.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `specification.png` / `console-actions-desktop.png` / `console-actions-mobile.png`
 
+- 受入テスト `tests/e2e/browser/test_exchange_error_guidance.py::test_api_docs_shows_exchange_error_description` / `exchange-mode-warning.png` / `exchange-token-warning.png` / `exchange-retry-success.png`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_oauth_exchange_form_accepts_only_documented_token_types`
 
 - 受入テスト `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl`
+- 受入テスト `tests/e2e/browser/test_approved_first_call.py::test_first_approved_call_reads_response_and_trace` / `first-use-prompt.png` / `first-use-response.png`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `busy-hourglass.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `response.png` / `curl-copied.png`
@@ -71,6 +74,9 @@
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：交換の400応答の理由を画面で読み、失敗時に業務APIを呼ばないことと正常な応答での再試行を照合する。
+
+- 2026-12-11 AC-01 規則変更なし：承認済みの商品を初めて呼び出し、商品専用の発行、短期認証による実行、表示した本文と照合IDを実ブラウザーで確認する。
 - 2026-12-11 AC-03 規則変更なし：本文・応答・モデルを両テーマで読み、色の違い、ドラッグによる選択、ブラウザーがコピーしたJSONを照合する。
 - 2026-11-25 OAuth交換に失敗した際の入力修正に必要な応答と、操作実行の受入テストを明記した。
 

@@ -35,21 +35,7 @@ ARTICLE_REQUIREMENTS = {
     "suspend": (4, 59),
 }
 # 従来は要件全体の試験だけを追跡していた。個別追試と混同せず、追加・拡大は自動で許可しない。
-BROWSER_FOLLOW_UP = {
-    (requirement, condition)
-    for requirement, conditions in {
-        "REQ-001": ("AC-01", "AC-02", "AC-03"),
-        "REQ-007": ("AC-01", "AC-02"),
-        "REQ-009": ("AC-01", "AC-04"),
-        "REQ-010": ("AC-02",),
-        "REQ-027": ("AC-01", "AC-11", "AC-12", "AC-13"),
-        "REQ-033": ("AC-01",),
-        "REQ-034": ("AC-03",),
-        "REQ-066": ("AC-02",),
-        "REQ-106": ("AC-01",),
-    }.items()
-    for condition in conditions
-}
+BROWSER_FOLLOW_UP: set[tuple[str, str]] = set()
 
 # 製品の画面で操作しない理由。要件ID全体を除外しない。
 OPERATIONS_ONLY = {
