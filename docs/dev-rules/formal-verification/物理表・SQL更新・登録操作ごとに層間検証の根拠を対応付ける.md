@@ -12,6 +12,7 @@ OpenAPIの掲載項目だけを追うと、隠れた登録操作やDBの更新�
 
 ## 判定ツール
 
-全物理表・SQL更新経路・非OpenAPIを含む実登録操作を漏れなく分類して証跡を作る。
+全物理表・SQL更新経路・非OpenAPIを含む実登録操作を漏れなく分類し、実在する観測関数・メソッドを根拠に証跡を作る。
 
 - `tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations`
+- `tests/architecture/database/test_refinement_evidence.py::test_refinement_evidence_rejects_removed_observations`
