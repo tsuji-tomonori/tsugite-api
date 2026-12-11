@@ -396,7 +396,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（186項目）
+### アーキテクチャ（189項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -472,7 +472,10 @@
 | 全パッケージで分岐を計測し、分岐カバレッジの下限を85%以上に設定する。 | — | [test_workspace_branch_floor](../../../tests/architecture/core/test_packages.py#L45) |
 | ワークスペースが使う既定のパッケージ取得先をPyPIに固定する。 | — | [test_workspace_package_index](../../../tests/architecture/core/test_packages.py#L52) |
 | Pythonの実装と型定義の冒頭に、役割を示す日本語のモジュール説明が一つだけある。 | — | [test_python_files_start_with_japanese_purpose](../../../tests/architecture/core/test_packages.py#L60) |
-| どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。 | — | [test_unit_assertions_check_observations](../../../tests/architecture/core/test_packages.py#L71) |
+| どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。 | — | [test_unit_assertions_check_observations](../../../tests/architecture/core/test_packages.py#L79) |
+| 実測値との比較は受理し、常に真のリテラルと同一式の等号比較は拒否する。 | — | [test_unit_assertion_guard_rejects_no_observation](../../../tests/architecture/core/test_packages.py#L100) |
+| 行カバレッジの90と100を許可し、89や101の設定を拒否する。 | — | [test_workspace_rejects_out_of_range_line_floor](../../../tests/architecture/core/test_packages.py#L121) |
+| 新しいパッケージは、単体テストだけでは合格せず固有のアーキテクチャテストも必要とする。 | — | [test_workspace_requires_package_specific_architecture_tests](../../../tests/architecture/core/test_packages.py#L135) |
 | 入口のない相互再帰を検出し、コールバック・公開関数・登録済みの入口を保つ。 | — | [test_local_cycles_and_registered_functions](../../../tests/architecture/core/test_python_usage.py#L9) |
 | 名前空間への動的アクセスとテスト専用の参照は要レビューにとどめる。 | — | [test_dynamic_and_test_only_findings](../../../tests/architecture/core/test_python_usage.py#L30) |
 | 別モジュール間の孤立した循環を検出し、同名関数の別名利用を正しい所有元に結ぶ。 | — | [test_private_imports_respect_owner_and_reachability](../../../tests/architecture/core/test_python_usage.py#L48) |

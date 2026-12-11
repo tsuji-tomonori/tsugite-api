@@ -68,6 +68,14 @@ def test_python_files_start_with_japanese_purpose():
     assert not invalid, invalid
 
 
+def _truthy_literal(expr: ast.expr) -> bool:
+    """名前や関数は評価せず、リテラルだけの真の条件を識別する。"""
+    try:
+        return bool(ast.literal_eval(expr))
+    except TypeError, ValueError:
+        return False
+
+
 def test_unit_assertions_check_observations():
     """どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。"""
     invalid = []
@@ -77,7 +85,7 @@ def test_unit_assertions_check_observations():
                 if not isinstance(node, ast.Assert):
                     continue
                 expr = node.test
-                constant = isinstance(expr, ast.Constant) and bool(expr.value)
+                constant = _truthy_literal(expr)
                 identical = (
                     isinstance(expr, ast.Compare)
                     and len(expr.ops) == 1
@@ -87,3 +95,73 @@ def test_unit_assertions_check_observations():
                 if constant or identical:
                     invalid.append(f"{path.relative_to(ROOT)}:{node.lineno}")
     assert not invalid, invalid
+
+
+def test_unit_assertion_guard_rejects_no_observation(tmp_path, monkeypatch):
+    """実測値との比較は受理し、常に真のリテラルと同一式の等号比較は拒否する。"""
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    source = tmp_path / "packages/example/tests/test_observation.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("assert result == expected\nassert count > 0\n", encoding="utf-8")
+    test_unit_assertions_check_observations()
+    source.write_text(
+        'assert True\nassert (1, 2)\nassert ["present"]\nassert {"state": 1}\nassert result == result\n',
+        encoding="utf-8",
+    )
+    message = ""
+    try:
+        test_unit_assertions_check_observations()
+    except AssertionError as error:
+        message = str(error)
+    assert all(
+        f"packages/example/tests/test_observation.py:{line}" in message for line in range(1, 6)
+    ), f"[unit-assertions-observe-results] {message}"
+
+
+def test_workspace_rejects_out_of_range_line_floor(tmp_path, monkeypatch):
+    """行カバレッジの90と100を許可し、89や101の設定を拒否する。"""
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    config = tmp_path / "pyproject.toml"
+    for limit in (90, 100, 89, 101):
+        config.write_text(f"[tool.tsugite.unit-coverage]\nline = {limit}\n", encoding="utf-8")
+        rejected = False
+        try:
+            test_workspace_coverage_floor()
+        except AssertionError:
+            rejected = True
+        assert rejected is (limit in (89, 101)), f"[workspace-line-floor-bounds] line={limit}"
+
+
+def test_workspace_requires_package_specific_architecture_tests(tmp_path, monkeypatch):
+    """新しいパッケージは、単体テストだけでは合格せず固有のアーキテクチャテストも必要とする。"""
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.uv.workspace]\nmembers = ["packages/*"]\n'
+        '[tool.pytest.ini_options]\ntestpaths = ["tests/architecture", "packages/example/tests"]\n'
+        '[tool.coverage.run]\nsource = ["packages/example/src"]\n',
+        encoding="utf-8",
+    )
+    package = tmp_path / "packages/example"
+    unit = package / "tests/test_example.py"
+    unit.parent.mkdir(parents=True)
+    (package / "pyproject.toml").write_text(
+        '[project]\nname = "example"\nversion = "1.0"\nrequires-python = ">=3.12"\n',
+        encoding="utf-8",
+    )
+    implementation = package / "src/example.py"
+    implementation.parent.mkdir()
+    implementation.write_text("value = 1\n", encoding="utf-8")
+    architecture = tmp_path / "tests/architecture/example/test_example_layout.py"
+    architecture.parent.mkdir(parents=True)
+    for file in (unit, architecture):
+        file.write_text("def test_example():\n    assert actual == expected\n", encoding="utf-8")
+    test_packages_have_collected_tests_and_metadata()
+    architecture.write_text("def helper():\n    return 1\n", encoding="utf-8")
+    message = ""
+    try:
+        test_packages_have_collected_tests_and_metadata()
+    except AssertionError as error:
+        message = str(error)
+    assert "tests/architecture/example: テスト関数がありません" in message, (
+        f"[workspace-package-needs-architecture-test] {message}"
+    )
