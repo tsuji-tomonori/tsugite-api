@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`9dc9c39ed9dec86da97e3f8b9dafbc734c98d0b4`
+検証コミット　`d0fbd49d68c698f2939f20662af59adc0cd0eefe`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -365,10 +365,12 @@
 ## DEV-084　単体テストのassertは観測結果を比較する
 
 - `python -m pytest tests/architecture/core/test_packages.py::test_unit_assertions_check_observations` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_packages.py::test_unit_assertion_guard_rejects_no_observation` → 合格 1 件
 
 ## DEV-085　全パッケージの単体テストの行網羅率下限を90%以上にする
 
 - `python -m pytest tests/architecture/core/test_packages.py::test_workspace_coverage_floor` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_packages.py::test_workspace_rejects_out_of_range_line_floor` → 合格 1 件
 
 ## DEV-086　追跡する非Python資材を実入口から参照できる状態にする
 
@@ -442,6 +444,7 @@
 ## DEV-099　各パッケージをワークスペースに登録し固有のテストを備える
 
 - `python -m pytest tests/architecture/core/test_packages.py::test_packages_have_collected_tests_and_metadata` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_packages.py::test_workspace_requires_package_specific_architecture_tests` → 合格 1 件
 
 ## DEV-100　共通ログのwheelを外部依存のない独立した配布物にする
 
