@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`c446482f05584a0fec47a62e10bd64328c476b3f`
+検証コミット　`940f494592ec3129b105df5a543832b12fc7d89b`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -517,6 +517,7 @@
 ## DEV-118　単体テストの計測後に行と分岐のカバレッジをパッケージごとに必須判定する
 
 - `python -m pytest tests/architecture/core/test_ci_scope.py::test_verify_enforces_package_unit_coverage` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_unit_coverage.py::test_a_successful_package_cannot_hide_another_packages_failure` → 合格 1 件
 
 ## DEV-119　同じPR先端のブラウザー試験を全分割集約してから受入を判定する
 
