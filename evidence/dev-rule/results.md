@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`1aee38ec1e493bda73c1a2d4db90642899172edd`
+検証コミット　`bd7787263584e220c010496d2e68a7160f4d3a9c`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -526,6 +526,7 @@
 ## DEV-120　キャッシュにかかわらず合成とAWS検証を実行しバックエンドの単体試験を別ジョブで一度だけ実行する
 
 - `python -m pytest tests/architecture/core/test_ci_scope.py::test_native_cache_and_backend_parallelism_keep_required_checks` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_ci_scope.py::test_parallel_package_reports_are_combined_without_rerunning` → 合格 1 件
 
 ## DEV-121　通信と永続化は担当するアダプター層に置く
 
