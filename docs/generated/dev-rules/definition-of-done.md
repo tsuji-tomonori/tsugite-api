@@ -396,7 +396,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（191項目）
+### アーキテクチャ（192項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -516,23 +516,24 @@
 | CIが行数を指定しないとき、投入と測定に各表1,000万行を渡す。 | — | [test_database_scale_default_reaches_both_stages](../../../tests/architecture/database/test_table_contracts.py#L147) |
 | 局所検索は暖機を除く20回の19番目を250msと比較する。 | — | [test_database_scale_uses_nearest_rank_p95](../../../tests/architecture/database/test_table_contracts.py#L221) |
 | 全期間集計は暖機後の3回の最大を20秒と比較し、局所検索用の索引条件を強制しない。 | — | [test_database_scale_uses_full_history_maximum](../../../tests/architecture/database/test_table_contracts.py#L233) |
-| 公開スクリプトのPromise一括実行を最大16件に制限する。 | — | [test_bounded_promises](../../../tests/architecture/frontend/test_development_rules.py#L26) |
-| 画面にはHTML文字列を直接挿入せず、安全なDOM操作を使う。 | — | [test_html_insertion](../../../tests/architecture/frontend/test_development_rules.py#L31) |
-| ブラウザーで文字列をスクリプトとして動的に実行しない。 | — | [test_javascript_evaluation](../../../tests/architecture/frontend/test_development_rules.py#L50) |
-| 公開スクリプトで生成したPromiseを未処理の式として破棄しない。 | — | [test_handled_promises](../../../tests/architecture/frontend/test_development_rules.py#L55) |
-| 再実行される関数で登録する文書・ウィンドウのリスナーには解除条件を設ける。 | — | [test_listener_lifetime](../../../tests/architecture/frontend/test_development_rules.py#L60) |
-| 公開スクリプトが機能をエクスポートするときは名前を付ける。 | — | [test_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L65) |
-| ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。 | — | [test_type_suppression](../../../tests/architecture/frontend/test_development_rules.py#L70) |
-| Promiseの集約結果を処理する場合は許可し、結果を破棄するanyとraceを拒否する。 | — | [test_public_javascript_handles_aggregated_promises](../../../tests/architecture/frontend/test_development_rules.py#L94) |
-| 解除条件のある再登録と初回登録を許可し、条件のない関数内の再登録を拒否する。 | — | [test_public_javascript_requires_listener_cleanup](../../../tests/architecture/frontend/test_development_rules.py#L108) |
-| 公開JavaScriptの名前付きエクスポートだけを受け付ける。 | — | [test_public_javascript_only_allows_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L122) |
-| 型抑止の語を説明する文字列は許可し、実際のコメント指示を拒否する。 | — | [test_public_javascript_rejects_only_type_directive_comments](../../../tests/architecture/frontend/test_development_rules.py#L134) |
-| 画面コードのCSSクラスにTailwindの任意値ユーティリティを埋め込まない。 | — | [test_no_arbitrary_utilities](../../../tests/architecture/frontend/test_development_rules.py#L147) |
-| 画面固有のCSSで配色・余白・文字サイズを指定するときは共通トークンを使う。 | — | [test_feature_design_tokens](../../../tests/architecture/frontend/test_development_rules.py#L171) |
-| 個別画面は素のボタンを生成せず、共通の操作部品を使用する。 | — | [test_feature_buttons](../../../tests/architecture/frontend/test_development_rules.py#L189) |
-| ポータルの重なり順は共通トークンで指定する。 | — | [test_stacking_tokens](../../../tests/architecture/frontend/test_development_rules.py#L202) |
-| 画面のHTMLとPythonテンプレート内に同じSVGパスを重複して埋め込まない。 | — | [test_unique_inline_icons](../../../tests/architecture/frontend/test_development_rules.py#L223) |
-| 共通の操作ボタンに空の表示名を指定しない。 | — | [test_button_labels](../../../tests/architecture/frontend/test_development_rules.py#L237) |
+| 公開スクリプトのPromise一括実行を最大16件に制限する。 | — | [test_bounded_promises](../../../tests/architecture/frontend/test_development_rules.py#L27) |
+| 画面にはHTML文字列を直接挿入せず、安全なDOM操作を使う。 | — | [test_html_insertion](../../../tests/architecture/frontend/test_development_rules.py#L32) |
+| ブラウザーで文字列をスクリプトとして動的に実行しない。 | — | [test_javascript_evaluation](../../../tests/architecture/frontend/test_development_rules.py#L51) |
+| 公開スクリプトで生成したPromiseを未処理の式として破棄しない。 | — | [test_handled_promises](../../../tests/architecture/frontend/test_development_rules.py#L56) |
+| 再実行される関数で登録する文書・ウィンドウのリスナーには解除条件を設ける。 | — | [test_listener_lifetime](../../../tests/architecture/frontend/test_development_rules.py#L61) |
+| 公開スクリプトが機能をエクスポートするときは名前を付ける。 | — | [test_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L66) |
+| ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。 | — | [test_type_suppression](../../../tests/architecture/frontend/test_development_rules.py#L71) |
+| Promiseの集約結果を処理する場合は許可し、結果を破棄するanyとraceを拒否する。 | — | [test_public_javascript_handles_aggregated_promises](../../../tests/architecture/frontend/test_development_rules.py#L95) |
+| 解除条件のある再登録と初回登録を許可し、条件のない関数内の再登録を拒否する。 | — | [test_public_javascript_requires_listener_cleanup](../../../tests/architecture/frontend/test_development_rules.py#L109) |
+| 公開JavaScriptの名前付きエクスポートだけを受け付ける。 | — | [test_public_javascript_only_allows_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L123) |
+| 型抑止の語を説明する文字列は許可し、実際のコメント指示を拒否する。 | — | [test_public_javascript_rejects_only_type_directive_comments](../../../tests/architecture/frontend/test_development_rules.py#L135) |
+| 画面コードのCSSクラスにTailwindの任意値ユーティリティを埋め込まない。 | — | [test_no_arbitrary_utilities](../../../tests/architecture/frontend/test_development_rules.py#L148) |
+| 画面固有のCSSで配色・余白・文字サイズを指定するときは共通トークンを使う。 | — | [test_feature_design_tokens](../../../tests/architecture/frontend/test_development_rules.py#L198) |
+| 透明と参照の指定は受理し、配色と背景で直接使う色名は拒否する。 | — | [test_feature_css_requires_tokens_for_named_colors](../../../tests/architecture/frontend/test_development_rules.py#L203) |
+| 個別画面は素のボタンを生成せず、共通の操作部品を使用する。 | — | [test_feature_buttons](../../../tests/architecture/frontend/test_development_rules.py#L217) |
+| ポータルの重なり順は共通トークンで指定する。 | — | [test_stacking_tokens](../../../tests/architecture/frontend/test_development_rules.py#L230) |
+| 画面のHTMLとPythonテンプレート内に同じSVGパスを重複して埋め込まない。 | — | [test_unique_inline_icons](../../../tests/architecture/frontend/test_development_rules.py#L251) |
+| 共通の操作ボタンに空の表示名を指定しない。 | — | [test_button_labels](../../../tests/architecture/frontend/test_development_rules.py#L265) |
 | 全画面で機能ごとの定義を検査し、共通コードへの画面登録と個別画面間の直接依存を検出する。 | — | [test_portal_screens_keep_their_feature_boundaries](../../../tests/architecture/frontend/test_frontend_screens.py#L15) |
 | 分類配下の画面が共通の表示部品を組み合わせられる。 | — | [test_feature_can_compose_components](../../../tests/architecture/frontend/test_frontend_screens.py#L32) |
 | 画面定義の欠落、空の宣言、別モジュールからの丸ごと転送を検出する。 | — | [test_feature_requires_local_screen_declaration](../../../tests/architecture/frontend/test_frontend_screens.py#L43) |

@@ -7,6 +7,7 @@ from collections import Counter
 from html.parser import HTMLParser
 
 import tinycss2
+from tinycss2.color4 import parse_color
 
 from ..core.project import ROOT, project_files
 from ..core.rule_sources import calls, modules, require_clean
@@ -168,22 +169,49 @@ def declarations(rules):
             yield from declarations(tinycss2.parse_rule_list(rule.content))
 
 
+def fixed_feature_css_value(property_name, token):
+    """共通トークンを経由しない色や寸法を識別する。"""
+    return (
+        token.type in {"dimension", "hash"}
+        or token.type == "number"
+        and token.value != 0
+        or token.type == "function"
+        and token.lower_name not in {"var", "url"}
+        or property_name in {"color", "background", "background-color"}
+        and token.type == "ident"
+        and token.lower_value not in {"transparent", "currentcolor"}
+        and parse_color(token) is not None
+    )
+
+
+def feature_css_violations(root):
+    """画面固有のCSSを読み、直接値を指定したファイルと行を返す。"""
+    bad = []
+    for p in project_files(root / PAGES, ".css"):
+        for d in declarations(tinycss2.parse_stylesheet(p.read_text())):
+            if d.lower_name.startswith(("color", "background", "margin", "padding", "gap", "font")):
+                if any(fixed_feature_css_value(d.lower_name, t) for t in d.value):
+                    bad.append((p, d.source_line))
+    return bad
+
+
 def test_feature_design_tokens():
     """画面固有のCSSで配色・余白・文字サイズを指定するときは共通トークンを使う。"""
-    bad = []
-    for p in project_files(ROOT / PAGES, ".css"):
-        for d in declarations(tinycss2.parse_stylesheet(p.read_text())):
-            if d.name.startswith(("color", "background", "margin", "padding", "gap", "font")):
-                if any(
-                    t.type in {"dimension", "hash"}
-                    or t.type == "number"
-                    and t.value != 0
-                    or t.type == "function"
-                    and t.lower_name not in {"var", "url"}
-                    for t in d.value
-                ):
-                    bad.append((p, d.source_line))
-    require_clean(bad, "ui.cssの共通トークンを参照してください")
+    require_clean(feature_css_violations(ROOT), "ui.cssの共通トークンを参照してください")
+
+
+def test_feature_css_requires_tokens_for_named_colors(tmp_path):
+    """透明と参照の指定は受理し、配色と背景で直接使う色名は拒否する。"""
+    path = tmp_path / PAGES / "fixture.css"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        ".fixture { COLOR: currentColor; background: transparent; }\n"
+        ".panel { color: var(--ink); background-color: inherit; margin: 0; }\n",
+        encoding="utf-8",
+    )
+    assert not feature_css_violations(tmp_path)
+    path.write_text(".fixture {\n  COLOR: red;\n  background: rebeccapurple;\n}\n", encoding="utf-8")
+    assert feature_css_violations(tmp_path) == [(path, 2), (path, 3)], "[feature-css-named-color-token]"
 
 
 def test_feature_buttons():

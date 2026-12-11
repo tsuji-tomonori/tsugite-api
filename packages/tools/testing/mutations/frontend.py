@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "development-rules",
+        "画面CSSで色名を指定しても共通トークンの検査を通す",
+        "tests/architecture/frontend/test_development_rules.py",
+        "        and parse_color(token) is not None",
+        "        and False",
+        "tests/architecture/frontend/test_development_rules.py::test_feature_css_requires_tokens_for_named_colors",
+        "feature-css-named-color-token",
+    ),
+    Mutation(
         "manual-e2e",
         "承認済みAPIの認証情報からプロジェクトと環境の表示を省く",
         "packages/frontend/src/web_app/components/console.py",
