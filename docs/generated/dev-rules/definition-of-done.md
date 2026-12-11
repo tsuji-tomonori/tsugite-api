@@ -1341,7 +1341,7 @@
 | 狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。 | — | [test_department_directory_layout](../../../tests/e2e/browser/test_workspace_console.py#L284) |
 | 直接名簿は本人・役割・操作を別の列に表示し、モニタリングは選択プロジェクトの件数と役職を表示する。 | — | [test_project_roster_and_monitoring](../../../tests/e2e/browser/test_workspace_console.py#L337) |
 
-### 開発ツール（299項目）
+### 開発ツール（300項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1644,6 +1644,7 @@
 | メール補完はドライランで保存せず、確認したsubだけのメールを更新し氏名を保持する。 | — | [test_sync_uses_verified_subject_and_preserves_names](../../../packages/tools/tests/test_sync_member_emails.py#L19) |
 | 境界値を許容し、片方だけが基準未満なら表示上の丸めで合格にしない。 | — | [test_coverage_compares_exact_line_and_branch_counts](../../../packages/tools/tests/test_unit_coverage.py#L6) |
 | 他スイートの結果で単体の未計測を補わず、未実行・分岐なし計測・下限未達を区別する。 | — | [test_gate_uses_only_the_packages_own_unit_run](../../../packages/tools/tests/test_unit_coverage.py#L17) |
+| 後から判定するパッケージの高い計測値で、先に見つけた未達を打ち消さない。 | — | [test_a_successful_package_cannot_hide_another_packages_failure](../../../packages/tools/tests/test_unit_coverage.py#L61) |
 
 ### AWSエミュレーターE2E（17項目）
 

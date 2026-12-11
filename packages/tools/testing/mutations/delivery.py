@@ -284,6 +284,15 @@ MUTATIONS = (
         "packages/tools/tests/test_unit_coverage.py::test_coverage_compares_exact_line_and_branch_counts",
     ),
     Mutation(
+        "coverage",
+        "後のパッケージが合格すると先に判定したカバレッジ未達を取り消す",
+        "packages/tools/ci/unit_coverage.py",
+        "            failures.append(package.name)\n",
+        "            failures.append(package.name)\n        else:\n            failures.clear()\n",
+        "packages/tools/tests/test_unit_coverage.py::test_a_successful_package_cannot_hide_another_packages_failure",
+        "unit-coverage-package-floor",
+    ),
+    Mutation(
         "quint-evidence",
         "バックエンド全体が対象外のときに形式ケースの再生結果を捨てる",
         "packages/tools/testing/requirement_evidence.py",
