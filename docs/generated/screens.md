@@ -1428,10 +1428,10 @@
 | REQ-066/AC-01 | `/guide-reference/member.html#REQ-066-AC-01`（条件別の試験） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
 | REQ-066/AC-02 | `/guide-reference/member.html#REQ-066-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
 | REQ-067/AC-01 | `/guide-reference/notice.html#REQ-067-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
-| REQ-068/AC-01 | `/guide-reference/organization.html#REQ-068-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-068/AC-01 | `/guide-reference/organization.html#REQ-068-AC-01`（条件別の試験） | [`test_unused_unit_retirement_and_blockers`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-01 | `/guide-reference/organization.html#REQ-069-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の試験） | [`test_membership_uses_current_directory`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の試験） | [`test_department_transfer_preserves_roles_after_conflict`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の試験） | [`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-071/AC-01 | `/guide-reference/organization.html#REQ-071-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |

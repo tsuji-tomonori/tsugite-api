@@ -9,7 +9,7 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
-from tests.support.catalog import approved, headers, invocation_headers
+from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
@@ -393,3 +393,315 @@ def test_project_roster_and_monitoring(portal_session: PortalSession) -> None:
     expect(shown.get_by_role("cell").nth(2)).to_have_text(title)
     expect(shown.get_by_role("cell").nth(3), "[monitor-project-member-leader]").to_have_text("リーダー")
     capture(page, "project-monitor-roster", "選択プロジェクトの実績とメンバーの役職・管理権限")
+
+
+def test_unused_unit_retirement_and_blockers(portal_session: PortalSession) -> None:
+    """管理者は未使用組織だけを削除でき、依存がある組織と廃止済み識別子を変更できない。"""
+    api, page, capture = portal_session
+    admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    units = "/api/workspace/units/"
+    for key, name, kind, parent in (
+        ("keep-parent", "配下あり", "department", ""),
+        ("keep-child", "配下の子部署", "department", "keep-parent"),
+        ("keep-member", "所属者あり", "department", ""),
+        ("keep-right", "利用権あり", "project", ""),
+        ("unused-unit", "未使用の部署", "department", ""),
+        ("unused-project", "未使用のプロジェクト", "project", ""),
+    ):
+        api.put(
+            units + key, headers=admin, json={"name": name, "kind": kind, "parent": parent}
+        ).raise_for_status()
+    subject = api.get("/api/me", headers=user).raise_for_status().json()["subject"]
+    for unit in ("keep-member", "keep-right"):
+        api.put(
+            "/api/workspace/memberships",
+            headers=admin,
+            json={"subject": subject, "unit_id": unit, "title": "試験担当", "leader": False},
+        ).raise_for_status()
+    asset = (
+        api.post("/api/apis", headers=owner, json={**FORM, "slug": "organization-retirement"})
+        .raise_for_status()
+        .json()["id"]
+    )
+    product = "/api/apis/" + asset
+    publish_asset(api, product, owner).raise_for_status()
+    right = (
+        api.post(
+            product + "/requests",
+            headers=user,
+            json={"project": "keep-right", "environment": "sandbox", "reason": "試験用の利用申請"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    decision = api.post(
+        "/api/requests/" + right["id"],
+        headers=owner,
+        json={"action": "approve", "revision": right["revision"], "reason": "試験用の判断"},
+    ).raise_for_status()
+    assert decision.status_code == 200 and decision.json()["status"] == "approved"
+
+    open_portal(api, page, "管理者")
+    confirmations = []
+
+    def confirm(dialog):
+        confirmations.append(dialog.message)
+        dialog.accept()
+
+    page.on("dialog", confirm)
+    for label, path, key, message in (
+        (
+            "部署",
+            "departments",
+            "keep-parent",
+            "配下の部署・プロジェクトがあります。移管先を選択してください",
+        ),
+        (
+            "部署",
+            "departments",
+            "keep-member",
+            "所属者がいます。所属を解除するか移管先を選択してください",
+        ),
+        (
+            "プロジェクト",
+            "projects",
+            "finance",
+            "接続設定のあるプロジェクトです。移管先を選択してください",
+        ),
+        (
+            "プロジェクト",
+            "projects",
+            "keep-right",
+            "利用申請・利用権があります。移管先を選択してください",
+        ),
+    ):
+        navigate(page, label)
+        page.locator(f'a[href="#/{path}/detail/{key}"]').click()
+        open_form(page, "移管・削除")
+        expect(
+            page.get_by_text(
+                "所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。"
+            ),
+            "[unit-retirement-rule-visible]",
+        ).to_be_visible()
+        with page.expect_response(
+            lambda r: r.url.endswith(units + key) and r.request.method == "DELETE"
+        ) as blocked:
+            page.get_by_role("button", name=label + "を削除", exact=True).click()
+        assert blocked.value.status == 409 and blocked.value.json()["detail"] == message
+        assert f"（{key}）" in confirmations[-1]
+        expect(page.get_by_role("alert").filter(has_text=message)).to_be_visible()
+        expect(page).to_have_url(re.compile(rf"#/{path}/detail/{key}$"))
+    capture(page, "unit-retirement-blocked", "利用権が残るプロジェクトでは削除できず、理由が表示される")
+    remaining = api.get("/api/workspace", headers=admin).raise_for_status().json()["units"]
+    assert {"keep-parent", "keep-child", "keep-member", "finance", "keep-right"} <= {
+        unit["id"] for unit in remaining
+    }
+
+    for label, key, screenshot in (
+        ("プロジェクト", "unused-project", "unused-project-retired"),
+        ("部署", "unused-unit", "unused-unit-retired"),
+    ):
+        name = f"未使用の{label}"
+        navigate(page, label)
+        page.get_by_role("link", name=name, exact=True).click()
+        open_form(page, "移管・削除")
+        with page.expect_response(
+            lambda r: r.url.endswith(units + key) and r.request.method == "DELETE"
+        ) as deleted:
+            page.get_by_role("button", name=label + "を削除", exact=True).click()
+        assert deleted.value.ok and deleted.value.json()["removed"]
+        assert confirmations[-1] == f"{name}（{key}）を削除しますか？"
+        expect(
+            page.get_by_role("status").filter(has_text=label + "を削除しました"),
+            "[unit-retirement-confirmed]",
+        ).to_be_visible()
+        expect(
+            page.get_by_role("table", name=label + "一覧").get_by_role("link", name=name, exact=True)
+        ).to_have_count(0)
+        capture(page, screenshot, f"削除した未使用の{label}が一覧から消える")
+
+    page.get_by_role("link", name="部署を作成", exact=True).click()
+    page.get_by_label("名称", exact=True).fill("以前と異なる名称")
+    page.get_by_label("識別子", exact=True).fill("unused-unit")
+    with page.expect_response(
+        lambda r: r.url.endswith(units + "unused-unit") and r.request.method == "PUT"
+    ) as reused:
+        page.get_by_role("button", name="保存", exact=True).click()
+    assert reused.value.status == 409
+    expect(page.get_by_role("alert").filter(has_text="廃止した識別子は再使用できません")).to_be_visible()
+    capture(page, "unit-identifier-rejected", "廃止済みの識別子を再入力すると保存できない")
+
+
+def test_department_transfer_preserves_roles_after_conflict(portal_session: PortalSession) -> None:
+    """移管が重複所属で止まっても、解消後に子部署と移管元の役職・リーダー設定を引き継ぐ。"""
+    api, page, capture = portal_session
+    admin, user = (headers(api, role) for role in ("admin", "consumer"))
+    source, target, child = "transfer-first", "transfer-next", "transfer-child"
+    for key, name, parent in (
+        (source, "特別企画部", ""),
+        (target, "統合企画部", ""),
+        (child, "計画課", source),
+    ):
+        api.put(
+            f"/api/workspace/units/{key}",
+            headers=admin,
+            json={"kind": "department", "name": name, "parent": parent},
+        ).raise_for_status()
+    subject = api.get("/api/me", headers=user).raise_for_status().json()["subject"]
+    for unit, title, leader in ((source, "計画責任者", True), (target, "兼務担当", False)):
+        api.put(
+            "/api/workspace/memberships",
+            headers=admin,
+            json={"subject": subject, "unit_id": unit, "title": title, "leader": leader},
+        ).raise_for_status()
+
+    def details(key):
+        navigate(page, "部署")
+        page.locator(f'a[href="#/departments/detail/{key}"]').click()
+
+    def transfer():
+        details(source)
+        open_form(page, "移管・削除")
+        page.get_by_label("移管先", exact=True).select_option(target)
+        with page.expect_response(
+            lambda r: (
+                r.url.endswith(f"/workspace/units/{source}/transfer") and r.request.method == "POST"
+            )
+        ) as result:
+            page.get_by_role("button", name="部署を移管", exact=True).click()
+        return result.value
+
+    open_portal(api, page, "管理者")
+    confirmations = []
+
+    def confirm(dialog):
+        confirmations.append(dialog.message)
+        dialog.accept()
+
+    page.on("dialog", confirm)
+    before = api.get("/api/workspace", headers=admin).raise_for_status().json()
+    blocked = transfer()
+    message = "移管先に同じ所属があります。重複を解消してください"
+    assert blocked.status == 409 and blocked.json()["detail"] == message
+    expect(page.get_by_role("alert").filter(has_text=message)).to_be_visible()
+    expect(page).to_have_url(re.compile(rf"#/departments/detail/{source}$"))
+    assert "特別企画部 を 統合企画部 へ移管" in confirmations[-1]
+    after = api.get("/api/workspace", headers=admin).raise_for_status().json()
+    assert (after["units"], after["memberships"]) == (before["units"], before["memberships"])
+    capture(
+        page, "transfer-conflict-preserves-both", "重複所属で移管が止まり、元の詳細と理由が表示される"
+    )
+
+    details(target)
+    roster = page.get_by_role("table", name="直接の所属メンバー")
+    duplicate = roster.get_by_role("row").filter(has_text="兼務担当")
+    with page.expect_response(
+        lambda r: "/workspace/memberships?" in r.url and r.request.method == "DELETE"
+    ) as removed:
+        duplicate.get_by_role("button", name="所属を解除", exact=True).click()
+    assert removed.value.ok and removed.value.json()["removed"]
+    expect(duplicate).to_have_count(0)
+    assert "統合企画部" in confirmations[-1] and "所属を解除" in confirmations[-1]
+
+    retried = transfer()
+    assert retried.ok and retried.json()["removed"]
+    expect(page.get_by_role("heading", name="統合企画部", exact=True)).to_be_visible()
+    expect(
+        page.get_by_role("status").filter(has_text="部署を移管しました"),
+        "[department-transfer-retried]",
+    ).to_be_visible()
+    role = roster.get_by_role("row").filter(has_text="計画責任者").get_by_role("cell").nth(3)
+    expect(role).to_contain_text("計画責任者")
+    expect(
+        role.get_by_text("リーダー", exact=True), "[department-transfer-keeps-leader]"
+    ).to_be_visible()
+    capture(page, "transferred-member-role", "移管先の名簿は移管元の役職とリーダー設定を表示する")
+
+    details(child)
+    expect(page.get_by_role("heading", name="統合企画部 / 計画課", exact=True)).to_be_visible()
+    capture(page, "transferred-child-parent", "移管した子部署の親は統合企画部になる")
+    navigate(page, "部署")
+    expect(page.get_by_role("link", name="特別企画部", exact=True)).to_have_count(0)
+    current = api.get("/api/workspace", headers=admin).raise_for_status().json()
+    assert {u["id"]: u["parent"] for u in current["units"]}[child] == target
+    membership = [
+        (m["unit_id"], m["title"], m["leader"])
+        for m in current["memberships"]
+        if m["subject"] == subject and m["unit_id"] in (source, target)
+    ]
+    assert membership == [(target, "計画責任者", True)]
+
+
+def test_membership_uses_current_directory(portal_session: PortalSession) -> None:
+    """名簿に残る人だけを所属に追加し、編集中に退会した人への付与を保存しない。"""
+    api, page, capture = portal_session
+    admin = headers(api, "admin")
+    key, name = "membership-directory", "名簿の確認"
+    api.put(
+        f"/api/workspace/units/{key}", headers=admin, json={"kind": "department", "name": name}
+    ).raise_for_status()
+    people = []
+    for prefix in ("current", "retiring"):
+        email = f"{prefix}-directory@example.test"
+        person = (
+            api.post(
+                "/api/members",
+                headers=admin,
+                json={"role": "consumer", "email": email, "project": "finance", "full_name": prefix},
+            )
+            .raise_for_status()
+            .json()
+        )
+        people.append((person["subject"], email))
+    (active, active_mail), (retiring, _) = people
+
+    def editor():
+        navigate(page, "部署")
+        page.get_by_role("link", name=name, exact=True).click()
+        page.get_by_role("link", name="メンバーを追加", exact=True).click()
+        people_list = page.get_by_label("ユーザー", exact=True)
+        if people_list.locator(f'option[value="{active}"]').count() == 0:
+            with page.expect_response(
+                lambda r: "/api/members?" in r.url and r.request.method == "GET"
+            ) as loaded:
+                page.get_by_role("button", name="登録ユーザーを読み込む", exact=True).click()
+            assert loaded.value.ok
+        expect(people_list.locator(f'option[value="{active}"]')).to_have_count(1)
+        return people_list
+
+    def save(person, title, leader="no"):
+        page.get_by_label("ユーザー", exact=True).select_option(person)
+        page.get_by_label("役職", exact=True).fill(title)
+        page.get_by_label("管理権限", exact=True).select_option(leader)
+        with page.expect_response(
+            lambda r: r.url.endswith("/workspace/memberships") and r.request.method == "PUT"
+        ) as saved:
+            page.get_by_role("button", name="所属を保存", exact=True).click()
+        return saved.value
+
+    open_portal(api, page, "管理者")
+    people_list = editor()
+    expect(people_list.locator(f'option[value="{retiring}"]')).to_have_count(1)
+    deleted = api.delete(f"/api/members/{retiring}", headers=admin).raise_for_status()
+    assert deleted.json()["deleted"]
+    rejected = save(retiring, "追加されない")
+    assert rejected.status == 409 and rejected.json()["detail"] == "削除済みのユーザーです"
+    expect(page.get_by_role("alert").filter(has_text="削除済みのユーザーです")).to_be_visible()
+    capture(page, "membership-retired-user-rejected", "画面を開いた後に退会した人には所属を付与しない")
+    memberships = api.get("/api/workspace", headers=admin).raise_for_status().json()["memberships"]
+    assert not any(m["unit_id"] == key and m["subject"] == retiring for m in memberships)
+
+    people_list = editor()
+    expect(people_list.locator(f'option[value="{retiring}"]')).to_have_count(0)
+    saved = save(active, "名簿担当", "yes")
+    assert saved.ok and (saved.json()["subject"], saved.json()["leader"]) == (active, True)
+    expect(
+        page.get_by_role("status").filter(has_text="所属と役職を保存しました"),
+        "[membership-current-saved]",
+    ).to_be_visible()
+    roster = page.get_by_role("table", name="直接の所属メンバー")
+    record = roster.get_by_role("row").filter(has_text=active_mail)
+    expect(record).to_contain_text("名簿担当")
+    expect(record.get_by_text("リーダー", exact=True)).to_be_visible()
+    capture(page, "membership-current-user-saved", "名簿に残る人を選ぶと所属と役職が一覧に表示される")
