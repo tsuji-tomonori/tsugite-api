@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
+from tests.support.catalog_journey import navigate, restore_cognito_session
 
 __all__ = ["portal_session"]
 
@@ -80,3 +81,125 @@ def test_application_status_by_target(portal_session: PortalSession) -> None:
     page.locator("#project").select_option(label="個人ワークスペース")
     expect(page.locator("#grant-kind")).to_have_value("personal")
     expect(submit).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    ("role", "selection", "environment"),
+    [
+        pytest.param(
+            "consumer",
+            "project",
+            "sandbox",
+            id="project",
+            marks=pytest.mark.case_detail("所属プロジェクト全員で検証を申請する"),
+        ),
+        pytest.param(
+            "consumer",
+            "personal",
+            "production",
+            id="personal-on-team",
+            marks=pytest.mark.case_detail("所属プロジェクトで本人が本番を申請する"),
+        ),
+        pytest.param(
+            "auditor",
+            "personal",
+            "sandbox",
+            id="personal-workspace",
+            marks=pytest.mark.case_detail("所属がなければ個人ワークスペースで申請する"),
+        ),
+    ],
+)
+def test_submit_selected_application_target(
+    portal_session: PortalSession, role: str, selection: str, environment: str
+) -> None:
+    """選んだ環境と共同・個人の別を、実際に保存された申請と一覧で照合する。"""
+    api, page, capture = portal_session
+    _, asset = publish(api, headers(api, "provider"), FORM)
+    user = headers(api, role)
+    me = api.get("/api/me", headers=user).raise_for_status().json()
+    base = str(api.base_url).rstrip("/")
+    if role == "auditor":
+        page.goto(base)
+        restore_cognito_session(page, base, user["Authorization"].split(" ", 1)[1])
+    else:
+        open_portal(api, page, "利用チーム")
+    page.goto(f"{base}/#/api/{asset['id']}")
+    page.get_by_role("link", name="利用申請へ進む", exact=True).click()
+
+    project = page.locator("#project")
+    target = page.locator("#grant-kind")
+    project_id = me["personal_project"] if role == "auditor" else "finance"
+    if role == "auditor":
+        assert set(me["projects"]) <= {project_id}
+        expect(project).to_have_value(project_id)
+        expect(project.locator("option")).to_have_text(["個人ワークスペース"])
+        expect(target).to_be_disabled()
+        expect(target, "[application-personal-workspace-default]").to_have_value("personal")
+    else:
+        project.select_option(project_id)
+        expect(target).to_be_enabled()
+        target.select_option(selection)
+    page.locator("#environment").select_option(environment)
+    purpose = page.locator("#reason")
+    purpose.fill("在庫の件数を確認する")
+    capture(page, "application-target", "利用プロジェクト・申請対象・環境を確認した画面")
+    with page.expect_response(
+        lambda res: res.url.endswith("/requests") and res.request.method == "POST"
+    ) as saved:
+        page.get_by_role("button", name="申請する", exact=True).click()
+    assert saved.value.status == 201
+    row = saved.value.json()
+    assert (row["project"], row["subject"], row["environment"]) == (
+        project_id,
+        me["subject"] if selection == "personal" else None,
+        environment,
+    )
+    visible = page.get_by_role("row").filter(has_text="在庫の件数を確認する")
+    expect(visible).to_contain_text("個人申請" if selection == "personal" else "プロジェクト申請")
+    expect(visible).to_contain_text("検証" if environment == "sandbox" else "本番")
+    capture(page, "saved-application-target", "申請結果に保存された対象と環境")
+
+
+def test_applicant_reads_both_decision_reasons(portal_session: PortalSession) -> None:
+    """本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。"""
+    api, page, capture = portal_session
+    owner, user = headers(api, "provider"), headers(api, "consumer")
+    url, _ = publish(api, owner, FORM)
+    scenarios = (
+        ("sandbox", "棚卸しを試す", "reject", "却下", "対象の倉庫を記載してください"),
+        ("production", "月末の倉庫在庫を確認する", "approve", "利用中", "月末の用途を確認しました"),
+    )
+    for env, purpose, decision, _, reason in scenarios:
+        row = (
+            api.post(
+                url + "/requests",
+                headers=user,
+                json={"project": "finance", "environment": env, "reason": purpose},
+            )
+            .raise_for_status()
+            .json()
+        )
+        result = (
+            api.post(
+                "/api/requests/" + row["id"],
+                headers=owner,
+                json={"action": decision, "reason": reason, "revision": row["revision"]},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert result["status"] == {"reject": "rejected", "approve": "approved"}[decision]
+    listed = api.get("/api/requests", headers=user).raise_for_status().json()
+    assert {row["environment"]: row["decision_reason"] for row in listed} == {
+        env: reason for env, _, _, _, reason in scenarios
+    }
+    open_portal(api, page, "利用チーム")
+    navigate(page, "自分の申請")
+    for _, purpose, _, status, reason in scenarios:
+        row = page.get_by_role("row").filter(has_text=f"利用目的　{purpose}")
+        expect(row.get_by_text(status, exact=True)).to_be_visible()
+        expect(
+            row.get_by_text(f"判断理由　{reason}", exact=True),
+            "[application-decision-reason-visible]",
+        ).to_be_visible()
+    capture(page, "application-decision-reasons", "申請者が承認理由と却下理由を自分の申請で読む画面")

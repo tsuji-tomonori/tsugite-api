@@ -82,6 +82,20 @@ FEATURE_SCREENS = {
         ("components/listing_detail",),
         ("Python SDKをダウンロード",),
     ),
+    "REQ-034/AC-01": (
+        ("components/application", "components/product_views", "components/requests"),
+        (
+            "利用プロジェクト",
+            "環境（必須）",
+            "申請対象",
+            "プロジェクト全員",
+            "自分だけ",
+            "個人ワークスペース",
+            "利用目的",
+            "申請する",
+        ),
+    ),
+    "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
     "REQ-042/AC-03": (
         SCREENS["publish"],
         (
