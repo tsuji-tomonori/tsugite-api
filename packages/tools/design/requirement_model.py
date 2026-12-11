@@ -6472,7 +6472,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_approved_calls_reach_upstream", "test_upstream_unavailable", "test_audit_attribution_and_reason"),
+                        (
+                            "test_approved_calls_reach_upstream",
+                            "test_upstream_unavailable",
+                            "test_audit_attribution_and_reason",
+                        ),
                         r"""HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。""",
                     ),
                 ),
