@@ -1328,8 +1328,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_publish_each_merged_pull_once",),
-                        r"""開発工程：Git履歴と検証結果を照合し、異常後の再実行で証跡の重複や取りこぼしがないことを確認する。""",
+                        (
+                            "test_publish_each_merged_pull_once",
+                            "test_successful_attempt_uses_exact_archived_id",
+                            "test_incorrect_evidence_fails_closed",
+                        ),
+                        r"""開発工程：Git履歴と検証結果を照合し、異常後の再実行で証跡の重複や取りこぼしがないことを確認する。再実行で同名の成果物が複数あるときは、作成日時に加えてPR・先端・JUnitの合否を照合する。不適合だけの場合は保存しない。""",
                     ),
                 ),
             ),
@@ -1404,6 +1408,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
 
+- 受入テスト `packages/tools/tests/test_verified_artifact.py::test_successful_attempt_uses_exact_archived_id`
+- 受入テスト `packages/tools/tests/test_verified_artifact.py::test_incorrect_evidence_fails_closed`　必須条件 `missing-pr` `wrong-pr` `missing-sha` `failed` `error`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_publish_each_merged_pull_once`
 - 受入テスト `tests/architecture/tools/test_item_evidence.py::test_item_requires_observed_evidence`
 
@@ -1418,6 +1424,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
+
+- 2026-12-11 AC-02・AC-06 規則変更なし：同じ検証時の成否が異なる同名成果物を識別し、対応PR・先端・合否が不適合の証跡を公開しない。
 
 - 2026-12-11 AC-07 規則変更なし：REQ-049 AC-02を追加したため、98要件・254受入条件を業務目的の追跡範囲として照合する。
 

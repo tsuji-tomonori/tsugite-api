@@ -65,13 +65,11 @@ for merge in $commits; do
   while read -r run association; do
     [[ -n "$run" ]] || continue
     candidate=$(mktemp -d)
-    gh run download "$run" --repo "$GITHUB_REPOSITORY" --name requirement-evidence --dir "$candidate"
-    if [[ -f "$candidate/source-pr" ]]; then
-      if [[ "$(cat "$candidate/source-pr")" != "$pr" ]]; then
-        [[ "$association" != matched ]] || exit 1
-        continue
-      fi
-    elif [[ "$association" != matched ]]; then
+    flags=(--output "$candidate")
+    if [[ "$association" == matched ]]; then flags+=(--matched); fi
+    if ! python3 -m packages.tools.ci.verified_artifact \
+      "$GITHUB_REPOSITORY" "$run" requirement-evidence "$pr" "$head" "${flags[@]}"; then
+      [[ "$association" != matched ]] || exit 1
       continue
     fi
     snapshot=$candidate

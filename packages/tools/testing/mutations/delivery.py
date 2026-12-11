@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "ci-release-gates",
+        "再実行成果物の選択を作成日時ではなくIDの大小だけで判断する",
+        "packages/tools/ci/verified_artifact.py",
+        'key=lambda item: (item["created_at"], item["id"]),',
+        'key=lambda item: item["id"],',
+        "packages/tools/tests/test_verified_artifact.py::test_successful_attempt_uses_exact_archived_id",
+        "verified-artifact-prefers-latest-time",
+    ),
+    Mutation(
         "frontend-rebuild",
         "配布物の欠落を比較対象から除く",
         "packages/tools/packaging/build_frontend.py",

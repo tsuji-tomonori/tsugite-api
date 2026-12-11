@@ -3,10 +3,9 @@
 import argparse
 import os
 import subprocess
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from packages.tools.ci.check_coverage import github_json
+from packages.tools.ci.verified_artifact import DOWNLOAD_ERROR, download
 
 
 def latest_run(repo, workflow, sha, branch, number=None, head_repo=None):
@@ -39,25 +38,10 @@ def latest_run(repo, workflow, sha, branch, number=None, head_repo=None):
     run = max(candidates, key=lambda r: (r["id"], r["run_attempt"]), default=None)
     if run and number and not run["pull_requests"] and run["conclusion"] == "success":
         artifact = "requirements" if workflow == "pr-gate.yml" else "requirement-evidence"
-        with TemporaryDirectory() as directory:
-            download = subprocess.run(
-                [
-                    "gh",
-                    "run",
-                    "download",
-                    str(run["id"]),
-                    "--repo",
-                    repo,
-                    "--name",
-                    artifact,
-                    "--dir",
-                    directory,
-                ],
-                check=False,
-            )
-            source = Path(directory) / "source-pr"
-            if download.returncode or not source.is_file() or source.read_text().strip() != str(number):
-                return {**run, "conclusion": "成果物の対応PR未確認"}
+        try:
+            download(repo, run["id"], artifact, number, sha)
+        except DOWNLOAD_ERROR:
+            return {**run, "conclusion": "成果物の対応PR未確認"}
     return run
 
 

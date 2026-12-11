@@ -80,24 +80,37 @@ case "$1 $2" in
         if [[ "$3" == *"status=success"* ]]; then echo '{"workflow_runs":[]}'; exit; fi
         sha=${3##*head_sha=}
         sha=${sha%%&*}
-        if [[ "$sha" == "$NORMAL_HEAD" ]]; then number=1; else number=0; fi
-        jq -nc --arg head "$sha" --argjson n "$number" '{workflow_runs:[
-          {id:"failed",status:"completed",conclusion:"failure",pull_requests:[{number:$n}]},
-          {id:"unrelated",status:"completed",conclusion:"success",pull_requests:[{number:999}]},
-          {id:"different-artifact",status:"completed",conclusion:"success",pull_requests:[]},
-          {id:$head,status:"completed",conclusion:"success",pull_requests:(if $n > 0 then [{number:$n}] else [] end)}
+        case "$sha" in
+          "$NORMAL_HEAD") number=1 ;;
+          "$SQUASH_HEAD") number=2 ;;
+          *) number=3 ;;
+        esac
+        jq -nc --argjson n "$number" '{workflow_runs:[
+          {id:91,status:"completed",conclusion:"failure",pull_requests:[{number:$n}]},
+          {id:92,status:"completed",conclusion:"success",pull_requests:[{number:999}]},
+          {id:93,status:"completed",conclusion:"success",pull_requests:[]},
+          {id:$n,status:"completed",conclusion:"success",pull_requests:(if $n == 1 then [{number:$n}] else [] end)}
         ]}'
         ;;
-    'run download')
-        dir="${!#}"
+    'api --method')
+        [[ "$3" == GET && "$4" == */actions/runs/*/artifacts ]]
+        id="${4%/artifacts}"
+        id="${id##*/}"
+        [[ "$id" != 91 && "$id" != 92 ]]
+        jq -nc --argjson id "$id" '[{artifacts:[
+          {id:$id,name:"requirement-evidence",expired:false,created_at:"2026-12-11T06:46:47Z"}
+        ]}]'
+        ;;
+    'api repos/example/repo/actions/artifacts/1/zip'|'api repos/example/repo/actions/artifacts/2/zip'|'api repos/example/repo/actions/artifacts/3/zip'|'api repos/example/repo/actions/artifacts/93/zip')
+        id="${2%/zip}"
+        id="${id##*/}"
+        dir=$(mktemp -d)
         mkdir "$dir/items"
-        head="$3"
-        case "$head" in
-          failed|unrelated) exit 1 ;;
-          different-artifact) echo 999 > "$dir/source-pr" ;;
-          "$NORMAL_HEAD") ;;
-          "$SQUASH_HEAD") echo 2 > "$dir/source-pr" ;;
-          *) echo 3 > "$dir/source-pr" ;;
+        case "$id" in
+          93) head=unrelated; echo 999 > "$dir/source-pr" ;;
+          1) head="$NORMAL_HEAD" ;;
+          2) head="$SQUASH_HEAD"; echo 2 > "$dir/source-pr" ;;
+          3) head="$REBASE_HEAD"; echo 3 > "$dir/source-pr" ;;
         esac
         if [[ "$head" == "${BAD_HEAD:-}" ]]; then head=wrong; fi
         echo "対象コミット　\`$head\`" > "$dir/report.md"
@@ -109,6 +122,7 @@ case "$1 $2" in
         fi
         printf 'subject=key-%032x\nrequest_id=trace-018\nHTTP 200\n' 1 > "$dir/items/REQ-018.md"
         printf '<testsuite><system-out>subject=key-%032x</system-out></testsuite>\n' 1 > "$dir/items/REQ-018.xml"
+        python3 -c 'import sys, zipfile; from pathlib import Path; root = Path(sys.argv[1]); z = zipfile.ZipFile(sys.stdout.buffer, "w"); [z.write(p, p.relative_to(root)) for p in root.rglob("*") if p.is_file()]; z.close()' "$dir"
         ;;
     *) exit 2 ;;
 esac
@@ -132,6 +146,7 @@ esac
             "PULLS": str(records),
             "NORMAL_HEAD": normal_head,
             "SQUASH_HEAD": checked[squash],
+            "REBASE_HEAD": checked[rebase],
             "ASSOCIATED": str(associated),
             "BAD_HEAD": bad,
             "NO_DEV_RULE_HEAD": no_dev_rule,
