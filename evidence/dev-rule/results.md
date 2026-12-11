@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`02ea74827c52de27290a35b0ab546f8909149df1`
+検証コミット　`55c504fd878d8bfbf7e9daaa4cbfca42fd01b811`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -190,6 +190,7 @@
 ## DEV-043　pytestのスキップ理由には追跡Issue番号を記載する
 
 - `python -m pytest tests/architecture/core/test_development_policy.py::test_skip_issue` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_dev_rules.py::test_skip_issue_tracks_the_reason_argument` → 合格 1 件
 
 ## DEV-044　配布する具象処理に未実装例外を残さない
 
