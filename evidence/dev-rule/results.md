@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`218ad30e30b3cc966f2f90c3cdea01a14656290c`
+検証コミット　`d26c591d57198d208236d00f57b66e69a2dd0fd9`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -186,6 +186,7 @@
 ## DEV-042　個別のlint抑止にはルール番号と理由を明記する
 
 - `python -m pytest tests/architecture/core/test_development_policy.py::test_lint_suppression_reason` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_dev_rules.py::test_lint_suppression_requires_explanation_text` → 合格 1 件
 
 ## DEV-043　pytestのスキップ理由には追跡Issue番号を記載する
 
