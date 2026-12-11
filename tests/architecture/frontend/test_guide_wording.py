@@ -96,6 +96,22 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
+    "REQ-056/AC-01": (
+        (
+            *SCREENS["audit"],
+            "pages/organization/audit_logs",
+            "components/activity_filters",
+            "components/logs",
+        ),
+        (
+            "監査履歴",
+            "照合するリクエストID",
+            "IDで検索",
+            "業務操作履歴で照合",
+            "リクエストID",
+            "絞り込む",
+        ),
+    ),
     "REQ-042/AC-03": (
         SCREENS["publish"],
         (

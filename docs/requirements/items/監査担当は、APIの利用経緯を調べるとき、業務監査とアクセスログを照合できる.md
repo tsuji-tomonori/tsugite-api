@@ -14,7 +14,7 @@
 <!-- AC-01 -->
 **業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。
 
-> 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable — 接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。
+> 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable test_audit_attribution_and_reason — HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。
 
 <!-- AC-02 -->
 管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。
@@ -31,6 +31,7 @@
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
+- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -52,6 +53,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：監査担当が呼び出しの主体・提供元・対象を追い、判断操作のIDから承認理由を確認する手順を追試する。
 
 - 2026-12-07 規則変更なし：test_auditor_cross_checks_exports でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

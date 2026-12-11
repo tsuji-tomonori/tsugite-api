@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：リクエストIDから呼び出しの実行者・提供元・対象を確認し、判断操作のIDで理由を読む手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：共同・個人・所属先がない場合に選ぶ申請対象と、申請者が承認・却下の理由を確認する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：OpenAPIの入力例を修正し、保存後にYAMLで確認する手順を操作ガイドに記載する。
@@ -6470,8 +6472,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_approved_calls_reach_upstream", "test_upstream_unavailable"),
-                        r"""接続先停止時のHTTP 502、業務監査の開始・失敗、アクセスログの502が同一リクエストIDに属することを照合する。""",
+                        ("test_approved_calls_reach_upstream", "test_upstream_unavailable", "test_audit_attribution_and_reason"),
+                        r"""HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。""",
                     ),
                 ),
             ),
@@ -6509,6 +6511,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
+- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -6527,6 +6530,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：監査担当が呼び出しの主体・提供元・対象を追い、判断操作のIDから承認理由を確認する手順を追試する。
 
 - 2026-12-07 規則変更なし：test_auditor_cross_checks_exports でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
