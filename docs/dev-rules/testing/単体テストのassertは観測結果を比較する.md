@@ -12,6 +12,7 @@ packages直下の各パッケージのtestsにあるPython単体テストが対�
 
 ## 判定ツール
 
-どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。
+単体テストのassertは観測結果を比較し、常に真のリテラルや同一式同士の等号比較にしない。
 
 - `tests/architecture/core/test_packages.py::test_unit_assertions_check_observations`
+- `tests/architecture/core/test_packages.py::test_unit_assertion_guard_rejects_no_observation`

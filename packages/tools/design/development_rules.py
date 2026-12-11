@@ -2237,13 +2237,19 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-084",
-        "どの単体テストでも定数だけのassertや同一式同士の等価比較を検出する。",
-        ("tests/architecture/core/test_packages.py::test_unit_assertions_check_observations",),
+        "単体テストのassertは観測結果を比較し、常に真のリテラルや同一式同士の等号比較にしない。",
+        (
+            "tests/architecture/core/test_packages.py::test_unit_assertions_check_observations",
+            "tests/architecture/core/test_packages.py::test_unit_assertion_guard_rejects_no_observation",
+        ),
     ),
     (
         "DEV-085",
         "全パッケージの行カバレッジの下限を90%以上に設定する。",
-        ("tests/architecture/core/test_packages.py::test_workspace_coverage_floor",),
+        (
+            "tests/architecture/core/test_packages.py::test_workspace_coverage_floor",
+            "tests/architecture/core/test_packages.py::test_workspace_rejects_out_of_range_line_floor",
+        ),
     ),
     (
         "DEV-086",
@@ -2352,7 +2358,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-099",
         "全パッケージがuvワークスペースに属し、単体テストと固有のアーキテクチャテストを持つ。",
-        ("tests/architecture/core/test_packages.py::test_packages_have_collected_tests_and_metadata",),
+        (
+            "tests/architecture/core/test_packages.py::test_packages_have_collected_tests_and_metadata",
+            "tests/architecture/core/test_packages.py::test_workspace_requires_package_specific_architecture_tests",
+        ),
     ),
     (
         "DEV-100",
