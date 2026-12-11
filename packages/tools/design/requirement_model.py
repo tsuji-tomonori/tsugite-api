@@ -3801,6 +3801,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：組織の所属を追加するとき名簿にある人を選ぶ方法と、編集中に退会した人の扱いを操作ガイドに記載する。
+
+- 2026-12-11 AC-04 規則変更なし：重複所属で組織の移管が止まった場合に、移管先で解除して再試行する手順を操作ガイドに記載する。
+
+- 2026-12-11 AC-04 規則変更なし：未使用の部署とプロジェクトの削除手順と、削除できない場合に表示される理由を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：環境別の自動承認の条件と、終了した公開申請を最初の段階から再申請する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：所属先の公開範囲、名簿の列、プロジェクトモニタリングの操作と結果を操作ガイドに記載する。
@@ -7535,6 +7541,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `retired.png`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_unused_unit_retirement_and_blockers` / `unused-unit-retired.png` / `unused-project-retired.png` / `unit-retirement-blocked.png` / `unit-identifier-rejected.png`
 
 - 受入テスト `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
 - 受入テスト `packages/frontend/tests/test_workspace_screens.py::test_unit_retirement_actions_are_admin_only`
@@ -7542,6 +7549,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_in_use_department_requires_transfer`
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：削除成功・配下や所属等による拒否・廃止済み識別子の再登録拒否を操作ガイドと画面で照合する。
 
 - 2026-11-25 #40 の移管と単純削除では成立条件が異なるため、削除を独立した要件にした。
 
@@ -7625,8 +7634,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_membership_uses_current_directory` / `membership-retired-user-rejected.png` / `membership-current-user-saved.png`
 
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_transfer_preserves_roles_after_conflict` / `transfer-conflict-preserves-both.png` / `transferred-member-role.png` / `transferred-child-parent.png`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `directory.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_project_roster_and_monitoring` / `project-roster-columns.png` / `project-monitor-roster.png`
@@ -7640,6 +7651,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：名簿から選んだ人の所属保存と、編集中に退会した人への付与の拒否を操作ガイドと画面で照合する。外部名簿の対象なしは既存の404試験を参照する。
+
+- 2026-12-11 AC-03 規則変更なし：移管の重複拒否、重複解除後の再試行、役職・リーダーと子部署の引き継ぎを操作ガイドと画面で確認する。
 
 - 2026-12-11 AC-04 規則変更なし：同じプロジェクトで直接名簿の列、管理者操作、モニタリングの集計と所属ロールを実画面で照合する。
 

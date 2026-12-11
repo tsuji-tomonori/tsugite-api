@@ -136,6 +136,24 @@ FEATURE_SCREENS = {
         ("pages/organization/metadata", "components/metadata"),
         ("属性一覧", "設定を編集", "値の名称を見られる人", "所属者・管理者", "全利用者", "保存"),
     ),
+    "REQ-068/AC-01": (WORKSPACE, ("部署", "プロジェクト", "移管・削除")),
+    "REQ-069/AC-02": (
+        (*WORKSPACE, "components/workspace_members"),
+        (
+            "部署",
+            "プロジェクト",
+            "メンバーを追加",
+            "ユーザー",
+            "登録ユーザーを読み込む",
+            "役職",
+            "管理権限",
+            "所属を保存",
+        ),
+    ),
+    "REQ-069/AC-03": (
+        (*WORKSPACE, "components/workspace_members"),
+        ("部署", "プロジェクト", "移管・削除", "移管先", "直接の所属メンバー", "所属を解除"),
+    ),
     "REQ-069/AC-04": (
         (*SCREENS["organization"], "components/workspace", "components/workspace_monitor"),
         ("プロジェクト", "直接の所属メンバー", "所属を編集", "所属を解除", "モニタリング"),
