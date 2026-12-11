@@ -5252,6 +5252,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("inquiries.retryTest",),
                         r"""再送時の回答と応答、および受付番号が表示される列をAPIで照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_retry_inquiry_answer", "test_inquiry_conflict_refreshes_task"),
+                        r"""送信前・保存後の通信断で入力を保持し、同じ受付番号への再送で監査を一度だけ記録する。競合後は最新の列と先に確定した回答を表示する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5370,11 +5375,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
+- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
+- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：応答が途切れた回答を再送できること、他の回答が先に確定したら最新のカードを表示することを追試する。
 
 - 2026-12-11 AC-05・AC-06 規則変更なし：担当解除後に未割当に戻ること、本人だけが回答を確認し完了でき、再送でも同じ結果を返すことを追試する。
 
