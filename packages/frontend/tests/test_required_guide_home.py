@@ -507,12 +507,18 @@ def test_failed_inquiry_can_be_reviewed_before_the_user_retries(
 def test_chat_pending_too_long_returns_a_retry_message(
     portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """回答が長時間作成中のままなら待機を終え、あとで再試行できるよう案内する。"""
+    """回答が作成中のままなら、既定の照会回数と待ち時間で止めて再試行を案内する。"""
     messages = portal_module("apis.messages")
-    monkeypatch.setattr(asyncio, "sleep", AsyncMock())
+    sleep = AsyncMock()
+    monkeypatch.setattr(asyncio, "sleep", sleep)
     pending = AsyncMock(side_effect=[{"kind": "pending"}] * 500)
     monkeypatch.setattr(messages, "get_answer", pending)
-    result = asyncio.run(messages.wait_for_result(str(uuid4())))
+    job_id = str(uuid4())
+    result = asyncio.run(messages.wait_for_result(job_id))
+    assert pending.await_count == 35, "[chat-polling-attempt-limit]"
+    assert all(call.args == (job_id,) for call in pending.await_args_list)
+    delays = [call.args[0] for call in sleep.await_args_list]
+    assert delays == [1, 2, 3, 4] + [5] * 30 and sum(delays) == 160, "[chat-polling-delay-cap]"
     assert result["kind"] == "error" and "時間" in result["answer"]
     assert "再度" in result["answer"]
 

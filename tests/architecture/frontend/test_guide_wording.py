@@ -368,6 +368,14 @@ FEATURE_SCREENS = {
         ("pages/discover/catalog", "components/catalog"),
         ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),
     ),
+    "REQ-033/AC-02": (
+        ("pages/discover/chat", "components/chat_views"),
+        ("チャット", "質問", "送信", "この質問を運営に送信"),
+    ),
+    "REQ-033/AC-04": (
+        ("pages/discover/chat", "components/chat_views"),
+        ("チャット", "送信", "ガイドで確認"),
+    ),
     "REQ-033/AC-03": (
         ("pages/discover/home", "components/home", "components/chat_views"),
         ("ホーム", "チャットでAPIを探す", "送信"),

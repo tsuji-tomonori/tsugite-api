@@ -3317,6 +3317,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 規則変更なし：共通の画面試験で候補と原本の確認を追加し、回答待ちの確認は維持する。
+
 - 2026-11-30 計算中に期限切れを確認した後で成功に戻ることを防ぎ、閲覧が遅れた場合も期限を守る。
 
 - 2026-11-28 回答を待つ間も処理が続いていることを示すため、回転リングを追加した。
@@ -3376,6 +3378,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 規則変更なし：候補なしの会話だけに絞り、該当なし・候補0件・送信前の問い合わせ0件を照合する。
+
 - 2026-12-01 問い合わせの回答後に本人の確認を記録するため、既存の受付・回答・再送と併せて形式仕様で検証する。
 
 - 2026-12-01 問い合わせの同時回答を形式仕様で再現し、初回の確定と同時に受付番号だけを判断の対象として監査に残す。
@@ -3425,6 +3429,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""モデルの判断による問い合わせの自動送信は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 規則変更なし：操作ガイドの原本を開いて戻った後も、候補なしの質問を明示操作で問い合わせに送れることを照合する。
 
 - 2026-12-01 問い合わせの回答後に本人の確認を記録するため、既存の受付・回答・再送と併せて形式仕様で検証する。
 
@@ -4790,8 +4796,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_chat_does_not_promote_unrelated_sources",),
-                        r"""無関係な商品とガイド、資料のない質問での候補件数を確認する。""",
+                        ("test_chat_does_not_promote_unrelated_sources", "test_home_chat_and_inquiry"),
+                        r"""無関係な商品とガイド、資料のない質問での候補件数を確認し、実画面で候補や原本への参照が出ないことを照合する。""",
                     ),
                 ),
             ),
@@ -4820,15 +4826,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_chat_only_returns_currently_visible_products",
                             "test_chat_cites_authored_guide_steps",
+                            "test_home_chat_and_inquiry",
                         ),
-                        r"""非公開商品を除外し、引用したガイドID・手順本文を利用者が閲覧できる原本と照合する。""",
+                        r"""非公開商品を除外し、引用したガイドID・手順本文を利用者が閲覧できる原本と照合する。実画面で未公開の商品を除いた最大3件の表示と、発行手順の原本への遷移を確かめる。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 
-- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png` / `credential-reference.png` / `unmatched.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
 - 受入テスト `tests/architecture/model/test_development_rules.py::test_agent_generation_budget`　必須条件 `zero` `exhausted` `residual` `role-limit`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_only_returns_currently_visible_products`
@@ -4838,6 +4845,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""AgentCore・Bedrockを使う構成や、モデルに業務操作の実行を一任する構成は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02・AC-04 規則変更なし：関連商品の上限と非公開の除外、該当なし、ガイド原本への遷移を操作手順に沿って照合する。
 
 - 2026-12-11 AC-01 規則変更なし：DEV-030のワーカー起動失敗について、保存結果と呼び出し側への例外・HTTP応答を別の観測点で照合する。
 

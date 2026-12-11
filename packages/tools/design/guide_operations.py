@@ -91,5 +91,7 @@ FEATURE_CASES = {
     "REQ-092/AC-03": "test_requirement_flows.py::test_provider_reviews_impact_before_saving",
     "REQ-036/AC-01": "test_portal.py::test_close_result_banner_keeps_draft",
     "REQ-038/AC-02": "test_portal.py::test_large_catalog",
+    "REQ-033/AC-02": "test_portal.py::test_home_chat_and_inquiry",
+    "REQ-033/AC-04": "test_portal.py::test_home_chat_and_inquiry",
     "REQ-033/AC-03": "test_portal.py::test_home_chat_and_inquiry",
 }

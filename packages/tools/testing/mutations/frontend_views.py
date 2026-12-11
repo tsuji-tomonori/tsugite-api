@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "chat-wait",
+        "回答を作成中のときに上限より1回多く照会する",
+        "packages/frontend/src/web_app/apis/messages.py",
+        "for attempt in range(35):",
+        "for attempt in range(36):",
+        "packages/frontend/tests/test_required_guide_home.py::test_chat_pending_too_long_returns_a_retry_message",
+        "chat-polling-attempt-limit",
+    ),
+    Mutation(
+        "chat-wait",
+        "回答待ちの照会の間隔が上限5秒を超える",
+        "packages/frontend/src/web_app/apis/messages.py",
+        "await asyncio.sleep(min(attempt, 5))",
+        "await asyncio.sleep(min(attempt, 6))",
+        "packages/frontend/tests/test_required_guide_home.py::test_chat_pending_too_long_returns_a_retry_message",
+        "chat-polling-delay-cap",
+    ),
+    Mutation(
         "api-docs",
         "下書きにも模擬実行を表示する",
         "packages/frontend/src/web_app/components/api_docs.py",

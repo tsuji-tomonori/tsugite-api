@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "チャットの手順から原本でなくAPIカタログへ移動する",
+        "packages/frontend/src/web_app/components/chat_views.py",
+        'href="#/guide/" + quote(guide["id"], safe="")',
+        'href="#/catalog"',
+        "tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry",
+        "chat-citation-opens-guide",
+    ),
+    Mutation(
+        "manual-e2e",
         "監査履歴に絞り込んだアクセスログのダウンロードを表示しない",
         "packages/frontend/src/web_app/components/logs.py",
         'download_button("アクセスログをダウンロード", action(download_logs))',
