@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d26c591d57198d208236d00f57b66e69a2dd0fd9`
+検証コミット　`872765c462317c1ddae7e406d8754b55b474be44`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -200,6 +200,7 @@
 ## DEV-045　本番配布モジュールからテスト用モックライブラリを参照しない
 
 - `python -m pytest tests/architecture/core/test_development_policy.py::test_test_doubles` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_dev_rules.py::test_mock_import_rule_checks_full_module_names` → 合格 9 件
 
 ## DEV-046　配布コードでは廃止対象の標準APIを現行のAPIに置き換える
 
