@@ -538,8 +538,8 @@
 | 記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。 | — | [test_every_guide_step_has_an_operation_test](../../../tests/architecture/frontend/test_guide_coverage.py#L26) |
 | 各機能を実在する受入条件・業務E2E・記事・権限・手順・確認結果に結び付ける。 | — | [test_feature_guides_cover_their_acceptance_cases](../../../tests/architecture/frontend/test_guide_coverage.py#L43) |
 | 記事の成功だけでは実操作の代わりにならず、スキップ・失敗・エラー・未実行も成功に数えない。 | — | [test_incomplete_guide_evidence_is_rejected](../../../tests/architecture/frontend/test_guide_coverage.py#L111) |
-| 全記事の本文・結果・クイックスタートにある引用名を実装または実画面で照合する同じ手順の赤枠に限定する。 | — | [test_all_guide_references_match_their_screens](../../../tests/architecture/frontend/test_guide_wording.py#L200) |
-| 同じ画面に存在する理由欄や保存メッセージを取り違えたり、一覧の時刻をUTCと説明したりすると失敗する。 | — | [test_guide_explains_review_outcomes_and_time_basis](../../../tests/architecture/frontend/test_guide_wording.py#L225) |
+| 全記事の本文・結果・クイックスタートにある引用名を実装または実画面で照合する同じ手順の赤枠に限定する。 | — | [test_all_guide_references_match_their_screens](../../../tests/architecture/frontend/test_guide_wording.py#L214) |
+| 同じ画面に存在する理由欄や保存メッセージを取り違えたり、一覧の時刻をUTCと説明したりすると失敗する。 | — | [test_guide_explains_review_outcomes_and_time_basis](../../../tests/architecture/frontend/test_guide_wording.py#L239) |
 | 画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。 | — | [test_inputs_have_model_cases](../../../tests/architecture/frontend/test_input_labels.py#L133) |
 | 全項目の再生成とテスト実行結果の照合が必須の形式検査に含まれることを確認する。 | — | [test_input_case_execution_is_required](../../../tests/architecture/frontend/test_input_labels.py#L145) |
 | 対象の編集画面または配色検査がスキップされた実行記録ではCIを通さない。 | — | [test_skipped_editor_evidence_fails](../../../tests/architecture/frontend/test_input_labels.py#L175) |
@@ -1257,7 +1257,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（73項目）
+### ブラウザーE2E（75項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1298,8 +1298,10 @@
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L230) |
 | 入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L278) |
 | 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L379) |
-| 本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L19) |
-| 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L50) |
+| 本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L20) |
+| 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L51) |
+| 選んだ環境と共同・個人の別を、実際に保存された申請と一覧で照合する。 | 所属プロジェクト全員で検証を申請する<br>所属プロジェクトで本人が本番を申請する<br>所属がなければ個人ワークスペースで申請する | [test_submit_selected_application_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L112) |
+| 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L163) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L58) |

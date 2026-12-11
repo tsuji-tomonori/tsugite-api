@@ -48,6 +48,8 @@ FEATURE_CASES = {
     "REQ-009/AC-03": "test_api_docs.py::test_schema_colors_and_native_copy",
     "REQ-009/AC-05": "test_api_docs.py::test_openapi_key_console",
     "REQ-009/AC-06": "test_api_docs.py::test_openapi_key_console",
+    "REQ-034/AC-01": "test_reapply_shortcut.py::test_submit_selected_application_target",
+    "REQ-047/AC-01": "test_reapply_shortcut.py::test_applicant_reads_both_decision_reasons",
     "REQ-042/AC-03": "test_product_publication.py::test_definition_examples_keep_saved_yaml",
     "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",
     "REQ-020/AC-01": "test_member_profile_console.py::test_invite_email_and_profile_edits",

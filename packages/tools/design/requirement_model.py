@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：共同・個人・所属先がない場合に選ぶ申請対象と、申請者が承認・却下の理由を確認する手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：OpenAPIの入力例を修正し、保存後にYAMLで確認する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：審査担当を解除する手順と、問い合わせた本人が回答を確認して完了する手順を操作ガイドに記載する。
@@ -4813,6 +4815,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("entitlement.principalTest",),
                         r"""個人の利用権は別人・共有キー・無人実行に引き継がれない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_submit_selected_application_target",),
+                        r"""共同・所属先の本人・所属先がない本人の3通りで、選んだ環境と対象が保存され、自分の申請にも表示されることを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4843,7 +4850,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
@@ -4852,6 +4860,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：共同・個人・所属先がない場合の申請で、画面で選んだ対象と環境が保存されることを照合する。
 
 - 2026-12-08 申請の操作列と同じ利用権モデルに、承認後の転送前取消を追加する。
 
@@ -5845,6 +5855,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("review.orderedTest",),
                         r"""部署の承認に続いて提供者が承認するまで呼び出しを拒否する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_applicant_reads_both_decision_reasons", "test_user_flow", "test_reapply"),
+                        r"""申請者の一覧で、環境ごとに記録された却下・承認の理由と状態を確認する。最終承認後の実行と、古い版の判断を再送した場合の競合応答を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5889,6 +5904,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `05-approved.png`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_applicant_reads_both_decision_reasons` / `application-decision-reasons.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`
@@ -5901,6 +5917,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""申請内容が変わった後に古い判断で上書きする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：承認理由と却下理由が申請者本人の画面に表示されることを操作ガイドと照合する。
 
 - 2026-12-09 規則変更なし：利用権の状態遷移をドメイン層で判定するため、承認と取消の権限・結果を照合する。
 
