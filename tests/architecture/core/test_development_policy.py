@@ -387,21 +387,35 @@ def test_no_python_eval():
     )
 
 
+def _lint_reason_text(value: str) -> bool:
+    value = value.lstrip().removeprefix("#").lstrip()
+    value = re.sub(r"^(?:理由|reason\b)\s*[:：]?\s*", "", value, flags=re.IGNORECASE)
+    return not re.match(
+        r"^(?:noqa\b|(?:fmt|ruff|flake8|isort|pylint|mypy|type)\s*:)", value, flags=re.IGNORECASE
+    ) and any(char.isalpha() for char in value)
+
+
 def test_lint_suppression_reason():
-    """個別のlint抑止には対象コードと理由を記載する。"""
+    """個別のlint抑止には対象コードと説明文を記載する。"""
     bad = []
     for p in project_files(ROOT / "packages", ".py"):
         with p.open("rb") as stream:
             for token in tokenize.tokenize(stream.readline):
-                if token.type == tokenize.COMMENT and "noqa" in token.string.lower():
-                    lines = p.read_text().splitlines()
-                    if not re.search(r"noqa:\s*[A-Z]+\d+", token.string) or not (
-                        token.start[0] > 1
-                        and lines[token.start[0] - 2].lstrip().startswith("#")
-                        or "理由" in token.string
-                    ):
-                        bad.append((p, token.start[0]))
-    require_clean(bad, "抑止するルール番号と理由を日本語で記載してください")
+                if token.type != tokenize.COMMENT:
+                    continue
+                marker = re.search(r"#\s*noqa\b", token.string, flags=re.IGNORECASE)
+                if marker is None:
+                    continue
+                tail = token.string[marker.end() :]
+                codes = re.match(r":\s*[A-Z]+\d+\b(?:\s*,\s*[A-Z]+\d+\b)*", tail)
+                lines = p.read_text(encoding="utf-8").splitlines()
+                prior = lines[token.start[0] - 2].lstrip() if token.start[0] > 1 else ""
+                if codes is None or not (
+                    _lint_reason_text(tail[codes.end() :])
+                    or (prior.startswith("#") and _lint_reason_text(prior))
+                ):
+                    bad.append((p, token.start[0]))
+    require_clean(bad, "抑止するルール番号と理由を記載してください")
 
 
 def _skip_reason_has_issue(name, call):

@@ -15,3 +15,4 @@
 個別のlint抑止には対象コードと理由を記載する。
 
 - `tests/architecture/core/test_development_policy.py::test_lint_suppression_reason`
+- `packages/tools/tests/test_dev_rules.py::test_lint_suppression_requires_explanation_text`
