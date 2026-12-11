@@ -447,11 +447,15 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     expect(toggle).to_contain_text("過去1時間")
 
 
-def test_lead_access_audit(portal_session: PortalSession) -> None:
-    """部署リーダーが配下の別人の呼び出しを監査し、リーダー解除後は詳細を再表示できない。"""
+def test_lead_access_audit(portal_session: PortalSession, request: pytest.FixtureRequest) -> None:
+    """部署リーダーが配下の呼び出しだけを一覧・詳細・出力で確認し、担当解除後は再表示できない。"""
     api, page, capture = portal_session
     admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
-    for unit, kind, parent in (("sales", "department", ""), ("finance", "project", "sales")):
+    for unit, kind, parent in (
+        ("sales", "department", ""),
+        ("finance", "project", "sales"),
+        ("receiving", "project", ""),
+    ):
         api.put(
             "/api/workspace/units/" + unit,
             headers=admin,
@@ -462,19 +466,67 @@ def test_lead_access_audit(portal_session: PortalSession) -> None:
         headers=admin,
         json={"subject": "provider", "unit_id": "sales", "leader": True},
     ).raise_for_status()
-    _, _, path = approved(api, owner, user)
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"subject": "consumer", "unit_id": "receiving", "leader": False},
+    ).raise_for_status()
+    _, asset_url, path = approved(api, owner, user)
+    separate = (
+        api.post(
+            asset_url + "/requests",
+            headers=user,
+            json={"project": "receiving", "environment": "sandbox", "reason": "入荷の業務を確認"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    api.post(
+        "/api/requests/" + separate["id"],
+        headers=owner,
+        json={"action": "approve", "revision": separate["revision"], "reason": "用途を確認"},
+    ).raise_for_status()
+    separate_trace = (
+        api.get(
+            path.replace("/finance/", "/receiving/"),
+            headers=invocation_headers(api, user, project="receiving"),
+        )
+        .raise_for_status()
+        .headers["x-request-id"]
+    )
     trace = (
         api.get(path, headers=invocation_headers(api, user)).raise_for_status().headers["x-request-id"]
     )
     open_portal(api, page, "提供チーム")
     navigate(page, "アクセスログ")
     expect(page.get_by_text("条件に一致するアクセスログはありません。")).to_be_visible()
+    expect(page.get_by_role("link", name=trace, exact=True)).to_have_count(0)
+    capture(
+        page, "personal-log-empty-for-leader", "部署リーダーの本人画面にメンバーの呼び出しは表示されない"
+    )
     navigate(page, "監査履歴")
     page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("集計する部署・プロジェクト").select_option("sales")
     page.get_by_role("button", name="条件を適用").click()
     table = page.get_by_role("table", name="監査履歴一覧")
     expect(table.get_by_role("row").filter(has_text=trace)).to_contain_text("consumer")
+    expect(table.get_by_role("link", name=separate_trace, exact=True)).to_have_count(0)
+    download = page.get_by_role("button", name="アクセスログをダウンロードして保存", exact=True)
+    expect(download, "[department-audit-download-button]").to_be_visible()
+    with page.expect_download() as exported:
+        download.click()
+    lines = exported.value.path().read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines]
+    assert [(row["request_id"], row["actor"], row["project"], row["status"]) for row in records] == [
+        (trace, "consumer", "finance", 200)
+    ], "[department-audit-download-scope]"
+    request.node.user_properties.append(
+        (
+            "finding",
+            "同じ利用者の成功2件のうち、配下のfinance 1件だけを監査一覧とJSONLに表示し、"
+            "配下でないreceivingの記録は含めない。部署リーダー本人のアクセスログには両方とも表示しない。",
+        )
+    )
     capture(page, "department-audit", "部署リーダーが配下のプロジェクトの呼び出しを監査")
     table.get_by_role("link", name=trace).click()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
@@ -485,6 +537,9 @@ def test_lead_access_audit(portal_session: PortalSession) -> None:
     expect(page.get_by_role("alert")).to_be_visible()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_have_count(0)
     expect(page.get_by_role("link", name="監査履歴", exact=True)).to_have_count(0)
+    capture(
+        page, "audit-detail-unavailable-after-handover", "担当を外れた後は同じ呼び出し履歴を開けない"
+    )
 
 
 def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:

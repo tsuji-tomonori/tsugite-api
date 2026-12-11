@@ -65,6 +65,7 @@ FEATURE_CASES = {
     "REQ-069/AC-04": "test_workspace_console.py::test_project_roster_and_monitoring",
     "REQ-040/AC-02": "test_product_publication.py::test_save_public_destination",
     "REQ-053/AC-01": "test_portal.py::test_user_flow",
+    "REQ-003/AC-01": "test_requirement_flows.py::test_lead_access_audit",
     "REQ-056/AC-01": "test_audit_shortcut.py::test_audit_attribution_and_reason",
     "REQ-042/AC-03": "test_product_publication.py::test_definition_examples_keep_saved_yaml",
     "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",

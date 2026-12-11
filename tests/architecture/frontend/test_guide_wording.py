@@ -202,6 +202,21 @@ FEATURE_SCREENS = {
         (*SCREENS["edit"], "components/requests"),
         ("提供するAPI", "掲載を取り下げる"),
     ),
+    "REQ-003/AC-01": (
+        (
+            "pages/consumer/access_logs",
+            "pages/organization/audit_logs",
+            "components/logs",
+            "components/activity_filters",
+        ),
+        (
+            "アクセスログ",
+            "監査履歴",
+            "集計する部署・プロジェクト",
+            "条件を適用",
+            "アクセスログをダウンロード",
+        ),
+    ),
     "REQ-056/AC-01": (
         (
             *SCREENS["audit"],

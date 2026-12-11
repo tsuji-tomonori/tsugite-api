@@ -23,3 +23,4 @@ DB移行と定義、該当する監査・アクセスログ・メトリクスAPI
 DDLと測定コードの変更を判定し、大量データ検証を必須ジョブで実行して測定結果を保存する。
 
 - `tests/architecture/database/test_table_contracts.py::test_database_scale_gate`
+- `tests/architecture/database/test_table_contracts.py::test_database_scale_default_reaches_both_stages`

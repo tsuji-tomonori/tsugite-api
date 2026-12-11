@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "監査履歴に絞り込んだアクセスログのダウンロードを表示しない",
+        "packages/frontend/src/web_app/components/logs.py",
+        'download_button("アクセスログをダウンロード", action(download_logs))',
+        'if scope != "audit":\n                download_button("アクセスログをダウンロード", action(download_logs))',
+        "tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit",
+        "department-audit-download-button",
+    ),
+    Mutation(
+        "manual-e2e",
         "返品査定の商品で再販価格の業務操作を一覧に表示しない",
         "packages/frontend/src/web_app/components/api_docs.py",
         "if method not in item:",
