@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d0fbd49d68c698f2939f20662af59adc0cd0eefe`
+検証コミット　`51f3e6f9bede31701cf346d50b868d187f07fe7b`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -326,6 +326,7 @@
 ## DEV-075　物理表・SQL更新・登録操作ごとに層間検証の根拠を対応付ける
 
 - `python -m pytest tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_refinement_evidence.py::test_refinement_evidence_rejects_removed_observations` → 合格 1 件
 
 ## DEV-076　層間検証の欠陥を対象テスト付きの必須変異として登録する
 
