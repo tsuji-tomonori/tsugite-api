@@ -520,15 +520,17 @@ REQUIREMENTS = (
             ),
             Policy(
                 "AC-04",
-                r"""変更提案では、変異定義を追加・修正した層と、実装・テストの変更が影響する層を合わせて検証する。ケース数に応じて最大8組に分配し、層別の結果を保存する。共通の実行器を変更した場合と定期検証では全層を実行する。""",
+                r"""変更提案では、変異定義を追加・修正した層と、実装・テストの変更が影響する層を合わせて検証する。最大8組に分配する。ブラウザー検査が一組に偏る場合は層の中のケースを分け、選ばれたケースを重複なくすべて実行する。層または分割ごとに結果を保存し、いずれかが失敗した場合は変異検証を不合格とする。共通の実行器を変更した場合と定期検証では全層を実行する。""",
                 (
                     Observation(
                         "実装検証",
                         (
                             "test_catalogue_diff_selects_only_affected_layers",
-                            "test_parallel_groups_cover_each_selected_layer_once",
+                            "test_parallel_groups_cover_each_selected_case_once",
+                            "test_mutation_work_argument_keeps_exact_baselines",
+                            "test_mutation_workflow_fails_if_any_part_fails",
                         ),
-                        r"""開発工程：差分で選ばれた層と、各層が一度ずつ実行されることを照合する。""",
+                        r"""開発工程：差分で選ばれた層と、分割後も各ケースを一度ずつ実行し、実際の手順が失敗した分割を合格にしないことを照合する。""",
                     ),
                 ),
             ),
@@ -554,7 +556,9 @@ REQUIREMENTS = (
 - 受入テスト `tests/architecture/database/test_relational_design.py::test_tables_preserve_relational_keys`
 - 受入テスト `tests/architecture/core/test_dependencies.py::test_io_adapters_stay_in_their_layer`
 
-- 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_cover_each_selected_layer_once`
+- 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_cover_each_selected_case_once`
+- 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_mutation_work_argument_keeps_exact_baselines`
+- 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_mutation_workflow_fails_if_any_part_fails`
 
 - 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_catalogue_diff_selects_only_affected_layers`
 
@@ -569,6 +573,8 @@ REQUIREMENTS = (
         rejected=r"""ミューテーションテストを毎回のCIで実行する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-04：選ぶ層や最大8組を変えず、ブラウザー検査の多い層だけを分割する。全件の一致、分割の指定、失敗の伝播を検証する。
 
 - 2026-11-25 #55・#56 が導入したDB・フロントの配置規則を、既存の検証要件に反映した。
 - 2026-11-25 パッケージをまたぐ計測で未検証の分岐を見逃さないよう、独立したC0・C1の基準を定めた。

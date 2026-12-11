@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from collections import Counter
+from math import ceil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
@@ -172,20 +172,62 @@ def changed_layers(paths: set[str], catalog: set[str] | None = None) -> set[str]
     }
 
 
+def browser_case(mutation: Mutation) -> bool:
+    """実ブラウザーの準備が必要なケースを見分ける。"""
+    return mutation.test.startswith("tests/e2e/browser/")
+
+
+def work_cases(work: str) -> list[Mutation]:
+    """論理層の名前、または名前と分割番号から検証するケースを決める。"""
+    layer, sep, shard = work.partition("~")
+    cases = [case for case in MUTATIONS if case.layer == layer]
+    if not cases:
+        raise ValueError(f"変異の層がありません: {layer}")
+    if not sep:
+        return cases
+    index, number = (int(value) for value in shard.split("~"))
+    if not 1 <= index <= number <= len(cases):
+        raise ValueError(f"変異の分割番号が不正です: {work}")
+    first, last = (len(cases) * offset // number for offset in (index - 1, index))
+    return cases[first:last]
+
+
 def parallel_groups(layers: set[str]) -> list[list[str]]:
-    """ケース数の多い層から、割り当て済みのケース数が最少の組へ配る。"""
-    counts = Counter(entry.layer for entry in MUTATIONS)
-    groups: list[list[str]] = [[] for _ in range(min(8, len(layers)))]
-    for layer in sorted(layers, key=lambda name: (-counts[name], name)):
-        group = min(groups, key=lambda names: sum(counts[name] for name in names))
-        group.append(layer)
-    return groups
+    """1組に集中するブラウザー検査を分け、既存の上限8組の中で所要時間をならす。"""
+    if not layers:
+        return []
+
+    def weight(cases: list[Mutation]) -> int:
+        # PR #400 の実測ではブラウザー1件が約34秒、後続の小層は1件あたり概ね10秒台。
+        # 合否ではなく組み分けだけに使う概算。実行するケース数を変えない。
+        return sum(3 if browser_case(case) else 1 for case in cases)
+
+    cases_by_layer = {layer: work_cases(layer) for layer in sorted(layers)}
+    slots = min(8, sum(map(len, cases_by_layer.values())))
+    target = ceil(sum(map(weight, cases_by_layer.values())) / slots)
+    work = {}
+    for layer, cases in cases_by_layer.items():
+        load = weight(cases)
+        count = min(len(cases), ceil(load / target)) if any(map(browser_case, cases)) else 1
+        if count == 1:
+            work[layer] = load
+        else:
+            for index in range(1, count + 1):
+                part = f"{layer}~{index}~{count}"
+                work[part] = weight(work_cases(part))
+    groups: list[list[str]] = [[] for _ in range(slots)]
+    for part in sorted(work, key=lambda name: (-work[name], name)):
+        group = min(groups, key=lambda names: sum(work[name] for name in names))
+        group.append(part)
+    return [group for group in groups if group]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
-    parser.add_argument("--list-layers", metavar="BASE")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--layer", choices=sorted({entry.layer for entry in MUTATIONS}), action="append")
+    mode.add_argument("--work", metavar="LAYER[~PART~COUNT]", help="CIが割り当てた層または分割を検証")
+    mode.add_argument("--list-layers", metavar="BASE")
     args = parser.parse_args()
     if args.list_layers is not None:
         layers = {entry.layer for entry in MUTATIONS}
@@ -198,14 +240,22 @@ def main():
             )
             changed = {os.fsdecode(path) for path in files.split(b"\0") if path}
             layers = changed_layers(changed, changed_catalog_layers(base, changed))
-        browser_layers = {m.layer for m in MUTATIONS if m.test.startswith("tests/e2e/browser/")}
         groups = [
-            {"layers": group, "browser": bool(browser_layers.intersection(group))}
+            {
+                "layers": group,
+                "browser": any(browser_case(c) for part in group for c in work_cases(part)),
+            }
             for group in parallel_groups(layers)
         ]
         print("groups=" + json.dumps(groups))
         return 0
-    selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
+    if args.work is not None:
+        try:
+            selected = work_cases(args.work)
+        except ValueError as error:
+            parser.error(str(error))
+    else:
+        selected = [entry for entry in MUTATIONS if not args.layer or entry.layer in args.layer]
     failed = []
     with TemporaryDirectory(prefix="tsugite-mutation-") as directory:
         workspace = Path(directory)

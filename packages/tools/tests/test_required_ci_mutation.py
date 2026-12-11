@@ -78,18 +78,93 @@ def test_catalogue_diff_selects_only_affected_layers():
             assert layers == selected | mutation_test.changed_layers({"packages/model/src/inference.py"})
 
 
-def test_parallel_groups_cover_each_selected_layer_once():
-    """少数の層は個別に、全層は最大8組で、重複や漏れなく同じ順序で並列実行する。"""
-    layers = {entry.layer for entry in mutation_test.MUTATIONS}
+def test_parallel_groups_cover_each_selected_case_once():
+    """選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。"""
+    from collections import Counter
+
+    cases = mutation_test.MUTATIONS
+    all_layers = {entry.layer for entry in cases}
     assert mutation_test.parallel_groups(set()) == []
-    assert {tuple(group) for group in mutation_test.parallel_groups({"infra", "frontend"})} == {
-        ("infra",),
-        ("frontend",),
-    }
-    groups = mutation_test.parallel_groups(layers)
-    assert len(groups) == 8
-    assert sorted(layer for group in groups for layer in group) == sorted(layers)
-    assert groups == mutation_test.parallel_groups(set(reversed(sorted(layers))))
+    for layers in ({"infra", "frontend"}, {"manual-e2e"}, all_layers):
+        groups = mutation_test.parallel_groups(layers)
+        assert 0 < len(groups) <= 8
+        planned = [case for group in groups for part in group for case in mutation_test.work_cases(part)]
+        assert Counter(planned) == Counter(case for case in cases if case.layer in layers), (
+            "[mutation-groups-cover-all-cases]"
+        )
+        assert groups == mutation_test.parallel_groups(set(reversed(sorted(layers))))
+        if layers == {"manual-e2e"}:
+            assert len(groups) > 1
+            assert all(part.startswith("manual-e2e~") for group in groups for part in group)
+    for invalid in ("missing", "manual-e2e~0~8", "manual-e2e~9~8", "manual-e2e~1~999"):
+        with pytest.raises(ValueError, match="変異の"):
+            mutation_test.work_cases(invalid)
+
+
+def test_mutation_work_argument_keeps_exact_baselines(monkeypatch, capsys):
+    """ワークフローの分割指定を使い、その範囲の正例と変異だけを実行する。"""
+    from subprocess import CompletedProcess
+    from xml.etree.ElementTree import Element
+
+    cases = tuple(
+        mutation_test.Mutation("tools", label, label + ".py", "True", "False", label + "_test.py")
+        for label in ("left", "right")
+    )
+
+    def copy_fixture(workspace):
+        for case in cases:
+            (workspace / case.source).write_text("enabled = True\n")
+
+    def try_fixture(workspace, target):
+        assert target == "right_test.py", "[mutation-work-matches-shard]"
+        value = (workspace / "right.py").read_text()
+        row = Element("testcase")
+        if "False" in value:
+            row.append(Element("failure"))
+        return CompletedProcess([], int("False" in value), "", ""), [row]
+
+    monkeypatch.setattr(mutation_test, "MUTATIONS", cases)
+    monkeypatch.setattr(mutation_test, "copy_sources", copy_fixture)
+    monkeypatch.setattr(mutation_test, "run_test", try_fixture)
+    monkeypatch.setattr(sys, "argv", ["mutation_test", "--work", "tools~2~2"])
+    assert mutation_test.main() == 0
+    output = capsys.readouterr().out
+    assert "検出: tools / right" in output and "left" not in output and "1/1" in output
+
+
+def test_mutation_workflow_fails_if_any_part_fails(tmp_path, monkeypatch):
+    """一つの分割が失敗しても残りを実行し、全体を失敗にする。空の割当も成功にしない。"""
+    import os
+    from subprocess import run
+
+    import yaml
+
+    root = mutation_test.ROOT
+    jobs = yaml.load((root / ".github/workflows/mutation.yml").read_text(), Loader=yaml.BaseLoader)[
+        "jobs"
+    ]
+    steps = jobs["mutate"]["steps"]
+    command = next(step["run"] for step in steps if step.get("name") == "変異前後の対象テストを比較")
+    task = tmp_path / "task"
+    task.write_text(
+        r"""#!/usr/bin/env bash
+[[ "$3" == "--work" ]] || exit 99
+printf "%s\n" "$4"
+[[ "$4" != "tools~1~2" ]]
+"""
+    )
+    task.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("LAYERS", '["tools~1~2","tools~2~2"]')
+    result = run(["bash", "-c", command], cwd=tmp_path, check=False, capture_output=True, text=True)
+    assert result.returncode == 1, "[mutation-work-failure-blocks-workflow]"
+    assert result.stdout.splitlines() == ["tools~1~2", "tools~2~2"]
+    assert sorted(p.name for p in (tmp_path / "mutation-results").iterdir()) == [
+        "tools~1~2.log",
+        "tools~2~2.log",
+    ]
+    monkeypatch.setenv("LAYERS", "[]")
+    assert run(["bash", "-c", command], cwd=tmp_path, check=False).returncode != 0
 
 
 def test_mutation_layer_selection_tracks_package_and_runner_changes():
