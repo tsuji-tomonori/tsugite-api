@@ -7541,7 +7541,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `retired.png`
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_unused_unit_retirement_and_blockers` / `unused-unit-retired.png`, `unused-project-retired.png`, `unit-retirement-blocked.png`, `unit-identifier-rejected.png`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_unused_unit_retirement_and_blockers` / `unused-unit-retired.png` / `unused-project-retired.png` / `unit-retirement-blocked.png` / `unit-identifier-rejected.png`
 
 - 受入テスト `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
 - 受入テスト `packages/frontend/tests/test_workspace_screens.py::test_unit_retirement_actions_are_admin_only`
@@ -7634,10 +7634,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_membership_uses_current_directory` / `membership-retired-user-rejected.png`, `membership-current-user-saved.png`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_membership_uses_current_directory` / `membership-retired-user-rejected.png` / `membership-current-user-saved.png`
 
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects`
-- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_transfer_preserves_roles_after_conflict` / `transfer-conflict-preserves-both.png`, `transferred-member-role.png`, `transferred-child-parent.png`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_transfer_preserves_roles_after_conflict` / `transfer-conflict-preserves-both.png` / `transferred-member-role.png` / `transferred-child-parent.png`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `directory.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_project_roster_and_monitoring` / `project-roster-columns.png` / `project-monitor-roster.png`
