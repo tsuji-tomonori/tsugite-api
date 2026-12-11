@@ -1344,7 +1344,7 @@
 | 移管が重複所属で止まっても、解消後に子部署と移管元の役職・リーダー設定を引き継ぐ。 | — | [test_department_transfer_preserves_roles_after_conflict](../../../tests/e2e/browser/test_workspace_console.py#L536) |
 | 名簿に残る人だけを所属に追加し、編集中に退会した人への付与を保存しない。 | — | [test_membership_uses_current_directory](../../../tests/e2e/browser/test_workspace_console.py#L636) |
 
-### 開発ツール（300項目）
+### 開発ツール（306項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1533,10 +1533,10 @@
 | 未マージから証跡公開まで、同じ版で実際に実行された最初の未完了工程を表示する。 | — | [test_progress_tracks_actual_deployment](../../../packages/tools/tests/test_pr_progress.py#L8) |
 | 取得エラーや実行記録がない場合に完了を表示しない。 | — | [test_unknown_progress_is_incomplete](../../../packages/tools/tests/test_pr_progress.py#L112) |
 | 通常・squash・rebaseのPRを統合順に保存し、失敗後は未保存のPRから再開する。 | — | [test_publish_each_merged_pull_once](../../../packages/tools/tests/test_publish_evidence.py#L13) |
-| mainの公開ジョブだけが専用環境を使い、Gitの認証と成果物の読み取りを分離する。 | — | [test_evidence_publish_credentials](../../../packages/tools/tests/test_publish_evidence.py#L174) |
-| 生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。 | — | [test_artifacts_upload_after_masking](../../../packages/tools/tests/test_publish_evidence.py#L207) |
-| 壊れたHTTP証跡やXMLの本文・末尾も伏せ、バイナリと通常の説明を保つ。 | — | [test_mask_mixed_evidence_before_publication](../../../packages/tools/tests/test_publish_evidence.py#L225) |
-| 証跡がまだない場合は終了し、通常ファイルの誤指定は拒否し、出力先のログを伏せる。 | — | [test_mask_command_checks_publication_directory](../../../packages/tools/tests/test_publish_evidence.py#L254) |
+| mainの公開ジョブだけが専用環境を使い、Gitの認証と成果物の読み取りを分離する。 | — | [test_evidence_publish_credentials](../../../packages/tools/tests/test_publish_evidence.py#L189) |
+| 生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。 | — | [test_artifacts_upload_after_masking](../../../packages/tools/tests/test_publish_evidence.py#L222) |
+| 壊れたHTTP証跡やXMLの本文・末尾も伏せ、バイナリと通常の説明を保つ。 | — | [test_mask_mixed_evidence_before_publication](../../../packages/tools/tests/test_publish_evidence.py#L240) |
+| 証跡がまだない場合は終了し、通常ファイルの誤指定は拒否し、出力先のログを伏せる。 | — | [test_mask_command_checks_publication_directory](../../../packages/tools/tests/test_publish_evidence.py#L269) |
 | 無効な演習入力をAWS接続前に拒否する。 | 本番と演習が同じアカウントなら拒否する。<br>予備費込みの見積もりが残予算を超えたら拒否する。<br>承認されていない切り戻しを拒否する。<br>演習用以外のエイリアスを拒否する。 | [test_recovery_drill_rejects_invalid_input_without_aws](../../../packages/tools/tests/test_recovery_drill.py#L60) |
 | 事前確認はAWSの認証先だけを照合し、別アカウントで停止する。 | — | [test_recovery_drill_preflight_and_wrong_account](../../../packages/tools/tests/test_recovery_drill.py#L69) |
 | 隔離先で確認したエイリアスの更新番号を指定し、更新後の版を読み戻す。 | — | [test_recovery_drill_rolls_back_only_the_compared_alias](../../../packages/tools/tests/test_recovery_drill.py#L83) |
@@ -1648,6 +1648,12 @@
 | 境界値を許容し、片方だけが基準未満なら表示上の丸めで合格にしない。 | — | [test_coverage_compares_exact_line_and_branch_counts](../../../packages/tools/tests/test_unit_coverage.py#L6) |
 | 他スイートの結果で単体の未計測を補わず、未実行・分岐なし計測・下限未達を区別する。 | — | [test_gate_uses_only_the_packages_own_unit_run](../../../packages/tools/tests/test_unit_coverage.py#L17) |
 | 後から判定するパッケージの高い計測値で、先に見つけた未達を打ち消さない。 | — | [test_a_successful_package_cannot_hide_another_packages_failure](../../../packages/tools/tests/test_unit_coverage.py#L61) |
+| 古い失敗成果物のIDが大きくても、別ページの正しい新しい成果物だけを展開する。 | — | [test_successful_attempt_uses_exact_archived_id](../../../packages/tools/tests/test_verified_artifact.py#L68) |
+| 同名でも取得できない、別PR、別SHAの成果物は選ばず、照合した一つだけを展開する。 | — | [test_wrong_or_missing_newest_copy_does_not_win](../../../packages/tools/tests/test_verified_artifact.py#L80) |
+| すべての候補が不適合なら、出力も合格判定も作らない。 | 対応PRの記録がない<br>PR番号が異なる<br>先端の記録がない<br>失敗した受入条件が残っている<br>XMLの明細に未完了エラーがある | [test_incorrect_evidence_fails_closed](../../../packages/tools/tests/test_verified_artifact.py#L111) |
+| PRの明示がなかった旧記録は、実行とPRの対応が既知で候補が一つの場合だけ扱う。 | — | [test_legacy_evidence_requires_matching_run_and_one_copy](../../../packages/tools/tests/test_verified_artifact.py#L120) |
+| PR受け付けの成果物は対応PRを確認し、Verify固有のJUnitや表題には依存しない。 | — | [test_pr_acceptance_can_confirm_generated_requirement_output](../../../packages/tools/tests/test_verified_artifact.py#L130) |
+| 展開先に別の記録が残っている場合は、APIを呼ばず既存のファイルを保つ。 | — | [test_evidence_from_separate_archives_is_not_mixed](../../../packages/tools/tests/test_verified_artifact.py#L137) |
 
 ### AWSエミュレーターE2E（17項目）
 
