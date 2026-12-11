@@ -541,8 +541,8 @@
 | 記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。 | — | [test_every_guide_step_has_an_operation_test](../../../tests/architecture/frontend/test_guide_coverage.py#L26) |
 | 各機能を実在する受入条件・業務E2E・記事・権限・手順・確認結果に結び付ける。 | — | [test_feature_guides_cover_their_acceptance_cases](../../../tests/architecture/frontend/test_guide_coverage.py#L43) |
 | 記事の成功だけでは実操作の代わりにならず、スキップ・失敗・エラー・未実行も成功に数えない。 | — | [test_incomplete_guide_evidence_is_rejected](../../../tests/architecture/frontend/test_guide_coverage.py#L111) |
-| 全記事の本文・結果・クイックスタートにある引用名を実装または実画面で照合する同じ手順の赤枠に限定する。 | — | [test_all_guide_references_match_their_screens](../../../tests/architecture/frontend/test_guide_wording.py#L427) |
-| 同じ画面に存在する理由欄や保存メッセージを取り違えたり、一覧の時刻をUTCと説明したりすると失敗する。 | — | [test_guide_explains_review_outcomes_and_time_basis](../../../tests/architecture/frontend/test_guide_wording.py#L452) |
+| 全記事の本文・結果・クイックスタートにある引用名を実装または実画面で照合する同じ手順の赤枠に限定する。 | — | [test_all_guide_references_match_their_screens](../../../tests/architecture/frontend/test_guide_wording.py#L518) |
+| 同じ画面に存在する理由欄や保存メッセージを取り違えたり、一覧の時刻をUTCと説明したりすると失敗する。 | — | [test_guide_explains_review_outcomes_and_time_basis](../../../tests/architecture/frontend/test_guide_wording.py#L543) |
 | 画面を横断して全入力と形式モデルを双方向に照合し、登録や必須判定の伝播漏れを検出する。 | — | [test_inputs_have_model_cases](../../../tests/architecture/frontend/test_input_labels.py#L133) |
 | 全項目の再生成とテスト実行結果の照合が必須の形式検査に含まれることを確認する。 | — | [test_input_case_execution_is_required](../../../tests/architecture/frontend/test_input_labels.py#L145) |
 | 対象の編集画面または配色検査がスキップされた実行記録ではCIを通さない。 | — | [test_skipped_editor_evidence_fails](../../../tests/architecture/frontend/test_input_labels.py#L175) |
@@ -1260,28 +1260,35 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（95項目）
+### ブラウザーE2E（104項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
+| 初回の権限付与で旧管理者を残し、同名の別アカウントではなく対象だけを変更する。 | — | [test_first_admin_grant_preserves_existing_account](../../../tests/e2e/browser/test_admin_handover_identity.py#L12) |
 | ユーザー管理で別の管理者を追加し、権限の表示を確認してから剥奪できる。 | — | [test_manage_admin_role](../../../tests/e2e/browser/test_admin_roles.py#L13) |
 | 履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。 | — | [test_wrapped_history_label_keeps_action_rows](../../../tests/e2e/browser/test_api_docs.py#L178) |
 | OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する | — | [test_openapi_key_console](../../../tests/e2e/browser/test_api_docs.py#L213) |
 | 3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。 | — | [test_schema_colors_and_native_copy](../../../tests/e2e/browser/test_api_docs.py#L597) |
+| 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
+| 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
 | ホームから5操作で指定した呼び出しの200応答と開始・終了だけを確認できる。 | PC幅で照合する<br>スマートフォン幅で照合する | [test_five_action_trace](../../../tests/e2e/browser/test_audit_shortcut.py#L21) |
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
 | 通常・主要ボタンは各配色で待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
+| 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L18) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
+| 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
 | プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
 | 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L270) |
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L368) |
 | 提供者が名前・説明だけを保存しても、掲載状態・承認済みの利用と審査中の申請は変わらない。 | — | [test_name_edit_preserves_listing_and_requests](../../../tests/e2e/browser/test_listing_metadata_edit.py#L14) |
+| キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
+| キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
@@ -1309,6 +1316,7 @@
 | 入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L281) |
 | 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L382) |
 | 自動承認でも、選んだ環境の規約同意・必須入力・受理する値を満たすまで申請を通さない。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L506) |
+| 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
 | 設定変更前の申請は指名者から管理者の順、変更後の申請は管理者だけで審査できる。 | — | [test_publication_keeps_submitted_order](../../../tests/e2e/browser/test_publication_policy_snapshot.py#L34) |
 | 接続確認の502で同じ申請・理由を保ち、再試行で一版だけ公開して履歴に表示する。 | — | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L14) |
 | 本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L20) |
@@ -1344,6 +1352,7 @@
 | 公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L160) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
+| 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |
 | 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L17) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L137) |
@@ -1360,7 +1369,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（312項目）
+### 開発ツール（313項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1627,20 +1636,21 @@
 | 要件別MarkdownとJUnitの認証値を伏せ、curl・応答コード・照合IDは維持する。 | — | [test_evidence_masks_credentials](../../../packages/tools/tests/test_requirement_evidence.py#L36) |
 | 同じ要件の一部の条件だけをスキップしても要件を合格にしない。 | — | [test_skipped_requirement_fails](../../../packages/tools/tests/test_requirement_evidence.py#L100) |
 | ブラウザーの成功結果には対応する実画像を必要とし、画像を相対リンクから参照できる。 | — | [test_required_browser_capture](../../../packages/tools/tests/test_requirement_evidence.py#L117) |
-| 差分対象外を成功から区別し、テスト未登録の要件と消えた関数を検知する。 | — | [test_scope_and_missing_definition](../../../packages/tools/tests/test_requirement_evidence.py#L166) |
-| 収集エラーや破損したJUnitがあれば、取得済みの結果を残してCIを失敗させる。 | — | [test_junit_errors_survive_reporting](../../../packages/tools/tests/test_requirement_evidence.py#L185) |
-| 収集した条件の一部だけが成功したJUnitでは、実行予定の要件を合格にしない。 | — | [test_missing_parameter_result_fails](../../../packages/tools/tests/test_requirement_evidence.py#L199) |
-| 要件別レポートから検証時点のコミットにある日本語名の原本へ移動できる。 | — | [test_evidence_links_verified_requirement](../../../packages/tools/tests/test_requirement_evidence.py#L210) |
-| 要件に指定した形式ケースだけを差分対象外でも掲載し、欠落・重複や二重実行時の失敗を隠さない。 | — | [test_requirement_uses_only_its_replay_case](../../../packages/tools/tests/test_requirement_evidence.py#L221) |
-| 未知のドメインや二重登録を拒否し、補助関数や無関係な装飾子を再生先に数えない。 | — | [test_replay_catalogue_rejects_missing_and_duplicate_drivers](../../../packages/tools/tests/test_requirement_evidence.py#L293) |
-| 同じ権限ケースの単体・結合を別々に記録し、片側だけの登録を拒否する。 | — | [test_cedar_evidence_requires_both_levels](../../../packages/tools/tests/test_requirement_evidence.py#L315) |
-| 不正な受入テストの指定や構文エラーを記録し、同じソースにある他の関数も未確認とする。 | — | [test_invalid_and_unreadable_test_definitions_are_reported](../../../packages/tools/tests/test_requirement_evidence.py#L337) |
-| 差分計画・再生・AWSの必須JUnitを取り違えず、欠落と成功時の実測値を証跡に残す。 | — | [test_required_junit_sources_at_cli](../../../packages/tools/tests/test_requirement_evidence.py#L356) |
-| 今回収集できた一条件が成功しても、要件に指定した別の条件が消えたら未完了とする。 | — | [test_required_parameter_ids_survive_collection_changes](../../../packages/tools/tests/test_requirement_evidence.py#L402) |
-| 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L436) |
-| 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L441) |
-| 分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。 | — | [test_assertions_follow_executed_branches](../../../packages/tools/tests/test_requirement_evidence.py#L475) |
-| 要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。 | — | [test_asserted_http_hides_credentials_and_preserves_response](../../../packages/tools/tests/test_requirement_evidence.py#L516) |
+| 実行結果がない段階の受入定義検査で、各画像名の書式を照合する。 | 単一の画像名を受理する。<br>画像名を分けて指定できる。<br>カンマで連結した画像名をブラウザー実行前に拒む。<br>画像名を囲むバッククォートがなければ拒む。 | [test_check_acceptance_image_names](../../../packages/tools/tests/test_requirement_evidence.py#L195) |
+| 差分対象外を成功から区別し、テスト未登録の要件と消えた関数を検知する。 | — | [test_scope_and_missing_definition](../../../packages/tools/tests/test_requirement_evidence.py#L216) |
+| 収集エラーや破損したJUnitがあれば、取得済みの結果を残してCIを失敗させる。 | — | [test_junit_errors_survive_reporting](../../../packages/tools/tests/test_requirement_evidence.py#L235) |
+| 収集した条件の一部だけが成功したJUnitでは、実行予定の要件を合格にしない。 | — | [test_missing_parameter_result_fails](../../../packages/tools/tests/test_requirement_evidence.py#L249) |
+| 要件別レポートから検証時点のコミットにある日本語名の原本へ移動できる。 | — | [test_evidence_links_verified_requirement](../../../packages/tools/tests/test_requirement_evidence.py#L260) |
+| 要件に指定した形式ケースだけを差分対象外でも掲載し、欠落・重複や二重実行時の失敗を隠さない。 | — | [test_requirement_uses_only_its_replay_case](../../../packages/tools/tests/test_requirement_evidence.py#L271) |
+| 未知のドメインや二重登録を拒否し、補助関数や無関係な装飾子を再生先に数えない。 | — | [test_replay_catalogue_rejects_missing_and_duplicate_drivers](../../../packages/tools/tests/test_requirement_evidence.py#L343) |
+| 同じ権限ケースの単体・結合を別々に記録し、片側だけの登録を拒否する。 | — | [test_cedar_evidence_requires_both_levels](../../../packages/tools/tests/test_requirement_evidence.py#L365) |
+| 不正な受入テストの指定や構文エラーを記録し、同じソースにある他の関数も未確認とする。 | — | [test_invalid_and_unreadable_test_definitions_are_reported](../../../packages/tools/tests/test_requirement_evidence.py#L387) |
+| 差分計画・再生・AWSの必須JUnitを取り違えず、欠落と成功時の実測値を証跡に残す。 | — | [test_required_junit_sources_at_cli](../../../packages/tools/tests/test_requirement_evidence.py#L406) |
+| 今回収集できた一条件が成功しても、要件に指定した別の条件が消えたら未完了とする。 | — | [test_required_parameter_ids_survive_collection_changes](../../../packages/tools/tests/test_requirement_evidence.py#L452) |
+| 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L486) |
+| 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L491) |
+| 分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。 | — | [test_assertions_follow_executed_branches](../../../packages/tools/tests/test_requirement_evidence.py#L525) |
+| 要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。 | — | [test_asserted_http_hides_credentials_and_preserves_response](../../../packages/tools/tests/test_requirement_evidence.py#L566) |
 | 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L61) |
 | 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L80) |
 | 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L88) |

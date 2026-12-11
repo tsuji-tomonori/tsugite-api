@@ -25,12 +25,13 @@ OpenAPIの操作と本人の認証情報を使うことで、URLの組み立て�
 <!-- AC-02 -->
 URL直接指定でキーを選んでいないときはポータルの資格情報を送信せず、リダイレクトを拒否する。応答のHTTPステータスと本文を表示する。
 
-> 実装検証 test_manual_request_uses_only_entered_headers — ブラウザーの直接送信時に使用するヘッダーとリダイレクトの扱いを確認する。
+> 実装検証 test_manual_request_uses_only_entered_headers test_manual_url_displays_http_response — キー未選択で送信し、ステータスと本文の表示、ポータル認証の不送信、別URLに移らないことを確認する。
 
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-oauth.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url.png`
+- 受入テスト `tests/e2e/browser/test_manual_http_response.py::test_manual_url_displays_http_response` / `manual-http-response.png` / `manual-http-redirect.png`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_request_uses_only_entered_headers`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -42,6 +43,8 @@ URL直接指定でキーを選んでいないときはポータルの資格情�
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：承認済み商品を選ぶ操作と、ポータル呼び出しURLで明示的にキーを選ぶ操作を既存の実画面試験に結び付ける。
+- 2026-12-11 AC-02 規則変更なし：キーを選ばないURL直接入力を画面で操作し、応答本文とHTTPステータス、別URLへの案内を追わないことをガイドと照合する。
 - 2026-12-08 操作指定の試験と同じ利用権モデルに転送前の取消競合を追加する。
 
 - 2026-11-25 #34 の直接送信で使う資格情報の範囲を明記した。

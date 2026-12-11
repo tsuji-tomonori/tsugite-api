@@ -144,7 +144,13 @@ def catalog(root: Path, suites: Collection[str]) -> tuple[dict[str, list[Check]]
                 or not file.is_file()
                 or not name.startswith("test_")
                 or (suite == BROWSER and not shot)
-                or any(Path(name).name != name or not name.endswith(".png") for name in shots)
+                or any(
+                    part != f"`{name}`"
+                    or "`" in name
+                    or Path(name).name != name
+                    or not name.endswith(".png")
+                    for part, name in zip(parts[1:], shots, strict=True)
+                )
             ):
                 errors.append(f"{item.stem}　受入テストの指定が不正です　{line}")
                 continue

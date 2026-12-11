@@ -163,6 +163,56 @@ def test_required_browser_capture(tmp_path: Path) -> None:
     assert not render(*args)
 
 
+@pytest.mark.parametrize(
+    ("images", "valid"),
+    (
+        pytest.param(
+            "`catalog.png`",
+            True,
+            id="single",
+            marks=pytest.mark.case_detail("単一の画像名を受理する。"),
+        ),
+        pytest.param(
+            "`catalog.png` / `detail.png`",
+            True,
+            id="each",
+            marks=pytest.mark.case_detail("画像名を分けて指定できる。"),
+        ),
+        pytest.param(
+            "`catalog.png`, `detail.png`",
+            False,
+            id="comma",
+            marks=pytest.mark.case_detail("カンマで連結した画像名をブラウザー実行前に拒む。"),
+        ),
+        pytest.param(
+            "catalog.png",
+            False,
+            id="unquoted",
+            marks=pytest.mark.case_detail("画像名を囲むバッククォートがなければ拒む。"),
+        ),
+    ),
+)
+def test_check_acceptance_image_names(tmp_path, monkeypatch, capsys, images, valid):
+    """実行結果がない段階の受入定義検査で、各画像名の書式を照合する。"""
+    source = tmp_path / BROWSER / "test_ui.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("def test_ui(): pass\n")
+    directory = tmp_path / ITEMS
+    directory.mkdir(parents=True)
+    row = f"- 受入テスト `{BROWSER}/test_ui.py::test_ui` / {images}"
+    (directory / "商品検索.md").write_text(row + "\n")
+    (tmp_path / "pyproject.toml").write_text(f'[tool.pytest.ini_options]\ntestpaths=["{BROWSER}"]\n')
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["evidence", "--check"])
+    assert requirement_evidence.main() == (0 if valid else 1), "[acceptance-image-filenames]"
+    notice = capsys.readouterr().out
+    if valid:
+        assert "1件の要件に受入テストがあります" in notice
+    else:
+        assert "商品検索" in notice and row in notice
+    assert not (tmp_path / "artifacts").exists()
+
+
 def test_scope_and_missing_definition(tmp_path: Path) -> None:
     """差分対象外を成功から区別し、テスト未登録の要件と消えた関数を検知する。"""
     items = tmp_path / ITEMS

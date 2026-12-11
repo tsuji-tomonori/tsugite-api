@@ -73,6 +73,80 @@ EDIT_PREVIEW = (
 
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
+    "REQ-001/AC-01": (
+        ("pages/consumer/key_create", "pages/consumer/keys", "components/credential_views"),
+        (
+            "APIキーを作成",
+            "発行先プロジェクト",
+            "発行条件を確認",
+            "認証方式",
+            "トークンの有効期限（分）",
+            "APIキーを発行",
+        ),
+    ),
+    "REQ-001/AC-02": (
+        ("pages/consumer/keys", "components/credential_views"),
+        ("APIキー一覧", "シークレットを更新", "秘密の表示を閉じる"),
+    ),
+    "REQ-001/AC-03": (
+        ("pages/consumer/keys", "components/credential_views"),
+        ("APIキー一覧", "シークレットを更新", "APIキーを失効"),
+    ),
+    "REQ-007/AC-01": (
+        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        ("APIクライアント", "承認済みAPI", "API商品", "OpenAPIの操作", "この操作を実行"),
+    ),
+    "REQ-009/AC-01": (
+        ("components/api_docs",),
+        ("API仕様", "プロジェクトと利用環境", "短期認証で呼び出す"),
+    ),
+    "REQ-009/AC-04": (
+        ("components/api_docs",),
+        ("API仕様", "短期認証で呼び出す"),
+    ),
+    "REQ-007/AC-02": (
+        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        (
+            "APIクライアント",
+            "URL直接入力",
+            "リクエストURL",
+            "APIキー（任意）",
+            "キーを使用しない",
+            "指定したURLに送信",
+        ),
+    ),
+    "REQ-010/AC-02": (
+        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        (
+            "APIクライアント",
+            "URL直接入力",
+            "キーを使用しない",
+            "リクエストURL",
+            "APIキー（任意）",
+            "ヘッダー（任意）",
+            "指定したURLに送信",
+        ),
+    ),
+    "REQ-027/AC-01": (
+        ("pages/consumer/api_client", "components/console"),
+        ("APIクライアント", "承認済みAPI", "API商品"),
+    ),
+    "REQ-027/AC-11": (
+        ("components/console",),
+        ("承認済みAPI", "API商品", "認証情報・プロジェクト・環境"),
+    ),
+    "REQ-027/AC-12": (
+        ("components/console",),
+        ("承認済みAPI", "認証情報・プロジェクト・環境"),
+    ),
+    "REQ-027/AC-13": (
+        ("components/console",),
+        ("OpenAPIの操作", "認証情報・プロジェクト・環境", "この操作を実行"),
+    ),
+    "REQ-034/AC-03": (
+        ("pages/consumer/api_client", "components/console"),
+        ("APIクライアント", "承認済みAPI", "API商品", "認証情報・プロジェクト・環境"),
+    ),
     "REQ-028/AC-03": (
         (
             "pages/organization/catalog_interest",
@@ -86,6 +160,15 @@ FEATURE_SCREENS = {
             "条件を適用",
             "商品利用状況を閲覧できる人",
         ),
+    ),
+    "REQ-106/AC-01": (
+        (
+            *SCREENS["publish"],
+            "components/task_detail",
+            "components/product_views",
+            "pages/provider/incoming_requests",
+        ),
+        ("提供するAPI", "公開申請の進捗", "届いた申請", "判断理由", "この段階を承認"),
     ),
     "REQ-106/AC-03": (
         (
@@ -171,6 +254,10 @@ FEATURE_SCREENS = {
             "承認段階を追加",
             "承認先",
         ),
+    ),
+    "REQ-066/AC-02": (
+        ("pages/organization/members", "components/members"),
+        ("ユーザー管理", "登録ユーザー", "ユーザー名", "権限・アカウントの詳細", "管理者権限を付与"),
     ),
     "REQ-065/AC-04": (
         (
@@ -397,6 +484,10 @@ FEATURE_SCREENS = {
     "REQ-038/AC-02": (
         ("pages/discover/catalog", "components/catalog"),
         ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),
+    ),
+    "REQ-033/AC-01": (
+        ("pages/discover/chat", "components/chat_views"),
+        ("チャット", "質問", "送信", "ガイドで確認"),
     ),
     "REQ-033/AC-02": (
         ("pages/discover/chat", "components/chat_views"),
