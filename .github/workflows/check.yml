@@ -231,7 +231,7 @@ jobs:
           REFINEMENT_REPORT: artifacts/formal/tables/refinement.md
         run: uv run --locked --all-packages pytest -q tests/architecture/database/test_refinement_evidence.py --junitxml=artifacts/formal/tables/refinement.xml
       # 実行準備
-      - run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      - run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
       #: 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。
       - name: 障害時の不変条件と実装の回復結果を照合
         env:
@@ -365,7 +365,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
       # 実行準備
-      - run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      - run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
       # 実行準備
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。

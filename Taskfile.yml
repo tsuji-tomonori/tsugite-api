@@ -134,7 +134,7 @@ tasks:
     cmds: ['{{.MANAGE}} contracts']
   browser:install:
     desc: PlaywrightのChromiumとシステム依存を導入
-    cmds: ['{{.RUN}} playwright install --with-deps chromium --only-shell']
+    cmds: ['bash packages/tools/ci/retry_microsoft_apt.sh {{.RUN}} playwright install --with-deps chromium --only-shell']
   emulator:install:
     desc: CI用バージョンのAWS Emulatorを一時ディレクトリへ導入
     cmds:

@@ -1360,7 +1360,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（309項目）
+### 開発ツール（312項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1397,6 +1397,9 @@
 | 分割実行でも既存のカバレッジ計測器とJUnit出力規約を使用する。 | — | [test_run_shard_uses_same_coverage_runner](../../../packages/tools/tests/test_ci_browser_shards.py#L133) |
 | 不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。 | — | [test_cli_rejects_invalid_shards_and_dispatches](../../../packages/tools/tests/test_ci_browser_shards.py#L145) |
 | 誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。 | — | [test_manifest_metadata_and_unidentified_junit_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L169) |
+| ccacheの導入を実行する回数と、準備に失敗した場合の終了状態を検証する。 | ccacheがすでにあればAPTを呼ばず統計だけを初期化する。<br>初回成功時は索引更新と導入が各1回だけ実行される。<br>Microsoftの索引403は更新だけ再試行し、導入は1回だけ実行する。<br>再試行でも403なら導入・統計初期化・環境登録へ進まない。<br>無関係の索引エラーは再試行せず失敗を返す。<br>GitHub Actions以外では同じ索引403でも再試行しない。 | [test_ccache_preparation_uses_shared_apt_retry](../../../packages/tools/tests/test_ci_ccache.py#L87) |
+| GitHubの特定APT障害だけを一度再試行し、永続する失敗は終了コードに残す。 | 初回で導入できれば余分な再試行をしない。<br>APT配布元のHTTP 403を検出し、同じ引数で再試行する。<br>二度目も失敗した場合は二度目の終了コードを返す。<br>無関係の依存不足は最初のエラーを返す。<br>GitHub Actions以外では同じエラーでも再試行しない。<br>索引ではない配布物のHTTP 403は再試行しない。<br>他の配布先のHTTP 403ではインストールをやり直さない。 | [test_chromium_install_retries_only_hosted_apt_fetch_failure](../../../packages/tools/tests/test_ci_chromium_install.py#L92) |
+| PR・main・配備後確認のブラウザー準備が同じシステム依存導入手順を使う。 | — | [test_all_hosted_chromium_system_dependency_installs_use_the_retry_wrapper](../../../packages/tools/tests/test_ci_chromium_install.py#L131) |
 | 説明文のみの変更は既存の全体カバレッジを引き継ぎ、実行環境の準備を省ける。 | — | [test_docs_reuse_complete_report](../../../packages/tools/tests/test_ci_scope.py#L21) |
 | 要件の受入層と同時変更を合わせ、参照不明や削除では全検証に戻す。 | — | [test_requirement_scope_includes_acceptance_suites](../../../packages/tools/tests/test_ci_scope.py#L29) |
 | 単体テストの変更は該当層に絞り、複数層の変更は両方を選ぶ。 | — | [test_component_tests_and_mixed_changes](../../../packages/tools/tests/test_ci_scope.py#L49) |
