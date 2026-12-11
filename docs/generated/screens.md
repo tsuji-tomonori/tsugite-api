@@ -1286,7 +1286,7 @@
 | REQ-001/AC-02 | `/guide-reference/credential.html#REQ-001-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-001/AC-03 | `/guide-reference/credential.html#REQ-001-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-002/AC-01 | `/guide-reference/review.html#REQ-002-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
-| REQ-003/AC-01 | `/guide-reference/audit.html#REQ-003-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-003/AC-01 | `/guide-reference/audit.html#REQ-003-AC-01`（条件別の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-003/AC-02 | `/guide-reference/audit.html#REQ-003-AC-02`（条件別の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-004/AC-01 | `/guide-reference/suspend.html#REQ-004-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-005/AC-01 | `/guide-reference/organization.html#REQ-005-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |

@@ -142,3 +142,101 @@ def test_database_scale_regressions():
     download = {**indexed, "Actual Rows": 251, "Rows Removed by Filter": 9}
     assert not violations(download, *args, page_scan_limit=300)
     assert violations({**download, "Rows Removed by Filter": 5000}, *args, page_scan_limit=300)
+
+
+def test_database_scale_default_reaches_both_stages(monkeypatch):
+    """CIが行数を指定しないとき、投入と測定に各表1,000万行を渡す。"""
+    import sys
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    from tests.support import database_scale as scale
+
+    monkeypatch.setattr(sys, "argv", ["database_scale"])
+    monkeypatch.setenv("TABLE_TEST_POSTGRES_URL", "postgresql+psycopg://postgres@127.0.0.1/postgres")
+    # ローカルDBでの大規模実行と分け、起動から二つの処理への引数だけを照合する。
+    monkeypatch.setattr(scale, "isolated_url", nullcontext)
+    monkeypatch.setattr(scale.command, "upgrade", Mock())
+    db = Mock()
+    monkeypatch.setattr(scale, "engine", Mock(return_value=db))
+    populate, benchmark = Mock(), Mock()
+    monkeypatch.setattr(scale, "populate", populate)
+    monkeypatch.setattr(scale, "benchmark", benchmark)
+    monkeypatch.setenv("DSQL_HOST", "unreachable.invalid")
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "local-test")
+
+    scale.main()
+
+    assert populate.call_args.args == benchmark.call_args.args == (db, 10_000_000), (
+        "[database-scale-default-rows]"
+    )
+
+
+def _measure_with_local_timer(monkeypatch, *, broad, samples):
+    """ローカルの実SQLを使い、PostgreSQLでしか返らない実行計画と時計だけを固定する。"""
+    from itertools import chain, repeat
+    from types import SimpleNamespace
+
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import Connection
+
+    from tests.support import database_scale as scale
+
+    original = Connection.exec_driver_sql
+    plan = {"Node Type": "Seq Scan", "Relation Name": "audit_events"}
+    if not broad:
+        plan.update(
+            {
+                "Node Type": "Index Scan",
+                "Index Name": "lookup",
+                "Index Cond": "(request_id = 'one')",
+            }
+        )
+
+    def execute(conn, statement, params=None, execution_options=None):
+        if statement.startswith("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) "):
+            return SimpleNamespace(scalar_one=lambda: [{"Plan": plan}])
+        return original(conn, statement, params, execution_options)
+
+    # ウォームアップは計測上限を超えていても、標本に含めない。
+    seconds = (point for ms in (60_000, *samples) for point in (0.0, ms / 1000))
+    clock = chain(seconds, repeat(0.0))
+    monkeypatch.setattr(Connection, "exec_driver_sql", execute)
+    monkeypatch.setattr(scale, "perf_counter", lambda: next(clock))
+    db = create_engine("sqlite://")
+    try:
+        return scale.measure(
+            db,
+            lambda session: session.scalar(text("SELECT :request_id"), {"request_id": "one"}),
+            str,
+            "one",
+            table="audit_events",
+            condition="request_id",
+            broad=broad,
+        )
+    finally:
+        db.dispose()
+
+
+def test_database_scale_uses_nearest_rank_p95(monkeypatch):
+    """局所検索は暖機を除く20回の19番目を250msと比較する。"""
+    samples = [100] * 17 + [250, 260, 500]
+    row = _measure_with_local_timer(monkeypatch, broad=False, samples=samples)
+    assert row["samples_ms"] == samples and row["sql_counts_including_warmup"] == [1] * 21
+    assert (row["p95_ms"], row["limit_ms"], row["errors"]) == (
+        260,
+        250,
+        ["応答時間 260.00 ms が上限 250 ms を超過"],
+    ), "[database-scale-nearest-rank]"
+
+
+def test_database_scale_uses_full_history_maximum(monkeypatch):
+    """全期間集計は暖機後の3回の最大を20秒と比較し、局所検索用の索引条件を強制しない。"""
+    samples = [1000, 21_000, 1000]
+    row = _measure_with_local_timer(monkeypatch, broad=True, samples=samples)
+    assert row["samples_ms"] == samples and row["sql_counts_including_warmup"] == [1] * 4
+    assert (row["max_ms"], row["limit_ms"], row["errors"]) == (
+        21_000,
+        20_000,
+        ["応答時間 21000.00 ms が上限 20000 ms を超過"],
+    ), "[database-scale-full-history-max]"

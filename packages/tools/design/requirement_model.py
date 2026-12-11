@@ -2381,6 +2381,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("audit.personalLogTest",),
                         r"""本人画面では管理権限を持つ利用者にも他人の呼び出しを開示しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_lead_access_audit", "test_department_audit_uses_hierarchy_at_call_time"),
+                        r"""部署リーダーの本人画面、配下に限った監査一覧・出力、担当離任後の読み直しと過去の部署階層を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2405,12 +2410,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_required_audit_scope.py::test_department_audit_uses_hierarchy_at_call_time`
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit` / `department-audit.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit` / `department-audit.png` / `personal-log-empty-for-leader.png` / `audit-detail-unavailable-after-handover.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`""",
         rejected=r"""同じプロジェクトに所属するだけで、ほかのメンバーの記録も読める方式は、担当外の呼び出しまで表示するため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 規則変更なし：本人と部署監査の画面を切り分け、対象外の呼び出しが出力に入らず、担当解除後は詳細を再表示できないことを確認する。
 
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
 

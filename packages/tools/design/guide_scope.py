@@ -39,7 +39,6 @@ BROWSER_FOLLOW_UP = {
     (requirement, condition)
     for requirement, conditions in {
         "REQ-001": ("AC-01", "AC-02", "AC-03"),
-        "REQ-003": ("AC-01",),
         "REQ-007": ("AC-01", "AC-02"),
         "REQ-009": ("AC-01", "AC-04"),
         "REQ-010": ("AC-02",),

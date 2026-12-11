@@ -2577,12 +2577,19 @@ DEVELOPMENT_RULES = (
     (
         "DEV-138",
         "DDLと測定コードの変更を判定し、大量データ検証を必須ジョブで実行して測定結果を保存する。",
-        ("tests/architecture/database/test_table_contracts.py::test_database_scale_gate",),
+        (
+            "tests/architecture/database/test_table_contracts.py::test_database_scale_gate",
+            "tests/architecture/database/test_table_contracts.py::test_database_scale_default_reaches_both_stages",
+        ),
     ),
     (
         "DEV-139",
         "対象表の全件走査、検索と無関係な索引、P95の上限超過をそれぞれ検出する。",
-        ("tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",),
+        (
+            "tests/architecture/database/test_table_contracts.py::test_database_scale_regressions",
+            "tests/architecture/database/test_table_contracts.py::test_database_scale_uses_nearest_rank_p95",
+            "tests/architecture/database/test_table_contracts.py::test_database_scale_uses_full_history_maximum",
+        ),
     ),
     (
         "DEV-140",
