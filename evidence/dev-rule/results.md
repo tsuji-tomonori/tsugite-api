@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d091e4bb1fea01a198fc2fd3102432ff1cc644af`
+検証コミット　`8109f12cabfc60b0d9cd9fb2ee21a7bb7997bc7d`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -155,6 +155,7 @@
 ## DEV-034　画面固有CSSの配色・余白・文字サイズには共通トークンを使う
 
 - `python -m pytest tests/architecture/frontend/test_development_rules.py::test_feature_design_tokens` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_development_rules.py::test_feature_css_requires_tokens_for_named_colors` → 合格 1 件
 
 ## DEV-035　画面のボタンは操作の意図を指定した共通部品を使う
 
