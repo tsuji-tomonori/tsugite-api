@@ -463,6 +463,84 @@ def test_development_lints_distinguish_concrete_edits(monkeypatch):
                 assert "example.py:" in str(caught.value)
 
 
+@pytest.mark.parametrize(
+    ("source", "allowed"),
+    [
+        pytest.param(
+            "import unittest.mock as testing",
+            False,
+            id="absolute",
+            marks=pytest.mark.case_detail("モックの絶対インポートを拒む。"),
+        ),
+        pytest.param(
+            "from unittest.mock import Mock",
+            False,
+            id="member",
+            marks=pytest.mark.case_detail("モック型のインポートを拒む。"),
+        ),
+        pytest.param(
+            "from unittest import mock as testing",
+            False,
+            id="parent-member",
+            marks=pytest.mark.case_detail("親モジュールからのモック参照も拒む。"),
+        ),
+        pytest.param(
+            "from faker.providers import BaseProvider",
+            False,
+            id="generated-data",
+            marks=pytest.mark.case_detail("ダミーデータ用ライブラリの下位モジュールも拒む。"),
+        ),
+        pytest.param(
+            "import pytest_mock",
+            False,
+            id="pytest-mock",
+            marks=pytest.mark.case_detail("pytest用モックのインポートを拒む。"),
+        ),
+        pytest.param(
+            "from unittest import TestCase",
+            True,
+            id="other-unittest-member",
+            marks=pytest.mark.case_detail("同じ親モジュールの別の要素は許可する。"),
+        ),
+        pytest.param(
+            "import faker_helpers",
+            True,
+            id="shared-prefix",
+            marks=pytest.mark.case_detail("対象名を接頭辞にもつ別パッケージは許可する。"),
+        ),
+        pytest.param(
+            "from . import faker",
+            True,
+            id="relative",
+            marks=pytest.mark.case_detail("同名のローカルモジュールを相対参照できる。"),
+        ),
+        pytest.param(
+            "from app import faker",
+            True,
+            id="unrelated-member",
+            marks=pytest.mark.case_detail("無関係なパッケージの同名の要素を許可する。"),
+        ),
+    ],
+)
+def test_mock_import_rule_checks_full_module_names(monkeypatch, source, allowed):
+    """配布コードの静的インポートから対象のモックライブラリだけを識別する。"""
+    from tests.architecture.core import test_development_policy as policy
+
+    path = Path("example.py")
+    monkeypatch.setattr(policy, "modules", lambda: {path: ast.parse(source)})
+    message = ""
+    try:
+        policy.test_test_doubles()
+    except AssertionError as error:
+        message = str(error)
+    if allowed:
+        assert not message, "[test-double-imports-match-package] " + message
+    else:
+        assert "テストダブル" in message and "example.py:1" in message, (
+            "[test-double-imports-match-package] " + message
+        )
+
+
 def test_lint_suppression_requires_explanation_text(tmp_path, monkeypatch):
     """ルール番号と説明は受理し、空の理由欄や別の制御コメントは拒否する。"""
     from tests.architecture.core import test_development_policy as policy

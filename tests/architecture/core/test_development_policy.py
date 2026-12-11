@@ -459,6 +459,20 @@ def test_placeholder():
     )
 
 
+def _imports_test_double(node: ast.Import | ast.ImportFrom) -> bool:
+    """絶対インポートを完全なモジュール名として照合する。"""
+    if isinstance(node, ast.ImportFrom):
+        if node.level or node.module is None:
+            return False
+        names = (node.module, *(f"{node.module}.{alias.name}" for alias in node.names))
+    else:
+        names = tuple(alias.name for alias in node.names)
+    packages = ("unittest.mock", "pytest_mock", "faker")
+    return any(
+        name == package or name.startswith(package + ".") for name in names for package in packages
+    )
+
+
 def test_test_doubles():
     """本番の配布モジュールからテスト用モックライブラリを参照しない。"""
     require_clean(
@@ -466,11 +480,7 @@ def test_test_doubles():
             (p, n.lineno)
             for p, t in modules().items()
             for n in ast.walk(t)
-            if isinstance(n, (ast.Import, ast.ImportFrom))
-            and any(
-                s.startswith(("unittest.mock", "pytest_mock", "faker"))
-                for s in [getattr(n, "module", "") or "", *(a.name for a in n.names)]
-            )
+            if isinstance(n, (ast.Import, ast.ImportFrom)) and _imports_test_double(n)
         ),
         "テストダブルをtests配下へ移してください",
     )
