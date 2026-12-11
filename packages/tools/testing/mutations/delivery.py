@@ -40,6 +40,15 @@ MUTATIONS = (
         "verified-artifact-prefers-latest-time",
     ),
     Mutation(
+        "development-rules",
+        "スキップの条件と他の引数にあるIssue番号まで理由に数える",
+        "tests/architecture/core/test_development_policy.py",
+        "terms = reason.values if isinstance(reason, ast.JoinedStr) else (reason,)",
+        "terms = ast.walk(call)",
+        "packages/tools/tests/test_dev_rules.py::test_skip_issue_tracks_the_reason_argument",
+        "skip-issue-only-in-reason",
+    ),
+    Mutation(
         "database-scale",
         "必須CIの大量履歴の既定規模を各表5万行に下げる",
         "tests/support/database_scale.py",

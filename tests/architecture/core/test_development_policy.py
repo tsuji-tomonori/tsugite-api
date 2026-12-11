@@ -404,6 +404,17 @@ def test_lint_suppression_reason():
     require_clean(bad, "抑止するルール番号と理由を日本語で記載してください")
 
 
+def _skip_reason_has_issue(name, call):
+    reason = keyword(call, "reason")
+    if reason is None and call.args and name in {"pytest.skip", "pytest.mark.skip"}:
+        reason = call.args[0]
+    terms = reason.values if isinstance(reason, ast.JoinedStr) else (reason,)
+    return any(
+        isinstance(term, ast.Constant) and isinstance(term.value, str) and re.search(r"#\d+", term.value)
+        for term in terms
+    )
+
+
 def test_skip_issue():
     """pytestでテストをスキップする場合は理由に追跡Issue番号を記載する。"""
     bad = []
@@ -412,11 +423,8 @@ def test_skip_issue():
             if p.name != "conftest.py" and not p.name.startswith("test_"):
                 continue
             for name, n in calls(ast.parse(p.read_bytes())):
-                if name in {"pytest.skip", "pytest.mark.skip", "pytest.mark.skipif"} and not any(
-                    isinstance(v, ast.Constant)
-                    and isinstance(v.value, str)
-                    and re.search(r"#\d+", v.value)
-                    for v in ast.walk(n)
+                if name in {"pytest.skip", "pytest.mark.skip", "pytest.mark.skipif"} and not (
+                    _skip_reason_has_issue(name, n)
                 ):
                     bad.append((p, n.lineno))
     require_clean(bad, "skip理由に追跡するIssueの番号を記載してください")
