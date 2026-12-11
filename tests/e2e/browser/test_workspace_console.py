@@ -705,3 +705,125 @@ def test_membership_uses_current_directory(portal_session: PortalSession) -> Non
     expect(record).to_contain_text("名簿担当")
     expect(record.get_by_text("リーダー", exact=True)).to_be_visible()
     capture(page, "membership-current-user-saved", "名簿に残る人を選ぶと所属と役職が一覧に表示される")
+
+
+def test_project_transfer_keeps_usage_from_the_legacy_url(
+    portal_session: PortalSession, request: pytest.FixtureRequest
+) -> None:
+    """管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。"""
+    api, page, capture = portal_session
+    admin, provider, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    target = "finance-successor"
+    title = "経理サービス統合先"
+    for key, kind, name in ((target, "project", title), ("not-project", "department", "総務部")):
+        api.put(
+            f"/api/workspace/units/{key}", headers=admin, json={"kind": kind, "name": name}
+        ).raise_for_status()
+    asset, _, original = approved(api, provider, user)
+    expected = api.get(original, headers=invocation_headers(api, user)).raise_for_status().json()
+    path = "/api/requests"
+    before = api.get(path, headers=user, params={"asset_id": asset}).raise_for_status().json()
+    assert [(row["project"], row["status"]) for row in before] == [("finance", "approved")]
+
+    open_portal(api, page, "管理者")
+    navigate(page, "プロジェクト")
+    page.get_by_role("link", name="finance", exact=True).click()
+    open_form(page, "移管・削除")
+    choices = page.get_by_label("移管先", exact=True)
+    destinations = {option.get_attribute("value") for option in choices.locator("option").all()}
+    assert {"", target} <= destinations
+    assert {"finance", "not-project"}.isdisjoint(destinations)
+    choices.select_option(target)
+    capture(page, "project-transfer-target", "元のプロジェクトから同じ種類の移管先を選ぶ")
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and response.url.endswith("/api/workspace/units/finance/transfer")
+        )
+    ) as transfer:
+        page.get_by_role("button", name="プロジェクトを移管", exact=True).click()
+    assert transfer.value.ok
+    expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+    expect(
+        page.get_by_role("status").filter(has_text="プロジェクトを移管しました"),
+        "[project-transfer-continued-usage]",
+    ).to_be_visible()
+    expect(
+        page.get_by_role("table", name="直接の所属メンバー")
+        .get_by_role("row")
+        .filter(has_text="consumer")
+    ).to_have_count(1)
+    capture(page, "project-transfer-members", "移管後のプロジェクトに利用者が引き継がれる")
+    after = api.get(path, headers=user, params={"asset_id": asset}).raise_for_status().json()
+    assert [(row["project"], row["status"]) for row in after] == [(target, "approved")]
+    stable = ("asset_id", "environment", "status", "reason")
+    assert {field: after[0][field] for field in stable} == {field: before[0][field] for field in stable}
+    token = invocation_headers(api, user, project=target)
+    for route in (original, original.replace("/finance/", "/" + target + "/")):
+        invoked = api.get(route, headers=token)
+        assert invoked.status_code == 200 and invoked.json() == {**expected, "project": target}
+    request.node.user_properties.append(
+        (
+            "finding",
+            "新たに申請せず、移管先の利用者が旧URLと新URLを呼び出し、両方でHTTP 200と同じ本文を確認した。",
+        )
+    )
+
+
+def test_reload_uses_current_provider_navigation(
+    portal_session: PortalSession, request: pytest.FixtureRequest
+) -> None:
+    """提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。"""
+    api, page, capture = portal_session
+    open_portal(api, page, "提供チーム")
+    navigate(page, "提供するAPI")
+    register = page.get_by_role("button", name="APIを登録", exact=True)
+    expect(register).to_be_visible()
+    capture(page, "provider-before-membership-removal", "提供元に所属している間の登録画面")
+
+    browser = page.context.browser
+    assert browser is not None
+    manager = browser.new_page()
+    try:
+        open_portal(api, manager, "管理者")
+        navigate(manager, "プロジェクト")
+        manager.get_by_role("link", name="supply", exact=True).click()
+        member = (
+            manager.get_by_role("table", name="直接の所属メンバー")
+            .get_by_role("row")
+            .filter(has_text="provider")
+        )
+        manager.once("dialog", lambda dialog: dialog.accept())
+        with manager.expect_response(
+            lambda response: (
+                response.request.method == "DELETE" and "/api/workspace/memberships?" in response.url
+            )
+        ) as removal:
+            member.get_by_role("button", name="所属を解除", exact=True).click()
+        assert removal.value.ok and removal.value.json()["removed"]
+        expect(member).to_have_count(0)
+    finally:
+        manager.close()
+
+    requested: list[str] = []
+    page.on("request", lambda sent: requested.append(sent.url))
+    with page.expect_response(lambda response: response.url.endswith("/api/me")) as refresh:
+        page.reload()
+    assert refresh.value.ok and "inventory" not in refresh.value.json()["allowed_screens"]
+    expect(page.get_by_role("alert"), "[removed-membership-notice]").to_contain_text(
+        "この画面を開く権限がありません"
+    )
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(register).to_have_count(0)
+    expect(page.get_by_role("link", name="提供するAPI", exact=True)).to_have_count(0)
+    assert not any("inventory=true" in url for url in requested)
+    capture(page, "provider-after-membership-removal", "所属を外れた後の画面と提供者メニュー")
+    navigate(page, "APIカタログ")
+    expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible()
+    request.node.user_properties.append(
+        (
+            "finding",
+            "ログインは継続。所属解除後の再読み込みで提供するAPIは非表示になり、提供一覧の通信なし。APIカタログは閲覧できた。",
+        )
+    )

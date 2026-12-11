@@ -128,6 +128,19 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
+    "REQ-051/AC-01": (
+        ("components/listing_detail", "pages/discover/catalog"),
+        ("公開範囲と承認ルール", "カタログの公開範囲", "公開先部署", "公開・承認条件を保存"),
+    ),
+    "REQ-051/AC-02": (
+        ("components/listing_detail",),
+        (
+            "公開先部署",
+            "公開先プロジェクト",
+            "公開先のメタデータ（いずれかの値に所属）",
+            "公開・承認条件を保存",
+        ),
+    ),
     "REQ-055/AC-01": (
         ("components/listing_editor", "components/product_views"),
         ("承認条件", "同意を必須にする利用規約", "申請項目を追加", "申請項目名", "変更を保存"),
@@ -185,6 +198,23 @@ FEATURE_SCREENS = {
             "管理権限",
             "所属を保存",
         ),
+    ),
+    "REQ-025/AC-03": (
+        (
+            "pages/organization/projects",
+            "components/workspace_members",
+            "pages/provider/inventory",
+            "pages/discover/catalog",
+        ),
+        ("プロジェクト", "所属を解除", "提供するAPI"),
+    ),
+    "REQ-070/AC-01": (
+        (
+            "pages/organization/projects",
+            "pages/organization/departments",
+            "components/workspace_views",
+        ),
+        ("プロジェクト", "移管・削除", "移管先"),
     ),
     "REQ-069/AC-03": (
         (*WORKSPACE, "components/workspace_members"),

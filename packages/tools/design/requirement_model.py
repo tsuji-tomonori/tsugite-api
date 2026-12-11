@@ -4191,9 +4191,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_portal_policy_boundary",
                             "test_distributed_portal_matches_requirement",
                             "test_stale_provider_token_uses_current_membership",
+                            "test_reload_uses_current_provider_navigation",
                             "test_old_profile_uses_projection_only_for_missing_field",
                         ),
-                        r"""表示のみ：利用者に許可された画面と直接遷移時の結果を照合する。""",
+                        r"""表示のみ：利用者に許可された画面と直接遷移の結果を照合し、ログイン中に所属が変わった後のメニュー、画面と通信を確かめる。""",
                     ),
                 ),
             ),
@@ -4211,6 +4212,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_screen_registry.py::test_new_screen_is_packaged_loaded_and_rendered`
 - 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_portal_policy_boundary`
 - 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_stale_provider_token_uses_current_membership`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_reload_uses_current_provider_navigation` / `provider-before-membership-removal.png` / `provider-after-membership-removal.png`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_portal_login_on_mobile` / `signed-in.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_portal_login_on_mobile` / `signed-in-new-tab.png`
@@ -4221,6 +4223,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部の汎用ログイン画面への転送は、ログイン中に表示や操作の言語が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-03 規則変更なし：既存のログインで所属解除後に画面を再読み込みし、メニュー、表示、提供一覧の通信を確認する。
 
 - 2026-12-08 規則変更なし：配布Cedarと独立Python規則が不一致になる入力を、request・entities・期待値・実値として保存し、同じ配布物へ再生する。
 
@@ -6284,6 +6288,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_delegation_search_and_personal_isolation",),
                         r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_restricted_catalog_accepts_each_audience",),
+                        r"""親部署を選んだとき、実画面で子部署の利用者が商品と利用申請への入口を開けることを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6300,10 +6309,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_metadata_audience_and_transfer",),
                         r"""組織階層・直接割当・検索結果・申請と実行を共通条件で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_restricted_catalog_accepts_each_audience",),
+                        r"""部署・プロジェクト・任意属性の条件をそれぞれ一つだけ満たすと商品が表示され、どれも満たさないと検索候補に出ないことを確認する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `policy.png`
+- 受入テスト `tests/e2e/browser/test_restricted_catalog_audience.py::test_restricted_catalog_accepts_each_audience` / `catalog-matching-audience-1.png` / `catalog-matching-audience-2.png` / `catalog-matching-audience-3.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/read_api_apis__key__policy_get` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/configure_api_apis__key__policy_put` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
@@ -6313,6 +6328,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""詳細画面だけで閲覧を制限する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：親部署を指定した後、子部署の利用者が商品を開けることを実画面で照合する。
+
+- 2026-12-11 AC-02 規則変更なし：プロジェクトや任意属性の条件を一つだけ満たす利用者が商品を開けることを実画面で照合する。
 
 - 2026-12-07 規則変更なし：test_provider_policy_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -7798,10 +7817,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         (
                             "test_project_transfer",
+                            "test_project_transfer_keeps_usage_from_the_legacy_url",
                             "test_project_transfer_with_established_usage",
                             "test_unit_retirement_actions_are_admin_only",
                         ),
-                        r"""旧URLの解決と移管時に引き継ぐ関連レコードをDB・APIで確認する。""",
+                        r"""実画面から移管して、再申請なしで承認済みの利用と旧・新URLの応答を確認する。引き継ぐ関連データはDB・APIの試験でも検証する。""",
                     ),
                 ),
             ),
@@ -7809,6 +7829,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 公開操作 `portal/transfer_unit_api_workspace_units__key__transfer_post` → `packages/backend/tests/test_unit_lifecycle.py::test_project_transfer`
 - 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
 
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_project_transfer_keeps_usage_from_the_legacy_url` / `project-transfer-target.png` / `project-transfer-members.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_retire_workspace_units` / `transferred.png`
 
 - 受入テスト `packages/backend/tests/test_required_products.py::test_project_transfer_with_established_usage`
@@ -7817,6 +7838,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retirement_history`
 
 ### 変更履歴
+
+- 2026-12-11 規則変更なし：移管操作の案内と、承認済み申請・旧URLの利用継続を実画面で照合する。
 
 - 2026-11-25 #40 で加わった移管の成立条件と既存契約の扱いを明記した。
 
