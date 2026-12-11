@@ -254,6 +254,7 @@ def test_browser_shards_are_required_before_acceptance():
 def test_native_cache_and_backend_parallelism_keep_required_checks():
     """コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。"""
     jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
+    assert jobs["emulator"]["if"] == "needs.plan.outputs.aws == 'true'", "[aws-cache-job-selected]"
     emulator = jobs["emulator"]["steps"]
     restore = next(
         i for i, step in enumerate(emulator) if step.get("uses", "").startswith("actions/cache@")
@@ -268,7 +269,15 @@ def test_native_cache_and_backend_parallelism_keep_required_checks():
     assert "hashFiles(" in emulator[restore]["with"]["key"]
     assert "restore-keys" not in emulator[restore]["with"]
     assert "if" not in emulator[synth]
-    assert any(step.get("run") == "task test:aws" for step in emulator[synth + 1 :])
+    aws_steps = [
+        (step["run"], step.get("if"))
+        for step in emulator[synth + 1 :]
+        if step.get("run", "").startswith("task test:aws")
+    ]
+    assert aws_steps == [
+        ("task test:aws", "needs.plan.outputs.aws_portal_only != 'true'"),
+        ("task test:aws -- -k test_cognito_browser", "needs.plan.outputs.aws_portal_only == 'true'"),
+    ], "[aws-cache-does-not-skip-required-tests]"
     assert ci.BACKEND in ci.parallel_packages()
     package = next(
         step for step in jobs["package"]["steps"] if "ci_coverage_parts" in step.get("run", "")

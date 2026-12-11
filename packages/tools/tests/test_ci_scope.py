@@ -382,7 +382,7 @@ def test_parallel_package_reports_are_combined_without_rerunning(tmp_path, monke
     monkeypatch.setattr(ci.subprocess, "run", lambda args, check: commands.append(args))
     monkeypatch.setattr(ci, "write_coverage_report", lambda path: None)
     ci.run_suites()
-    assert remaining == [ci.TOOLS]
+    assert remaining == [ci.TOOLS], "[backend-unit-single-worker]"
     assert commands[0][-len(suites) :] == [str(ci.PARTS / ci.part_name(suite)) for suite in suites]
     report = ci.ElementTree.parse(ci.ARTIFACTS / "junit.xml")
     assert [row.attrib["name"] for row in report.iter("testsuite")] == suites
