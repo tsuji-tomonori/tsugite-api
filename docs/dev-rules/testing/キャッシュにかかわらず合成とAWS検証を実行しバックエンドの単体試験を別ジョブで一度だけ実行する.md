@@ -15,3 +15,4 @@ Verifyで対象になった合成・AWSエミュレーター検証とバック�
 コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。
 
 - `tests/architecture/core/test_ci_scope.py::test_native_cache_and_backend_parallelism_keep_required_checks`
+- `packages/tools/tests/test_ci_scope.py::test_parallel_package_reports_are_combined_without_rerunning`
