@@ -96,6 +96,14 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
+    "REQ-040/AC-02": (
+        SCREENS["publish"],
+        ("提供するAPI", "APIを登録", "内容を編集", "環境ごとの接続先"),
+    ),
+    "REQ-053/AC-01": (
+        (*SCREENS["edit"], "components/requests"),
+        ("提供するAPI", "掲載を取り下げる"),
+    ),
     "REQ-056/AC-01": (
         (
             *SCREENS["audit"],

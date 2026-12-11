@@ -50,6 +50,8 @@ FEATURE_CASES = {
     "REQ-009/AC-06": "test_api_docs.py::test_openapi_key_console",
     "REQ-034/AC-01": "test_reapply_shortcut.py::test_submit_selected_application_target",
     "REQ-047/AC-01": "test_reapply_shortcut.py::test_applicant_reads_both_decision_reasons",
+    "REQ-040/AC-02": "test_product_publication.py::test_save_public_destination",
+    "REQ-053/AC-01": "test_portal.py::test_user_flow",
     "REQ-056/AC-01": "test_audit_shortcut.py::test_audit_attribution_and_reason",
     "REQ-042/AC-03": "test_product_publication.py::test_definition_examples_keep_saved_yaml",
     "REQ-043/AC-02": "test_traffic_limits.py::test_provider_changes_traffic_limits",

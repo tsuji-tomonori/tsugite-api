@@ -1371,7 +1371,7 @@
 | REQ-038/AC-02 | `/guide-reference/apply.html#REQ-038-AC-02`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
 | REQ-039/AC-01 | `/guide-reference/logs.html#REQ-039-AC-01`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-040/AC-01 | `/guide-reference/publish.html#REQ-040-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
-| REQ-040/AC-02 | `/guide-reference/publish.html#REQ-040-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-040/AC-02 | `/guide-reference/publish.html#REQ-040-AC-02`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-040/AC-03 | `/guide-reference/publish.html#REQ-040-AC-03`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-040/AC-04 | `/guide-reference/publish.html#REQ-040-AC-04`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-041/AC-01 | `/guide-reference/limits.html#REQ-041-AC-01`（条件別の試験） | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
@@ -1396,7 +1396,7 @@
 | REQ-051/AC-01 | `/guide-reference/visibility.html#REQ-051-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
 | REQ-051/AC-02 | `/guide-reference/visibility.html#REQ-051-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
 | REQ-052/AC-01 | `/guide-reference/edit.html#REQ-052-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
