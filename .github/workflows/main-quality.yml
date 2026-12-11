@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: "22"
       - if: matrix.suite == 'tests/e2e/browser'
-        run: uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+        run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
       - if: contains(fromJSON('["tests/e2e/browser","packages/backend/tests","packages/tools/tests"]'), matrix.suite)
         run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       - env:

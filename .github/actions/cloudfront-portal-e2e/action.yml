@@ -38,7 +38,7 @@ runs:
         .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/deployed/test_portal.py::test_public_cloudfront_api
     - name: Install Chromium
       shell: bash
-      run: .venv/bin/playwright install --with-deps chromium --only-shell
+      run: bash packages/tools/ci/retry_microsoft_apt.sh .venv/bin/playwright install --with-deps chromium --only-shell
     - name: Verify the authenticated portal and origin boundary
       env:
         E2E_PORTAL_URL: ${{ inputs.portal_url }}
