@@ -1997,8 +1997,11 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-045",
-        "本番の配布モジュールからテスト用モックライブラリを参照しない。",
-        ("tests/architecture/core/test_development_policy.py::test_test_doubles",),
+        "本番の配布モジュールは、親モジュール経由でもテスト用モックライブラリを絶対インポートしない。同名の相対参照や類似名の別パッケージは区別する。",
+        (
+            "tests/architecture/core/test_development_policy.py::test_test_doubles",
+            "packages/tools/tests/test_dev_rules.py::test_mock_import_rule_checks_full_module_names",
+        ),
     ),
     (
         "DEV-046",
