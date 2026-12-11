@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：環境別の自動承認の条件と、終了した公開申請を最初の段階から再申請する手順を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：所属先の公開範囲、名簿の列、プロジェクトモニタリングの操作と結果を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：委任接続先の選択と、掲載を取り下げて新規受付だけを止める手順を操作ガイドに記載する。
@@ -3812,6 +3814,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-11 AC-04 規則変更なし：OpenAPIの入力例を修正し、保存後にYAMLで確認する手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：審査担当を解除する手順と、問い合わせた本人が回答を確認して完了する手順を操作ガイドに記載する。
+
+- 2026-12-11 AC-04 規則変更なし：未保存の承認経路の試行を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：メトリクスの同値と記録がない場合の表示を操作ガイドに記載する。
 
@@ -6047,6 +6051,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：再申請後に新しい順序の最初を示すことを既存の進捗画面試験に追加する。
+
 - 2026-12-11 AC-02 却下・取り下げ後に次回の分岐と並列の承認経路を確認できるようにし、申請中の経路とは区別する。
 
 - 2026-12-11 AC-01 規則変更なし：順番を指定した審査中に設定を変更しても提出時の順序が維持され、取り下げ・却下後には次回の順序を確認できることをブラウザーで追試する。却下後は再読込が終わってから表示を照合する。
@@ -6424,6 +6430,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("review.termsTest",),
                         r"""古い条件版、未同意、不正な追加回答による申請を拒否する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_publish_and_apply_from_product_page",
+                            "test_apply_environment_requirements_before_auto_approval",
+                        ),
+                        r"""環境別の設定・読み戻しを確認する。自動承認の画面で未入力、未同意、不正な値を拒否し、条件を満たした申請だけを承認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6447,12 +6461,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-01 規則変更なし：自動承認の申請画面で環境別の規約・必須入力・受理値を確認する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -6966,8 +6983,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_trial_review_flow",),
-                        r"""表示のみ：試行結果と実際の操作を照合する。""",
+                        (
+                            "test_trial_review_flow",
+                            "test_design_review_flow",
+                            "test_provider_previews_unsaved_review",
+                        ),
+                        r"""表示のみ：未保存の段階を試行し、条件外、候補の有無、閲覧可能範囲と商品の保存状態を照合する。""",
                     ),
                 ),
             ),
@@ -6987,6 +7008,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 公開操作 `portal/apply` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -7002,6 +7024,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/requests` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 
 ### 変更履歴
+
+- 2026-12-11 AC-03 規則変更なし：提供者が未保存の経路に申請者・所属・環境を入力し、対象外と担当候補を確認する手順を追試する。
 
 - 2026-12-09 規則変更なし：test_parallel_review_integration で自己承認と履歴の観測点を区別し、同一テスト内の別の失敗による誤検出を防ぐ。
 
@@ -7300,8 +7324,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_publication_rejection_and_edits",),
-                        r"""商品版と申請状態を実際のDBへの更新で確認する。""",
+                        (
+                            "test_publication_rejection_and_edits",
+                            "test_provider_sees_next_review_after_termination",
+                        ),
+                        r"""編集・取下げ・却下後の商品版と申請状態を実装再生で確認する。画面から取下げ・却下後に再申請し、最新の順序の最初から始まり以前の判断を引き継がないことを確認する。""",
                     ),
                 ),
             ),
@@ -7325,6 +7352,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-restarted.png` / `rejected-restarted.png`
 
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_review`
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
@@ -7332,6 +7360,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：掲載に至らなかった審査は終了し、再申請は設定済みの最初の段階から始まることを操作ガイドと照合する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

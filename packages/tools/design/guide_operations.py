@@ -45,11 +45,14 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
 }
 
 FEATURE_CASES = {
+    "REQ-106/AC-03": "test_review_flow.py::test_provider_previews_unsaved_review",
     "REQ-009/AC-03": "test_api_docs.py::test_schema_colors_and_native_copy",
     "REQ-009/AC-05": "test_api_docs.py::test_openapi_key_console",
     "REQ-009/AC-06": "test_api_docs.py::test_openapi_key_console",
     "REQ-034/AC-01": "test_reapply_shortcut.py::test_submit_selected_application_target",
     "REQ-047/AC-01": "test_reapply_shortcut.py::test_applicant_reads_both_decision_reasons",
+    "REQ-055/AC-01": "test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
+    "REQ-065/AC-02": "test_product_publication.py::test_provider_sees_next_review_after_termination",
     "REQ-061/AC-01": "test_metadata_console.py::test_metadata_supervisor_console",
     "REQ-069/AC-04": "test_workspace_console.py::test_project_roster_and_monitoring",
     "REQ-040/AC-02": "test_product_publication.py::test_save_public_destination",

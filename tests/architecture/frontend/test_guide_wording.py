@@ -73,6 +73,20 @@ EDIT_PREVIEW = (
 
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
+    "REQ-106/AC-03": (
+        (
+            *SCREENS["publish"],
+            "components/requests",
+            "components/product_views",
+            "components/review_flow",
+        ),
+        (
+            "提供ガイドラインと公開承認の設定",
+            "この承認フローを試す",
+            "想定する所属部署",
+            "経路と担当者を確認",
+        ),
+    ),
     "REQ-009/AC-03": (("components/api_docs",), ("API仕様", "データモデル")),
     "REQ-009/AC-05": (
         ("components/api_docs",),
@@ -96,6 +110,14 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
+    "REQ-055/AC-01": (
+        ("components/listing_editor", "components/product_views"),
+        ("承認条件", "同意を必須にする利用規約", "申請項目を追加", "申請項目名", "変更を保存"),
+    ),
+    "REQ-065/AC-02": (
+        (*SCREENS["publish"], "components/product_views"),
+        ("提供するAPI", "公開申請を取り下げる", "公開申請する"),
+    ),
     "REQ-061/AC-01": (
         ("pages/organization/metadata", "components/metadata"),
         ("属性一覧", "設定を編集", "値の名称を見られる人", "所属者・管理者", "全利用者", "保存"),

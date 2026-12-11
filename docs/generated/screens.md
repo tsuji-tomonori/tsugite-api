@@ -1399,7 +1399,7 @@
 | REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
-| REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（条件別の試験） | [`test_apply_environment_requirements_before_auto_approval`](../../tests/e2e/browser/test_product_publication.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-055/AC-02 | `/guide-reference/visibility.html#REQ-055-AC-02`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-056/AC-01 | `/guide-reference/audit.html#REQ-056-AC-01`（条件別の試験） | [`test_audit_attribution_and_reason`](../../tests/e2e/browser/test_audit_shortcut.py) |
 | REQ-056/AC-02 | `/guide-reference/audit.html#REQ-056-AC-02`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
@@ -1421,10 +1421,10 @@
 | REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py)、[`test_mobile_department_directory`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-064/AC-02 | `/guide-reference/organization.html#REQ-064-AC-02`（条件別の試験） | [`test_metadata_assignment_console`](../../tests/e2e/browser/test_metadata_console.py) |
-| REQ-065/AC-01 | `/guide-reference/review.html#REQ-065-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-065/AC-04 | `/guide-reference/review.html#REQ-065-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-065/AC-02 | `/guide-reference/review.html#REQ-065-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-065/AC-03 | `/guide-reference/review.html#REQ-065-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-01 | `/guide-reference/review.html#REQ-065-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_sees_next_review_after_termination`](../../tests/e2e/browser/test_product_publication.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-04 | `/guide-reference/review.html#REQ-065-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_sees_next_review_after_termination`](../../tests/e2e/browser/test_product_publication.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-02 | `/guide-reference/publish.html#REQ-065-AC-02`（条件別の試験） | [`test_provider_sees_next_review_after_termination`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-065/AC-03 | `/guide-reference/review.html#REQ-065-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_sees_next_review_after_termination`](../../tests/e2e/browser/test_product_publication.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-066/AC-01 | `/guide-reference/member.html#REQ-066-AC-01`（条件別の試験） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
 | REQ-066/AC-02 | `/guide-reference/member.html#REQ-066-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
 | REQ-067/AC-01 | `/guide-reference/notice.html#REQ-067-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
@@ -1530,9 +1530,9 @@
 | REQ-094/AC-09 | `/guide-reference/status.html#REQ-094-AC-09`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-10 | `/guide-reference/status.html#REQ-094-AC-10`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-098/AC-01 | `/guide-reference/status.html#REQ-098-AC-01`（条件別の試験） | [`test_cancel_creation`](../../tests/e2e/browser/test_cancel_creation.py) |
-| REQ-106/AC-01 | `/guide-reference/review.html#REQ-106-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-106/AC-01 | `/guide-reference/review.html#REQ-106-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py)、[`test_provider_previews_unsaved_review`](../../tests/e2e/browser/test_review_flow.py) |
 | REQ-106/AC-02 | `/guide-reference/review.html#REQ-106-AC-02`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
-| REQ-106/AC-03 | `/guide-reference/review.html#REQ-106-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
+| REQ-106/AC-03 | `/guide-reference/review.html#REQ-106-AC-03`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py)、[`test_provider_previews_unsaved_review`](../../tests/e2e/browser/test_review_flow.py) |
 | REQ-107/AC-01 | `/guide-reference/invoke.html#REQ-107-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-107/AC-02 | `/guide-reference/invoke.html#REQ-107-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-115/AC-01 | `/guide-reference/publish.html#REQ-115-AC-01`（条件別の試験） | [`test_product_description_round_trip`](../../tests/e2e/browser/test_description.py) |
