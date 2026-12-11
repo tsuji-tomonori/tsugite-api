@@ -5237,6 +5237,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""二人の操作を交互に記録・閲覧し、本人の手動審査だけが完了履歴に残ることを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_personal_review_board",),
+                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5386,9 +5391,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-11 AC-02 規則変更なし：途中の判断と自分の最終承認・却下が別の欄に出て、自動承認や他の担当者の判断は載らないことを追試する。
 
 - 2026-12-11 AC-04 規則変更なし：応答が途切れた回答を再送できること、他の回答が先に確定したら最新のカードを表示することを追試する。
 
@@ -7334,6 +7342,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("publication.orderedTest",),
                         r"""定めた順番に従って最終承認を終えた時点で一版だけ掲載する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_publication_keeps_submitted_order",),
+                        r"""公開の承認順を管理画面で変更しても、提出済みの申請は元の段階で進み、新しい申請だけが更新後の順番で進むことを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -7344,6 +7357,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "Quint",
                         ("publication.retryTest",),
                         r"""接続確認の失敗時は同じ審査段階を保ち、再試行の成功時に一版だけ掲載する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_retry_publication_check_from_task", "test_failed_probe_keeps_draft"),
+                        r"""接続確認失敗の応答を隔離ブラウザーで受けた後、同じ申請・判断理由で再試行し、公開版が一つだけ増えることを確認する。別のAPI試験では接続先を模擬し、失敗後の下書きと再公開版を照合する。""",
                     ),
                 ),
             ),
@@ -7382,11 +7400,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_named_and_project_usage_approvals",),
                         r"""個人指名とプロジェクトリーダーの所属判定を利用申請APIで確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_provider_keeps_distinct_review_routes",),
+                        r"""検証の自動承認と本番の段階承認を提供者の画面で指定・読み戻しし、同じ商品の各申請が環境別に進むことを照合する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-restarted.png` / `rejected-restarted.png`
+- 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png`
+- 受入テスト `tests/e2e/browser/test_publication_policy_snapshot.py::test_publication_keeps_submitted_order` / `saved-next-review-policy.png` / `old-review-order-kept.png` / `original-order-published.png`
+- 受入テスト `tests/e2e/browser/test_usage_review_policy.py::test_provider_keeps_distinct_review_routes` / `saved-environment-routes.png`
+- 受入テスト `packages/backend/tests/test_integrations.py::test_failed_probe_keeps_draft`
 
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_review`
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
@@ -7394,6 +7421,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-03 規則変更なし：提供者が環境別の承認経路を保存し、検証と本番の申請がそれぞれの経路で進むことを追試する。
+
+- 2026-12-11 AC-01 規則変更なし：管理画面で承認順を変更しても、提出済みの申請は元の順で完了することを追試する。
+
+- 2026-12-11 AC-04 規則変更なし：接続失敗で同じ段階と入力を保持し、再試行で公開版を一つだけ作ることを操作ガイドと画面で追試する。
 
 - 2026-12-11 AC-02 規則変更なし：掲載に至らなかった審査は終了し、再申請は設定済みの最初の段階から始まることを操作ガイドと照合する。
 

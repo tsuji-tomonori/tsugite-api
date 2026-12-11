@@ -128,9 +128,41 @@ FEATURE_SCREENS = {
         ("components/listing_editor", "components/product_views"),
         ("承認条件", "同意を必須にする利用規約", "申請項目を追加", "申請項目名", "変更を保存"),
     ),
+    "REQ-065/AC-01": (
+        ("components/requests", "components/product_views", "pages/provider/incoming_requests"),
+        (
+            "届いた申請",
+            "提供ガイドラインと公開承認の設定",
+            "提供ガイドライン",
+            "提供ガイドラインと承認順を保存",
+            "公開申請の進捗",
+        ),
+    ),
     "REQ-065/AC-02": (
         (*SCREENS["publish"], "components/product_views"),
         ("提供するAPI", "公開申請を取り下げる", "公開申請する"),
+    ),
+    "REQ-065/AC-03": (
+        (*SCREENS["publish"], "components/listing_editor", "components/product_views"),
+        (
+            "提供するAPI",
+            "内容を編集",
+            "承認フロー",
+            "申請条件を満たせば自動承認",
+            "承認者と順番を指定",
+            "カスタム承認の順番",
+            "承認段階を追加",
+            "承認先",
+        ),
+    ),
+    "REQ-065/AC-04": (
+        (
+            "pages/tasks/task_board",
+            "components/task_board",
+            "components/task_detail",
+            "components/product_views",
+        ),
+        ("自分の対応待ち", "公開承認依頼", "判断理由", "この段階を承認", "公開版の変更履歴"),
     ),
     "REQ-061/AC-01": (
         ("pages/organization/metadata", "components/metadata"),
@@ -228,6 +260,10 @@ FEATURE_SCREENS = {
     "REQ-091/AC-07": (
         ("components/login_views",),
         ("ログイン",),
+    ),
+    "REQ-094/AC-02": (
+        ("pages/tasks/task_board", "components/task_board", "components/task_detail"),
+        ("自分の対応待ち", "審査タスクの表示", "すべての宛先", "完了", "途中段階の判断履歴"),
     ),
     "REQ-094/AC-04": (
         ("pages/tasks/task_board", "components/task_board", "components/task_detail"),
