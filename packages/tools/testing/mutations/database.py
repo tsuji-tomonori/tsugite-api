@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "refinement",
+        "ファイルは存在するが削除された観測メソッドを層間証跡の根拠にする",
+        "packages/tools/design/refinement_evidence.py",
+        "tests/support/table_crud.py::Observation.observe",
+        "tests/support/table_crud.py::Observation.removed_observation",
+        "tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations",
+        "refinement-observation-definition-exists",
+    ),
+    Mutation(
+        "refinement",
         "公開審査だけを公開版の保存前に部分確定する",
         "packages/backend/src/app/apis/provider/publish.py",
         "        classify_publication(db, a)",
