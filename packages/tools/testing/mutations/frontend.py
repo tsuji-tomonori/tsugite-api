@@ -5,6 +5,36 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "商品の公開先プロジェクトを画面で選べない",
+        "packages/frontend/src/web_app/components/listing_detail.py",
+        '("projects", "公開先プロジェクト", "project"),',
+        "",
+        "tests/e2e/browser/test_restricted_catalog_audience.py::test_restricted_catalog_accepts_each_audience",
+        "catalog-audience-scope-selection",
+    ),
+    Mutation(
+        "manual-e2e",
+        "所属解除後の画面を閉じるが利用者に権限の案内を出さない",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        """if denied:
+                    with t.div(role="alert"):
+                        page_heading(title)
+                    return""",
+        "if denied:\n                    return",
+        "tests/e2e/browser/test_workspace_console.py::test_reload_uses_current_provider_navigation",
+        "removed-membership-notice",
+    ),
+    Mutation(
+        "manual-e2e",
+        "プロジェクトの移管が成功しても完了メッセージを出さない",
+        "packages/frontend/src/web_app/components/workspace_views.py",
+        'ctx["message"] = label + "を移管しました"',
+        'if label != "プロジェクト":\n                ctx["message"] = label + "を移管しました"',
+        "tests/e2e/browser/test_workspace_console.py::test_project_transfer_keeps_usage_from_the_legacy_url",
+        "project-transfer-continued-usage",
+    ),
+    Mutation(
+        "manual-e2e",
         "チャットの手順から原本でなくAPIカタログへ移動する",
         "packages/frontend/src/web_app/components/chat_views.py",
         'href="#/guide/" + quote(guide["id"], safe="")',

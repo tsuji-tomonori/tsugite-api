@@ -1340,7 +1340,7 @@
 | REQ-024/AC-10 | `/guide-reference/apply.html#REQ-024-AC-10`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-025/AC-01 | `/guide-reference/member.html#REQ-025-AC-01`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
 | REQ-025/AC-02 | `/guide-reference/member.html#REQ-025-AC-02`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
-| REQ-025/AC-03 | `/guide-reference/member.html#REQ-025-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
+| REQ-025/AC-03 | `/guide-reference/member.html#REQ-025-AC-03`（条件別の試験） | [`test_reload_uses_current_provider_navigation`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-026/AC-01 | `/guide-reference/member.html#REQ-026-AC-01`（条件別の試験） | [`test_mfa_registration_codes`](../../tests/e2e/browser/test_portal.py) |
 | REQ-027/AC-01 | `/guide-reference/invoke.html#REQ-027-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-027/AC-11 | `/guide-reference/invoke.html#REQ-027-AC-11`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
@@ -1393,8 +1393,8 @@
 | REQ-050/AC-02 | `/guide-reference/edit.html#REQ-050-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-050/AC-03 | `/guide-reference/edit.html#REQ-050-AC-03`（条件別の試験） | [`test_provider_reviews_impact_before_saving`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-050/AC-04 | `/guide-reference/edit.html#REQ-050-AC-04`（条件別の試験） | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-051/AC-01 | `/guide-reference/visibility.html#REQ-051-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
-| REQ-051/AC-02 | `/guide-reference/visibility.html#REQ-051-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
+| REQ-051/AC-01 | `/guide-reference/visibility.html#REQ-051-AC-01`（条件別の試験） | [`test_restricted_catalog_accepts_each_audience`](../../tests/e2e/browser/test_restricted_catalog_audience.py) |
+| REQ-051/AC-02 | `/guide-reference/visibility.html#REQ-051-AC-02`（条件別の試験） | [`test_restricted_catalog_accepts_each_audience`](../../tests/e2e/browser/test_restricted_catalog_audience.py) |
 | REQ-052/AC-01 | `/guide-reference/edit.html#REQ-052-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
@@ -1433,7 +1433,7 @@
 | REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の試験） | [`test_membership_uses_current_directory`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の試験） | [`test_department_transfer_preserves_roles_after_conflict`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の試験） | [`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（条件別の試験） | [`test_project_transfer_keeps_usage_from_the_legacy_url`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-071/AC-01 | `/guide-reference/organization.html#REQ-071-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-072/AC-01 | 操作ガイド対象外（配備資産のタグ付け） | 直接の参照なし |
 | REQ-073/AC-01 | 開発工程・配備 | 直接の参照なし |
