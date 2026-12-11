@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`872765c462317c1ddae7e406d8754b55b474be44`
+検証コミット　`9dc9c39ed9dec86da97e3f8b9dafbc734c98d0b4`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -116,6 +116,7 @@
 ## DEV-025　公開スクリプトが生成するPromiseを未処理のまま破棄しない
 
 - `python -m pytest tests/architecture/frontend/test_development_rules.py::test_handled_promises` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_development_rules.py::test_public_javascript_handles_aggregated_promises` → 合格 1 件
 
 ## DEV-026　決済作成には同じ操作の再送で使う冪等キーを渡す
 
@@ -133,6 +134,7 @@
 ## DEV-029　再実行される関数の文書・ウィンドウリスナーに解除条件を付ける
 
 - `python -m pytest tests/architecture/frontend/test_development_rules.py::test_listener_lifetime` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_development_rules.py::test_public_javascript_requires_listener_cleanup` → 合格 1 件
 
 ## DEV-030　チャットワーカーの起動失敗を保存し受付側へ例外を返す
 
@@ -182,6 +184,7 @@
 ## DEV-041　公開ブラウザースクリプトでts-ignoreを使わない
 
 - `python -m pytest tests/architecture/frontend/test_development_rules.py::test_type_suppression` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_development_rules.py::test_public_javascript_rejects_only_type_directive_comments` → 合格 1 件
 
 ## DEV-042　個別のlint抑止にはルール番号と理由を明記する
 
@@ -209,6 +212,7 @@
 ## DEV-047　公開スクリプトは名前付きエクスポートを使う
 
 - `python -m pytest tests/architecture/frontend/test_development_rules.py::test_named_exports` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_development_rules.py::test_public_javascript_only_allows_named_exports` → 合格 1 件
 
 ## DEV-048　チャットジョブIDは受付・応答・照会・保存キーで同じ専用型を使う
 
