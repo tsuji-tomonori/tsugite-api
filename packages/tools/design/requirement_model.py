@@ -3801,6 +3801,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-11 AC-04 規則変更なし：所属先の公開範囲、名簿の列、プロジェクトモニタリングの操作と結果を操作ガイドに記載する。
+
 - 2026-12-11 AC-04 規則変更なし：委任接続先の選択と、掲載を取り下げて新規受付だけを止める手順を操作ガイドに記載する。
 
 - 2026-12-11 AC-04 規則変更なし：リクエストIDから呼び出しの実行者・提供元・対象を確認し、判断操作のIDで理由を読む手順を操作ガイドに記載する。
@@ -6884,15 +6886,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_configurable_visibility_fields",),
-                        r"""任意の項目をリーダーの判定元に選び、項目変更と非公開の親の扱いを確認する。""",
+                        ("test_configurable_visibility_fields", "test_metadata_supervisor_console"),
+                        r"""任意項目をリーダーの判定元に選び、設定変更と非公開の親を検証する。画面では3つの公開範囲を切り替え、上長に見える兼務先・名簿と管理操作の非表示を区別する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_configurable_visibility_fields`
-- 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_supervisor_console` / `metadata-supervisor-projects.png`
+- 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_supervisor_console` / `metadata-supervisor-projects.png` / `metadata-related-roster.png`
 
 - 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_quint_metadataview.py::test_metadata_supervisor_visibility`
 - 公開操作 `portal/save_field_api_workspace_metadata__key__put` → `packages/backend/tests/test_user_metadata.py::test_configurable_visibility_fields`
@@ -6901,6 +6903,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-11 AC-01 規則変更なし：3通りの公開範囲と兼務先で読める名簿・管理操作を実画面で照合する。
 - 2026-11-28 部下の兼務先を把握できるよう、リーダーの所属項目を管理画面で指定できるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
 - 2026-11-29 組織所属と管理者判定の英語名を統一し、メタデータの設定・閲覧操作を再検証する。
@@ -7580,8 +7583,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_direct_members_have_aligned_table_columns",
                             "test_project_monitor_shows_members_as_a_table",
+                            "test_project_roster_and_monitoring",
                         ),
-                        r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+                        r"""直接名簿の氏名・メール・役割・管理操作の列と、選択したプロジェクトの実績・役職・管理権限を照合する。""",
                     ),
                 ),
             ),
@@ -7591,6 +7595,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects`
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `directory.png`
+- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_project_roster_and_monitoring` / `project-roster-columns.png` / `project-monitor-roster.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-320.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-768.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-1440.png`
@@ -7601,6 +7606,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-11 AC-04 規則変更なし：同じプロジェクトで直接名簿の列、管理者操作、モニタリングの集計と所属ロールを実画面で照合する。
 
 - 2026-12-07 規則変更なし：test_workspace_key_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 

@@ -1415,7 +1415,7 @@
 | REQ-058/AC-07 | 操作ガイド対象外（運用ログ一覧の自動生成） | 直接の参照なし |
 | REQ-059/AC-01 | `/guide-reference/suspend.html#REQ-059-AC-01`（条件別の試験） | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-060/AC-01 | 操作ガイド対象外（運用コマンドによる外部名簿の補完） | 直接の参照なし |
-| REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
+| REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（条件別の試験） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
 | REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
@@ -1430,9 +1430,9 @@
 | REQ-067/AC-01 | `/guide-reference/notice.html#REQ-067-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
 | REQ-068/AC-01 | `/guide-reference/organization.html#REQ-068-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-01 | `/guide-reference/organization.html#REQ-069-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_department_directory_layout`](../../tests/e2e/browser/test_workspace_console.py)、[`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の試験） | [`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_retire_workspace_units`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-071/AC-01 | `/guide-reference/organization.html#REQ-071-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-072/AC-01 | 操作ガイド対象外（配備資産のタグ付け） | 直接の参照なし |

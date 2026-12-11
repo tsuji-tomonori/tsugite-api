@@ -96,6 +96,14 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
+    "REQ-061/AC-01": (
+        ("pages/organization/metadata", "components/metadata"),
+        ("属性一覧", "設定を編集", "値の名称を見られる人", "所属者・管理者", "全利用者", "保存"),
+    ),
+    "REQ-069/AC-04": (
+        (*SCREENS["organization"], "components/workspace", "components/workspace_monitor"),
+        ("プロジェクト", "直接の所属メンバー", "所属を編集", "所属を解除", "モニタリング"),
+    ),
     "REQ-040/AC-02": (
         SCREENS["publish"],
         ("提供するAPI", "APIを登録", "内容を編集", "環境ごとの接続先"),
