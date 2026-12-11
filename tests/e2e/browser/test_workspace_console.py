@@ -8,11 +8,14 @@ import httpx
 import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
-from tests.support.catalog import approved, headers
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
+from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
+
+__all__ = ["portal_session"]
 
 
 def menu(page: Page, label: str | re.Pattern[str]) -> None:
@@ -329,3 +332,64 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
                 request.node, "workspace", admin, f"directory-{width}", f"部署一覧・幅{width}px"
             )
         browser.close()
+
+
+def test_project_roster_and_monitoring(portal_session: PortalSession) -> None:
+    """直接名簿は本人・役割・操作を別の列に表示し、モニタリングは選択プロジェクトの件数と役職を表示する。"""
+    api, page, capture = portal_session
+    owner, user, admin = (headers(api, name) for name in ("provider", "consumer", "admin"))
+    _, _, path = approved(api, owner, user)
+    assert api.get(path, headers=invocation_headers(api, user)).raise_for_status().status_code == 200
+    email, name, title = "inventory.qa@example.test", "井上 直美", "試験記録担当"
+    person = (
+        api.post(
+            "/api/members",
+            headers=admin,
+            json={"email": email, "full_name": name, "project": "finance", "role": "consumer"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "finance", "subject": person["subject"], "title": title, "leader": True},
+    ).raise_for_status()
+
+    open_portal(api, page, "管理者")
+    navigate(page, "プロジェクト")
+    page.locator('a[href="#/projects/detail/finance"]').click()
+    detail = page.get_by_role("table", name="直接の所属メンバー")
+    expect(detail.get_by_role("columnheader")).to_have_text(
+        ["ユーザー名", "氏名", "メールアドレス", "担当ロール", "操作"]
+    )
+    record = detail.get_by_role("row").filter(has_text=name)
+    cells = record.get_by_role("cell")
+    expect(cells.nth(1)).to_contain_text(name)
+    expect(cells.nth(2)).to_have_text(email)
+    expect(cells.nth(3)).to_contain_text("リーダー")
+    expect(cells.nth(3)).to_contain_text(title)
+    expect(cells.nth(4).get_by_role("link", name="所属を編集")).to_be_visible()
+    expect(cells.nth(4).get_by_role("button", name="所属を解除")).to_be_visible()
+    capture(page, "project-roster-columns", "氏名・メールアドレス・担当ロール・管理操作を列ごとに確認")
+
+    with page.expect_response(
+        lambda res: res.url.endswith("/workspace/units/finance/usage")
+    ) as monitored:
+        page.get_by_role("link", name="モニタリング", exact=True).click()
+    assert monitored.value.ok
+    usage = monitored.value.json()
+    assert usage["unit_id"] == "finance" and usage["calls"] == 1
+    expect(
+        page.get_by_text("選択したプロジェクトの利用実績を集計しています。", exact=True)
+    ).to_be_visible()
+    expect(page.get_by_role("meter").first).to_have_attribute("value", "1")
+    page.locator("summary").filter(has_text=re.compile(r"^所属メンバー（")).click()
+    roster = page.get_by_role("table", name="所属メンバー一覧")
+    expect(roster.get_by_role("columnheader")).to_have_text(
+        ["ユーザー名", "氏名", "所属", "役職", "管理権限"]
+    )
+    shown = roster.get_by_role("row").filter(has_text=name)
+    expect(shown.get_by_role("cell").nth(2)).to_have_text(title)
+    expect(shown.get_by_role("cell").nth(3), "[monitor-project-member-leader]").to_have_text("リーダー")
+    capture(page, "project-monitor-roster", "選択プロジェクトの実績とメンバーの役職・管理権限")

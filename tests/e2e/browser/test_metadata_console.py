@@ -81,7 +81,7 @@ def test_metadata_assignment_console(tmp_path, request):
 
 
 def test_metadata_supervisor_console(tmp_path, request):
-    """管理者が部署リーダーへの公開を選ぶと、上長の一覧に部下の兼務先だけが追加される。"""
+    """公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "view.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -100,15 +100,25 @@ def test_metadata_supervisor_console(tmp_path, request):
         put("memberships", unit_id="sales", subject="consumer", leader=True)
         put("memberships", unit_id="sales", subject="provider")
         put("memberships", unit_id="cross", subject="provider")
+        put("memberships", unit_id="cross", subject="auditor")
         admin.goto(url)
         admin.get_by_role("button", name="管理者", exact=True).click()
         navigate(admin, "属性一覧")
         fields = admin.get_by_role("table", name="メタデータ項目")
         project_link = admin.get_by_role("link", name="プロジェクト", exact=True)
         row = fields.get_by_role("row").filter(has=project_link)
-        row.get_by_role("link", name="設定を編集").click()
-        admin.get_by_label("値の名称を見られる人").select_option("leader:department")
-        admin.get_by_role("button", name="保存", exact=True).click()
+
+        def set_visibility(value):
+            row.get_by_role("link", name="設定を編集").click()
+            scope = admin.get_by_label("値の名称を見られる人")
+            expect(scope.locator("option[value=all]"), "[metadata-public-scope-label]").to_have_text(
+                "全利用者"
+            )
+            scope.select_option(value)
+            admin.get_by_role("button", name="保存", exact=True).click()
+            expect(row).to_be_visible()
+
+        set_visibility("leader:department")
         expect(row).to_contain_text("所属者の部署のリーダー")
         lead = browser.new_page()
         lead.goto(url)
@@ -124,4 +134,24 @@ def test_metadata_supervisor_console(tmp_path, request):
             "metadata-supervisor-projects",
             "営業部の上長から見た兼務先",
         )
+        projects.get_by_role("link", name="共同調査").click()
+        members = lead.get_by_role("table", name="直接の所属メンバー")
+        expect(members.get_by_role("row").filter(has_text="provider")).to_be_visible()
+        expect(members.get_by_role("row").filter(has_text="auditor")).to_have_count(0)
+        expect(lead.get_by_role("link", name="所属を編集")).to_have_count(0)
+        expect(lead.get_by_role("button", name="所属を解除")).to_have_count(0)
+        capture_image(
+            request.node,
+            "metadata",
+            lead,
+            "metadata-related-roster",
+            "上長が見られる部下の兼務先とその所属",
+        )
+        set_visibility("assigned")
+        navigate(lead, "プロジェクト")
+        expect(projects.get_by_role("link", name="共同調査")).to_have_count(0)
+        set_visibility("all")
+        lead.reload()
+        expect(projects.get_by_role("link", name="共同調査")).to_be_visible(timeout=30000)
+        expect(projects.get_by_role("link", name="別部署の案件")).to_be_visible()
         browser.close()
