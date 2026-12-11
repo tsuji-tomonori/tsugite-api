@@ -23,9 +23,8 @@ for ((attempt=0; attempt<240; attempt++)); do
     artifact:*)
       artifact=requirement-evidence
       if [[ "$workflow" == pr-gate.yml ]]; then artifact=requirements; fi
-      folder=$(mktemp -d)
-      gh run download "${result#artifact:}" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$folder"
-      test "$(cat "$folder/source-pr")" = "$PR_NUMBER"
+      python3 -m packages.tools.ci.verified_artifact \
+        "$GITHUB_REPOSITORY" "${result#artifact:}" "$artifact" "$PR_NUMBER" "$PR_HEAD"
       echo "${result#artifact:}"
       exit 0 ;;
     waiting|queued|in_progress|requested|pending) sleep 20 ;;
