@@ -56,3 +56,51 @@ def test_gate_uses_only_the_packages_own_unit_run(tmp_path, monkeypatch):
         unit_coverage.main()
     measure(suite, True, True)
     assert unit_coverage.main() is None
+
+
+def test_a_successful_package_cannot_hide_another_packages_failure(tmp_path, monkeypatch):
+    """後から判定するパッケージの高い計測値で、先に見つけた未達を打ち消さない。"""
+    from coverage import Coverage
+
+    from packages.tools.ci import unit_coverage
+    from packages.tools.ci.ci_coverage_parts import PARTS, part_name
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "pyproject.toml").write_text("[tool.tsugite.unit-coverage]\nline=90\nbranch=85\n")
+    PARTS.mkdir(parents=True)
+
+    def measure(name, branches, both):
+        package = tmp_path / "packages" / name
+        package.mkdir(parents=True, exist_ok=True)
+        (package / "pyproject.toml").touch()
+        sample = package / "sample.py"
+        code = (
+            "def select(flag):\n    total = 0\n"
+            + "    if flag:\n        total += 1\n    else:\n        total -= 1\n" * branches
+            + "    return total\n"
+        )
+        sample.write_text(code)
+        part = PARTS / part_name(f"packages/{name}/tests")
+        part.unlink(missing_ok=True)
+        tracer = Coverage(data_file=part, branch=True)
+        scope = {}
+        with tracer.collect():
+            exec(compile(code, str(sample), "exec"), scope)
+            assert scope["select"](True) == branches
+            if both:
+                assert scope["select"](False) == -branches
+        tracer.save()
+
+    measure("a_below", 1, False)
+    measure("z_above", 40, True)
+    rejection = None
+    try:
+        unit_coverage.main()
+    except SystemExit as error:
+        rejection = str(error)
+    assert rejection == ("単体テストのカバレッジ基準を満たさないパッケージ　a_below"), (
+        "[unit-coverage-package-floor]"
+    )
+
+    measure("a_below", 1, True)
+    assert unit_coverage.main() is None
