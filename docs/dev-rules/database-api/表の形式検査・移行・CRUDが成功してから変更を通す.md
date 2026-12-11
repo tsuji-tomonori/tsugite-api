@@ -12,6 +12,7 @@
 
 ## 判定ツール
 
-全表のモデル検査、移行の往復とCRUD観測の失敗が変更提案の合否に伝わる。
+全表のモデル検査、移行の往復とCRUD観測は必須とし、検査の失敗・中断・未実行を合格にしない。
 
 - `tests/architecture/database/test_table_contracts.py::test_table_verification_blocks_merge`
+- `tests/architecture/core/test_ci_scope.py::test_table_contract_failure_blocks_the_aggregate_job`

@@ -434,6 +434,16 @@ MUTATIONS = (
         '          test "$HTTP_CONTRACT_RESULT" = success\n',
         "",
         "tests/architecture/core/test_ci_scope.py::test_http_contract_failure_blocks_the_aggregate_job",
+        "http-contract-required",
+    ),
+    Mutation(
+        "ci-release-gates",
+        "表の契約検査が不合格でも集約で成功とみなす",
+        ".github/workflows/check.yml",
+        '          test "$TABLE_RESULT" = success\n',
+        '          test "$TABLE_RESULT" = success || true\n',
+        "tests/architecture/core/test_ci_scope.py::test_table_contract_failure_blocks_the_aggregate_job",
+        "table-contract-required",
     ),
     Mutation(
         "ci-release-gates",

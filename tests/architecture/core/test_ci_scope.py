@@ -146,14 +146,17 @@ def test_log_inventory_freshness_runs_when_its_inputs_change(tmp_path):
     ]
 
 
-def test_http_contract_failure_blocks_the_aggregate_job():
-    """HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。"""
+def require_aggregate_job_success(job_name, variable, observation):
+    """必須の並列ジョブが成功していない場合、集約コマンドを成功させない。"""
     workflow = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8"))
     job = workflow["jobs"]["test"]
-    assert "http-contract" in job["needs"]
-    gate = next(step for step in job["steps"] if "HTTP_CONTRACT_RESULT" in step.get("env", {}))
-    assert gate["env"]["HTTP_CONTRACT_RESULT"] == "${{ needs.http-contract.result }}"
-    assert gate["if"] == "${{ !cancelled() }}"
+    message = f"[{observation}] {job_name}"
+    assert job_name in job["needs"], message
+    gate = next(step for step in job["steps"] if variable in step.get("env", {}))
+    assert gate["env"][variable] == f"${{{{ needs.{job_name}.result }}}}", message
+    assert gate["if"] == "${{ !cancelled() }}", message
+    assert job.get("continue-on-error", False) is False, message
+    assert gate.get("continue-on-error", False) is False, message
     for result in ("success", "failure", "skipped", "cancelled"):
         env = {
             **os.environ,
@@ -167,13 +170,22 @@ def test_http_contract_failure_blocks_the_aggregate_job():
             "TYPES_RESULT": "skipped",
             "TYPES_SELECTED": "false",
             "TABLE_RESULT": "success",
+            "HTTP_CONTRACT_RESULT": "success",
             "PACKAGES": "[]",
             "PACKAGE_RESULT": "skipped",
         }
-        outcome = subprocess.run(
-            ["bash", "-e", "-c", gate["run"]], env={**env, "HTTP_CONTRACT_RESULT": result}
-        )
-        assert (outcome.returncode == 0) == (result == "success"), result
+        outcome = subprocess.run(["bash", "-e", "-c", gate["run"]], env={**env, variable: result})
+        assert (outcome.returncode == 0) == (result == "success"), f"{message}: {result}"
+
+
+def test_http_contract_failure_blocks_the_aggregate_job():
+    """HTTP契約検査の失敗・中断・未実行では集約を失敗にし、すべて合格したときだけ成功する。"""
+    require_aggregate_job_success("http-contract", "HTTP_CONTRACT_RESULT", "http-contract-required")
+
+
+def test_table_contract_failure_blocks_the_aggregate_job():
+    """表の契約検査に失敗・中断・未実行があれば、集約の合格を許さない。"""
+    require_aggregate_job_success("table-contracts", "TABLE_RESULT", "table-contract-required")
 
 
 def test_verify_enforces_package_unit_coverage():
