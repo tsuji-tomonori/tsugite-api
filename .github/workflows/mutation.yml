@@ -44,9 +44,13 @@ jobs:
       - run: uv tool install go-task-bin==3.54.0
       - if: matrix.browser
         run: task browser:install
+      - name: 公開JavaScriptの構文検査に固定版の依存を入れる
+        if: contains(toJSON(matrix.layers), 'public-javascript')
+        run: task test:architecture:setup
       - name: 変異前後の対象テストを比較
         env:
           LAYERS: ${{ toJSON(matrix.layers) }}
+          NODE_PATH: ${{ github.workspace }}/tests/architecture/frontend/node_modules
         run: |
           set -o pipefail
           mkdir -p mutation-results

@@ -396,7 +396,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（182項目）
+### アーキテクチャ（186項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -518,12 +518,16 @@
 | 再実行される関数で登録する文書・ウィンドウのリスナーには解除条件を設ける。 | — | [test_listener_lifetime](../../../tests/architecture/frontend/test_development_rules.py#L60) |
 | 公開スクリプトが機能をエクスポートするときは名前を付ける。 | — | [test_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L65) |
 | ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。 | — | [test_type_suppression](../../../tests/architecture/frontend/test_development_rules.py#L70) |
-| 画面コードのCSSクラスにTailwindの任意値ユーティリティを埋め込まない。 | — | [test_no_arbitrary_utilities](../../../tests/architecture/frontend/test_development_rules.py#L75) |
-| 画面固有のCSSで配色・余白・文字サイズを指定するときは共通トークンを使う。 | — | [test_feature_design_tokens](../../../tests/architecture/frontend/test_development_rules.py#L99) |
-| 個別画面は素のボタンを生成せず、共通の操作部品を使用する。 | — | [test_feature_buttons](../../../tests/architecture/frontend/test_development_rules.py#L117) |
-| ポータルの重なり順は共通トークンで指定する。 | — | [test_stacking_tokens](../../../tests/architecture/frontend/test_development_rules.py#L130) |
-| 画面のHTMLとPythonテンプレート内に同じSVGパスを重複して埋め込まない。 | — | [test_unique_inline_icons](../../../tests/architecture/frontend/test_development_rules.py#L151) |
-| 共通の操作ボタンに空の表示名を指定しない。 | — | [test_button_labels](../../../tests/architecture/frontend/test_development_rules.py#L165) |
+| Promiseの集約結果を処理する場合は許可し、結果を破棄するanyとraceを拒否する。 | — | [test_public_javascript_handles_aggregated_promises](../../../tests/architecture/frontend/test_development_rules.py#L94) |
+| 解除条件のある再登録と初回登録を許可し、条件のない関数内の再登録を拒否する。 | — | [test_public_javascript_requires_listener_cleanup](../../../tests/architecture/frontend/test_development_rules.py#L108) |
+| 公開JavaScriptの名前付きエクスポートだけを受け付ける。 | — | [test_public_javascript_only_allows_named_exports](../../../tests/architecture/frontend/test_development_rules.py#L122) |
+| 型抑止の語を説明する文字列は許可し、実際のコメント指示を拒否する。 | — | [test_public_javascript_rejects_only_type_directive_comments](../../../tests/architecture/frontend/test_development_rules.py#L134) |
+| 画面コードのCSSクラスにTailwindの任意値ユーティリティを埋め込まない。 | — | [test_no_arbitrary_utilities](../../../tests/architecture/frontend/test_development_rules.py#L147) |
+| 画面固有のCSSで配色・余白・文字サイズを指定するときは共通トークンを使う。 | — | [test_feature_design_tokens](../../../tests/architecture/frontend/test_development_rules.py#L171) |
+| 個別画面は素のボタンを生成せず、共通の操作部品を使用する。 | — | [test_feature_buttons](../../../tests/architecture/frontend/test_development_rules.py#L189) |
+| ポータルの重なり順は共通トークンで指定する。 | — | [test_stacking_tokens](../../../tests/architecture/frontend/test_development_rules.py#L202) |
+| 画面のHTMLとPythonテンプレート内に同じSVGパスを重複して埋め込まない。 | — | [test_unique_inline_icons](../../../tests/architecture/frontend/test_development_rules.py#L223) |
+| 共通の操作ボタンに空の表示名を指定しない。 | — | [test_button_labels](../../../tests/architecture/frontend/test_development_rules.py#L237) |
 | 全画面で機能ごとの定義を検査し、共通コードへの画面登録と個別画面間の直接依存を検出する。 | — | [test_portal_screens_keep_their_feature_boundaries](../../../tests/architecture/frontend/test_frontend_screens.py#L15) |
 | 分類配下の画面が共通の表示部品を組み合わせられる。 | — | [test_feature_can_compose_components](../../../tests/architecture/frontend/test_frontend_screens.py#L32) |
 | 画面定義の欠落、空の宣言、別モジュールからの丸ごと転送を検出する。 | — | [test_feature_requires_local_screen_declaration](../../../tests/architecture/frontend/test_frontend_screens.py#L43) |

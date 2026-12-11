@@ -1882,7 +1882,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-025",
         "公開スクリプトで生成したPromiseを未処理の式として破棄しない。",
-        ("tests/architecture/frontend/test_development_rules.py::test_handled_promises",),
+        (
+            "tests/architecture/frontend/test_development_rules.py::test_handled_promises",
+            "tests/architecture/frontend/test_development_rules.py::test_public_javascript_handles_aggregated_promises",
+        ),
     ),
     (
         "DEV-026",
@@ -1905,7 +1908,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-029",
         "再実行される関数で登録する文書・ウィンドウのリスナーには解除条件を設ける。",
-        ("tests/architecture/frontend/test_development_rules.py::test_listener_lifetime",),
+        (
+            "tests/architecture/frontend/test_development_rules.py::test_listener_lifetime",
+            "tests/architecture/frontend/test_development_rules.py::test_public_javascript_requires_listener_cleanup",
+        ),
     ),
     (
         "DEV-030",
@@ -1972,7 +1978,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-041",
         "ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。",
-        ("tests/architecture/frontend/test_development_rules.py::test_type_suppression",),
+        (
+            "tests/architecture/frontend/test_development_rules.py::test_type_suppression",
+            "tests/architecture/frontend/test_development_rules.py::test_public_javascript_rejects_only_type_directive_comments",
+        ),
     ),
     (
         "DEV-042",
@@ -2011,7 +2020,10 @@ DEVELOPMENT_RULES = (
     (
         "DEV-047",
         "公開スクリプトが機能をエクスポートするときは名前を付ける。",
-        ("tests/architecture/frontend/test_development_rules.py::test_named_exports",),
+        (
+            "tests/architecture/frontend/test_development_rules.py::test_named_exports",
+            "tests/architecture/frontend/test_development_rules.py::test_public_javascript_only_allows_named_exports",
+        ),
     ),
     (
         "DEV-048",

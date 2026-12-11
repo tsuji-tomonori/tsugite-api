@@ -15,3 +15,4 @@ Git管理の公開JavaScriptのコメントに含まれるts-ignoreが対象。�
 ブラウザースクリプトでts-ignoreによる型エラーの抑止を使用しない。
 
 - `tests/architecture/frontend/test_development_rules.py::test_type_suppression`
+- `tests/architecture/frontend/test_development_rules.py::test_public_javascript_rejects_only_type_directive_comments`

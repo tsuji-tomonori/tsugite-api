@@ -15,3 +15,4 @@
 公開スクリプトで生成したPromiseを未処理の式として破棄しない。
 
 - `tests/architecture/frontend/test_development_rules.py::test_handled_promises`
+- `tests/architecture/frontend/test_development_rules.py::test_public_javascript_handles_aggregated_promises`
