@@ -36,10 +36,21 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
-    from packages.tools.demo.seed_marketplace import seed
+    from packages.frontend.src.web_app.content.guide_content import BY_ID
+    from packages.tools.demo.seed_marketplace import CATALOG, offer, seed
 
     with httpx.Client(base_url=demo_url + "/api/", trust_env=False) as api:
-        seed(api, 1)
+        public_stock = seed(api, 1)[0]
+        token = api.post("demo/provider").raise_for_status().json()["access_token"]
+        draft = (
+            api.post(
+                "apis",
+                headers={"Authorization": "Bearer " + token},
+                json={**offer(CATALOG[0]), "name": "在庫照会の未公開原稿", "slug": "unpublished-stock"},
+            )
+            .raise_for_status()
+            .json()["id"]
+        )
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         page = browser.new_page(viewport={"width": 390, "height": 844})
@@ -72,7 +83,8 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         # 初回の受付応答を保留し、処理速度に依存せず待機中の表示を確認する。
         held: list[Route] = []
         page.route("**/api/chat", lambda route: held.append(route), times=1)
-        page.get_by_role("button", name="在庫を確認できるAPIを探して").press("Enter")
+        catalog_question = "在庫を確認できるAPIを探して"
+        page.get_by_role("button", name=catalog_question, exact=True).press("Enter")
         history = page.get_by_role("log", name="会話")
         pending = history.get_by_role("status")
         expect(pending).to_have_text("回答を準備しています…")
@@ -83,13 +95,36 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         assert pending.evaluate(animation) == "none"
         expect(pending).to_be_visible()
         held[0].continue_()
-        expect(history.locator('a[href^="#/api/"]').first).to_be_visible()
+        catalog_turn = history.locator("article.chat-turn").filter(has_text=catalog_question)
+        products = catalog_turn.locator('a[href^="#/api/"]')
+        expect(products.first).to_be_visible()
+        assert 0 < products.count() <= 3, "[chat-at-most-three-candidates]"
+        expect(catalog_turn.locator(f'a[href="#/api/{public_stock}"]')).to_be_visible()
+        expect(catalog_turn.locator(f'a[href="#/api/{draft}"]')).to_have_count(0)
         expect(pending).to_have_count(0)
         capture_image(request.node, "chat", page, "recommendation", "日本語の質問への商品候補")
-        page.get_by_label("質問", exact=True).fill("APIキーを発行する手順を教えて")
+        guide_question = "APIキーを発行する手順を教えて"
+        page.get_by_label("質問", exact=True).fill(guide_question)
         page.get_by_role("button", name="送信", exact=True).click()
-        expect(history.get_by_role("link", name="ガイドで確認").first).to_be_visible()
+        manual = history.locator("article.chat-turn").filter(has_text=guide_question)
+        source = manual.locator("details.chat-source").filter(has_text=BY_ID["credential"].title)
+        expect(source.locator("ol > li"), "[chat-citation-real-steps]").to_have_text(
+            list(BY_ID["credential"].steps)
+        )
+        reference = source.get_by_role("link", name="ガイドで確認", exact=True)
+        expect(reference, "[chat-citation-opens-guide]").to_have_attribute("href", "#/guide/credential")
         expect(history.get_by_role("button", name="この質問を運営に送信")).to_have_count(0)
+        capture_image(
+            request.node,
+            "chat",
+            page,
+            "credential-reference",
+            "チャットに表示した利用者向けの手順と参照先",
+        )
+        reference.click()
+        expect(page.get_by_role("heading", name=BY_ID["credential"].title, exact=True)).to_be_visible()
+        page.go_back()
+        expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
         question = "月面探査車の走行距離を取得できるAPIを探して"
         sent = []
         page.on(
@@ -105,7 +140,14 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         turn = history.locator("article.chat-turn").filter(has_text=question)
         send = turn.get_by_role("button", name="この質問を運営に送信")
         expect(send).to_be_visible()
-        expect(turn.locator(".chat-source")).to_have_count(0)
+        expect(turn.locator(".chat-source"), "[chat-unrelated-result-is-empty]").to_have_count(0)
+        request.node.user_properties.append(
+            (
+                "finding",
+                "商品候補に未公開の原稿を含めず最大3件。操作の質問は利用者向けの発行手順を示す。"
+                "登録情報にない走行距離の質問の候補・参照先は0件。",
+            )
+        )
         assert not sent
         capture_image(
             request.node, "chat", page, "unmatched", "質問に合う商品がなく運営へ送信できる状態"

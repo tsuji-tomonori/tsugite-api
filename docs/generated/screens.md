@@ -1358,9 +1358,9 @@
 | REQ-032/AC-01 | `/guide-reference/edit.html#REQ-032-AC-01`（条件別の試験） | [`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-032/AC-02 | `/guide-reference/edit.html#REQ-032-AC-02`（条件別の試験） | [`test_migrate_to_new_version`](../../tests/e2e/browser/test_version_migration.py) |
 | REQ-033/AC-01 | `/guide-reference/apply.html#REQ-033-AC-01`（条件別の追試は未確認、要件単位の試験のみ） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
-| REQ-033/AC-02 | `/guide-reference/apply.html#REQ-033-AC-02`（条件別の追試は未確認、要件単位の試験のみ） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-02 | `/guide-reference/apply.html#REQ-033-AC-02`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-033/AC-03 | `/guide-reference/apply.html#REQ-033-AC-03`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
-| REQ-033/AC-04 | `/guide-reference/apply.html#REQ-033-AC-04`（条件別の追試は未確認、要件単位の試験のみ） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-033/AC-04 | `/guide-reference/apply.html#REQ-033-AC-04`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-034/AC-01 | `/guide-reference/apply.html#REQ-034-AC-01`（条件別の試験） | [`test_submit_selected_application_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-034/AC-03 | `/guide-reference/apply.html#REQ-034-AC-03`（条件別の追試は未確認、要件単位の試験のみ） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py)、[`test_submit_selected_application_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-034/AC-02 | `/guide-reference/apply.html#REQ-034-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
