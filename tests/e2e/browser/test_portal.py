@@ -873,7 +873,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
 
 
 def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """申請前の商品詳細閲覧が管理画面に反映され、閲覧者と所属プロジェクトを確認できる。"""
+    """商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。"""
     from uuid import uuid4
 
     import httpx
@@ -883,15 +883,24 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
     from tests.support.catalog_journey import navigate
 
     with httpx.Client(base_url=demo_url, trust_env=False) as api, sync_playwright() as pw:
-        owner = headers(api, "provider")
+        owner, administrator = (headers(api, role) for role in ("provider", "admin"))
+        api.put(
+            "/api/workspace/memberships",
+            headers=administrator,
+            json={"unit_id": "supply", "subject": "provider", "leader": True},
+        ).raise_for_status()
         key = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()["id"]
         publish_asset(api, "/api/apis/" + key, owner).raise_for_status()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        visitor, admin = browser.new_page(), browser.new_page()
+        visitor, admin, lead = (
+            browser.new_page(viewport={"width": 1440, "height": 960}) for _ in range(3)
+        )
         visitor.goto(demo_url)
         visitor.get_by_role("button", name="利用チーム", exact=True).click()
         expect(visitor.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
         visitor.goto(demo_url + "/#/api/" + key)
+        expect(visitor.get_by_role("heading", name=FORM["name"], exact=True)).to_be_visible()
+        visitor.reload()
         expect(visitor.get_by_role("heading", name=FORM["name"], exact=True)).to_be_visible()
         user = headers(api, "consumer")
         question = "在庫を確認できるAPIを探したい"
@@ -904,19 +913,70 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
         admin.goto(demo_url)
         admin.get_by_role("button", name="管理者", exact=True).click()
         expect(admin.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
-        navigate(admin, "商品利用状況")
-        admin.get_by_role("button", name=FORM["name"], exact=True).click()
-        row = admin.get_by_role("row").filter(has_text="consumer").filter(has_text="詳細閲覧")
-        expect(row).to_contain_text("finance")
-        expect(row).to_contain_text("詳細閲覧")
-        expect(admin.get_by_role("row").filter(has_text=question)).to_contain_text("finance")
-        capture_image(
-            request.node,
-            "interest",
-            admin.locator(".content"),
-            "catalog-interest",
-            "申請前の商品閲覧者・所属プロジェクトと検索時の質問",
+        navigate(admin, "部署")
+        admin.get_by_role("link", name="部署を作成").click()
+        admin.get_by_label("名称", exact=True).fill("集計試験部署")
+        admin.get_by_label("識別子", exact=True).fill("interest-sales")
+        choices = admin.get_by_label("商品利用状況を閲覧できる人")
+        expect(choices.locator("option"), "[interest-policy-options]").to_have_text(
+            ["管理者のみ", "管理者とこの所属のリーダー", "管理者とこの所属の全員"]
         )
+        for mode in ("members", "leaders", "off"):
+            choices.select_option(mode)
+            admin.get_by_role("button", name="保存", exact=True).click()
+            admin.get_by_role("link", name="部署を編集").click()
+            assert choices.input_value() == mode
+        capture_image(
+            request.node, "interest", admin, "interest-department-policy", "部署の集計範囲を編集"
+        )
+        navigate(admin, "属性一覧")
+        admin.get_by_role("link", name="項目を追加").click()
+        admin.get_by_label("項目名").fill("集計試験属性")
+        admin.get_by_label("キー", exact=False).fill("interest-kind")
+        admin.get_by_role("button", name="保存", exact=True).click()
+        navigate(admin, "集計試験属性")
+        admin.get_by_role("link", name="値を追加").click()
+        admin.get_by_label("名称", exact=True).fill("集計試験の値")
+        admin.get_by_label("識別子", exact=True).fill("interest-segment")
+        choices.select_option("leaders")
+        with admin.expect_response(
+            lambda response: (
+                response.request.method == "PUT"
+                and response.url.endswith("/api/workspace/units/interest-segment")
+            )
+        ) as saved:
+            admin.get_by_role("button", name="保存", exact=True).click()
+        assert saved.value.ok
+        workspace = api.get("/api/workspace", headers=administrator).raise_for_status().json()["units"]
+        assert (
+            next(item for item in workspace if item["id"] == "interest-segment")["interest_access"]
+            == "leaders"
+        )
+        lead.goto(demo_url)
+        lead.get_by_role("button", name="提供チーム", exact=True).click()
+        for page, scope, totals in (
+            (admin, "*", "登録ユーザー 4 人　アクティブユーザー 3 人"),
+            (lead, "supply", "登録ユーザー 1 人　アクティブユーザー 1 人"),
+        ):
+            navigate(page, "商品利用状況")
+            expect(page.get_by_label("集計範囲")).to_have_value(scope)
+            page.get_by_label("集計期間").select_option("7")
+            page.get_by_role("button", name="条件を適用", exact=True).click()
+            expect(page.get_by_text(totals, exact=True)).to_be_visible()
+            products = page.get_by_role("table", name="商品別の利用状況")
+            item = products.get_by_role("row").filter(has_text=FORM["name"])
+            expect(item.get_by_role("cell"), "[interest-product-totals]").to_have_text(["2", "1", "1"])
+            item.get_by_role("button", name=FORM["name"], exact=True).click()
+            history = page.get_by_role("table", name="閲覧・検索履歴")
+            row = history.get_by_role("row").filter(has_text="consumer").filter(has_text="詳細閲覧")
+            expect(row).to_have_count(2)
+            expect(row.first.get_by_role("cell").nth(2), "[interest-original-project]").to_have_text(
+                "finance"
+            )
+            expect(history.get_by_role("row").filter(has_text=question)).to_contain_text("finance")
+            suffix = "catalog-interest" if scope == "*" else "catalog-interest-provider"
+            title = "管理者の集計と履歴" if scope == "*" else "提供リーダーの提供商品と閲覧履歴"
+            capture_image(request.node, "interest", page, suffix, title)
         browser.close()
 
 

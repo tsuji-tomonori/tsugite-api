@@ -5,6 +5,24 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "商品別の表で閲覧回数と閲覧人数の表示順を入れ替える",
+        "packages/frontend/src/web_app/components/catalog_interest.py",
+        'for key in ("views", "visitors", "searches"):',
+        'for key in ("visitors", "views", "searches"):',
+        "tests/e2e/browser/test_portal.py::test_catalog_interest_screen",
+        "interest-product-totals",
+    ),
+    Mutation(
+        "manual-e2e",
+        "商品利用履歴で当時の所属プロジェクトを表示しない",
+        "packages/frontend/src/web_app/components/catalog_interest.py",
+        't.td("、".join(row["projects"]) or "所属なし")',
+        't.td("所属なし")',
+        "tests/e2e/browser/test_portal.py::test_catalog_interest_screen",
+        "interest-original-project",
+    ),
+    Mutation(
+        "manual-e2e",
         "試行結果で条件対象外の段階を承認待ちと表示する",
         "packages/frontend/src/web_app/components/review_flow.py",
         '"skipped": "条件対象外"',
