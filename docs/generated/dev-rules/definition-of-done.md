@@ -1275,7 +1275,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（111項目）
+### ブラウザーE2E（112項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1290,6 +1290,7 @@
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
+| 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L68) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
 | PCと390pxで検索結果の2ページ目からEnterで詳細を開き、戻ると同じ行と位置に復帰する。 | — | [test_catalog_detail_restores_list_position](../../../tests/e2e/browser/test_catalog_return.py#L44) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
@@ -1319,13 +1320,13 @@
 | 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L166) |
 | 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L222) |
 | 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L276) |
-| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L405) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L576) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L770) |
-| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L843) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L902) |
-| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L971) |
-| ログイン前後の成功・エラーを閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1079) |
+| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L413) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L584) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L778) |
+| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L851) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L910) |
+| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L979) |
+| ログイン前後の成功・エラーを閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1087) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L23) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L163) |
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L233) |

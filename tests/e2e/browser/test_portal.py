@@ -324,12 +324,20 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(desktop.locator(".result-table tbody tr")).to_have_count(12)
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
             first = mobile.locator(".result-table tbody tr").first
+            region = mobile.get_by_role("region", name="API一覧", exact=True)
+            name = first.get_by_role("rowheader")
+            pinned = name.evaluate("el => el.getBoundingClientRect().left")
+            assert region.evaluate("el => el.scrollWidth > el.clientWidth")
+            capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
             for title in ("用途", "更新日", "提供情報"):
                 cell = first.locator(f'[data-label="{title}"]')
-                expect(cell).to_be_visible()
+                cell.evaluate("el => el.scrollIntoView({block: 'nearest', inline: 'start'})")
+                expect(cell).to_be_in_viewport()
                 bounds = cell.bounding_box()
                 assert bounds and 0 <= bounds["x"] < bounds["x"] + bounds["width"] <= 390
-            capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
+                assert abs(name.evaluate("el => el.getBoundingClientRect().left") - pinned) <= 1
+                assert name.evaluate("el => el.getBoundingClientRect().right") <= bounds["x"] + 1
+            assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth && scrollX === 0")
             toggle = mobile.get_by_role("button", name="ナビゲーション", exact=True)
             toggle.click()
             rail = mobile.get_by_role("navigation", name="ポータル", exact=True)

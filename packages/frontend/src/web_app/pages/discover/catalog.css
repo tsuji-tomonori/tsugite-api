@@ -1,0 +1,37 @@
+/* 公開カタログの比較表に限り、狭幅でもAPI名を見ながら横に比較する。 */
+@media (max-width: 780px) {
+  .catalog-comparison {
+    /* 320px幅でも、先頭列を除いて提供情報の文字を表示できる幅を残す。 */
+    --catalog-name-width: 8rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    isolation: isolate;
+  }
+  .catalog-comparison table {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .catalog-comparison thead th:first-child { inline-size: var(--catalog-name-width); }
+  .catalog-comparison thead th:first-child::after {
+    content: "↔" / "";
+    margin-inline-start: var(--space-p25rem);
+    color: var(--secondary);
+  }
+  .catalog-comparison thead th:nth-child(2) { inline-size: 14rem; }
+  .catalog-comparison thead th:nth-child(3) { inline-size: 10rem; }
+  .catalog-comparison :is(thead, tbody) tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--layer-table-column);
+    border-inline-end: 1px solid var(--line);
+    background: var(--surface);
+  }
+  /* 右側の操作へ移動したときだけ、固定列の手前に隠れない位置へスクロールする。 */
+  .catalog-comparison tr > :not(:first-child),
+  .catalog-comparison td :is(a, button, summary) {
+    scroll-margin-inline-start: var(--catalog-name-width);
+  }
+  .catalog-comparison [scope="row"] small { display: block; }
+}
