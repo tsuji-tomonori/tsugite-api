@@ -1338,7 +1338,7 @@
 | REQ-024/AC-07 | `/guide-reference/apply.html#REQ-024-AC-07`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
 | REQ-024/AC-08 | `/guide-reference/apply.html#REQ-024-AC-08`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-09 | `/guide-reference/apply.html#REQ-024-AC-09`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
-| REQ-024/AC-10 | `/guide-reference/apply.html#REQ-024-AC-10`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-024/AC-10 | `/guide-reference/apply.html#REQ-024-AC-10`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)、[`test_logged_in_route_baseline`](../../tests/e2e/browser/test_ui_baseline.py)、[`test_login_route_baseline`](../../tests/e2e/browser/test_ui_baseline.py) |
 | REQ-025/AC-01 | `/guide-reference/member.html#REQ-025-AC-01`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
 | REQ-025/AC-02 | `/guide-reference/member.html#REQ-025-AC-02`（条件別の試験） | [`test_portal_login_on_mobile`](../../tests/e2e/browser/test_portal.py) |
 | REQ-025/AC-03 | `/guide-reference/member.html#REQ-025-AC-03`（条件別の試験） | [`test_reload_uses_current_provider_navigation`](../../tests/e2e/browser/test_workspace_console.py) |
