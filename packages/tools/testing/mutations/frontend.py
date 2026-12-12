@@ -697,12 +697,43 @@ MUTATIONS = (
         "packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor",
     ),
     Mutation(
-        "frontend",
-        "現在地と目的別リンクを二段に折り返す",
+        "portal-shell",
+        "狭幅の開閉ボタンと現在地を上下に分ける",
         "packages/frontend/public/ui.css",
-        ".console-tools > * { flex: none; }",
-        ".console-tools { flex-wrap: wrap; }",
+        ".mast-portal .console-tools { order: 6; flex: 1 1 100%; }",
+        ".mast-portal .console-tools { order: 6; flex: 1 1 100%; flex-direction: column; }",
         "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+        "location-stays-on-one-row",
+    ),
+    Mutation(
+        "portal-shell",
+        "狭幅のガイドの長い現在地を横にあふれさせる",
+        "packages/frontend/public/ui.css",
+        ".crumb > strong { flex-shrink: 1; min-inline-size: 0; max-inline-size: 60vw; }",
+        ".crumb > strong { flex-shrink: 1; min-inline-size: 0; max-inline-size: 60vw; }\n"
+        '  .crumb:has(> a[href="#/guide"]) > strong { flex-shrink: 0; }',
+        "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+        "long-location-fits-narrow-header",
+    ),
+    Mutation(
+        "portal-shell",
+        "ヘッダーに目的別メニューを追加して左ナビと重ねる",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        "                header_search(global_search, menu_shortcuts(groups))",
+        '                with t.nav(aria_label="目的別メニュー"):\n'
+        '                    t.a("APIカタログ", href="#/catalog")\n'
+        "                header_search(global_search, menu_shortcuts(groups))",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
+        "single-purpose-navigation",
+    ),
+    Mutation(
+        "portal-shell",
+        "Escapeを押しても狭幅で左ナビを閉じない",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        '        set_navigation(False)\n        toggle.focus({"preventScroll": True})',
+        '        set_navigation(True)\n        toggle.focus({"preventScroll": True})',
+        "tests/e2e/browser/test_layout.py::test_project_header_scroll",
+        "escape-closes-navigation",
     ),
     Mutation(
         "manual-e2e",

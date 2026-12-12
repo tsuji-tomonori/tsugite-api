@@ -175,6 +175,7 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
         root.removeAttribute("aria-busy")
         if not ctx.pop("keep_form", False):
             render()
+            navigation_focus = ctx.pop("navigation_focus", None)
             if browser:
                 draft = ctx.get("editor_draft")
                 if draft and ctx.get("me"):
@@ -182,6 +183,8 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
                     if draft[0] == ctx["me"]["subject"]:
                         browser.restore(draft[1], True)
                 browser.restore(snapshot, False)
+                if navigation_focus:
+                    browser.focusNavigation(navigation_focus)
 
 
 def role_title() -> str:

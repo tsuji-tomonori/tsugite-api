@@ -22,7 +22,7 @@ def test_header_and_current_page_for_an_authenticated_reader(
     portal_module: PortalModule,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """所属とログアウトを表示し、ヘッダーと展開した分類に閲覧可能な画面と現在地を示す。"""
+    """所属・ログアウト・現在地をヘッダーに置き、閲覧可能な子項目だけを左ナビに表示する。"""
     shell = portal_module("runtime.portal_shell")
     ui = portal_module("runtime.portal_ui")
     window = Mock()
@@ -41,12 +41,15 @@ def test_header_and_current_page_for_an_authenticated_reader(
     assert headings[0].parentNode.parentNode.getAttribute("class") == "page-heading"
     content = visible_text(dom)
     assert "継手API" in content and "reader-project" in content and "ログアウト" in content
-    assert any(
-        node.getAttribute("aria-current") == "page" and "使い方ガイド" in visible_text(node)
-        for nav in dom.getElementsByTagName("nav")
-        if nav.getAttribute("aria-label") == "目的別メニュー"
-        for node in nav.getElementsByTagName("a")
-    )
+    header = dom.getElementsByTagName("header")[0]
+    current = [
+        node
+        for node in header.getElementsByTagName("strong")
+        if node.getAttribute("aria-current") == "page"
+    ]
+    assert [visible_text(node) for node in current] == ["使い方ガイド"]
+    assert not header.getElementsByTagName("nav"), "[single-purpose-navigation]"
+    assert [nav.getAttribute("aria-label") for nav in dom.getElementsByTagName("nav")] == ["ポータル"]
     groups = [
         node for node in dom.getElementsByTagName("div") if node.getAttribute("class") == "rail-group"
     ]
@@ -94,6 +97,83 @@ def test_small_screen_menu_exposes_expanded_and_collapsed_states(
         shell.set_navigation(opened)
         assert button.setAttribute.call_args.args == ("aria-expanded", str(opened).lower())
         assert shell.ctx["nav_open"] is opened
+
+
+def test_navigation_consumes_only_an_unclaimed_escape(
+    portal_module: PortalModule,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """連続入力や別の部品が使うキーは妨げず、開いたナビのEscだけを処理する。"""
+    shell = portal_module("runtime.portal_shell")
+    button = Mock()
+    panel = Mock()
+    document = Mock()
+    elements = {"workspace": panel, "nav-toggle": button}
+    document.getElementById.side_effect = elements.get
+    monkeypatch.setattr(shell, "document", document)
+    button.getAttribute.return_value = "false"
+    shell.toggle_navigation(SimpleNamespace(currentTarget=button))
+    assert shell.ctx["nav_open"] is True
+    button.getAttribute.return_value = "true"
+    for attributes in (
+        {"key": "Tab"},
+        {"isComposing": True},
+        {"defaultPrevented": True},
+    ):
+        event = Mock(**({"key": "Escape", "isComposing": False, "defaultPrevented": False} | attributes))
+        shell.close_navigation_on_escape(event)
+        event.preventDefault.assert_not_called()
+        button.focus.assert_not_called()
+        assert shell.ctx["nav_open"] is True
+    escape = Mock(key="Escape", isComposing=False, defaultPrevented=False)
+    shell.close_navigation_on_escape(escape)
+    escape.preventDefault.assert_called_once_with()
+    assert shell.ctx["nav_open"] is False
+    button.focus.assert_called_once_with({"preventScroll": True})
+    button.reset_mock()
+    button.getAttribute.return_value = "false"
+    escape.reset_mock()
+    shell.close_navigation_on_escape(escape)
+    escape.preventDefault.assert_not_called()
+    button.focus.assert_not_called()
+    elements.pop("nav-toggle")
+    shell.close_navigation_on_escape(escape)
+    escape.preventDefault.assert_not_called()
+
+
+def test_navigation_restores_the_group_or_heading_after_redraw(
+    portal_module: PortalModule,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """狭幅の分類は展開して分類に戻り、子項目を選ぶと閉じて主見出しへ進む。"""
+    shell = portal_module("runtime.portal_shell")
+    nav = portal_module("routing.portal_navigation")
+    ui = portal_module("runtime.portal_ui")
+    window = Mock()
+    window.location.hash = "#/guide"
+    window.matchMedia.return_value.matches = True
+    monkeypatch.setattr(nav, "window", window)
+    monkeypatch.setattr(ui, "window", window)
+    monkeypatch.setattr(ui, "document", Mock())
+    monkeypatch.setattr(ui, "render", Mock())
+    load = AsyncMock()
+    monkeypatch.setattr(nav, "load", load)
+    asyncio.run(ui.run(shell.toggle_section, "guide", False))
+    assert ui.ctx["nav_open"] and ui.ctx["section_open"]
+    window.history.pushState.assert_called_once_with(None, "", "#/guide")
+    window.portalUX.focusNavigation.assert_called_once_with("group")
+    assert "navigation_focus" not in ui.ctx
+    window.portalUX.reset_mock()
+    load.reset_mock()
+    asyncio.run(ui.run(shell.toggle_section, "guide", True))
+    assert ui.ctx["nav_open"] and not ui.ctx["section_open"]
+    load.assert_not_awaited()
+    window.portalUX.focusNavigation.assert_not_called()
+    asyncio.run(ui.run(shell.open_section_link, "guide"))
+    assert not ui.ctx["nav_open"]
+    load.assert_awaited_once_with()
+    window.portalUX.focusNavigation.assert_called_once_with("heading")
+    assert "navigation_focus" not in ui.ctx
 
 
 def test_theme_is_applied_and_remembered(
@@ -559,7 +639,9 @@ def test_portal_feedback_and_missing_pages_preserve_navigation(
         monkeypatch.setitem(ui.ctx, key, value)
     _, dom = render(shell.Portal.populate, Mock())
     content = visible_text(dom)
-    assert "APIを探す" in content and "使い方ガイド" in content
+    assert "APIを探す" in content
+    if path == "guide":
+        assert "使い方ガイド" in content
     if message:
         assert message in content
     else:
@@ -657,7 +739,11 @@ def test_dismiss_current_notice(
     assert visible_text(message) == "結果"
     assert message.getAttribute("role") == ("alert" if error else "status")
     event = Mock()
+    document = Mock(activeElement=event.currentTarget)
+    monkeypatch.setattr(shell, "document", document)
     events.dispatch(button, "click", event)
+    document.querySelector.assert_called_once_with(".content h1, .login h1")
+    document.querySelector.return_value.focus.assert_called_once_with({"preventScroll": True})
     event.currentTarget.closest.assert_called_once_with(".notice")
     event.currentTarget.closest.return_value.remove.assert_called_once_with()
     assert not ui.ctx["message"] and not ui.ctx["error"]

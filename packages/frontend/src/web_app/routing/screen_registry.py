@@ -44,6 +44,12 @@ class Screen:
         """現在の画面名を返す。"""
         return self.title() if callable(self.title) else self.title
 
+    def active_in_menu(self, active: str, location: str) -> bool:
+        """子画面を開いているときも親に対応するナビ項目を選ぶ。"""
+        return self.path == active or bool(
+            self.menu_paths and (location == self.path or location.startswith(self.path + "/"))
+        )
+
 
 @cache
 def screens() -> dict[str, Screen]:

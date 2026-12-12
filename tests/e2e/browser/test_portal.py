@@ -335,6 +335,10 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             rail = mobile.get_by_role("navigation", name="ポータル", exact=True)
             discover = rail.get_by_role("link", name="APIを探す", exact=True)
             catalog = rail.get_by_role("link", name="APIカタログ", exact=True)
+            # 現在地の分類は最初から開いているため、一度閉じて展開し直す。
+            expect(catalog).to_be_visible()
+            discover.press("Enter")
+            expect(catalog).to_have_count(0)
             discover.press("Enter")
             expect(catalog).to_be_visible()
             capture(mobile, "expanded-rail", "390px幅で「APIを探す」の直下から移動先を選べる")
@@ -745,7 +749,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.get_by_role("button", name="公開申請する")).to_be_visible()
             provider.get_by_role("button", name="APIを削除").click()
             expect(provider.get_by_text("APIを削除しました")).to_be_visible()
-            expect(provider.locator(".section-links [aria-current=page]")).to_have_text("提供するAPI")
+            expect(provider.locator("#portal-nav .rail-links [aria-current=page]")).to_have_text(
+                "提供するAPI"
+            )
             provider.locator("summary").filter(has_text="検索条件").click()
             provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
             provider.get_by_role("button", name="検索", exact=True).click()
@@ -1091,6 +1097,7 @@ def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureR
         assert draft
         if keyboard:
             close.press("Enter")
+            expect(page.locator(".content h1, .login h1")).to_be_focused()
         else:
             close.click()
         expect(banner, "[banner-dismiss-current-only] 閉じた結果が残っています").to_have_count(0)
