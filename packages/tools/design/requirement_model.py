@@ -3346,6 +3346,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-12 規則変更なし：480件の受入試験で狭幅の各列へ表内を横移動する。商品の詳細と業務固有のスキーマの確認は変えない。
+
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 規則変更なし：カタログから二つの用途の商品を開き、固有の業務操作と明細の応答項目を操作ガイドと照合する。
 
@@ -4075,12 +4077,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         conditions=(
             Policy(
                 "AC-01",
-                r"""検索条件は初期表示で閉じる。十分な行数があるときは画面高の70%以上に結果表を表示する。390px幅では列を表の中で横にスクロールでき、メニューを開閉できるようにする。入力ラベル・フォーカス枠・状態名を表示する。商品一覧は1ページ12件とし、検索し直したら先頭に戻す。""",
+                r"""検索条件は初期表示で閉じる。十分な行数があるときは画面高の70%以上に結果表を表示する。320pxと390px幅の公開カタログでは、フォーカスできる表の中だけを横にスクロールする。先頭のAPI名と利用状態を固定して列を見比べられるようにし、ヘッダーのメニューを開閉できるようにする。入力ラベル・フォーカス枠・状態名を表示する。商品一覧は1ページ12件とし、検索し直したら先頭に戻す。""",
                 (
                     Observation(
                         "実装検証",
-                        ("test_large_catalog", "test_search_resets_page_and_submits_filters"),
-                        r"""狭幅での表寸法、ページング、スクロールをブラウザーで確認する。""",
+                        (
+                            "test_large_catalog",
+                            "test_search_resets_page_and_submits_filters",
+                            "test_mobile_catalog_comparison",
+                        ),
+                        r"""表示のみ：狭幅での表寸法とページ送り、キーボードでの表内スクロール、API名を固定して各列を見る動きと、ページ全体がはみ出さないことをブラウザーで確認する。""",
                     ),
                 ),
             ),
@@ -4219,12 +4225,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `request-actions-320.png`
 
+- 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-320-light.png` / `catalog-compare-320-dark.png` / `catalog-compare-390-light.png` / `catalog-compare-390-dark.png` / `catalog-compare-1440-light.png` / `catalog-compare-1440-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `phone.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `expanded-rail.png`
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_search_resets_page_and_submits_filters`""",
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-01 規則変更なし：公開カタログだけを狭幅の比較表にし、横に移動しても商品名と利用状態を追えることを明暗の実ブラウザーで検証する。
 
 - 2026-12-12 AC-06 規則変更なし：320px幅のヘッダーで独立した操作の間隔を4pxに保ち、個人メニューが独立した行に折り返さないようにする。
 - 2026-12-12 AC-04 規則変更なし：320px幅で長いガイド記事名がページ全体を横に広げないことを確認する。親へのリンクは残す。
@@ -5359,7 +5368,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカスを復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。""",
+                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。""",
                 (
                     Observation(
                         "実装検証",
@@ -5368,14 +5377,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_catalog_detail_restores_list_position",),
-                        r"""表示のみ：キーボードで商品詳細を開き、一覧リンクとブラウザーの戻る操作で復帰する。共有URLを直接開いた場合と別の一覧には復元しない。""",
+                        ("test_catalog_detail_restores_list_position", "test_mobile_catalog_comparison"),
+                        r"""表示のみ：キーボードで商品詳細を開き、一覧リンクとブラウザーの戻る操作で復帰する。共有URLを直接開いた場合と別の一覧には復元しない。狭幅比較の横位置も、同じ行とフォーカスに戻るときに照合する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 
+- 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
 - 受入テスト `tests/e2e/browser/test_catalog_return.py::test_catalog_detail_restores_list_position` / `catalog-return-1440.png` / `catalog-return-390.png` / `inventory-return-390.png`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
@@ -5384,6 +5394,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-02 規則変更なし：公開カタログの狭幅比較で、詳細から戻ると同じ商品名と表の横位置で再開できることを検証する。
 
 - 2026-12-12 規則変更なし：公開カタログの390px幅で現在の分類を開閉し、カタログの表示・検索条件とページの復元は従来どおり確認する。
 - 2026-12-12 AC-02：商品詳細を閉じた後、条件を入力し直したり行を探し直したりせず元の一覧の位置から再開できるようにする。

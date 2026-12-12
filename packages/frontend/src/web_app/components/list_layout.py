@@ -24,9 +24,22 @@ def disclosure(
 
 
 @contextmanager
-def result_table(label: str, headings: Sequence[str], *, body_id: str | None = None) -> Iterator[None]:
-    """一覧に共通の列見出しと表本体を描画する。"""
-    with t.div(classes="resource-table result-table", tabindex="0", role="region", aria_label=label):
+def result_table(
+    label: str, headings: Sequence[str], *, body_id: str | None = None, comparison: bool = False
+) -> Iterator[None]:
+    """一覧の見出しと表を描画し、比較表ではスクロールの案内を添える。"""
+    classes = "resource-table result-table"
+    attrs = {}
+    if comparison:
+        classes += " catalog-comparison"
+        attrs["aria_describedby"] = "catalog-comparison-help"
+    with t.div(classes=classes, tabindex="0", role="region", aria_label=label, **attrs):
+        if comparison:
+            t.p(
+                "画面に収まらない列は横にスクロールできます。",
+                id="catalog-comparison-help",
+                hidden=True,
+            )
         with t.table(aria_label=label):
             with t.thead(), t.tr():
                 for heading in headings:

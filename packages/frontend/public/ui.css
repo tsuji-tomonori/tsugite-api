@@ -12,6 +12,7 @@
   --json-number: light-dark(#8a420e, #ffc28b);
   --json-string: light-dark(#24633c, #9bd6a7);
   --layer-suggestions: 10;
+  --layer-table-column: 1;
   --section-inset: max(12px, var(--section-space));
   --space-12px: 12px;
   --space-18px: 18px;
