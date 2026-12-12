@@ -21,10 +21,11 @@ from components.product_views import publication_status
 
 def cards() -> None:
     """商品一覧と検索・ページ移動を表示する。"""
-    catalog_results(ctx, inventory=route() == "inventory")
+    inventory = route() == "inventory"
+    catalog_results(ctx, inventory=inventory, comparison=not inventory)
 
 
-def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
+def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = False) -> None:
     """検索条件と該当するAPIを表示する。"""
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
     start = (page - 1) * size + 1 if count else 0
@@ -90,7 +91,7 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
     headings = ["API名", "用途", "更新日", "提供情報"]
     if inventory:
         headings.append("公開状態")
-    with result_table("API一覧", headings):
+    with result_table("API一覧", headings, comparison=comparison):
         for row in ctx["rows"]:
             with t.tr():
                 with t.th(scope="row"):
