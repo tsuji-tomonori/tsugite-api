@@ -70,6 +70,47 @@ def minutes(identifier: str, label: str, low: int, high: int) -> int:
     return value
 
 
+def draw_timeline(ttl: int, refresh: int) -> None:
+    """発行、更新開始、設定した期限を同じ時間軸に表示する。"""
+    with t.section(classes="token-timeline", aria_labelledby="cred-timeline-title"):
+        t.h3("トークンの時間軸", id="cred-timeline-title")
+        with t.div(role="status", aria_atomic="true"):
+            t.p(id="cred-timeline-hint")
+            with t.div(id="cred-timeline-steps"):
+                t.progress(id="cred-timeline-track", value=refresh, max=ttl, aria_hidden="true")
+                with t.ol(role="list"):
+                    t.li("発行直後")
+                    t.li(t.strong(f"{refresh}分後", id="cred-timeline-refresh"), "：更新できる")
+                    t.li(t.strong(f"{ttl}分後", id="cred-timeline-expiry"), "：このトークンの期限")
+        t.p(
+            "更新開始は自動更新ではありません。指定時間を過ぎて次に取得すると、新しいトークンが発行されます。",
+            classes="muted",
+        )
+        t.p(
+            "この時間軸は入力したトークンの期限を示します。APIキー自体の失効とは別です。",
+            classes="muted",
+        )
+
+
+def update_timeline(maximum: int) -> None:
+    """入力値を変えず、画面上の見積もりだけを更新する。"""
+    steps = document.getElementById("cred-timeline-steps")
+    hint = document.getElementById("cred-timeline-hint")
+    try:
+        ttl = minutes("cred-ttl", "有効期限", 1, maximum)
+        refresh = minutes("cred-refresh", "更新開始", 1, ttl)
+    except client.InputError as error:
+        steps.hidden = True
+        hint.textContent = f"{error}。範囲内の値を入力すると時間軸を表示します。"
+        return
+    track = document.getElementById("cred-timeline-track")
+    track.max, track.value = ttl, refresh
+    document.getElementById("cred-timeline-refresh").textContent = f"{refresh}分後"
+    document.getElementById("cred-timeline-expiry").textContent = f"{ttl}分後"
+    hint.textContent = ""
+    steps.hidden = False
+
+
 def limit_view(
     ctx: dict[str, Any],
     field: Callable[..., None],
@@ -214,6 +255,7 @@ def render_form(
         document.getElementById(
             "cred-policy-cap"
         ).textContent = f"この範囲で選べる有効期限　最長{maximum}分"
+        update_timeline(maximum)
 
     async def issue() -> None:
         if val("credential-project") != project:
@@ -327,27 +369,26 @@ def render_form(
         if raw.isdecimal() and int(raw) > 0:
             refresh.max = raw
 
-    number(
-        "トークンの有効期限（分）",
-        "cred-ttl",
-        default_ttl,
-        1,
-        maximum,
-        on_change=ttl_changed,
-        required=input_rule("cred-ttl"),
-    )
-    number(
-        "更新を開始できる経過時間（分）",
-        "cred-refresh",
-        max(1, default_ttl * 3 // 4),
-        1,
-        default_ttl,
-        required=input_rule("cred-refresh"),
-    )
-    t.p(
-        "更新開始は発行からの経過時間です。指定時間を過ぎて次に取得すると、新しいトークンが発行されます。",
-        classes="muted",
-    )
+    default_refresh = max(1, default_ttl * 3 // 4)
+    with t.div(on_input=lambda _event: update_timeline(current_limit())):
+        number(
+            "トークンの有効期限（分）",
+            "cred-ttl",
+            default_ttl,
+            1,
+            maximum,
+            on_change=ttl_changed,
+            required=input_rule("cred-ttl"),
+        )
+        number(
+            "更新を開始できる経過時間（分）",
+            "cred-refresh",
+            default_refresh,
+            1,
+            default_ttl,
+            required=input_rule("cred-refresh"),
+        )
+    draw_timeline(default_ttl, default_refresh)
     btn("APIキーを発行", issue, intent="execute")
 
 
