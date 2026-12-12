@@ -246,6 +246,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .mast .btn { padding: 8px 12px; }
 .btn-grouping, .pills, .grant-status, .pager { flex-wrap: wrap; }
 .btn-grouping, .pager { gap: var(--action-gap); }
+.content > a + .btn-grouping { margin-block-start: 4px; }
 .box > .btn + .btn, .box > .btn-grouping + .btn { margin-block-start: var(--action-gap); }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 16px; }
 .asset-card, .box, .empty, .audit-row {
