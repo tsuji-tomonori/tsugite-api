@@ -918,11 +918,11 @@
 | ログインフォームに入力ラベルと自動入力の用途を示し、Enterで送信できる。 | — | [test_login_form_uses_native_labels_and_keyboard_submit](../../../packages/frontend/tests/test_components.py#L304) |
 | 送信したURL・形式・本文をシェルで再現し、短期トークンは変数で参照する。 | — | [test_curl_reuses_request_without_exposing_token](../../../packages/frontend/tests/test_components.py#L328) |
 | 条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。 | — | [test_log_search_starts_collapsed_and_shows_active_conditions](../../../packages/frontend/tests/test_components.py#L358) |
-| 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L374) |
-| 公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。 | — | [test_publication_button_intents](../../../packages/frontend/tests/test_components.py#L402) |
-| 日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。 | — | [test_tag_picker_respects_input_and_policy](../../../packages/frontend/tests/test_components.py#L423) |
-| 現在の入力だけを分類し、手入力・重複・20件の上限を尊重してフォームに追加する。 | — | [test_generate_tags_before_save](../../../packages/frontend/tests/test_components.py#L478) |
-| 停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。 | — | [test_published_api_reference_distinguishes_example_and_suspension](../../../packages/frontend/tests/test_components.py#L541) |
+| 参照先のJSONでキーと各値を色分けし、引用符・タグ文字・改行を含む原文を保持する。 | — | [test_schema_block_preserves_json_tokens](../../../packages/frontend/tests/test_components.py#L378) |
+| 公開申請、編集画面への移動、削除、申請取り下げを実際の管理ボタンで区別する。 | — | [test_publication_button_intents](../../../packages/frontend/tests/test_components.py#L406) |
+| 日本語変換中は確定せず、代表語の候補、重複排除、未登録語の拒否、削除を確認する。 | — | [test_tag_picker_respects_input_and_policy](../../../packages/frontend/tests/test_components.py#L427) |
+| 現在の入力だけを分類し、手入力・重複・20件の上限を尊重してフォームに追加する。 | — | [test_generate_tags_before_save](../../../packages/frontend/tests/test_components.py#L482) |
+| 停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。 | — | [test_published_api_reference_distinguishes_example_and_suspension](../../../packages/frontend/tests/test_components.py#L545) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L63) |
@@ -1275,7 +1275,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（109項目）
+### ブラウザーE2E（110項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1291,6 +1291,7 @@
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
+| PCと390pxで検索結果の2ページ目からEnterで詳細を開き、戻ると同じ行と位置に復帰する。 | — | [test_catalog_detail_restores_list_position](../../../tests/e2e/browser/test_catalog_return.py#L44) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L18) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
@@ -1356,11 +1357,11 @@
 | 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L861) |
 | 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L948) |
 | 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L981) |
-| 提供者は保存前に環境別の終了件数と仕様差分を確認し、取消では保存せず、確定で反映できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1004) |
-| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1121) |
-| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1162) |
-| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1222) |
-| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1269) |
+| 提供者は各画面幅で編集中の説明と保存の影響を確認し、取消で入力と公開状態を保てる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1004) |
+| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1157) |
+| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1198) |
+| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1258) |
+| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1305) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L14) |
 | 提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L90) |

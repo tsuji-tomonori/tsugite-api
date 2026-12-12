@@ -42,7 +42,7 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
                     placeholder="API名・用途などで検索",
                 )
                 t.button("検索", type="submit", classes=button_classes("view"))
-            with disclosure("詳細な検索条件", status="絞り込み中" if filtered else ""):
+            with disclosure("詳細な検索条件", status="絞り込み中" if filtered else "", resume=True):
                 field(
                     "提供環境",
                     "filter-env",
@@ -94,7 +94,12 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool) -> None:
         for row in ctx["rows"]:
             with t.tr():
                 with t.th(scope="row"):
-                    t.a(row["name"], href="#/api/" + row["id"], classes="asset-title")
+                    t.a(
+                        row["name"],
+                        href="#/api/" + row["id"],
+                        classes="asset-title",
+                        data_list_row="true",
+                    )
                     if row.get("sample"):
                         t.small("サンプルAPI", classes="muted")
                     elif row["environments"] == ["sandbox"]:

@@ -5160,7 +5160,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-03",
-                r"""提供者は仕様変更で終了する利用権と承認待ち申請の件数を確認してから保存する。""",
+                r"""提供者は仕様変更で終了する利用権と承認待ち申請の件数を確認してから保存する。編集と確認は、十分な幅では横、狭い幅では縦に並べる。保存を取り消した場合は、入力・プレビューを維持し、保存の操作へフォーカスを戻す。""",
                 (
                     Observation(
                         "実装検証",
@@ -5168,7 +5168,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_owner_sees_counts_for_edit",
                             "test_provider_reviews_impact_before_saving",
                         ),
-                        r"""表示のみ：提供者の商品詳細に含まれる件数と編集画面の終了件数を確認し、保存を取り消した場合に版と申請を変えないことを照合する。""",
+                        r"""表示のみ：提供者の商品詳細の件数を確認する。広い画面と狭い画面で保存を取り消し、配置、入力、プレビュー、フォーカス、公開版と申請を照合する。""",
                     ),
                 ),
             ),
@@ -5176,13 +5176,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png` / `editor-keep-1440.png` / `editor-keep-390.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`""",
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
 
+- 2026-12-12 AC-03 規則変更なし：編集中の説明と保存前の確認は、画面幅に応じてナビの表示が切り替わった後に同じ描画状態で配置を測る。
+- 2026-12-12 AC-03 表示のみ：編集欄と説明プレビュー、影響の確認操作と結果を広い画面では横、狭い画面では縦に並べる。取消時に入力とフォーカスを保持する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-03 規則変更なし：終了する環境別の件数と、保存を取り消した場合の入力・公開版・申請の維持を実画面で確認する。
 - 2026-12-07 規則変更なし：test_withdraw_pending でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -5351,12 +5353,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。""",
+                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカスを復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_large_catalog", "test_catalog_page_transfer"),
                         r"""表示のみ：検索操作、ページの行数、表示対象に限定した取得を確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_detail_restores_list_position",),
+                        r"""表示のみ：キーボードで商品詳細を開き、一覧リンクとブラウザーの戻る操作で復帰する。共有URLを直接開いた場合と別の一覧には復元しない。""",
                     ),
                 ),
             ),
@@ -5364,6 +5371,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
+- 受入テスト `tests/e2e/browser/test_catalog_return.py::test_catalog_detail_restores_list_position` / `catalog-return-1440.png` / `catalog-return-390.png` / `inventory-return-390.png`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_audience_policy`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_displays_matching_product`""",
@@ -5372,6 +5380,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-12 規則変更なし：公開カタログの390px幅で現在の分類を開閉し、カタログの表示・検索条件とページの復元は従来どおり確認する。
+- 2026-12-12 AC-02：商品詳細を閉じた後、条件を入力し直したり行を探し直したりせず元の一覧の位置から再開できるようにする。
+
 - 2026-12-10 AC-02 規則変更なし：更新日の集計対象が表示商品と一致することと、表示品数によらずDB照会回数が一定であることを、変異時の異なる観測点で確認する。
 
 - 2026-12-05 サンプル商品の末尾ページを番号で選択し、最後の商品まで到達できることを検証する。
@@ -6440,6 +6450,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-12 AC-03 規則変更なし：編集中の説明と保存前の確認は、画面幅に応じてナビの表示が切り替わった後に同じ描画状態で配置を測る。
+- 2026-12-12 AC-03 規則変更なし：環境別の終了件数と仕様差分を表示する位置を画面幅に合わせ、同じ取消・保存の条件を検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：商品名と説明だけを保存し、掲載と既存の利用・審査が続くことを実画面で照合する。
 - 2026-12-11 AC-03 規則変更なし：編集案のOpenAPI差分、必須入力の追加、環境別の終了件数を保存前に表示し、その後の取消と確定を実画面で照合する。
