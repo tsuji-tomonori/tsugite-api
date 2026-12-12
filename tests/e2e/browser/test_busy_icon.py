@@ -9,7 +9,7 @@ from tests.support.screenshots import capture_image
 
 
 def test_busy_icon_follows_button_color(request) -> None:
-    """通常・主要ボタンは各配色で待機中だけ文字と同色のアイコンを表示する。"""
+    """補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。"""
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         page = browser.new_page()
@@ -25,13 +25,17 @@ def test_busy_icon_follows_button_color(request) -> None:
                 button = page.get_by_role("button", name=name, exact=True)
                 background = button.evaluate("el => getComputedStyle(el).backgroundColor")
                 if forced == "none":
-                    if name == "検索":
-                        expected = "rgb(255, 255, 255)" if mode == "light" else "rgb(25, 24, 22)"
-                    else:
-                        expected = "rgb(37, 36, 32)" if mode == "light" else "rgb(239, 238, 235)"
-                    assert background == expected
+                    expected = {
+                        "検索": ("rgb(255, 255, 255)", "rgb(27, 36, 53)"),
+                        "保存": ("rgb(70, 85, 207)", "rgb(131, 155, 255)"),
+                        "削除": ("rgb(255, 245, 244)", "rgb(65, 41, 47)"),
+                    }
+                    assert background == expected[name][mode == "dark"]
                     if name == "削除":
                         assert button.evaluate("el => getComputedStyle(el).borderStyle") == "double"
+                button.evaluate("el => el.disabled = true")
+                assert button.evaluate("el => getComputedStyle(el, '::after').content") == "none"
+                button.evaluate("el => el.disabled = false")
                 button.evaluate("el => el.setAttribute('aria-busy', 'true')")
                 assert button.evaluate("el => getComputedStyle(el).backgroundColor") == background
                 assert button.evaluate("""el => {

@@ -399,7 +399,7 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
 
 
 def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """11月の外観変更を反映した明暗テーマの文字コントラストとキーボード操作を確認する"""
+    """両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。"""
     import httpx
     from playwright.sync_api import expect, sync_playwright
 
@@ -437,18 +437,53 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             search = page.get_by_role("button", name="検索", exact=True)
             logout = page.get_by_role("button", name="ログアウト", exact=True)
             mode = page.get_by_label("表示モード")
-            for theme, link_color in (("light", "rgb(37, 36, 32)"), ("dark", "rgb(239, 238, 235)")):
+            palettes = (
+                (
+                    "light",
+                    "rgb(27, 39, 65)",
+                    "rgb(70, 85, 207)",
+                    "rgb(255, 255, 255)",
+                    "rgb(247, 249, 252)",
+                    ("rgb(37, 36, 32)", "rgb(88, 87, 83)"),
+                ),
+                (
+                    "dark",
+                    "rgb(237, 241, 250)",
+                    "rgb(131, 155, 255)",
+                    "rgb(27, 36, 53)",
+                    "rgb(23, 31, 45)",
+                    ("rgb(239, 238, 235)", "rgb(192, 189, 182)"),
+                ),
+            )
+            for theme, ink, primary, surface, background, mark_colors in palettes:
                 mode.select_option(theme)
-                expect(link).to_have_css("color", link_color)
-                expect(logout).to_have_css("background-color", link_color)
-                surface = "rgb(255, 255, 255)" if theme == "light" else "rgb(25, 24, 22)"
+                expect(link).to_have_css("color", ink)
+                expect(logout).to_have_css("background-color", primary)
                 expect(search).to_have_css("background-color", surface)
-                expect(page.locator("body")).to_have_css(
-                    "background-color", "rgb(249, 249, 249)" if theme == "light" else "rgb(16, 15, 14)"
-                )
-                expect(search).to_have_css("border-radius", "4px")
-                expect(page.locator(".result-table").first).to_have_css("border-radius", "4px")
-                expect(page.locator(".form-select").first).to_have_css("border-radius", "4px")
+                expect(page.locator("body")).to_have_css("background-color", background)
+                expect(search).to_have_css("border-radius", "8px")
+                expect(page.locator(".result-table").first).to_have_css("border-radius", "12px")
+                expect(page.locator(".form-select").first).to_have_css("border-radius", "8px")
+                mark = page.locator(".mast .brand-mark")
+                expect(mark).to_be_visible()
+                logo = mark.evaluate("""element => {
+                    const style = getComputedStyle(element);
+                    const matrix = new DOMMatrixReadOnly(style.transform);
+                    return {
+                        angle: Math.round(Math.atan2(matrix.b, matrix.a) * 180 / Math.PI),
+                        background: style.backgroundColor,
+                        rings: ['::before', '::after'].map(pseudo => {
+                            const ring = getComputedStyle(element, pseudo);
+                            return [ring.content, ring.borderTopWidth, ring.borderTopStyle,
+                                ring.borderTopLeftRadius, ring.borderTopColor];
+                        }),
+                    };
+                }""")
+                assert logo == {
+                    "angle": -35,
+                    "background": "rgba(0, 0, 0, 0)",
+                    "rings": [['""', "2px", "solid", "6px", color] for color in mark_colors],
+                }, "[brand-ring-angle] 現行マークの二輪の形と傾きを保つ"
                 readings = [
                     (label, contrast(item))
                     for label, item in (
@@ -472,7 +507,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                 capture(
                     page,
                     theme,
-                    "AWSコンソールの"
+                    "継手APIの"
                     + ("ライト" if theme == "light" else "ダーク")
                     + "配色で12種類のAPIを表示",
                 )
@@ -480,11 +515,11 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             expect(mode).to_have_value("dark")
             navigate(page, "提供するAPI")
             registration = page.get_by_role("button", name="APIを登録")
-            expect(registration).to_have_css("background-color", "rgb(25, 24, 22)")
+            expect(registration).to_have_css("background-color", "rgb(27, 36, 53)")
             registration.click()
             for name in ("下書きを保存", "保存して公開申請"):
                 expect(page.get_by_role("button", name=name, exact=True)).to_have_css(
-                    "background-color", "rgb(239, 238, 235)"
+                    "background-color", "rgb(131, 155, 255)"
                 )
             page.get_by_label("API名", exact=True).fill("入力中のAPI")
             mode.select_option("light")
@@ -503,7 +538,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             expect(link).to_contain_text("配送")
             mode.select_option("auto")
             page.emulate_media(color_scheme="dark")
-            expect(link).to_have_css("color", "rgb(239, 238, 235)")
+            expect(link).to_have_css("color", "rgb(237, 241, 250)")
             page.set_viewport_size({"width": 390, "height": 844})
             page.reload()
             navigate(page, "業務操作履歴")
