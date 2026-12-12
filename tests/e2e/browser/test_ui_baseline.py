@@ -465,7 +465,7 @@ def journey(page: Page, origin: str, role: str, width: int):
     }
 
 
-def test_registry_detects_route_changes(tmp_path: Path) -> None:
+def check_registry_addition_and_removal(tmp_path: Path) -> None:
     """登録実ファイルのコピーで画面追加と削除を一つずつ検出する。"""
     expected = set(screen_cases("asset", "product", "log", "person"))
     actual = registered_routes()
@@ -489,8 +489,11 @@ def test_registry_detects_route_changes(tmp_path: Path) -> None:
         require_registry(registered_routes(tmp_path), expected)
 
 
-def test_logged_in_route_baseline(local_portal, chromium, request: pytest.FixtureRequest):
+def test_logged_in_route_baseline(
+    local_portal, chromium, request: pytest.FixtureRequest, tmp_path: Path
+):
     """56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。"""
+    check_registry_addition_and_removal(tmp_path)
     origin, api = local_portal
     users, cases = make_fixtures(api)
     require_registry(registered_routes(), set(cases))
