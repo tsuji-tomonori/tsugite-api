@@ -267,6 +267,15 @@ MUTATIONS = (
         "packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress",
     ),
     Mutation(
+        "request-progress",
+        "並列の承認待ちに現在の段階番号を表示しない",
+        "packages/frontend/src/web_app/components/request_progress.py",
+        "f\"第{index}段階\u3000{reviewer(node['reviewer'])}\"",
+        """reviewer(node['reviewer'])""",
+        "tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages",
+        "parallel-current-stage-numbers",
+    ),
+    Mutation(
         "publication-progress",
         "承認順の現在地を一段ずらして表示する",
         "packages/frontend/src/web_app/components/product_views.py",
