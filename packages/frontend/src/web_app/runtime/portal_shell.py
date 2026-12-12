@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from components.controls import btn
+from components.guide_preview import sync_preview_links
 from components.header_search import header_search
 from components.list_return import list_return
 from components.page_heading import page_heading
@@ -24,6 +25,7 @@ def theme_changed(event: Any) -> None:
     mode = str(event.target.value)
     window.localStorage.setItem("visual-mode", mode)
     document.documentElement.setAttribute("data-mode", mode)
+    sync_preview_links(document, mode)
 
 
 def dismiss_result_banner(event: Any) -> None:

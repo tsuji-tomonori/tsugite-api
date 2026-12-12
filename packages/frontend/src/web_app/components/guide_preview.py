@@ -4,6 +4,8 @@ from collections.abc import Callable
 from typing import Any
 
 from content.guide_content import Step
+from content.guide_page_paths import preview_url
+from js import document
 from puepy import t
 from puepy.core import Tag
 
@@ -50,6 +52,8 @@ def scope_ids(node: Any, prefix: str) -> None:
 
 def step_preview(step: Step, number: int, article_id: str, draw: Callable[[], None]) -> None:
     """現在の手順の下に、操作箇所を強調した閲覧専用の抜粋を置く。"""
+    identity = f"{article_id}-{number}"
+    mode = str(document.documentElement.getAttribute("data-mode")) if document else "auto"
     with t.figure():
         t.figcaption(f"手順{number}　{step.location}（赤枠が操作箇所）")
         with t.div(classes="guide-preview", inert=True) as preview:
@@ -58,8 +62,15 @@ def step_preview(step: Step, number: int, article_id: str, draw: Callable[[], No
         scope_ids(preview, f"guide-{number}-")
         t.a(
             "画面全体を表示（別タブ）",
-            href=f"/guide-pages/{article_id}-{number}.html#guide-target",
+            href=preview_url(identity, mode),
+            data_guide_page=identity,
             target="_blank",
             rel="noopener",
             aria_label=f"{step.location}の画面全体を表示（別タブ）",
         )
+
+
+def sync_preview_links(doc: Any, mode: str) -> None:
+    """本文を描画し直さず、次に別タブで開く見本だけを選択したモードに合わせる。"""
+    for link in doc.querySelectorAll("a[data-guide-page]"):
+        link.setAttribute("href", preview_url(str(link.getAttribute("data-guide-page")), mode))
