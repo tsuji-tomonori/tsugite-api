@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`a5c1e0279545fc6942aca822d20b06ee9acf4fdf`
+検証コミット　`40b91fd99b39c92fcec0fe7920d1ca3acb4b2f8d`
 
 各件数は今回実行したpytestのケース数です。
 
