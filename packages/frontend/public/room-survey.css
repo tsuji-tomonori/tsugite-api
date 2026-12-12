@@ -1,0 +1,42 @@
+/* 室内撮影画面のプレビュー、姿勢の計測値と操作欄を配置する。 */
+* { box-sizing: border-box; }
+:root { font-family: "Hiragino Sans", "Yu Gothic", sans-serif; color: #172e2c; background: #f5f5ee; }
+body { margin: 0; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 15px max(5vw, 20px); color: #f4f5eb; background: #193e3a; }
+.brand { font-weight: 750; letter-spacing: .12em; }
+.brand b { font-size: 1.45rem; vertical-align: middle; margin-right: 8px; }
+header a { padding: 10px 0; color: inherit; }
+main { max-width: 1240px; padding: 32px max(4vw, 16px) 64px; margin: auto; }
+h1 { font-size: clamp(2rem, 4vw, 3.3rem); margin: 0; letter-spacing: -.05em; }
+.intro { margin: 8px 0 24px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+.panel, .monitor { border: 1px solid #cbd2c6; border-radius: 14px; overflow: hidden; background: #fffefa; }
+.panel { padding: clamp(16px, 2.5vw, 30px); }
+h2 { font-size: 1.2rem; margin: 0 0 18px; }
+p { line-height: 1.65; }
+.viewport { position: relative; display: grid; place-items: center; aspect-ratio: 4/3; color: #dfebe0; background-color: #213431; background-image: linear-gradient(#ffffff0b 1px, transparent 1px), linear-gradient(90deg,#ffffff0b 1px,transparent 1px); background-size: 32px 32px; }
+video { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; background: #16211e; }
+#standby { display: grid; justify-items: center; gap: 18px; }
+.viewfinder { border: 2px dashed #afc4a6; width: 78px; height: 55px; border-radius: 9px; }
+.overlay { position: absolute; inset: 14px 14px auto; display: flex; justify-content: space-between; pointer-events: none; font-variant-numeric: tabular-nums; }
+.overlay > * { background: #162822d9; padding: 5px 11px; border-radius: 6px; }
+.metrics { display: grid; grid-template-columns: repeat(3,1fr); margin: 0; padding: 17px 4px; }
+.metrics div { padding: 0 12px; border-right: 1px solid #d1d9cb; }
+.metrics div:last-child { border: 0; }
+dt, small, .hint, #status { font-size: .85rem; color: #475c52; }
+dd { margin: 5px 0 0; font: 650 1.45rem ui-monospace, monospace; }
+label { display: block; margin: 12px 0 6px; font-weight: 600; }
+small { font-weight: normal; }
+input, button, .download { font: inherit; border-radius: 7px; min-height: 46px; }
+input { width: 100%; padding: 9px 12px; border: 1px solid #a7b4a8; }
+button, .download { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #71877b; color: #234435; background: #fffefa; cursor: pointer; font-weight: 650; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #bf7b21; outline-offset: 2px; }
+.primary, .stop { width: 100%; color: white; background: #235b48; }
+.stop { background: #913f32; }
+button:disabled { opacity: .6; cursor: wait; }
+#markers, #result { margin-top: 18px; }
+.inline { display: flex; gap: 10px; flex-wrap: wrap; }
+.inline input { flex: 1 1 200px; }
+#next, #cancel { margin-top: 12px; }
+[hidden], #standby[hidden] { display: none; }
+@media (max-width: 720px) { .layout { grid-template-columns: 1fr; } main { padding-top: 22px; } .viewport { aspect-ratio: 16/10; } }

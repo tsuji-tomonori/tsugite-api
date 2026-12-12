@@ -75,6 +75,17 @@ def guide_conditions(guides):
         for condition in req.conditions:
             key = f"{req.identifier}/{condition.key}"
             cases = {browser[t] for obs in condition.observations for t in obs.targets if t in browser}
+            if key == "REQ-116/AC-01":
+                if not cases:
+                    raise ValueError(f"{key}: 撮影画面の操作試験が必要です")
+                yield (
+                    req,
+                    condition,
+                    None,
+                    "`/room-survey.html#instructions`（撮影画面内の手順）",
+                    tuple(sorted(cases)),
+                )
+                continue
             article = articles.get(n)
             if feature := FEATURES.get(key):
                 article = feature.article
