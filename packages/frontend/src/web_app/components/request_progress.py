@@ -42,7 +42,11 @@ def request_status(row: dict[str, Any]) -> None:
             pending = graph_progress(evidence)
             t.p(
                 "承認待ち　"
-                + "・".join(reviewer(node["reviewer"]) for node, state in pending if state == "承認待ち")
+                + "・".join(
+                    f"第{index}段階　{reviewer(node['reviewer'])}"
+                    for index, (node, state) in enumerate(pending, start=1)
+                    if state == "承認待ち"
+                )
             )
         return
     if status == "pending" and steps and current < len(steps):
