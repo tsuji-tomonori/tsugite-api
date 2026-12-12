@@ -3869,7 +3869,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         conditions=(
             Policy(
                 "AC-01",
-                r"""**使い方ガイド**を画面に組み込む。利用者・提供者・管理者が語句と意味で探し、該当画面に移動できるようにする。画面例には架空のデータを使い、入力やボタン操作を無効にする。操作箇所の抜粋はポータルの表示モードに従う。""",
+                r"""**使い方ガイド**を画面に組み込む。利用者・提供者・管理者が語句と意味で探し、該当画面に移動できるようにする。画面例には架空のデータを使い、入力やボタン操作を無効にする。操作箇所の抜粋と別タブの全体画面は、開いた時点のポータルの表示モードに従う。端末設定を選んだときは端末の明暗に従う。""",
                 (
                     Observation(
                         "実装検証",
@@ -3878,8 +3878,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_publish_and_apply_from_product_page",
                             "test_monthly_latency_view",
                             "test_usage_guide",
+                            "test_guide_whole_view_modes",
                         ),
-                        r"""表示のみ：役割別ガイドの内容と入力不可の部品を実際に描画する。""",
+                        r"""表示のみ：役割別ガイドの内容と入力不可の部品を実際に描画する。端末とポータルの明暗が同じ場合と異なる場合に、抜粋と別タブへ反映することを確認する。""",
                     ),
                 ),
             ),
@@ -3924,11 +3925,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
+- 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
 - 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_guide_pages`""",
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-01 規則変更なし：赤枠付きの別タブ見本にもポータルの明暗を反映する。架空データと操作・API通信の無効化は従来どおりとする。
 
 - 2026-12-12 規則変更なし：左ナビの「APIを探す」からガイドを開き、権限別の記事・検索・業務に到達することを照合する。
 - 2026-12-11 AC-04 規則変更なし：組織の所属を追加するとき名簿にある人を選ぶ方法と、編集中に退会した人の扱いを操作ガイドに記載する。
@@ -4041,6 +4045,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark` / `theme-contract-dark.png`
 
 ### 変更履歴
+
+- 2026-12-12 AC-01 規則変更なし：記事を再描画せずに開く見本の表示版も切り替わることを確認する。
 
 - 2026-11-25 d3ab6ab で検証している配色の保存と操作中の切替を受入条件にした。
 

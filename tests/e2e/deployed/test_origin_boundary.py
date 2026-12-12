@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
+from packages.frontend.src.web_app.content.guide_page_paths import page_filename
 
 
 def test_deployed_origin_boundary():
@@ -31,14 +32,15 @@ def test_sample_gateway_requires_signature():
 
 
 def test_deployed_guide_pages():
-    """全手順のリンクから、検証済みの閲覧用HTMLをCloudFront経由で開ける。"""
+    """全手順の三つの表示版をCloudFront経由で開き、検証済みのHTMLと一致する。"""
     outputs = json.loads(Path(os.environ["STACK_OUTPUTS"]).read_text())["TsugiteApi"]
     source = Path("artifacts/guide-pages")
     with httpx.Client(base_url=outputs["PortalUrl"], timeout=30) as client:
         for guide in GUIDES:
             for number in range(1, len(guide.walkthrough) + 1):
-                name = f"{guide.id}-{number}.html"
-                response = client.get(f"/guide-pages/{name}")
-                assert response.status_code == 200, name
-                assert response.headers["content-type"].split(";")[0] == "text/html", name
-                assert response.content == (source / name).read_bytes(), name
+                for mode in ("auto", "light", "dark"):
+                    name = page_filename(f"{guide.id}-{number}", mode)
+                    response = client.get(f"/guide-pages/{name}")
+                    assert response.status_code == 200, name
+                    assert response.headers["content-type"].split(";")[0] == "text/html", name
+                    assert response.content == (source / name).read_bytes(), name

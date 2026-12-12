@@ -182,12 +182,16 @@ def test_theme_is_applied_and_remembered(
     """ライト・ダークを選ぶと選択した表示モードを文書に反映しブラウザーに記憶する。"""
     shell = portal_module("runtime.portal_shell")
     window = Mock()
+    link = Mock()
+    link.getAttribute.return_value = "apply-3"
+    window.document.querySelectorAll.return_value = [link]
     monkeypatch.setattr(shell, "window", window)
     monkeypatch.setattr(shell, "document", window.document)
-    for mode in ("light", "dark"):
+    for mode, suffix in (("light", "-light"), ("dark", "-dark"), ("auto", "")):
         shell.theme_changed(SimpleNamespace(target=SimpleNamespace(value=mode)))
         assert window.localStorage.setItem.call_args.args[1] == mode
         assert window.document.documentElement.setAttribute.call_args.args[1] == mode
+        link.setAttribute.assert_called_with("href", f"/guide-pages/apply-3{suffix}.html#guide-target")
 
 
 @pytest.mark.parametrize(

@@ -11,12 +11,14 @@ from xml.etree import ElementTree
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from packages.frontend.src.web_app.content.guide_page_paths import page_filename
 from packages.tools.design import guide_scope
 from packages.tools.design.guide_operations import FEATURE_CASES, OPERATIONS
 from packages.tools.design.guide_scope import guide_conditions, write_references
 from packages.tools.design.requirement_model import REQUIREMENTS
 from tests.architecture.core.project import ROOT
 from tests.architecture.core.test_case_descriptions import case_functions
+from tests.support.guide_page_modes import write_mode_variants
 
 BROWSER = "tests/e2e/browser/"
 ARTICLE = "test_usage_guide.py::test_guide_walkthrough"
@@ -128,17 +130,22 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
 
 
 def check_pages(folder: Path) -> None:
-    """全手順に対応する閲覧用HTMLがあり、対象の操作箇所が記録されたことを確認する。"""
-    expected = {
-        f"{guide.id}-{number}.html"
-        for guide in GUIDES
-        for number in range(1, len(guide.walkthrough) + 1)
+    """全手順の三つの表示版が、操作箇所と本文を変えない閲覧専用HTMLであることを確認する。"""
+    steps = {
+        f"{guide.id}-{number}" for guide in GUIDES for number in range(1, len(guide.walkthrough) + 1)
     }
+    expected = {page_filename(step, mode) for step in steps for mode in ("auto", "light", "dark")}
     assert {path.name for path in folder.iterdir()} == expected
-    for name in sorted(expected):
-        page = (folder / name).read_text(encoding="utf-8")
-        assert '<body class="guide-whole">' in page and 'data-guide-target=""' in page, name
-        assert "<script" not in page and page.endswith("</body></html>\n"), name
+    for step in sorted(steps):
+        auto = (folder / page_filename(step, "auto")).read_text(encoding="utf-8")
+        assert '<html lang="ja">' in auto and '<body class="guide-whole">' in auto, step
+        assert 'id="guide-target" data-guide-target=""' in auto, step
+        assert "<script" not in auto and auto.endswith("</body></html>\n"), step
+        for mode in ("light", "dark"):
+            page = (folder / page_filename(step, mode)).read_text(encoding="utf-8")
+            assert page == auto.replace('<html lang="ja">', f'<html lang="ja" data-mode="{mode}">', 1), (
+                step
+            )
 
 
 def install_pages(source: Path) -> None:
@@ -158,9 +165,12 @@ if __name__ == "__main__":
                     env={**os.environ, "TSUGITE_GUIDE_PAGES": folder},
                     check=True,
                 )
+                write_mode_variants(Path(folder))
                 install_pages(Path(folder))
     else:
-        check_pages(Path(sys.argv[1]).parent / "guide-pages")
         test_every_guide_step_has_an_operation_test()
         if missing := missing_passes(Path(sys.argv[1])):
             raise SystemExit("マニュアルの追試が成功していません\n" + "\n".join(sorted(missing)))
+        pages = Path(sys.argv[1]).parent / "guide-pages"
+        write_mode_variants(pages)
+        check_pages(pages)

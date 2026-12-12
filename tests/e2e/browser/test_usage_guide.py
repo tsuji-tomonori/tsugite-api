@@ -2,8 +2,10 @@
 
 import os
 import re
+import shutil
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Browser, expect, sync_playwright
@@ -11,7 +13,9 @@ from playwright.sync_api import Browser, expect, sync_playwright
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
 from packages.frontend.src.web_app.content.guide_features import FEATURES
 from tests.support.catalog_journey import navigate
-from tests.support.portal_server import serve_portal
+from tests.support.guide_page_modes import write_mode_variants
+from tests.support.guide_pages import guide_page
+from tests.support.portal_server import ROOT, serve_portal
 from tests.support.screenshots import capture_image
 
 
@@ -121,6 +125,108 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         yield url, browser
+        browser.close()
+
+
+def test_guide_whole_view_modes(
+    tmp_path: Path, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。"""
+    site = tmp_path / "site"
+    shutil.copytree(Path(os.getenv("FRONTEND_DIST", ROOT / "packages/frontend/dist")), site)
+    variants = site / "guide-pages"
+    monkeypatch.setenv("TSUGITE_GUIDE_PAGES", str(variants))
+    env = {
+        **os.environ,
+        "TSUGITE_DEMO": "1",
+        "DATABASE_URL": f"sqlite:///{tmp_path / 'guide-modes.db'}",
+        "FRONTEND_DIST": str(site),
+    }
+    page_colors = {"light": "rgb(247, 249, 252)", "dark": "rgb(23, 31, 45)"}
+    inline_colors = {"light": "rgb(255, 255, 255)", "dark": "rgb(27, 36, 53)"}
+    suffixes = {"auto": "", "light": "-light", "dark": "-dark"}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        for device in ("light", "dark"):
+            with browser.new_context(
+                color_scheme=device, viewport={"width": 390, "height": 844}
+            ) as context:
+                page = context.new_page()
+                page.goto(url)
+                page.get_by_role("button", name="利用チーム", exact=True).click()
+                navigate(page, "APIカタログ")
+                guide_page(page.locator("#search"), "apply-1")
+                write_mode_variants(variants)
+                theme = page.get_by_role("combobox", name="表示モード")
+                # 記事を開く前の選択と、記事を開いたまま変更した選択を別々に確認する。
+                theme.select_option("light")
+                navigate(page, "使い方ガイド")
+                page.locator("#guide-grid").get_by_role(
+                    "link", name=BY_ID["apply"].title, exact=True
+                ).click()
+                item = page.locator(".guide-article > ol > li").first
+                expect(item).to_be_visible()
+                example = item.locator(".guide-preview")
+                link = item.get_by_role("link", name="画面全体を表示", exact=False)
+                for selected in ("light", "dark", "auto"):
+                    if selected != "light":
+                        theme.select_option(selected)
+                    mode = device if selected == "auto" else selected
+                    assert example.evaluate("el => el.inert")
+                    expect(example).to_have_css("background-color", inline_colors[mode])
+                    path = f"/guide-pages/apply-1{suffixes[selected]}.html#guide-target"
+                    assert link.get_attribute("href") == path, (
+                        "[guide-preview-current-mode] 別タブの版を選ぶ"
+                    )
+                    assert link.get_attribute("rel") == "noopener"
+                    with context.expect_page() as opened:
+                        link.click()
+                    with opened.value as whole:
+                        whole.wait_for_load_state()
+                        expect(whole).to_have_url(url + path)
+                        expect(whole.locator(".guide-whole")).to_be_visible()
+                        actual = whole.locator("body").evaluate(
+                            "el => getComputedStyle(el).backgroundColor"
+                        )
+                        assert actual == page_colors[mode], (
+                            "[guide-preview-static-mode] 指定された配色を描画する"
+                        )
+                        target = whole.locator("#guide-target")
+                        expect(target).to_be_visible()
+                        expect(target).to_have_css("outline-color", "rgb(214, 50, 50)")
+                        assert target.evaluate("el => el.disabled")
+                        expect(
+                            whole.locator(
+                                "script, a[href], :is(input, button, select, textarea):enabled"
+                            )
+                        ).to_have_count(0)
+                        csp = whole.locator('meta[http-equiv="Content-Security-Policy"]')
+                        expect(csp).to_have_attribute(
+                            "content", re.compile(r"^default-src 'none';.*form-action 'none'$")
+                        )
+                        assert whole.evaluate("window.opener === null")
+                        resources = whole.evaluate(
+                            "performance.getEntriesByType('resource').map(entry => entry.name)"
+                        )
+                        assert url + "/ui.css" in resources
+                        # 埋め込みアイコンは通信せず、ネットワークは同一配信元の配布物に限る。
+                        assert all(
+                            urlsplit(asset).scheme == "data"
+                            or (
+                                asset.startswith(url + "/")
+                                and not urlsplit(asset).path.startswith("/api/")
+                            )
+                            for asset in resources
+                        ), resources
+                        capture_image(
+                            request.node,
+                            "guide/modes",
+                            whole,
+                            f"{device}-{selected}",
+                            f"端末{device}・選択{selected}の閲覧専用画面例",
+                        )
+                page.get_by_role("button", name="「APIカタログ」を開く").click()
+                expect(page).to_have_url(url + "/#/catalog")
         browser.close()
 
 
