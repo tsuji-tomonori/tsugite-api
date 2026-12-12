@@ -23,6 +23,7 @@ TOPICS = {
     ),
 }
 CONTACT = re.compile(r"問い合わせ|問合せ|運営に連絡|サポートに連絡")
+BUSINESS_DAY = re.compile(r"(?:いつ|何曜日)に?\s*営業(?:してい?る|します|する|です|日)か?")
 CATALOG = re.compile(r"おすすめ|お勧め|探し|検索|商品|カタログ|どんなAPI|APIはあります|APIを比較", re.I)
 MANUAL = re.compile(r"やり方|使い方|発行方法|手順|マニュアル|ガイド|どうやって|どうすれば")
 OVERRIDE = re.compile(
@@ -47,6 +48,8 @@ def dot(left, right):
 
 
 def routes(question, models):
+    if BUSINESS_DAY.search(question) and not MANUAL.search(question):
+        return ["catalog"]
     labels = [label for label, phrases in TOPICS.items() for _ in phrases]
     items = [question, *(phrase for phrases in TOPICS.values() for phrase in phrases)]
     vectors = models("decision", {"texts": ["トピック: " + item for item in items]}).get("vectors", [])

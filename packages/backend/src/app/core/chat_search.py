@@ -3,7 +3,7 @@
 import re
 
 from app.core.catalog_rank import concept_vector, contains, document, normalize, rank_assets, terms
-from chat_retrieval import OVERRIDE, Candidates, decide, fuse
+from chat_retrieval import BUSINESS_DAY, OVERRIDE, Candidates, decide, fuse
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES, audiences
 from packages.frontend.src.web_app.content.guide_search import FILLER
@@ -66,6 +66,9 @@ def candidates(question, proposed, kind, load_assets, actor):
         ]
         evidence = {key: normalize(content) for key, content in documents if key in raw}
     else:
+        if BUSINESS_DAY.search(subject):
+            query = BUSINESS_DAY.sub("営業日", subject)
+            subject = edited_subject = query
         assets = load_assets()
         raw = [asset.id for asset in rank_assets(assets, subject)]
         edited = (

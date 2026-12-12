@@ -13,6 +13,14 @@ MUTATIONS = (
     ),
     Mutation(
         "chat-inquiry",
+        "営業日を尋ねる表現を検索先の判定から除く",
+        "packages/agent/src/chat_retrieval.py",
+        "if BUSINESS_DAY.search(question) and not MANUAL.search(question):",
+        "if False:",
+        "packages/backend/tests/test_chat_search.py::test_chat_finds_business_days",
+    ),
+    Mutation(
+        "chat-inquiry",
         "関連する候補の検索順位を逆転する",
         "packages/agent/src/chat_retrieval.py",
         "keys = [key for key in ranked if key in grounded][:3]",

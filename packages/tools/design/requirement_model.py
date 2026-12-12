@@ -4848,6 +4848,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        (
+                            "test_async_chat_resolves_public_product_through_worker",
+                            "test_chat_finds_business_days",
+                        ),
+                        r"""質問の受付からワーカーによる公開商品の検索までを確認する。営業日を尋ねる表現では、営業所だけを扱う商品を候補から除く。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_chat_shows_guidance_for_current_role",),
                         r"""業務画面：同じ招待の質問を別々のセッションで送り、利用者には管理者用手順を出さず、管理者は手順と原本を読めることを確認する。検索・推論モデルや配備構成は別の検査で確認する。""",
                     ),
@@ -4911,7 +4919,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
+- 公開操作 `portal/start_chat_api_chat_post` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
+- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_finds_business_days`
+- 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png` / `credential-reference.png` / `unmatched.png`
 - 受入テスト `tests/e2e/browser/test_chat_role_guidance.py::test_chat_shows_guidance_for_current_role` / `chat-role-consumer.png` / `chat-role-admin.png`
@@ -4924,6 +4935,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""AgentCore・Bedrockを使う構成や、モデルに業務操作の実行を一任する構成は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-01 規則変更なし：「いつ営業しているか」が案内範囲外になる不具合を防ぐため、営業日の言い換えと公開商品の絞り込みを検証する。
 
 - 2026-12-11 AC-01 規則変更なし：同じ招待の質問への案内を別々の役割の実画面で確認する。
 
