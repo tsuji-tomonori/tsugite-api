@@ -1440,6 +1440,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-12 AC-07 規則変更なし：REQ-034 AC-04の申請要約を加え、業務目的の照合対象を99要件・258受入条件に更新した。
 - 2026-12-12 AC-07 規則変更なし：REQ-067 AC-02の表示検証を加え、業務目的の照合対象を99要件・257受入条件に更新した。
 - 2026-12-12 規則変更なし：室内動画と姿勢の保存条件を追加し、業務目的の照合対象を99要件・256条件に更新した。
 - 2026-12-12 規則変更なし：継手マークの表示条件を1件追加したため、業務目的と受入条件の照合対象が254件から255件に増えた。業務規則と運用判断は変更しない。
@@ -2127,6 +2128,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-12 AC-01 規則変更なし：REQ-034 AC-04を実装適合性の167件目に加え、有限状態モデル91件と合わせて258受入条件を照合する。
 - 2026-12-12 AC-01 規則変更なし：REQ-067 AC-02を実装適合性の166件目に加え、有限状態モデル91件と合わせて257受入条件を照合する。
 - 2026-12-12 規則変更なし：室内記録のブラウザー試験を実装適合性の165件目に加え、有限状態モデル91条件と合わせて256条件を照合する。
 - 2026-12-12 規則変更なし：継手マークの表示検証を実装適合性の164件目に加えた。有限状態モデルの91条件と既存の反例の判定は変更しない。
@@ -5114,10 +5116,26 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""送信前に商品・プロジェクト・対象・環境・公開された承認経路を確認できる。幅に余裕があればフォームの右、390pxではフォームと送信操作の間に示す。選択を直ちに反映し、実際の担当が事前に確定しない場合は推測しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_application_summary_tracks_choices",
+                            "test_application_summary_does_not_infer_a_reviewer",
+                        ),
+                        r"""表示のみ：通常幅と390pxの明暗で要約、重複の状態、キーボードでの取消と非送信を照合する。公開されていない実際の担当を断定しないことも確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
+- 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_tracks_choices` / `review-1440-light.png` / `review-390-dark.png`
+- 受入テスト `packages/frontend/tests/test_application_summary_labels.py::test_application_summary_does_not_infer_a_reviewer`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
@@ -5126,6 +5144,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-04 規則変更なし：商品・対象・環境と既存設定による承認経路を送信前に確認できるようにする。送信や審査の規則は従来どおりとする。
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-03 規則変更なし：承認範囲と操作に対応したキー、本人と別アカウント、取消後の一覧を実画面で確認する。
