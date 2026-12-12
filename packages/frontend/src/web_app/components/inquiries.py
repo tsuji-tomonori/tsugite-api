@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from actions.inquiries import change_scope, inquiry_page, reply_inquiry
+from actions.task_board import task_path
 from content.input_rules import input_rule
 from puepy import t
 from runtime.portal_ui import action, ctx
@@ -41,10 +42,22 @@ def inquiries() -> None:
             for record in entries[:20]:
                 key = record["inquiry_id"]
                 with t.tr():
-                    t.th(key, scope="row", classes="mono")
+                    if admin_view:
+                        t.th(key, scope="row", classes="mono")
+                    else:
+                        with t.th(scope="row", classes="mono", aria_label=key):
+                            t.a(
+                                key,
+                                href=task_path("INQ-" + key),
+                                aria_label="問い合わせの詳細・受付番号 " + key,
+                            )
                     t.td(record["question"], classes="chat-text")
                     with t.td():
                         if record["answer"]:
+                            if not admin_view:
+                                t.strong(
+                                    "利用者確認待ち" if record.get("awaiting_confirmation") else "完了"
+                                )
                             t.div(record["answer"], classes="chat-text")
                         elif admin_view:
                             with disclosure("回答する"):

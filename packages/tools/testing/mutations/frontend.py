@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "inquiry-list",
+        "自分の問い合わせの確認待ちを完了と表示する",
+        "packages/frontend/src/web_app/components/inquiries.py",
+        '"利用者確認待ち" if record.get("awaiting_confirmation") else "完了"',
+        '"完了"',
+        "tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status[desktop-light]",
+        "inquiry-receipt-status",
+    ),
+    Mutation(
+        "inquiry-list",
+        "自分の問い合わせで受付番号から詳細を開けなくする",
+        "packages/frontend/src/web_app/components/inquiries.py",
+        'href=task_path("INQ-" + key),',
+        'href="#/tasks",',
+        "tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status[desktop-light]",
+        "inquiry-receipt-link",
+    ),
+    Mutation(
         "portal-theme",
         "選択済みの暗色ナビリンクをホバーすると操作色に戻す",
         "packages/frontend/public/ui.css",
