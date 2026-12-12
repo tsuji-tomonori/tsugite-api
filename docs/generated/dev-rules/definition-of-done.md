@@ -1271,7 +1271,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（106項目）
+### ブラウザーE2E（109項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1367,6 +1367,9 @@
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
 | 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
+| 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/e2e/browser/test_ui_baseline.py#L468) |
+| 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L492) |
+| 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L615) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L17) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L137) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
