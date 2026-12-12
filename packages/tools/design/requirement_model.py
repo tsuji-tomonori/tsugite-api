@@ -5390,7 +5390,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。""",
+                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。提供一覧に0件を表示するとき、未登録と検索結果に該当がない場合を区別する。一時的な読込失敗では件数を表示せず、同じ条件で再取得できるようにする。""",
                 (
                     Observation(
                         "実装検証",
@@ -5402,6 +5402,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_catalog_detail_restores_list_position", "test_mobile_catalog_comparison"),
                         r"""表示のみ：キーボードで商品詳細を開き、一覧リンクとブラウザーの戻る操作で復帰する。共有URLを直接開いた場合と別の一覧には復元しない。狭幅比較の横位置も、同じ行とフォーカスに戻るときに照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_provider_inventory_states",),
+                        r"""表示のみ：提供一覧の未登録、該当なし、取得失敗を区別し、再取得に成功するまで件数を出さず、検索条件と開閉状態を保つ。""",
+                    ),
                 ),
             ),
         ),
@@ -5410,12 +5415,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
 - 受入テスト `tests/e2e/browser/test_catalog_return.py::test_catalog_detail_restores_list_position` / `catalog-return-1440.png` / `catalog-return-390.png` / `inventory-return-390.png`
+- 受入テスト `tests/e2e/browser/test_provider_inventory_states.py::test_provider_inventory_states` / `inventory-first-registration.png` / `inventory-read-failed.png` / `inventory-retry-matched-none.png`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_audience_policy`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_displays_matching_product`""",
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-02 規則変更なし：提供一覧が未登録なのか検索に該当しないのかを区別し、一時的な読込失敗は条件を保ったまま同じ一覧を再取得する。
 
 - 2026-12-12 AC-02 規則変更なし：公開カタログの狭幅比較で、詳細から戻ると同じ商品名と表の横位置で再開できることを検証する。
 

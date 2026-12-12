@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from apis import access
+from apis import access, client
 from apis import products as products_api
-from js import window
+from js import document, window
 from routing.portal_navigation import catalog_url, load
 from runtime.portal_ui import ctx, route, value
 
@@ -35,6 +35,18 @@ async def turn_page(n: int) -> None:
     window.scrollTo(0, 0)
 
 
+async def retry_inventory() -> None:
+    """URLを変更せず、提供一覧を直前の条件で取得し直す。"""
+    original = str(window.location.hash)
+    filters = document.querySelector(".catalog-search [data-list-filters]")
+    expanded = bool(filters and filters.open)
+    await load()
+    if original == str(window.location.hash) and route() == "inventory":
+        ctx["inventory_retry_filters"] = expanded
+        if not ctx.get("inventory_load_failed"):
+            ctx["navigation_focus"] = "heading"
+
+
 async def load_catalog(page: str) -> None:
     """条件と閲覧権限に合う商品を取得する。"""
     params = {"inventory": str(page == "inventory").lower(), "page": ctx["page"], "q": ctx["query"]}
@@ -44,7 +56,15 @@ async def load_catalog(page: str) -> None:
         params["environment"] = ctx["env"]
     if ctx["tag"]:
         params["tag"] = ctx["tag"]
-    result = await products_api.catalog(params)
+    try:
+        result = await products_api.catalog(params)
+    except client.ResponseError as error:
+        if page != "inventory" or (error.status is not None and not 500 <= error.status < 600):
+            raise
+        ctx.update(inventory_load_failed=True, rows=[], total=0, catalog_status={}, available_tags=[])
+        return
+    if page == "inventory":
+        ctx.pop("inventory_load_failed", None)
     statuses: dict[str, set[str]] = {}
     if "statuses" in result:
         statuses = {key: set(values) for key, values in result["statuses"].items()}
