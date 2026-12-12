@@ -288,6 +288,65 @@ def test_catalog_status_uses_only_active_requests(
     grants.assert_awaited_once()
 
 
+@pytest.mark.parametrize(
+    "status",
+    [
+        pytest.param(None, id="network", marks=pytest.mark.case_detail("提供一覧の通信が失敗した場合")),
+        pytest.param(
+            503, id="server", marks=pytest.mark.case_detail("提供一覧が一時的に取得できない場合")
+        ),
+    ],
+)
+def test_inventory_only_replays_the_same_read(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch, status: int | None
+) -> None:
+    """取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。"""
+    action = portal_module("actions.catalog")
+    current = {"page": 3, "query": "札幌", "env": "sandbox", "tag": "配送", "size": 24}
+    action.ctx.update(**current, rows=[{"id": "old-result"}], total=60, available_tags=["以前のタグ"])
+    catalog = AsyncMock(
+        side_effect=[
+            action.client.ResponseError("一時的に取得できない", status=status),
+            {"items": [{"id": "refreshed"}], "total": 61, "page": 3, "page_size": 24},
+        ]
+    )
+    monkeypatch.setattr(action.products_api, "catalog", catalog)
+    asyncio.run(action.load_catalog("inventory"))
+    assert action.ctx["inventory_load_failed"] is True
+    assert action.ctx["rows"] == [] and action.ctx["total"] == 0
+    assert all(action.ctx[key] == value for key, value in current.items())
+    asyncio.run(action.load_catalog("inventory"))
+    assert not action.ctx.get("inventory_load_failed")
+    assert action.ctx["rows"] == [{"id": "refreshed"}] and action.ctx["total"] == 61
+    assert catalog.await_count == 2 and catalog.await_args_list[0] == catalog.await_args_list[1]
+    assert catalog.await_args is not None
+    assert catalog.await_args.args == (
+        {
+            "inventory": "true",
+            "page": 3,
+            "q": "札幌",
+            "size": 24,
+            "environment": "sandbox",
+            "tag": "配送",
+        },
+    )
+
+
+def test_inventory_does_not_treat_authentication_or_permission_as_an_outage(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """認証・権限エラーと公開カタログの失敗は従来どおり共通処理へ返す。"""
+    action = portal_module("actions.catalog")
+    action.ctx.update(page=1, query="", env="", tag="")
+    for screen, code in (("inventory", 401), ("inventory", 403), ("inventory", 422), ("catalog", 503)):
+        original = action.client.ResponseError("取得できない", status=code)
+        monkeypatch.setattr(action.products_api, "catalog", AsyncMock(side_effect=original))
+        with pytest.raises(action.client.ResponseError) as error:
+            asyncio.run(action.load_catalog(screen))
+        assert error.value is original
+        assert not action.ctx.get("inventory_load_failed")
+
+
 def test_param_examples_and_enums(portal_module: Module) -> None:
     """列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。"""
     from test_components import render

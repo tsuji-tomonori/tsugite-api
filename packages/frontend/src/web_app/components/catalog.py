@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from actions.catalog import change_size, clear_search, search, turn_page
+from actions.catalog import change_size, clear_search, retry_inventory, search, turn_page
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.guide_search import search as search_guides
@@ -28,11 +28,13 @@ def cards() -> None:
 def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = False) -> None:
     """検索条件と該当するAPIを表示する。"""
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
+    unavailable = inventory and ctx.get("inventory_load_failed", False)
+    expanded = bool(inventory and ctx.pop("inventory_retry_filters", False))
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
     with t.div(classes="list-tools"):
         with t.div(classes="list-count"):
-            t.h2(f"API一覧（{count}件）")
+            t.h2("API一覧" if unavailable else f"API一覧（{count}件）")
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
         with t.form(on_submit=action(search), classes="catalog-search"):
             with t.div(classes="catalog-keyword"):
@@ -43,7 +45,12 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     placeholder="API名・用途などで検索",
                 )
                 t.button("検索", type="submit", classes=button_classes("view"))
-            with disclosure("詳細な検索条件", status="絞り込み中" if filtered else "", resume=True):
+            with disclosure(
+                "詳細な検索条件",
+                status="絞り込み中" if filtered else "",
+                expanded=expanded,
+                resume=True,
+            ):
                 field(
                     "提供環境",
                     "filter-env",
@@ -78,12 +85,20 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     for guide in matches:
                         with t.li():
                             t.a(guide.title, href="#/guide/" + guide.id)
+    if unavailable:
+        with t.div(classes="empty"):
+            with t.div(role="alert"):
+                t.h3("提供するAPIを読み込めませんでした")
+                t.p("同じ条件で再試行できます。")
+            btn("一覧を再試行", retry_inventory, intent="view")
+        return
     if not count:
         with t.div(classes="empty"):
-            t.h3("該当するAPIはありません。")
             if inventory and not filtered:
+                t.h3("まだAPIを登録していません。")
                 t.a("APIを登録する", href="#/register", classes=button_classes("execute"))
             else:
+                t.h3("該当するAPIはありません。")
                 t.p("キーワード・提供環境・タグを変更して検索してください。")
             if filtered:
                 btn("条件をクリア", clear_search, intent="view")
