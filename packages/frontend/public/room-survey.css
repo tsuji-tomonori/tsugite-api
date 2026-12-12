@@ -1,3 +1,4 @@
+/* 室内撮影画面のプレビュー、姿勢の計測値と操作欄を配置する。 */
 * { box-sizing: border-box; }
 :root { font-family: "Hiragino Sans", "Yu Gothic", sans-serif; color: #172e2c; background: #f5f5ee; }
 body { margin: 0; }
