@@ -9,7 +9,7 @@
 - [認証・認可・データ保護](security/README.md)（7件）
 - [インフラ・配備](infrastructure/README.md)（6件）
 - [ログ・障害時の動作](observability/README.md)（8件）
-- [テスト・品質・CI](testing/README.md)（22件）
+- [テスト・品質・CI](testing/README.md)（23件）
 - [形式検証・証跡の再生](formal-verification/README.md)（20件）
 - [要件・設計書・操作ガイド](documentation/README.md)（17件）
 - [モデル・エージェント](models/README.md)（9件）

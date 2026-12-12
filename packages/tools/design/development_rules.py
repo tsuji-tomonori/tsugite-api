@@ -1721,6 +1721,14 @@ RULE_DETAILS = (
         "生成元だけを更新して古いログ一覧が残ると、調査で必要なイベントや参照先を実装と違う情報から探すことになります。",
         None,
     ),
+    (
+        "DEV-170",
+        "testing",
+        "登録画面と変更前後を比較する試験の対象を一致させる",
+        "フロントエンドが宣言するポータルの登録画面と認証フォームの状態、それらを比較するブラウザー試験の台帳。画面追加や廃止に伴う台帳の変更も対象。",
+        "登録と台帳がずれると、新しい画面が比較から抜けたり、廃止済みの画面を測り続けたりして、利用できる画面の表示や権限の変化を見落とします。",
+        None,
+    ),
 )
 
 DEVELOPMENT_RULES = (
@@ -2807,6 +2815,13 @@ DEVELOPMENT_RULES = (
         "運用ログ一覧や生成元を変えたPRでは、CDK合成から一覧を再生成し、コミット済みの一覧と照合する。",
         (
             "tests/architecture/core/test_ci_scope.py::test_log_inventory_freshness_runs_when_its_inputs_change",
+        ),
+    ),
+    (
+        "DEV-170",
+        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。",
+        (
+            "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
         ),
     ),
 )

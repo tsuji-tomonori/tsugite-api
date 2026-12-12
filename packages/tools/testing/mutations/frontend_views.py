@@ -54,6 +54,15 @@ MUTATIONS = (
         "packages/frontend/tests/test_list_return.py::test_detail_list_return",
     ),
     Mutation(
+        "ui-baseline-registry",
+        "登録されたホームを証跡のないルート名に置き換える",
+        "packages/frontend/src/web_app/pages/discover/home.py",
+        '        "home",',
+        '        "omitted-baseline-home",',
+        "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
+        "ui-baseline-registration",
+    ),
+    Mutation(
         "portal-layout-regressions",
         "狭幅の組織編集で保存ボタンの高さを44pxに縮める",
         "packages/frontend/src/web_app/components/workspace.css",
