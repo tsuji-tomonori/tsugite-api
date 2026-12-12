@@ -14,6 +14,7 @@ CONTROLS = """
   <span class="brand-mark" aria-hidden="true"></span>
   <a href="#work">業務一覧</a>
   <button class="nav-item active" aria-current="page">現在の業務</button>
+  <div class="rail-links"><a href="#work" aria-current="page">現在の業務の詳細</a></div>
 </nav>
 <main class="content" id="work">
   <h1>操作の確認</h1>
@@ -102,8 +103,26 @@ def test_portal_palette_separates_operation_states(mode, palette, request) -> No
         review, save, remove = (page.locator("#" + key) for key in ("review", "commit", "remove"))
         expect(main).to_have_css("background-color", surface)
         expect(navigation).to_have_css("background-color", rail)
-        expect(navigation.get_by_role("link")).to_have_css("color", ink)
+        expect(navigation.get_by_role("link", name="業務一覧", exact=True)).to_have_css("color", ink)
         expect(current).to_have_css("background-color", selected)
+        child = navigation.get_by_role("link", name="現在の業務の詳細")
+        expect(child).to_have_css("background-color", selected)
+        assert contrast(child) >= 4.5
+        child.hover()
+        hover_contrast = contrast(child)
+        assert hover_contrast >= 4.5, (
+            f"[current-child-hover-contrast] 選択済みリンクのホバー時のコントラスト: {hover_contrast:.3f}:1"
+        )
+        expect(child).to_have_css("text-decoration-line", "underline")
+        page.mouse.move(0, 0)
+        current.focus()
+        page.keyboard.press("Tab")
+        expect(child).to_be_focused()
+        expect(child).to_have_css("outline-style", "solid")
+        assert contrast(child) >= 4.5
+        request.node.user_properties.append(
+            ("finding", f"選択済みナビリンクのホバー時の文字コントラスト: {hover_contrast:.3f}:1")
+        )
         expect(review).to_have_css("background-color", surface)
         assert save.evaluate("button => getComputedStyle(button).backgroundColor") == primary, (
             "[primary-palette] 主操作は選択した配色の青紫を使う"
@@ -120,7 +139,13 @@ def test_portal_palette_separates_operation_states(mode, palette, request) -> No
         expect(field).to_have_css("border-radius", "8px")
         expect(main.locator(".result-table")).to_have_css("border-radius", "12px")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        for target in (main, navigation.get_by_role("link"), current, main.locator(".subtitle"), field):
+        for target in (
+            main,
+            navigation.get_by_role("link", name="業務一覧", exact=True),
+            current,
+            main.locator(".subtitle"),
+            field,
+        ):
             assert contrast(target) >= 4.5
         for target in (review, save, remove):
             expect(target).to_have_css("min-height", "44px")

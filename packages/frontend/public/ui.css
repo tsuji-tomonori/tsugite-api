@@ -186,6 +186,7 @@ a:hover, summary:hover { color: var(--primary); text-decoration-thickness: 2px; 
 .rail-links { display: grid; gap: 4px; margin: 4px 0 4px 16px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
 .rail-links a { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; }
 .rail-links a[aria-current="page"] { font-weight: 700; background: var(--selected); }
+.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
 .nav-item:hover { color: var(--link); text-decoration: underline; }
 .nav-item.active { color: var(--ink); font-weight: 700; background: var(--selected); box-shadow: inset 3px 0 var(--primary); }
 .list-return { display: block; width: fit-content; margin-bottom: 8px; text-decoration: underline; text-underline-offset: 0.2em; }

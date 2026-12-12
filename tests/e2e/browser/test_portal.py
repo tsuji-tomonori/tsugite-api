@@ -431,6 +431,12 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             page.goto(demo_url)
             page.get_by_role("button", name="提供チーム", exact=True).click()
             navigate(page, "APIカタログ")
+            catalog_group = page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
+                "link", name="APIを探す", exact=True
+            )
+            if catalog_group.get_attribute("aria-expanded") == "false":
+                catalog_group.click()
+            expect(page.locator('.rail-links a[aria-current="page"]')).to_have_text("APIカタログ")
             link = page.locator(".asset-title").first
             expect(link).to_be_visible()
             page.locator("summary").filter(has_text="検索条件").click()
@@ -484,6 +490,12 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     "background": "rgba(0, 0, 0, 0)",
                     "rings": [['""', "2px", "solid", "6px", color] for color in mark_colors],
                 }, "[brand-ring-angle] 現行マークの二輪の形と傾きを保つ"
+                selected_child = page.locator('.rail-links a[aria-current="page"]')
+                expect(selected_child).to_be_visible()
+                selected_child.hover()
+                hovered_child_ratio = contrast(selected_child)
+                assert hovered_child_ratio >= 4.5
+                page.mouse.move(0, 0)
                 readings = [
                     (label, contrast(item))
                     for label, item in (
@@ -496,6 +508,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     )
                 ]
                 assert all(ratio >= 4.5 for _, ratio in readings)
+                readings.append(("現在地のリンク（ホバー）", hovered_child_ratio))
                 request.node.user_properties.append(
                     (
                         "finding",

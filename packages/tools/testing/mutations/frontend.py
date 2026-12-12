@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "portal-theme",
+        "選択済みの暗色ナビリンクをホバーすると操作色に戻す",
+        "packages/frontend/public/ui.css",
+        '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--ink);',
+        '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--primary);',
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states[dark]",
+        "current-child-hover-contrast",
+    ),
+    Mutation(
+        "portal-theme",
         "ダーク配色の主操作を文字と区別しにくい色に戻す",
         "packages/frontend/public/ui.css",
         "--primary: light-dark(#4655cf, #839bff);",
