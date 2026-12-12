@@ -508,7 +508,7 @@ MUTATIONS = (
         "manual-e2e",
         "閉じる操作で現在のバナーを消さない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",
-        'event.currentTarget.closest(".notice").remove()',
+        "notice.remove()",
         "return",
         "tests/e2e/browser/test_portal.py::test_close_result_banner_keeps_draft",
         "banner-dismiss-current-only",

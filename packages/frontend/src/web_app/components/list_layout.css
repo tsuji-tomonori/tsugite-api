@@ -113,3 +113,8 @@
   .mast .mode-control select { min-width: 0; padding-inline: 2px; }
   .mast-portal .console-tools { order: 8; }
 }
+
+/* 検索・表示・通知・個人メニューの間を4pxに保ち、狭い端末でも上段から押し出さない。 */
+@media (max-width: 360px) {
+  .mast:has(.global-search):has(.personal-menu) { gap: 4px; }
+}

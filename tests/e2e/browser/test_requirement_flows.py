@@ -352,7 +352,8 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
     navigate(page, "アクセスログ")
     listing = page.get_by_role("table", name="アクセスログ一覧")
     expect(listing.get_by_role("link")).to_have_count(20)
-    for width, height in ((1366, 768), (390, 844), (320, 640)):
+    # 横幅があっても表示領域の高さが限られるウィンドウでも、検索条件と表の余白を確かめる。
+    for width, height in ((1366, 768), (1366, 572), (390, 844), (320, 640)):
         page.set_viewport_size({"width": width, "height": height})
         # matchMedia の change がナビゲーションに反映されてから表を計測する。
         expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
@@ -680,12 +681,15 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     expect(page.get_by_text("未読通知 0件")).to_be_visible()
     page.get_by_role("link", name="自分が対応できるタスク 2件").press("Enter")
     expect(page.get_by_label("審査タスクの表示")).to_have_value("actionable")
-    page.get_by_label("審査タスクの表示").select_option("all")
+    scope = page.get_by_label("審査タスクの表示")
+    scope.select_option("all")
+    expect(scope).to_have_value("all")
     expect(page.get_by_role("link", name="通知一覧に戻る")).to_be_visible()
-    page.get_by_role("navigation", name="目的別メニュー").get_by_role("link", name="自分の申請").click()
-    page.get_by_role("navigation", name="ポータル", exact=True).get_by_role(
-        "link", name="タスク"
-    ).click()
+    navigate(page, "自分の申請")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/mine")
+    expect(page.get_by_role("heading", name="自分の申請", exact=True)).to_be_visible()
+    navigate(page, "自分の対応待ち")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/tasks")
     filters = page.get_by_role("group", name="状態で絞り込み（このページの件数）")
     expect(filters.get_by_role("button", name=re.compile("要対応"))).to_contain_text("2件")
     pending = page.get_by_role("region", name="要対応", exact=True)

@@ -58,7 +58,7 @@ def test_header_and_current_page_for_an_authenticated_reader(
     assert [
         (link.getAttribute("href"), link.getAttribute("aria-current"))
         for link in expanded.getElementsByTagName("a")[1:]
-    ] == [("#/catalog", "false"), ("#/guide", "page")]
+    ] == [("#/catalog", "false"), ("#/guide", "page")], "[rail-navigation-final-link]"
     assert len(collapsed.getElementsByTagName("a")) == 1
     assert collapsed.getElementsByTagName("a")[0].getAttribute("aria-expanded") == "false"
 

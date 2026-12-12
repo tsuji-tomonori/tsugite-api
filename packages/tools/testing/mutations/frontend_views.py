@@ -90,6 +90,15 @@ MUTATIONS = (
         "log-table-visible-area",
     ),
     Mutation(
+        "portal-layout-regressions",
+        "320px幅で個人メニューを単独の行に押し出す",
+        "packages/frontend/src/web_app/components/list_layout.css",
+        ".mast:has(.global-search):has(.personal-menu) { gap: 4px; }",
+        ".mast:has(.global-search):has(.personal-menu) { gap: 6px; }",
+        "tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support",
+        "log-table-visible-area",
+    ),
+    Mutation(
         "application-status",
         "承認待ちの利用申請を新規申請として案内する",
         "packages/frontend/src/web_app/content/application_status.py",
@@ -474,9 +483,10 @@ MUTATIONS = (
         "rail-navigation",
         "展開した分類から末尾の移動先を落とす",
         "packages/frontend/src/web_app/runtime/portal_shell.py",
-        "section_links(entries, active, page)",
-        "section_links(entries[:-1], active, page)",
+        "for entry in entries:",
+        "for entry in entries[:-1]:",
         "packages/frontend/tests/test_required_guide_navigation.py::test_header_and_current_page_for_an_authenticated_reader",
+        "rail-navigation-final-link",
     ),
     Mutation(
         "cancel-creation",
