@@ -65,14 +65,11 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
     sample = tomllib.loads(
         (Path(__file__).resolve().parents[3] / "deploy/config/catalog-sample.toml").read_text()
     )
+    rail = page.get_by_role("navigation", name="ポータル", exact=True)
+    catalog_link = rail.get_by_role("link", name="APIカタログ", exact=True)
     with page.expect_response(origin + "/api/catalog-page?*"):
-        page.get_by_role("navigation", name="ポータル").get_by_role(
-            "link", name="APIを探す", exact=True
-        ).click()
-    rail = page.get_by_role("navigation", name="ポータル")
-    expect(rail.get_by_role("link", name="APIカタログ", exact=True)).to_have_attribute(
-        "aria-current", "page"
-    )
+        catalog_link.click()
+    expect(catalog_link).to_have_attribute("aria-current", "page")
     page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("キーワードで検索").fill(sample["name"])
     with page.expect_response(origin + "/api/catalog-page?*") as catalog:
