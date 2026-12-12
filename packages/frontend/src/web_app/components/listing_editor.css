@@ -1,3 +1,15 @@
 /* 定義の検証を開始しても、直下の設定や操作の位置を保つ。 */
 #spec-status { min-block-size: 1lh; }
 #listing-impact { overflow-wrap: anywhere; }
+
+/* 確認は入力・読込操作の横。本文に2列分の幅がなければ、操作の直後に積む。 */
+.input-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: var(--action-gap);
+}
+.input-preview > * { min-inline-size: 0; }
+.input-preview > .btn { justify-self: start; }
+.input-preview > :is(.description-preview, #listing-impact) { margin-block: 0; }
+.input-preview > #listing-impact:empty { display: none; }

@@ -68,12 +68,14 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
     def update_preview(event: Any) -> None:
         preview.state["text"] = str(event.target.value)
 
-    with t.div(on_input=update_preview):
-        field("用途・説明", "summary", textarea=True, text=source)
-    t.small("Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（1,000文字まで）。")
-    with t.details(classes="description-preview"):
-        t.summary("説明のプレビュー")
-        preview = t.description_preview(source=source)
+    with t.div(classes="input-preview"):
+        with t.div():
+            with t.div(on_input=update_preview):
+                field("用途・説明", "summary", textarea=True, text=source)
+            t.small("Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（1,000文字まで）。")
+        with t.details(classes="description-preview"):
+            t.summary("説明のプレビュー")
+            preview = t.description_preview(source=source)
     tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}), definition)
 
 
@@ -242,8 +244,9 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
             )
         if asset and asset.get("published"):
             t.h3("保存前の変更プレビュー")
-            btn("変更の影響を確認", show_impact, definition, intent="view")
-            t.p(id="listing-impact", classes="terms-text", role="status", data_generation="0")
+            with t.div(classes="input-preview"):
+                btn("変更の影響を確認", show_impact, definition, intent="view")
+                t.p(id="listing-impact", classes="terms-text", role="status", data_generation="0")
         with t.div(classes="btn-grouping"):
             btn("変更を保存" if asset else "下書きを保存", register, False, definition, intent="execute")
             btn("保存して公開申請", register, True, definition, intent="execute")

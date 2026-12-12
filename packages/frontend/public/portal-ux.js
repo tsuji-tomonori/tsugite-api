@@ -98,6 +98,50 @@
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
 
+  // 一覧と詳細のURL、行の位置だけをページのメモリに置く。
+  let listReturn;
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a[data-list-row]");
+    const table = link?.closest(".result-table");
+    if (!table) return;
+    const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
+    listReturn = {origin: location.hash, detail: link.hash, top: link.getBoundingClientRect().top,
+      left: table.scrollLeft, expanded: filters?.open, opened: false};
+  });
+
+  function restoreListRow() {
+    const saved = listReturn;
+    if (!saved) return;
+    if (!document.querySelector(".content")) {
+      listReturn = undefined;
+      return;
+    }
+    if (location.hash === saved.detail) {
+      saved.opened = true;
+      return;
+    }
+    if (location.hash !== saved.origin) {
+      listReturn = undefined;
+      return;
+    }
+    if (!saved.opened) return;
+    saved.opened = false;
+    const link = Array.from(document.querySelectorAll(".result-table a[data-list-row]"))
+      .find(row => row.hash === saved.detail);
+    if (!link) return; // 再取得した一覧に対象がない場合は、別の行にフォーカスしない。
+    requestAnimationFrame(() => {
+      if (listReturn !== saved || location.hash !== saved.origin || !link.isConnected) return;
+      const table = link.closest(".result-table");
+      const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
+      if (filters && saved.expanded != null) filters.open = saved.expanded;
+      link.focus({preventScroll: true});
+      table.scrollLeft = saved.left;
+      window.scrollBy({top: link.getBoundingClientRect().top - saved.top, behavior: "instant"});
+    });
+  }
+
   function capture() {
     const focused = document.activeElement;
     const editor = document.querySelector("[data-editor]");
@@ -116,6 +160,7 @@
           if (cell.colSpan === 1) cell.dataset.label = headings[i] || "";
         });
     }
+    if (!draft) restoreListRow();
     if (!snapshot || location.hash !== snapshot.hash) return;
     if (draft) {
       const editor = document.querySelector("[data-editor]");

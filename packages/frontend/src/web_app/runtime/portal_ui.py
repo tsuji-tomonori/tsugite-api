@@ -139,6 +139,7 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
         trigger.setAttribute("aria-busy", "true")
     browser = getattr(window, "portalUX", None)
     snapshot = browser.capture() if browser else None
+    restore_trigger = trigger is not None and trigger.matches(":focus")
     if trigger is not None:
         trigger.disabled = True
     root.setAttribute("aria-busy", "true")
@@ -173,7 +174,10 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
             trigger.removeAttribute("aria-busy")
             trigger.disabled = False
         root.removeAttribute("aria-busy")
-        if not ctx.pop("keep_form", False):
+        if ctx.pop("keep_form", False):
+            if restore_trigger and trigger.isConnected and document.activeElement.tagName == "BODY":
+                trigger.focus()
+        else:
             render()
             navigation_focus = ctx.pop("navigation_focus", None)
             if browser:

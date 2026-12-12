@@ -1002,7 +1002,7 @@ def test_compact_task_board(portal_session: PortalSession) -> None:
 
 
 def test_provider_reviews_impact_before_saving(portal_session: PortalSession) -> None:
-    """提供者は保存前に環境別の終了件数と仕様差分を確認し、取消では保存せず、確定で反映できる。"""
+    """提供者は各画面幅で編集中の説明と保存の影響を確認し、取消で入力と公開状態を保てる。"""
     from yaml import safe_load
 
     from tests.support.catalog_journey import open_guide_action
@@ -1067,12 +1067,20 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     open_guide_action(page, "公開中のAPIの説明や仕様を変更する", "提供するAPI")
     page.get_by_role("link", name="在庫", exact=True).click()
     page.get_by_role("button", name="内容を編集", exact=True).click()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    description = page.locator("#summary")
+    description_preview = page.get_by_text("説明のプレビュー", exact=True)
+    draft_description = "## 検証中の説明\n\n- 棚卸し"
+    description.fill(draft_description)
+    description_preview.press("Enter")
+    expect(page.get_by_role("heading", name="検証中の説明")).to_be_visible()
     definition = page.locator("#spec")
     edited = json.dumps(update)
     definition.fill(edited)
     release_note = page.locator("#release-note")
     release_note.fill("在庫番号を必須化")
-    page.get_by_role("button", name="変更の影響を確認", exact=True).click()
+    preview_impact = page.get_by_role("button", name="変更の影響を確認", exact=True)
+    preview_impact.click()
     panel = page.locator("#listing-impact")
     expect(panel).not_to_be_empty()
     rows = panel.inner_text().splitlines()
@@ -1091,18 +1099,46 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     capture(page, "environment-impact", "保存前に表示された検証・本番の終了件数とOpenAPI差分")
 
     save = page.get_by_role("button", name="変更を保存", exact=True)
-    page.once("dialog", lambda dialog: dialog.dismiss())
-    with page.expect_event("dialog") as cancelled:
-        save.click()
-    assert counts | differences | {warning, "保存しますか？"} <= set(
-        cancelled.value.message.splitlines()
-    )
-    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-    # 入力は検証後にYAMLへ整形されるため、元の文字列でなく定義の内容を比べる。
-    assert safe_load(definition.input_value()) == update
-    expect(release_note).to_have_value("在庫番号を必須化")
-    assert statuses() == before
-    assert not writes and stored() == initial, "保存を取り消した後は公開版や利用権を維持します"
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        # ナビの開閉を反映した同じ描画状態で、入力と確認の位置を測る。
+        expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+            "aria-expanded", "true" if width > 780 else "false"
+        )
+        for control, confirmation in ((description, description_preview), (preview_impact, panel)):
+            left, right = control.evaluate(
+                "(control, confirmation) => [control, confirmation].map(el => el.getBoundingClientRect().toJSON())",
+                confirmation.element_handle(),
+            )
+            assert min(left["width"], left["height"], right["width"], right["height"]) > 0
+            assert (
+                right["x"] > left["x"] and right["y"] < left["y"] + left["height"]
+                if width == 1440
+                else abs(right["x"] - left["x"]) < 1 and right["y"] >= left["y"] + left["height"]
+            ), (
+                f"[listing-preview-two-panes] {width}pxでは入力欄と確認を想定の位置に配置します"
+                f"（入力：{left}、確認：{right}）"
+            )
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert save.locator("..").evaluate("(el) => getComputedStyle(el).gap") == "16px"
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        with page.expect_event("dialog") as cancelled:
+            save.press("Enter")
+        assert counts | differences | {warning, "保存しますか？"} <= set(
+            cancelled.value.message.splitlines()
+        )
+        expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        expect(save, "[listing-cancel-restores-focus] 取消後は保存操作へ戻る").to_be_focused()
+        # 入力は検証後にYAMLへ整形されるため、元の文字列でなく定義の内容を比べる。
+        assert safe_load(definition.input_value()) == update
+        expect(release_note).to_have_value("在庫番号を必須化")
+        expect(description).to_have_value(draft_description)
+        expect(page.get_by_role("heading", name="検証中の説明")).to_be_visible()
+        assert statuses() == before
+        assert not writes and stored() == initial, "保存を取り消した後は公開版や利用権を維持します"
+        capture(
+            page, f"editor-keep-{width}", f"{width}px幅で保存を取り消し、入力と確認を保持した編集画面"
+        )
 
     page.once("dialog", lambda dialog: dialog.accept())
     with page.expect_event("dialog"):
@@ -1113,7 +1149,7 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     saved = stored()
     assert len(writes) == 1
     assert not saved["published"] and saved["revision"] > initial["revision"]
-    assert saved["spec"] == update
+    assert saved["spec"] == update and saved["summary"] == draft_description
     assert saved["access_counts"] == {}
     assert statuses() == {"sandbox": "revoked", "production": "rejected"}
 
