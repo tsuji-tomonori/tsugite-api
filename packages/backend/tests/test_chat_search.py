@@ -112,3 +112,39 @@ def test_chat_does_not_promote_unrelated_sources():
         assert result["kind"] == "empty", (question, result)
         assert "keys" not in result
     assert ask("在庫のAPIを探して", lambda: rows, ACTOR, model)["keys"] == ["stock"]
+
+
+def test_chat_finds_business_days():
+    """範囲外の判定でも営業日を尋ねたときは営業所を除き、公開されたカレンダーだけを示す。"""
+    calendar = SimpleNamespace(
+        id="calendar",
+        name="営業日カレンダー",
+        summary="次の営業日を照会します",
+        owner="team",
+        spec=json.dumps({"info": {}, "paths": {}}),
+    )
+    office = SimpleNamespace(
+        id="office",
+        name="営業所一覧",
+        summary="営業所を検索します",
+        owner="team",
+        spec=calendar.spec,
+    )
+
+    def model(role, data):
+        if role == "decision" and data["texts"][0].startswith("トピック:"):
+            return {
+                "vectors": [[1, 0]]
+                + [[1, 0] if label == "outside" else [0, 1] for label in TOPICS for _ in TOPICS[label]]
+            }
+        return {}
+
+    for question in (
+        "いつ営業しているか確認したい",
+        "いつ営業しているか確認するAPIは？",
+        "何曜日に営業してる？",
+    ):
+        result = ask(question, lambda: [office, calendar], ACTOR, model)
+        assert result["kind"] == "catalog"
+        assert result["keys"] == ["calendar"]
+        assert ask(question, lambda: [office], ACTOR, model)["kind"] == "empty"
