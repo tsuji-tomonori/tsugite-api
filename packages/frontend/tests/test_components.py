@@ -361,8 +361,12 @@ def test_log_search_starts_collapsed_and_shows_active_conditions(portal_module: 
     logs.ctx.update(me={"auditor": False}, log_rows=[], access_id="one-request")
     _, dom = render(logs.logs_view)
     panel = dom.getElementsByTagName("details")[0]
-    assert not panel.hasAttribute("open")
-    assert "list-disclosure" in panel.getAttribute("class").split()
+    assert not panel.hasAttribute("open"), (
+        "[list-filter-initially-collapsed] 検索条件は初期表示で閉じます"
+    )
+    assert "list-disclosure" in panel.getAttribute("class").split(), (
+        "[list-filter-disclosure-marker] 標準の三角を非表示にする一覧用クラスを使います"
+    )
     summary = panel.getElementsByTagName("summary")[0].toxml()
     assert "検索条件" in summary and "過去24時間" in summary and "絞り込み中" in summary
     fields = elements(panel)
