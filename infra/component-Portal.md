@@ -318,7 +318,7 @@
 | `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `true` |
 | `ServiceToken` | CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
 | `SourceBucketNames[0].Fn::Sub` | 配布用アーカイブを格納するS3バケットの名前。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `823a689a98893e9e98d971b348010038240f2f6971aa9620aff3e577a6aa249c.zip` |
+| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `a23cd52907212e62a4cc3c6849aad798f0cc03e20f827c7033aa20f3d8b7a6e1.zip` |
 | `WaitForDistributionInvalidation` | CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。 | `true` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
 
