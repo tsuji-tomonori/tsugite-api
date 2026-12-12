@@ -20,6 +20,8 @@ def test_room_survey_export(request: pytest.FixtureRequest):
         )
         page = browser.new_page(viewport={"width": 820, "height": 1180})
         page.goto((public / "room-survey.html").as_uri())
+        page.locator("#instructions summary").click()
+        expect(page.locator("#instructions li").last).to_contain_text("動画と計測JSONを両方保存")
         page.get_by_label("撮影の開始地点").fill("玄関")
         page.get_by_label("映像に写る基準寸法").fill("ドアの内幅 82 cm")
         page.get_by_role("button", name="カメラとセンサーを準備").click()

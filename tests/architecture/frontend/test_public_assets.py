@@ -13,7 +13,9 @@ class EntryAssets(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
-        for key in {"a": ("href",), "link": ("href",), "script": ("src", "config"), "img": ("src",)}.get(tag, ()):
+        for key in {"a": ("href",), "link": ("href",), "script": ("src", "config"), "img": ("src",)}.get(
+            tag, ()
+        ):
             if value := attributes.get(key):
                 url = urlsplit(urljoin("/", value))
                 if url.path != "/" and url.path and not (url.scheme or url.netloc):

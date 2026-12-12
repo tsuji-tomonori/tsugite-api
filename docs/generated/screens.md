@@ -1538,3 +1538,4 @@
 | REQ-107/AC-01 | `/guide-reference/invoke.html#REQ-107-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-107/AC-02 | `/guide-reference/invoke.html#REQ-107-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-115/AC-01 | `/guide-reference/publish.html#REQ-115-AC-01`（条件別の試験） | [`test_product_description_round_trip`](../../tests/e2e/browser/test_description.py) |
+| REQ-116/AC-01 | `/room-survey.html#instructions`（撮影画面内の手順） | [`test_room_survey_export`](../../tests/e2e/browser/test_room_survey.py) |
