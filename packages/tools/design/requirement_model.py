@@ -4152,10 +4152,21 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_role_screen_layout", "test_publish_and_apply_from_product_page"),
                         r"""表示のみ：全メニューの写真、初回・再表示の時間、審査直前の内容と戻り先を記録する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_logged_in_route_baseline",
+                            "test_login_route_baseline",
+                        ),
+                        r"""表示のみ：登録画面と試験の抜けを照合し、実ブラウザーで役割と画面幅ごとの写真、ホームの初回と再表示、代表操作の回数を記録する。認証情報は撮影時に伏せる。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
 
@@ -4180,6 +4191,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-10 規則変更なし：登録画面と試験が過不足なく対応することを照合し、合成データの実画面で初回・再表示と操作回数の比較基準を採取する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
