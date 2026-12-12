@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193e3a">
+  <title>間取り採録帳 | 室内撮影</title>
+  <link rel="stylesheet" href="room-survey.css">
+  <script src="room-survey.js" defer></script>
+</head>
+<body>
+<header><span class="brand"><b aria-hidden="true">⌖</b> 間取り採録帳</span><a href="/">継手API</a></header>
+<main>
+  <h1>室内を記録する</h1>
+  <p class="intro">部屋から部屋へ、出入口の前後が続くように撮影します。</p>
+  <div class="layout">
+    <section aria-label="カメラと計測値" class="monitor">
+      <div class="viewport">
+        <video id="preview" playsinline muted hidden></video>
+        <div id="standby"><span class="viewfinder" aria-hidden="true"></span>カメラの準備待ち</div>
+        <div class="overlay"><span id="mode">待機中</span><time id="clock">00:00</time></div>
+      </div>
+      <dl class="metrics">
+        <div><dt>磁北基準の方角</dt><dd id="heading">—</dd></div>
+        <div><dt>前後の傾き β</dt><dd id="pitch">—</dd></div>
+        <div><dt>左右の傾き γ</dt><dd id="roll">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel" aria-label="撮影操作">
+      <h2>撮影設定</h2>
+      <label for="room">撮影の開始地点</label><input id="room" maxlength="80" placeholder="例　1階・玄関">
+      <label for="reference">映像に写る基準寸法 <small>任意</small></label>
+      <input id="reference" maxlength="120" placeholder="例　玄関ドアの内幅 82 cm">
+      <p class="hint">最初に基準物の両端を映すと、後から寸法を照合できます。</p>
+      <button id="prepare" class="primary">カメラとセンサーを準備</button>
+      <button id="record" class="primary" hidden>録画を開始</button>
+      <button id="stop" class="stop" hidden>録画を終了</button>
+      <button id="cancel" hidden>準備を解除</button>
+      <p id="status" role="status">動画と計測値はこの端末で保存します。</p>
+    </section>
+  </div>
+  <section id="markers" class="panel" hidden>
+    <h2>通過地点</h2>
+    <label for="place">部屋・出入口の名前</label>
+    <div class="inline"><input id="place" maxlength="80" placeholder="例　廊下からリビングへ"><button id="mark">地点を記録</button></div>
+    <ol id="points"></ol>
+  </section>
+  <section id="result" class="panel" hidden>
+    <h2>撮影データを保存</h2>
+    <p id="summary"></p><p>ページを閉じる前に両方を保存し、同じ撮影IDの2ファイルを6.3 Astraに渡してください。</p>
+    <div class="inline"><a class="download" id="movie">動画を保存</a><a class="download" id="data">計測JSONを保存</a></div>
+    <button id="next">保存を終えて次の撮影へ</button>
+  </section>
+</main>
+</body>
+</html>

@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "room-survey",
+        "保存する磁北方位を端末の相対回転で上書きする",
+        "packages/frontend/public/room-survey.js",
+        "session.samples.push({tMs: Math.round(now - origin), ...sample});",
+        "session.samples.push({tMs: Math.round(now - origin), ...sample, magneticHeadingDeg: sample.alphaDeg});",
+        "tests/e2e/browser/test_room_survey.py::test_room_survey_export",
+        "survey-heading",
+    ),
+    Mutation(
         "chat-wait",
         "回答を作成中のときに上限より1回多く照会する",
         "packages/frontend/src/web_app/apis/messages.py",

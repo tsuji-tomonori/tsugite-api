@@ -8205,4 +8205,29 @@ NameにはCDKの構成パスをハイフンでつないだ論理名を設定す�
         ),
         acceptance=creation_requirements.acceptance_details(),
     ),
+    RequirementSource(
+        path="REQ-116.md",
+        identifier="REQ-116",
+        title="**利用者**は、室内を撮影するとき、**ポータル**から動画と姿勢の記録を保存できる",
+        background="室内の映像から見取り図を起こす際に、通過地点と端末の向きを照合する。",
+        purpose="別の解析工程で部屋のつながりと縮尺の根拠を確認できるようにする。",
+        conditions=(
+            Policy(
+                "AC-01",
+                "撮影区間の動画と同じ撮影IDで、撮影開始からの経過時間、磁北方位、端末の傾き、"
+                "画面回転、通過地点と任意の実測寸法を端末に保存できる。無効な磁北方位は欠測とする。",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_room_survey_export",),
+                        "表示のみ：録画画面を操作し、保存した動画名と計測値・時刻・欠測を照合する。",
+                    ),
+                ),
+            ),
+        ),
+        acceptance=(
+            "- 受入テスト `tests/e2e/browser/test_room_survey.py::test_room_survey_export` / `survey-export.png`\n\n"
+            "### 変更履歴\n\n- 2026-12-12 室内映像と端末姿勢を解析工程に引き渡す条件を追加した。"
+        ),
+    ),
 )
