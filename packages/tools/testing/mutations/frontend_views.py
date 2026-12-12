@@ -424,8 +424,8 @@ MUTATIONS = (
         "frontend",
         "全手順を最初のHTML画面例に結び付ける",
         "packages/frontend/src/web_app/components/guide_preview.py",
-        "/{article_id}-{number}.html",
-        "/{article_id}-1.html",
+        "href=preview_url(identity, mode)",
+        'href=preview_url(f"{article_id}-1", mode)',
         "packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps",
     ),
     Mutation(
