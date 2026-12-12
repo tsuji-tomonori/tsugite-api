@@ -1275,7 +1275,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（112項目）
+### ブラウザーE2E（113項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1298,6 +1298,7 @@
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
 | 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
+| 自分の一覧から同じ受付番号の回答をキー操作で開いて完了でき、他の利用者には表示しない。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_own_inquiry_receipt_status](../../../tests/e2e/browser/test_inquiry_receipt_status.py#L33) |
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |

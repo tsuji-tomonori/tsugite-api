@@ -565,17 +565,17 @@
 
 - メニュー　問い合わせ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L15)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/inquiries.py) · [描画](../../packages/frontend/src/web_app/components/inquiries.py#L16)
 - 初期読込　[表示中の問い合わせ一覧を取得する。](../../packages/frontend/src/web_app/actions/inquiries.py#L38)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `応答 apis.messages.inquiries()` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L48) | `inquiries` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L44) |
-| `状態 inquiry_incoming` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16)<br>`scope != 'mine' and bool((ctx.get('me') or {}).get('admin'))` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L42) | `inquiry_incoming` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L29) |
-| `0` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L53)<br>`offset` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16) | `inquiry_offset` | 描画処理で参照　[components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L63) |
-| この経路で代入未特定 | `inquiry_receipt` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L19) |
+| `応答 apis.messages.inquiries()` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L48) | `inquiries` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L46) |
+| `状態 inquiry_incoming` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16)<br>`scope != 'mine' and bool((ctx.get('me') or {}).get('admin'))` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L42) | `inquiry_incoming` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L30) |
+| `0` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L53)<br>`offset` [代入](../../packages/frontend/src/web_app/actions/inquiries.py#L16) | `inquiry_offset` | 描画処理で参照　[components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L76) |
+| この経路で代入未特定 | `inquiry_receipt` | [components.inquiries.inquiries](../../packages/frontend/src/web_app/components/inquiries.py#L20) |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L122)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L126)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L201) |
 
 <a name="screen-inquiries/create"></a>
@@ -1430,6 +1430,7 @@
 | REQ-066/AC-01 | `/guide-reference/member.html#REQ-066-AC-01`（条件別の試験） | [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py) |
 | REQ-066/AC-02 | `/guide-reference/member.html#REQ-066-AC-02`（条件別の試験） | [`test_first_admin_grant_preserves_existing_account`](../../tests/e2e/browser/test_admin_handover_identity.py) |
 | REQ-067/AC-01 | `/guide-reference/notice.html#REQ-067-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
+| REQ-067/AC-02 | `/guide-reference/notice.html#REQ-067-AC-02`（条件別の試験） | [`test_own_inquiry_receipt_status`](../../tests/e2e/browser/test_inquiry_receipt_status.py) |
 | REQ-068/AC-01 | `/guide-reference/organization.html#REQ-068-AC-01`（条件別の試験） | [`test_unused_unit_retirement_and_blockers`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-01 | `/guide-reference/organization.html#REQ-069-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の試験） | [`test_membership_uses_current_directory`](../../tests/e2e/browser/test_workspace_console.py) |
