@@ -53,32 +53,35 @@ def contrast(target: Locator) -> float:
     )
 
 
-@pytest.mark.parametrize(
-    ("mode", "palette"),
-    [
-        pytest.param(
-            "light",
-            (
-                "255, 255, 255",
-                "245, 247, 252",
-                "27, 39, 65",
-                "70, 85, 207",
-                "233, 237, 255",
-                "255, 245, 244",
-            ),
-            id="light",
-            marks=pytest.mark.case_detail("明色で作業面・現在地・操作種別を区別する"),
+def test_portal_palette_separates_operation_states_light(request: pytest.FixtureRequest) -> None:
+    """明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。"""
+    verify_palette(
+        "light",
+        (
+            "255, 255, 255",
+            "245, 247, 252",
+            "27, 39, 65",
+            "70, 85, 207",
+            "233, 237, 255",
+            "255, 245, 244",
         ),
-        pytest.param(
-            "dark",
-            ("27, 36, 53", "21, 29, 44", "237, 241, 250", "131, 155, 255", "48, 60, 98", "65, 41, 47"),
-            id="dark",
-            marks=pytest.mark.case_detail("暗色でも作業面・現在地・操作種別と操作順を維持する"),
-        ),
-    ],
-)
-def test_portal_palette_separates_operation_states(mode, palette, request) -> None:
-    """明暗とも主操作・補助・危険・無効・待機を描き分け、文字のコントラストを保つ。"""
+        request,
+    )
+
+
+def test_portal_palette_separates_operation_states_dark(request: pytest.FixtureRequest) -> None:
+    """暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。"""
+    verify_palette(
+        "dark",
+        ("27, 36, 53", "21, 29, 44", "237, 241, 250", "131, 155, 255", "48, 60, 98", "65, 41, 47"),
+        request,
+    )
+
+
+def verify_palette(
+    mode: str, palette: tuple[str, str, str, str, str, str], request: pytest.FixtureRequest
+) -> None:
+    """同じ表示・操作の契約を一つの配色で検証し、その観測と画像を同じケースに残す。"""
     surface, rail, ink, primary, selected, danger = (f"rgb({color})" for color in palette)
     with (
         sync_playwright() as playwright,

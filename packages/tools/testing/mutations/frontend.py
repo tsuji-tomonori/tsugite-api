@@ -9,7 +9,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--ink);',
         '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--primary);',
-        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states[dark]",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark",
         "current-child-hover-contrast",
     ),
     Mutation(
@@ -18,7 +18,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "--primary: light-dark(#4655cf, #839bff);",
         "--primary: light-dark(#4655cf, #151d2c);",
-        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states[dark]",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark",
         "primary-palette",
     ),
     Mutation(
@@ -27,7 +27,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "border: 3px double var(--danger-ink);",
         "border: 1px solid var(--danger-ink);",
-        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states[light]",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light",
         "danger-border",
     ),
     Mutation(
@@ -872,7 +872,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "transform: rotate(-35deg);",
         "transform: rotate(0deg);",
-        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states[light]",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light",
         "brand-ring-angle",
     ),
     Mutation(

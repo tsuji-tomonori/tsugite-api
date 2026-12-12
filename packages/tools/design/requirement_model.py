@@ -3985,7 +3985,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_publication_button_intents",
                             "test_console_visual_modes",
                             "test_busy_icon_follows_button_color",
-                            "test_portal_palette_separates_operation_states",
+                            "test_portal_palette_separates_operation_states_light",
+                            "test_portal_palette_separates_operation_states_dark",
                         ),
                         r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。""",
                     ),
@@ -4008,7 +4009,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_publication_button_intents`
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
-- 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states` / `theme-contract-light.png` / `theme-contract-dark.png`
+- 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light` / `theme-contract-light.png`
+- 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark` / `theme-contract-dark.png`
 
 ### 変更履歴
 
@@ -4025,7 +4027,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-02 受入試験で必須表示を含むAPI名のラベルから編集中の商品を操作する。
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-12 AC-02 規則変更なし：現行の継手マーク版の業務デモに合わせ、明暗共通で主操作・補助・危険操作を区別する。確定前の確認や操作の権限は変更しない。
-- 2026-12-12 AC-03 規則変更なし：元の継手マークの輪郭と角度を明暗テーマの描画で保証する。""",
+- 2026-12-12 AC-03 規則変更なし：元の継手マークの輪郭と角度を明暗テーマの描画で保証する。
+- 2026-12-12 AC-02 規則変更なし：明色と暗色を同じ表示契約の独立した受入テストに分け、各ケースで撮影した1枚をそのケースの証跡として照合する。""",
     ),
     RequirementSource(
         path="利用者は、ポータルを狭い画面で開いたとき、カタログを閲覧できる.md",
