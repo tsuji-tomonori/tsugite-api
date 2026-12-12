@@ -1,6 +1,7 @@
 """商品登録から利用までの共通テスト操作を提供する。"""
 
 import os
+import re
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
 from urllib.parse import urlsplit
@@ -32,7 +33,7 @@ def browser_evidence(
 
 def open_guide_action(page: Page, article: str, screen: str) -> None:
     """ポータルのガイドを入口に、利用者に案内された業務画面へ進む。"""
-    page.locator(".guide-shortcut").click()
+    navigate(page, "使い方ガイド")
     page.locator("#guide-grid").get_by_role("link", name=article, exact=True).click()
     page.locator(".guide-article").get_by_role("button", name=f"「{screen}」を開く", exact=True).click()
 
@@ -48,8 +49,7 @@ def navigate(page: Page, label: str) -> None:
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
     rail = page.get_by_role("navigation", name="ポータル", exact=True)
-    links = page.get_by_role("navigation", name="目的別メニュー")
-    target = links.get_by_role("link", name=label, exact=True)
+    target = rail.get_by_role("link", name=label, exact=True)
     if not target.is_visible():
         groups = {
             "APIを探す": ("ホーム", "APIカタログ", "チャット", "使い方ガイド"),
@@ -58,12 +58,16 @@ def navigate(page: Page, label: str) -> None:
             "タスク": ("自分の対応待ち", "自分の申請", "通知", "問い合わせ"),
         }
         group = next((name for name, labels in groups.items() if label in labels), "組織・管理")
-        rail.get_by_role("link", name=group, exact=True).click()
-        target = rail.get_by_role("link", name=label, exact=True)
+        disclosure = rail.get_by_role("link", name=group, exact=True)
+        if disclosure.get_attribute("aria-expanded") != "true":
+            disclosure.click()
         expect(target).to_be_visible()
+    href = target.get_attribute("href")
+    assert href, label
     with page.expect_response(lambda response: response.url.endswith("/me")):
         target.click()
-    expect(page.locator(".section-links [aria-current=page]")).to_have_text(label)
+    expect(page).to_have_url(re.compile(re.escape(href) + r"(?:\?.*)?$"))
+    expect(page.locator("#portal-nav .rail-links [aria-current=page]")).to_have_text(label)
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 

@@ -1,5 +1,4 @@
 /* ガイドの検索・記事・画面例を配置する。 */
-.guide-shortcut { margin-left: auto; white-space: nowrap; }
 .guide-search { display: grid; grid-template-columns: minmax(12rem, 1fr) auto auto; align-items: end; gap: var(--space-12px); }
 .guide-search .field { margin: 0; }
 .guide-results { display: flex; align-items: center; gap: var(--space-12px); margin: var(--space-18px) 0 var(--space-12px); }

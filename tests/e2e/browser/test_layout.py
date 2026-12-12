@@ -10,7 +10,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
-from tests.support.portal_server import ROOT, serve_portal
+from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_screen, measure_home
 
 
@@ -95,47 +95,130 @@ def assert_header_row(page: Page) -> None:
             }).filter(rect => rect.height && rect.width);
         return [Math.max(...rects.map(r => r.top)), Math.min(...rects.map(r => r.bottom))];
     }""")
-    assert bounds[0] < bounds[1], (page.url, page.viewport_size, bounds)
+    assert bounds[0] < bounds[1], f"[location-stays-on-one-row] {page.url} {page.viewport_size} {bounds}"
 
 
-def test_project_header_scroll(request: pytest.FixtureRequest) -> None:
-    """プロジェクト詳細の現在地と目的別リンクが一段に並び、狭幅でも末尾まで操作できる。"""
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page()
-        page.set_content("""
-            <div class="console-tools">
-              <button class="menu-button" aria-label="ナビゲーション"><span class="menu-icon"></span></button>
-              <div class="crumb"><a href="#home">継手API</a><span>›</span><a href="#projects">プロジェクト</a>
-                <span>›</span><strong>プロジェクトの詳細</strong></div>
-              <nav class="section-links"><a href="#logs">監査履歴</a><a href="#units">部署</a>
-                <a href="#projects">プロジェクト</a><a href="#members">所属一覧</a></nav>
-              <a class="guide-shortcut" href="#guide">使い方ガイド</a>
-            </div>
-        """)
-        frontend = ROOT / "packages/frontend"
-        page.add_style_tag(path=frontend / "public/ui.css")
-        page.add_style_tag(path=frontend / "src/web_app/pages/discover/guide.css")
-        page.add_script_tag(path=frontend / "public/portal-ux.js")
-        bar = page.locator(".console-tools")
-        for width in (320, 420, 768, 1024, 1440):
-            page.set_viewport_size({"width": width, "height": 800})
+def test_project_header_scroll(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "shell.db")}
+    project = "#/projects/detail/finance"
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM_PATH") or None,
+            args=["--no-zygote", "--disable-gpu", "--disable-software-rasterizer"],
+        )
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.goto(url + "/" + project)
+        page.get_by_role("button", name="管理者", exact=True).click(timeout=30000)
+        mast = page.locator("header.mast")
+        crumb = mast.locator(".crumb")
+        title = page.locator(".content h1")
+        nav = page.get_by_role("navigation", name="ポータル", exact=True)
+        toggle = mast.get_by_role("button", name="ナビゲーション", exact=True)
+        expect(title).to_have_text("プロジェクトの詳細", timeout=30000)
+        expect(crumb.get_by_role("link", name="プロジェクト")).to_have_attribute("href", "#/projects")
+        expect(crumb.locator('[aria-current="page"]')).to_have_text("プロジェクトの詳細")
+        expect(mast.locator("nav")).to_have_count(0)
+        expect(mast.get_by_label("画面・API・マニュアルを検索")).to_be_visible()
+        expect(mast.get_by_label("表示モード")).to_be_visible()
+        expect(mast.get_by_label("個人メニュー")).to_be_visible()
+        expect(mast.get_by_role("button", name="通知を開く", exact=False)).to_be_visible()
+        rail_width = nav.evaluate("el => el.getBoundingClientRect().width")
+        header_height = mast.evaluate("el => el.getBoundingClientRect().height")
+        inset = page.locator(".content").evaluate(
+            "el => parseFloat(getComputedStyle(el).paddingInlineStart)"
+        )
+        assert (rail_width, header_height, inset) == (212, 68, 36)
+        capture_image(
+            request.node,
+            "layout",
+            page,
+            "project-header-desktop",
+            "1440px幅で現在地・横断検索・表示モード・通知・本人の操作を同じヘッダーに表示",
+        )
+        group = nav.get_by_role("link", name="組織・管理")
+        last = nav.locator(".rail-links a").last
+        expect(group).to_have_attribute("aria-expanded", "true")
+        destination = last.get_attribute("href")
+        assert destination == "#/audit-logs"
+        for width in (320, 390, 768, 1024, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
             assert_header_row(page)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            if width in (320, 1440):
-                assert bar.evaluate("el => el.scrollWidth > el.clientWidth") == (width == 320)
-        page.set_viewport_size({"width": 320, "height": 800})
-        page.get_by_role("button").focus()
-        for link in bar.get_by_role("link").all():
+        # PCで別の分類を開いた後もフォーカスを保ち、子項目を上から順に選べる。
+        discover = nav.get_by_role("link", name="APIを探す", exact=True)
+        discover.press("Enter")
+        expect(discover).to_have_attribute("aria-expanded", "true")
+        expect(title).to_have_text("APIカタログ")
+        expect(discover).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(nav.locator(".rail-links a").first).to_be_focused()
+        page.go_back()
+        expect(title).to_have_text("プロジェクトの詳細")
+        group.focus()
+        for link in nav.locator(".rail-links a").all():
             page.keyboard.press("Tab")
             expect(link).to_be_focused()
-            expect(link).to_be_in_viewport(ratio=1)
-        assert bar.evaluate("el => el.scrollLeft > 0")
+            expect(link).to_be_in_viewport()
+        last.press("Enter")
+        expect(page).to_have_url(url + "/" + destination)
+        expect(title).to_have_text("監査履歴")
+        expect(title).to_be_focused()
+        page.go_back()
+        expect(title).to_have_text("プロジェクトの詳細")
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        expect(mast.locator(".brand-mark")).to_be_visible()
+        toggle.press("Enter")
+        expect(nav).to_be_visible()
+        group.focus()
+        group.press("Escape")
+        assert toggle.get_attribute("aria-expanded") == "false", "[escape-closes-navigation]"
+        expect(toggle).to_be_focused()
+        expect(nav).to_be_hidden()
+        expect(page).to_have_url(url + "/" + project)
+        toggle.press("Enter")
+        assert crumb.locator('[aria-current="page"]').evaluate("el => el.scrollWidth <= el.clientWidth")
         capture_image(
-            request.node, "layout", bar, "project-header-scroll", "横スクロールでヘッダーの末尾を表示"
+            request.node,
+            "layout",
+            page,
+            "project-header-scroll",
+            "390px幅で現在地と組織・管理の子項目を別の場所に表示",
         )
-        page.keyboard.press("Enter")
-        expect(page).to_have_url("about:blank#guide")
+        last.press("Enter")
+        expect(title).to_have_text("監査履歴")
+        expect(title).to_be_focused()
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        toggle.press("Enter")
+        page.go_back()
+        expect(title).to_have_text("プロジェクトの詳細")
+        expect(crumb.locator('[aria-current="page"]')).to_have_text("プロジェクトの詳細")
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        page.goto(url + "/#/exists-nowhere")
+        expect(title).to_have_text("画面が見つかりません")
+        expect(crumb.locator('[aria-current="page"]')).to_have_text("画面が見つかりません")
+        crumb.get_by_role("link", name="ホーム").press("Enter")
+        expect(title).to_have_text("ホーム")
+        navigate(page, "使い方ガイド")
+        expect(title).to_have_text("使い方ガイド")
+        page.set_viewport_size({"width": 320, "height": 900})
+        article = "APIを探して利用を申請する"
+        page.locator("#guide-grid").get_by_role("link", name=article, exact=True).press("Enter")
+        expect(title).to_have_text(article)
+        page.locator("details").evaluate_all("nodes => nodes.forEach(node => node.open = true)")
+        assert_header_row(page)
+        scroll_width, viewport = page.evaluate(
+            "() => [document.documentElement.scrollWidth, innerWidth]"
+        )
+        assert scroll_width <= viewport, (
+            f"[long-location-fits-narrow-header] {scroll_width} > {viewport}"
+        )
+        guide = crumb.get_by_role("link", name="使い方ガイド", exact=True)
+        expect(guide).to_have_attribute("href", "#/guide")
+        expect(crumb.locator('[aria-current="page"]')).to_have_text(article)
+        guide.press("Enter")
+        expect(title).to_have_text("使い方ガイド")
         browser.close()
 
 
@@ -340,20 +423,22 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 measure_home(request.node, page, role)
                 purposes = nav.locator(".nav-item").all_text_contents()
                 assert len(purposes) == 5
-                section = page.get_by_role("navigation", name="目的別メニュー")
+                expect(page.locator(".mast nav")).to_have_count(0)
                 labels = []
                 for purpose in purposes:
-                    with page.expect_response(lambda response: response.url.endswith("/me")):
-                        nav.get_by_role("link", name=purpose, exact=True).click()
+                    group = nav.get_by_role("link", name=purpose, exact=True)
+                    if group.get_attribute("aria-expanded") != "true":
+                        with page.expect_response(lambda response: response.url.endswith("/me")):
+                            group.click()
+                    expect(nav.locator('[aria-expanded="true"]')).to_have_text(purpose)
                     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
                     children = nav.locator(".rail-links a")
-                    header_labels = section.get_by_role("link").all_text_contents()
-                    expect(children).to_have_text(header_labels)
-                    expect(nav.locator('[aria-expanded="true"]')).to_have_text(purpose)
-                    labels.extend(header_labels)
+                    assert children.count(), purpose
+                    labels.extend(children.all_text_contents())
+                assert len(labels) == len(set(labels)) and len(labels) >= 15, (role, labels)
                 for label in labels:
                     navigate(page, label)
-                    expect(section.locator('[aria-current="page"]')).to_have_text(label)
+                    expect(nav.locator('.rail-links [aria-current="page"]')).to_have_text(label)
                     expect(page.locator(".notice.error")).to_have_count(0)
                     inspect_screen(page, request.node, role, label)
                     if role == "consumer" and label == "アクセスログ":

@@ -38,6 +38,8 @@ async def history_changed() -> None:
     if ctx.get("loaded_hash") != str(window.location.hash) and not can_leave():
         window.history.pushState(None, "", ctx["loaded_hash"])
         return
+    if window.matchMedia("(max-width: 780px)").matches:
+        ctx["nav_open"] = False
     if ctx.get("me"):
         screen = resolve(route())
         if screen and screen.restore_history:
@@ -59,7 +61,13 @@ def catalog_url(page: str) -> str:
     return page + ("?" + query if query else "")
 
 
-async def go(page: str, *, query: str | None = None, show_section: bool = False) -> None:
+async def go(
+    page: str,
+    *,
+    query: str | None = None,
+    show_section: bool = False,
+    focus_heading: bool = False,
+) -> None:
     """画面履歴を更新して遷移する。"""
     if page != route() and not can_leave():
         return
@@ -72,7 +80,10 @@ async def go(page: str, *, query: str | None = None, show_section: bool = False)
         browser.loading()
     window.history.pushState(None, "", "#/" + target)
     await load()
-    ctx["section_open"] = show_section
+    if show_section:
+        ctx.update(section_open=True, navigation_focus="group")
+    if focus_heading:
+        ctx["navigation_focus"] = "heading"
     window.scrollTo(0, 0)
 
 

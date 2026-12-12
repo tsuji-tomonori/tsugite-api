@@ -10,6 +10,7 @@ from playwright.sync_api import Browser, expect, sync_playwright
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
@@ -29,7 +30,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             page.goto(url)
             with page.expect_response(url + "/api/me") as me:
                 page.get_by_role("button", name=persona, exact=True).click()
-            page.locator(".guide-shortcut").click()
+            navigate(page, "使い方ガイド")
             page.get_by_text("画面別の操作先", exact=True).click()
             items = page.locator("#guide-screen-index > li")
             allowed = sorted(me.value.json()["allowed_screens"])
@@ -38,7 +39,7 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             entry = items.locator('a[href="#/catalog"]').first
             entry.click()
             expect(page).to_have_url(url + "/#/catalog")
-            page.locator(".guide-shortcut").click()
+            navigate(page, "使い方ガイド")
             start = page.locator(".guide-start section").filter(
                 has=page.get_by_role("heading", name=role, exact=True)
             )
@@ -144,7 +145,7 @@ def test_guide_walkthrough(
         page = context.new_page()
         page.goto(url)
         page.get_by_role("button", name=persona, exact=True).click()
-        page.locator(".guide-shortcut").click()
+        navigate(page, "使い方ガイド")
         page.locator("#guide-grid").get_by_role("link", name=guide.title, exact=True).click()
         expect(page.get_by_role("heading", name=guide.title, exact=True)).to_be_visible()
         article = page.locator(".guide-article")

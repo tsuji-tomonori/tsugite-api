@@ -76,11 +76,6 @@
       summary.focus();
     } else if (first) focusField(first);
   }
-  document.addEventListener("focusin", event => {
-    if (event.target.matches(".console-tools :focus-visible")) {
-      event.target.scrollIntoView({block: "nearest", inline: "nearest"});
-    }
-  });
   function clearField(input) {
     if (input.getAttribute("aria-invalid") === "true") {
       byId(input.id + "-error")?.remove();
@@ -156,7 +151,14 @@
     status.textContent = "読み込み中…";
     content.replaceChildren(status);
   }
-  window.portalUX = {capture, restore, feedback, fields, loading,
+  function focusNavigation(destination) {
+    const target = document.querySelector(destination === "group"
+      ? '#portal-nav .nav-item[aria-expanded="true"]' : ".content h1");
+    if (!target) return;
+    if (destination === "heading") target.tabIndex = -1;
+    target.focus({preventScroll: true});
+  }
+  window.portalUX = {capture, restore, feedback, fields, loading, focusNavigation,
     localTime(value) {
       const date = new Date(value);
       return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);

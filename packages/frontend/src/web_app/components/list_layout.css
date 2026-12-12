@@ -46,7 +46,6 @@
   .mast .mode-label { display: inline; }
   #app:has(.workspace[data-nav="closed"]) .mast .project { display: none; }
   .mast .btn { min-height: 44px; padding-block: 6px; }
-  .console-tools { padding-block: 0; }
   .mast .project {
     order: 6;
     max-width: 35%;
@@ -105,11 +104,17 @@
 
 @media (max-width: 780px) {
   .mast:has(.global-search) { gap: 6px; padding-inline: 8px; }
-  .mast:has(.global-search) .brand-mark { display: none; }
-  .mast:has(.personal-menu) .identity, .mast:has(.personal-menu) .mode-label { display: none; }
+  .mast.mast-portal .identity { flex-grow: 0; }
+  .mast-portal .brand, .mast:has(.personal-menu) .mode-label { display: none; }
   .mast:has(.personal-menu) .global-search { min-width: 4.5rem; }
   .mast .global-search { order: 0; flex: 1 1 4rem; min-width: 0; margin: 0; }
   .mast .global-search input { min-width: 0; }
   .mast .mode-control { gap: 3px; margin: 0; }
   .mast .mode-control select { min-width: 0; padding-inline: 2px; }
+  .mast-portal .console-tools { order: 8; }
+}
+
+/* 検索・表示・通知・個人メニューの間を4pxに保ち、狭い端末でも上段から押し出さない。 */
+@media (max-width: 360px) {
+  .mast:has(.global-search):has(.personal-menu) { gap: 4px; }
 }

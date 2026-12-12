@@ -180,6 +180,10 @@ def test_history_checks_permission_before_restoring_previous_location(
     user = {**profile(), "allowed_screens": ["tasks"]}
     nav.ctx.update(me=user, loaded_hash=previous, board={"selected": "example"})
     nav.window.location = SimpleNamespace(hash="#/tasks")
+    monkeypatch.setattr(
+        nav.window, "matchMedia", Mock(return_value=SimpleNamespace(matches=True)), raising=False
+    )
+    nav.ctx["nav_open"] = True
     restore = Mock(side_effect=lambda: nav.ctx["loaded_hash"] == previous)
     screen = portal_module("routing.screen_registry").Screen(
         "tasks", "タスク", Mock(), AsyncMock(), restore_history=restore, clear_on_load=("board",)
