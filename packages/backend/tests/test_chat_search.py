@@ -126,7 +126,7 @@ def test_chat_finds_business_days():
     office = SimpleNamespace(
         id="office",
         name="営業所一覧",
-        summary="営業所を検索します",
+        summary="店舗の営業エリアを検索します",
         owner="team",
         spec=calendar.spec,
     )
@@ -137,7 +137,9 @@ def test_chat_finds_business_days():
                 "vectors": [[1, 0]]
                 + [[1, 0] if label == "outside" else [0, 1] for label in TOPICS for _ in TOPICS[label]]
             }
-        return {}
+        if role == "tool":
+            return {"action": "catalog", "query": "店舗の営業時間"}
+        return {"vectors": [[1, 0] for _ in data["texts"]]}
 
     for question in (
         "いつ営業しているか確認したい",

@@ -66,8 +66,9 @@ def candidates(question, proposed, kind, load_assets, actor):
         ]
         evidence = {key: normalize(content) for key, content in documents if key in raw}
     else:
-        subject = BUSINESS_DAY.sub("営業日", subject)
-        edited_subject = BUSINESS_DAY.sub("営業日", edited_subject)
+        if BUSINESS_DAY.search(subject):
+            query = BUSINESS_DAY.sub("営業日", subject)
+            subject = edited_subject = query
         assets = load_assets()
         raw = [asset.id for asset in rank_assets(assets, subject)]
         edited = (
