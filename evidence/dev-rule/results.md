@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`3f7ef1e9e1a8f9f111c6bd4b981869624c36926a`
+検証コミット　`a5c1e0279545fc6942aca822d20b06ee9acf4fdf`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -741,3 +741,7 @@
 ## DEV-169　運用ログ一覧と生成元の変更ではCDK合成から再生成して掲載版と一致させる
 
 - `python -m pytest tests/architecture/core/test_ci_scope.py::test_log_inventory_freshness_runs_when_its_inputs_change` → 合格 1 件
+
+## DEV-170　登録画面と変更前後を比較する試験の対象を一致させる
+
+- `python -m pytest tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes` → 合格 1 件
