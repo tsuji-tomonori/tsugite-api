@@ -396,7 +396,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（192項目）
+### アーキテクチャ（193項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -560,6 +560,7 @@
 | 保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。 | — | [test_listing_required_fields_match_save_contract](../../../tests/architecture/frontend/test_input_labels.py#L200) |
 | 編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。 | — | [test_edit_routes_have_rendered_cases](../../../tests/architecture/frontend/test_input_labels.py#L215) |
 | 起動画面が読む静的資材を照合し、参照のないファイルと参照先の欠落を検出する。 | — | [test_public_files_match_portal_references](../../../tests/architecture/frontend/test_public_assets.py#L23) |
+| 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/architecture/frontend/test_ui_baseline_registry.py#L17) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
@@ -1367,8 +1368,8 @@
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
 | 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
-| 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L492) |
-| 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L618) |
+| 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
+| 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L462) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L17) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L137) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |

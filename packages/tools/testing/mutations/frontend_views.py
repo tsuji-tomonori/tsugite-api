@@ -59,7 +59,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/pages/discover/home.py",
         '        "home",',
         '        "omitted-baseline-home",',
-        "tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline",
+        "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
         "ui-baseline-registration",
     ),
     Mutation(
