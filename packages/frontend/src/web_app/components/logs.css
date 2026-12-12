@@ -28,3 +28,8 @@
 .log-tools > .audit-id-search { grid-column: 1 / -1; }
 
 .content:has(.log-table) > .page-heading { margin-bottom: 0; }
+
+/* 背の低いPCでは検索条件をダウンロードと同じ高さに収め、表に表示領域を戻す。 */
+@media (min-width: 781px) and (max-height: 800px) {
+    .log-tools > .list-disclosure > summary { padding-block: 8px; }
+}

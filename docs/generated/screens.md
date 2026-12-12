@@ -1327,7 +1327,8 @@
 | REQ-022/AC-03 | `/guide-reference/apply.html#REQ-022-AC-03`（条件別の試験） | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
 | REQ-022/AC-04 | `/guide-reference/apply.html#REQ-022-AC-04`（条件別の試験） | [`test_usage_guide`](../../tests/e2e/browser/test_usage_guide.py) |
 | REQ-023/AC-01 | `/guide-reference/apply.html#REQ-023-AC-01`（条件別の試験） | [`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
-| REQ-023/AC-02 | `/guide-reference/apply.html#REQ-023-AC-02`（条件別の試験） | [`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py)、[`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
+| REQ-023/AC-02 | `/guide-reference/apply.html#REQ-023-AC-02`（条件別の試験） | [`test_busy_icon_follows_button_color`](../../tests/e2e/browser/test_busy_icon.py)、[`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py)、[`test_portal_palette_separates_operation_states`](../../tests/e2e/browser/test_theme_contract.py) |
+| REQ-023/AC-03 | `/guide-reference/apply.html#REQ-023-AC-03`（条件別の試験） | [`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-01 | `/guide-reference/apply.html#REQ-024-AC-01`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-02 | `/guide-reference/apply.html#REQ-024-AC-02`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-03 | `/guide-reference/apply.html#REQ-024-AC-03`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |

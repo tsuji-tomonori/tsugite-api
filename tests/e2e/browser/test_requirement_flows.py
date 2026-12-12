@@ -359,7 +359,8 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
             "aria-expanded", "false" if width <= 780 else "true"
         )
         expect(page.get_by_label("照合するリクエストID")).to_be_hidden()
-        assert visible_table_ratio(listing) >= 0.70, (width, height)
+        ratio = visible_table_ratio(listing)
+        assert ratio >= 0.70, f"[log-table-visible-area] {width}×{height}: {ratio:.6f} < 0.70"
         download = page.get_by_role("button", name="アクセスログをダウンロードして保存")
         toggle = page.locator("summary").filter(has_text="検索条件")
         position = download.bounding_box()
