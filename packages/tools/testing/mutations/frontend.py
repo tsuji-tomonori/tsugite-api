@@ -4,6 +4,33 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "portal-theme",
+        "選択済みの暗色ナビリンクをホバーすると操作色に戻す",
+        "packages/frontend/public/ui.css",
+        '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--ink);',
+        '.rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--primary);',
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark",
+        "current-child-hover-contrast",
+    ),
+    Mutation(
+        "portal-theme",
+        "ダーク配色の主操作を文字と区別しにくい色に戻す",
+        "packages/frontend/public/ui.css",
+        "--primary: light-dark(#4655cf, #839bff);",
+        "--primary: light-dark(#4655cf, #151d2c);",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark",
+        "primary-palette",
+    ),
+    Mutation(
+        "portal-theme",
+        "危険操作の二重枠を通常操作と同じにする",
+        "packages/frontend/public/ui.css",
+        "border: 3px double var(--danger-ink);",
+        "border: 1px solid var(--danger-ink);",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light",
+        "danger-border",
+    ),
+    Mutation(
         "development-rules",
         "画面CSSで色名を指定しても共通トークンの検査を通す",
         "tests/architecture/frontend/test_development_rules.py",
@@ -838,6 +865,15 @@ MUTATIONS = (
         "span:first-of-type::before",
         "span:first-of-type::after",
         "tests/e2e/browser/test_rendered_input_labels.py::test_required_label_colors",
+    ),
+    Mutation(
+        "frontend",
+        "継手マークの傾きをなくす",
+        "packages/frontend/public/ui.css",
+        "transform: rotate(-35deg);",
+        "transform: rotate(0deg);",
+        "tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light",
+        "brand-ring-angle",
     ),
     Mutation(
         "frontend",

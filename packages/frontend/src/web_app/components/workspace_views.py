@@ -170,7 +170,7 @@ def unit_editor(
             options=[("", "指定なし"), *sorted(parents, key=lambda p: p[1])],
             text=draft.get("parent") or "",
         )
-        with t.div(classes="btn-grouping"):
+        with t.div(classes="btn-grouping unit-form-actions"):
             btn("保存", save, intent="execute")
             link("キャンセル", url(root, "detail", unit["id"]) if unit else root, button=True)
 
