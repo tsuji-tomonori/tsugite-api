@@ -1436,7 +1436,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（315項目）
+### 開発ツール（316項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1647,8 +1647,9 @@
 | 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L105) |
 | GitHubのブランチルールをJSONで読み、取得したルールから下限を取り出す。 | — | [test_github_rules_are_requested_as_json](../../../packages/tools/tests/test_required_ci_coverage.py#L119) |
 | マージ済みPRの計測はツリーの一致と有効な成果物を確認できた場合だけ使用する。 | 同一ツリーの検証済みPRの計測を取得する<br>マージ時に内容が変わったPRの計測を再利用しない<br>有効期限切れの計測を再利用しない | [test_baseline_download_verifies_source_and_artifact](../../../packages/tools/tests/test_required_ci_coverage.py#L155) |
-| mainの指定SHAに成功した計測があればPRを検索せずにその成果物を使う。 | — | [test_main_baseline_precedes_merged_pr](../../../packages/tools/tests/test_required_ci_coverage.py#L200) |
-| 空の計測や行数の矛盾、計測方針が欠落した成果物を比較元として認めない。 | — | [test_reject_impossible_coverage_baselines](../../../packages/tools/tests/test_required_ci_coverage.py#L218) |
+| GitHubの成功絞り込みに頼らず、同一ツリーを測った最新のVerifyだけを候補にする。 | 一覧の成功フィルターから漏れた最新Verifyを照合して再利用する<br>同じ先端で最新のVerifyが失敗していれば古い成功で代用しない<br>最新Verifyが未完了なら他の成功結果を代用しない | [test_pr_coverage_checks_latest_exact_verify](../../../packages/tools/tests/test_required_ci_coverage.py#L235) |
+| mainの指定SHAに成功した計測があればPRを検索せずにその成果物を使う。 | — | [test_main_baseline_precedes_merged_pr](../../../packages/tools/tests/test_required_ci_coverage.py#L286) |
+| 空の計測や行数の矛盾、計測方針が欠落した成果物を比較元として認めない。 | — | [test_reject_impossible_coverage_baselines](../../../packages/tools/tests/test_required_ci_coverage.py#L304) |
 | 要件コマンドが日本語の要件、定義元、共通用語を二つの索引に反映する。 | — | [test_documents_command_generates_linked_indexes](../../../packages/tools/tests/test_required_ci_documents.py#L55) |
 | 共通語彙の定義が欠けている要件を索引作成時に不合格とする。 | — | [test_documents_command_rejects_malformed_requirements](../../../packages/tools/tests/test_required_ci_documents.py#L66) |
 | 差分の実行予定とJUnit結果を照合し、要件ページと機械判定用XMLの両方を生成する。 | 成功した対象ケースを合格にする<br>失敗を要件ページとJUnitに記録する<br>テストエラーを不合格として記録する<br>対象テストのスキップで未完了とする<br>実行計画にない層は対象外とする | [test_requirement_evidence_command](../../../packages/tools/tests/test_required_ci_documents.py#L126) |

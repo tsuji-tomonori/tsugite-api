@@ -104,6 +104,8 @@ def download_merged_coverage(repository, branch, sha, folder):
         if github_json(f"repos/{repository}/git/commits/{head}")["tree"]["sha"] != base_tree:
             continue
 
+        # GitHubのstatus=success絞り込みでは、成功済みのVerifyが落ちる場合がある。
+        # 同じ先端の対象ワークフローを取得して、最新の完了状態をこちらで判定する。
         result = github_json(
             f"repos/{repository}/actions/workflows/check.yml/runs",
             "-f",
@@ -111,12 +113,26 @@ def download_merged_coverage(repository, branch, sha, folder):
             "-f",
             "event=pull_request",
             "-f",
-            "status=success",
+            "per_page=100",
         )
-        for run in result["workflow_runs"]:
-            run_id = run["id"]
-            if download_artifact(repository, run_id, folder):
-                return True
+        latest = max(
+            (
+                run
+                for run in result["workflow_runs"]
+                if run.get("head_sha") == head
+                and run.get("event") == "pull_request"
+                and run.get("path") == ".github/workflows/check.yml"
+            ),
+            key=lambda run: run["id"],
+            default=None,
+        )
+        if (
+            latest is not None
+            and latest.get("status") == "completed"
+            and latest.get("conclusion") == "success"
+            and download_artifact(repository, latest["id"], folder)
+        ):
+            return True
     return False
 
 
