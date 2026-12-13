@@ -336,11 +336,11 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `応答 apis.access.rotate().access_token、応答 apis.access.rotate().client_id、応答 apis.access.rotate().client_secret、応答 apis.access.rotate().expires_in、応答 apis.access.rotate().refresh_after、状態 keys、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L397)<br>`応答 apis.access.token().access_token、応答 apis.access.token().client_id、応答 apis.access.token().client_secret、応答 apis.access.token().expires_in、応答 apis.access.token().refresh_after、状態 keys、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L397) | `issued_key` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L465) |
-| `応答 apis.access.key_assets()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `key_assets` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L547) |
-| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `keys` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L524) |
+| `応答 apis.access.key_assets()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `key_assets` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L555) |
+| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L21) | `keys` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L526) |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L123)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L127)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'✓ コピーしました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L459)<br>`'APIキーを失効しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L517) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L20) | `workspace` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L553) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/pages/consumer/keys.py#L20) | `workspace` | [components.credential_views.credentials_view](../../packages/frontend/src/web_app/components/credential_views.py#L535) |
 
 **関連する操作例**
 
@@ -1060,7 +1060,7 @@
 
 - 親画面　`#/members`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L17)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/member_profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L26)
 - 初期読込　[対象者のプロフィールを取得する。](../../packages/frontend/src/web_app/actions/profile.py#L19)
 
 **入力・API応答から表示まで**
@@ -1068,9 +1068,9 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L123)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L127)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L70)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L27) |
+| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L70)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L36) |
 | `'プロフィールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/profile.py#L42)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L70) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L89) |
 
 <a name="screen-members/create"></a>
 
@@ -1180,17 +1180,17 @@
 
 - メニュー　自分のプロフィール
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L17)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/profile.py) · [描画](../../packages/frontend/src/web_app/components/profile.py#L26)
 - 初期読込　[対象者のプロフィールを取得する。](../../packages/frontend/src/web_app/actions/profile.py#L19)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L123)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L127)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L71)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L70)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L27) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L123)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L127)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L90)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
+| `応答 apis.organization.profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26)<br>`応答 apis.organization.update_profile()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L34) | `member_profile` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L70)<br>[components.profile.view](../../packages/frontend/src/web_app/components/profile.py#L36) |
 | `'プロフィールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/profile.py#L42)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L70) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/profile.py#L26) | `profile_directory` | [components.profile.person_metadata](../../packages/frontend/src/web_app/components/profile.py#L89) |
 
 <a name="screen-projects"></a>
 
@@ -1342,12 +1342,13 @@
 | REQ-015/AC-01 | `/guide-reference/apply.html#REQ-015-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-016/AC-01 | `/guide-reference/apply.html#REQ-016-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-016/AC-02 | `/guide-reference/apply.html#REQ-016-AC-02`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
-| REQ-017/AC-01 | `/guide-reference/apply.html#REQ-017-AC-01`（条件別の試験） | [`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
+| REQ-017/AC-01 | `/guide-reference/apply.html#REQ-017-AC-01`（条件別の試験） | [`test_retry_inquiry_submission`](../../tests/e2e/browser/test_inquiry_retry.py)、[`test_home_chat_and_inquiry`](../../tests/e2e/browser/test_portal.py) |
 | REQ-018/AC-01 | `/guide-reference/credential.html#REQ-018-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-018/AC-02 | `/guide-reference/credential.html#REQ-018-AC-02`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-019/AC-01 | `/guide-reference/organization.html#REQ-019-AC-01`（条件別の試験） | [`test_consumer_project_directory`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-020/AC-01 | `/guide-reference/member.html#REQ-020-AC-01`（条件別の試験） | [`test_invite_email_and_profile_edits`](../../tests/e2e/browser/test_member_profile_console.py)、[`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
 | REQ-020/AC-02 | `/guide-reference/member.html#REQ-020-AC-02`（条件別の試験） | [`test_member_profile_management`](../../tests/e2e/browser/test_member_profile_console.py) |
+| REQ-020/AC-03 | `/guide-reference/member.html#REQ-020-AC-03`（条件別の試験） | [`test_profile_preview_keeps_edits`](../../tests/e2e/browser/test_member_profile_console.py) |
 | REQ-021/AC-01 | `/guide-reference/audit.html#REQ-021-AC-01`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-021/AC-02 | `/guide-reference/audit.html#REQ-021-AC-02`（条件別の試験） | [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-021/AC-03 | `/guide-reference/audit.html#REQ-021-AC-03`（条件別の試験） | [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py) |
@@ -1396,7 +1397,7 @@
 | REQ-034/AC-03 | `/guide-reference/apply.html#REQ-034-AC-03`（条件別の試験） | [`test_approved_scope_choices_follow_person_and_operation`](../../tests/e2e/browser/test_approved_scope_choices.py) |
 | REQ-034/AC-02 | `/guide-reference/apply.html#REQ-034-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-034/AC-04 | `/guide-reference/apply.html#REQ-034-AC-04`（条件別の試験） | [`test_application_summary_tracks_choices`](../../tests/e2e/browser/test_application_summary.py) |
-| REQ-035/AC-01 | `/guide-reference/apply.html#REQ-035-AC-01`（条件別の試験） | [`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
+| REQ-035/AC-01 | `/guide-reference/apply.html#REQ-035-AC-01`（条件別の試験） | [`test_retry_inquiry_submission`](../../tests/e2e/browser/test_inquiry_retry.py)、[`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
 | REQ-036/AC-01 | `/guide-reference/apply.html#REQ-036-AC-01`（条件別の試験） | [`test_close_result_banner_keeps_draft`](../../tests/e2e/browser/test_portal.py) |
 | REQ-037/AC-01 | `/guide-reference/credential.html#REQ-037-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-038/AC-01 | `/guide-reference/apply.html#REQ-038-AC-01`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |

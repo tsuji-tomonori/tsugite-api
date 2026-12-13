@@ -30,7 +30,7 @@ async def save(endpoint: str, revision: int) -> None:
     """変更したプロフィールを保存する。"""
     full_name = value("profile-full-name")
     if not full_name:
-        raise client.InputError("氏名を入力してください")
+        raise client.FieldError({"profile-full-name": "氏名を入力してください"})
     ctx["member_profile"] = await organization_api.update_profile(
         endpoint,
         {

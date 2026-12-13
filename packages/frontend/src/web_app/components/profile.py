@@ -7,11 +7,20 @@ from urllib.parse import unquote
 
 from actions.profile import load_profile, profile_endpoint, save
 from content.input_rules import input_rule
+from js import document
 from puepy import t
 from runtime.portal_ui import ctx, route
 
 from components.controls import btn, field
 from components.workspace_views import unit_paths
+
+
+def update_preview(event: Any) -> None:
+    """編集中の欄だけをプレビューに反映する。"""
+    target = event.target
+    document.getElementById(str(target.id) + "-preview").textContent = (
+        str(target.value).strip() or "未入力"
+    )
 
 
 def view() -> None:
@@ -25,18 +34,28 @@ def view() -> None:
         return
     with t.section(classes="box"):
         t.p("メールアドレス　" + (profile["email"] or "—"))
-        field(
-            "氏名",
-            "profile-full-name",
-            text=profile["full_name"] or "",
-            required=input_rule("profile-full-name"),
-        )
-        field(
-            "表示名",
-            "profile-display-name",
-            text=profile["display_name"] or "",
-            required=input_rule("profile-display-name"),
-        )
+        with t.div(classes="paired-layout"):
+            with t.div(on_input=update_preview):
+                field(
+                    "氏名",
+                    "profile-full-name",
+                    text=profile["full_name"] or "",
+                    required=input_rule("profile-full-name"),
+                )
+                field(
+                    "表示名",
+                    "profile-display-name",
+                    text=profile["display_name"] or "",
+                    required=input_rule("profile-display-name"),
+                )
+            with t.section(aria_label="プロフィールのプレビュー"):
+                t.h2("プレビュー")
+                with t.p():
+                    t.span("氏名　", classes="muted")
+                    t.strong(profile["full_name"] or "未入力", id="profile-full-name-preview")
+                with t.p():
+                    t.span("表示名　", classes="muted")
+                    t.span(profile["display_name"] or "未入力", id="profile-display-name-preview")
         with t.div(classes="btn-grouping"):
             btn("保存する", save, profile_endpoint(page), profile["revision"], intent="execute")
             btn("再読み込み", load_profile, page, intent="view")

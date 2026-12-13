@@ -321,3 +321,54 @@ def test_invite_email_and_profile_edits(portal_session: PortalSession) -> None:
         capture(user, "profile-edits", "管理者の編集結果を読み直した本人のプロフィール")
     finally:
         user.close()
+
+
+def test_profile_preview_keeps_edits(portal_session: PortalSession) -> None:
+    """本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。"""
+    api, page, capture = portal_session
+    open_portal(api, page, "利用チーム")
+    menu(page, "自分のプロフィール")
+    name = page.get_by_label("氏名（必須）", exact=True)
+    display = page.get_by_label("表示名（任意）", exact=True)
+    preview = page.get_by_role("region", name="プロフィールのプレビュー")
+    save = page.get_by_role("button", name="保存する", exact=True)
+    name.fill("山田 光")
+    display.fill("窓口担当")
+    expect(display).to_be_focused()
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        for mode in ("light", "dark"):
+            page.get_by_label("表示モード").select_option(mode)
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
+            expect(name).to_have_value("山田 光")
+            expect(display).to_have_value("窓口担当")
+            expect(preview.get_by_text("山田 光", exact=True)).to_be_visible()
+            expect(preview.get_by_text("窓口担当", exact=True)).to_be_visible()
+            field, panel = display.bounding_box(), preview.bounding_box()
+            assert field and panel
+            if width == 390:
+                assert panel["y"] >= field["y"] + field["height"]
+            else:
+                assert panel["x"] >= field["x"] + field["width"]
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture(page, "profile-preview", "保存前に氏名と表示名を確認する")
+    name.fill("　")
+    save.click()
+    expect(name).to_be_focused()
+    expect(name).to_have_attribute("aria-invalid", "true")
+    expect(name).to_have_attribute("aria-describedby", "profile-full-name-error")
+    expect(page.locator("#profile-full-name-error")).to_have_text("氏名を入力してください")
+    expect(display).to_have_value("窓口担当")
+    expect(preview.get_by_text("未入力", exact=True)).to_be_visible()
+    expect(preview.get_by_text("窓口担当", exact=True)).to_be_visible()
+    capture(page, "profile-name-error", "氏名の修正箇所と入力を保持した表示名")
+    name.fill("山田 光")
+    expect(page.locator("#profile-full-name-error")).to_have_count(0)
+    save.click()
+    expect(page.get_by_text("プロフィールを保存しました", exact=True)).to_be_visible()
+    expect(save).to_be_focused()
+    display.fill("入力中")
+    page.get_by_role("button", name="メッセージを閉じる").press("Enter")
+    expect(page.get_by_role("heading", name="自分のプロフィール", exact=True)).to_be_focused()
+    expect(display).to_have_value("入力中")
+    expect(preview.get_by_text("入力中", exact=True)).to_be_visible()
