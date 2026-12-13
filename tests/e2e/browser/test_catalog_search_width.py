@@ -34,8 +34,20 @@ def check_controls(page: Page, width: int, route: str) -> str:
     expect(table.locator("tbody tr")).to_have_count(12)
     expect(page.get_by_label("提供環境")).to_be_hidden()
     ratio = visible_table_ratio(table)
-    if route == "catalog":
+    if route == "catalog" or width == 390:
         assert ratio >= 0.70, f"[catalog-compact-results] {route} {width}px: {ratio:.3f}"
+    if route == "inventory":
+        heading = page.get_by_role("heading", name="提供するAPI", exact=True)
+        count = page.locator(".list-count h2")
+        register = page.get_by_role("button", name="APIを登録", exact=True)
+        title, total, start = (item.bounding_box() for item in (heading, count, register))
+        assert title and total and start and start["height"] >= 44
+        assert title["x"] + title["width"] <= total["x"] < total["x"] + total["width"] <= start["x"], (
+            "[inventory-title-controls] 見出し、件数と登録を重ねず左から表示する"
+        )
+        assert max(box["y"] for box in (title, total, start)) < min(
+            box["y"] + box["height"] for box in (title, total, start)
+        ), "[inventory-title-controls] 見出し、件数と登録を重ねず同じ行に表示する"
     return f"{route} {width}px: 検索欄 {field['width']:.1f}px、結果表の表示高さ {ratio:.2%}"
 
 
@@ -45,7 +57,7 @@ def test_catalog_search_width_after_filter(demo_url: str, request: pytest.Fixtur
 
 
 def test_inventory_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """提供一覧で狭幅に絞り込んだ後も、検索語と操作を同時に確認できる。"""
+    """提供一覧で検索語と登録を見失わず、390px幅では表が画面高の70%を保つ。"""
     verify_search_width(demo_url, request, "提供チーム", "提供するAPI", "inventory")
 
 
@@ -87,7 +99,7 @@ def verify_search_width(
                 "catalog-search-width",
                 page,
                 f"{route}-search-width-{width}",
-                f"{width}pxの{screen}で入力済み検索語と条件を確認",
+                f"{width}pxの{screen}で入力済み検索語と条件、一覧の表示領域を確認",
             )
             page.goto(f"{demo_url.rstrip('/')}/#/{route}")
         browser.close()

@@ -32,9 +32,15 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
     expanded = bool(ctx.pop("catalog_retry_filters", False))
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools inventory-tools" if inventory else "list-tools"):
         with t.div(classes="list-count"):
-            t.h2("API一覧" if unavailable else f"API一覧（{count}件）")
+            title = "API一覧" if unavailable else f"API一覧（{count}件）"
+            if inventory and not unavailable:
+                with t.h2(aria_label=title):
+                    t.span(title, classes="inventory-count-full")
+                    t.span(f"{count}件", classes="inventory-count-short", aria_hidden="true")
+            else:
+                t.h2(title)
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
         with t.form(on_submit=action(search), classes="catalog-search"):
             with t.div(classes="catalog-keyword"):
