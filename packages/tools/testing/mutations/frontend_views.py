@@ -94,6 +94,15 @@ MUTATIONS = (
         "apply-summary-current-target",
     ),
     Mutation(
+        "application-summary",
+        "利用申請を送信した後に自分の申請ではなくカタログを表示する",
+        "packages/frontend/src/web_app/actions/application.py",
+        'await go("mine")',
+        'await go("catalog")',
+        "tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection[desktop-light]",
+        "catalog-application-lands-on-mine",
+    ),
+    Mutation(
         "inventory-read-state",
         "提供一覧の取得失敗を通常の検索0件として表示する",
         "packages/frontend/src/web_app/components/catalog.py",
