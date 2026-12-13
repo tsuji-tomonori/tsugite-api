@@ -1169,34 +1169,34 @@
 | 公開商品には名称、説明、利用申請への入口、API操作と公開履歴を表示する。 | — | [test_product_detail_links_to_application](../../../packages/frontend/tests/test_required_product_views.py#L260) |
 | 承認済みの申請は商品・プロジェクト・理由と実行画面への入口を示す。 | — | [test_approved_request_links_to_client](../../../packages/frontend/tests/test_required_product_views.py#L276) |
 | 承認待ちの申請では取り下げが可能で、実行画面への入口を表示しない。 | — | [test_pending_request_can_be_withdrawn](../../../packages/frontend/tests/test_required_product_views.py#L289) |
-| API Docsは各操作の入力・成功応答・エラーとモデルを仕様どおり表示し、承認先で試行できる。 | — | [test_docs_match_openapi_operations](../../../packages/frontend/tests/test_required_product_views.py#L299) |
-| クライアントには承認商品と操作の選択肢があり、手動URL送信用の独立した入力欄もある。 | — | [test_console_shows_approved_operations_and_manual_url](../../../packages/frontend/tests/test_required_product_views.py#L331) |
-| 商品・環境・本人に対応する承認だけを抽出し、同じ申請先を重複して表示しない。 | — | [test_docs_offers_only_current_approved_environment](../../../packages/frontend/tests/test_required_product_views.py#L356) |
-| 本人用の承認は同じ商品とプロジェクトで本人に使える個人認証情報だけを選択肢にする。 | — | [test_docs_credential_choices_respect_grant](../../../packages/frontend/tests/test_required_product_views.py#L378) |
-| 一時停止している商品では実行ボタンを表示せず、直接URLを指定する別の操作は利用できる。 | — | [test_suspended_console_omits_execution](../../../packages/frontend/tests/test_required_product_views.py#L409) |
-| 提供者に届いた承認待ち申請に、申請時の規約、回答、段階ごとの判断と承認・却下を表示する。 | — | [test_incoming_pending_request_shows_review_evidence](../../../packages/frontend/tests/test_required_product_views.py#L418) |
-| 掲載停止の商品を申請画面で開くと利用申請を送信できない。 | — | [test_application_page_for_unlisted_product](../../../packages/frontend/tests/test_required_product_views.py#L454) |
-| プロジェクトに所属していない利用者は、個人ワークスペースで利用申請を始められる。 | — | [test_application_personal_workspace](../../../packages/frontend/tests/test_required_product_views.py#L462) |
-| 提供者が指定した環境で申請項目と承認段階を追加・削除すると、対応する一覧だけが更新される。 | 申請項目の追加と削除で回答欄の行数が変化する<br>承認段階の追加と削除で担当順の行数が変化する | [test_offer_editor_adds_and_removes_rows](../../../packages/frontend/tests/test_required_product_views.py#L510) |
-| 環境を切り替えると、その環境の利用条件を表示し、前の環境に固有の条件を隠す。 | — | [test_application_environment_switches_terms](../../../packages/frontend/tests/test_required_product_views.py#L542) |
-| 操作ごとの仕様は複数の本文形式、応答コード、説明と任意入力の例を表示する。 | — | [test_openapi_documents_response_media_and_input_examples](../../../packages/frontend/tests/test_required_product_views.py#L562) |
-| 仕様に複数の型を許した場合、配列内の型の選択肢を入力欄の案内で確認できる。 | — | [test_openapi_displays_union_array_types](../../../packages/frontend/tests/test_required_product_views.py#L599) |
-| APIクライアントでは、認証情報で許可した操作を選んだときだけ対応する実行欄を表示する。 | — | [test_console_changes_execution_by_selected_operation](../../../packages/frontend/tests/test_required_product_views.py#L612) |
-| カタログに一致する商品がないときは0件と明示して次の検索を案内する。 | — | [test_empty_catalog_offers_new_search](../../../packages/frontend/tests/test_required_product_views.py#L642) |
-| 提供一覧では公開済み商品と未掲載商品の状態を行ごとに区別できる。 | — | [test_provider_inventory_distinguishes_listing_status](../../../packages/frontend/tests/test_required_product_views.py#L651) |
-| 提供者の詳細画面に現在の掲載状態に合った公開操作と、既存の利用権を別々に示す。 | — | [test_provider_publication_buttons_follow_status](../../../packages/frontend/tests/test_required_product_views.py#L682) |
-| 許可された操作が限定された商品では、対象操作の入力と応答だけを実行できる。 | — | [test_operation_list_honors_user_scope](../../../packages/frontend/tests/test_required_product_views.py#L696) |
-| 未承認でも商品仕様の操作・本文形式・応答を閲覧でき、その操作の実行には承認を求める。 | — | [test_docs_show_multi_media_and_approval_requirement](../../../packages/frontend/tests/test_required_product_views.py#L716) |
-| 提供者の公開条件フォームは公開先なしと任意属性の値による限定公開を区別して表示する。 | 限定公開で公開先がない商品には属性値のチェックが付かない<br>社員に限定した商品では社員だけが登録済みの公開条件として選択される | [test_restricted_visibility_displays_selected_metadata_values](../../../packages/frontend/tests/test_required_product_views.py#L778) |
-| 公開審査の担当者には商品への入口を、管理者には承認順の編集欄を表示する。 | — | [test_publication_inbox_shows_assigned_reviews_and_admin_settings](../../../packages/frontend/tests/test_required_product_views.py#L818) |
-| 下書きの現在の担当者がガイドラインと責任者を確認し、申請に判断を記録できる。 | — | [test_publication_detail_shows_responsibility_and_current_reviewer](../../../packages/frontend/tests/test_required_product_views.py#L875) |
-| 同じ担当を含む三段階でも承認済み・承認待ち・未到達を申請順に表示する。 | — | [test_owner_sees_publication_progress](../../../packages/frontend/tests/test_required_product_views.py#L905) |
-| 同じ担当を含む経路の現在地、各段階の判断と申請の終了を区別できる。 | — | [test_applicant_sees_request_progress](../../../packages/frontend/tests/test_required_product_views.py#L933) |
-| 明示した例の値を保ち、例がないJSON本文では参照先の型と列挙値を使う。 | — | [test_request_body_example_uses_declared_values_and_nested_types](../../../packages/frontend/tests/test_required_product_views.py#L974) |
-| 個人ワークスペースの全環境が利用中・承認待ちなら詳細にも申請画面にも新規申請の入口を出さない。 | — | [test_existing_application_links](../../../packages/frontend/tests/test_required_product_views.py#L993) |
-| 応答例を閲覧できる公開操作だけに模擬実行を表示する。 | — | [test_mock_responses_require_publication](../../../packages/frontend/tests/test_required_product_views.py#L1019) |
-| 公開された操作のパスとクエリに明記された例だけを読み取り表示する。 | — | [test_parameter_examples_do_not_widen_public_spec](../../../packages/frontend/tests/test_required_product_views.py#L1035) |
-| 検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。 | — | [test_catalog_recommends_guides_and_distinguishes_empty_inventory](../../../packages/frontend/tests/test_required_product_views.py#L1087) |
+| API Docsは各操作の入力・成功応答・エラーとモデルを仕様どおり表示し、承認先で試行できる。 | — | [test_docs_match_openapi_operations](../../../packages/frontend/tests/test_required_product_views.py#L303) |
+| クライアントには承認商品と操作の選択肢があり、手動URL送信用の独立した入力欄もある。 | — | [test_console_shows_approved_operations_and_manual_url](../../../packages/frontend/tests/test_required_product_views.py#L335) |
+| 商品・環境・本人に対応する承認だけを抽出し、同じ申請先を重複して表示しない。 | — | [test_docs_offers_only_current_approved_environment](../../../packages/frontend/tests/test_required_product_views.py#L360) |
+| 本人用の承認は同じ商品とプロジェクトで本人に使える個人認証情報だけを選択肢にする。 | — | [test_docs_credential_choices_respect_grant](../../../packages/frontend/tests/test_required_product_views.py#L382) |
+| 一時停止している商品では実行ボタンを表示せず、直接URLを指定する別の操作は利用できる。 | — | [test_suspended_console_omits_execution](../../../packages/frontend/tests/test_required_product_views.py#L413) |
+| 提供者に届いた承認待ち申請に、申請時の規約、回答、段階ごとの判断と承認・却下を表示する。 | — | [test_incoming_pending_request_shows_review_evidence](../../../packages/frontend/tests/test_required_product_views.py#L422) |
+| 掲載停止の商品を申請画面で開くと利用申請を送信できない。 | — | [test_application_page_for_unlisted_product](../../../packages/frontend/tests/test_required_product_views.py#L458) |
+| プロジェクトに所属していない利用者は、個人ワークスペースで利用申請を始められる。 | — | [test_application_personal_workspace](../../../packages/frontend/tests/test_required_product_views.py#L466) |
+| 提供者が指定した環境で申請項目と承認段階を追加・削除すると、対応する一覧だけが更新される。 | 申請項目の追加と削除で回答欄の行数が変化する<br>承認段階の追加と削除で担当順の行数が変化する | [test_offer_editor_adds_and_removes_rows](../../../packages/frontend/tests/test_required_product_views.py#L514) |
+| 環境を切り替えると、その環境の利用条件を表示し、前の環境に固有の条件を隠す。 | — | [test_application_environment_switches_terms](../../../packages/frontend/tests/test_required_product_views.py#L546) |
+| 操作ごとの仕様は複数の本文形式、応答コード、説明と任意入力の例を表示する。 | — | [test_openapi_documents_response_media_and_input_examples](../../../packages/frontend/tests/test_required_product_views.py#L566) |
+| 仕様に複数の型を許した場合、配列内の型の選択肢を入力欄の案内で確認できる。 | — | [test_openapi_displays_union_array_types](../../../packages/frontend/tests/test_required_product_views.py#L603) |
+| APIクライアントでは、認証情報で許可した操作を選んだときだけ対応する実行欄を表示する。 | — | [test_console_changes_execution_by_selected_operation](../../../packages/frontend/tests/test_required_product_views.py#L616) |
+| カタログに一致する商品がないときは0件と明示して次の検索を案内する。 | — | [test_empty_catalog_offers_new_search](../../../packages/frontend/tests/test_required_product_views.py#L646) |
+| 提供一覧では公開済み商品と未掲載商品の状態を行ごとに区別できる。 | — | [test_provider_inventory_distinguishes_listing_status](../../../packages/frontend/tests/test_required_product_views.py#L655) |
+| 提供者の詳細画面に現在の掲載状態に合った公開操作と、既存の利用権を別々に示す。 | — | [test_provider_publication_buttons_follow_status](../../../packages/frontend/tests/test_required_product_views.py#L686) |
+| 許可された操作が限定された商品では、対象操作の入力と応答だけを実行できる。 | — | [test_operation_list_honors_user_scope](../../../packages/frontend/tests/test_required_product_views.py#L700) |
+| 未承認でも商品仕様の操作・本文形式・応答を閲覧でき、その操作の実行には承認を求める。 | — | [test_docs_show_multi_media_and_approval_requirement](../../../packages/frontend/tests/test_required_product_views.py#L720) |
+| 提供者の公開条件フォームは公開先なしと任意属性の値による限定公開を区別して表示する。 | 限定公開で公開先がない商品には属性値のチェックが付かない<br>社員に限定した商品では社員だけが登録済みの公開条件として選択される | [test_restricted_visibility_displays_selected_metadata_values](../../../packages/frontend/tests/test_required_product_views.py#L782) |
+| 公開審査の担当者には商品への入口を、管理者には承認順の編集欄を表示する。 | — | [test_publication_inbox_shows_assigned_reviews_and_admin_settings](../../../packages/frontend/tests/test_required_product_views.py#L822) |
+| 下書きの現在の担当者がガイドラインと責任者を確認し、申請に判断を記録できる。 | — | [test_publication_detail_shows_responsibility_and_current_reviewer](../../../packages/frontend/tests/test_required_product_views.py#L879) |
+| 同じ担当を含む三段階でも承認済み・承認待ち・未到達を申請順に表示する。 | — | [test_owner_sees_publication_progress](../../../packages/frontend/tests/test_required_product_views.py#L909) |
+| 同じ担当を含む経路の現在地、各段階の判断と申請の終了を区別できる。 | — | [test_applicant_sees_request_progress](../../../packages/frontend/tests/test_required_product_views.py#L937) |
+| 明示した例の値を保ち、例がないJSON本文では参照先の型と列挙値を使う。 | — | [test_request_body_example_uses_declared_values_and_nested_types](../../../packages/frontend/tests/test_required_product_views.py#L978) |
+| 個人ワークスペースの全環境が利用中・承認待ちなら詳細にも申請画面にも新規申請の入口を出さない。 | — | [test_existing_application_links](../../../packages/frontend/tests/test_required_product_views.py#L997) |
+| 応答例を閲覧できる公開操作だけに模擬実行を表示する。 | — | [test_mock_responses_require_publication](../../../packages/frontend/tests/test_required_product_views.py#L1023) |
+| 公開された操作のパスとクエリに明記された例だけを読み取り表示する。 | — | [test_parameter_examples_do_not_widen_public_spec](../../../packages/frontend/tests/test_required_product_views.py#L1039) |
+| 検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。 | — | [test_catalog_recommends_guides_and_distinguishes_empty_inventory](../../../packages/frontend/tests/test_required_product_views.py#L1091) |
 | 図を選択して条件と依存を変更し、再認証後の復元と中間段階の削除で誤った合流を作らない。 | — | [test_edit_restore_and_remove_review_node](../../../packages/frontend/tests/test_review_flow_editor.py#L14) |
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
 | 却下と取り下げの後に次回の分岐を図とテキストで示し、現在の進捗と分ける。 | — | [test_next_publication_flow_renders_graph](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |
@@ -1287,7 +1287,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（137項目）
+### ブラウザーE2E（140項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1349,6 +1349,7 @@
 | 運用担当が検証環境の実呼び出し1件と本番環境の0件を選んで照合する。 | — | [test_monthly_latency_view](../../../tests/e2e/browser/test_monthly_latency.py#L14) |
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
 | 担当が重なる並列審査も段階番号で区別し、未到達や承認済みを現在地に含めない。 | — | [test_applicant_identifies_parallel_review_stages](../../../tests/e2e/browser/test_parallel_request_progress.py#L12) |
+| 操作列が収まらない幅でも、商品・対象環境・審査状況は表の初期位置で読める。 | 幅320pxのダーク表示<br>幅390pxのライト表示 | [test_personal_request_keeps_title_and_status_readable](../../../tests/e2e/browser/test_personal_request_layout.py#L21) |
 | 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L37) |
 | デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
 | ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
@@ -1380,6 +1381,7 @@
 | 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L163) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
+| 本人の個人・プロジェクト申請だけに操作を出し、別の申請者の審査状況は読める。 | — | [test_only_applicant_sees_withdrawal](../../../tests/e2e/browser/test_request_withdraw_owner.py#L12) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L58) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L101) |
 | 利用者が商品画面で旧版と新版の版番号、追加された操作と提供者の説明を確認できる。 | — | [test_release_history](../../../tests/e2e/browser/test_requirement_flows.py#L140) |
@@ -1418,6 +1420,7 @@
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L247) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
 | 提供者が旧版の終了を予約し、利用者が通知から新版の利用を申請できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L14) |
+| 古い状態から取り下げても、先に確定した承認と判断理由を実画面に表示する。 | — | [test_withdraw_conflict_reloads_latest_request](../../../tests/e2e/browser/test_withdraw_conflict.py#L14) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L33) |
 | finance の利用者には所属先が1件だけ表示され、未所属の詳細URLを開いても情報は表示されない | — | [test_consumer_project_directory](../../../tests/e2e/browser/test_workspace_console.py#L218) |
 | 管理画面で部署を移管して子部署を引き継ぎ、未使用の子部署を削除できる。 | — | [test_retire_workspace_units](../../../tests/e2e/browser/test_workspace_console.py#L243) |

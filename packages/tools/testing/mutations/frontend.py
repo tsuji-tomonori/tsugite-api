@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "request-own-withdrawal",
+        "所属先の別の申請者にも取り下げを表示する",
+        "packages/frontend/src/web_app/components/requests.py",
+        'acts = ("withdraw",) if is_applicant and row["status"] == "pending" else ()',
+        'acts = ("withdraw",) if row["status"] == "pending" else ()',
+        "tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal",
+        "withdraw-own-only",
+    ),
+    Mutation(
         "credential-timeline",
         "時間軸を入力中に更新せず確定まで以前の時間を表示する",
         "packages/frontend/src/web_app/components/credential_views.py",
@@ -38,6 +47,24 @@ MUTATIONS = (
         'href="#/tasks",',
         "tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status[desktop-light]",
         "inquiry-receipt-link",
+    ),
+    Mutation(
+        "request-progress-layout",
+        "狭幅で申請の商品名・対象環境・状態の列幅を確保しない",
+        "packages/frontend/src/web_app/components/requests.py",
+        'with t.div(classes="my-request-tables"):',
+        'with t.div(classes="my-request-tables-inactive"):',
+        "tests/e2e/browser/test_personal_request_layout.py::test_personal_request_keeps_title_and_status_readable[320-dark]",
+        "my-request-title-readable",
+    ),
+    Mutation(
+        "application-withdraw-conflict",
+        "競合した取り下げのあとに申請一覧を再取得しない",
+        "packages/frontend/src/web_app/actions/requests.py",
+        '        await load()\n        ctx.update(message="別の操作が先に確定',
+        '        ctx.update(message="別の操作が先に確定',
+        "tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_reloads_latest_request",
+        "withdraw-race-latest",
     ),
     Mutation(
         "portal-theme",

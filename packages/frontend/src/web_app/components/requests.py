@@ -31,19 +31,19 @@ def personal_requests() -> None:
     shared: list[dict[str, Any]] = []
     for row in ctx["rows"]:
         (own if (row.get("applicant") or row.get("subject")) == subject else shared).append(row)
-    rights_page(False, own)
-    if shared:
-        with t.details(classes="box"):
-            t.summary(f"所属プロジェクトの申請・利用権（{len(shared)}件）")
-            rights_page(False, shared)
+    with t.div(classes="my-request-tables"):
+        rights_page(False, own, subject=subject)
+        if shared:
+            with t.details(classes="box"):
+                t.summary(f"所属プロジェクトの申請・利用権（{len(shared)}件）")
+                rights_page(False, shared, subject=subject)
 
 
-def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
+def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | None = None) -> None:
     """申請の向きに応じて状態と判断欄を描画する。"""
     if not rows:
         t.p("申請はありません。", classes="muted")
         return
-    subject = (ctx.get("me") or {}).get("subject")
     if incoming:
         rows = sorted(rows, key=lambda row: row["status"] != "pending")
         t.p(
@@ -59,6 +59,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
         else ("API", "プロジェクト・環境", "ステータス", "申請内容", "操作"),
     ):
         for row in rows:
+            is_applicant = bool(subject and (row.get("applicant") or row.get("subject")) == subject)
             with t.tr():
                 t.th(row.get("asset_name") or row["asset_id"], scope="row")
                 context = f"{row['project']} · {LABEL[row['environment']]}"
@@ -100,14 +101,13 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                     if row.get("decision_reason"):
                         t.p("判断理由　" + row["decision_reason"], classes="decision")
                 with t.td():
-                    acts = (
-                        {
+                    if incoming:
+                        acts = {
                             "pending": ("approve", "reject"),
                             "approved": ("revoke",),
-                        }
-                        if incoming
-                        else {"pending": ("withdraw",)}
-                    ).get(row["status"], ())
+                        }.get(row["status"], ())
+                    else:
+                        acts = ("withdraw",) if is_applicant and row["status"] == "pending" else ()
                     if acts:
                         label = REQUEST_ACTIONS[acts[0]].reason
                         field(
@@ -127,12 +127,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]]) -> None:
                             for op in acts:
                                 if op != "approve":
                                     btn(REQUEST_ACTIONS[op].button, decide, row, op, intent="danger")
-                    if (
-                        not incoming
-                        and row["status"] == "rejected"
-                        and subject
-                        and (row.get("applicant") or row.get("subject")) == subject
-                    ):
+                    if not incoming and is_applicant and row["status"] == "rejected":
                         t.a(
                             "内容を修正して再申請",
                             href="#/apply/" + row["asset_id"] + "?" + urlencode({"reapply": row["id"]}),
