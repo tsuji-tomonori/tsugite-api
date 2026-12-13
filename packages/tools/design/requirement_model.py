@@ -5522,7 +5522,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。提供一覧に0件を表示するとき、未登録と検索結果に該当がない場合を区別する。カタログと提供一覧の一時的な読込失敗では直前の行・件数を隠し、URLと検索条件を保って再取得できるようにする。""",
+                r"""検索欄を常時表示し、Enterで検索する。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。公開カタログから商品を選ぶと、広幅では同じ条件で取り直した検索結果を左、選択中の詳細を右に表示する。狭幅・共有URLでは詳細だけを表示する。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。提供一覧に0件を表示するとき、未登録と検索結果に該当がない場合を区別する。カタログと提供一覧の一時的な読込失敗では直前の行・件数を隠し、URLと検索条件を保って再取得できるようにする。""",
                 (
                     Observation(
                         "実装検証",
@@ -5533,6 +5533,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         ("test_catalog_detail_restores_list_position", "test_mobile_catalog_comparison"),
                         r"""表示のみ：キーボードで商品詳細を開き、一覧リンクとブラウザーの戻る操作で復帰する。共有URLを直接開いた場合と別の一覧には復元しない。狭幅比較の横位置も、同じ行とフォーカスに戻るときに照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_detail_keeps_current_results",),
+                        r"""表示のみ：広幅で現在の一覧と詳細の位置・選択を照合し、掲載停止した商品を隣に残さない。狭幅・共有URL・一覧の一時障害では詳細だけを表示する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -5562,6 +5567,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
 - 受入テスト `tests/e2e/browser/test_catalog_return.py::test_catalog_detail_restores_list_position` / `catalog-return-1440.png` / `catalog-return-390.png` / `inventory-return-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_detail_side.py::test_catalog_detail_keeps_current_results` / `catalog-detail-desktop.png` / `catalog-detail-mobile.png`
 - 受入テスト `tests/e2e/browser/test_provider_inventory_states.py::test_provider_inventory_states` / `inventory-first-registration.png` / `inventory-read-failed.png` / `inventory-retry-matched-none.png`
 - 受入テスト `tests/e2e/browser/test_catalog_read_states.py::test_catalog_retries_read_with_the_same_filters` / `catalog-read-failed.png` / `catalog-read-recovered.png`　必須条件 `desktop-light` `mobile-dark`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
@@ -5574,6 +5580,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-13 AC-02 規則変更なし：提供一覧の登録を見出しと同じ行に残し、390px幅で一覧が画面高の70%以上を占めることを実測する。
 
 - 2026-12-13 AC-02 規則変更なし：近い別タグと別環境の商品を同時に用意し、条件欄を閉じたあとも三条件の完全一致と先頭ページを実画面で検証する。
+
+- 2026-12-13 AC-02 規則変更なし：広幅の詳細に現在も表示できる検索結果を並べ、選択した行へ復帰する。公開・閲覧の判定は既存のAPIと同じ。
 
 - 2026-12-13 AC-02 規則変更なし：用途・環境を絞り込んだ後も、320pxと390pxのキーワード欄を読み直せることを検証する。
 

@@ -203,6 +203,24 @@ def detail_page() -> None:
         t.p("APIを読み込み中…")
         return
     page_heading(a["name"])
+    if not (rows := ctx.get("catalog_detail_rows")):
+        detail_body(a)
+        return
+    with t.div(classes="paired-layout catalog-detail-layout"):
+        with t.nav(classes="paired-list box", aria_label="検索結果"):
+            t.h2("検索結果")
+            for row in rows:
+                t.a(
+                    row["name"],
+                    href="#/api/" + row["id"],
+                    **({"aria_current": "page"} if row["id"] == a["id"] else {}),
+                )
+        with t.div(classes="catalog-detail-main"):
+            detail_body(a)
+
+
+def detail_body(a: dict[str, Any]) -> None:
+    """選択中の商品に対する既存の操作と詳細を表示する。"""
     asset_description(a["summary"])
     if a.get("tags"):
         t.p("タグ　" + "、".join(a["tags"]))

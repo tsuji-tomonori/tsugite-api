@@ -10,9 +10,10 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from js import window
-from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, value
+from routing.portal_navigation import go, load, set_catalog_location
+from runtime.portal_ui import ctx, route, value
 
+from actions.catalog import catalog_parameters
 from actions.decision_confirmation import confirmed_reason
 
 
@@ -74,6 +75,7 @@ async def review_publication(
 async def load_listing(page: str) -> None:
     """詳細・権限・利用申請を読み込む。"""
     ctx["detail"] = None
+    ctx.pop("catalog_detail_rows", None)
     asset = await products_api.asset(page.split("/", 1)[1])
     ctx["keys"] = await access_api.keys()
     if asset["owner"] in ctx["me"]["owners"]:
@@ -85,3 +87,25 @@ async def load_listing(page: str) -> None:
         ctx["publication_policy"] = await products_api.publication_policy()
     ctx["rights"] = await access_api.asset_requests(asset["id"])
     ctx["detail"] = asset
+    if page.startswith("api/") and (origin := ctx.get("catalog_detail_origin")):
+        await load_catalog_detail_rows(page, origin)
+
+
+async def load_catalog_detail_rows(page: str, origin: str) -> None:
+    """詳細の横に置く検索結果も現在の閲覧権限で取得し直す。"""
+    subject = ctx["me"]["subject"]
+    state: dict[str, Any] = {}
+    set_catalog_location(state, origin)
+    try:
+        result = await products_api.catalog(catalog_parameters("catalog", state))
+    except client.ResponseError as error:
+        if error.status == 401:
+            raise
+        return
+    if route() != page or subject != (ctx.get("me") or {}).get("subject"):
+        return
+    if result["page"] != state["page"] or not any(
+        row["id"] == page.split("/", 1)[1] for row in result["items"]
+    ):
+        return
+    ctx["catalog_detail_rows"] = [{"id": row["id"], "name": row["name"]} for row in result["items"]]

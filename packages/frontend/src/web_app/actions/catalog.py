@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from apis import access, client
 from apis import products as products_api
 from js import document, window
@@ -50,15 +52,8 @@ async def retry_catalog() -> None:
 
 async def load_catalog(page: str) -> None:
     """条件と閲覧権限に合う商品を取得する。"""
-    params = {"inventory": str(page == "inventory").lower(), "page": ctx["page"], "q": ctx["query"]}
-    if ctx.get("size") in (24, 48):
-        params["size"] = ctx["size"]
-    if ctx["env"]:
-        params["environment"] = ctx["env"]
-    if ctx["tag"]:
-        params["tag"] = ctx["tag"]
     try:
-        result = await products_api.catalog(params)
+        result = await products_api.catalog(catalog_parameters(page, ctx))
         statuses: dict[str, set[str]] = {}
         if "statuses" in result:
             statuses = {key: set(values) for key, values in result["statuses"].items()}
@@ -80,3 +75,15 @@ async def load_catalog(page: str) -> None:
         page=result["page"],
         size=result["page_size"],
     )
+
+
+def catalog_parameters(page: str, state: dict[str, Any]) -> dict[str, Any]:
+    """カタログと詳細の一覧を同じ検索条件で取得する。"""
+    params = {"inventory": str(page == "inventory").lower(), "page": state["page"], "q": state["query"]}
+    if state.get("size") in (24, 48):
+        params["size"] = state["size"]
+    if state["env"]:
+        params["environment"] = state["env"]
+    if state["tag"]:
+        params["tag"] = state["tag"]
+    return params

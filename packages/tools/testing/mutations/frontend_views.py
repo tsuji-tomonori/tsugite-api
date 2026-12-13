@@ -7,7 +7,7 @@ MUTATIONS = (
         "catalog-exact-tag",
         "カタログの条件からタグだけを外す",
         "packages/frontend/src/web_app/actions/catalog.py",
-        '    if ctx["tag"]:\n        params["tag"] = ctx["tag"]',
+        '    if state["tag"]:\n        params["tag"] = state["tag"]',
         "",
         "tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment[mobile-dark]",
         "catalog-exact-tag-sent",
