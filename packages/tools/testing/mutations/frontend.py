@@ -869,6 +869,15 @@ MUTATIONS = (
     ),
     Mutation(
         "catalog-detail-side",
+        "比較一覧を隠したとき、戻るリンクにフォーカスを移さない",
+        "packages/frontend/public/portal-ux.js",
+        "    back?.focus({preventScroll: true});",
+        "    back?.blur();",
+        "tests/e2e/browser/test_catalog_detail_width_focus.py::test_resize_keeps_keyboard_position",
+        "catalog-responsive-focus",
+    ),
+    Mutation(
+        "catalog-detail-side",
         "詳細の横から検索結果を取り除く",
         "packages/frontend/src/web_app/actions/listing_data.py",
         "        asyncio.create_task(load_catalog_detail_rows(page, origin, asset))",

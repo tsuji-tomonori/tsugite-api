@@ -1287,7 +1287,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（136項目）
+### ブラウザーE2E（137項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1307,6 +1307,7 @@
 | 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L68) |
 | 補助一覧より先に詳細を操作でき、遅い応答を別画面へ表示しない。 | スマートフォン幅で応答を待たず一覧に戻る<br>通常幅で応答を待たず一覧に戻る<br>通常幅で補助一覧が後から表示されても操作対象を保つ<br>通常幅で遅れて認証期限切れが返ると再ログインを示す | [test_catalog_detail_does_not_wait_for_results](../../../tests/e2e/browser/test_catalog_detail_delay.py#L43) |
 | 広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。 | — | [test_catalog_detail_keeps_current_results](../../../tests/e2e/browser/test_catalog_detail_side.py#L17) |
+| 幅切替で消える検索結果にフォーカスがある場合だけ、詳細の戻るリンクに移す。 | — | [test_resize_keeps_keyboard_position](../../../tests/e2e/browser/test_catalog_detail_width_focus.py#L14) |
 | 二ページ目で条件を選び、パネルを閉じても保持し、完全一致する一件を先頭に表示する。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_catalog_exact_tag_with_keyword_and_environment](../../../tests/e2e/browser/test_catalog_filter_combination.py#L62) |
 | 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_catalog_guide_layout.py#L15) |
 | 12件から24件に切替え、2ページ目で48件を選ぶと同じ全件数の先頭に戻る。 | スマートフォン幅の暗色で表示件数を検証する<br>デスクトップ幅の明色で表示件数を検証する | [test_catalog_selects_48_and_resets_page](../../../tests/e2e/browser/test_catalog_page_sizes.py#L35) |

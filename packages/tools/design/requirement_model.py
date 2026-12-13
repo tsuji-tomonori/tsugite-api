@@ -5542,7 +5542,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""検索欄を常時表示し、Enterで検索する。商品を選んで元の一覧を離れた場合、実行待ちの検索は移動先のURLを変更しない。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。公開カタログから商品を選ぶと、広幅では同じ条件で取り直した検索結果を左、選択中の詳細を右に表示する。狭幅・共有URLでは詳細だけを表示する。詳細と戻る操作は比較用の検索応答を待たずに利用でき、遅れて届いた応答は元の詳細にだけ反映する。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。提供一覧に0件を表示するとき、未登録と検索結果に該当がない場合を区別する。カタログと提供一覧の一時的な読込失敗では直前の行・件数を隠し、URLと検索条件を保って再取得できるようにする。""",
+                r"""検索欄を常時表示し、Enterで検索する。商品を選んで元の一覧を離れた場合、実行待ちの検索は移動先のURLを変更しない。用途・タグ・利用状態・更新日を比較し、提供元・環境を展開できる。1ページは12件を初期値とし、24件、48件も選べる。公開カタログから商品を選ぶと、広幅では同じ条件で取り直した検索結果を左、選択中の詳細を右に表示する。狭幅・共有URLでは詳細だけを表示する。幅が狭まり比較一覧が隠れるとき、そこで操作していた場合に限り元一覧への戻りリンクへフォーカスを移す。詳細と戻る操作は比較用の検索応答を待たずに利用でき、遅れて届いた応答は元の詳細にだけ反映する。カタログや提供一覧の行から商品詳細を開いて元の一覧へ戻ると、検索条件とページを維持する。対象の行がまだ表示される場合は、条件欄の開閉を保ち、その行の位置とフォーカス、比較表の横スクロール位置を復元する。共有URLで詳細を直接開いた場合や別の一覧へ移った場合は元の位置とフォーカスを当てはめない。復元用の情報は、開いているページのメモリにだけ保持する。提供一覧に0件を表示するとき、未登録と検索結果に該当がない場合を区別する。カタログと提供一覧の一時的な読込失敗では直前の行・件数を隠し、URLと検索条件を保って再取得できるようにする。""",
                 (
                     Observation(
                         "実装検証",
@@ -5567,6 +5567,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         ("test_catalog_detail_keeps_current_results",),
                         r"""表示のみ：広幅で現在の一覧と詳細の位置・選択を照合し、掲載停止した商品を隣に残さない。狭幅・共有URL・一覧の一時障害では詳細だけを表示する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_resize_keeps_keyboard_position",),
+                        r"""表示のみ：画面幅をまたいでも見える操作にフォーカスを残し、既に別の操作にいる場合は移さない。""",
                     ),
                     Observation(
                         "実装検証",
@@ -5604,6 +5609,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_search_navigation.py::test_queued_search_does_not_retarget_detail` / `catalog-search-race-detail.png`
 - 受入テスト `tests/e2e/browser/test_catalog_return.py::test_catalog_detail_restores_list_position` / `catalog-return-1440.png` / `catalog-return-390.png` / `inventory-return-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_detail_side.py::test_catalog_detail_keeps_current_results` / `catalog-detail-desktop.png` / `catalog-detail-mobile.png`
+- 受入テスト `tests/e2e/browser/test_catalog_detail_width_focus.py::test_resize_keeps_keyboard_position` / `catalog-focus-wide.png` / `catalog-focus-narrow.png`
 - 受入テスト `tests/e2e/browser/test_catalog_detail_delay.py::test_catalog_detail_does_not_wait_for_results` / `detail-before-results.png` / `detail-outcome.png`　必須条件 `mobile-leave` `desktop-leave` `desktop-show` `desktop-expire`
 - 受入テスト `tests/e2e/browser/test_provider_inventory_states.py::test_provider_inventory_states` / `inventory-first-registration.png` / `inventory-read-failed.png` / `inventory-retry-matched-none.png`
 - 受入テスト `tests/e2e/browser/test_catalog_read_states.py::test_catalog_retries_read_with_the_same_filters` / `catalog-read-failed.png` / `catalog-read-recovered.png`　必須条件 `desktop-light` `mobile-dark`
@@ -5613,6 +5619,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-02 規則変更なし：幅の変更で比較一覧が隠れるときだけ戻るリンクにフォーカスを移し、商品と操作位置を保つ。
 
 - 2026-12-13 AC-02 規則変更なし：初期12件、24件、48件の表示と、途中のページで件数を変えた際に先頭へ戻ることを実ブラウザーで測る。
 
