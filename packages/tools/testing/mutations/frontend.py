@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "credential-timeline",
+        "時間軸を入力中に更新せず確定まで以前の時間を表示する",
+        "packages/frontend/src/web_app/components/credential_views.py",
+        "on_input=lambda _event: update_timeline(current_limit())",
+        "on_change=lambda _event: update_timeline(current_limit())",
+        "tests/e2e/browser/test_credential_timeline.py::test_bearer_validity_timeline[desktop-light]",
+        "token-timeline-live-input",
+    ),
+    Mutation(
+        "credential-timeline",
+        "対象APIの変更で上限を超えた以前の時間軸を表示したままにする",
+        "packages/frontend/src/web_app/components/credential_views.py",
+        "        update_timeline(maximum)",
+        "        pass",
+        "tests/e2e/browser/test_credential_timeline.py::test_bearer_validity_timeline[desktop-light]",
+        "token-timeline-scope-cap",
+    ),
+    Mutation(
         "inquiry-list",
         "自分の問い合わせの確認待ちを完了と表示する",
         "packages/frontend/src/web_app/components/inquiries.py",
