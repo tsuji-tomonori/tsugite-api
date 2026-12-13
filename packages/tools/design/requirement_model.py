@@ -4897,16 +4897,23 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_applicant_identifies_parallel_review_stages",),
                         r"""表示のみ：同じ担当が並列に審査する場合も、現在の段階番号と担当、未到達と完了の違いを広幅・390pxの実画面で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_application_preserves_selection",),
+                        r"""業務画面：カタログで指定した商品を申請し、送信後の一覧で同じ申請の状態と最初の担当を確認する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png`
-- 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`""",
+- 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
+- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-1440-light.png` / `after-1440-dark.png` / `after-390-light.png` / `after-390-dark.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：カタログ起点で選んだ商品の送信後に現在の担当を確かめる試験を追加する。
 - 2026-12-12 AC-01 規則変更なし：同じ承認担当が並列に審査するときも、現在地の段階番号を表示し、未到達と完了を実画面で照合する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-10 AC-01 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
@@ -5239,6 +5246,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_user_flow", "test_application_status_by_target"),
                         r"""個人ワークスペースと申請画面での入力を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_application_preserves_selection",),
+                        r"""業務画面：カタログで比較した商品に対して、選んだ申請対象・環境だけを連打でも一件保存する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5263,6 +5275,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_application_summary_labels.py::test_application_summary_does_not_infer_a_reviewer`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
+- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `before-1440-light.png` / `before-1440-dark.png` / `before-390-light.png` / `before-390-dark.png` / `after-1440-light.png` / `after-1440-dark.png` / `after-390-light.png` / `after-390-dark.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_products.py::test_personal_workspace_solicits_and_uses_a_single_api`""",
@@ -5270,6 +5283,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-13 AC-02 規則変更なし：カタログから選んだ商品・対象・環境が連打でも一件だけ保存されることを実画面で確かめる。
 - 2026-12-12 AC-04 規則変更なし：商品・対象・環境と既存設定による承認経路を送信前に確認できるようにする。送信や審査の規則は従来どおりとする。
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
