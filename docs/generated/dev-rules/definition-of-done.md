@@ -930,8 +930,8 @@
 | 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |
 | 検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。 | — | [test_superseded_suggestions](../../../packages/frontend/tests/test_header_search.py#L10) |
 | 両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。 | — | [test_suggestions_show_ranked_links_and_handle_failure](../../../packages/frontend/tests/test_header_search.py#L32) |
-| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L73) |
-| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L111) |
+| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L90) |
+| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L130) |
 | 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L23) |
 | パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L48) |
 | 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L75) |
@@ -1286,7 +1286,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（132項目）
+### ブラウザーE2E（133項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1318,6 +1318,7 @@
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
 | 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
+| 商品が遅くてもガイドを選べ、後から結果が届いてもフォーカスを失わない。 | 狭幅の暗色でガイドを先に開ける<br>通常幅の明色で商品を後から挿入する<br>商品取得の失敗を案内してガイドを残す | [test_header_guide_does_not_wait_for_catalog](../../../tests/e2e/browser/test_header_guide_independent.py#L49) |
 | 旧応答より先に画面を出し、新しい商品・手順各4件と操作を旧応答の後も保つ。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_header_keeps_latest_suggestions](../../../tests/e2e/browser/test_header_search_race.py#L43) |
 | 自分の一覧から同じ受付番号の回答をキー操作で開いて完了でき、他の利用者には表示しない。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_own_inquiry_receipt_status](../../../tests/e2e/browser/test_inquiry_receipt_status.py#L33) |
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |

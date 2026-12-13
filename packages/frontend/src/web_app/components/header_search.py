@@ -60,10 +60,12 @@ class Suggestions:
         screens = self.matching_screens(query)
         for title, path in screens:
             self.link(panel, "画面", title, "#/" + path)
-        if screens:
-            panel.hidden = False
         allowed = (ctx.get("me") or {}).get("allowed_screens", ())
         guides = search(query)[:LIMIT] if "guide/" in allowed else []
+        for guide in guides:
+            self.link(panel, "マニュアル", guide.title, "#/guide/" + guide.id)
+        if screens or guides:
+            panel.hidden = False
         message = ""
         try:
             result = await products.catalog({"q": query, "page": 1})
@@ -73,10 +75,9 @@ class Suggestions:
             message = "API候補を取得できませんでした。"
         if revision != self.revision or not field.isConnected:
             return
+        first_guide = panel.querySelector("a[href^='#/guide/']") if rows else None
         for row in rows:
-            self.link(panel, "API", row["name"], "#/api/" + row["id"])
-        for guide in guides:
-            self.link(panel, "マニュアル", guide.title, "#/guide/" + guide.id)
+            self.link(panel, "API", row["name"], "#/api/" + row["id"], before=first_guide)
         if not screens and not rows and not guides and not message:
             message = "候補が見つかりませんでした。"
         if message:
@@ -86,14 +87,17 @@ class Suggestions:
         panel.hidden = False
 
     @staticmethod
-    def link(panel: Any, kind: str, title: str, href: str) -> None:
+    def link(panel: Any, kind: str, title: str, href: str, *, before: Any = None) -> None:
         """候補の種類と題名をリンクとして追加する。"""
         link = document.createElement("a")
         link.href = href
         label = document.createElement("small")
         label.textContent = kind
         link.append(label, title)
-        panel.appendChild(link)
+        if not before:
+            panel.appendChild(link)
+        else:
+            panel.insertBefore(link, before)
 
     def blur(self, event: Any) -> None:
         """検索欄と候補の外へ移ったら閉じる。"""

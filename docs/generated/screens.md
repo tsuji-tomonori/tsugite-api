@@ -1558,7 +1558,7 @@
 | REQ-092/AC-01 | `/guide-reference/edit.html#REQ-092-AC-01`（条件別の試験） | [`test_editor_keeps_input_on_error_and_session_expiry`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-092/AC-02 | `/guide-reference/edit.html#REQ-092-AC-02`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-092/AC-03 | `/guide-reference/edit.html#REQ-092-AC-03`（条件別の試験） | [`test_provider_reviews_impact_before_saving`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-093/AC-01 | `/guide-reference/apply.html#REQ-093-AC-01`（条件別の試験） | [`test_header_keeps_latest_suggestions`](../../tests/e2e/browser/test_header_search_race.py)、[`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
+| REQ-093/AC-01 | `/guide-reference/apply.html#REQ-093-AC-01`（条件別の試験） | [`test_header_guide_does_not_wait_for_catalog`](../../tests/e2e/browser/test_header_guide_independent.py)、[`test_header_keeps_latest_suggestions`](../../tests/e2e/browser/test_header_search_race.py)、[`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
 | REQ-093/AC-02 | `/guide-reference/apply.html#REQ-093-AC-02`（条件別の試験） | [`test_header_keeps_latest_suggestions`](../../tests/e2e/browser/test_header_search_race.py)、[`test_header_search_suggestions`](../../tests/e2e/browser/test_portal.py) |
 | REQ-094/AC-01 | `/guide-reference/status.html#REQ-094-AC-01`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-02 | `/guide-reference/status.html#REQ-094-AC-02`（条件別の試験） | [`test_personal_review_board`](../../tests/e2e/browser/test_personal_review_board.py) |

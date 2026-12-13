@@ -3871,7 +3871,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         conditions=(
             Policy(
                 "AC-01",
-                r"""ヘッダーに2文字以上入力すると、閲覧可能な商品とガイド記事をそれぞれハイブリッド検索し、種類と題名を各4件まで表示する。クリックまたは上下キーとEnterで詳細を開ける。入力欄でEnterを押すとカタログで商品と関連する記事を確認できる。後から届いた古い検索結果は表示しない。""",
+                r"""ヘッダーに2文字以上入力すると、閲覧可能な商品とガイド記事をそれぞれハイブリッド検索し、種類と題名を各4件まで表示する。ガイドは商品検索の応答を待たずに表示する。後から商品を画面とガイドの間に加えるときも選択中のガイドにフォーカスを残す。クリックまたは上下キーとEnterで詳細を開ける。入力欄でEnterを押すとカタログで商品と関連する記事を確認できる。後から届いた古い検索結果は表示しない。""",
                 (
                     Observation(
                         "実装検証",
@@ -3879,8 +3879,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_header_search_suggestions",
                             "test_superseded_suggestions",
                             "test_header_keeps_latest_suggestions",
+                            "test_header_guide_does_not_wait_for_catalog",
                         ),
-                        r"""表示のみ：ブラウザー上の候補と遷移先、入力の変更後に応答が到着した場合を確認する。""",
+                        r"""表示のみ：ブラウザー上の候補と遷移先、遅い商品検索によらないガイドの選択とフォーカス、入力変更後の旧応答を確認する。""",
                     ),
                 ),
             ),
@@ -3902,6 +3903,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_superseded_suggestions`
+- 受入テスト `tests/e2e/browser/test_header_guide_independent.py::test_header_guide_does_not_wait_for_catalog` / `guide-before.png` / `guide-after.png`　必須条件 `mobile-dark` `desktop-light` `desktop-unavailable`
 - 受入テスト `tests/e2e/browser/test_header_search_race.py::test_header_keeps_latest_suggestions` / `header-local.png` / `header-new.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `screen-shortcut.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_screen_shortcuts`""",
@@ -3909,6 +3911,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：遅れて届いた応答の検証でも、現在の候補に旧結果が入らないことを確かめる。商品候補の挿入先は応答時の候補一覧から取得する。
+- 2026-12-13 AC-01 規則変更なし：ローカルのガイドは商品検索を待たずに表示し、合流時にフォーカスを維持する。権限と検索結果の上限は変えない。
 - 2026-12-13 AC-01 規則変更なし：二つの検索への応答を逆順に返し、新しい候補だけが残ることを狭幅と通常幅の実画面で照合する。
 - 2026-12-13 AC-02 規則変更なし：商品応答の到着前に、画面候補を表示することを確認する。
 
