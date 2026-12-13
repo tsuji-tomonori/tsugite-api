@@ -1440,6 +1440,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-07 規則変更なし：狭いカタログの表内スクロールを加え、業務目的の照合対象が98要件・258受入条件と一致することを検査する。
+
 - 2026-12-13 AC-07 規則変更なし：ポータルの業務範囲外の要件を除き、業務目的の照合対象を98要件・257受入条件に更新した。
 - 2026-12-12 AC-07 規則変更なし：REQ-034 AC-04の申請要約を加え、業務目的の照合対象を99要件・258受入条件に更新した。
 - 2026-12-12 AC-07 規則変更なし：REQ-067 AC-02の表示検証を加え、業務目的の照合対象を99要件・257受入条件に更新した。
@@ -2127,6 +2129,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-01 規則変更なし：狭いカタログの表示条件を実装適合性に加え、有限状態モデル91件と実装適合性167件の計258条件を照合する。
 
 - 2026-12-13 AC-01 規則変更なし：業務範囲外の表示検証を除き、有限状態モデル91件と実装適合性166件の計257受入条件を照合する。
 - 2026-12-12 AC-01 規則変更なし：REQ-034 AC-04を実装適合性の167件目に加え、有限状態モデル91件と合わせて258受入条件を照合する。
@@ -3945,6 +3949,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：記事からブラウザーの戻る操作を行うと、検索条件の開閉、検索語、業務の種類、元の記事へのフォーカスを復元することを検査する。
+
 - 2026-12-12 AC-01 規則変更なし：赤枠付きの別タブ見本にもポータルの明暗を反映する。架空データと操作・API通信の無効化は従来どおりとする。
 
 - 2026-12-12 規則変更なし：左ナビの「APIを探す」からガイドを開き、権限別の記事・検索・業務に到達することを照合する。
@@ -4213,11 +4219,32 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-11",
+                r"""部署・プロジェクト・属性値は階層名で並べ替え、一覧から開いた詳細では広幅で同じページの一覧を左に、選択対象を右に表示する。390pxでは専用の詳細に切り替え、一覧は表内で横に移動する。申請の入力と確認、掲載内容の編集とプレビューは狭幅で縦に並べる。詳細から戻ると、同じ一覧の検索条件、並び順、ページと、再取得できた対象の位置とフォーカスを復元する。認証情報は復帰用に保存しない。ユーザー管理では名簿の未登録、該当なし、権限喪失、競合、一時障害を区別し、競合は先頭から、一時障害は同じ条件とカーソルで読み直せる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_directory_resume",
+                            "test_cursor_resume",
+                            "test_member_list_states",
+                            "test_application_resume",
+                        ),
+                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
+
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
+- 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
 
@@ -4245,6 +4272,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-13 AC-04 規則変更なし：狭幅でも再読込後の現在地と本人の操作を見失わないよう、ホームの重複表示、個人メニューからのログアウト、Esc後のフォーカスと検索中の欄の幅を検証する。
+- 2026-12-13 AC-11 規則変更なし：一覧の選択位置を見失わずに詳細の確認を続けられるようにする。閲覧権限と業務操作の条件は変えない。
 
 - 2026-12-12 AC-01 規則変更なし：公開カタログだけを狭幅の比較表にし、横に移動しても商品名と利用状態を追えることを明暗の実ブラウザーで検証する。
 
@@ -5450,6 +5478,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-02 規則変更なし：狭いカタログでは表が横にあふれるだけでなく、表の中で実際に横スクロールできることを検査する。
 
 - 2026-12-12 AC-02 規則変更なし：提供一覧が未登録なのか検索に該当しないのかを区別し、一時的な読込失敗は条件を保ったまま同じ一覧を再取得する。
 

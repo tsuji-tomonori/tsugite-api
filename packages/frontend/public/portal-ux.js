@@ -98,27 +98,36 @@
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
 
-  // 一覧と詳細のURL、行の位置だけをページのメモリに置く。
+  // 一覧への復帰に必要な位置と遷移先だけを、このタブの描画中に保持する。
+  const destination = el => el.hash || el.dataset.listRow;
   let listReturn;
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("a[data-list-row]");
-    const table = link?.closest(".result-table");
-    if (!table) return;
-    const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
-    listReturn = {origin: location.hash, detail: link.hash, top: link.getBoundingClientRect().top,
-      left: table.scrollLeft, expanded: filters?.open, opened: false};
-  });
+    const target = event.target;
+    const sibling = target.closest?.(".paired-list a");
+    if (sibling && listReturn) {
+      listReturn.detail = sibling.hash;
+      return;
+    }
+    const link = target.closest?.("[data-list-row]") || (!target.closest?.("button, a")
+      && target.closest?.(".log-table tbody tr")?.querySelector("[data-list-row]"));
+    if (!link) return;
+    const table = link.closest(".result-table");
+    const filters = link.closest(".content")?.querySelector("details[data-list-filters]");
+    listReturn = {origin: location.hash, detail: destination(link), top: link.getBoundingClientRect().top,
+      left: table?.scrollLeft || 0, expanded: filters?.open, opened: false};
+  }, true);
 
   function restoreListRow() {
     const saved = listReturn;
     if (!saved) return;
-    if (!document.querySelector(".content")) {
+    const content = document.querySelector(".content");
+    if (!content) {
       listReturn = undefined;
       return;
     }
-    if (location.hash === saved.detail) {
+    if (location.hash === saved.detail || content.querySelector(".list-return")?.hash === saved.origin) {
       saved.opened = true;
       return;
     }
@@ -128,16 +137,16 @@
     }
     if (!saved.opened) return;
     saved.opened = false;
-    const link = Array.from(document.querySelectorAll(".result-table a[data-list-row]"))
-      .find(row => row.hash === saved.detail);
-    if (!link) return; // 再取得した一覧に対象がない場合は、別の行にフォーカスしない。
+    const link = Array.from(content.querySelectorAll("[data-list-row]"))
+      .find(row => destination(row) === saved.detail && !row.closest("[hidden]"));
+    if (!link) return;
     requestAnimationFrame(() => {
       if (listReturn !== saved || location.hash !== saved.origin || !link.isConnected) return;
       const table = link.closest(".result-table");
-      const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
+      const filters = content.querySelector("details[data-list-filters]");
       if (filters && saved.expanded != null) filters.open = saved.expanded;
       link.focus({preventScroll: true});
-      table.scrollLeft = saved.left;
+      if (table) table.scrollLeft = saved.left;
       window.scrollBy({top: link.getBoundingClientRect().top - saved.top, behavior: "instant"});
     });
   }

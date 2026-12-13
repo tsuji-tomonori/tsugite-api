@@ -9,6 +9,7 @@ from typing import Any
 from actions.workspace import KINDS, kind_label, location, toggle
 from puepy import t
 from routing.portal_navigation import load
+from routing.workspace_path import directory_page
 from runtime.portal_ui import ctx
 
 from components import credential_views
@@ -65,6 +66,13 @@ class UnitView:
 def monitor_link(root: str, identifier: str) -> None:
     """対象のモニタリングを開くリンクを表示する。"""
     link("モニタリング", directory.url(root, "monitor", identifier), button=True)
+
+
+def unit_heading(target: UnitView) -> None:
+    """選択した組織の階層名と識別子を表示する。"""
+    with t.div(classes="resource-heading"):
+        t.h2(target.paths[target.unit["id"]])
+        t.span(target.unit["id"], classes="mono")
 
 
 def detail_panel(target: UnitView) -> None:
@@ -129,14 +137,9 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         return
     by_id = {u["id"]: u for u in data["units"]}
     paths = directory.unit_paths(by_id)
-    if not parts or (
-        len(parts) == 2
-        and parts[0] == "page"
-        and parts[1].isascii()
-        and parts[1].isdecimal()
-        and len(parts[1]) < 10
-    ):
-        directory.list_view(root, label, kind, data, by_id, paths, int(parts[1]) if parts else 1)
+    number = directory_page(parts)
+    if not parts or number is not None:
+        directory.list_view(root, label, kind, data, by_id, paths, number or 1)
         return
     if parts == ["create"] and data["admin"]:
         directory.unit_editor(root, kind, label, by_id, paths)
@@ -146,10 +149,24 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         t.p("対象が見つかりません。")
         return
     managed = root in KINDS and (data["admin"] or unit["id"] in data["leads"])
-    with t.div(classes="resource-heading"):
-        t.h2(paths[unit["id"]])
-        t.span(unit["id"], classes="mono")
     target = UnitView(root, parts, unit, data, by_id, paths, managed)
+    if parts[0] == "detail" and len(parts) == 2 and ctx.get("directory_origin"):
+        with t.div(classes="paired-layout"):
+            rows = directory.directory_rows(root, kind, by_id, paths)
+            start = rows.index(unit) // directory.PAGE_SIZE * directory.PAGE_SIZE
+            with t.nav(classes="paired-list box", aria_label=label + "一覧"):
+                for row in rows[start : start + directory.PAGE_SIZE]:
+                    key = row["id"]
+                    t.a(
+                        paths[key],
+                        href="#/" + directory.url(root, "detail", key),
+                        aria_current="page" if key == unit["id"] else "false",
+                    )
+            with t.div():
+                unit_heading(target)
+                detail_panel(target)
+        return
+    unit_heading(target)
     if parts[0] == "detail" and len(parts) == 2:
         detail_panel(target)
         return

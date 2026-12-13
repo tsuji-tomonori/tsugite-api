@@ -1,6 +1,6 @@
 /* 部署とプロジェクトの一覧・詳細の配置を定義する。 */
 .page-heading:has(+ .directory-description) { margin-bottom: 4px; }
-.directory-description { margin: 0 0 var(--section-space); color: var(--secondary); }
+.directory-description { margin: 0 0 var(--action-gap); color: var(--secondary); font-size: .875rem; line-height: 1.4; }
 .directory-toolbar {
   display: flex;
   align-items: center;

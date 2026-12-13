@@ -25,7 +25,7 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
         if not parts or parts[0] == "page":
             return
         target = root
-    if screen_path == "api/":
+    if screen_path in ("api/", "apply/", "edit/"):
         origin = str(ctx.get("api_list_origin", target))
         if visible_title(origin.partition("?")[0]):
             target = origin
@@ -36,6 +36,8 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
         label = (kind_label(path)[1] or "属性値") + "一覧"
     elif path in ("logs", "audit-logs", "departments", "projects"):
         label += "一覧"
+    if path in ("departments", "projects") or path.startswith("attributes/"):
+        target = ctx.get("directory_origin", path)
     attrs = {"on_click": action(select_task)} if selected_task else {}
     if screen_path == "api/" and target.startswith("tasks/REV-"):
 

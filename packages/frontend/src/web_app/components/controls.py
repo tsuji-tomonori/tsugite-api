@@ -28,9 +28,11 @@ def btn(
     )
 
 
-def link(label: str, path: str, *, button: bool = False) -> None:
+def link(label: str, path: str, *, button: bool = False, resume: bool = False) -> None:
     """ポータル画面へのリンクを描画する。"""
     attrs = {"classes": button_classes("view")} if button else {}
+    if resume or path.endswith("/create"):
+        attrs["data_list_row"] = "true"
     t.a(label, href="#/" + path, on_click=action(go, path), **attrs)
 
 

@@ -96,7 +96,7 @@ def filters_view(chart: bool, *, scope: str = "metrics") -> None:
         ):
             field("照合するリクエストID", "access-id", text=request_id)
             t.button("IDで検索", type="submit", classes=button_classes("view"))
-    with disclosure("検索条件", status=status):
+    with disclosure("検索条件", status=status, resume=not chart):
         if scope == "audit":
             t.p(
                 "担当する部署・プロジェクトの呼び出しを確認できます。管理者と監査担当は全体を確認できます。"

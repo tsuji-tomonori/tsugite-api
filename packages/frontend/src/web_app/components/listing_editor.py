@@ -68,7 +68,7 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
     def update_preview(event: Any) -> None:
         preview.state["text"] = str(event.target.value)
 
-    with t.div(classes="input-preview"):
+    with t.div(classes="paired-layout input-preview"):
         with t.div():
             with t.div(on_input=update_preview):
                 field("用途・説明", "summary", textarea=True, text=source)
@@ -244,7 +244,7 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
             )
         if asset and asset.get("published"):
             t.h3("保存前の変更プレビュー")
-            with t.div(classes="input-preview"):
+            with t.div(classes="paired-layout input-preview"):
                 btn("変更の影響を確認", show_impact, definition, intent="view")
                 t.p(id="listing-impact", classes="terms-text", role="status", data_generation="0")
         with t.div(classes="btn-grouping"):

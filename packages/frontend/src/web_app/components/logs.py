@@ -21,7 +21,7 @@ from components.pagination import page_limit, pagination
 
 def request_link(request_id: str, path: str) -> None:
     """リクエストIDから呼び出しの詳細を開く。"""
-    t.a(request_id, href="#/" + path, classes="mono")
+    t.a(request_id, href="#/" + path, classes="mono", data_list_row="true")
 
 
 def follow_row(path: str, event: Any) -> None:

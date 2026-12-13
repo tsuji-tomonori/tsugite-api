@@ -11,7 +11,7 @@ from apis import organization as organization_api
 from js import window
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import action, ctx, value
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
@@ -55,6 +55,17 @@ def unit_state(unit: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> str:
     return "利用可能"
 
 
+def directory_rows(
+    root: str, kind: str, by_id: dict[str, dict[str, Any]], paths: dict[str, str]
+) -> list[dict[str, Any]]:
+    """同じ一覧と詳細の両方で、階層名と識別子を同じ順に並べる。"""
+    return sorted(
+        (u for u in by_id.values() if u["kind"] == kind),
+        key=lambda u: (paths[u["id"]], u["id"]),
+        reverse=ctx.get("directory_descending", {}).get(root, False),
+    )
+
+
 def list_view(
     root: str,
     label: str,
@@ -66,16 +77,20 @@ def list_view(
 ) -> None:
     """組織一覧をページ単位で描画する。"""
     custom = root.startswith("attributes/")
-    rows = sorted(
-        (u for u in by_id.values() if u["kind"] == kind), key=lambda u: (paths[u["id"]], u["id"])
-    )
+    rows = directory_rows(root, kind, by_id, paths)
+    descending = ctx.get("directory_descending", {}).get(root, False)
+
+    async def change_order() -> None:
+        ctx.setdefault("directory_descending", {})[root] = not descending
+        await go(root)
+
     pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
     number = max(1, min(pages, number))
     start = (number - 1) * PAGE_SIZE
     own = set(data["my_units"])
     description = {
-        "departments": "部署名を選ぶと、所属メンバーを確認できます。親部署は一覧に表示されます。",
-        "projects": "プロジェクト名を選ぶと、所属メンバーを確認できます。",
+        "departments": "部署名で所属を確認。親部署は一覧に表示されます。",
+        "projects": "プロジェクト名で所属を確認できます。",
     }.get(root)
     if description:
         t.p(description, classes="directory-description")
@@ -91,13 +106,13 @@ def list_view(
         if custom
         else ("名称", "識別子", "親部署", "利用状態", "自分の所属")
     )
-    with result_table(label + "一覧", columns):
+    with result_table(label + "一覧", columns, sort_first=(descending, action(change_order))):
         for row in rows[start : start + PAGE_SIZE]:
             with t.tr():
                 with t.th(scope="row"):
                     if root == "departments" and row.get("parent") in by_id:
                         t.small(paths[row["parent"]] + " ／ ", classes="muted")
-                    link(row["name"], url(root, "detail", row["id"]))
+                    link(row["name"], url(root, "detail", row["id"]), resume=True)
                 t.td(row["id"], classes="mono")
                 t.td(paths.get(row.get("parent") or "", "—"))
                 if not custom:
@@ -172,7 +187,11 @@ def unit_editor(
         )
         with t.div(classes="btn-grouping unit-form-actions"):
             btn("保存", save, intent="execute")
-            link("キャンセル", url(root, "detail", unit["id"]) if unit else root, button=True)
+            link(
+                "キャンセル",
+                url(root, "detail", unit["id"]) if unit else ctx.get("directory_origin", root),
+                button=True,
+            )
 
 
 def retirement_form(
