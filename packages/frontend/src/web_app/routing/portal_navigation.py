@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlencode
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
-from runtime.portal_ui import ctx, route
+from runtime.portal_ui import ctx, route, viewer
 
 from routing.screen_registry import resolve
 from routing.workspace_path import directory_page, split_location
@@ -60,6 +60,12 @@ def catalog_url(page: str) -> str:
     }
     query = urlencode({key: val for key, val in values.items() if val})
     return page + ("?" + query if query else "")
+
+
+def registration_return() -> str:
+    """新規登録を開いた利用者に限り、元の提供一覧を返す。"""
+    subject, origin = ctx.get("registration_origin", (None, "inventory"))
+    return origin if subject and subject == viewer() else "inventory"
 
 
 async def go(
@@ -136,6 +142,12 @@ async def load(*, restore_history: bool = False) -> None:
     ):
         return
     origin = str(ctx.get("loaded_hash", "")).removeprefix("#/")
+    if target_hash != ctx.get("loaded_hash"):
+        if page == "register" and origin.partition("?")[0] == "inventory":
+            if (subject := user.get("subject")) and subject == previous.get("subject"):
+                ctx["registration_origin"] = (subject, origin)
+        elif page != "register":
+            ctx.pop("registration_origin", None)
     if screen and screen.path in ("api/", "apply/", "edit/") and target_hash != ctx.get("loaded_hash"):
         asset = page.split("/", 1)[1]
         previous_path = origin.partition("?")[0]

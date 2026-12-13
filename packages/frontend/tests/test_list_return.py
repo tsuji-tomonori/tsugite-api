@@ -61,6 +61,22 @@ def test_detail_list_return(portal_module: PortalModule, monkeypatch: pytest.Mon
         assert visible_text(links[0]) == label + "へ戻る", page
 
 
+def test_registration_heading_sets_list_return_target(portal_module: PortalModule) -> None:
+    """新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。"""
+    register = portal_module("pages.provider.inventory").register_link
+    btn = portal_module("components.controls").btn
+
+    def controls() -> None:
+        btn("通常の操作", None, intent="view")
+        register()
+
+    normal, opening = render(controls)[1].getElementsByTagName("button")
+    assert not normal.hasAttribute("data-list-row")
+    assert visible_text(opening) == "APIを登録"
+    assert opening.getAttribute("type") == "button"
+    assert opening.getAttribute("data-list-row") == "#/register"
+
+
 def test_member_list_states(portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch) -> None:
     """未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。"""
     page = portal_module("pages.organization.members")
