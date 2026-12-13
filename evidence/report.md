@@ -2,7 +2,7 @@
 
 全 98 要件　合格 98件 / 不合格 0件 / 検証未完了 0件 / 部分実行 0件 / 対象外 0件
 
-対象コミット　`bccb14ec08bb1a49e215220ec9c0ee5829aa3bc5`
+対象コミット　`67298eba4de69617be8cdac1eda1e2cb78338a37`
 
 [形式検証の実行・検出力](formal-verification.md)
 
