@@ -87,6 +87,12 @@ def resolve(path: str) -> Screen | None:
     return None
 
 
+def visible_title(user: dict[str, Any], path: str) -> str | None:
+    """画面定義と本人の閲覧権限がそろった移動先だけに表示名を返す。"""
+    screen = resolve(path)
+    return screen.page_title() if screen and screen.visible(user) else None
+
+
 def menu(user: dict[str, Any]) -> dict[str, list[Screen]]:
     """閲覧者に表示するメニューを順序どおりにまとめる。"""
     groups: dict[str, list[Screen]] = {}

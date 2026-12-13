@@ -37,6 +37,7 @@ def test_suggestions_show_ranked_links_and_handle_failure(
     view = header.Suggestions([])
     field = Mock(isConnected=True)
     panel = field.form.querySelector.return_value
+    header.ctx["me"] = {"allowed_screens": ["api/", "guide/"]}
     document = Mock()
     document.createElement.side_effect = lambda tag: Mock()
     monkeypatch.setattr(header, "document", document)
@@ -60,6 +61,12 @@ def test_suggestions_show_ranked_links_and_handle_failure(
     catalog.side_effect = None
     catalog.return_value = {"items": []}
     asyncio.run(view.update(field, "unmatchedXYZ", 0))
+    assert panel.appendChild.call_args.args[0].textContent == "候補が見つかりませんでした。"
+    panel.reset_mock()
+    header.ctx["me"] = {"allowed_screens": ["catalog"]}
+    catalog.return_value = {"items": rows}
+    asyncio.run(view.update(field, "API", 0))
+    panel.appendChild.assert_called_once()
     assert panel.appendChild.call_args.args[0].textContent == "候補が見つかりませんでした。"
 
 
