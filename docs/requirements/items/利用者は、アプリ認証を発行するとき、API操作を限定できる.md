@@ -19,7 +19,7 @@
 
 ### 受入テスト
 
-- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-revoked.png`
+- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-scope-mobile.png` / `app-revoked.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 
