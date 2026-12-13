@@ -15,17 +15,22 @@
 商品画面に操作の一覧を表示する。操作名を選ぶと、その行で入力と応答の仕様を確認できる。
 
 > 実装検証 test_publish_and_apply_from_product_page test_docs_match_openapi_operations — OpenAPIの項目を正しく表示できるかは実際の画面で確認する。
+> 実装検証 test_public_docs_parameter_examples_before_approval test_parameter_examples_do_not_widen_public_spec — 公開仕様で取得できるパスとクエリの入力例を、未承認でも型とともに確認できる。下書きや操作対象外の例をこの表示に加えず、ダウンロードした仕様と一致する。
 
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `operations.png`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_docs_match_openapi_operations`
+- 受入テスト `tests/e2e/browser/test_public_docs_parameter_examples.py::test_public_docs_parameter_examples_before_approval` / `warehouse-stock-public-path-example.png` / `warehouse-stock-public-limit-example.png` / `return-grading-public-path-example.png` / `return-grading-public-limit-example.png`
+- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`
 
 ## 却下した方針
 
 商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-12 AC-01 規則変更なし：公開仕様にあるパスとクエリの入力例を、操作の仕様欄に表示する。取得範囲と呼び出しの権限は変更しない。
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
