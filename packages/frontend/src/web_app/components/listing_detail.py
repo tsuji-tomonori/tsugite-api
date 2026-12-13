@@ -14,6 +14,7 @@ from content.portal_labels import LABEL
 from content.product_sdk import generate
 from js import window
 from puepy import t
+from puepy.core import Component
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
 from runtime.portal_ui import ctx
@@ -203,20 +204,36 @@ def detail_page() -> None:
         t.p("APIを読み込み中…")
         return
     page_heading(a["name"])
-    if not (rows := ctx.get("catalog_detail_rows")):
+    if not ctx.get("catalog_detail_origin"):
         detail_body(a)
         return
     with t.div(classes="paired-layout catalog-detail-layout"):
-        with t.nav(classes="paired-list box", aria_label="検索結果"):
-            t.h2("検索結果")
-            for row in rows:
-                t.a(
-                    row["name"],
-                    href="#/api/" + row["id"],
-                    **({"aria_current": "page"} if row["id"] == a["id"] else {}),
-                )
+        t.catalog_detail_panel(asset_id=a["id"], classes="paired-list box", aria_label="検索結果")
         with t.div(classes="catalog-detail-main"):
             detail_body(a)
+
+
+@t.component()
+class CatalogDetailPanel(Component):
+    enclosing_tag = "nav"
+    props = ["asset_id"]
+    asset_id: str
+
+    def populate(self) -> None:
+        """補助一覧を表示し、応答前には商品詳細を全幅で使えるようにする。"""
+        if not (rows := ctx.get("catalog_detail_rows")):
+            return
+        t.h2("検索結果")
+        for row in rows:
+            t.a(
+                row["name"],
+                href="#/api/" + row["id"],
+                **({"aria_current": "page"} if row["id"] == self.asset_id else {}),
+            )
+
+    def on_ready(self) -> None:
+        """補助一覧が届いたときに、操作中の詳細全体を描画し直さない。"""
+        ctx["catalog_detail_panel"] = self
 
 
 def detail_body(a: dict[str, Any]) -> None:

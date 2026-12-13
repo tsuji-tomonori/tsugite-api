@@ -1,5 +1,7 @@
 /* 商品詳細の仕様と実行欄を配置する。 */
 .catalog-detail-layout > .paired-list { max-block-size: 70dvh; overflow-y: auto; }
+.catalog-detail-layout > .paired-list:empty { display: none; }
+.catalog-detail-layout:has(> .paired-list:empty) > .catalog-detail-main { grid-column: 1 / -1; }
 @media (width < 1100px) {
   .paired-layout.catalog-detail-layout, .catalog-detail-layout > .catalog-detail-main { display: contents; }
 }

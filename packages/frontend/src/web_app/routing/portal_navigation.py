@@ -164,6 +164,7 @@ async def load(*, restore_history: bool = False) -> None:
     if not keep_catalog:
         ctx.pop("catalog_detail_origin", None)
         ctx.pop("catalog_detail_rows", None)
+        ctx.pop("catalog_detail_panel", None)
     if screen and screen.path in ("api/", "apply/", "edit/") and target_hash != ctx.get("loaded_hash"):
         asset = page.split("/", 1)[1]
         previous_path = origin.partition("?")[0]

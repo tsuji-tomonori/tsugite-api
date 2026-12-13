@@ -11,28 +11,41 @@ from routing.portal_navigation import catalog_url, load
 from runtime.portal_ui import ctx, route, value
 
 
-async def search() -> None:
+def current_catalog(screen: str) -> bool:
+    """操作を始めた一覧にいるときだけ、検索状態を変更する。"""
+    return screen in ("catalog", "inventory") and route() == screen
+
+
+async def search(screen: str) -> None:
     """入力条件で先頭ページを検索する。"""
+    if not current_catalog(screen):
+        return
     ctx.update(query=value("search"), env=value("filter-env"), tag=value("filter-tag"), page=1)
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def change_size() -> None:
+async def change_size(screen: str) -> None:
     """表示件数を変更して先頭ページから表示する。"""
+    if not current_catalog(screen):
+        return
     ctx["size"] = int(value("catalog-size"))
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def clear_search() -> None:
+async def clear_search(screen: str) -> None:
     """すべての検索条件を解除する。"""
+    if not current_catalog(screen):
+        return
     ctx.update(query="", tag="", env="")
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def turn_page(n: int) -> None:
+async def turn_page(screen: str, n: int) -> None:
     """指定ページを開く。"""
+    if not current_catalog(screen):
+        return
     ctx["page"] = n
-    window.history.pushState(None, "", "#/" + catalog_url(route()))
+    window.history.pushState(None, "", "#/" + catalog_url(screen))
     await load()
     window.scrollTo(0, 0)
 

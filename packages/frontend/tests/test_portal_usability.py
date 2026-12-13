@@ -122,8 +122,9 @@ def test_shared_catalog_url_and_page_limits(
     action = portal_module("actions.catalog")
     turn = AsyncMock()
     monkeypatch.setattr(action, "turn_page", turn)
-    asyncio.run(action.clear_search())
-    turn.assert_awaited_with(1)
+    monkeypatch.setattr(action, "route", lambda: "catalog")
+    asyncio.run(action.clear_search("catalog"))
+    turn.assert_awaited_with("catalog", 1)
     assert not any(action.ctx[k] for k in ("tag", "query", "env"))
 
 
