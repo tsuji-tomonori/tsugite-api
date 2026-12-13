@@ -95,6 +95,29 @@
     }
     if (!summary.querySelector("li")) summary.hidden = true;
   });
+  // 比較列を隠す境界を越えたとき、選択中のリンクだけを可視の戻り先に引き継ぐ。
+  const detailNarrow = window.matchMedia("(width < 1100px)");
+  const detailPanel = ".catalog-detail-layout > .paired-list";
+  let panelFocus;
+  document.addEventListener("focusin", event => {
+    panelFocus = event.target.closest?.(detailPanel) ? event.target : undefined;
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target === panelFocus && (event.relatedTarget || !detailNarrow.matches)) {
+      panelFocus = undefined;
+    }
+  });
+  window.addEventListener("blur", () => { panelFocus = undefined; });
+  detailNarrow.addEventListener("change", event => {
+    if (!event.matches) return;
+    const active = document.activeElement;
+    const previous = panelFocus;
+    panelFocus = undefined;
+    if (!previous?.isConnected || (active !== previous && active !== document.body)) return;
+    const back = previous.closest(".content")?.querySelector(".list-return");
+    back?.focus({preventScroll: true});
+  });
+
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
 
