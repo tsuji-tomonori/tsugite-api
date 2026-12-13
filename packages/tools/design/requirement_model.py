@@ -3981,7 +3981,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
-- 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
@@ -4164,12 +4164,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-03",
-                r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。""",
+                r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。
+
+明色・暗色の1440px幅と390px幅で文字の大きさを2倍にしても、公開詳細の長いAPI名、空白のないAPIのパス、等幅の入力例を折り返し、末尾まで読めるようにする。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_role_screen_layout",),
                         r"""表示のみ：各画面の主見出しの数と上余白をブラウザーで確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_long_product_labels_with_enlarged_text",),
+                        r"""表示のみ：合成商品の文字を2倍にし、長いAPI名、パス、入力例の描画が画面内に収まることを確認する。""",
                     ),
                 ),
             ),
@@ -4186,7 +4193,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-05",
-                r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。""",
+                r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。
+
+提供者が設定した必須項目は、文字を2倍にしても長いラベルの末尾と必須記号を読めるようにする。""",
                 (
                     Observation(
                         "実装検証",
@@ -4197,6 +4206,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_save_public_destination",
                         ),
                         r"""表示のみ：形式モデルの全項目の必須属性と、ライト・ダーク配色でラベル先頭の記号を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_long_product_labels_with_enlarged_text",),
+                        r"""表示のみ：提供者が設定した必須項目の文字を2倍にし、ラベルの末尾と必須記号を確認する。""",
                     ),
                 ),
             ),
@@ -4280,7 +4294,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text` / `enlarged-product-name.png` / `enlarged-operation-path.png` / `enlarged-spec-example.png` / `enlarged-required-label.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
@@ -4317,7 +4333,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-13 AC-01 規則変更なし：320pxと390pxで検索語・操作・結果を同時に確認し、条件を閉じた場合の結果表の高さを検証する。
-
+- 2026-12-13 AC-03 規則変更なし：公開詳細を読む条件を文字拡大にも広げ、公開範囲とAPI契約は変えない。
+- 2026-12-13 AC-05 規則変更なし：拡大時にもラベルの末尾と必須記号を表示し、必須条件は変えない。
 - 2026-12-13 AC-04 規則変更なし：狭幅でも再読込後の現在地と本人の操作を見失わないよう、ホームの重複表示、個人メニューからのログアウト、Esc後のフォーカスと検索中の欄の幅を検証する。
 - 2026-12-13 AC-11 規則変更なし：一覧の選択位置を見失わずに詳細の確認を続けられるようにする。閲覧権限と業務操作の条件は変えない。
 
@@ -5524,14 +5541,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         (
                             "test_catalog_search_width_after_filter",
+                            "test_inventory_search_width_after_filter",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅でも検索語と操作を確認できる。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 - 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png`　必須条件 `mobile-dark` `desktop-light`
 
@@ -6939,7 +6958,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_publish_and_apply_from_product_page",
                             "test_apply_environment_requirements_before_auto_approval",
                         ),
-                        r"""環境別の設定・読み戻しを確認する。自動承認の画面で未入力、未同意、不正な値を拒否し、条件を満たした申請だけを承認する。""",
+                        r"""環境別の設定・読み戻しを確認する。未入力と未同意では修正欄の直下に理由を表示して焦点を戻し、他の入力は保持する。不正な値を拒否し、条件を満たした申請だけを承認する。""",
                     ),
                 ),
             ),
@@ -6964,7 +6983,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `invalid-environment-answer.png` / `valid-environment-answer.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
@@ -6973,6 +6992,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
+- 2026-12-13 AC-01 規則変更なし：必須欄と規約の不足は修正する欄に示して入力を保持し、連打でも申請が1件だけ登録されることを390pxで検査する。
+
 - 2026-12-11 AC-01 規則変更なし：自動承認の申請画面で環境別の規約・必須入力・受理値を確認する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。

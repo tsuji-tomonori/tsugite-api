@@ -67,6 +67,34 @@ MUTATIONS = (
         "danger-border",
     ),
     Mutation(
+        "portal-text-resize",
+        "長いAPI名を一行に切り詰める",
+        "packages/frontend/public/ui.css",
+        "h1 { font-size: var(--portal-heading); line-height: 1.25; }",
+        "h1 { font-size: var(--portal-heading); line-height: 1.25; "
+        "white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+        "tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text[mobile-dark]",
+        "long-product-name-fits",
+    ),
+    Mutation(
+        "portal-text-resize",
+        "空白のないAPIパスの折り返しを止める",
+        "packages/frontend/src/web_app/pages/discover/listing_detail.css",
+        ".doc-operation > summary { font-weight: var(--weight-bold); overflow-wrap: anywhere;",
+        ".doc-operation > summary { font-weight: var(--weight-bold); overflow-wrap: normal;",
+        "tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text[mobile-dark]",
+        "long-operation-path-fits",
+    ),
+    Mutation(
+        "portal-text-resize",
+        "入力欄の必須記号を視覚的に隠す",
+        "packages/frontend/public/ui.css",
+        '  content: "*" / "";',
+        '  content: "*" / ""; visibility: hidden;',
+        "tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text[mobile-dark]",
+        "long-required-label-marker",
+    ),
+    Mutation(
         "development-rules",
         "画面CSSで色名を指定しても共通トークンの検査を通す",
         "tests/architecture/frontend/test_development_rules.py",
@@ -757,7 +785,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "  .catalog-search { grid-column: 1 / -1; grid-row: 2; }",
         "  .catalog-search { display: contents; }",
-        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter[catalog]",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
         "catalog-keyword-width",
     ),
     Mutation(
@@ -766,7 +794,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "  .content:has(> .list-tools .catalog-keyword) { row-gap: 4px; }",
         "  .content:has(> .list-tools .catalog-keyword) { row-gap: 12px; }",
-        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter[catalog]",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
         "catalog-compact-results",
     ),
     Mutation(
@@ -782,7 +810,7 @@ MUTATIONS = (
 }
 """,
         "",
-        "tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing",
+        "tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing",
         "guide-catalog-search-overlap",
     ),
     Mutation(
@@ -922,6 +950,24 @@ MUTATIONS = (
         't.p("", classes="terms-text")',
         "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
         "environment-application-instructions",
+    ),
+    Mutation(
+        "application-field-errors",
+        "入力が足りない申請で、必須欄に戻らず共通のエラーだけを出す",
+        "packages/frontend/src/web_app/components/product_views.py",
+        'raise client.FieldError({name: item["label"] + "を入力してください"})',
+        'raise client.InputError(item["label"] + "を入力してください")',
+        "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
+        "application-required-focus",
+    ),
+    Mutation(
+        "application-field-errors",
+        "規約に同意していない申請で、同意欄に戻らず共通のエラーだけを出す",
+        "packages/frontend/src/web_app/components/product_views.py",
+        'raise client.FieldError({consent: "利用規約への同意が必要です"})',
+        'raise client.InputError("利用規約への同意が必要です")',
+        "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
+        "application-terms-focus",
     ),
     Mutation(
         "manual-e2e",
