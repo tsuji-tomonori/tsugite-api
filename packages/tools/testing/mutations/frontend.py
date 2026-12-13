@@ -780,6 +780,40 @@ MUTATIONS = (
         "packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor",
     ),
     Mutation(
+        "catalog-search-width",
+        "狭い検索欄を、件数に決まるページ見出しの列幅に従わせる",
+        "packages/frontend/public/ui.css",
+        "  .catalog-search { grid-column: 1 / -1; grid-row: 2; }",
+        "  .catalog-search { display: contents; }",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
+        "catalog-keyword-width",
+    ),
+    Mutation(
+        "catalog-search-width",
+        "高さの限られるカタログで表を余分な間隔で押し下げる",
+        "packages/frontend/public/ui.css",
+        "  .content:has(> .list-tools .catalog-keyword) { row-gap: 4px; }",
+        "  .content:has(> .list-tools .catalog-keyword) { row-gap: 12px; }",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
+        "catalog-compact-results",
+    ),
+    Mutation(
+        "catalog-search-width",
+        "狭いガイドの抜粋内で検索欄と詳細条件を同じ行に置く",
+        "packages/frontend/src/web_app/pages/discover/guide.css",
+        """@media (max-width: 480px) {
+  .guide-preview .catalog-search { grid-template-columns: minmax(0, 1fr); }
+  .guide-preview .catalog-search :is(.catalog-keyword, .list-disclosure > summary) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+""",
+        "",
+        "tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing",
+        "guide-catalog-search-overlap",
+    ),
+    Mutation(
         "catalog-comparison",
         "狭幅の公開カタログで比較説明を保ったまま横スクロールを止める",
         "packages/frontend/src/web_app/pages/discover/catalog.css",
