@@ -1725,7 +1725,7 @@ RULE_DETAILS = (
         "DEV-170",
         "testing",
         "登録画面と変更前後を比較する試験の対象を一致させる",
-        "フロントエンドが宣言するポータルの登録画面と認証フォームの状態、それらを比較するブラウザー試験の台帳。画面追加や廃止に伴う台帳の変更も対象。",
+        "フロントエンドが宣言するポータルの登録画面と認証フォームの状態、それらを比較するブラウザー試験の台帳。画面追加や廃止に伴う台帳の変更、業務デモの場面と実行証跡も対象。",
         "登録と台帳がずれると、新しい画面が比較から抜けたり、廃止済みの画面を測り続けたりして、利用できる画面の表示や権限の変化を見落とします。",
         None,
     ),
@@ -2819,9 +2819,12 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-170",
-        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。",
+        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。業務デモの各場面を要件と実画面試験に照合し、未確認の操作を区別する。条件の欠落や権限外の表示、別の版の証跡を合格にしない。",
         (
             "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
+            "tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory",
+            "tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants",
+            "tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden",
         ),
     ),
 )
