@@ -1440,6 +1440,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions に、登録中止を含む260受入条件と REQ-040 AC-05 の実画面検証先を反映した。
+
 - 2026-12-13 AC-07 規則変更なし：プロフィールの入力とプレビューの照合を追加し、業務目的の検査に含める。
 
 - 2026-12-13 AC-07 規則変更なし：狭いカタログの表内スクロールを加え、業務目的の照合対象が98要件・258受入条件と一致することを検査する。
@@ -2131,6 +2133,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-13 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain に新しい画面の観測を反映し、有限モデル91条件を維持して実装適合性169条件を照合した。
 
 - 2026-12-13 AC-01 規則変更なし：プロフィールの表示条件を実装適合性として検証し、有限状態モデルと分けて集計する。
 
@@ -5947,6 +5951,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""提供者が提供一覧から新規登録を始めて入力を破棄する場合は、登録を送信せず、開始した一覧の検索条件、ページ、登録ボタンのフォーカスを復元する。破棄を拒否した場合は入力を保持する。直接開いた登録画面は通常の提供一覧に戻る。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_product_registration_cancel_restores_inventory",),
+                        r"""表示のみ：390pxと1440pxで、入力を保持する場合と中止する場合を確認し、更新要求がなく、同じ検索条件とページ、操作に戻ることを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5958,6 +5973,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -5966,6 +5982,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-13 AC-05 登録の中止後に検索条件と作業位置を失わず、入力破棄の確認と未送信を実画面で検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-02 規則変更なし：提供者が環境ごとに委任接続先を選び、保存後に確認する操作ガイドを既存の画面検査に対応付ける。
 
