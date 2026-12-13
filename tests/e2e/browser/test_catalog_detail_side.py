@@ -68,7 +68,9 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
                     request.node, "catalog-detail-side", page, "catalog-detail-mobile", "390pxの専用詳細"
                 )
             else:
-                assert panel.is_visible(), "[catalog-detail-side] 広幅で検索結果を残して詳細を表示する"
+                expect(
+                    panel, "[catalog-detail-side] 広幅で検索結果を残して詳細を表示する"
+                ).to_be_visible()
                 links = panel.get_by_role("link")
                 assert (
                     links.evaluate_all("items => items.map(item => item.getAttribute('href'))")

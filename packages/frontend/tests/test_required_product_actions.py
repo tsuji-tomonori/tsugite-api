@@ -87,7 +87,8 @@ def test_search_resets_page_and_submits_filters(
     backend = AsyncMock(return_value=response)
     monkeypatch.setattr(client, "request_object", backend)
     monkeypatch.setattr(action, "load", AsyncMock(side_effect=lambda: None))
-    asyncio.run(action.search())
+    monkeypatch.setattr(action, "route", lambda: "catalog")
+    asyncio.run(action.search("catalog"))
     asyncio.run(action.load_catalog("catalog"))
     assert backend.await_args is not None
     parsed = urlsplit(backend.await_args.args[0])
@@ -102,8 +103,33 @@ def test_search_resets_page_and_submits_filters(
     assert state["catalog_status"] == {"warehouse": {"approved"}}
     assert state["rows"] == response["items"]
     assert state["page"] == 1 and state["total"] == 1
-    asyncio.run(action.turn_page(2))
+    asyncio.run(action.turn_page("catalog", 2))
     assert state["page"] == 2
+
+
+def test_list_actions_do_not_change_another_screen(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """一覧を離れたあと、検索・解除・件数・ページの操作が別の画面を変更しない。"""
+    action = portal_module("actions.catalog")
+    history = Mock()
+    monkeypatch.setattr(action.window, "history", history, raising=False)
+    load = AsyncMock()
+    monkeypatch.setattr(action, "load", load)
+    monkeypatch.setattr(action, "value", Mock(side_effect=AssertionError("別画面から入力を読まない")))
+    state = {"query": "以前の条件", "tag": "物流", "env": "production", "page": 2, "size": 24}
+    action.ctx.update(state)
+
+    for route in ("api/warehouse", "inventory"):
+        monkeypatch.setattr(action, "route", lambda route=route: route)
+        asyncio.run(action.search("catalog"))
+        asyncio.run(action.clear_search("catalog"))
+        asyncio.run(action.change_size("catalog"))
+        asyncio.run(action.turn_page("catalog", 4))
+
+    assert {key: action.ctx[key] for key in state} == state
+    history.pushState.assert_not_called()
+    load.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
