@@ -44,6 +44,9 @@
   --text-p8rem: .8rem;
   --weight-bold: 700;
   --control-height: 44px;
+  --compact-heading-action-width: 7rem;
+  --compact-heading-action-clearance: calc(var(--compact-heading-action-width) + var(--space-8px));
+  --compact-heading-action-offset: calc(-1 * (var(--control-height) + 4px));
   --control-radius: 8px;
   --surface-radius: 12px;
   --portal-heading: 1.6875rem;

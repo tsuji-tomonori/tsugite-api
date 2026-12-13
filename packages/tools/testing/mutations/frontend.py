@@ -907,6 +907,15 @@ MUTATIONS = (
         "catalog-compact-results",
     ),
     Mutation(
+        "inventory-short-phone",
+        "狭く低い提供一覧で登録を別の行に残し、表の表示面積を減らす",
+        "packages/frontend/src/web_app/pages/provider/inventory.css",
+        "@media (max-width: 360px) and (max-height: 700px) {",
+        "@media (max-width: 300px) and (max-height: 700px) {",
+        "tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter",
+        "catalog-compact-results",
+    ),
+    Mutation(
         "inventory-compact-heading",
         "狭幅の提供一覧で登録ボタンが件数に割り当てた位置と重なる",
         "packages/frontend/src/web_app/pages/provider/inventory.css",

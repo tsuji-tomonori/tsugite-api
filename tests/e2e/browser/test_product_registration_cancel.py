@@ -17,8 +17,8 @@ from tests.support.screenshots import capture_image
 def test_product_registration_cancel_restores_inventory(
     tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    """二つの画面幅で編集を保つ場合と中止する場合を確かめ、両方の証跡を残す。"""
-    for width in (390, 1440):
+    """小さく低い画面も含む三つの幅で入力保持と中止後の復帰を確かめる。"""
+    for width in (320, 390, 1440):
         isolated = tmp_path / str(width)
         isolated.mkdir()
         verify_registration_cancel(isolated, request, width)
@@ -31,11 +31,11 @@ def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, w
         with httpx.Client(base_url=url + "/api/", trust_env=False) as api:
             seed(api, 1)
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": width, "height": 850})
+        page = browser.new_page(viewport={"width": width, "height": 640 if width == 320 else 850})
         page.goto(url)
         page.get_by_role("button", name="提供チーム", exact=True).click(timeout=30000)
         page.get_by_role("combobox", name="表示モード").select_option(
-            "dark" if width == 390 else "light"
+            "dark" if width <= 390 else "light"
         )
         navigate(page, "提供するAPI")
         query = page.get_by_label("キーワードで検索")
@@ -94,6 +94,12 @@ def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, w
         assert len(dialogs) == 2
         expect(page, "[registration-cancel-origin]").to_have_url(origin)
         expect(entry, "[registration-cancel-focus]").to_be_focused()
+        if width == 320:
+            # 同じ操作を現在地の横と見出しの横で使い、表示が切り替わってもフォーカスを失わない。
+            for height in (844, 640):
+                page.set_viewport_size({"width": width, "height": height})
+                expect(entry).to_be_focused()
+                assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         expect(query).to_have_value("札幌")
         expect(environment).to_be_visible()
         expect(environment).to_have_value("sandbox")

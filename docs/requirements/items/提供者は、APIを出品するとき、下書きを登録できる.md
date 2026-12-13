@@ -37,7 +37,7 @@
 <!-- AC-05 -->
 提供者が提供一覧から新規登録を始めて入力を破棄する場合は、登録を送信せず、開始した一覧の検索条件、ページ、登録ボタンのフォーカスを復元する。破棄を拒否した場合は入力を保持する。直接開いた登録画面は通常の提供一覧に戻る。
 
-> 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：390pxと1440pxで、入力を保持する場合と中止する場合を確認し、更新要求がなく、同じ検索条件とページ、操作に戻ることを確認する。
+> 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：320・390・1440px幅で入力の保持と中止を確認する。更新要求がなく、同じ検索条件とページ、操作に戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。
 
 ### 受入テスト
 
@@ -51,7 +51,7 @@
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
-- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-390.png` / `registration-cancel-1440.png`
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -62,6 +62,8 @@
 入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-05 規則変更なし：320×640で登録を中止し、検索条件とページ、フォーカスを復元する。画面の高さを変えても同じ操作に留まる。
 
 - 2026-12-13 AC-05 登録の中止後に検索条件と作業位置を失わず、入力破棄の確認と未送信を実画面で検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
