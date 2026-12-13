@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "catalog-exact-tag",
+        "カタログの条件からタグだけを外す",
+        "packages/frontend/src/web_app/actions/catalog.py",
+        '    if state["tag"]:\n        params["tag"] = state["tag"]',
+        "",
+        "tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment[mobile-dark]",
+        "catalog-exact-tag-sent",
+    ),
+    Mutation(
+        "header-search-order",
+        "後着の旧検索候補を描画する",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "        if revision != self.revision or not field.isConnected:\n            return\n        for row in rows:",
+        "        for row in rows:",
+        "tests/e2e/browser/test_header_search_race.py::test_header_keeps_latest_suggestions[mobile-dark]",
+        "header-old-result-ignored",
+    ),
+    Mutation(
         "portal-home",
         "通知の画面権限を取り消した後もヘッダーにベルを表示する",
         "packages/frontend/src/web_app/runtime/portal_shell.py",

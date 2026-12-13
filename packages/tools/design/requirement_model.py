@@ -3871,7 +3871,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_header_search_suggestions", "test_superseded_suggestions"),
+                        (
+                            "test_header_search_suggestions",
+                            "test_superseded_suggestions",
+                            "test_header_keeps_latest_suggestions",
+                        ),
                         r"""表示のみ：ブラウザー上の候補と遷移先、入力の変更後に応答が到着した場合を確認する。""",
                     ),
                 ),
@@ -3882,7 +3886,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_header_search_suggestions", "test_screen_shortcuts"),
+                        (
+                            "test_header_search_suggestions",
+                            "test_screen_shortcuts",
+                            "test_header_keeps_latest_suggestions",
+                        ),
                         r"""表示のみ：閲覧者のメニューに表示される画面候補とキーボードでの遷移を確認する。""",
                     ),
                 ),
@@ -3890,11 +3898,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_superseded_suggestions`
+- 受入テスト `tests/e2e/browser/test_header_search_race.py::test_header_keeps_latest_suggestions` / `header-local.png` / `header-new.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `screen-shortcut.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_screen_shortcuts`""",
         rejected=r"""入力のたびにカタログ画面へ移ると、今の作業を続けながら候補を確認できない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-01 規則変更なし：二つの検索への応答を逆順に返し、新しい候補だけが残ることを狭幅と通常幅の実画面で照合する。
+- 2026-12-13 AC-02 規則変更なし：商品応答の到着前に、画面候補を表示することを確認する。
 
 - 2026-12-02 メニューをスクロールせず、ヘッダーから画面名で移動できるようにした。
 
@@ -5535,8 +5547,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_catalog_search_width_after_filter",
                             "test_inventory_search_width_after_filter",
+                            "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込みの前後に入力した検索語と操作を同時に確認できる。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
                     ),
                 ),
             ),
@@ -5544,6 +5557,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
+- 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png`　必須条件 `mobile-dark` `desktop-light`
 
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
@@ -5557,6 +5571,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-02 規則変更なし：近い別タグと別環境の商品を同時に用意し、条件欄を閉じたあとも三条件の完全一致と先頭ページを実画面で検証する。
 
 - 2026-12-13 AC-02 規則変更なし：広幅の詳細に現在も表示できる検索結果を並べ、選択した行へ復帰する。公開・閲覧の判定は既存のAPIと同じ。
 
