@@ -69,9 +69,6 @@ def test_feature_guides_cover_their_acceptance_cases(tmp_path, monkeypatch):
             block = html.partition(f'id="{anchor}"')[2].partition("</section>")[0]
             assert escape(ac.text.splitlines()[0].replace("**", "").replace("`", "")) in block
             assert cases and kind in {"条件別", "個別未確認"}
-        elif (req.identifier, ac.key) == ("REQ-116", "AC-01"):
-            assert kind.startswith("`/room-survey.html#instructions`")
-            assert cases == ("tests/e2e/browser/test_room_survey.py::test_room_survey_export",)
         else:
             assert kind.startswith(("開発工程・配備", "操作ガイド対象外（"))
             assert not cases

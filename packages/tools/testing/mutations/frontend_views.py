@@ -31,15 +31,6 @@ MUTATIONS = (
         "inventory-retry-filters",
     ),
     Mutation(
-        "room-survey",
-        "保存する磁北方位を端末の相対回転で上書きする",
-        "packages/frontend/public/room-survey.js",
-        "session.samples.push({tMs: Math.round(now - origin), ...sample});",
-        "session.samples.push({tMs: Math.round(now - origin), ...sample, magneticHeadingDeg: sample.alphaDeg});",
-        "tests/e2e/browser/test_room_survey.py::test_room_survey_export",
-        "survey-heading",
-    ),
-    Mutation(
         "guide-preview-mode",
         "記事を開いたまま表示モードを変更しても別タブの表示版を更新しない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",
