@@ -149,6 +149,15 @@ MUTATIONS = (
         "catalog-retry-readable-keyword",
     ),
     Mutation(
+        "header-guide-independence",
+        "商品応答より前に開けるガイドの候補を隠す",
+        "packages/frontend/src/web_app/components/header_search.py",
+        "        if screens or guides:\n            panel.hidden = False",
+        "        if screens:\n            panel.hidden = False",
+        "tests/e2e/browser/test_header_guide_independent.py::test_header_guide_does_not_wait_for_catalog[mobile-dark]",
+        "header-guide-without-catalog",
+    ),
+    Mutation(
         "guide-preview-mode",
         "記事を開いたまま表示モードを変更しても別タブの表示版を更新しない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",

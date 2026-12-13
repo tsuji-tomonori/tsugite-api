@@ -42,14 +42,23 @@ def test_suggestions_show_ranked_links_and_handle_failure(
     document.createElement.side_effect = lambda tag: Mock()
     monkeypatch.setattr(header, "document", document)
     rows = [{"id": str(n), "name": f"API{n}"} for n in range(6)]
-    catalog = AsyncMock(return_value={"items": rows})
+
+    async def resolve_products(_params: dict[str, object]) -> dict[str, object]:
+        guides = [entry.args[0] for entry in panel.appendChild.call_args_list]
+        assert len(guides) == 4 and all(link.href.startswith("#/guide/") for link in guides)
+        assert panel.hidden is False
+        panel.insertBefore.assert_not_called()
+        return {"items": rows}
+
+    catalog = AsyncMock(side_effect=resolve_products)
     monkeypatch.setattr(header.products, "catalog", catalog)
     monkeypatch.setattr(header.asyncio, "sleep", AsyncMock())
     asyncio.run(view.update(field, "API", 0))
-    links = [entry.args[0] for entry in panel.appendChild.call_args_list]
-    assert [link.href for link in links[:4]] == [f"#/api/{n}" for n in range(4)]
-    assert len(links) == 8 and all(link.href.startswith("#/guide/") for link in links[4:])
-    label, title = links[0].append.call_args.args
+    guides = [entry.args[0] for entry in panel.appendChild.call_args_list]
+    inserted = [entry.args for entry in panel.insertBefore.call_args_list]
+    assert [link.href for link, _ in inserted] == [f"#/api/{n}" for n in range(4)]
+    assert all(anchor is guides[0] for _, anchor in inserted)
+    label, title = inserted[0][0].append.call_args.args
     assert (label.textContent, title) == ("API", "API0")
     panel.reset_mock()
     catalog.side_effect = header.ResponseError()
