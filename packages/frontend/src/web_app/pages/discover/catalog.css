@@ -35,3 +35,18 @@
   }
   .catalog-comparison [scope="row"] small { display: block; }
 }
+
+/* 取得できない間は表の高さを確保する必要がないため、狭幅でも条件を読める幅で示す。 */
+@media (max-width: 480px) {
+  .content:has(> .catalog-unavailable) { display: block; }
+  .content:has(> .catalog-unavailable) .catalog-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: var(--space-8px);
+  }
+  .catalog-unavailable { margin-block-start: var(--space-8px); }
+  .content:has(> .catalog-unavailable) .catalog-search :is(.catalog-keyword, summary, .disclosure-body) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
