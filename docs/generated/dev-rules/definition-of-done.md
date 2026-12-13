@@ -886,7 +886,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（348項目）
+### フロントエンド（350項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -936,8 +936,8 @@
 | パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L48) |
 | 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L75) |
 | 応答を受け取れずに再送しても受付番号を再利用し、次の新規送信には別の番号を使う。 | — | [test_retry_reuses_pending_inquiry_id](../../../packages/frontend/tests/test_inquiry_form.py#L13) |
-| 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L36) |
-| 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L49) |
+| 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L50) |
+| 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L63) |
 | 直接開いた詳細でも、本文の最初に閲覧可能な一覧へのリンクが一つ表示される。 | — | [test_detail_list_return](../../../packages/frontend/tests/test_list_return.py#L13) |
 | 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L64) |
 | 同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。 | — | [test_managed_grant_rows](../../../packages/frontend/tests/test_managed_grants.py#L13) |
@@ -975,7 +975,8 @@
 | 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L394) |
 | 表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。 | — | [test_description_uses_text_nodes](../../../packages/frontend/tests/test_product_description.py#L9) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
-| プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L53) |
+| 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
+| プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L82) |
 | 全画面で権限の兼務を含む各表示パターンを試し、拒否された画面のデータ取得を防ぐ。 | — | [test_quint_screen_navigation](../../../packages/frontend/tests/test_quint_screen_access.py#L14) |
 | 送信中のログアウトや利用者交代で、他人の履歴や固定商品が現れない。 | — | [test_personal_history](../../../packages/frontend/tests/test_request_history.py#L12) |
 | 固定済みの旧データと最近使った商品を分け、利用可能な商品のリンクだけを並べる。 | — | [test_recent_and_favorite_links](../../../packages/frontend/tests/test_request_history.py#L31) |
@@ -1059,15 +1060,16 @@
 | 対象プロジェクトの権限と有効期間上限に合った方式と発行条件を選べる。 | リーダーはシステム認証を選べ、標準値で60分・45分を表示する<br>メンバーは本人用の方式を選び、部署の20分上限が適用される | [test_credential_modes_and_validity](../../../packages/frontend/tests/test_required_people_credentials.py#L60) |
 | アプリ認証を発行すると指定した利用者・API操作・更新時刻を発行サービスに渡す。 | — | [test_issue_app_with_selected_operation](../../../packages/frontend/tests/test_required_people_credentials.py#L90) |
 | 発行済みの方式に応じて利用範囲・有効期限・呼び出し方と失効状態を確認できる。 | — | [test_key_directory_explains_each_method](../../../packages/frontend/tests/test_required_people_credentials.py#L164) |
-| 対象行の更新操作は選択した認証情報を更新し、新しく発行された資格を画面に表示する。 | アプリのシークレットを更新して発行結果を確認する<br>短期Bearerを更新し新しいアクセストークンを確認する | [test_manage_issued_credential](../../../packages/frontend/tests/test_required_people_credentials.py#L223) |
-| 発行先を選んで条件を取得すると、選択したプロジェクトのAPIと操作が発行画面に現れる。 | — | [test_refresh_project_conditions](../../../packages/frontend/tests/test_required_people_credentials.py#L271) |
-| 個別の操作を絞らない場合でも方式・プロジェクト・指定APIとトークンの期限を保存する。 | 短期Bearerは承認済みの全APIを利用範囲にできる<br>無人実行用には特定APIの全操作を選択できる | [test_issue_whole_api_access](../../../packages/frontend/tests/test_required_people_credentials.py#L317) |
-| 認証方式と対象範囲を変更すると、その方式で指定できる利用者・API操作の欄を表示する。 | プロジェクトのアプリは対象API・操作・利用者を指定できる<br>本人用Bearerで対象を全APIとすると個別の操作選択を閉じる<br>無人実行は対象API・操作を選べるが利用者指定を表示しない | [test_change_credential_scope](../../../packages/frontend/tests/test_required_people_credentials.py#L407) |
-| 認証情報の失効操作を確定した場合だけ、対象行の資格を失効させる。 | 従来APIキーを選んで失効を確定できる<br>従来キーの失効を取りやめるとキーは更新されない<br>アプリの認証情報を識別子で失効できる<br>アプリの失効を取りやめると資格は更新されない | [test_revoke_selected_key](../../../packages/frontend/tests/test_required_people_credentials.py#L490) |
-| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L564) |
-| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L607) |
-| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L668) |
-| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L688) |
+| 全APIを対象とするアプリでも、個別の操作制限と許可なしを区別し秘密値を表示しない。 | — | [test_app_scope_overrides](../../../packages/frontend/tests/test_required_people_credentials.py#L201) |
+| 対象行の更新操作は選択した認証情報を更新し、新しく発行された資格を画面に表示する。 | アプリのシークレットを更新して発行結果を確認する<br>短期Bearerを更新し新しいアクセストークンを確認する | [test_manage_issued_credential](../../../packages/frontend/tests/test_required_people_credentials.py#L264) |
+| 発行先を選んで条件を取得すると、選択したプロジェクトのAPIと操作が発行画面に現れる。 | — | [test_refresh_project_conditions](../../../packages/frontend/tests/test_required_people_credentials.py#L312) |
+| 個別の操作を絞らない場合でも方式・プロジェクト・指定APIとトークンの期限を保存する。 | 短期Bearerは承認済みの全APIを利用範囲にできる<br>無人実行用には特定APIの全操作を選択できる | [test_issue_whole_api_access](../../../packages/frontend/tests/test_required_people_credentials.py#L358) |
+| 認証方式と対象範囲を変更すると、その方式で指定できる利用者・API操作の欄を表示する。 | プロジェクトのアプリは対象API・操作・利用者を指定できる<br>本人用Bearerで対象を全APIとすると個別の操作選択を閉じる<br>無人実行は対象API・操作を選べるが利用者指定を表示しない | [test_change_credential_scope](../../../packages/frontend/tests/test_required_people_credentials.py#L448) |
+| 認証情報の失効操作を確定した場合だけ、対象行の資格を失効させる。 | 従来APIキーを選んで失効を確定できる<br>従来キーの失効を取りやめるとキーは更新されない<br>アプリの認証情報を識別子で失効できる<br>アプリの失効を取りやめると資格は更新されない | [test_revoke_selected_key](../../../packages/frontend/tests/test_required_people_credentials.py#L531) |
+| 発行条件が未選択・範囲外のときは訂正対象を表示し、発行要求を送らない。 | 有効期間がプロジェクト上限を超えたら発行を止める<br>有効期間より後の更新開始を選ぶと訂正を求める<br>個別APIを選ぶ設定で対象が空なら発行しない<br>操作指定で一つも選ばない場合は対象操作の選択を求める<br>利用者を指定するアプリに対象者がいなければ発行を止める | [test_correct_incomplete_credential_form](../../../packages/frontend/tests/test_required_people_credentials.py#L605) |
+| 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L648) |
+| 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L709) |
+| シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L729) |
 | 受信者は通知の件名と本文を確認し、未読の通知だけを既読にできる。 | — | [test_recipient_reads_notice](../../../packages/frontend/tests/test_required_people_governance.py#L22) |
 | 通知送信フォームは送信者の役割に合う宛先と件名・本文の入力欄を表示する。 | 管理者は全体または指定した所属先を選べる<br>提供者は申請元を宛先に選べる | [test_sender_audiences](../../../packages/frontend/tests/test_required_people_governance.py#L67) |
 | 利用上限の表には対象API・環境・プロジェクトと通知のみか停止つきかを表示する。 | — | [test_alert_rule_table](../../../packages/frontend/tests/test_required_people_governance.py#L78) |
@@ -1283,7 +1285,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（121項目）
+### ブラウザーE2E（123項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1312,6 +1314,7 @@
 | 自分の一覧から同じ受付番号の回答をキー操作で開いて完了でき、他の利用者には表示しない。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_own_inquiry_receipt_status](../../../tests/e2e/browser/test_inquiry_receipt_status.py#L33) |
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
+| 受付後の応答に不備があっても本文を保持し、同じ番号で再送して履歴は一件に保つ。 | 通常幅・明色の新規問い合わせで受付番号が欠ける<br>狭幅・暗色の新規問い合わせで受付番号が欠ける<br>通常幅・暗色のチャット引き継ぎで受付後に応答が途切れる<br>狭幅・明色のチャット引き継ぎで受付後に応答が途切れる | [test_retry_inquiry_submission](../../../tests/e2e/browser/test_inquiry_retry.py#L155) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
 | 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L369) |
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L469) |
@@ -1324,6 +1327,7 @@
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
+| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L326) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |

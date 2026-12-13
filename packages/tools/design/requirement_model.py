@@ -1440,6 +1440,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-07 規則変更なし：プロフィールの入力とプレビューの照合を追加し、業務目的の検査に含める。
+
 - 2026-12-13 AC-07 規則変更なし：狭いカタログの表内スクロールを加え、業務目的の照合対象が98要件・258受入条件と一致することを検査する。
 
 - 2026-12-13 AC-07 規則変更なし：ポータルの業務範囲外の要件を除き、業務目的の照合対象を98要件・257受入条件に更新した。
@@ -2129,6 +2131,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-01 規則変更なし：プロフィールの表示条件を実装適合性として検証し、有限状態モデルと分けて集計する。
 
 - 2026-12-13 AC-01 規則変更なし：狭いカタログの表示条件を実装適合性に加え、有限状態モデル91件と実装適合性167件の計258条件を照合する。
 
@@ -3175,13 +3179,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-scope-mobile.png` / `app-revoked.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""アプリの設定で発行者本人の利用権を広げる方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：test_person_operation_console で本人とアプリの許可範囲を区別し、通常幅と390pxで設定済みの操作と失効前後の表示を確認する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_person_operation_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
 
@@ -3510,6 +3515,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         "実装検証",
                         (
                             "test_home_chat_and_inquiry",
+                            "test_retry_inquiry_submission",
                             "test_inquiry_requires_explicit_submission_and_private_reply",
                         ),
                         r"""チャットから送信されるまでの導線を画面で確認する。""",
@@ -3517,12 +3523,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `inquiry.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_submission` / `submission-kept.png` / `submission-retried.png`　必須条件 `desktop-dark` `mobile-light`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `inquiry.png`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`""",
         rejected=r"""モデルの判断による問い合わせの自動送信は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-01 規則変更なし：チャットから運営に送信後、応答が失われても質問を保持し、同じ番号で再送して履歴が一件になることを確認する。
 
 - 2026-12-11 規則変更なし：操作ガイドの原本を開いて戻った後も、候補なしの質問を明示操作で問い合わせに送れることを照合する。
 
@@ -3568,7 +3577,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-02",
-                r"""ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。""",
+                r"""ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。""",
                 (
                     Observation(
                         "実装検証",
@@ -3595,6 +3604,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-02 規則変更なし：test_key_directory_explains_each_method で認証情報の状態と利用範囲を分け、全API対象でも個別の操作制限を見落とさないようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。
 
@@ -3719,6 +3729,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""プロフィールでは氏名と表示名の入力内容を保存前にプレビューできる。通常幅では入力欄の横、狭い幅では下に表示する。氏名が空欄のときはその欄の近くに理由を示し、表示名を保って氏名を修正できる。表示モードの切替や保存結果を閉じる操作で編集内容を失わない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_profile_preview_keeps_edits", "test_profile_preview_and_invalid_name"),
+                        r"""表示のみ：通常幅と390pxの明暗両方で入力とプレビューの配置・内容を照合し、エラー時のフォーカスと表示名、保存後の編集内容を確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_member_profiles.py::test_invitation_requires_login_and_full_name`
 
@@ -3727,6 +3748,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_profile_management` / `directory-names.png`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_invite_email_and_profile_edits` / `profile-edits.png`
+- 受入テスト `packages/frontend/tests/test_profile_screen.py::test_profile_preview_and_invalid_name`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_profile_preview_keeps_edits` / `profile-preview.png` / `profile-name-error.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_cognito_member_lifecycle`
 - 受入テスト `packages/backend/tests/test_member_profiles.py::test_profile_edits_filter_directory_and_audit`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_profile_history`""",
@@ -3734,6 +3757,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-03 規則変更なし：保存前に氏名と表示名を見比べ、入力をやり直さずに氏名の誤りを修正できるようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：メール未入力の招待と氏名の空欄保存が確定されず、本人の更新・表示名の解除と管理者の更新を実画面で読み戻せることを追試する。
 
@@ -5311,17 +5335,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_submit_from_inquiries", "test_retry_reuses_pending_inquiry_id"),
+                        (
+                            "test_submit_from_inquiries",
+                            "test_retry_reuses_pending_inquiry_id",
+                            "test_retry_inquiry_submission",
+                        ),
                         r"""応答喪失時の入力保持と同じ受付番号の再送を確認する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `submitted.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_submission` / `submission-kept.png` / `submission-retried.png`　必須条件 `desktop-light` `mobile-dark`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `submitted.png`
 - 受入テスト `packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 ### 変更履歴
+
+- 2026-12-13 AC-01 規則変更なし：新規問い合わせの応答で受付番号が欠けた場合や別の番号が返った場合も、本文と送信時の番号を維持して重複を防ぐ。
 
 - 2026-12-01 問い合わせの回答後に本人の確認を記録するため、既存の受付・回答・再送と併せて形式仕様で検証する。
 
@@ -6385,6 +6416,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：test_person_operation_console で本人の操作権限をすべて外した後も、アプリの設定は一覧で別に確認できることを検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-09 規則変更なし：名簿の取得方法を共通化し、利用者別の操作範囲を照合する。
 
