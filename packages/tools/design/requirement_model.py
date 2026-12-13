@@ -1440,6 +1440,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions に、登録中止を含む260受入条件と REQ-040 AC-05 の実画面検証先を反映した。
+
 - 2026-12-13 AC-07 規則変更なし：プロフィールの入力とプレビューの照合を追加し、業務目的の検査に含める。
 
 - 2026-12-13 AC-07 規則変更なし：狭いカタログの表内スクロールを加え、業務目的の照合対象が98要件・258受入条件と一致することを検査する。
@@ -2131,6 +2133,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-13 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain に新しい画面の観測を反映し、有限モデル91条件を維持して実装適合性169条件を照合した。
 
 - 2026-12-13 AC-01 規則変更なし：プロフィールの表示条件を実装適合性として検証し、有限状態モデルと分けて集計する。
 
