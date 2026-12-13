@@ -8,6 +8,7 @@ import pytest
 from playwright.sync_api import Page, expect, sync_playwright
 
 from packages.tools.demo.seed_marketplace import seed
+from tests.e2e.browser.test_layout import assert_action_spacing, assert_header_row
 from tests.e2e.browser.test_portal import demo_url
 from tests.support.catalog_journey import navigate
 from tests.support.list_layout import visible_table_ratio
@@ -26,7 +27,7 @@ def check_controls(page: Page, width: int, route: str) -> str:
     assert field is not None and submit is not None and disclosure is not None
     assert field["width"] >= 120 + (width - 320) * 0.5, f"[catalog-keyword-width] {route} {width}px"
     assert all(abs(box["y"] - field["y"]) <= 8 for box in (submit, disclosure))
-    assert submit["height"] >= 44 and disclosure["height"] >= 44
+    assert all(box["height"] >= 44 for box in (field, submit, disclosure))
     assert (
         field["x"] + field["width"] <= submit["x"] and submit["x"] + submit["width"] <= disclosure["x"]
     )
@@ -34,20 +35,31 @@ def check_controls(page: Page, width: int, route: str) -> str:
     expect(table.locator("tbody tr")).to_have_count(12)
     expect(page.get_by_label("提供環境")).to_be_hidden()
     ratio = visible_table_ratio(table)
-    if route == "catalog" or width == 390:
-        assert ratio >= 0.70, f"[catalog-compact-results] {route} {width}px: {ratio:.3f}"
+    assert ratio >= 0.70, f"[catalog-compact-results] {route} {width}px: {ratio:.3f}"
     if route == "inventory":
         heading = page.get_by_role("heading", name="提供するAPI", exact=True)
         count = page.locator(".list-count h2")
         register = page.get_by_role("button", name="APIを登録", exact=True)
         title, total, start = (item.bounding_box() for item in (heading, count, register))
         assert title and total and start and start["height"] >= 44
-        assert title["x"] + title["width"] <= total["x"] < total["x"] + total["width"] <= start["x"], (
-            "[inventory-title-controls] 見出し、件数と登録を重ねず左から表示する"
+        assert title["x"] + title["width"] <= total["x"] < total["x"] + total["width"], (
+            "[inventory-title-controls] 見出しと件数が重ならない"
         )
-        assert max(box["y"] for box in (title, total, start)) < min(
-            box["y"] + box["height"] for box in (title, total, start)
-        ), "[inventory-title-controls] 見出し、件数と登録を重ねず同じ行に表示する"
+        if width == 320:
+            bar = page.locator(".console-tools").bounding_box()
+            assert page.get_by_role("button", name="APIを登録", exact=True).count() == 1
+            assert bar and abs(bar["y"] - start["y"]) <= 2, (
+                "[inventory-short-phone-register] 現在地と同じ行に登録ボタンを配置する"
+            )
+            assert_action_spacing(page)
+            assert_header_row(page)
+        else:
+            assert total["x"] + total["width"] <= start["x"], (
+                "[inventory-title-controls] 見出し、件数と登録を重ねず左から表示する"
+            )
+            assert max(box["y"] for box in (title, total, start)) < min(
+                box["y"] + box["height"] for box in (title, total, start)
+            ), "[inventory-title-controls] 見出し、件数と登録を重ねず同じ行に表示する"
     return f"{route} {width}px: 検索欄 {field['width']:.1f}px、結果表の表示高さ {ratio:.2%}"
 
 
@@ -57,7 +69,7 @@ def test_catalog_search_width_after_filter(demo_url: str, request: pytest.Fixtur
 
 
 def test_inventory_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """提供一覧で検索語と登録を見失わず、390px幅では表が画面高の70%を保つ。"""
+    """提供一覧は320pxと390pxで検索・登録・70%以上の結果表を表示し、操作間隔も狭めない。"""
     verify_search_width(demo_url, request, "提供チーム", "提供するAPI", "inventory")
 
 
@@ -86,6 +98,8 @@ def verify_search_width(
             expect(panel).to_be_visible()
             bounds = panel.bounding_box()
             assert bounds is not None and bounds["width"] >= width - 36
+            if route == "inventory" and width == 320:
+                assert_action_spacing(page)
             page.get_by_label("提供環境").select_option("sandbox")
             query.press("Enter")
             expect(page).to_have_url(re.compile(r"environment=sandbox"))

@@ -1316,8 +1316,8 @@
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
 | PCと390pxで検索結果の2ページ目からEnterで詳細を開き、戻ると同じ行と位置に復帰する。 | — | [test_catalog_detail_restores_list_position](../../../tests/e2e/browser/test_catalog_return.py#L44) |
 | 検索と行選択が重なっても、詳細から元の一覧へ戻れる。 | — | [test_queued_search_does_not_retarget_detail](../../../tests/e2e/browser/test_catalog_search_navigation.py#L16) |
-| 公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。 | — | [test_catalog_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L54) |
-| 提供一覧で検索語と登録を見失わず、390px幅では表が画面高の70%を保つ。 | — | [test_inventory_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L59) |
+| 公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。 | — | [test_catalog_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L66) |
+| 提供一覧は320pxと390pxで検索・登録・70%以上の結果表を表示し、操作間隔も狭めない。 | — | [test_inventory_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L71) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L18) |
@@ -1373,7 +1373,7 @@
 | 入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L281) |
 | 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L382) |
 | 狭い申請画面で必須欄に戻って修正でき、環境別の規約と受理値を満たした申請だけを1件登録する。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L506) |
-| 二つの画面幅で編集を保つ場合と中止する場合を確かめ、両方の証跡を残す。 | — | [test_product_registration_cancel_restores_inventory](../../../tests/e2e/browser/test_product_registration_cancel.py#L17) |
+| 小さく低い画面も含む三つの幅で入力保持と中止後の復帰を確かめる。 | — | [test_product_registration_cancel_restores_inventory](../../../tests/e2e/browser/test_product_registration_cancel.py#L17) |
 | 絞り込んだ一覧の一時障害で件数を出さず、再試行後も条件を失わない。 | 通常幅の明色表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_provider_inventory_states](../../../tests/e2e/browser/test_provider_inventory_states.py#L31) |
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |

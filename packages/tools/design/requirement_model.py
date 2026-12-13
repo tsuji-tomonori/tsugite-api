@@ -4354,6 +4354,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-01 規則変更なし：test_catalog_search_width_after_filter で320pxと390pxの検索入力・検索ボタン・条件を開く操作が各44px以上であり、表の表示面積も保つことを確認する。
+
 - 2026-12-14 AC-11 規則変更なし：詳細表示中に選択行が消えた場合も、戻りリンクとブラウザーの履歴で検索条件を残し、一覧の見出しに移る。
 
 - 2026-12-14 規則変更なし：480件の狭幅試験では、戻った一覧の描画結果・検索語・件数を確認し終えてから再読込する。表の表示高と操作領域の検査は変えない。
@@ -5634,7 +5636,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_inventory_table_visible_in_short_desktop",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では見出し、件数、登録を同じ行に並べ、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使う。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。320px幅、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使い、操作の寸法と間隔を確かめる。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
                     ),
                 ),
             ),
@@ -5661,6 +5663,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：320×640では登録を現在地の横に置き、検索と条件の間隔、横あふれ、70%以上の結果表を照合する。
 
 - 2026-12-14 AC-02 規則変更なし：高さ572pxの広幅では見出し・登録と検索を一行に並べる。検索ラベルと入力、検索条件の開閉を保ち、表が画面高の70%以上であることを確かめる。
 
@@ -6058,7 +6062,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_product_registration_cancel_restores_inventory",),
-                        r"""表示のみ：390pxと1440pxで、入力を保持する場合と中止する場合を確認し、更新要求がなく、同じ検索条件とページ、操作に戻ることを確認する。""",
+                        r"""表示のみ：320・390・1440px幅で入力の保持と中止を確認する。更新要求がなく、同じ検索条件とページ、操作に戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。""",
                     ),
                 ),
             ),
@@ -6073,7 +6077,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
-- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-390.png` / `registration-cancel-1440.png`
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -6081,6 +6085,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-05 規則変更なし：320×640で登録を中止し、検索条件とページ、フォーカスを復元する。画面の高さを変えても同じ操作に留まる。
 
 - 2026-12-13 AC-05 登録の中止後に検索条件と作業位置を失わず、入力破棄の確認と未送信を実画面で検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

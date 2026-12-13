@@ -70,3 +70,25 @@
     margin-block-start: 0;
   }
 }
+
+/* 小さく低い画面では既存の登録ボタンを現在地の横に置き、結果表の前を詰める。 */
+@media (max-width: 360px) and (max-height: 700px) {
+  #app:has(.content > .inventory-tools):not(:has(.content > .catalog-unavailable))
+    .mast .console-tools {
+    padding-inline-end: var(--compact-heading-action-clearance);
+  }
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    padding-block-start: var(--space-8px);
+  }
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) > .page-heading > .btn {
+    position: absolute;
+    grid-area: auto;
+    /* 現在地の一行と、ヘッダー下余白3px・境界線1pxの分だけ上げる。 */
+    inset-block-start: var(--compact-heading-action-offset);
+    inset-inline-end: var(--space-8px);
+    inline-size: var(--compact-heading-action-width);
+    white-space: nowrap;
+  }
+}
