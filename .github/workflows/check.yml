@@ -495,6 +495,9 @@ jobs:
       #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
       - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml
         if: needs.browser.result == 'success'
+      #: 業務デモの全場面と同じ版の試験結果を照合し、観点別の未確認箇所を残す。
+      - run: python3 -m tests.architecture.frontend.test_scene_coverage
+        if: needs.browser.result == 'success'
       #: 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。
       - run: python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml
         if: needs.browser.result == 'success'

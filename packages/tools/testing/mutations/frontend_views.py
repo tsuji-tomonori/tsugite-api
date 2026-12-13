@@ -99,6 +99,15 @@ MUTATIONS = (
         "packages/frontend/tests/test_list_return.py::test_detail_list_return",
     ),
     Mutation(
+        "ui-scene-regression",
+        "商品登録のキャンセル場面を照合対象から外す",
+        "tests/support/ui_scenes.py",
+        '            Scene(3, "キャンセル", None),',
+        "",
+        "tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory",
+        "scene-count",
+    ),
+    Mutation(
         "ui-baseline-registry",
         "登録されたホームを証跡のないルート名に置き換える",
         "packages/frontend/src/web_app/pages/discover/home.py",
