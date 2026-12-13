@@ -642,9 +642,15 @@ def mock_responses(spec: dict[str, Any], operation: dict[str, Any]) -> None:
 
 
 def operation_definition(
-    spec: dict[str, Any], operation: dict[str, Any], params: list[dict[str, Any]], body: dict[str, Any]
+    spec: dict[str, Any],
+    operation: dict[str, Any],
+    params: list[dict[str, Any]],
+    body: dict[str, Any],
+    *,
+    public_examples: bool = False,
 ) -> None:
-    """操作のパラメーターと応答仕様を表示する。"""
+    """操作のパラメーター・公開仕様に明記された入力例・応答仕様を表示する。"""
+    missing = object()
     if operation.get("description"):
         t.p(operation["description"])
     if params:
@@ -654,6 +660,12 @@ def operation_definition(
         t.p(
             f"{p['name']}（{p['in']} / {type_name(spec, p.get('schema', {}))} / {required}） {p.get('description', '')}"
         )
+        if public_examples and p["in"] in ("path", "query"):
+            example = explicit_example(spec, p, missing)
+            if example is not missing:
+                with t.p(classes="muted"):
+                    t.span("入力例　")
+                    t.code(stringify(example))
     if body:
         t.h3("リクエスト本文")
         if body.get("description"):
@@ -722,7 +734,13 @@ def view(
                         t.span(" " + (path + "　" + summary).rstrip())
                     with t.div(classes="operation-columns"):
                         with t.div(classes="operation-definition"):
-                            operation_definition(spec, operation, params, body)
+                            operation_definition(
+                                spec,
+                                operation,
+                                params,
+                                body,
+                                public_examples=bool(asset.get("published")),
+                            )
                             if asset.get("published"):
                                 mock_responses(spec, operation)
                         with t.section(classes="operation-console"):

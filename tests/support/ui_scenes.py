@@ -98,8 +98,9 @@ JOURNEYS = (
             Scene(
                 5.5,
                 "仕様を確認",
-                "test_publish_and_apply_from_product_page",
+                "test_public_docs_parameter_examples_before_approval",
                 narrow=True,
+                key="Enter",
                 boundary="未承認の実行操作を非表示",
             ),
             Scene(10, "利用を申請", "test_application_summary_tracks_choices", narrow=True),
@@ -156,7 +157,14 @@ JOURNEYS = (
         ("console", "console-history", "console/"),
         ("api/", "keys", "logs"),
         (
-            Scene(0, "操作を展開", "test_openapi_key_console", narrow=True),
+            Scene(
+                0,
+                "操作を展開",
+                "test_public_docs_parameter_examples_before_approval",
+                narrow=True,
+                key="Enter",
+                boundary="未承認の実行操作を非表示",
+            ),
             Scene(4, "API Docsで実行", "test_openapi_key_console"),
             Scene(8, "応答を確認", "test_openapi_key_console", narrow=True),
             Scene(12, "操作を引き継ぐ", "test_openapi_key_console"),
