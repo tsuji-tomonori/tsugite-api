@@ -99,7 +99,8 @@ def test_catalog_application_preserves_selection(
         ("approval", "管理者 → 提供プロジェクトのメンバー"),
     ):
         expect(summary.locator("#application-summary-" + key)).to_have_text(label)
-    capture_image(request.node, "catalog-application", page, f"before-{width}-{theme}", "申請の確定前")
+    evidence = f"catalog-application/{width}-{theme}"
+    capture_image(request.node, evidence, page, "before-submit", "申請の確定前")
     sent: list[tuple[str, dict[str, object]]] = []
     page.on(
         "request",
@@ -134,6 +135,4 @@ def test_catalog_application_preserves_selection(
         (result["id"], asset["id"], "pending")
     ]
     expect(table.get_by_role("rowheader", name=other["name"], exact=True)).to_have_count(0)
-    capture_image(
-        request.node, "catalog-application", page, f"after-{width}-{theme}", "同じ商品の承認待ち"
-    )
+    capture_image(request.node, evidence, page, "after-submit", "同じ商品の承認待ち")

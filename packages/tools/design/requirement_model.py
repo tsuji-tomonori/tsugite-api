@@ -4908,7 +4908,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png`
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
-- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-1440-light.png` / `after-1440-dark.png` / `after-390-light.png` / `after-390-dark.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`""",
+- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
 
 ### 変更履歴
@@ -5275,7 +5275,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_application_summary_labels.py::test_application_summary_does_not_infer_a_reviewer`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `03-pending.png`
-- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `before-1440-light.png` / `before-1440-dark.png` / `before-390-light.png` / `before-390-dark.png` / `after-1440-light.png` / `after-1440-dark.png` / `after-390-light.png` / `after-390-dark.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
+- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `before-submit.png` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_products.py::test_personal_workspace_solicits_and_uses_a_single_api`""",
