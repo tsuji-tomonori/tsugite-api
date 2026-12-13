@@ -1286,7 +1286,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（130項目）
+### ブラウザーE2E（131項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1303,6 +1303,7 @@
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L68) |
+| 広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。 | — | [test_catalog_detail_keeps_current_results](../../../tests/e2e/browser/test_catalog_detail_side.py#L17) |
 | 二ページ目で条件を選び、パネルを閉じても保持し、完全一致する一件を先頭に表示する。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_catalog_exact_tag_with_keyword_and_environment](../../../tests/e2e/browser/test_catalog_filter_combination.py#L62) |
 | 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_catalog_guide_layout.py#L15) |
 | 一時障害では古い商品・件数を隠し、条件を保って再取得する。 | 通常幅の明色表示<br>スマートフォン幅のダーク表示 | [test_catalog_retries_read_with_the_same_filters](../../../tests/e2e/browser/test_catalog_read_states.py#L32) |
