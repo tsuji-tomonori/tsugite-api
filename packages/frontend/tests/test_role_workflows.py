@@ -50,7 +50,7 @@ def test_home_exposes_only_permitted_work(
     """兼務時にも現在の権限を持つ作業だけに移動できる。"""
     home = portal_module("components.home")
     home.ctx.update(me={"owners": ["開発"] if owner else [], "admin": admin, "allowed_screens": screens})
-    _, dom = render(home.dashboard)
+    _, dom = render(portal_module("routing.screen_registry").resolve("home").view)
     assert [node.getAttribute("href") for node in dom.getElementsByTagName("a")] == [
         "#/" + path for path in links
     ]

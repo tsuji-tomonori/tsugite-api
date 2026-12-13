@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "portal-home",
+        "通知の画面権限を取り消した後もヘッダーにベルを表示する",
+        "packages/frontend/src/web_app/runtime/portal_shell.py",
+        'if user and destination("notifications"):',
+        "if user:",
+        "packages/frontend/tests/test_required_guide_navigation.py::test_home_combines_roles_and_revokes_links",
+        "header-notice-permission",
+    ),
+    Mutation(
+        "portal-home",
+        "ホームの要対応件数を未読件数で上書きする",
+        "packages/frontend/src/web_app/app.py",
+        '("home-actionable", str(pending))',
+        '("home-actionable", str(count))',
+        "packages/frontend/tests/test_required_guide_boot.py::test_notification_poll_updates_signed_in_readers_badge",
+        "home-actionable-count",
+    ),
+    Mutation(
         "application-summary",
         "事前確認の申請対象を選択前の表示のまま残す",
         "packages/frontend/src/web_app/components/application.py",
