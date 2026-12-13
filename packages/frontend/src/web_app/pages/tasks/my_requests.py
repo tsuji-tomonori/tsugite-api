@@ -5,6 +5,8 @@ from components.requests import personal_requests, rights_page
 from content import guide_examples as example
 from routing.screen_registry import Screen
 
+REQUEST = {**example.REQUEST, "applicant": example.USER["subject"]}
+
 SCREENS = (
     Screen(
         "mine",
@@ -12,8 +14,10 @@ SCREENS = (
         personal_requests,
         load_requests,
         examples={
-            "status": lambda: rights_page(False, [example.REQUEST]),
-            "approved": lambda: rights_page(False, [{**example.REQUEST, "status": "approved"}]),
+            "status": lambda: rights_page(False, [REQUEST], subject=example.USER["subject"]),
+            "approved": lambda: rights_page(
+                False, [{**REQUEST, "status": "approved"}], subject=example.USER["subject"]
+            ),
         },
         group="タスク",
         order=20,

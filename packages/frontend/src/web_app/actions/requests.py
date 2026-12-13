@@ -40,15 +40,22 @@ async def decide(
         reason = confirmed
     if node is None and row.get("reviewable"):
         node = int(value("node-" + row["id"]))
-    await access_api.review(
-        row["id"],
-        {
-            **({"node": node} if node is not None else {}),
-            "action": decision,
-            "revision": row["revision"],
-            "reason": reason,
-        },
-    )
+    try:
+        await access_api.review(
+            row["id"],
+            {
+                **({"node": node} if node is not None else {}),
+                "action": decision,
+                "revision": row["revision"],
+                "reason": reason,
+            },
+        )
+    except client.ResponseError as exc:
+        if decision != "withdraw" or exc.status != 409:
+            raise
+        await load()
+        ctx.update(message="別の操作が先に確定したため、申請状況を更新しました。", error=True)
+        return
     await load()
     ctx["message"] = "申請状態を更新しました"
 

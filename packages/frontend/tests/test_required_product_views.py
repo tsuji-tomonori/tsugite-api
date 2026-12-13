@@ -288,9 +288,13 @@ def test_approved_request_links_to_client(portal_module: Module, right: dict[str
 
 def test_pending_request_can_be_withdrawn(portal_module: Module, right: dict[str, Any]) -> None:
     """承認待ちの申請では取り下げが可能で、実行画面への入口を表示しない。"""
-    doc = render(
-        portal_module("components.requests").rights_page, False, [{**right, "status": "pending"}]
-    )[1]
+
+    def pending() -> None:
+        portal_module("components.requests").rights_page(
+            False, [{**right, "status": "pending"}], subject=right["applicant"]
+        )
+
+    doc = render(pending)[1]
     labels = [visible(b) for b in doc.getElementsByTagName("button")]
     assert any("取り下げ" in label for label in labels)
     assert "APIクライアントで開く" not in labels

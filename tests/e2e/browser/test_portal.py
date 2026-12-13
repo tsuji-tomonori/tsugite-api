@@ -383,8 +383,21 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(back).to_have_attribute("href", shared[shared.index("#") :])
             back.click()
             expect(mobile).to_have_url(shared)
+            filtered_heading = mobile.get_by_role("heading", name="API一覧（6件）", exact=True)
+            rows = mobile.locator(".result-table tbody tr")
+            keyword = mobile.get_by_label("キーワードで検索")
+            # URLが変わっただけでは、検索結果の読み直しは終わっていない。
+            expect(
+                filtered_heading, "[catalog-return-before-reload] 戻った検索結果を確認"
+            ).to_be_visible()
+            expect(keyword).to_have_value("岐阜")
+            expect(rows).to_have_count(6)
+            expect(mobile.locator("#app")).not_to_have_attribute("aria-busy", "true")
             mobile.reload()
-            expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
+            expect(filtered_heading).to_be_visible()
+            expect(mobile).to_have_url(shared)
+            expect(keyword).to_have_value("岐阜")
+            expect(rows).to_have_count(6)
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
             mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")

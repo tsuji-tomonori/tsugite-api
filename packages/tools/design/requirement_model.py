@@ -3370,6 +3370,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：480件の回帰試験で、検索結果に戻ったあとの再表示と再読込を別々に確認する。全件照合と商品固有の仕様確認は変えない。
+
 - 2026-12-12 規則変更なし：480件の受入試験で狭幅の各列へ表内を横移動する。商品の詳細と業務固有のスキーマの確認は変えない。
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -4340,6 +4342,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：480件の狭幅試験では、戻った一覧の描画結果・検索語・件数を確認し終えてから再読込する。表の表示高と操作領域の検査は変えない。
+
 - 2026-12-13 AC-01 規則変更なし：検索の単体試験で実行元の公開カタログを指定し、別画面へ移った後に元の一覧の操作を実行しない。
 - 2026-12-13 AC-02 規則変更なし：検索とページ送りの確認を、同じ一覧にとどまる入力で実行する。配置と操作領域は変えない。
 - 2026-12-13 AC-01 規則変更なし：提供一覧の390px幅にも表の最低表示高を適用するため共通の測定を更新し、公開側の320pxと390pxの基準は維持する。
@@ -4886,7 +4890,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。""",
+                r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。承認待ちで、本人が申請した行だけに取り下げ操作を表示する。同じ所属先の別の利用者が提出した申請は状況だけ確認できる。取り下げより前に別の判断が確定していたら、取り下げを再送せず本人の申請を取得し直し、最新状態と判断理由を示す。狭幅でも一覧を開いた位置で、商品名、プロジェクト・環境、ステータスと現在の担当を読める。""",
                 (
                     Observation(
                         "実装検証",
@@ -4908,17 +4912,39 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_catalog_application_preserves_selection",),
                         r"""業務画面：カタログで指定した商品を申請し、送信後の一覧で同じ申請の状態と最初の担当を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_only_applicant_sees_withdrawal",),
+                        r"""表示のみ：本人の個人・プロジェクト申請で取り下げ理由と操作が見え、別の申請者の行では承認状況だけを読める。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_conflict_reloads_latest_request",),
+                        r"""表示のみ：取り下げの競合後に申請一覧を読み直し、先に確定した承認と理由を表示する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_personal_request_keeps_title_and_status_readable",),
+                        r"""表示のみ：320px・390pxで初期位置に商品名・対象環境・審査担当を表示する。見出しは一行で隣の列と重ならず、キー操作で同じ行の操作欄に届く。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png`
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
-- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`""",
+- 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
+- 受入テスト `tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal` / `withdraw-own-only.png`
+- 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_reloads_latest_request` / `withdraw-before-conflict.png` / `withdraw-after-conflict.png`
+- 受入テスト `tests/e2e/browser/test_personal_request_layout.py::test_personal_request_keeps_title_and_status_readable` / `request-status.png`　必須条件 `320-dark` `390-light`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：本人が申請した承認待ちの行だけに取り下げ操作を出し、同じ所属先の別の申請者には審査状況を表示する。業務の権限規則は変更しない。
+- 2026-12-14 AC-01 規則変更なし：狭幅でも申請表の見出しを列の中の一行に収め、隣の列と重ならないことを実画面で確認する。
+- 2026-12-13 AC-01 規則変更なし：狭幅で商品名・対象環境と現在の担当を一覧の左に残し、操作は横に移動して開く。
+- 2026-12-13 AC-01 規則変更なし：競合後に既存の申請一覧を再取得し、先に確定した判断を表示する。決定と排他の規則は変えない。
 - 2026-12-13 AC-01 規則変更なし：カタログ起点で選んだ商品の送信後に現在の担当を確かめる試験を追加する。
 - 2026-12-12 AC-01 規則変更なし：同じ承認担当が並列に審査するときも、現在地の段階番号を表示し、未到達と完了を実画面で照合する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -5551,7 +5577,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_catalog_page_transfer",
                             "test_catalog_selects_48_and_resets_page",
                         ),
-                        r"""表示のみ：検索操作、ページの行数、表示対象に限定した取得を確認する。""",
+                        r"""表示のみ：検索操作、ページの行数、表示対象に限定した取得を確認する。詳細から戻って絞り込み結果の再表示を確かめ、再読込後も同じURL・入力・件数が残ることを照合する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -5619,6 +5645,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：480件のブラウザー試験は詳細から戻ったあとの検索結果を確認してから再読込し、両方の状態を別に検査する。待ち時間・件数・絞り込み条件は変えない。
 
 - 2026-12-13 AC-02 規則変更なし：幅の変更で比較一覧が隠れるときだけ戻るリンクにフォーカスを移し、商品と操作位置を保つ。
 
