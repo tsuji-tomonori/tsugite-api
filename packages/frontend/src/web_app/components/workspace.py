@@ -137,8 +137,9 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         return
     by_id = {u["id"]: u for u in data["units"]}
     paths = directory.unit_paths(by_id)
-    if (number := directory_page(parts)) is not None:
-        directory.list_view(root, label, kind, data, by_id, paths, number)
+    number = directory_page(parts)
+    if not parts or number is not None:
+        directory.list_view(root, label, kind, data, by_id, paths, number or 1)
         return
     if parts == ["create"] and data["admin"]:
         directory.unit_editor(root, kind, label, by_id, paths)

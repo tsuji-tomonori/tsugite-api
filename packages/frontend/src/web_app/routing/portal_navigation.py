@@ -157,11 +157,11 @@ async def load(*, restore_history: bool = False) -> None:
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     root, parts = split_location(page)
     previous_root, previous_parts = split_location(origin)
-    if root != previous_root or directory_page(parts) is not None:
+    if root != previous_root or not parts or directory_page(parts) is not None:
         ctx.pop("directory_origin", None)
-    elif (root in ("departments", "projects") or root.startswith("attributes/")) and directory_page(
-        previous_parts
-    ) is not None:
+    elif (root in ("departments", "projects") or root.startswith("attributes/")) and (
+        not previous_parts or directory_page(previous_parts) is not None
+    ):
         ctx["directory_origin"] = origin
     ctx["loaded_hash"] = target_hash
     if screen:

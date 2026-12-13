@@ -12,9 +12,7 @@ def split_location(path: str) -> tuple[str, list[str]]:
 
 
 def directory_page(parts: list[str]) -> int | None:
-    """一覧の先頭と有効なページ番号を詳細の操作パスから区別する。"""
-    if not parts:
-        return 1
+    """ページ移動のパスから有効なページ番号を取り出す。"""
     if len(parts) == 2 and parts[0] == "page":
         number = parts[1]
         if number.isascii() and number.isdecimal() and len(number) < 10:
