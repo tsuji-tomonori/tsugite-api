@@ -886,7 +886,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（350項目）
+### フロントエンド（351項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -939,7 +939,8 @@
 | 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L50) |
 | 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L63) |
 | 直接開いた詳細でも、本文の最初に閲覧可能な一覧へのリンクが一つ表示される。 | — | [test_detail_list_return](../../../packages/frontend/tests/test_list_return.py#L13) |
-| 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L64) |
+| 新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。 | — | [test_registration_heading_sets_list_return_target](../../../packages/frontend/tests/test_list_return.py#L64) |
+| 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L80) |
 | 同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。 | — | [test_managed_grant_rows](../../../packages/frontend/tests/test_managed_grants.py#L13) |
 | 管理者と提供者の通知先には登録された名称を表示し、送信には識別子を使う。 | — | [test_notification_recipient_dropdown_uses_display_names](../../../packages/frontend/tests/test_notification_recipients.py#L11) |
 | JSON Pointerを解決し、同名のパス共通パラメーターを操作側で上書きする | — | [test_operation_overrides_path_parameter_and_resolves_pointer](../../../packages/frontend/tests/test_openapi_fields.py#L9) |

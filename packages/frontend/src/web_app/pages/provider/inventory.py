@@ -2,22 +2,14 @@
 
 from actions.catalog import load_catalog
 from components.catalog import cards
-from content.button_style import button_classes
-from puepy import t
+from components.controls import btn
 from routing.portal_navigation import go
 from routing.screen_registry import Screen
-from runtime.portal_ui import action
 
 
 def register_link() -> None:
     """提供APIの一覧から新規登録に進むボタンを表示する。"""
-    t.button(
-        "APIを登録",
-        type="button",
-        classes=button_classes("view"),
-        on_click=action(go, "register"),
-        data_list_row="#/register",
-    )
+    btn("APIを登録", go, "register", intent="view", list_path="register")
 
 
 SCREENS = (
