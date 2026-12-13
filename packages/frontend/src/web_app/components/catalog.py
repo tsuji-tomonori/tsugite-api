@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from actions.catalog import change_size, clear_search, retry_inventory, search, turn_page
+from actions.catalog import change_size, clear_search, retry_catalog, search, turn_page
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.guide_search import search as search_guides
@@ -28,8 +28,8 @@ def cards() -> None:
 def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = False) -> None:
     """検索条件と該当するAPIを表示する。"""
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
-    unavailable = inventory and ctx.get("inventory_load_failed", False)
-    expanded = bool(inventory and ctx.pop("inventory_retry_filters", False))
+    unavailable = ctx.get("catalog_load_failed") == ("inventory" if inventory else "catalog")
+    expanded = bool(ctx.pop("catalog_retry_filters", False))
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
     with t.div(classes="list-tools"):
@@ -76,6 +76,17 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     text=str(size),
                     on_change=action(change_size),
                 )
+    if unavailable:
+        with t.div(classes="empty catalog-unavailable"):
+            with t.div(role="alert"):
+                t.h3(
+                    "提供するAPIを読み込めませんでした"
+                    if inventory
+                    else "APIカタログを読み込めませんでした"
+                )
+                t.p("同じ条件で再試行できます。")
+            btn("一覧を再試行", retry_catalog, intent="view")
+        return
     if not inventory and ctx["query"] and not ctx["env"]:
         matches = search_guides(ctx["query"])
         if matches:
@@ -85,13 +96,6 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     for guide in matches:
                         with t.li():
                             t.a(guide.title, href="#/guide/" + guide.id)
-    if unavailable:
-        with t.div(classes="empty"):
-            with t.div(role="alert"):
-                t.h3("提供するAPIを読み込めませんでした")
-                t.p("同じ条件で再試行できます。")
-            btn("一覧を再試行", retry_inventory, intent="view")
-        return
     if not count:
         with t.div(classes="empty"):
             if inventory and not filtered:
