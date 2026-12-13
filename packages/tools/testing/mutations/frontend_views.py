@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "public-parameter-examples",
+        "公開済み商品の説明から仕様で定義されたパラメーターの入力例を省く",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        '        if public_examples and p["in"] in ("path", "query"):',
+        "        if False:",
+        "tests/e2e/browser/test_public_docs_parameter_examples.py::test_public_docs_parameter_examples_before_approval[desktop-light]",
+        "docs-public-parameter-example",
+    ),
+    Mutation(
+        "public-parameter-examples",
+        "下書きの商品にもパラメーターの入力例を表示する",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        '        if public_examples and p["in"] in ("path", "query"):',
+        '        if p["in"] in ("path", "query"):',
+        "packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec",
+        "docs-parameter-example-nonpublic",
+    ),
+    Mutation(
         "list-resume",
         "組織の詳細から常に先頭ページへ戻す",
         "packages/frontend/src/web_app/components/list_return.py",
