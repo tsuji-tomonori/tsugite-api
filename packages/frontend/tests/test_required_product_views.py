@@ -1032,6 +1032,58 @@ def test_mock_responses_require_publication(portal_module: Module, product: dict
     assert "模擬実行" in visible(render(view)[1])
 
 
+def test_parameter_examples_do_not_widen_public_spec(
+    portal_module: Module, product: dict[str, Any]
+) -> None:
+    """公開された操作のパスとクエリに明記された例だけを読み取り表示する。"""
+    docs = portal_module("components.api_docs")
+    spec = product["spec"]
+    spec["paths"] = {
+        "/items/{sku}": {
+            "get": {
+                "parameters": [
+                    {"name": "sku", "in": "path", "schema": {"type": "string"}, "example": "合成号"},
+                    {
+                        "name": "reserved",
+                        "in": "query",
+                        "schema": {"type": "boolean"},
+                        "example": False,
+                    },
+                    {
+                        "name": "max",
+                        "in": "query",
+                        "schema": {"type": "integer", "default": 987},
+                    },
+                    {
+                        "name": "X-Example",
+                        "in": "header",
+                        "schema": {"type": "string"},
+                        "example": "ヘッダー専用の合成例",
+                    },
+                    {
+                        "name": "preference",
+                        "in": "cookie",
+                        "schema": {"type": "string"},
+                        "example": "Cookie専用の合成例",
+                    },
+                ],
+                "responses": {"200": {"description": "成功"}},
+            },
+        },
+    }
+
+    def examples() -> list[str]:
+        dom = render(lambda: docs.view(product, [], [], subject="u1", personal_project="private-u1"))[1]
+        return [visible(code) for code in dom.getElementsByTagName("code")]
+
+    assert examples() == ["合成号", "false"]
+    product["allowed_operations"] = []
+    assert examples() == []
+    del product["allowed_operations"]
+    product["published"] = False
+    assert examples() == [], "[docs-parameter-example-nonpublic]"
+
+
 def test_catalog_recommends_guides_and_distinguishes_empty_inventory(
     portal_module: Module, portal: dict[str, Any]
 ) -> None:
