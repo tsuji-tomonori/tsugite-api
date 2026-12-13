@@ -371,13 +371,38 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .catalog-search .disclosure-body { grid-column: 1 / -1; }
 @media (max-width: 780px) {
   .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 12px; }
-  .catalog-search { display: contents; }
-  .catalog-keyword { grid-column: 1; grid-row: 2; }
+  .catalog-search { grid-column: 1 / -1; grid-row: 2; }
+  .catalog-keyword { grid-column: 1; grid-row: 1; }
   .catalog-keyword .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .catalog-search summary { grid-column: 2; grid-row: 2; align-self: center; }
+  .catalog-keyword > .btn { min-width: 44px; padding-inline: 5px; }
+  .catalog-search .list-disclosure > summary {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    padding: 4px 8px;
+    font-size: .8125rem;
+  }
+  .catalog-search .list-disclosure > summary small { margin-inline-start: 0; }
+  .catalog-search .list-disclosure[open]::details-content { display: contents; }
 }
 .list-tools:has(.catalog-keyword) { margin-bottom: 0; }
 .list-tools:has(.catalog-keyword) + .result-table { margin-top: 8px; }
+@media (max-width: 400px) and (max-height: 700px) {
+  .content:has(> .list-tools .catalog-keyword) { row-gap: 4px; }
+  .content:has(> .list-tools .catalog-keyword) > .page-heading { margin-block-end: 0; }
+  .content:has(> .list-tools .catalog-keyword) > .page-heading h1,
+  .content > .list-tools:has(.catalog-keyword) .list-count h2 {
+    font-size: var(--cs-font-size-heading-m);
+    line-height: 20px;
+  }
+  .catalog-search { row-gap: 0; }
+  .content:has(> .list-tools .catalog-keyword) > .result-table { margin-block-start: 4px; }
+}
 
 .operation-area { min-width: 0; border: 1px solid var(--line); padding: .5rem .75rem; margin-block: .75rem; border-radius: var(--surface-radius); }
 .operation-area { display: flex; flex-wrap: wrap; gap: 16px; }
