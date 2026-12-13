@@ -995,12 +995,22 @@ MUTATIONS = (
         "packages/frontend/tests/test_required_guide_navigation.py::test_dismiss_current_notice",
     ),
     Mutation(
+        "inquiry-list",
+        "受付番号の確認前に本文と再送用の番号を消す",
+        "packages/frontend/src/web_app/apis/messages.py",
+        '    receipt = record.get("inquiry_id")',
+        '    state.update(contact_text="", inquiry_id=None)\n    receipt = record.get("inquiry_id")',
+        "packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id",
+        "inquiry-retry-kept",
+    ),
+    Mutation(
         "frontend",
         "同じ問い合わせを再送するときに受付番号を振り直す",
         "packages/frontend/src/web_app/apis/messages.py",
         'if state.get("draft") != question:',
         "if True:",
         "packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id",
+        "inquiry-retry-kept",
     ),
     Mutation(
         "frontend",

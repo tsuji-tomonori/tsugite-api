@@ -195,6 +195,34 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 expect(
                     docs.get_by_text("この利用者と認証情報で許可されている操作はありません。")
                 ).to_be_visible()
+                navigate(user, "APIキー")
+                app = user.get_by_role("row").filter(
+                    has=user.get_by_role("rowheader", name="送料計算アプリ")
+                )
+                for width, mode in ((1440, "light"), (1440, "dark"), (390, "light"), (390, "dark")):
+                    user.set_viewport_size({"width": width, "height": 980})
+                    user.get_by_label("表示モード").select_option(mode)
+                    expect(user.locator("html")).to_have_attribute("data-mode", mode)
+                    expect(app.get_by_text("有効", exact=True)).to_be_visible()
+                    expect(app.get_by_text("配送見積", exact=True)).to_be_visible()
+                    expect(app.get_by_text("POST " + path, exact=True)).to_be_visible()
+                    expect(app.get_by_text("DELETE " + path, exact=True)).to_be_visible()
+                    expect(app).not_to_contain_text("GET " + path)
+                    expect(app).to_contain_text("アプリと利用者本人の両方に許可された操作")
+                    assert user.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                capture(
+                    user,
+                    "app-scope",
+                    "本人の権限と区別して、アプリの対象API・設定した2操作・有効状態を確認",
+                )
+                user.once("dialog", lambda dialog: dialog.accept())
+                app.get_by_role("button", name="APIキーを失効").click()
+                expect(app.get_by_text("失効済み", exact=True)).to_be_visible()
+                expect(app).to_contain_text("失効前の設定です。現在は実行できません。")
+                expect(app.get_by_role("button")).to_have_count(0)
+                capture(
+                    user, "app-revoked", "失効後も設定を参照でき、トークン取得や更新の操作は表示しない"
+                )
             browser.close()
             request.node.user_properties.append(
                 (

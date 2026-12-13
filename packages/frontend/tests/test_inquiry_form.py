@@ -17,19 +17,33 @@ def test_retry_reuses_pending_inquiry_id(
     form = portal_module("apis.messages")
     uuid = Mock(side_effect=["first", "second", "third"])
     monkeypatch.setattr(form.window, "crypto", SimpleNamespace(randomUUID=uuid), raising=False)
-    api = AsyncMock(side_effect=[OSError("通信失敗"), {"inquiry_id": "first"}, {"inquiry_id": "second"}])
+    api = AsyncMock(
+        side_effect=[
+            OSError("通信失敗"),
+            {},
+            {"inquiry_id": "unrelated"},
+            {"inquiry_id": "first"},
+            {"inquiry_id": "second"},
+        ]
+    )
     monkeypatch.setattr(portal_module("apis.client"), "api", api)
     state = {"contact_text": "利用方法について"}
     question = state["contact_text"]
     with pytest.raises(OSError, match="通信失敗"):
         asyncio.run(form.post_inquiry(state, question))
     assert state["contact_text"] == question
+    for _ in range(2):
+        with pytest.raises(form.client.ResponseError, match="受付番号を確認できませんでした"):
+            asyncio.run(form.post_inquiry(state, question))
+        assert (state["contact_text"], state["inquiry_id"]) == (question, "first"), (
+            "[inquiry-retry-kept]"
+        )
     assert asyncio.run(form.post_inquiry(state, question)) == "first"
     assert state["contact_text"] == ""
     assert asyncio.run(form.post_inquiry(state, question)) == "second"
     assert [call.args for call in api.await_args_list] == [
         ("/inquiries", "POST", {"inquiry_id": key, "question": question})
-        for key in ("first", "first", "second")
+        for key in ("first", "first", "first", "first", "second")
     ]
 
 
