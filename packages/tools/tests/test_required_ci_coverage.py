@@ -175,7 +175,14 @@ def test_baseline_download_verifies_source_and_artifact(
         f"git/commits/{head}": {"tree": {"sha": "merged-tree" if same_tree else "different-tree"}},
         "actions/workflows/check.yml/runs": {
             "workflow_runs": [
-                {"id": 123, "head_sha": head, "conclusion": "success", "event": "pull_request"}
+                {
+                    "id": 123,
+                    "head_sha": head,
+                    "conclusion": "success",
+                    "status": "completed",
+                    "event": "pull_request",
+                    "path": ".github/workflows/check.yml",
+                }
             ]
         },
         "actions/runs/123/artifacts": {
@@ -195,6 +202,85 @@ def test_baseline_download_verifies_source_and_artifact(
         assert "123" in args and "line-coverage" in args and str(tmp_path) in args
     else:
         command.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("status", "conclusion", "reuse"),
+    [
+        pytest.param(
+            "completed",
+            "success",
+            True,
+            id="success",
+            marks=pytest.mark.case_detail(
+                "一覧の成功フィルターから漏れた最新Verifyを照合して再利用する"
+            ),
+        ),
+        pytest.param(
+            "completed",
+            "failure",
+            False,
+            id="failed",
+            marks=pytest.mark.case_detail("同じ先端で最新のVerifyが失敗していれば古い成功で代用しない"),
+        ),
+        pytest.param(
+            "in_progress",
+            None,
+            False,
+            id="pending",
+            marks=pytest.mark.case_detail("最新Verifyが未完了なら他の成功結果を代用しない"),
+        ),
+    ],
+)
+def test_pr_coverage_checks_latest_exact_verify(tmp_path, monkeypatch, status, conclusion, reuse):
+    """GitHubの成功絞り込みに頼らず、同一ツリーを測った最新のVerifyだけを候補にする。"""
+    repo = "example/project"
+    merge, head = "main-merge", "pr-head"
+    pr = {
+        "merged_at": "2026-12-14",
+        "merge_commit_sha": merge,
+        "head": {"sha": head},
+        "base": {"ref": "main", "repo": {"full_name": repo}},
+    }
+    verify = {
+        "id": 21,
+        "head_sha": head,
+        "event": "pull_request",
+        "path": ".github/workflows/check.yml",
+        "conclusion": "success",
+        "status": "completed",
+    }
+    other = {**verify, "id": 41, "path": ".github/workflows/pr-gate.yml"}
+    wrong_sha = {**verify, "id": 42, "head_sha": "another-head"}
+    wrong_event = {**verify, "id": 43, "event": "push"}
+    latest = {**verify, "id": 22, "status": status, "conclusion": conclusion}
+
+    def api(endpoint, *args):
+        suffix = endpoint.removeprefix(f"repos/{repo}/")
+        if suffix == "actions/runs":
+            return {"workflow_runs": []}
+        if suffix == f"commits/{merge}/pulls":
+            return [pr]
+        if suffix in {f"git/commits/{merge}", f"git/commits/{head}"}:
+            return {"tree": {"sha": "same-tree"}}
+        assert suffix == "actions/workflows/check.yml/runs"
+        assert f"head_sha={head}" in args and "event=pull_request" in args
+        return {
+            "workflow_runs": []
+            if "status=success" in args
+            else [other, verify, wrong_sha, latest, wrong_event]
+        }
+
+    download = Mock(return_value=True)
+    monkeypatch.setattr(check_coverage, "github_json", api)
+    monkeypatch.setattr(check_coverage, "download_artifact", download)
+    assert check_coverage.download_merged_coverage(repo, "main", merge, tmp_path) is reuse, (
+        "[coverage-pr-run-filter] 対象の最新Verifyの完了結果だけを使う"
+    )
+    if reuse:
+        download.assert_called_once_with(repo, 22, tmp_path)
+    else:
+        download.assert_not_called()
 
 
 def test_main_baseline_precedes_merged_pr(tmp_path, monkeypatch):

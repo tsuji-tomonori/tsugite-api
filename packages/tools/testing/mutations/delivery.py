@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "coverage-pr-lookup",
+        "GitHubの成功絞り込みで同じ先端の成功した検証が一覧から落ちる",
+        "packages/tools/ci/check_coverage.py",
+        '            "event=pull_request",\n            "-f",\n            "per_page=100",',
+        '            "event=pull_request",\n            "-f",\n            "status=success",',
+        "packages/tools/tests/test_required_ci_coverage.py::test_pr_coverage_checks_latest_exact_verify[success]",
+        "coverage-pr-run-filter",
+    ),
+    Mutation(
+        "coverage-pr-lookup",
+        "最新Verifyが失敗してもその計測を再利用する",
+        "packages/tools/ci/check_coverage.py",
+        '            and latest.get("conclusion") == "success"',
+        '            and latest.get("conclusion") in {"success", "failure"}',
+        "packages/tools/tests/test_required_ci_coverage.py::test_pr_coverage_checks_latest_exact_verify[failed]",
+        "coverage-pr-run-filter",
+    ),
+    Mutation(
         "mutation-scope",
         "分割の末尾のケースを実行対象から落とす",
         "packages/tools/testing/mutation_test.py",

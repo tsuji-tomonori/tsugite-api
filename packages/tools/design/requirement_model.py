@@ -1279,8 +1279,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_main_remeasures_missing_parts_and_all_nightly",
                             "test_release_policy_workflows",
                             "test_combined_branch_rules_and_exact_measurement",
+                            "test_pr_coverage_checks_latest_exact_verify",
                         ),
-                        r"""開発工程：比較元の受け継ぎ、定期検証の全件実行、基準欠落時の判定を確認する。""",
+                        r"""開発工程：比較元の受け継ぎ、定期検証の全件実行、基準欠落時の判定を確認する。GitHubの成功絞り込みで結果が欠ける場合も、同じ先端の最新Verifyの完了と成功を照合し、古い成功・別のワークフロー・未完了で代用しない。""",
                     ),
                 ),
             ),
@@ -1291,6 +1292,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/architecture/core/test_ci_scope.py::test_release_policy_workflows`
 - 受入テスト `packages/tools/tests/test_required_ci_coverage.py::test_combined_branch_rules_and_exact_measurement`
+- 受入テスト `packages/tools/tests/test_required_ci_coverage.py::test_pr_coverage_checks_latest_exact_verify`　必須条件 `success` `failed` `pending`
 
 - 受入テスト `tests/architecture/core/test_ci_scope.py::test_http_contract_failure_blocks_the_aggregate_job`
 - 受入テスト `packages/tools/tests/test_http_contracts.py::test_measurement_fails_if_the_current_report_is_absent`
@@ -1300,6 +1302,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-04 規則変更なし：GitHubの成功絞り込みに依存せず完了結果を照合する。計測のツリー、検査、閾値は変更しない。
 - 2026-12-12 AC-03 規則変更なし：HTTP契約の集約検査を共通化し、失敗・中断・未実行を引き続き不合格とすることを同じ受入テストで確認する。
 
 - 2026-11-25 #28 の差分検証で利用側も含める条件を明記した。#54 の並列検証で収集する証跡も追記した。
