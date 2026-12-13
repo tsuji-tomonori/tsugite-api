@@ -82,4 +82,5 @@ def test_missing_catalog_row_returns_to_heading(portal_session: PortalSession, m
     expect(env).to_have_value("sandbox")
     expect(keyword).to_have_value(query)
     expect(remaining).not_to_be_focused()
-    capture(page, f"catalog-return-missing-{method}", "対象が一覧から外れても条件を保持し、一覧に戻る")
+    return_path = "戻りリンク" if method == "link" else "ブラウザーの履歴"
+    capture(page, "catalog-return-missing", f"{return_path}：対象が一覧から外れても同じ条件で一覧に戻る")

@@ -4323,7 +4323,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
-- 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing-link.png` / `catalog-return-missing-history.png`　必須条件 `back-link` `browser-back`
+- 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing.png`　必須条件 `back-link` `browser-back`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
