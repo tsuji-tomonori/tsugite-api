@@ -565,7 +565,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/listing_editor.py",
         'href="#/" + registration_return()',
         'href="#/inventory"',
-        "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory[mobile]",
+        "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory",
         "registration-cancel-origin",
     ),
     Mutation(
@@ -574,7 +574,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/pages/provider/inventory.py",
         '    btn("APIを登録", go, "register", intent="view", list_path="register")',
         '    btn("APIを登録", go, "register", intent="view")',
-        "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory[mobile]",
+        "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory",
         "registration-cancel-focus",
     ),
     Mutation(

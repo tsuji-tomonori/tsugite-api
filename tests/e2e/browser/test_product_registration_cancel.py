@@ -14,22 +14,17 @@ from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
 
-@pytest.mark.parametrize(
-    "width",
-    [
-        pytest.param(
-            390, id="mobile", marks=pytest.mark.case_detail("狭幅で登録を中止して絞り込んだ一覧に戻る")
-        ),
-        pytest.param(
-            1440,
-            id="desktop",
-            marks=pytest.mark.case_detail("通常幅で登録を中止して絞り込んだ一覧に戻る"),
-        ),
-    ],
-)
 def test_product_registration_cancel_restores_inventory(
-    tmp_path: Path, request: pytest.FixtureRequest, width: int
+    tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
+    """二つの画面幅で編集を保つ場合と中止する場合を確かめ、両方の証跡を残す。"""
+    for width in (390, 1440):
+        isolated = tmp_path / str(width)
+        isolated.mkdir()
+        verify_registration_cancel(isolated, request, width)
+
+
+def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, width: int) -> None:
     """入力破棄を拒否すると編集を継続でき、承認すると更新せず元の検索結果に戻る。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path / 'cancel.db'}"}
     with serve_portal(env) as url, sync_playwright() as pw:
