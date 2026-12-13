@@ -12,6 +12,7 @@ from js import window
 from runtime.portal_ui import ctx, route
 
 from routing.screen_registry import resolve
+from routing.workspace_path import split_location
 
 
 def can_leave() -> bool:
@@ -147,6 +148,21 @@ async def load(*, restore_history: bool = False) -> None:
         )
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
+    root, parts = split_location(page)
+    previous_root, previous_parts = split_location(str(ctx.get("loaded_hash", "")).removeprefix("#/"))
+    if root != previous_root or not parts or parts[0] == "page":
+        ctx.pop("directory_origin", None)
+    elif root in ("departments", "projects") or root.startswith("attributes/"):
+        if not previous_parts:
+            ctx["directory_origin"] = root
+        elif (
+            len(previous_parts) == 2
+            and previous_parts[0] == "page"
+            and previous_parts[1].isascii()
+            and previous_parts[1].isdigit()
+            and len(previous_parts[1]) < 10
+        ):
+            ctx["directory_origin"] = root + "/page/" + previous_parts[1]
     ctx["loaded_hash"] = target_hash
     if screen:
         for key in screen.clear_on_load:

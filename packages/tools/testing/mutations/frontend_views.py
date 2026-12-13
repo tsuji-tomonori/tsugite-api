@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "list-resume",
+        "組織の詳細から常に先頭ページへ戻す",
+        "packages/frontend/src/web_app/components/list_return.py",
+        'target = ctx.get("directory_origin", path)',
+        "target = path",
+        "tests/e2e/browser/test_list_resume.py::test_directory_resume",
+        "directory-resume-page",
+    ),
+    Mutation(
+        "list-resume",
+        "カーソル式の一覧で選択した利用者への復帰を失う",
+        "packages/frontend/src/web_app/components/members.py",
+        "resume=True,",
+        "resume=False,",
+        "tests/e2e/browser/test_list_resume.py::test_cursor_resume",
+        "cursor-resume-focus",
+    ),
+    Mutation(
         "application-summary",
         "事前確認の申請対象を選択前の表示のまま残す",
         "packages/frontend/src/web_app/components/application.py",

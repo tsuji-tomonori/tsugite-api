@@ -4213,11 +4213,26 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-11",
+                r"""部署・プロジェクト・属性値は階層名で並べ替え、一覧から開いた詳細では広幅で同じページの一覧を左に、選択対象を右に表示する。390pxでは専用の詳細に切り替え、一覧は表内で横に移動する。申請の入力と確認、掲載内容の編集とプレビューは狭幅で縦に並べる。詳細から戻ると、同じ一覧の検索条件、並び順、ページと、再取得できた対象の位置とフォーカスを復元する。認証情報は復帰用に保存しない。ユーザー管理では名簿の未登録、該当なし、権限喪失、競合、一時障害を区別し、競合は先頭から、一時障害は同じ条件とカーソルで読み直せる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_directory_resume", "test_cursor_resume", "test_member_list_states"),
+                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
+
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
+- 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
 
@@ -4243,6 +4258,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-11 規則変更なし：一覧の選択位置を見失わずに詳細の確認を続けられるようにする。閲覧権限と業務操作の条件は変えない。
 
 - 2026-12-12 AC-01 規則変更なし：公開カタログだけを狭幅の比較表にし、横に移動しても商品名と利用状態を追えることを明暗の実ブラウザーで検証する。
 

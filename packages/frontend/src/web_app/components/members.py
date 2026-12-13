@@ -10,7 +10,7 @@ from actions.members import change_admin_role, filter_members, member_add, membe
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from puepy import t
-from routing.portal_navigation import go
+from routing.portal_navigation import go, load
 from runtime.portal_ui import action, ctx
 
 from components.controls import btn, field, link
@@ -44,7 +44,10 @@ def invite_form(projects: Sequence[str]) -> None:
 
 def members_view() -> None:
     """利用者の一覧と管理操作を描画する。"""
-    data = ctx["members"]
+    if ctx.get("member_failure") == 403:
+        t.p("ユーザー一覧を閲覧する権限がありません。", role="alert")
+        return
+    data = ctx.get("members")
     with t.div(classes="list-tools"):
         link("ユーザーを追加", "members/create", button=True)
     with t.form(on_submit=action(filter_members)):
@@ -56,6 +59,21 @@ def members_view() -> None:
             text="admin" if ctx.get("member_admins") else "",
         )
         t.button("検索", type="submit", classes=button_classes("view"))
+    if data is None:
+        if ctx.get("member_failure") == 409:
+            t.p("一覧の内容が変更されました。検索条件を保って先頭から読み直してください。", role="alert")
+            btn("先頭から読み直す", filter_members, intent="view")
+        else:
+            t.p("ユーザー一覧を読み込めませんでした。" + ctx.get("member_error", ""), role="alert")
+            btn("一覧を再試行", load, intent="view")
+        return
+    if not data["items"] and not data.get("next") and not ctx.get("member_cursor"):
+        filtered = ctx.get("member_prefix") or ctx.get("member_admins")
+        t.p(
+            "条件に一致するユーザーはいません。" if filtered else "登録ユーザーはいません。",
+            role="status",
+        )
+        return
     t.p(f"このページの該当ユーザー　{len(data['items'])}件")
     if not data["items"] and data.get("next"):
         t.p("次のページにも検索対象のユーザーがいます。")
@@ -81,13 +99,19 @@ def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
                 t.td("あり" if row.get("admin") else "なし")
                 with t.td(), t.div(classes="btn-grouping"):
                     if not row.get("deleted"):
-                        btn(
+                        path = "member-profile/" + quote(row["subject"], safe="")
+                        t.button(
                             "プロフィールを編集",
-                            go,
-                            "member-profile/" + quote(row["subject"], safe=""),
-                            intent="view",
+                            type="button",
+                            classes=button_classes("view"),
+                            data_list_row="#/" + path,
+                            on_click=action(go, path),
                         )
-                    link("権限・アカウントの詳細", "members/manage/" + quote(row["subject"], safe=""))
+                    link(
+                        "権限・アカウントの詳細",
+                        "members/manage/" + quote(row["subject"], safe=""),
+                        resume=True,
+                    )
 
 
 def manage_member(row: dict[str, Any], subject: str) -> None:

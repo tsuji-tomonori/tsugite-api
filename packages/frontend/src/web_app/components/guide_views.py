@@ -80,7 +80,7 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
                 classes=button_classes("view"),
                 on_click=reset,
             )
-        with disclosure("検索条件"):
+        with disclosure("検索条件", resume=True):
             with t.form(classes="guide-search", on_submit=submit):
                 with t.label(classes="field"):
                     t.span("何をしたいですか？")
@@ -122,7 +122,7 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
         for g in [*results, *(g for g in GUIDES if g not in results)]:
             with t.tr(id="guide-card-" + g.id, hidden=g not in results):
                 with t.th(scope="row"):
-                    t.a(g.title, href="#/guide/" + g.id)
+                    t.a(g.title, href="#/guide/" + g.id, data_list_row="true")
                 t.td("・".join(audiences(g)))
 
     if user := ctx.get("me"):

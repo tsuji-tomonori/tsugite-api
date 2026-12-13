@@ -67,6 +67,13 @@ def monitor_link(root: str, identifier: str) -> None:
     link("モニタリング", directory.url(root, "monitor", identifier), button=True)
 
 
+def unit_heading(target: UnitView) -> None:
+    """選択した組織の階層名と識別子を表示する。"""
+    with t.div(classes="resource-heading"):
+        t.h2(target.paths[target.unit["id"]])
+        t.span(target.unit["id"], classes="mono")
+
+
 def detail_panel(target: UnitView) -> None:
     """所属メンバーと管理者向けの操作を表示する。"""
     root, unit = target.root, target.unit
@@ -146,10 +153,24 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         t.p("対象が見つかりません。")
         return
     managed = root in KINDS and (data["admin"] or unit["id"] in data["leads"])
-    with t.div(classes="resource-heading"):
-        t.h2(paths[unit["id"]])
-        t.span(unit["id"], classes="mono")
     target = UnitView(root, parts, unit, data, by_id, paths, managed)
+    if parts[0] == "detail" and len(parts) == 2 and ctx.get("directory_origin"):
+        with t.div(classes="paired-layout"):
+            rows = directory.directory_rows(root, kind, by_id, paths)
+            start = rows.index(unit) // directory.PAGE_SIZE * directory.PAGE_SIZE
+            with t.nav(classes="paired-list box", aria_label=label + "一覧"):
+                for row in rows[start : start + directory.PAGE_SIZE]:
+                    key = row["id"]
+                    t.a(
+                        paths[key],
+                        href="#/" + directory.url(root, "detail", key),
+                        aria_current="page" if key == unit["id"] else "false",
+                    )
+            with t.div():
+                unit_heading(target)
+                detail_panel(target)
+        return
+    unit_heading(target)
     if parts[0] == "detail" and len(parts) == 2:
         detail_panel(target)
         return
