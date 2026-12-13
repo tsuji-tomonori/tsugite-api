@@ -504,12 +504,17 @@ def test_provider_sees_next_review_after_termination(
 
 
 def test_apply_environment_requirements_before_auto_approval(portal_session: PortalSession) -> None:
-    """自動承認でも、選んだ環境の規約同意・必須入力・受理する値を満たすまで申請を通さない。"""
+    """狭い申請画面で必須欄に戻って修正でき、環境別の規約と受理値を満たした申請だけを1件登録する。"""
     api, page, capture = portal_session
+    page.set_viewport_size({"width": 390, "height": 844})
     form = {
         **FORM,
         "offers": {
-            "sandbox": {"route": "auto", "instructions": "検証用の申請です"},
+            "sandbox": {
+                "route": "auto",
+                "instructions": "検証用の申請です",
+                "fields": [{"label": "備考", "required": False}],
+            },
             "production": {
                 "route": "auto",
                 "instructions": "照合済みの試験IDを入力してください",
@@ -522,6 +527,15 @@ def test_apply_environment_requirements_before_auto_approval(portal_session: Por
     open_portal(api, page, "利用チーム")
     page.goto(str(api.base_url).rstrip("/") + "/#/api/" + asset["id"])
     page.get_by_role("link", name="利用申請へ進む", exact=True).click()
+    requests: list[str] = []
+    page.on(
+        "request",
+        lambda req: (
+            requests.append(req.url)
+            if req.method == "POST" and req.url.endswith(item + "/requests")
+            else None
+        ),
+    )
     env = page.locator("#environment")
     env.select_option("sandbox")
     expect(
@@ -529,7 +543,12 @@ def test_apply_environment_requirements_before_auto_approval(portal_session: Por
     ).to_be_visible()
     terms = page.get_by_label("本番の利用規約に同意する")
     expect(terms).to_be_hidden()
+    optional = page.get_by_label("備考（任意）", exact=True)
+    expect(optional).to_be_visible()
+    expect(optional).to_have_js_property("required", False)
+    optional.fill("検証だけの備考")
     env.select_option("production")
+    expect(optional).to_be_hidden()
     expect(
         page.get_by_text("照合済みの試験IDを入力してください", exact=True),
         "[environment-application-instructions]",
@@ -537,16 +556,40 @@ def test_apply_environment_requirements_before_auto_approval(portal_session: Por
     expect(page.get_by_text("本番の在庫連携にのみ使用する", exact=True)).to_be_visible()
     field = page.get_by_label("試験ID（必須）")
     expect(field).to_be_visible()
-    page.locator("#reason").fill("在庫連携を追加する")
+    purpose = page.locator("#reason")
+    purpose.fill("在庫連携を追加する")
     submit = page.get_by_role("button", name="申請する", exact=True)
-    submit.click()
+    submit.press("Enter")
     expect(page.get_by_role("alert")).to_have_text("試験IDを入力してください")
+    expect(field, "[application-required-focus]").to_be_focused()
+    expect(field, "[application-required-inline]").to_have_attribute("aria-invalid", "true")
+    expect(field).to_have_attribute("aria-describedby", "answer-production-0-error")
+    expect(page.locator("#answer-production-0-error")).to_have_text("試験IDを入力してください")
+    expect(purpose).to_have_value("在庫連携を追加する")
+    assert not requests
+    capture(page, "missing-environment-answer", "未入力の試験IDにフォーカスし、直下に修正点を示す")
+
     field.fill("QA-330")
-    submit.click()
+    expect(page.locator("#answer-production-0-error")).to_have_count(0)
+    submit.press("Enter")
     expect(page.get_by_role("alert"), "[production-auto-terms-feedback]").to_have_text(
         "利用規約への同意が必要です"
     )
+    expect(terms, "[application-terms-focus]").to_be_focused()
+    expect(terms, "[application-terms-inline]").to_have_attribute("aria-invalid", "true")
+    expect(terms).to_have_attribute("aria-describedby", "agree-production-error")
+    expect(page.locator("#agree-production-error")).to_have_text("利用規約への同意が必要です")
+    expect(field).to_have_value("QA-330")
+    expect(purpose).to_have_value("在庫連携を追加する")
+    assert not requests
+    env.select_option("sandbox")
+    expect(terms).to_be_hidden()
+    expect(page.locator("#agree-production-error")).to_be_hidden()
+    expect(optional).to_have_value("検証だけの備考")
+    env.select_option("production")
+    expect(field).to_have_value("QA-330")
     terms.check()
+    expect(page.locator("#agree-production-error")).to_have_count(0)
     field.fill("QA-001")
 
     def submission(response):
@@ -559,7 +602,7 @@ def test_apply_environment_requirements_before_auto_approval(portal_session: Por
     capture(page, "invalid-environment-answer", "本番の受理条件を満たさないIDでは自動承認されない")
     field.fill("QA-330")
     with page.expect_response(submission) as saved:
-        submit.click()
+        submit.evaluate("button => { button.click(); button.click(); }")
     assert saved.value.status == 201
     result = saved.value.json()
     assert result["status"] == "approved" and result["environment"] == "production"
@@ -568,4 +611,15 @@ def test_apply_environment_requirements_before_auto_approval(portal_session: Por
     }
     row = page.get_by_role("row").filter(has_text="finance · 本番")
     expect(row.get_by_text("利用中", exact=True)).to_be_visible()
+    assert len(requests) == 2, "[application-single-submit] 受理されない値の1回と、連打でも成功の1回のみ"
+    applications = (
+        api.get(
+            "/api/requests",
+            headers=headers(api, "consumer"),
+            params={"asset_id": asset["id"]},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert [row["id"] for row in applications] == [result["id"]]
     capture(page, "valid-environment-answer", "規約同意と有効な試験IDをそろえて自動承認された申請")

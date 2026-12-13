@@ -782,7 +782,7 @@ MUTATIONS = (
 }
 """,
         "",
-        "tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing",
+        "tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing",
         "guide-catalog-search-overlap",
     ),
     Mutation(
@@ -922,6 +922,24 @@ MUTATIONS = (
         't.p("", classes="terms-text")',
         "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
         "environment-application-instructions",
+    ),
+    Mutation(
+        "application-field-errors",
+        "入力が足りない申請で、必須欄に戻らず共通のエラーだけを出す",
+        "packages/frontend/src/web_app/components/product_views.py",
+        'raise client.FieldError({name: item["label"] + "を入力してください"})',
+        'raise client.InputError(item["label"] + "を入力してください")',
+        "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
+        "application-required-focus",
+    ),
+    Mutation(
+        "application-field-errors",
+        "規約に同意していない申請で、同意欄に戻らず共通のエラーだけを出す",
+        "packages/frontend/src/web_app/components/product_views.py",
+        'raise client.FieldError({consent: "利用規約への同意が必要です"})',
+        'raise client.InputError("利用規約への同意が必要です")',
+        "tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval",
+        "application-terms-focus",
     ),
     Mutation(
         "manual-e2e",

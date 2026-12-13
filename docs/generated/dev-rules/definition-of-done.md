@@ -1302,6 +1302,7 @@
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L68) |
+| 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_catalog_guide_layout.py#L15) |
 | 一時障害では古い商品・件数を隠し、条件を保って再取得する。 | 通常幅の明色表示<br>スマートフォン幅のダーク表示 | [test_catalog_retries_read_with_the_same_filters](../../../tests/e2e/browser/test_catalog_read_states.py#L32) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
 | PCと390pxで検索結果の2ページ目からEnterで詳細を開き、戻ると同じ行と位置に復帰する。 | — | [test_catalog_detail_restores_list_position](../../../tests/e2e/browser/test_catalog_return.py#L44) |
@@ -1353,7 +1354,7 @@
 | 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L233) |
 | 入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L281) |
 | 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L382) |
-| 自動承認でも、選んだ環境の規約同意・必須入力・受理する値を満たすまで申請を通さない。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L506) |
+| 狭い申請画面で必須欄に戻って修正でき、環境別の規約と受理値を満たした申請だけを1件登録する。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L506) |
 | 絞り込んだ一覧の一時障害で件数を出さず、再試行後も条件を失わない。 | 通常幅の明色表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_provider_inventory_states](../../../tests/e2e/browser/test_provider_inventory_states.py#L31) |
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
@@ -1399,9 +1400,8 @@
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L462) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L22) |
-| 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_usage_guide.py#L134) |
-| 別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L168) |
-| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L281) |
+| 別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
+| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L247) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
 | 提供者が旧版の終了を予約し、利用者が通知から新版の利用を申請できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L14) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L33) |

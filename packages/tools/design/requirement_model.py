@@ -3969,7 +3969,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
-- 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
@@ -6921,7 +6921,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_publish_and_apply_from_product_page",
                             "test_apply_environment_requirements_before_auto_approval",
                         ),
-                        r"""環境別の設定・読み戻しを確認する。自動承認の画面で未入力、未同意、不正な値を拒否し、条件を満たした申請だけを承認する。""",
+                        r"""環境別の設定・読み戻しを確認する。未入力と未同意では修正欄の直下に理由を表示して焦点を戻し、他の入力は保持する。不正な値を拒否し、条件を満たした申請だけを承認する。""",
                     ),
                 ),
             ),
@@ -6946,7 +6946,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `invalid-environment-answer.png` / `valid-environment-answer.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
@@ -6955,6 +6955,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
+- 2026-12-13 AC-01 規則変更なし：必須欄と規約の不足は修正する欄に示して入力を保持し、連打でも申請が1件だけ登録されることを390pxで検査する。
+
 - 2026-12-11 AC-01 規則変更なし：自動承認の申請画面で環境別の規約・必須入力・受理値を確認する。
 
 - 2026-12-07 規則変更なし：test_publish_and_apply_from_product_page でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
