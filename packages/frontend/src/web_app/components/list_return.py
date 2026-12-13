@@ -25,7 +25,7 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
         if not parts or parts[0] == "page":
             return
         target = root
-    if screen_path == "api/":
+    if screen_path in ("api/", "apply/", "edit/"):
         origin = str(ctx.get("api_list_origin", target))
         if visible_title(origin.partition("?")[0]):
             target = origin

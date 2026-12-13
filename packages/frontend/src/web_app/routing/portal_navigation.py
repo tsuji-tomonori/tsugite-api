@@ -12,7 +12,7 @@ from js import window
 from runtime.portal_ui import ctx, route
 
 from routing.screen_registry import resolve
-from routing.workspace_path import split_location
+from routing.workspace_path import directory_page, split_location
 
 
 def can_leave() -> bool:
@@ -135,34 +135,34 @@ async def load(*, restore_history: bool = False) -> None:
         and screen.restore_history()
     ):
         return
-    if screen and screen.path == "api/" and target_hash != ctx.get("loaded_hash"):
-        origin = ctx.get("loaded_hash", "").removeprefix("#/")
+    origin = str(ctx.get("loaded_hash", "")).removeprefix("#/")
+    if screen and screen.path in ("api/", "apply/", "edit/") and target_hash != ctx.get("loaded_hash"):
+        asset = page.split("/", 1)[1]
+        previous_path = origin.partition("?")[0]
+        if previous_path in ("api/" + asset, "apply/" + asset, "edit/" + asset):
+            origin_list = str(ctx.get("api_list_origin", ""))
+            if origin_list.partition("?")[0] in ("catalog", "inventory"):
+                origin = origin_list
         ctx["api_list_origin"] = (
             origin
             if origin.partition("?")[0] in ("catalog", "inventory")
             or (
-                origin.startswith("tasks/REV-")
-                and origin.endswith("/publication/" + page.split("/", 1)[1])
+                screen.path == "api/"
+                and origin.startswith("tasks/REV-")
+                and origin.endswith("/publication/" + asset)
             )
-            else "catalog"
+            else screen.parent
         )
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     root, parts = split_location(page)
-    previous_root, previous_parts = split_location(str(ctx.get("loaded_hash", "")).removeprefix("#/"))
-    if root != previous_root or not parts or parts[0] == "page":
+    previous_root, previous_parts = split_location(origin)
+    if root != previous_root or directory_page(parts) is not None:
         ctx.pop("directory_origin", None)
-    elif root in ("departments", "projects") or root.startswith("attributes/"):
-        if not previous_parts:
-            ctx["directory_origin"] = root
-        elif (
-            len(previous_parts) == 2
-            and previous_parts[0] == "page"
-            and previous_parts[1].isascii()
-            and previous_parts[1].isdigit()
-            and len(previous_parts[1]) < 10
-        ):
-            ctx["directory_origin"] = root + "/page/" + previous_parts[1]
+    elif (root in ("departments", "projects") or root.startswith("attributes/")) and directory_page(
+        previous_parts
+    ) is not None:
+        ctx["directory_origin"] = origin
     ctx["loaded_hash"] = target_hash
     if screen:
         for key in screen.clear_on_load:

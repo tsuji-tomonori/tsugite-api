@@ -1279,7 +1279,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（118項目）
+### ブラウザーE2E（119項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1312,6 +1312,7 @@
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L453) |
 | 降順の部署一覧の2ページ目で選択を切り替え、狭幅でも元の表と対象に戻れる。 | — | [test_directory_resume](../../../tests/e2e/browser/test_list_resume.py#L16) |
 | 検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。 | — | [test_cursor_resume](../../../tests/e2e/browser/test_list_resume.py#L79) |
+| 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L122) |
 | 提供者が名前・説明だけを保存しても、掲載状態・承認済みの利用と審査中の申請は変わらない。 | — | [test_name_edit_preserves_listing_and_requests](../../../tests/e2e/browser/test_listing_metadata_edit.py#L14) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |

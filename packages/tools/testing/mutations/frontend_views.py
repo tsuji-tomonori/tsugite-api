@@ -22,6 +22,15 @@ MUTATIONS = (
         "cursor-resume-focus",
     ),
     Mutation(
+        "list-resume",
+        "利用申請を開くと検索条件を捨ててカタログ先頭に戻す",
+        "packages/frontend/src/web_app/components/list_return.py",
+        'if screen_path in ("api/", "apply/", "edit/"):',
+        'if screen_path in ("api/", "edit/"):',
+        "tests/e2e/browser/test_list_resume.py::test_application_resume",
+        "application-list-origin",
+    ),
+    Mutation(
         "application-summary",
         "事前確認の申請対象を選択前の表示のまま残す",
         "packages/frontend/src/web_app/components/application.py",

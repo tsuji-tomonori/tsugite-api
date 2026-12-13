@@ -9,6 +9,7 @@ from typing import Any
 from actions.workspace import KINDS, kind_label, location, toggle
 from puepy import t
 from routing.portal_navigation import load
+from routing.workspace_path import directory_page
 from runtime.portal_ui import ctx
 
 from components import credential_views
@@ -136,14 +137,8 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         return
     by_id = {u["id"]: u for u in data["units"]}
     paths = directory.unit_paths(by_id)
-    if not parts or (
-        len(parts) == 2
-        and parts[0] == "page"
-        and parts[1].isascii()
-        and parts[1].isdecimal()
-        and len(parts[1]) < 10
-    ):
-        directory.list_view(root, label, kind, data, by_id, paths, int(parts[1]) if parts else 1)
+    if (number := directory_page(parts)) is not None:
+        directory.list_view(root, label, kind, data, by_id, paths, number)
         return
     if parts == ["create"] and data["admin"]:
         directory.unit_editor(root, kind, label, by_id, paths)

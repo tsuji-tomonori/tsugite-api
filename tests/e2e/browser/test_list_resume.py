@@ -5,8 +5,8 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import Route, expect
 
 from tests.e2e.browser.test_layout import assert_action_spacing
-from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
-from tests.support.catalog import headers
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
 from tests.support.list_layout import visible_table_ratio
 
@@ -117,3 +117,28 @@ def test_cursor_resume(portal_session: PortalSession) -> None:
     expect(page.get_by_role("alert")).to_contain_text("閲覧する権限がありません")
     expect(row).to_have_count(0)
     expect(page.get_by_role("button", name="一覧を再試行")).to_have_count(0)
+
+
+def test_application_resume(portal_session: PortalSession) -> None:
+    """検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。"""
+    api, page, capture = portal_session
+    _, asset = publish(api, headers(api, "provider"), {**FORM, "name": "Warehouse Stock"})
+    open_portal(api, page, "利用チーム")
+    navigate(page, "APIカタログ")
+    search = page.get_by_label("キーワードで検索")
+    search.fill("Warehouse")
+    search.press("Enter")
+    expect(page.locator(".catalog-search summary")).to_contain_text("絞り込み中")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/catalog?q=Warehouse")
+    link = page.locator(f'.result-table a[href="#/api/{asset["id"]}"]')
+    link.press("Enter")
+    page.get_by_role("link", name="利用申請へ進む", exact=True).press("Enter")
+    expect(page.get_by_role("heading", name="利用申請", exact=True)).to_be_visible()
+    back = page.get_by_role("link", name="APIカタログへ戻る", exact=True)
+    expect(back, "[application-list-origin]").to_have_attribute("href", "#/catalog?q=Warehouse")
+    page.get_by_role("link", name="APIの詳細に戻る").press("Enter")
+    expect(page.get_by_role("heading", name="Warehouse Stock", level=1)).to_be_focused()
+    back.press("Enter")
+    expect(search).to_have_value("Warehouse")
+    expect(link).to_be_focused()
+    capture(page, "application-return", "申請を確定せず、検索した商品に復帰")

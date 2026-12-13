@@ -4219,7 +4219,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_directory_resume", "test_cursor_resume", "test_member_list_states"),
+                        (
+                            "test_directory_resume",
+                            "test_cursor_resume",
+                            "test_member_list_states",
+                            "test_application_resume",
+                        ),
                         r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。""",
                     ),
                 ),
@@ -4232,6 +4237,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
