@@ -689,6 +689,15 @@ MUTATIONS = (
     ),
     Mutation(
         "manual-e2e",
+        "エラーと成功のバナーに同じ背景を使う",
+        "packages/frontend/public/ui.css",
+        ".notice.error { background: var(--cs-color-background-status-error);",
+        ".notice.error { background: var(--cs-color-background-status-success);",
+        "tests/e2e/browser/test_portal.py::test_close_result_banner_keeps_draft",
+        "status-banner-state",
+    ),
+    Mutation(
+        "manual-e2e",
         "閉じる操作で現在のバナーを消さない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",
         "notice.remove()",
