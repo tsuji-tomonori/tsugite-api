@@ -1363,9 +1363,9 @@
 | REQ-023/AC-03 | `/guide-reference/apply.html#REQ-023-AC-03`（条件別の試験） | [`test_console_visual_modes`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-01 | `/guide-reference/apply.html#REQ-024-AC-01`（条件別の試験） | [`test_mobile_catalog_comparison`](../../tests/e2e/browser/test_catalog_comparison.py)、[`test_catalog_search_width_after_filter`](../../tests/e2e/browser/test_catalog_search_width.py)、[`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
 | REQ-024/AC-02 | `/guide-reference/apply.html#REQ-024-AC-02`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
-| REQ-024/AC-03 | `/guide-reference/apply.html#REQ-024-AC-03`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
+| REQ-024/AC-03 | `/guide-reference/apply.html#REQ-024-AC-03`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_long_product_labels_with_enlarged_text`](../../tests/e2e/browser/test_long_product_labels.py) |
 | REQ-024/AC-04 | `/guide-reference/apply.html#REQ-024-AC-04`（条件別の試験） | [`test_project_header_scroll`](../../tests/e2e/browser/test_layout.py)、[`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
-| REQ-024/AC-05 | `/guide-reference/apply.html#REQ-024-AC-05`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py)、[`test_required_label_colors`](../../tests/e2e/browser/test_rendered_input_labels.py) |
+| REQ-024/AC-05 | `/guide-reference/apply.html#REQ-024-AC-05`（条件別の試験） | [`test_long_product_labels_with_enlarged_text`](../../tests/e2e/browser/test_long_product_labels.py)、[`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py)、[`test_required_label_colors`](../../tests/e2e/browser/test_rendered_input_labels.py) |
 | REQ-024/AC-06 | `/guide-reference/apply.html#REQ-024-AC-06`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py)、[`test_table_action_clearance`](../../tests/e2e/browser/test_layout.py) |
 | REQ-024/AC-07 | `/guide-reference/apply.html#REQ-024-AC-07`（条件別の試験） | [`test_role_screen_layout`](../../tests/e2e/browser/test_layout.py) |
 | REQ-024/AC-08 | `/guide-reference/apply.html#REQ-024-AC-08`（条件別の試験） | [`test_large_catalog`](../../tests/e2e/browser/test_portal.py) |
