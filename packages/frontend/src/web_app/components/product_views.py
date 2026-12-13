@@ -380,14 +380,16 @@ def answers(asset: dict[str, Any], env: str, value: Callable[[str], str]) -> dic
     rule = asset.get("offers", {}).get(env, {})
     data = {}
     for i, item in enumerate(rule.get("fields", [])):
-        answer = value(f"answer-{env}-{i}")
+        name = f"answer-{env}-{i}"
+        answer = value(name)
         if item["required"] and not answer:
-            raise client.InputError(item["label"] + "を入力してください")
+            raise client.FieldError({name: item["label"] + "を入力してください"})
         if answer:
             data[item["label"]] = answer
-    accepted = bool(rule.get("terms") and document.getElementById("agree-" + env).checked)
+    consent = "agree-" + env
+    accepted = bool(rule.get("terms") and document.getElementById(consent).checked)
     if rule.get("terms") and not accepted:
-        raise client.InputError("利用規約への同意が必要です")
+        raise client.FieldError({consent: "利用規約への同意が必要です"})
     return {"answers": data, "terms_accepted": accepted, "offer_version": rule.get("version", "")}
 
 
