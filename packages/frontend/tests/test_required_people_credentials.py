@@ -189,9 +189,50 @@ def test_key_directory_explains_each_method(portal_module: Module) -> None:
         if mode in ("app", "system"):
             assert "/api/auth/token" in row and "client_secret" in row
     assert "X-API-Key" in content(row_with(dom, "棚卸-legacy"))
+    app = row_with(dom, "棚卸-app")
+    assert "有効" in {content(label) for label in app.getElementsByTagName("strong")}
+    assert "棚卸照会" in content(app)
+    assert "アプリと利用者本人の両方に許可された操作" in content(app)
     old = row_with(dom, "失効したアプリ")
-    assert "失効" in content(old)
+    assert "失効済み" in content(old) and "現在は実行できません" in content(old)
     assert not old.getElementsByTagName("button")
+
+
+def test_app_scope_overrides(portal_module: Module) -> None:
+    """全APIを対象とするアプリでも、個別の操作制限と許可なしを区別し秘密値を表示しない。"""
+    keys = portal_module("components.keys")
+    ui = portal_module("runtime.portal_ui")
+    app = dict(
+        issued("app"),
+        kind="shared",
+        api_ids=[],
+        operations={"inventory": ["GET /stock", "POST /counts"], "shipping": []},
+        users=["u-1"],
+        client_secret="example-secret-value",
+        access_token="example-token-value",
+    )
+    ui.ctx.update(
+        me=member(),
+        workspace=workspace(
+            [unit("stock", "在庫管理", "project")], [person("u-1", "担当者", "u@example.test")]
+        ),
+        keys=[app],
+        key_assets=[{"id": "inventory", "name": "棚卸照会"}],
+    )
+    dom = render(keys.keys_view)[1]
+    assert "example-secret-value" not in dom.toxml() and "example-token-value" not in dom.toxml()
+    row = row_with(dom, "棚卸-app")
+    assert "プロジェクト共有" in content(row) and "利用者　担当者" in content(row)
+    assert "利用を承認されたすべてのAPI" in content(row)
+    assert "以下のAPIを除き、すべての操作" in content(row)
+    assert [
+        [content(value) for value in label.parentNode.childNodes]
+        for label in row.getElementsByTagName("strong")
+        if content(label) in ("棚卸照会", "shipping")
+    ] == [
+        ["棚卸照会", "GET /stock", "POST /counts"],
+        ["shipping", "許可された操作なし"],
+    ], "[credential-app-scope]"
 
 
 @pytest.mark.parametrize(

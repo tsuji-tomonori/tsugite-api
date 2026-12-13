@@ -2,12 +2,12 @@
 
 import asyncio
 from collections.abc import Callable
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
-from test_components import render
+from test_components import elements, render
 
 
 def test_profile_reads_only_the_allowed_member(
@@ -48,6 +48,35 @@ def test_profile_reads_only_the_allowed_member(
             "氏名",
             "表示",
         ]
+        preview = elements(dom)
+        assert preview["profile-full-name-preview"].firstChild.data == "氏名"
+        assert preview["profile-display-name-preview"].firstChild.data == "表示"
+
+
+def test_profile_preview_and_invalid_name(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。"""
+    screen = portal_module("components.profile")
+    profile = portal_module("actions.profile")
+    api = AsyncMock()
+    monkeypatch.setattr(profile.organization_api, "update_profile", api)
+    inputs = {"profile-display-name": " 仮の表示名 ", "profile-full-name": "　"}
+    preview = {key + "-preview": SimpleNamespace() for key in inputs}
+    monkeypatch.setattr(screen, "document", SimpleNamespace(getElementById=preview.__getitem__))
+    monkeypatch.setattr(profile, "value", lambda key: inputs[key].strip())
+    for key, text in inputs.items():
+        screen.update_preview(SimpleNamespace(target=SimpleNamespace(id=key, value=text)))
+    assert preview["profile-full-name-preview"].textContent == "未入力"
+    assert preview["profile-display-name-preview"].textContent == "仮の表示名", (
+        "[profile-preview-live] 編集中の表示名がプレビューに反映されません"
+    )
+    with pytest.raises(profile.client.FieldError) as failure:
+        asyncio.run(profile.save("/me/profile", 4))
+    assert failure.value.fields == {"profile-full-name": "氏名を入力してください"}, (
+        "[profile-name-error] 氏名の入力欄に修正理由が結び付いていません"
+    )
+    api.assert_not_awaited()
 
 
 def test_profile_save_preserves_revision_and_clears_blank_names(
