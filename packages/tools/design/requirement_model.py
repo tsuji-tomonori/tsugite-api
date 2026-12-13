@@ -3942,8 +3942,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_every_guide_has_an_inert_example_and_ordered_steps", "test_usage_guide"),
-                        r"""表示のみ：初期表示の赤枠と、対応する全体画面へのリンクを各手順で確認する。""",
+                        (
+                            "test_every_guide_has_an_inert_example_and_ordered_steps",
+                            "test_usage_guide",
+                            "test_guide_catalog_search_spacing",
+                        ),
+                        r"""表示のみ：各手順の赤枠とリンクを確認する。狭幅の検索手順では入力欄と操作が重ならない。""",
                     ),
                 ),
             ),
@@ -3965,6 +3969,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
+- 受入テスト `tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
@@ -3972,6 +3977,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-03 規則変更なし：320pxと390pxで検索手順の入力欄とボタンが重ならないことを検証する。
 
 - 2026-12-13 AC-01 規則変更なし：記事からブラウザーの戻る操作を行うと、検索条件の開閉、検索語、業務の種類、元の記事へのフォーカスを復元することを検査する。
 
@@ -4126,6 +4133,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_large_catalog",
                             "test_search_resets_page_and_submits_filters",
                             "test_mobile_catalog_comparison",
+                            "test_catalog_search_width_after_filter",
                         ),
                         r"""表示のみ：狭幅での表寸法とページ送り、キーボードでの表内スクロール、API名を固定して各列を見る動きと、ページ全体がはみ出さないことをブラウザーで確認する。""",
                     ),
@@ -4275,6 +4283,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text` / `enlarged-product-name.png` / `enlarged-operation-path.png` / `enlarged-spec-example.png` / `enlarged-required-label.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
@@ -4311,6 +4320,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：320pxと390pxで検索語・操作・結果を同時に確認し、条件を閉じた場合の結果表の高さを検証する。
 - 2026-12-13 AC-03 規則変更なし：公開詳細を読む条件を文字拡大にも広げ、公開範囲とAPI契約は変えない。
 - 2026-12-13 AC-05 規則変更なし：拡大時にもラベルの末尾と必須記号を表示し、必須条件は変えない。
 - 2026-12-13 AC-04 規則変更なし：狭幅でも再読込後の現在地と本人の操作を見失わないよう、ホームの重複表示、個人メニューからのログアウト、Esc後のフォーカスと検索中の欄の幅を検証する。
@@ -5520,10 +5530,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""表示のみ：未登録、該当なし、取得失敗を区別する。一時障害後に以前の行も件数も表示せず、カタログと提供一覧の両方で再取得時に条件と開閉状態を保つ。公開カタログでは狭幅でも入力済みキーワードを読める幅を保つ。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_catalog_search_width_after_filter",
+                            "test_inventory_search_width_after_filter",
+                        ),
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込みの前後に入力した検索語と操作を同時に確認できる。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
+- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
@@ -5539,6 +5559,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-13 AC-02 規則変更なし：広幅の詳細に現在も表示できる検索結果を並べ、選択した行へ復帰する。公開・閲覧の判定は既存のAPIと同じ。
+
+- 2026-12-13 AC-02 規則変更なし：用途・環境を絞り込んだ後も、320pxと390pxのキーワード欄を読み直せることを検証する。
 
 - 2026-12-13 AC-02 規則変更なし：公開カタログの一時障害で以前の行と件数を隠し、条件とURLを保って再取得できることを確認する。閲覧権限と検索条件の判断は変更しない。
 

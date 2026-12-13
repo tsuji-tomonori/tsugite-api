@@ -10,7 +10,7 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from js import window
-from routing.portal_navigation import catalog_location, go, load
+from routing.portal_navigation import go, load, set_catalog_location
 from runtime.portal_ui import ctx, route, value
 
 from actions.catalog import catalog_parameters
@@ -94,7 +94,8 @@ async def load_listing(page: str) -> None:
 async def load_catalog_detail_rows(page: str, origin: str) -> None:
     """詳細の横に置く検索結果も現在の閲覧権限で取得し直す。"""
     subject = ctx["me"]["subject"]
-    state = catalog_location(origin)
+    state: dict[str, Any] = {}
+    set_catalog_location(state, origin)
     try:
         result = await products_api.catalog(catalog_parameters("catalog", state))
     except client.ResponseError as error:

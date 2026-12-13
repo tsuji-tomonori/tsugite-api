@@ -58,6 +58,8 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
                 ).raise_for_status()
             selected.press("Enter")
             expect(page.get_by_role("heading", name=name, level=1, exact=True)).to_be_visible()
+            assert page.locator(".content > .page-heading h1").count() == 1, "[catalog-detail-heading]"
+            expect(page.locator(".content h1")).to_have_count(1)
             expect(page).to_have_url(url + "/" + selected_path)
             panel = page.get_by_role("navigation", name="検索結果", exact=True)
             if width == 390:
@@ -76,7 +78,9 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
                     "aria-current", "page"
                 )
                 left = panel.bounding_box()
-                right = page.get_by_role("heading", name=name, level=1, exact=True).bounding_box()
+                detail = page.locator(".catalog-detail-main")
+                expect(detail.locator(".product-description")).to_be_visible()
+                right = detail.bounding_box()
                 assert left and right and left["x"] + left["width"] <= right["x"]
                 panel.get_by_role("link", name=other_name, exact=True).press("Enter")
                 expect(page).to_have_url(url + "/" + other_path)

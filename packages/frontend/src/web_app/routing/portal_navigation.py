@@ -62,20 +62,20 @@ def catalog_url(page: str) -> str:
     return page + ("?" + query if query else "")
 
 
-def catalog_location(location: str) -> dict[str, str | int]:
-    """一覧を開いたURLから、再取得に必要な条件だけを読み取る。"""
+def set_catalog_location(state: dict[str, Any], location: str) -> None:
+    """指定した状態へ、一覧のURLにある検索条件だけを設定する。"""
     params = parse_qs(location.partition("?")[2])
     number = params.get("page", ["1"])[0]
     size = params.get("size", ["12"])[0]
-    return {
-        "query": params.get("q", [""])[0],
-        "size": int(size) if size in ("24", "48") else 12,
-        "env": params.get("environment", [""])[0],
-        "tag": params.get("tag", [""])[0],
-        "page": int(number)
+    state.update(
+        query=params.get("q", [""])[0],
+        size=int(size) if size in ("24", "48") else 12,
+        env=params.get("environment", [""])[0],
+        tag=params.get("tag", [""])[0],
+        page=int(number)
         if number.isascii() and number.isdigit() and 0 < len(number) <= 8 and int(number) > 0
         else 1,
-    }
+    )
 
 
 async def go(
@@ -116,7 +116,7 @@ async def load(*, restore_history: bool = False) -> None:
         if not previous.startswith("api/"):
             ctx["ticket_origin"] = "inbox" if previous == "inbox" else "tasks"
     if page in ("catalog", "inventory"):
-        ctx.update(catalog_location(target_hash))
+        set_catalog_location(ctx, target_hash)
     screen = resolve(page)
     if page != "keys":
         ctx.pop("issued_key", None)
