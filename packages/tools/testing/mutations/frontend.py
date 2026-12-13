@@ -798,6 +798,15 @@ MUTATIONS = (
         "catalog-compact-results",
     ),
     Mutation(
+        "inventory-compact-heading",
+        "狭幅の提供一覧で登録ボタンが件数に割り当てた位置と重なる",
+        "packages/frontend/src/web_app/pages/provider/inventory.css",
+        "    .content:has(> .inventory-tools) > .page-heading > .btn { grid-column: 3; }",
+        "    .content:has(> .inventory-tools) > .page-heading > .btn { grid-column: 2; }",
+        "tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter",
+        "inventory-title-controls",
+    ),
+    Mutation(
         "catalog-search-width",
         "狭いガイドの抜粋内で検索欄と詳細条件を同じ行に置く",
         "packages/frontend/src/web_app/pages/discover/guide.css",
