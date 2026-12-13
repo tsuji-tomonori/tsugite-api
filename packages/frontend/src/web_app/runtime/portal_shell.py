@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
 from components.controls import btn
@@ -14,7 +15,7 @@ from js import document, window
 from pages.organization.login import login_page
 from puepy import Page, t
 from routing.portal_navigation import go
-from routing.screen_registry import menu, menu_shortcuts, resolve
+from routing.screen_registry import menu, menu_shortcuts, resolve, visible_title
 
 from runtime.portal_session import logout
 from runtime.portal_ui import action, ctx, role_title, route, value
@@ -74,6 +75,12 @@ def close_navigation_on_escape(event: Any) -> None:
     """メニューからEscapeで抜けて開閉ボタンへ戻る。"""
     if event.key != "Escape" or event.isComposing or event.defaultPrevented:
         return
+    if getattr(event.currentTarget, "tagName", "") == "DETAILS":
+        if event.currentTarget.open:
+            event.preventDefault()
+            event.currentTarget.open = False
+            event.currentTarget.querySelector("summary").focus()
+        return
     toggle = document.getElementById("nav-toggle")
     if toggle and toggle.getAttribute("aria-expanded") == "true":
         event.preventDefault()
@@ -105,7 +112,7 @@ async def toggle_section(path: str, expanded: bool) -> None:
 
 
 def current_location(
-    title: str, parent_title: str | None, parent_path: str | None, nav_open: bool
+    title: str, parent_title: str | None, parent_path: str, nav_open: bool, home: str | None
 ) -> None:
     """ヘッダーに開閉ボタンと、業務メニューを重ねない現在地を表示する。"""
     with t.div(classes="console-tools"):
@@ -121,13 +128,11 @@ def current_location(
         ):
             t.span("", classes="menu-icon", aria_hidden="true")
         with t.div(classes="crumb", aria_label="現在地"):
-            t.a("ホーム", href="#/home")
-            t.span("›", aria_hidden="true")
+            if home:
+                t.a(home, href="#/home")
+                t.span("›", aria_hidden="true")
             if parent_title:
-                if parent_path:
-                    t.a(parent_title, href="#/" + parent_path)
-                else:
-                    t.span(parent_title)
+                t.a(parent_title, href="#/" + parent_path)
                 t.span("›", aria_hidden="true")
             t.strong(title, aria_current="page")
 
@@ -145,15 +150,15 @@ class Portal(Page):
         elif screen:
             title = screen.page_title()
 
-        def visible_title(path: str) -> str | None:
-            parent = resolve(path)
-            return parent.page_title() if parent and parent.visible(user) else None
-
+        destination = partial(visible_title, user)
         active = (screen.parent or screen.path) if screen else ""
+        parent_path = active
         if screen and screen.path == "api/":
-            origin = str(ctx.get("api_list_origin", "")).partition("?")[0]
-            if origin and visible_title(origin):
-                active = origin
+            origin = str(ctx.get("api_list_origin", ""))
+            path = origin.partition("?")[0]
+            if path and destination(path):
+                active = path
+                parent_path = origin
         nav_open = ctx.get("nav_open", not window.matchMedia("(max-width: 780px)").matches)
         groups = menu(user) if user else {}
         with t.header(classes="mast mast-portal" if user else "mast"):
@@ -172,9 +177,11 @@ class Portal(Page):
                 current_location(
                     title,
                     parent_title,
-                    active if screen and screen.path != "api/" else None,
+                    parent_path,
                     nav_open,
+                    None if screen and screen.path == "home" else destination("home"),
                 )
+            if user and destination("catalog"):
                 header_search(global_search, menu_shortcuts(groups))
             with t.label(classes="mode-control"):
                 t.span("表示", classes="mode-label")
@@ -187,7 +194,7 @@ class Portal(Page):
                             value=key,
                             selected=key == (window.localStorage.getItem("visual-mode") or "auto"),
                         )
-            if user:
+            if user and destination("notifications"):
                 with t.button(
                     type="button",
                     classes="bell-button",
@@ -198,16 +205,17 @@ class Portal(Page):
                     t.strong(str(ctx["badge"]) if ctx["badge"] else "", id="unread-count")
                     pending = ctx.get("actionable", 0)
                     t.small(f"要対応{pending}" if pending else "", id="actionable-count")
+            if user:
                 t.span(
                     " / ".join(sorted(set(user["owners"] + user["projects"]))) or role_title(),
                     classes="project",
                 )
-                if visible_title("profile"):
-                    with t.details(classes="personal-menu"):
+                if profile := destination("profile"):
+                    with t.details(classes="personal-menu", on_keydown=close_navigation_on_escape):
                         with t.summary(aria_label="個人メニュー"):
                             t.span("個人メニュー", classes="personal-menu-label")
                             t.span("個人", classes="personal-menu-short", aria_hidden="true")
-                        t.a("自分のプロフィール", href="#/profile")
+                        t.a(profile, href="#/profile")
                 btn("ログアウト", logout, intent="execute")
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
@@ -256,7 +264,7 @@ class Portal(Page):
                                     )
             with t.section(classes="content"):
                 if screen:
-                    list_return(screen.path, screen.parent, visible_title)
+                    list_return(screen.path, screen.parent, destination)
                 result_banner()
                 if denied:
                     with t.div(role="alert"):

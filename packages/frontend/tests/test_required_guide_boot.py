@@ -81,14 +81,64 @@ def test_notification_poll_updates_signed_in_readers_badge(
     monkeypatch.setitem(browser_app.ctx, "busy", False)
     browser_app.document.hidden = False
     browser_app.document.visibilityState = "visible"
-    monkeypatch.setattr(browser_app.messages_api, "unread", AsyncMock(return_value={"unread": 3}))
+    nodes = {
+        name: Mock() for name in ("unread-count", "actionable-count", "home-unread", "home-actionable")
+    }
+    browser_app.document.getElementById.side_effect = nodes.get
+    monkeypatch.setattr(
+        browser_app.messages_api, "unread", AsyncMock(return_value={"unread": 3, "actionable": 7})
+    )
     monkeypatch.setattr(asyncio, "sleep", AsyncMock(side_effect=[None, asyncio.CancelledError()]))
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(browser_app.poll_badge())
-    assert browser_app.ctx["badge"] == 3, (
-        browser_app.messages_api.unread.await_count,
-        browser_app.document.mock_calls,
+    assert (browser_app.ctx["badge"], browser_app.ctx["actionable"]) == (3, 7)
+    assert nodes["unread-count"].textContent == "3"
+    assert nodes["actionable-count"].textContent == "要対応7"
+    assert nodes["home-unread"].textContent == "3"
+    assert nodes["home-actionable"].textContent == "7", "[home-actionable-count]"
+
+
+def test_old_poll_cannot_update_new_session(browser_app: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """通知の取得中に利用者が替わったら、元の利用者の件数を表示しない。"""
+    browser_app.ctx.update(me=profile(), badge=1, actionable=2)
+    browser_app.document.hidden = False
+
+    async def delayed() -> dict[str, int]:
+        browser_app.ctx["me"] = {**profile(), "subject": "other"}
+        return {"unread": 9, "actionable": 4}
+
+    monkeypatch.setattr(browser_app.messages_api, "unread", delayed)
+    monkeypatch.setattr(asyncio, "sleep", AsyncMock(side_effect=[None, asyncio.CancelledError()]))
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(browser_app.poll_badge())
+    assert (browser_app.ctx["badge"], browser_app.ctx["actionable"]) == (1, 2)
+    browser_app.document.getElementById.assert_not_called()
+
+
+def test_poll_expiry_hides_navigation_and_keeps_draft(
+    browser_app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """定期更新でセッション切れが判明したら、本人の下書きとURLを残してログイン画面へ戻す。"""
+    browser_app.ctx.update(me=profile(), editor_dirty=True, nav_open=True, badge=3, actionable=2)
+    browser_app.document.hidden = False
+    browser_app.window.location.hash = "#/edit/example"
+    store = Mock()
+    store.getItem.return_value = None
+    monkeypatch.setattr(browser_app.client, "store", store)
+    monkeypatch.setattr(browser_app, "render", Mock())
+    error = browser_app.client.ResponseError("再ログインしてください", status=401)
+    monkeypatch.setattr(browser_app.messages_api, "unread", AsyncMock(side_effect=error))
+    monkeypatch.setattr(asyncio, "sleep", AsyncMock(side_effect=[None, asyncio.CancelledError()]))
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(browser_app.poll_badge())
+    assert browser_app.ctx["me"] is None and not browser_app.ctx.get("nav_open")
+    assert browser_app.ctx["editor_draft"] == (
+        "guide-reader",
+        browser_app.window.portalUX.capture.return_value,
     )
+    assert browser_app.window.location.hash == "#/edit/example"
+    assert browser_app.ctx["message"] == str(error)
+    browser_app.render.assert_called_once_with()
 
 
 @pytest.mark.parametrize(

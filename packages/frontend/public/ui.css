@@ -394,3 +394,12 @@ textarea.form-control { min-height: 76px; resize: vertical; }
   .personal-menu-label { display: none; }
   .personal-menu-short { display: inline; }
 }
+
+@media (max-width: 780px) {
+  .mast-portal .global-search:focus-within { order: -1; flex-basis: 100%; }
+}
+@media (max-width: 400px) {
+  #app:has(.workspace[data-nav="closed"]) .mast:has(.personal-menu[open]) > .btn {
+    display: inline-flex;
+  }
+}
