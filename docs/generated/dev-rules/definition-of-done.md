@@ -1285,7 +1285,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（123項目）
+### ブラウザーE2E（124項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1322,6 +1322,7 @@
 | 検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。 | — | [test_cursor_resume](../../../tests/e2e/browser/test_list_resume.py#L87) |
 | 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L130) |
 | 提供者が名前・説明だけを保存しても、掲載状態・承認済みの利用と審査中の申請は変わらない。 | — | [test_name_edit_preserves_listing_and_requests](../../../tests/e2e/browser/test_listing_metadata_edit.py#L14) |
+| 文字を2倍にしても長い商品名・仕様・必須ラベルを末尾まで読める。 | 通常幅の明色表示で文字を二倍にする<br>通常幅の暗色表示で文字を二倍にする<br>狭幅の明色表示で文字を二倍にする<br>狭幅の暗色表示で文字を二倍にする | [test_long_product_labels_with_enlarged_text](../../../tests/e2e/browser/test_long_product_labels.py#L67) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
