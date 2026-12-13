@@ -3942,8 +3942,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_every_guide_has_an_inert_example_and_ordered_steps", "test_usage_guide"),
-                        r"""表示のみ：初期表示の赤枠と、対応する全体画面へのリンクを各手順で確認する。""",
+                        (
+                            "test_every_guide_has_an_inert_example_and_ordered_steps",
+                            "test_usage_guide",
+                            "test_guide_catalog_search_spacing",
+                        ),
+                        r"""表示のみ：各手順の赤枠とリンクを確認する。狭幅の検索手順では入力欄と操作が重ならない。""",
                     ),
                 ),
             ),
@@ -3965,6 +3969,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
+- 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
@@ -3972,6 +3977,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-03 規則変更なし：320pxと390pxで検索手順の入力欄とボタンが重ならないことを検証する。
 
 - 2026-12-13 AC-01 規則変更なし：記事からブラウザーの戻る操作を行うと、検索条件の開閉、検索語、業務の種類、元の記事へのフォーカスを復元することを検査する。
 

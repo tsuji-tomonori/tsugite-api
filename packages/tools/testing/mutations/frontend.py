@@ -770,6 +770,22 @@ MUTATIONS = (
         "catalog-compact-results",
     ),
     Mutation(
+        "catalog-search-width",
+        "狭いガイドの抜粋内で検索欄と詳細条件を同じ行に置く",
+        "packages/frontend/src/web_app/pages/discover/guide.css",
+        """@media (max-width: 480px) {
+  .guide-preview .catalog-search { grid-template-columns: minmax(0, 1fr); }
+  .guide-preview .catalog-search :is(.catalog-keyword, .list-disclosure > summary) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+""",
+        "",
+        "tests/e2e/browser/test_usage_guide.py::test_guide_catalog_search_spacing",
+        "guide-catalog-search-overlap",
+    ),
+    Mutation(
         "catalog-comparison",
         "狭幅の公開カタログで比較説明を保ったまま横スクロールを止める",
         "packages/frontend/src/web_app/pages/discover/catalog.css",

@@ -131,6 +131,40 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
         browser.close()
 
 
+def test_guide_catalog_search_spacing(
+    guide_portal: tuple[str, Browser], request: pytest.FixtureRequest
+) -> None:
+    """狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。"""
+    url, browser = guide_portal
+    page = browser.new_page(viewport={"width": 320, "height": 900})
+    try:
+        page.goto(url + "/#/guide/apply")
+        page.get_by_role("button", name="利用チーム", exact=True).click(timeout=30000)
+        expect(page.get_by_role("heading", name=BY_ID["apply"].title, exact=True)).to_be_visible()
+        sample = page.locator(".guide-preview").filter(has=page.locator("[id='guide-1-search']"))
+        keyword = sample.locator("[id='guide-1-search']")
+        submit = sample.locator(".catalog-keyword button")
+        filters = sample.locator(".catalog-search summary")
+        expect(keyword).to_be_visible()
+        for width in (320, 390):
+            page.set_viewport_size({"width": width, "height": 900})
+            field, button, summary = (
+                keyword.bounding_box(),
+                submit.bounding_box(),
+                filters.bounding_box(),
+            )
+            assert field and button and summary
+            assert button["x"] - field["x"] - field["width"] >= 4, "[guide-catalog-search-overlap]"
+            assert summary["y"] >= button["y"] + button["height"]
+            assert sample.evaluate("el => el.scrollWidth <= el.clientWidth")
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            capture_image(
+                request.node, "guide", sample, f"catalog-preview-{width}", f"{width}pxのガイドの検索手順"
+            )
+    finally:
+        page.close()
+
+
 def test_guide_whole_view_modes(
     tmp_path: Path, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ) -> None:
