@@ -113,3 +113,29 @@ def test_member_list_states(portal_module: PortalModule, monkeypatch: pytest.Mon
     denied = render(view.members_view)[1]
     assert "閲覧する権限がありません" in visible_text(denied)
     assert not denied.getElementsByTagName("button") and not denied.getElementsByTagName("table")
+
+
+def test_member_page_focuses_current_results(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """名簿の取得に成功して同じ画面にいる場合だけ、新しい結果にフォーカスする。"""
+    actions = portal_module("actions.members")
+    ui = portal_module("runtime.portal_ui")
+    fetch = AsyncMock()
+    screen = Mock(return_value="members")
+    monkeypatch.setattr(actions, "load", fetch)
+    monkeypatch.setattr(actions, "route", screen)
+    ui.ctx["members"] = {"items": [], "next": ""}
+    asyncio.run(actions.member_page("next"))
+    assert ui.ctx["member_cursor"] == "next"
+    assert ui.ctx.pop("navigation_focus") == "list-results"
+
+    screen.return_value = "member-profile/example"
+    asyncio.run(actions.member_page("another"))
+    assert "navigation_focus" not in ui.ctx
+
+    screen.return_value = "members"
+    ui.ctx.pop("members")
+    asyncio.run(actions.member_page("failed"))
+    assert "navigation_focus" not in ui.ctx
+    assert fetch.await_count == 3

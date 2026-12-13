@@ -18,3 +18,55 @@
     .inventory-count-short { display: inline; }
   }
 }
+
+/* 横幅は十分でも高さが限られるとき、見出しと検索を1行に保つ。 */
+@media (min-width: 1250px) and (max-height: 640px) {
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) {
+    display: grid;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    gap: var(--space-8px) var(--action-gap);
+    align-content: start;
+  }
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) > * {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) > .page-heading {
+    grid-area: 1 / 1;
+    align-self: start;
+    margin-block-end: 0;
+  }
+  .content:not(:has(> .catalog-unavailable)) > .inventory-tools { display: contents; }
+  .content:not(:has(> .catalog-unavailable)) > .inventory-tools .list-count {
+    grid-area: 1 / 2;
+    min-block-size: var(--control-height);
+    align-items: center;
+    align-self: start;
+  }
+  .content:not(:has(> .catalog-unavailable)) > .inventory-tools .catalog-search {
+    grid-area: 1 / 3;
+    align-items: start;
+  }
+  .inventory-tools .catalog-keyword .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8px);
+  }
+  .inventory-tools .catalog-keyword .field > span {
+    flex: none;
+    margin-block-end: 0;
+  }
+  .inventory-tools .catalog-search .list-disclosure > summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    line-height: 1.2;
+  }
+  .inventory-tools .catalog-search .list-disclosure > summary small { margin-inline-start: 0; }
+  .inventory-tools .catalog-search .list-disclosure[open]::details-content { display: contents; }
+  .content:has(> .inventory-tools):not(:has(> .catalog-unavailable)) > .result-table {
+    margin-block-start: 0;
+  }
+}

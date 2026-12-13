@@ -886,7 +886,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（352項目）
+### フロントエンド（353項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -941,6 +941,7 @@
 | 直接開いた詳細でも、本文の最初に閲覧可能な一覧へのリンクが一つ表示される。 | — | [test_detail_list_return](../../../packages/frontend/tests/test_list_return.py#L13) |
 | 新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。 | — | [test_registration_heading_sets_list_return_target](../../../packages/frontend/tests/test_list_return.py#L64) |
 | 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L80) |
+| 名簿の取得に成功して同じ画面にいる場合だけ、新しい結果にフォーカスする。 | — | [test_member_page_focuses_current_results](../../../packages/frontend/tests/test_list_return.py#L118) |
 | 同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。 | — | [test_managed_grant_rows](../../../packages/frontend/tests/test_managed_grants.py#L13) |
 | 管理者と提供者の通知先には登録された名称を表示し、送信には識別子を使う。 | — | [test_notification_recipient_dropdown_uses_display_names](../../../packages/frontend/tests/test_notification_recipients.py#L11) |
 | JSON Pointerを解決し、同名のパス共通パラメーターを操作側で上書きする | — | [test_operation_overrides_path_parameter_and_resolves_pointer](../../../packages/frontend/tests/test_openapi_fields.py#L9) |
@@ -1287,7 +1288,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（140項目）
+### ブラウザーE2E（143項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1329,6 +1330,7 @@
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
 | 受付後の応答に不備があっても本文を保持し、同じ番号で再送して履歴は一件に保つ。 | 通常幅・明色の新規問い合わせで受付番号が欠ける<br>狭幅・暗色の新規問い合わせで受付番号が欠ける<br>通常幅・暗色のチャット引き継ぎで受付後に応答が途切れる<br>狭幅・明色のチャット引き継ぎで受付後に応答が途切れる | [test_retry_inquiry_submission](../../../tests/e2e/browser/test_inquiry_retry.py#L155) |
+| 高さ572pxでは検索を隠さず、閉じた条件の結果表が画面高の70%以上を占める。 | 切替が始まる1250px幅<br>1366px幅の低いウィンドウ | [test_inventory_table_visible_in_short_desktop](../../../tests/e2e/browser/test_inventory_short_desktop.py#L25) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
 | 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L369) |
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L469) |
@@ -1339,6 +1341,7 @@
 | 文字を2倍にしても長い商品名・仕様・必須ラベルを末尾まで読める。 | 通常幅の明色表示で文字を二倍にする<br>通常幅の暗色表示で文字を二倍にする<br>狭幅の明色表示で文字を二倍にする<br>狭幅の暗色表示で文字を二倍にする | [test_long_product_labels_with_enlarged_text](../../../tests/e2e/browser/test_long_product_labels.py#L67) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |
+| カーソル式の次ページで件数にフォーカスし、詳細から同じ条件と行に戻る。 | — | [test_member_cursor_restores_row](../../../tests/e2e/browser/test_member_cursor_return.py#L24) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
@@ -1346,6 +1349,7 @@
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |
+| 元の行を取得できないときは、条件を保持し、別の行を選ばず一覧の見出しに戻る。 | 戻りリンクをEnterで開く<br>ブラウザーの履歴で戻る | [test_missing_catalog_row_returns_to_heading](../../../tests/e2e/browser/test_missing_catalog_return.py#L24) |
 | 運用担当が検証環境の実呼び出し1件と本番環境の0件を選んで照合する。 | — | [test_monthly_latency_view](../../../tests/e2e/browser/test_monthly_latency.py#L14) |
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
 | 担当が重なる並列審査も段階番号で区別し、未到達や承認済みを現在地に含めない。 | — | [test_applicant_identifies_parallel_review_stages](../../../tests/e2e/browser/test_parallel_request_progress.py#L12) |

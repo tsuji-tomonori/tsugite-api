@@ -74,7 +74,7 @@ def members_view() -> None:
             role="status",
         )
         return
-    t.p(f"このページの該当ユーザー　{len(data['items'])}件")
+    t.p(f"このページの該当ユーザー　{len(data['items'])}件", data_list_results="true")
     if not data["items"] and data.get("next"):
         t.p("次のページにも検索対象のユーザーがいます。")
     member_rows(data["items"], ctx["me"]["subject"])

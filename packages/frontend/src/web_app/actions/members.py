@@ -8,7 +8,7 @@ from apis import client
 from apis import organization as organization_api
 from js import window
 from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, route, value
 
 
 async def member_add() -> None:
@@ -55,9 +55,11 @@ async def filter_members() -> None:
 
 
 async def member_page(cursor: str) -> None:
-    """カーソルの位置に移動する。"""
+    """カーソルの位置に移動し、取得できた結果から読み直せるようにする。"""
     ctx["member_cursor"] = cursor
     await load()
+    if route() == "members" and ctx.get("members") is not None:
+        ctx["navigation_focus"] = "list-results"
 
 
 async def change_admin_role(row: dict[str, Any]) -> None:

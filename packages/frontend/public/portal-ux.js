@@ -162,12 +162,20 @@
     saved.opened = false;
     const link = Array.from(content.querySelectorAll("[data-list-row]"))
       .find(row => destination(row) === saved.detail && !row.closest("[hidden]"));
-    if (!link) return;
     requestAnimationFrame(() => {
-      if (listReturn !== saved || location.hash !== saved.origin || !link.isConnected) return;
-      const table = link.closest(".result-table");
+      if (listReturn !== saved || location.hash !== saved.origin || !content.isConnected) return;
       const filters = content.querySelector("details[data-list-filters]");
       if (filters && saved.expanded != null) filters.open = saved.expanded;
+      if (!link) {
+        listReturn = undefined;
+        if (document.activeElement === document.body) {
+          window.scrollTo({top: 0, behavior: "instant"});
+          focusNavigation("heading");
+        }
+        return;
+      }
+      if (!link.isConnected) return;
+      const table = link.closest(".result-table");
       link.focus({preventScroll: true});
       if (table) table.scrollLeft = saved.left;
       window.scrollBy({top: link.getBoundingClientRect().top - saved.top, behavior: "instant"});
@@ -229,11 +237,12 @@
     content.replaceChildren(status);
   }
   function focusNavigation(destination) {
-    const target = document.querySelector(destination === "group"
-      ? '#portal-nav .nav-item[aria-expanded="true"]' : ".content h1");
+    const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',
+      "list-results": ".content [data-list-results]"};
+    const target = document.querySelector(selectors[destination] || ".content h1");
     if (!target) return;
-    if (destination === "heading") target.tabIndex = -1;
-    target.focus({preventScroll: true});
+    if (destination !== "group") target.tabIndex = -1;
+    target.focus({preventScroll: destination !== "list-results"});
   }
   window.portalUX = {capture, restore, feedback, fields, loading, focusNavigation,
     localTime(value) {

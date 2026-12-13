@@ -4,6 +4,25 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "member-cursor-focus",
+        "カーソル式の利用者一覧で次ページの結果へフォーカスを移さない",
+        "packages/frontend/src/web_app/actions/members.py",
+        '    if route() == "members" and ctx.get("members") is not None:\n'
+        '        ctx["navigation_focus"] = "list-results"',
+        "    return",
+        "tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row",
+        "member-page-results-focus",
+    ),
+    Mutation(
+        "provider-short-inventory",
+        "高さが限られる提供一覧でも、見出しと検索を別々の行にする",
+        "packages/frontend/src/web_app/pages/provider/inventory.css",
+        "@media (min-width: 1250px) and (max-height: 640px) {",
+        "@media (min-width: 1250px) and (max-height: 500px) {",
+        "tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop[short-desktop]",
+        "inventory-short-area",
+    ),
+    Mutation(
         "guide-outline-appearance",
         "抜粋と全体の操作箇所から赤枠の太さをなくす",
         "packages/frontend/public/ui.css",
@@ -20,6 +39,15 @@ MUTATIONS = (
         '("color", "background", "margin", "padding", "gap", "font")',
         "tests/architecture/frontend/test_development_rules.py::test_feature_css_requires_tokens_for_named_colors",
         "feature-css-named-color-token",
+    ),
+    Mutation(
+        "list-return",
+        "元の一覧から行が消えたときに見出しへフォーカスを戻さない",
+        "packages/frontend/public/portal-ux.js",
+        '          focusNavigation("heading");\n        }\n        return;',
+        "        }\n        return;",
+        "tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading[back-link]",
+        "list-return-missing-row",
     ),
     Mutation(
         "request-own-withdrawal",
