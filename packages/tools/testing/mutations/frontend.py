@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "guide-outline-appearance",
+        "抜粋と全体の操作箇所から赤枠の太さをなくす",
+        "packages/frontend/public/ui.css",
+        "--guide-mark-stroke: 3px;",
+        "--guide-mark-stroke: 0px;",
+        "tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes",
+        "guide-mark-stroke",
+    ),
+    Mutation(
+        "feature-outline-tokens",
+        "画面固有の外枠の直書きを共通トークン検査から外す",
+        "tests/architecture/frontend/test_development_rules.py",
+        '("color", "background", "margin", "padding", "gap", "font", "outline")',
+        '("color", "background", "margin", "padding", "gap", "font")',
+        "tests/architecture/frontend/test_development_rules.py::test_feature_css_requires_tokens_for_named_colors",
+        "feature-css-named-color-token",
+    ),
+    Mutation(
         "request-own-withdrawal",
         "所属先の別の申請者にも取り下げを表示する",
         "packages/frontend/src/web_app/components/requests.py",

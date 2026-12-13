@@ -134,7 +134,7 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
 def test_guide_whole_view_modes(
     tmp_path: Path, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。"""
+    """端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。"""
     site = tmp_path / "site"
     shutil.copytree(Path(os.getenv("FRONTEND_DIST", ROOT / "packages/frontend/dist")), site)
     variants = site / "guide-pages"
@@ -196,7 +196,11 @@ def test_guide_whole_view_modes(
                         )
                         target = whole.locator("#guide-target")
                         expect(target).to_be_visible()
-                        expect(target).to_have_css("outline-color", "rgb(214, 50, 50)")
+                        for marker in (example.locator("[data-guide-target]").first, target):
+                            expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
+                            expect(marker).to_have_css("outline-style", "solid")
+                            expect(marker, "[guide-mark-stroke]").to_have_css("outline-width", "3px")
+                            expect(marker).to_have_css("outline-offset", "2px")
                         assert target.evaluate("el => el.disabled")
                         expect(
                             whole.locator(

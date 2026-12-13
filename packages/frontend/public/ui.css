@@ -75,6 +75,9 @@
   --brand-ring-first: light-dark(#252420, #efeeeb);
   --brand-ring-second: light-dark(#585753, #c0bdb6);
   --focus: light-dark(#4358bf, #a6adff);
+  --guide-mark-color: #d63232;
+  --guide-mark-stroke: 3px;
+  --guide-mark-gap: 2px;
   --portal-type: "Amazon Ember Modern Text", "Amazon Ember Modern", Roboto, Arial,
     "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Open Sans", sans-serif;
 }

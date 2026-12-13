@@ -3968,8 +3968,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_every_guide_has_an_inert_example_and_ordered_steps",
                             "test_usage_guide",
                             "test_guide_catalog_search_spacing",
+                            "test_guide_whole_view_modes",
                         ),
-                        r"""表示のみ：各手順の赤枠とリンクを確認する。狭幅の検索手順では入力欄と操作が重ならない。""",
+                        r"""表示のみ：各手順の赤枠とリンクを確認する。明暗の抜粋と別タブで赤枠の色・線・寸法が一致し、狭幅の検索手順では入力欄と操作が重ならない。""",
                     ),
                 ),
             ),
@@ -3999,6 +4000,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-03 規則変更なし：使い方ガイドの赤枠を共通の色・太さ・余白で描き、抜粋と別タブの両方を明暗の組合せで照合する。
 
 - 2026-12-13 AC-03 規則変更なし：320pxと390pxで検索手順の入力欄とボタンが重ならないことを検証する。
 
