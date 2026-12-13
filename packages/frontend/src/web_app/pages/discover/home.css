@@ -1,0 +1,51 @@
+/* ホームの対応件数と業務別の入口を画面幅に合わせて配置する。 */
+.home-counts, .home-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--action-gap);
+}
+.home-counts { margin-bottom: var(--section-space); }
+.home-counts a, .home-groups section {
+  padding: var(--action-gap);
+  border: 1px solid var(--line);
+  border-radius: var(--surface-radius);
+}
+.home-counts a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6px);
+  flex-wrap: wrap;
+  background: var(--rail-surface);
+  text-decoration: none;
+}
+.home-counts a:first-child { background: var(--selected); }
+.home-counts strong {
+  margin-inline-start: auto;
+  font-size: var(--portal-heading);
+  color: var(--primary);
+}
+.home-groups h2 { margin-bottom: var(--space-8px); }
+.home-groups a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8px);
+  min-height: var(--control-height);
+  padding: var(--space-8px);
+  border-radius: var(--control-radius);
+  text-decoration: none;
+}
+.home-groups a + a { margin-top: var(--space-6px); }
+.home-groups a::after {
+  content: "";
+  width: .45em;
+  height: .45em;
+  flex: none;
+  border: solid var(--secondary);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.home-groups a:is(:hover, :focus-visible) { background: var(--rollover); color: var(--ink); }
+.home-groups a:is(:hover, :focus-visible), .home-counts a:is(:hover, :focus-visible) span:first-child {
+  text-decoration: underline;
+}

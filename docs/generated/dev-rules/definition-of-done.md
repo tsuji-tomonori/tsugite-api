@@ -886,7 +886,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（345項目）
+### フロントエンド（348項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -930,8 +930,8 @@
 | 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |
 | 検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。 | — | [test_superseded_suggestions](../../../packages/frontend/tests/test_header_search.py#L10) |
 | 両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。 | — | [test_suggestions_show_ranked_links_and_handle_failure](../../../packages/frontend/tests/test_header_search.py#L32) |
-| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L66) |
-| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L104) |
+| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L73) |
+| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L111) |
 | 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L23) |
 | パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L48) |
 | 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L75) |
@@ -987,7 +987,9 @@
 | 提供者のガイドでは誰でも見本を読め、担当者にだけ操作画面への入口を表示する。 | 提供者が出品ガイドを開けば、その場から提供APIの管理画面へ進める。<br>利用者も出品の見本を読めるが、担当外の管理操作には進めない。 | [test_provider_guide_keeps_its_sample_separate_from_the_real_management_screen](../../../packages/frontend/tests/test_required_guide.py#L231) |
 | 起動時に配備されたAPIの入口と設定を読み込み、保存済みのログインがある場合に本人を取得する。 | 未ログインなら本人の情報を要求せずログイン設定を取得する。<br>既存のログインがあれば本人の情報を更新する。 | [test_start_loads_portal_configuration_and_restores_a_session](../../../packages/frontend/tests/test_required_guide_boot.py#L53) |
 | 未読件数の更新でログイン中の利用者のベルに最新の件数を反映する。 | — | [test_notification_poll_updates_signed_in_readers_badge](../../../packages/frontend/tests/test_required_guide_boot.py#L75) |
-| 未ログインまたはページが非表示のとき、ベルの個人別件数の更新を待機する。 | 未ログインなら利用者個人の未読件数を取りに行かない。<br>バックグラウンドの画面では未読表示の取得を待つ。 | [test_only_a_visible_authenticated_screen_polls_personal_notices](../../../packages/frontend/tests/test_required_guide_boot.py#L111) |
+| 通知の取得中に利用者が替わったら、元の利用者の件数を表示しない。 | — | [test_old_poll_cannot_update_new_session](../../../packages/frontend/tests/test_required_guide_boot.py#L101) |
+| 定期更新でセッション切れが判明したら、本人の下書きとURLを残してログイン画面へ戻す。 | — | [test_poll_expiry_hides_navigation_and_keeps_draft](../../../packages/frontend/tests/test_required_guide_boot.py#L118) |
+| 未ログインまたはページが非表示のとき、ベルの個人別件数の更新を待機する。 | 未ログインなら利用者個人の未読件数を取りに行かない。<br>バックグラウンドの画面では未読表示の取得を待つ。 | [test_only_a_visible_authenticated_screen_polls_personal_notices](../../../packages/frontend/tests/test_required_guide_boot.py#L161) |
 | リクエストIDを得られないAPIエラーは画面に理由を返し、対象と分類をブラウザーに記録する。 | 入力不備は内容を伝え、WARNの画面ログを記録する。<br>期限切れのログインは通知し、使えない資格情報を破棄する。<br>一時障害は対象APIとHTTP状態をERRORの画面ログに記録する。 | [test_service_error_with_no_trace_id_is_visible_to_the_operator](../../../packages/frontend/tests/test_required_guide_client.py#L38) |
 | 画面で起きた処理エラーは、対象API・画面の処理・指定したリクエストIDで照合できる。 | — | [test_ui_report_can_be_correlated_to_an_api_response](../../../packages/frontend/tests/test_required_guide_client.py#L70) |
 | 接続先の失敗応答がJSONでなくても、HTTP状態を含む案内を返す。 | — | [test_non_json_failure_retains_http_status](../../../packages/frontend/tests/test_required_guide_client.py#L93) |
@@ -1038,6 +1040,7 @@
 | パスワードを忘れた利用者は再設定フォームへ進み、コードを送る前にログインへ戻れる。 | — | [test_forgot_password_link_can_return_to_the_original_login_form](../../../packages/frontend/tests/test_required_guide_navigation.py#L655) |
 | ヘッダーから用途を検索すると、その語句を指定したカタログへ移る。 | — | [test_header_search_opens_a_catalog_for_the_entered_words](../../../packages/frontend/tests/test_required_guide_navigation.py#L687) |
 | 全画面の閉じるボタンで現在の通知が消え、次の通知を表示できる。 | ログイン前の完了通知を閉じる。<br>ログイン前のエラーを閉じる。<br>ログイン後の完了通知を閉じる。<br>ログイン後のエラーを閉じる。 | [test_dismiss_current_notice](../../../packages/frontend/tests/test_required_guide_navigation.py#L723) |
+| 兼務者に申請一覧を一つだけ示し、権限を失うとヘッダーとホームの入口を同時に隠す。 | — | [test_home_combines_roles_and_revokes_links](../../../packages/frontend/tests/test_required_guide_navigation.py#L759) |
 | 指定したUTC期間・API・環境・プロジェクト・応答コードを適用し、該当データを再読込する。 | メトリクスでは集計条件と表示指標を適用する<br>アクセスログでは条件とリクエストIDを適用し先頭ページに戻る | [test_apply_monitoring_filters](../../../packages/frontend/tests/test_required_monitoring.py#L30) |
 | 開始と終了を直接選ばない場合、選択した時間数を直近のUTC期間に変換する。 | — | [test_relative_period_uses_utc](../../../packages/frontend/tests/test_required_monitoring.py#L78) |
 | 集計画面の読込は組織の選択肢を取得し、期間とプロジェクトを保持してAPIの実績を表示用に渡す。 | — | [test_metrics_page_loads_organization_filter_and_period](../../../packages/frontend/tests/test_required_monitoring.py#L89) |
@@ -1309,11 +1312,11 @@
 | 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
-| 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L353) |
-| 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L453) |
+| 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L369) |
+| 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L469) |
 | 降順の部署一覧の2ページ目で選択を切り替え、狭幅でも元の表と対象に戻れる。 | — | [test_directory_resume](../../../tests/e2e/browser/test_list_resume.py#L16) |
-| 検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。 | — | [test_cursor_resume](../../../tests/e2e/browser/test_list_resume.py#L79) |
-| 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L122) |
+| 検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。 | — | [test_cursor_resume](../../../tests/e2e/browser/test_list_resume.py#L87) |
+| 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L130) |
 | 提供者が名前・説明だけを保存しても、掲載状態・承認済みの利用と審査中の申請は変わらない。 | — | [test_name_edit_preserves_listing_and_requests](../../../tests/e2e/browser/test_listing_metadata_edit.py#L14) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |
@@ -1390,8 +1393,8 @@
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L462) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L22) |
-| 別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L131) |
-| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L244) |
+| 別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
+| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L247) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
 | 提供者が旧版の終了を予約し、利用者が通知から新版の利用を申請できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L14) |
 | 管理者が組織階層と兼務を設定し、リーダーがキー・利用状況・停止と再開を操作する | — | [test_workspace_key_console](../../../tests/e2e/browser/test_workspace_console.py#L33) |

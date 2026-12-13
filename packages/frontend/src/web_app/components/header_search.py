@@ -12,7 +12,7 @@ from content.guide_search import normalize, search
 from content.input_rules import input_rule
 from js import document
 from puepy import t
-from runtime.portal_ui import action
+from runtime.portal_ui import action, ctx
 
 LABEL = "画面・API・マニュアルを検索"
 LIMIT = 4
@@ -62,11 +62,12 @@ class Suggestions:
             self.link(panel, "画面", title, "#/" + path)
         if screens:
             panel.hidden = False
-        guides = search(query)[:LIMIT]
+        allowed = (ctx.get("me") or {}).get("allowed_screens", ())
+        guides = search(query)[:LIMIT] if "guide/" in allowed else []
         message = ""
         try:
             result = await products.catalog({"q": query, "page": 1})
-            rows = result["items"][:LIMIT]
+            rows = result["items"][:LIMIT] if "api/" in allowed else []
         except ResponseError:
             rows = []
             message = "API候補を取得できませんでした。"

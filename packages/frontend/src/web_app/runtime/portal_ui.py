@@ -113,6 +113,15 @@ def action(fn: Callable[..., Awaitable[None]], *args: Any) -> Callable[[Any], No
     return clicked
 
 
+def expire_session(snapshot: Any) -> None:
+    """再ログイン後に本人の入力だけを復元できるよう、現在の画面から利用者を外す。"""
+    if ctx.get("editor_dirty") and snapshot and ctx.get("me"):
+        ctx["editor_draft"] = (ctx["me"]["subject"], snapshot)
+    ctx.update(me=None, badge=0, actionable=0)
+    ctx.pop("keep_form", None)
+    ctx.pop("nav_open", None)
+
+
 async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = None) -> None:
     """操作中の表示・エラー・再描画を管理する。"""
     while ctx["busy"]:
@@ -162,9 +171,7 @@ async def run(fn: Callable[..., Awaitable[None]], *args: Any, trigger: Any = Non
 
                 browser.fields(trigger, json.dumps(exc.fields, ensure_ascii=False))
         if not client.store.getItem("access"):
-            if ctx.get("editor_dirty") and snapshot and ctx.get("me"):
-                ctx["editor_draft"] = (ctx["me"]["subject"], snapshot)
-            ctx["me"] = None
+            expire_session(snapshot)
     finally:
         ctx["busy"] = False
         ctx.pop("active_action", None)

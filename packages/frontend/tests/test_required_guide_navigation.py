@@ -754,3 +754,42 @@ def test_dismiss_current_notice(
     assert "メッセージを閉じる" not in render(shell.Portal.populate, Mock())[1].toxml()
     ui.ctx["message"] = "次の結果"
     assert "次の結果" in visible_text(render(shell.Portal.populate, Mock())[1])
+
+
+def test_home_combines_roles_and_revokes_links(
+    portal_module: PortalModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """兼務者に申請一覧を一つだけ示し、権限を失うとヘッダーとホームの入口を同時に隠す。"""
+    shell = portal_module("runtime.portal_shell")
+    ui = portal_module("runtime.portal_ui")
+    window = Mock()
+    window.location.hash = "#/home"
+    monkeypatch.setattr(shell, "window", window)
+    monkeypatch.setattr(ui, "window", window)
+    user = profile(admin=True, owner=True)
+    user["allowed_screens"].append("profile")
+    ui.ctx.update(config=CONFIG, me=user, badge=5, actionable=2)
+    _, dom = render(shell.Portal.populate, Mock())
+    assert [visible_text(node) for node in dom.getElementsByTagName("h2")] == [
+        "利用する",
+        "提供する",
+        "管理する",
+    ]
+    links = {n.getAttribute("href"): visible_text(n) for n in dom.getElementsByTagName("a")}
+    assert links["#/notifications"] == "未読の通知5件"
+    assert links["#/tasks?scope=actionable"] == "要対応のタスク2件"
+    assert {"#/inventory", "#/members", "#/profile", "#/guide", "#/chat"} <= links.keys()
+    assert dom.toxml().count('href="#/inbox"') == 1
+    header = dom.getElementsByTagName("header")[0]
+    assert [a.getAttribute("href") for a in header.getElementsByTagName("a")] == ["#/profile"]
+    user["allowed_screens"] = ["home", "guide"]
+    _, limited = render(shell.Portal.populate, Mock())
+    assert "使い方ガイド" in visible_text(limited)
+    assert not limited.getElementsByTagName("details")
+    assert "通知を開く" not in limited.toxml(), "[header-notice-permission]"
+    assert "global-query" not in limited.toxml()
+    assert {n.getAttribute("href") for n in limited.getElementsByTagName("a")} == {"#/home", "#/guide"}
+    user["allowed_screens"] = []
+    _, denied = render(shell.Portal.populate, Mock())
+    assert not denied.getElementsByTagName("a")
+    assert "この画面を開く権限がありません" in visible_text(denied)

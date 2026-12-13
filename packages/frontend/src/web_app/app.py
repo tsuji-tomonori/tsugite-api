@@ -14,7 +14,7 @@ from routing.portal_navigation import before_unload, history_changed
 from routing.portal_navigation import load as load
 from runtime.portal_session import refresh_session
 from runtime.portal_shell import Portal, adapt_navigation
-from runtime.portal_ui import action, app, ctx, render, run
+from runtime.portal_ui import action, app, ctx, expire_session, render, run
 
 
 async def poll_badge() -> None:
@@ -23,23 +23,32 @@ async def poll_badge() -> None:
         await asyncio.sleep(30)
         if not ctx["me"] or ctx["busy"] or document.hidden:
             continue
+        user = ctx["me"]
         try:
             counts = await messages_api.unread()
-            count = counts["unread"]
-            pending = counts.get("actionable", 0)
-            indicator = document.getElementById("unread-count")
-            if indicator:
-                ctx["badge"] = count
-                indicator.textContent = str(count) if count else ""
-                ctx["actionable"] = pending
-                work = document.getElementById("actionable-count")
-                if work:
-                    work.textContent = f"要対応{pending}" if pending else ""
-                indicator.parentElement.setAttribute(
-                    "aria-label", f"通知を開く（未読{count}件、要対応{pending}件）"
-                )
-        except Exception:
+        except Exception as exc:
+            if ctx["me"] is user and not ctx["busy"] and not client.store.getItem("access"):
+                expire_session(window.portalUX.capture())
+                ctx.update(message=str(exc), error=True)
+                render()
             continue
+        if ctx["me"] is not user or ctx["busy"]:
+            continue
+        count = counts["unread"]
+        pending = counts.get("actionable", 0)
+        ctx.update(badge=count, actionable=pending)
+        for name, text in (
+            ("home-unread", str(count)),
+            ("home-actionable", str(pending)),
+            ("actionable-count", f"要対応{pending}" if pending else ""),
+        ):
+            if node := document.getElementById(name):
+                node.textContent = text
+        if indicator := document.getElementById("unread-count"):
+            indicator.textContent = str(count) if count else ""
+            indicator.parentElement.setAttribute(
+                "aria-label", f"通知を開く（未読{count}件、要対応{pending}件）"
+            )
 
 
 async def start() -> None:

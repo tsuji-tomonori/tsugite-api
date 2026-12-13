@@ -85,8 +85,12 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
             for mode, color in (("light", "rgb(255, 255, 255)"), ("dark", "rgb(27, 36, 53)")):
                 theme.select_option(mode)
                 if width < 1440:
-                    client, scroll = region.evaluate("el => [el.clientWidth, el.scrollWidth]")
-                    assert scroll > client, f"[catalog-internal-scroll] {width}px {client}/{scroll}"
+                    client, scroll, overflow = region.evaluate(
+                        "el => [el.clientWidth, el.scrollWidth, getComputedStyle(el).overflowX]"
+                    )
+                    assert scroll > client and overflow in ("auto", "scroll"), (
+                        f"[catalog-internal-scroll] {width}px {client}/{scroll}px、横スクロール：{overflow}"
+                    )
                 expect(table.get_by_role("columnheader")).to_have_text(
                     ["API名", "用途", "更新日", "提供情報"]
                 )

@@ -48,10 +48,18 @@ def test_directory_resume(portal_session: PortalSession) -> None:
     back.press("Enter")
     expect(page).to_have_url(origin)
     expect(table.get_by_role("link", name="企画部03")).to_be_focused()
+    page.evaluate("document.activeElement.blur()")
     page.set_viewport_size({"width": 390, "height": 844})
     region = page.get_by_role("region", name="部署一覧")
-    page.evaluate("window.scrollTo(0,0)")
+    page.evaluate("""async () => {
+      const frame = () => new Promise(requestAnimationFrame);
+      await frame();
+      await frame();
+      window.scrollTo({top: 0, behavior: 'instant'});
+      await frame();
+    }""")
     expect(table.locator("thead")).to_be_visible()
+    assert page.evaluate("scrollY") == 0
     assert visible_table_ratio(table) >= 0.70
     assert region.evaluate("el => el.scrollWidth > el.clientWidth")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
