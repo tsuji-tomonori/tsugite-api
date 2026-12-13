@@ -18,7 +18,7 @@
 > 実装検証 test_workspace_key_console test_scoped_keys_reach_https test_legacy_credential_inventory_and_independent_revocation — 旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。
 
 <!-- AC-02 -->
-ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。
+ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。
 
 > 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。
 
@@ -40,6 +40,7 @@
 
 ### 変更履歴
 
+- 2026-12-13 AC-02 規則変更なし：test_key_directory_explains_each_method で認証情報の状態と利用範囲を分け、全API対象でも個別の操作制限を見落とさないようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。
 

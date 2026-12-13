@@ -517,21 +517,26 @@ def credentials_view(
             ctx["message"] = "APIキーを失効しました"
 
     users = {u["subject"]: person_label(u) for u in directory.get("users", [])}
-    with result_table("APIキー一覧", ("名前", "認証方式・所有者・状態", "有効期限・利用範囲", "操作")):
+    with result_table(
+        "APIキー一覧", ("名前", "認証方式・所有者", "状態・期限", "対象API・許可操作", "操作")
+    ):
         for row in rows:
             mode = row.get("mode") or "legacy"
             with t.tr():
                 t.th(row["name"], scope="row")
-                t.td(
-                    MODES.get(mode, "固定キー（旧方式）")
-                    + " · "
-                    + named.get(row["project"], row["project"])
-                    + " · "
-                    + ("本人" if row["kind"] == "personal" else "プロジェクト共有")
-                    + " · "
-                    + ("失効済み" if row["revoked"] else "有効")
-                )
                 with t.td():
+                    t.p(MODES.get(mode, "固定キー（旧方式）"))
+                    t.p(
+                        named.get(row["project"], row["project"])
+                        + " · "
+                        + ("本人限定" if row["kind"] == "personal" else "プロジェクト共有")
+                    )
+                    if row.get("users"):
+                        t.p("利用者　" + "、".join(users.get(s, s) for s in row["users"]))
+                    if mode in ("system", "app"):
+                        t.small("クライアントID　" + (row.get("client_id") or row["id"]), classes="mono")
+                with t.td():
+                    t.strong("失効済み" if row["revoked"] else "有効")
                     if mode == "legacy":
                         t.p("発行から最長60分（更新不可）")
                         t.small("キーID　" + row["id"], classes="mono")
@@ -539,18 +544,27 @@ def credentials_view(
                         t.p(
                             f"トークン有効期限 {row['ttl_minutes']}分　更新開始 {row['refresh_minutes']}分後"
                         )
-                    for asset in row["api_ids"]:
-                        ops = row.get("operations", {}).get(asset)
-                        scope = (
-                            "すべての操作" if ops is None else ("、".join(ops) or "許可された操作なし")
-                        )
-                        t.p(names.get(asset, asset) + "　" + scope)
+                with t.td():
+                    operations = row.get("operations", {})
                     if not row["api_ids"]:
                         t.p("利用を承認されたすべてのAPI")
-                    if mode in ("system", "app"):
-                        t.p("クライアントID　" + (row.get("client_id") or row["id"]), classes="mono")
-                    if row.get("users"):
-                        t.p("利用者　" + "、".join(users.get(s, s) for s in row["users"]))
+                        t.p("以下のAPIを除き、すべての操作" if operations else "すべての操作")
+                    for asset in row["api_ids"] or operations:
+                        ops = operations.get(asset)
+                        with t.div():
+                            t.strong(names.get(asset, asset))
+                            if ops:
+                                for operation in ops:
+                                    t.div(operation, classes="mono")
+                            else:
+                                t.div("すべての操作" if ops is None else "許可された操作なし")
+                    if mode == "app":
+                        t.small(
+                            "アプリと利用者本人の両方に許可された操作だけを実行できます。"
+                            if not row["revoked"]
+                            else "失効前の設定です。現在は実行できません。",
+                            classes="muted",
+                        )
                 with t.td():
                     manager = (
                         directory["admin"]

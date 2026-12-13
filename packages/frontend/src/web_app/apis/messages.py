@@ -95,9 +95,12 @@ async def post_inquiry(state: dict[str, Any], question: str) -> str:
         raise client.InputError("問い合わせ内容を2〜2000文字で入力してください。")
     if state.get("draft") != question:
         state.update(draft=question, inquiry_id=str(window.crypto.randomUUID()))
-    record = await inquiry({"inquiry_id": state["inquiry_id"], "question": question})
+    pending: str = state["inquiry_id"]
+    record = await inquiry({"inquiry_id": pending, "question": question})
+    receipt = record.get("inquiry_id")
+    if not isinstance(receipt, str) or receipt not in (pending, pending.replace("-", "")):
+        raise client.ResponseError("受付番号を確認できませんでした。同じ内容で再送してください。")
     state.update(draft="", contact_text="", inquiry_id=None, inquiry_error="")
-    receipt: str = record["inquiry_id"]
     return receipt
 
 
