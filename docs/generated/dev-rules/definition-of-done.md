@@ -930,8 +930,8 @@
 | 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |
 | 検索中に欄を離れると、遅れて届いた結果は閉じた候補を上書きしない。 | — | [test_superseded_suggestions](../../../packages/frontend/tests/test_header_search.py#L10) |
 | 両方の候補を上限まで表示し、API取得に失敗してもガイドの候補を開ける。 | — | [test_suggestions_show_ranked_links_and_handle_failure](../../../packages/frontend/tests/test_header_search.py#L32) |
-| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L82) |
-| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L120) |
+| 権限別メニューの画面と追加属性を表記ゆれや別名で検索し、APIの応答前に開ける。 | — | [test_screen_shortcuts](../../../packages/frontend/tests/test_header_search.py#L90) |
+| 短い入力と変換中は検索せず、上下キーで移動しEscapeや欄外への移動で候補を閉じる。 | — | [test_typing_and_keyboard_navigation](../../../packages/frontend/tests/test_header_search.py#L130) |
 | 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L23) |
 | パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L48) |
 | 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L75) |

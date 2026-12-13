@@ -62,11 +62,8 @@ class Suggestions:
             self.link(panel, "画面", title, "#/" + path)
         allowed = (ctx.get("me") or {}).get("allowed_screens", ())
         guides = search(query)[:LIMIT] if "guide/" in allowed else []
-        first_guide = None
         for guide in guides:
-            link = self.link(panel, "マニュアル", guide.title, "#/guide/" + guide.id)
-            if first_guide is None:
-                first_guide = link
+            self.link(panel, "マニュアル", guide.title, "#/guide/" + guide.id)
         if screens or guides:
             panel.hidden = False
         message = ""
@@ -78,6 +75,7 @@ class Suggestions:
             message = "API候補を取得できませんでした。"
         if revision != self.revision or not field.isConnected:
             return
+        first_guide = panel.querySelector("a[href^='#/guide/']") if rows else None
         for row in rows:
             self.link(panel, "API", row["name"], "#/api/" + row["id"], before=first_guide)
         if not screens and not rows and not guides and not message:
@@ -89,18 +87,17 @@ class Suggestions:
         panel.hidden = False
 
     @staticmethod
-    def link(panel: Any, kind: str, title: str, href: str, *, before: Any = None) -> Any:
+    def link(panel: Any, kind: str, title: str, href: str, *, before: Any = None) -> None:
         """候補の種類と題名をリンクとして追加する。"""
         link = document.createElement("a")
         link.href = href
         label = document.createElement("small")
         label.textContent = kind
         link.append(label, title)
-        if before is None:
+        if not before:
             panel.appendChild(link)
         else:
             panel.insertBefore(link, before)
-        return link
 
     def blur(self, event: Any) -> None:
         """検索欄と候補の外へ移ったら閉じる。"""

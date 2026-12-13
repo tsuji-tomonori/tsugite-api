@@ -42,6 +42,14 @@ def test_suggestions_show_ranked_links_and_handle_failure(
     document.createElement.side_effect = lambda tag: Mock()
     monkeypatch.setattr(header, "document", document)
     rows = [{"id": str(n), "name": f"API{n}"} for n in range(6)]
+    panel.querySelector.side_effect = lambda selector: next(
+        (
+            entry.args[0]
+            for entry in panel.appendChild.call_args_list
+            if entry.args[0].href.startswith("#/guide/")
+        ),
+        None,
+    )
 
     async def resolve_products(_params: dict[str, object]) -> dict[str, object]:
         guides = [entry.args[0] for entry in panel.appendChild.call_args_list]
@@ -107,9 +115,11 @@ def test_screen_shortcuts(portal_module: PortalModule, monkeypatch: pytest.Monke
     link = Mock()
     monkeypatch.setattr(view, "link", link)
     monkeypatch.setattr(header.asyncio, "sleep", AsyncMock())
+    header.ctx["me"] = {"allowed_screens": ["api/"]}
+    panel.hidden = True
 
     async def respond(params: dict[str, object]) -> dict[str, object]:
-        assert panel.hidden is False
+        assert panel.hidden is False, "[header-screen-before-catalog]"
         assert link.call_args_list[0] == call(panel, "画面", "APIキー", "#/keys")
         return {"items": []}
 
