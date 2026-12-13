@@ -5877,6 +5877,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""提供者が提供一覧から新規登録を始めて入力を破棄する場合は、登録を送信せず、開始した一覧の検索条件、ページ、登録ボタンのフォーカスを復元する。破棄を拒否した場合は入力を保持する。直接開いた登録画面は通常の提供一覧に戻る。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_product_registration_cancel_restores_inventory",),
+                        r"""表示のみ：390pxと1440pxで、入力を保持する場合と中止する場合を確認し、更新要求がなく、同じ検索条件とページ、操作に戻ることを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5888,6 +5899,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -5896,6 +5908,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-13 AC-05 登録の中止後に検索条件と作業位置を失わず、入力破棄の確認と未送信を実画面で検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-02 規則変更なし：提供者が環境ごとに委任接続先を選び、保存後に確認する操作ガイドを既存の画面検査に対応付ける。
 

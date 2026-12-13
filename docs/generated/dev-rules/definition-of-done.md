@@ -1285,7 +1285,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（122項目）
+### ブラウザーE2E（123項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1352,6 +1352,7 @@
 | 入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L281) |
 | 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L382) |
 | 自動承認でも、選んだ環境の規約同意・必須入力・受理する値を満たすまで申請を通さない。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L506) |
+| 入力破棄を拒否すると編集を継続でき、承認すると更新せず元の検索結果に戻る。 | 狭幅で登録を中止して絞り込んだ一覧に戻る<br>通常幅で登録を中止して絞り込んだ一覧に戻る | [test_product_registration_cancel_restores_inventory](../../../tests/e2e/browser/test_product_registration_cancel.py#L30) |
 | 絞り込んだ一覧の一時障害で件数を出さず、再試行後も条件を失わない。 | 通常幅の明色表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_provider_inventory_states](../../../tests/e2e/browser/test_provider_inventory_states.py#L31) |
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
