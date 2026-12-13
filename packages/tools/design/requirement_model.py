@@ -3946,8 +3946,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_every_guide_has_an_inert_example_and_ordered_steps", "test_usage_guide"),
-                        r"""表示のみ：初期表示の赤枠と、対応する全体画面へのリンクを各手順で確認する。""",
+                        (
+                            "test_every_guide_has_an_inert_example_and_ordered_steps",
+                            "test_usage_guide",
+                            "test_guide_catalog_search_spacing",
+                        ),
+                        r"""表示のみ：各手順の赤枠とリンクを確認する。狭幅の検索手順では入力欄と操作が重ならない。""",
                     ),
                 ),
             ),
@@ -3969,6 +3973,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
 
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_usage_guide` / `credential.png`
+- 受入テスト `tests/e2e/browser/test_catalog_guide_layout.py::test_guide_catalog_search_spacing` / `catalog-preview-320.png` / `catalog-preview-390.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
@@ -3976,6 +3981,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-03 規則変更なし：320pxと390pxで検索手順の入力欄とボタンが重ならないことを検証する。
 
 - 2026-12-13 AC-01 規則変更なし：記事からブラウザーの戻る操作を行うと、検索条件の開閉、検索語、業務の種類、元の記事へのフォーカスを復元することを検査する。
 
@@ -4130,6 +4137,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_large_catalog",
                             "test_search_resets_page_and_submits_filters",
                             "test_mobile_catalog_comparison",
+                            "test_catalog_search_width_after_filter",
                         ),
                         r"""表示のみ：狭幅での表寸法とページ送り、キーボードでの表内スクロール、API名を固定して各列を見る動きと、ページ全体がはみ出さないことをブラウザーで確認する。""",
                     ),
@@ -4148,12 +4156,19 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-03",
-                r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。""",
+                r"""ログイン後の各画面では、APIクライアントと同じ見出し部品に画面名を表示する。本文の上端から最初の要素までの余白は通常24px、画面幅780px以下では16pxとする。操作結果の通知がある場合は見出しの前に表示する。
+
+明色・暗色の1440px幅と390px幅で文字の大きさを2倍にしても、公開詳細の長いAPI名、空白のないAPIのパス、等幅の入力例を折り返し、末尾まで読めるようにする。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_role_screen_layout",),
                         r"""表示のみ：各画面の主見出しの数と上余白をブラウザーで確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_long_product_labels_with_enlarged_text",),
+                        r"""表示のみ：合成商品の文字を2倍にし、長いAPI名、パス、入力例の描画が画面内に収まることを確認する。""",
                     ),
                 ),
             ),
@@ -4170,7 +4185,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-05",
-                r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。""",
+                r"""全画面で必須入力のラベル先頭に赤いアスタリスクを表示し、任意入力には表示しない。末尾の「必須」「任意」は併記できる。OpenAPIのパス・必須指定、提供者が設定した申請項目、画面操作により変化する条件にも同じ規則を適用する。入力項目の仕様から照合ケースを生成し、項目の登録漏れ、ラベルの欠落、テストの未実行を検出する。登録時・編集時ともAPI名とOpenAPI定義を必須とし、接続先は1環境以上を選ぶグループの見出しに必須記号を付ける。既存データで開いた各編集画面でも、保存に必要な項目とラベルを照合する。
+
+提供者が設定した必須項目は、文字を2倍にしても長いラベルの末尾と必須記号を読めるようにする。""",
                 (
                     Observation(
                         "実装検証",
@@ -4181,6 +4198,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_save_public_destination",
                         ),
                         r"""表示のみ：形式モデルの全項目の必須属性と、ライト・ダーク配色でラベル先頭の記号を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_long_product_labels_with_enlarged_text",),
+                        r"""表示のみ：提供者が設定した必須項目の文字を2倍にし、ラベルの末尾と必須記号を確認する。""",
                     ),
                 ),
             ),
@@ -4264,7 +4286,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text` / `enlarged-product-name.png` / `enlarged-operation-path.png` / `enlarged-spec-example.png` / `enlarged-required-label.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
@@ -4299,6 +4324,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-13 AC-01 規則変更なし：320pxと390pxで検索語・操作・結果を同時に確認し、条件を閉じた場合の結果表の高さを検証する。
+- 2026-12-13 AC-03 規則変更なし：公開詳細を読む条件を文字拡大にも広げ、公開範囲とAPI契約は変えない。
+- 2026-12-13 AC-05 規則変更なし：拡大時にもラベルの末尾と必須記号を表示し、必須条件は変えない。
 - 2026-12-13 AC-04 規則変更なし：狭幅でも再読込後の現在地と本人の操作を見失わないよう、ホームの重複表示、個人メニューからのログアウト、Esc後のフォーカスと検索中の欄の幅を検証する。
 - 2026-12-13 AC-11 規則変更なし：一覧の選択位置を見失わずに詳細の確認を続けられるようにする。閲覧権限と業務操作の条件は変えない。
 
@@ -5501,10 +5529,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""表示のみ：未登録、該当なし、取得失敗を区別する。一時障害後に以前の行も件数も表示せず、カタログと提供一覧の両方で再取得時に条件と開閉状態を保つ。公開カタログでは狭幅でも入力済みキーワードを読める幅を保つ。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_catalog_search_width_after_filter",
+                            "test_inventory_search_width_after_filter",
+                        ),
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込みの前後に入力した検索語と操作を同時に確認できる。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
+- 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
@@ -5517,6 +5555,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-13 AC-02 規則変更なし：用途・環境を絞り込んだ後も、320pxと390pxのキーワード欄を読み直せることを検証する。
 
 - 2026-12-13 AC-02 規則変更なし：公開カタログの一時障害で以前の行と件数を隠し、条件とURLを保って再取得できることを確認する。閲覧権限と検索条件の判断は変更しない。
 
