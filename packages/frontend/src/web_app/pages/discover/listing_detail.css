@@ -1,4 +1,5 @@
 /* 商品詳細の仕様と実行欄を配置する。 */
+.catalog-detail-layout > .paired-list { max-block-size: 70dvh; overflow-y: auto; }
 .docs-actions { margin-block: var(--space-1p5rem); }
 .doc-operation { border-block-start: 1px solid var(--line); scroll-margin-top: var(--space-1rem); }
 .json-schema .json-key { color: var(--json-key); }
