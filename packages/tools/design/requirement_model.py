@@ -4292,7 +4292,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-11",
-                r"""部署・プロジェクト・属性値は階層名で並べ替え、一覧から開いた詳細では広幅で同じページの一覧を左に、選択対象を右に表示する。390pxでは専用の詳細に切り替え、一覧は表内で横に移動する。申請の入力と確認、掲載内容の編集とプレビューは狭幅で縦に並べる。詳細から戻ると、同じ一覧の検索条件、並び順、ページと、再取得できた対象の位置とフォーカスを復元する。認証情報は復帰用に保存しない。ユーザー管理では名簿の未登録、該当なし、権限喪失、競合、一時障害を区別し、競合は先頭から、一時障害は同じ条件とカーソルで読み直せる。""",
+                r"""部署・プロジェクト・属性値は階層名で並べ替え、一覧から開いた詳細では広幅で同じページの一覧を左に、選択対象を右に表示する。390pxでは専用の詳細に切り替え、一覧は表内で横に移動する。申請の入力と確認、掲載内容の編集とプレビューは狭幅で縦に並べる。詳細から戻ると、同じ一覧の検索条件、並び順、ページと、再取得できた対象の位置とフォーカスを復元する。元の行を再取得できないときは、条件を保った同じ一覧の見出しに戻り、別の行を選ばない。認証情報は復帰用に保存しない。ユーザー管理では名簿の未登録、該当なし、権限喪失、競合、一時障害を区別し、競合は先頭から、一時障害は同じ条件とカーソルで読み直せる。""",
                 (
                     Observation(
                         "実装検証",
@@ -4301,8 +4301,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_cursor_resume",
                             "test_member_list_states",
                             "test_application_resume",
+                            "test_missing_catalog_row_returns_to_heading",
                         ),
-                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。""",
+                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。一覧に元の行がない場合は、戻りリンクでもブラウザーの履歴でも条件を保ち、別の行を選ばず見出しに戻る。""",
                     ),
                 ),
             ),
@@ -4318,6 +4319,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
+- 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing-link.png` / `catalog-return-missing-history.png`　必須条件 `back-link` `browser-back`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_detail_list_return`
@@ -4344,6 +4346,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-11 規則変更なし：詳細表示中に選択行が消えた場合も、戻りリンクとブラウザーの履歴で検索条件を残し、一覧の見出しに移る。
 
 - 2026-12-14 規則変更なし：480件の狭幅試験では、戻った一覧の描画結果・検索語・件数を確認し終えてから再読込する。表の表示高と操作領域の検査は変えない。
 
@@ -5620,15 +5624,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_catalog_search_width_after_filter",
                             "test_inventory_search_width_after_filter",
+                            "test_inventory_table_visible_in_short_desktop",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では見出し、件数、登録を同じ行に並べ、390px幅で条件を閉じた一覧表に画面高の70%以上を使う。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では見出し、件数、登録を同じ行に並べ、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使う。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop` / `inventory-short-desktop.png`　必須条件 `minimum-wide` `short-desktop`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 - 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png`　必須条件 `mobile-dark` `desktop-light`
 
@@ -5648,6 +5654,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：高さ572pxの広幅では見出し・登録と検索を一行に並べる。検索ラベルと入力、検索条件の開閉を保ち、表が画面高の70%以上であることを確かめる。
 
 - 2026-12-14 AC-02 規則変更なし：480件のブラウザー試験は詳細から戻ったあとの検索結果を確認してから再読込し、両方の状態を別に検査する。待ち時間・件数・絞り込み条件は変えない。
 
@@ -7816,6 +7824,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""管理者は、利用者一覧の次のページをキーボードで開いたとき、結果の件数から続けて読める。詳細から戻ると、同じ検索条件とページで、開いた行が再び選べる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_member_cursor_restores_row", "test_member_page_focuses_current_results"),
+                        r"""表示のみ：キーボードで次のページを開き、表示中の名簿を取得できた場合だけ件数にフォーカスする。個別の管理画面から戻ると、同じ開始位置と検索条件で一覧を読み直し、開いた行と表のスクロール位置に戻る。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -7830,6 +7849,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/invite_api_members_post` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/list_members_api_members_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_directory_pagination`
+- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row` / `member-cursor-return.png`
+- 受入テスト `packages/frontend/tests/test_list_return.py::test_member_page_focuses_current_results`
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/remove_member_api_members__subject__delete` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`""",
@@ -7837,6 +7858,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：名簿の次ページで結果にフォーカスし、個別管理から同じ条件と行へ戻る表示を、在籍と権限の規則から分けて検証する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-10 AC-01 規則変更なし：外部名簿で次ページを開くとき、公開カーソルを外部名簿に渡すことを受入テストで確認する。
 
