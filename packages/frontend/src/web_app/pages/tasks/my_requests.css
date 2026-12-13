@@ -2,7 +2,7 @@
 @media (max-width: 480px) {
   .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
     --request-title-width: 7rem;
-    --request-project-width: 6.75rem;
+    --request-project-width: 7rem;
     --request-status-width: 7.25rem;
     min-inline-size: 46rem;
     table-layout: fixed;
@@ -22,13 +22,15 @@
   .my-request-tables .result-table > table:has(> thead th:nth-child(5))
     > :is(thead, tbody) > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
     padding-inline: var(--space-8px);
+  }
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5))
+    > tbody > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
     white-space: normal;
   }
 }
 @media (max-width: 360px) {
   .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
     --request-title-width: 5.75rem;
-    --request-project-width: 6rem;
-    --request-status-width: 6rem;
+    --request-status-width: 5rem;
   }
 }

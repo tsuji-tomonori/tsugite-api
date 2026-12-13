@@ -56,7 +56,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
         "届いた申請" if incoming else "自分の申請",
         ("API", "プロジェクト・環境・状態", "申請内容", "操作")
         if incoming
-        else ("API", "プロジェクト・環境", "ステータス", "申請内容", "操作"),
+        else ("API", "利用先・環境", "申請状況", "申請内容", "操作"),
     ):
         for row in rows:
             is_applicant = bool(subject and (row.get("applicant") or row.get("subject")) == subject)

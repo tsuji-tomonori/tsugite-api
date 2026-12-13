@@ -58,6 +58,15 @@ MUTATIONS = (
         "my-request-title-readable",
     ),
     Mutation(
+        "request-progress-layout",
+        "狭幅の申請一覧で利用先の長い見出しが隣の列に重なる",
+        "packages/frontend/src/web_app/components/requests.py",
+        '"利用先・環境", "申請状況"',
+        '"プロジェクト・環境", "申請状況"',
+        "tests/e2e/browser/test_personal_request_layout.py::test_personal_request_keeps_title_and_status_readable[320-dark]",
+        "my-request-heading-in-cell",
+    ),
+    Mutation(
         "application-withdraw-conflict",
         "競合した取り下げのあとに申請一覧を再取得しない",
         "packages/frontend/src/web_app/actions/requests.py",

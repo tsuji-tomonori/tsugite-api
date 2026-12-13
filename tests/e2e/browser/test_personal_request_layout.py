@@ -21,7 +21,7 @@ __all__ = ["portal_session"]
 def test_personal_request_keeps_title_and_status_readable(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
 ) -> None:
-    """操作列が収まらない幅でも、商品・対象環境・審査状況は表の初期位置で読める。"""
+    """狭幅の初期位置で商品・対象環境・審査状況を読め、見出しが折り返さず隣の列にも重ならない。"""
     api, page, _ = portal_session
     owner, requester = (headers(api, role) for role in ("provider", "consumer"))
     title = "全国倉庫の在庫状況照会"
@@ -60,6 +60,22 @@ def test_personal_request_keeps_title_and_status_readable(
         assert box and box["x"] >= left and box["x"] + box["width"] <= right + 1, (
             "[my-request-status-visible] 初期位置で商品・対象環境・審査状況が読める"
         )
+    headings = region.locator("table > thead th").evaluate_all("""cells => cells.map(cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const rects = [...range.getClientRects()];
+        const bounds = cell.getBoundingClientRect();
+        return {
+            label: cell.textContent,
+            inCell: rects.every(rect => rect.left >= bounds.left && rect.right <= bounds.right),
+            tops: rects.map(rect => rect.top),
+            bottoms: rects.map(rect => rect.bottom),
+        };
+    })""")
+    for heading in headings:
+        assert (
+            heading["tops"] and heading["inCell"] and max(heading["tops"]) < min(heading["bottoms"])
+        ), f"[my-request-heading-in-cell] {width}px {heading['label']} の見出しが一行で列内に収まる"
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     capture_image(
         request.node, f"my-request-layout/{width}-{theme}", page, "request-status", "申請と審査状況"
