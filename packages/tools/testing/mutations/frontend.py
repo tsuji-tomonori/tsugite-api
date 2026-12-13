@@ -757,7 +757,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "  .catalog-search { grid-column: 1 / -1; grid-row: 2; }",
         "  .catalog-search { display: contents; }",
-        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter[catalog]",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
         "catalog-keyword-width",
     ),
     Mutation(
@@ -766,7 +766,7 @@ MUTATIONS = (
         "packages/frontend/public/ui.css",
         "  .content:has(> .list-tools .catalog-keyword) { row-gap: 4px; }",
         "  .content:has(> .list-tools .catalog-keyword) { row-gap: 12px; }",
-        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter[catalog]",
+        "tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter",
         "catalog-compact-results",
     ),
     Mutation(

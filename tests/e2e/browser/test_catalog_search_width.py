@@ -39,29 +39,20 @@ def check_controls(page: Page, width: int, route: str) -> str:
     return f"{route} {width}px: 検索欄 {field['width']:.1f}px、結果表の表示高さ {ratio:.2%}"
 
 
-@pytest.mark.parametrize(
-    ("role", "screen", "route"),
-    [
-        pytest.param(
-            "利用チーム",
-            "APIカタログ",
-            "catalog",
-            id="catalog",
-            marks=pytest.mark.case_detail("利用者の公開カタログ"),
-        ),
-        pytest.param(
-            "提供チーム",
-            "提供するAPI",
-            "inventory",
-            id="inventory",
-            marks=pytest.mark.case_detail("提供者自身の一覧"),
-        ),
-    ],
-)
-def test_catalog_search_width_after_filter(
+def test_catalog_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
+    """公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。"""
+    verify_search_width(demo_url, request, "利用チーム", "APIカタログ", "catalog")
+
+
+def test_inventory_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
+    """提供一覧で狭幅に絞り込んだ後も、検索語と操作を同時に確認できる。"""
+    verify_search_width(demo_url, request, "提供チーム", "提供するAPI", "inventory")
+
+
+def verify_search_width(
     demo_url: str, request: pytest.FixtureRequest, role: str, screen: str, route: str
 ) -> None:
-    """320・390pxで検索欄と条件を読み直せ、公開カタログは表の高さ70%も維持する。"""
+    """どちらの一覧も暗色320pxと明色390pxを実際の検索操作で測る。"""
     with httpx.Client(base_url=demo_url + "/api/", trust_env=False) as api:
         seed(api, 1)
     with sync_playwright() as pw:
