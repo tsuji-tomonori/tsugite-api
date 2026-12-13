@@ -35,15 +35,16 @@ async def turn_page(n: int) -> None:
     window.scrollTo(0, 0)
 
 
-async def retry_inventory() -> None:
-    """URLを変更せず、提供一覧を直前の条件で取得し直す。"""
+async def retry_catalog() -> None:
+    """カタログと提供一覧を、直前のURLと検索条件を保ったまま取得し直す。"""
+    current = route()
     original = str(window.location.hash)
     filters = document.querySelector(".catalog-search [data-list-filters]")
     expanded = bool(filters and filters.open)
     await load()
-    if original == str(window.location.hash) and route() == "inventory":
-        ctx["inventory_retry_filters"] = expanded
-        if not ctx.get("inventory_load_failed"):
+    if original == str(window.location.hash) and route() == current:
+        ctx["catalog_retry_filters"] = expanded
+        if not ctx.get("catalog_load_failed"):
             ctx["navigation_focus"] = "heading"
 
 
@@ -58,20 +59,19 @@ async def load_catalog(page: str) -> None:
         params["tag"] = ctx["tag"]
     try:
         result = await products_api.catalog(params)
+        statuses: dict[str, set[str]] = {}
+        if "statuses" in result:
+            statuses = {key: set(values) for key, values in result["statuses"].items()}
+        elif page == "catalog" and result["items"]:
+            for grant in await access.request_list(False):
+                if grant["status"] in ("approved", "pending"):
+                    statuses.setdefault(grant["asset_id"], set()).add(grant["status"])
     except client.ResponseError as error:
-        if page != "inventory" or (error.status is not None and not 500 <= error.status < 600):
+        if error.status is not None and not 500 <= error.status < 600:
             raise
-        ctx.update(inventory_load_failed=True, rows=[], total=0, catalog_status={}, available_tags=[])
+        ctx.update(catalog_load_failed=page, rows=[], total=0, catalog_status={}, available_tags=[])
         return
-    if page == "inventory":
-        ctx.pop("inventory_load_failed", None)
-    statuses: dict[str, set[str]] = {}
-    if "statuses" in result:
-        statuses = {key: set(values) for key, values in result["statuses"].items()}
-    elif page == "catalog" and result["items"]:
-        for grant in await access.request_list(False):
-            if grant["status"] in ("approved", "pending"):
-                statuses.setdefault(grant["asset_id"], set()).add(grant["status"])
+    ctx.pop("catalog_load_failed", None)
     ctx.update(
         catalog_status=statuses,
         available_tags=result.get("available_tags", []),
