@@ -30,7 +30,7 @@
 .guide-start { margin-block-end: var(--section-space); }
 .guide-start ol { padding-inline-start: var(--space-1p6em); }
 .guide-start li + li { margin-top: var(--space-p55em); }
-.guide-preview [data-guide-target] { outline: 3px solid #d63232; outline-offset: 2px; }
+.guide-preview [data-guide-target] { outline: var(--guide-mark-stroke) solid var(--guide-mark-color); outline-offset: var(--guide-mark-gap); }
 .guide-preview { padding: var(--section-inset); overflow-wrap: anywhere; }
 .guide-preview .result-table { overflow: visible; }
 .guide-preview table { min-width: 0; }
@@ -48,4 +48,4 @@
 }
 
 .guide-article figure > a { display: inline-block; margin-block-start: var(--space-p5rem); }
-.guide-whole [data-guide-target] { outline: 3px solid #d63232; outline-offset: 2px; }
+.guide-whole [data-guide-target] { outline: var(--guide-mark-stroke) solid var(--guide-mark-color); outline-offset: var(--guide-mark-gap); }
