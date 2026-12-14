@@ -51,8 +51,21 @@ def test_chat_conversation_index(portal_session: PortalSession) -> None:
     ), "[chat-index-readable-start] 履歴の先頭の番号と文頭を切らない"
     first = log.get_by_role("article", name="質問 1", exact=True)
     second = log.get_by_role("article", name="質問 2", exact=True)
-    rail, chat = index.bounding_box(), log.bounding_box()
-    assert rail and chat and rail["x"] + rail["width"] < chat["x"]
+
+    def index_in_order(*, wide: bool) -> bool:
+        """ページのスクロールをまたがず、同じ描画時点で相談履歴と会話の配置を比べる。"""
+        return index.evaluate(
+            """(node, wide) => {
+                const log = node.parentElement.querySelector(":scope > .chat-conversation > [role=log]");
+                const rail = node.getBoundingClientRect();
+                const chat = log?.getBoundingClientRect();
+                return Boolean(chat && rail.width && rail.height && chat.width && chat.height &&
+                    (wide ? rail.right < chat.left : rail.bottom <= chat.top));
+            }""",
+            wide,
+        )
+
+    assert index_in_order(wide=True), "[chat-index-desktop-order] 広い画面では相談履歴を会話の左に置く"
     latest.press("Enter")
     expect(second).to_be_focused()
     held: list[Route] = []
@@ -83,8 +96,7 @@ def test_chat_conversation_index(portal_session: PortalSession) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.get_by_label("表示モード").select_option("dark")
     expect(page.locator("html")).to_have_attribute("data-mode", "dark")
-    rail, chat = index.bounding_box(), log.bounding_box()
-    assert rail and chat and rail["y"] + rail["height"] <= chat["y"]
+    assert index_in_order(wide=False), "[chat-index-mobile-order] 狭い画面では相談履歴を会話より上に置く"
     prev.press("Enter")
     expect(first).to_be_focused()
     expect(field).to_have_value("まだ送っていない質問")
