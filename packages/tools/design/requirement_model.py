@@ -5811,7 +5811,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_inventory_table_visible_in_short_desktop",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。320px幅、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使い、操作の寸法と間隔を確かめる。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。320px幅、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使い、操作の寸法と間隔を確かめる。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。該当商品がある状態で条件を一括解除し、入力欄とURLに条件が残らず全商品の先頭ページに戻ることを確認する。""",
                     ),
                 ),
             ),
@@ -5845,7 +5845,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop` / `inventory-short-desktop.png`　必須条件 `minimum-wide` `short-desktop`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
-- 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png` / `combined-clear.png`　必須条件 `mobile-dark` `desktop-light`
 
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
@@ -5863,6 +5863,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-02 規則変更なし：検索結果がある場合も条件を個別に戻さずに済むよう、既存の一括解除を詳細な検索条件に表示し、解除後の入力欄・URL・先頭ページを照合する。
 
 - 2026-12-14 AC-04 規則変更なし：商品を比較する段階で環境ごとの利用条件を読めるようにする。同意と申請、認可や公開範囲は変えない。
 
