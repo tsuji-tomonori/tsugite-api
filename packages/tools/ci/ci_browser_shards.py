@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 import pytest
 from coverage import CoverageData
 
+from packages.tools.ci.browser_timings import DEFAULT_CASE_MS, FILE_TIMINGS
 from packages.tools.ci.ci_coverage_parts import ARTIFACTS, part_name, run_parts
 
 BROWSER = "tests/e2e/browser"
@@ -24,9 +25,17 @@ def partitions(nodes: list[str], count: int) -> list[list[str]]:
     groups: dict[str, list[str]] = {}
     for node in sorted(nodes):
         groups.setdefault(node.split("::", 1)[0], []).append(node)
+    weights = {}
+    for path, group in groups.items():
+        size, elapsed = FILE_TIMINGS.get(path.removeprefix(BROWSER + "/"), (0, 0))
+        weights[path] = elapsed if size == len(group) else DEFAULT_CASE_MS * len(group)
+
     shards: list[list[str]] = [[] for _ in range(count)]
-    for group in sorted(groups.values(), key=lambda group: (-len(group), group[0])):
-        min(shards, key=len).extend(group)
+    totals = [0] * count
+    for path in sorted(groups, key=lambda name: (-weights[name], name)):
+        index = min(range(count), key=lambda i: (totals[i], len(shards[i]), i))
+        shards[index].extend(groups[path])
+        totals[index] += weights[path]
     return [sorted(shard) for shard in shards]
 
 
@@ -100,6 +109,8 @@ def merge_shards(source: Path, destination: Path, count: int, commit: str):
             raise ValueError("ブラウザー分割のJUnitに欠落または重複があります")
         if len(list(report.iter("testcase"))) != len(selected):
             raise ValueError("ブラウザー分割のJUnitに未識別の結果があります")
+        if any(tag.tag in {"skipped", "failure", "error"} for tag in report.iter()):
+            raise ValueError("ブラウザー分割のJUnitに未成功の結果があります")
         reports.extend(report.iter("testsuite"))
         part = folder / PART
         if not part.is_file() or not part.stat().st_size:
