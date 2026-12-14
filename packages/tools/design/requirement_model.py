@@ -4185,19 +4185,20 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-02",
-                r"""その画面の主操作は青紫の塗りつぶしとし、画面移動や入力例の反映などの補助操作は作業面と同系色の背景と枠線を使う。削除・失効などの危険操作には赤系の文字と二重枠を使い、確認を伴う危険操作では確定前に対象と影響を示す。明色と暗色のどちらでも操作の役割を保ち、処理中は操作ラベルと同じ色のアイコンを表示する。単に無効な操作には処理中のアイコンを表示しない。""",
+                r"""その画面の主操作は青紫の塗りつぶしとし、画面移動や入力例の反映などの補助操作は作業面と同系色の背景と枠線を使う。削除・失効などの危険操作には赤系の文字と二重枠を使い、確定前に対象と影響を示して確認する。取り消した場合は更新を送信しない。明色と暗色のどちらでも操作の役割を保ち、処理中は操作ラベルと同じ色のアイコンを表示する。単に無効な操作には処理中のアイコンを表示しない。""",
                 (
                     Observation(
                         "実装検証",
                         (
                             "test_publication_button_intents",
                             "test_console_visual_modes",
+                            "test_provider_changes_traffic_limits",
                             "test_busy_icon_follows_button_color",
                             "test_portal_palette_separates_operation_states_light",
                             "test_portal_palette_separates_operation_states_dark",
                             "test_close_result_banner_keeps_draft",
                         ),
-                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。認証前後の成功・エラーの案内と閉じるボタンも明暗で観測する。""",
+                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。共有送信枠の解除では商品名と環境、全プロジェクトへの影響を示し、取消時の入力保持と未送信、確定後の一度だけの送信を照合する。認証前後の成功・エラーの案内と閉じるボタンも明暗で観測する。""",
                     ),
                 ),
             ),
@@ -4217,6 +4218,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_theme_is_applied_and_remembered`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_publication_button_intents`
+- 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits` / `shared-traffic-limit.png`
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light` / `theme-contract-light.png`
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark` / `theme-contract-dark.png`
@@ -4226,6 +4228,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-14 AC-02 規則変更なし：危険操作の確認漏れを防ぐため、共有送信枠の解除を例に対象と影響の確認、取消時の未送信を検証する。権限と解除の効果は変えない。
 - 2026-12-14 AC-02 規則変更なし：認証前後の成功・エラーの案内と閉じるボタンについて、明暗別の文字コントラストと役割を実画面で照合する。
 
 - 2026-12-12 AC-01 規則変更なし：記事を再描画せずに開く見本の表示版も切り替わることを確認する。
@@ -6500,6 +6503,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""上限内の最後の1件を拒否する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：共有送信枠の誤解除を防ぐため、画面に確認を追加し、取消時は未送信、確定時は対象環境へ一度だけ送信することを検証する。枠の計算・権限は変えない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

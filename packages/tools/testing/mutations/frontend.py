@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "traffic-clear-confirmation",
+        "共有送信枠の解除を取り消しても設定を更新する",
+        "packages/frontend/src/web_app/components/traffic_limits.py",
+        "if not window.confirm(message):",
+        "if window.confirm(message):",
+        "tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits",
+        "traffic-clear-cancel",
+    ),
+    Mutation(
         "catalog-current-use",
         "公開カタログで申請・利用がない商品に状態を表示しない",
         "packages/frontend/src/web_app/components/catalog.py",
