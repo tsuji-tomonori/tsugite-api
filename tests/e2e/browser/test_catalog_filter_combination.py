@@ -124,5 +124,30 @@ def test_catalog_exact_tag_with_keyword_and_environment(
                 "combined-result",
                 "完全一致タグ・環境・検索語で該当する一件のみ表示",
             )
+            details.press("Enter")
+            clear = filters.get_by_role("button", name="条件をクリア", exact=True)
+            assert clear.count() == 1, "[catalog-clear-matches]"
+            expect(clear).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            clear.press("Enter")
+            expect(page.get_by_role("heading", name="API一覧（14件）")).to_be_visible()
+            expect(rows).to_have_count(12)
+            expect(page.get_by_text("1 / 2 ページ", exact=True)).to_be_visible()
+            expect(keyword).to_have_value("")
+            expect(tag).to_have_value("")
+            expect(environment).to_have_value("")
+            expect(clear).to_have_count(0)
+            expect(details.get_by_text("絞り込み中", exact=True)).to_have_count(0)
+            assert (
+                not {"q", "tag", "environment"}
+                & parse_qs(urlsplit(page.url).fragment.partition("?")[2]).keys()
+            )
+            capture_image(
+                request.node,
+                f"catalog-filter-combination/{mode}",
+                page,
+                "combined-clear",
+                "一件ある検索結果から全条件を解除し、全商品の先頭ページに復帰",
+            )
         finally:
             browser.close()
