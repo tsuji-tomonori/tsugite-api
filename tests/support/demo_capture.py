@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from playwright.sync_api import Browser, Page
+from playwright.sync_api import Browser, Locator, Page
 
 from packages.tools.testing.evidence_mask import mask_text
 from tests.support.guide_pages import MARKUP
@@ -26,7 +26,7 @@ VIEWPORT = {"width": 390, "height": 844}
 DENIED = "デモ撮影の条件を満たしていません"
 
 SNAPSHOT = (
-    """async ([origin, digest, sensitive]) => {
+    """async ([origin, digest, sensitive, target]) => {
     const heading = document.querySelector("#app .content h1");
     const session = window.portalSession;
     const access = session?.getItem("access");
@@ -39,7 +39,7 @@ SNAPSHOT = (
         !/^(catalog|mine|(api|apply)\\/[a-f0-9]{32})$/.test(route)) return null;
     const body = ("""
     + MARKUP
-    + """)([heading]);
+    + """)([target ?? heading]);
     const title = heading.innerText;
     const text = document.querySelector("#app").textContent;
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(access));
@@ -49,11 +49,12 @@ SNAPSHOT = (
 )
 
 
-def _snapshot(page: Page, origin: str, digest: str) -> tuple[str, str]:
+def _snapshot(page: Page, origin: str, digest: str, target: Locator | None) -> tuple[str, str]:
     """認証・描画状態と同じ時点の静的な写しを検査する。"""
     if not page.url.startswith(origin + "/#/") or page.context.cookies():
         raise ValueError(DENIED)
-    result = page.evaluate(SNAPSHOT, [origin, digest, SENSITIVE])
+    handle = target.element_handle() if target is not None else None
+    result = page.evaluate(SNAPSHOT, [origin, digest, SENSITIVE, handle])
     if not result:
         raise ValueError(DENIED)
     screen, title, text, body = result
@@ -71,6 +72,7 @@ def _render(browser: Browser, frames: list[tuple[str, str]], output: Path) -> No
         (ROOT / "packages/frontend/dist" / name).read_text(encoding="utf-8")
         for name in ("cloudscape.css", "ui.css", "governance.css", "chat.css")
     )
+    styles += "#guide-target:not(h1){outline:3px solid #cf2638;outline-offset:2px}"
     with TemporaryDirectory(dir=output.parent) as staging:
         folder = Path(staging)
         with browser.new_context(
@@ -85,6 +87,9 @@ def _render(browser: Browser, frames: list[tuple[str, str]], output: Path) -> No
                 preview.set_content(
                     f'<!doctype html><html lang="ja"><style>{styles}</style><body>{body}'
                 )
+                target = preview.locator("#guide-target:not(h1)")
+                if target.count():
+                    target.evaluate("el => el.scrollIntoView({block:'center',inline:'nearest'})")
                 preview.screenshot(path=folder / f"{number}.png", animations="disabled")
             video = preview.video
         if video is None or not video.path().stat().st_size:
@@ -97,7 +102,7 @@ def _render(browser: Browser, frames: list[tuple[str, str]], output: Path) -> No
 
 
 @contextmanager
-def demo_recording(browser: Browser, directory: Path) -> Iterator[tuple[Page, Callable[[], None]]]:
+def demo_recording(browser: Browser, directory: Path) -> Iterator[tuple[Page, Callable[..., None]]]:
     """新しいデモDBと利用チーム専用のタブを用意し、正常終了した区間だけを残す。"""
     output = directory.resolve() / "demo-media"
     if output.exists() or any(output.is_relative_to(ROOT / name) for name in ("artifacts", "evidence")):
@@ -128,10 +133,10 @@ def demo_recording(browser: Browser, directory: Path) -> Iterator[tuple[Page, Ca
             page.get_by_role("heading", name="ホーム", exact=True).wait_for()
             failed = False
 
-            def capture() -> None:
+            def capture(target: Locator | None = None) -> None:
                 nonlocal failed
                 try:
-                    frames.append(_snapshot(page, origin, digest))
+                    frames.append(_snapshot(page, origin, digest, target))
                 except Exception:
                     failed = True
                     raise ValueError(DENIED) from None
