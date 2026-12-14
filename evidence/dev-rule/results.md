@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d68b2512be788deca1c675a87fade5ebdc979261`
+検証コミット　`dae03353b19ba87c0fb2879f9209608573bc6db0`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -748,3 +748,9 @@
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_missing_target_never_reuses_previous_coordinates` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_invalid_geometry_and_context` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source` → 合格 1 件
