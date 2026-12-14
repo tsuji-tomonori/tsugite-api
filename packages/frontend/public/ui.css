@@ -15,6 +15,7 @@
   --layer-table-column: 1;
   --section-inset: max(12px, var(--section-space));
   --space-12px: 12px;
+  --space-16px: 16px;
   --space-18px: 18px;
   --space-1p25rem: 1.25rem;
   --space-1p5em: 1.5em;
@@ -23,6 +24,7 @@
   --space-1p75rem: 1.75rem;
   --space-1p7em: 1.7em;
   --space-1rem: 1rem;
+  --space-3px: 3px;
   --space-6px: 6px;
   --space-8px: 8px;
   --space-p1rem: .1rem;

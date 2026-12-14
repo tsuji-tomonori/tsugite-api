@@ -971,7 +971,15 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
         copy = page.get_by_role("button", name="設定コードをコピー")
         expect(key).to_be_hidden()
         expect(copy).to_be_hidden()
-        capture_image(request.node, "login", page, "mfa-qr", "認証アプリ登録の初期表示（テスト用QR）")
+        mask = page.add_style_tag(
+            content=".auth-qr, .auth-manual, .auth-form input {visibility: hidden}"
+        )
+        try:
+            capture_image(
+                request.node, "login", page, "mfa-qr", "認証アプリ登録の初期表示（登録情報をマスク）"
+            )
+        finally:
+            mask.evaluate("style => style.remove()")
         page.get_by_label("確認コード").fill("012345")
         disclosure.click()
         expect(key).to_be_visible()

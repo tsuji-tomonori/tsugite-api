@@ -441,9 +441,46 @@ def enter_login(page: Page, submit: str = "ログイン") -> None:
     page.get_by_role("button", name=submit, exact=True).click()
 
 
+def check_auth_progress(page: Page, key: str, width: int) -> None:
+    """現在の認証段階と配置を検証する。"""
+    progress = page.get_by_role("region", name="認証手続きの進み具合", exact=True)
+    current = {
+        "new_password": "新しいパスワードを設定",
+        "setup": "認証アプリで登録・確認",
+        "finish_setup": "ログインを完了",
+        "forgot": "確認コードを受け取る",
+        "confirm_reset": "新しいパスワードを設定",
+    }.get(key)
+    if current:
+        expect(progress.locator('[aria-current="step"]'), "[login-progress-current]").to_have_text(
+            current
+        )
+        assert progress.get_by_role("listitem").count() == 2
+        panel, form = progress.bounding_box(), page.locator(".auth-form").bounding_box()
+        assert panel and form
+        if width >= 781:
+            assert panel["x"] + panel["width"] < form["x"]
+        else:
+            assert panel["y"] + panel["height"] <= form["y"]
+    else:
+        expect(progress, "[login-progress-standalone]").to_have_count(0)
+    if key == "setup":
+        height = 844 if width == 390 else HEIGHT
+        page.set_viewport_size({"width": width, "height": height})
+        try:
+            qr = page.get_by_role("img", name="認証アプリ登録用のQRコード").bounding_box()
+            code = page.get_by_label("確認コード", exact=True).bounding_box()
+            assert qr and code and qr["y"] >= 0 and code["y"] + code["height"] <= height, (
+                "[login-setup-inline] QRコードと確認欄を同じ表示範囲に置く"
+            )
+        finally:
+            page.set_viewport_size({"width": width, "height": HEIGHT})
+
+
 def auth_photo(page: Page, key: str, width: int):
     """認証フォームの入力・QR画像・手動登録情報を撮影時に覆う。"""
     ready(page, PHASES[key])
+    check_auth_progress(page, key, width)
     masks = page.locator("input, .auth-qr, .auth-manual, .auth-key")
     assert masks.count() > 0 or key == "finish_setup"
     assert all(
@@ -457,6 +494,35 @@ def auth_photo(page: Page, key: str, width: int):
         **dimensions(page, width),
         **photo(page, f"auth-{key}-{width}", mask=[masks]),
     }
+
+
+def test_login_progress_marks_current_step(local_portal, chromium, request: pytest.FixtureRequest):
+    """初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。"""
+    origin, _ = local_portal
+    with open_context(chromium, 390) as context:
+        context.route(
+            "**/api/config",
+            lambda route: route.fulfill(
+                json={"demo": False, "client_id": "portal", "identity_endpoint": origin + "/identity"}
+            ),
+        )
+        context.route(
+            origin + "/identity",
+            lambda route: fake_auth(route, first_challenge="NEW_PASSWORD_REQUIRED"),
+        )
+        page = context.new_page()
+        page.goto(origin)
+        ready(page, PHASES["signin"])
+        check_auth_progress(page, "signin", 390)
+        enter_login(page)
+        ready(page, PHASES["new_password"])
+        check_auth_progress(page, "new_password", 390)
+        mask = page.locator("input, .auth-qr, .auth-manual, .auth-key")
+        shot = photo(page, "auth-progress-mobile", mask=[mask])
+        record_photos(request, [{"width": 390, "heading": PHASES["new_password"], **shot}])
+        page.get_by_role("button", name="ログインに戻る", exact=True).press("Enter")
+        ready(page, PHASES["signin"])
+        check_auth_progress(page, "signin", 390)
 
 
 def test_login_route_baseline(local_portal, chromium, request: pytest.FixtureRequest):

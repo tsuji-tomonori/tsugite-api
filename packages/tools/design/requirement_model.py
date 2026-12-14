@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証手続きの進捗表示 REQ-025 AC-04 を含む98要件・262受入条件を照合する。
+
 - 2026-12-14 AC-06 規則変更なし：認証値が録画に残らないよう、撮影と公開前の検査を追加する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、カーソル式名簿の REQ-063 AC-02 を含む98要件と261受入条件の照合を確認する。
@@ -2154,6 +2156,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で認証手続きの進捗表示を実装適合性として照合し、有限モデル91条件・実装適合性171条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で名簿の操作位置を実装適合性として照合し、有限モデル91条件・実装適合性170条件を追跡する。
 
@@ -4412,6 +4416,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-14 規則変更なし：480件の狭幅試験では、戻った一覧の描画結果・検索語・件数を確認し終えてから再読込する。表の表示高と操作領域の検査は変えない。
 
+- 2026-12-14 AC-10 規則変更なし：test_login_route_baseline で認証の現在地と画面内の確認欄を照合し、既存の認証情報マスクを維持する。
+
 - 2026-12-13 AC-01 規則変更なし：検索の単体試験で実行元の公開カタログを指定し、別画面へ移った後に元の一覧の操作を実行しない。
 - 2026-12-13 AC-02 規則変更なし：検索とページ送りの確認を、同じ一覧にとどまる入力で実行する。配置と操作領域は変えない。
 - 2026-12-13 AC-01 規則変更なし：提供一覧の390px幅にも表の最低表示高を適用するため共通の測定を更新し、公開側の320pxと390pxの基準は維持する。
@@ -4523,6 +4529,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""初回設定、認証アプリの設定、パスワード再設定では、実際に開いている手続きの段階を示す。広幅では段階を左、入力を右に置く。狭幅では入力より先に段階を表示する。通常ログインと単独の本人確認には不要な段階を表示しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_login_route_baseline", "test_login_progress_marks_current_step"),
+                        r"""表示のみ：1440px幅と390px幅の七つの認証画面で現在の段階と配置を照合し、認証情報をマスクする。認証結果の判定は変えない。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_cedar_authorization.py::test_routes_outside_cedar_have_dedicated_boundaries`
 
@@ -4544,10 +4561,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_portal.py::test_portal_login_on_mobile` / `signed-out-peer.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_client.py::test_late_unauthorized_response_preserves_new_login`
 - 受入テスト `packages/frontend/tests/test_portal_login.py::test_invitation_and_totp_setup`
-- 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_login_forms_explain_the_current_step`""",
+- 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_login_forms_explain_the_current_step`
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_progress_marks_current_step` / `auth-progress-mobile.png`
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-signin-1440.png` / `auth-new_password-1440.png` / `auth-setup-1440.png` / `auth-finish_setup-1440.png` / `auth-mfa-1440.png` / `auth-forgot-1440.png` / `auth-confirm_reset-1440.png` / `auth-signin-390.png` / `auth-new_password-390.png` / `auth-setup-390.png` / `auth-finish_setup-390.png` / `auth-mfa-390.png` / `auth-forgot-390.png` / `auth-confirm_reset-390.png`""",
         rejected=r"""外部の汎用ログイン画面への転送は、ログイン中に表示や操作の言語が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：認証処理に触れず、test_login_route_baseline で初回設定と再設定の段階を画面幅に合わせて確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -4589,21 +4610,28 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         conditions=(
             Policy(
                 "AC-01",
-                r"""認証アプリ登録画面を開くと、ポータルはブラウザー内で生成した登録用QRコードを表示する。設定コードとコピーボタンは閉じた状態とし、「設定コードを表示」を選ぶと確認・コピーできる。コピー完了時は文言の先頭にチェックマークを表示する。開閉しても入力中の6桁の確認コードを保持する。""",
+                r"""認証アプリ登録画面を開くと、ポータルはブラウザー内で生成した登録用QRコードを表示する。設定コードとコピーボタンは閉じた状態とし、「設定コードを表示」を選ぶと確認・コピーできる。コピー完了時は文言の先頭にチェックマークを表示する。開閉しても入力中の6桁の確認コードを保持する。390×844pxの初期表示でQRコードと6桁の確認欄の両方を見られる。""",
                 (
                     Observation(
                         "実装検証",
-                        ("test_mfa_registration_codes", "test_registration_qr_matches_manual_code"),
-                        r"""表示のみ：既存のMFA登録手順に対し、QRの登録内容、画面での開閉・コピーと入力値の保持を観測する。""",
+                        (
+                            "test_mfa_registration_codes",
+                            "test_registration_qr_matches_manual_code",
+                            "test_login_route_baseline",
+                        ),
+                        r"""表示のみ：既存のMFA登録手順に対し、QRの登録内容、画面での開閉・コピーと入力値の保持、狭幅でQRと確認欄が同時に見えることを観測し、撮影時はQR・登録情報を伏せる。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`""",
         rejected=r"""設定コードを最初から文字列で表示する方式。
 
 ### 変更履歴
+
+- 2026-12-14 AC-01 規則変更なし：test_login_route_baseline で狭幅の同時表示を、test_mfa_registration_codes で撮影の登録情報マスクを明記し、QR・コピーの動作を保つ。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-11-28 QRコードでの初回登録と、同じ端末でも操作できる手動登録方法を追加した。

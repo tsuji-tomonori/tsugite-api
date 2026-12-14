@@ -46,6 +46,26 @@ STEPS = {
 }
 
 
+RESET_STEPS = ("確認コードを受け取る", "新しいパスワードを設定")
+REGISTRATION_STEPS = ("認証アプリで登録・確認", "ログインを完了")
+PROGRESS = {
+    "new_password": ("初回設定", ("新しいパスワードを設定", "認証へ進む"), 0),
+    "setup": ("認証アプリの設定", REGISTRATION_STEPS, 0),
+    "finish_setup": ("認証アプリの設定", REGISTRATION_STEPS, 1),
+    "forgot": ("パスワード再設定", RESET_STEPS, 0),
+    "confirm_reset": ("パスワード再設定", RESET_STEPS, 1),
+}
+
+
+def auth_progress(title: str, steps: tuple[str, ...], current: int) -> None:
+    """認証の判定は変えず、実際に開いている手続きの現在地だけを表示する。"""
+    with t.section(classes="auth-progress", aria_label="認証手続きの進み具合"):
+        t.h2(title)
+        with t.ol():
+            for index, label in enumerate(steps):
+                t.li(label, **({"aria_current": "step"} if index == current else {}))
+
+
 def auth_input(label: str, name: str, *, required: bool | None = True, **attrs: Any) -> None:
     """認証用の入力欄を作る。"""
     with t.label(classes="field"):
@@ -124,62 +144,66 @@ def portal_form(
         elif step == "confirm_reset":
             ctx["message"] = "パスワードを再設定しました。新しいパスワードでログインしてください。"
 
-    t.h1(title)
-    t.p(subtitle, classes="auth-intro")
-    with t.form(classes="auth-form", on_submit=action(submit)):
-        if step in {"signin", "forgot"}:
-            auth_input(
-                "ユーザー名",
-                "login-user",
-                type="text",
-                value=flow.username,
-                autocomplete="username",
-                required=input_rule("login-user"),
+    with t.div(classes="auth-layout"):
+        if progress := PROGRESS.get(step):
+            auth_progress(*progress)
+        with t.div(classes="auth-main"):
+            t.h1(title)
+            t.p(subtitle, classes="auth-intro")
+            with t.form(classes="auth-form", on_submit=action(submit)):
+                if step in {"signin", "forgot"}:
+                    auth_input(
+                        "ユーザー名",
+                        "login-user",
+                        type="text",
+                        value=flow.username,
+                        autocomplete="username",
+                        required=input_rule("login-user"),
+                    )
+                if step == "setup":
+                    registration_codes(flow.username, flow.secret)
+                if step in {"mfa", "setup", "confirm_reset"}:
+                    auth_input(
+                        "確認コード",
+                        "login-code",
+                        type="text",
+                        inputmode="numeric",
+                        pattern="[0-9]{6}",
+                        maxlength=6,
+                        autocomplete="one-time-code",
+                        required=input_rule("login-code"),
+                    )
+                if step == "signin":
+                    auth_input(
+                        "パスワード",
+                        "login-password",
+                        type="password",
+                        autocomplete="current-password",
+                        required=input_rule("login-password"),
+                    )
+                if step in {"new_password", "confirm_reset"}:
+                    t.p(
+                        "14文字以上で、英大文字・英小文字・数字・記号をそれぞれ含めてください。",
+                        id="password-rules",
+                    )
+                    auth_input(
+                        "新しいパスワード",
+                        "login-password",
+                        type="password",
+                        minlength=14,
+                        autocomplete="new-password",
+                        aria_describedby="password-rules",
+                        required=input_rule("login-password"),
+                    )
+                    auth_input(
+                        "新しいパスワード（確認）",
+                        "login-repeat",
+                        type="password",
+                        autocomplete="new-password",
+                        required=input_rule("login-repeat"),
+                    )
+                t.button(submit_label, type="submit", classes=button_classes("execute"))
+            label, target = (
+                ("パスワードを忘れた方", "forgot") if step == "signin" else ("ログインに戻る", "signin")
             )
-        if step == "setup":
-            registration_codes(flow.username, flow.secret)
-        if step in {"mfa", "setup", "confirm_reset"}:
-            auth_input(
-                "確認コード",
-                "login-code",
-                type="text",
-                inputmode="numeric",
-                pattern="[0-9]{6}",
-                maxlength=6,
-                autocomplete="one-time-code",
-                required=input_rule("login-code"),
-            )
-        if step == "signin":
-            auth_input(
-                "パスワード",
-                "login-password",
-                type="password",
-                autocomplete="current-password",
-                required=input_rule("login-password"),
-            )
-        if step in {"new_password", "confirm_reset"}:
-            t.p(
-                "14文字以上で、英大文字・英小文字・数字・記号をそれぞれ含めてください。",
-                id="password-rules",
-            )
-            auth_input(
-                "新しいパスワード",
-                "login-password",
-                type="password",
-                minlength=14,
-                autocomplete="new-password",
-                aria_describedby="password-rules",
-                required=input_rule("login-password"),
-            )
-            auth_input(
-                "新しいパスワード（確認）",
-                "login-repeat",
-                type="password",
-                autocomplete="new-password",
-                required=input_rule("login-repeat"),
-            )
-        t.button(submit_label, type="submit", classes=button_classes("execute"))
-    label, target = (
-        ("パスワードを忘れた方", "forgot") if step == "signin" else ("ログインに戻る", "signin")
-    )
-    t.button(label, type="button", classes="auth-link", on_click=action(switch, target))
+            t.button(label, type="button", classes="auth-link", on_click=action(switch, target))
