@@ -29,12 +29,29 @@ def uuid() -> str:
     return str(window.crypto.randomUUID())
 
 
-def refresh(render: Callable[[], None], path: str) -> None:
-    """表示中の画面だけを再描画する。"""
-    if str(window.location.hash).lstrip("#/") in ("", path):
-        render()
-        history = document.getElementById("chat-history")
-        if history:
+def position_turn(history: Any, turn: Any, *, focus: bool = False) -> None:
+    """ページを移動せず、会話欄の中で選んだ質問を先頭に寄せる。"""
+    if focus:
+        options = window.Object.new()
+        options.preventScroll = True
+        turn.focus(options)
+    history.scrollTop += turn.getBoundingClientRect().top - history.getBoundingClientRect().top
+
+
+def refresh(render: Callable[[], None], path: str, selected: int | None = None) -> None:
+    """表示中の画面だけを再描画し、履歴から選んだ質問の位置を保つ。"""
+    if str(window.location.hash).lstrip("#/") not in ("", path):
+        return
+    key = f"chat-turn-{selected}" if selected is not None else None
+    previous = document.getElementById(key) if key else None
+    keep_focus = bool(previous and document.activeElement == previous)
+    render()
+    history = document.getElementById("chat-history")
+    if history:
+        turn = document.getElementById(key) if key else None
+        if turn:
+            position_turn(history, turn, focus=keep_focus)
+        else:
             history.scrollTop = history.scrollHeight
 
 
@@ -76,16 +93,27 @@ def home(
     prefix = f"リクエストID　{key}\n" if log else ""
     turns = state["turns"]
 
+    def redraw() -> None:
+        refresh(render, path, selected=state.get("selected_turn"))
+
+    def jump_to_turn(_event: Any, number: int) -> None:
+        history = document.getElementById("chat-history")
+        target = document.getElementById(f"chat-turn-{number}")
+        if history and target:
+            state["selected_turn"] = number
+            position_turn(history, target, focus=True)
+
     async def ask(question: str) -> None:
         if len(question) < 2 or state["busy"]:
             return
         state["busy"] = True
         state["task"] = asyncio.current_task()
         state["question_text"] = ""
+        state.pop("selected_turn", None)
         turn: dict[str, Any] = {"question": question}
         turns.append(turn)
         del turns[:-12]
-        refresh(render, path)
+        redraw()
 
         start = monotonic()
         loop = asyncio.get_running_loop()
@@ -122,7 +150,7 @@ def home(
             state.pop("task", None)
             turn["reply"] = reply
             state["busy"] = False
-            refresh(render, path)
+            redraw()
 
     def submit(event: Any) -> None:
         event.preventDefault()
@@ -147,7 +175,7 @@ def home(
         if draft.get("sending") or (turn is not None and turn.get("receipt")):
             return
         draft["sending"] = True
-        refresh(render, path)
+        redraw()
         try:
             receipt = await post_inquiry(draft, prefix + question)
         except Exception as exc:
@@ -171,7 +199,7 @@ def home(
         finally:
             draft["sending"] = False
         if ctx.get(state_key) is state:
-            refresh(render, path)
+            redraw()
 
     def offer_inquiry(turn: dict[str, Any]) -> None:
         if receipt := turn.get("receipt"):
@@ -223,57 +251,81 @@ def home(
                             classes=button_classes("view") + " chat-suggestion",
                             on_click=suggestion(question),
                         )
-        with t.div(id="chat-history", classes="chat-history", role="log", aria_label="会話"):
-            for turn in turns:
-                with t.article(classes="chat-turn"):
-                    with t.div(classes="chat-user"):
-                        t.small("あなた")
-                        t.p(turn["question"], classes="chat-text")
-                    with t.div(classes="chat-agent"):
-                        t.small("継手API")
-                        if reply := turn.get("reply"):
-                            show_result(reply)
-                            if reply["kind"] in ("cancelled", "error"):
-                                t.button(
-                                    "再試行",
-                                    type="button",
-                                    classes=button_classes("execute"),
-                                    on_click=suggestion(turn["question"]),
-                                    disabled=state["busy"],
-                                )
-                            if reply["kind"] in ("empty", "outside"):
-                                offer_inquiry(turn)
-                        else:
-                            t.p("回答を準備しています…", role="status", classes="chat-pending")
-                            t.span("0秒経過", id="chat-elapsed")
-                            t.button(
-                                "待機を中止",
-                                type="button",
-                                classes=button_classes("execute"),
-                                on_click=lambda event: state["task"].cancel(),
-                            )
-        with t.form(classes="chat-composer", on_submit=submit):
-            with t.label(classes="field"):
-                t.span("質問")
-                t.input(
-                    id="chat-question",
-                    type="text",
-                    required=input_rule("chat-question"),
-                    minlength=2,
-                    maxlength=400,
-                    classes="form-control",
-                    placeholder="この呼び出しについて質問を入力" if log else "利用目的や操作名を入力",
-                    value=state.get("question_text", ""),
-                    on_input=remember_question,
-                )
-            t.button("送信", type="submit", disabled=state["busy"], classes=button_classes("execute"))
-        with t.div(classes="chat-actions"):
-            t.a(
-                "運営に問い合わせる",
-                href="#/"
-                + (
-                    path.replace("view=chat", "view=inquiry") if log else "inquiries/create?from=" + path
-                ),
-                classes=button_classes("view"),
-            )
-            t.a("自分の問い合わせ", href="#/inquiries")
+        with t.div(classes="chat-layout"):
+            if turns and path == "chat" and not log:
+                with t.nav(classes="chat-index", aria_label="相談履歴"):
+                    t.h2("相談履歴")
+                    for number, turn in enumerate(turns, 1):
+                        with t.button(
+                            type="button",
+                            classes=button_classes("view"),
+                            aria_controls=f"chat-turn-{number}",
+                            on_click=lambda event, index=number: jump_to_turn(event, index),
+                        ):
+                            t.span(f"{number}. {turn['question']}", classes="chat-index-label")
+            with t.div(classes="chat-conversation"):
+                with t.div(id="chat-history", classes="chat-history", role="log", aria_label="会話"):
+                    for number, turn in enumerate(turns, 1):
+                        with t.article(
+                            classes="chat-turn",
+                            id=f"chat-turn-{number}",
+                            tabindex="-1",
+                            aria_label=f"質問 {number}",
+                        ):
+                            with t.div(classes="chat-user"):
+                                t.small("あなた")
+                                t.p(turn["question"], classes="chat-text")
+                            with t.div(classes="chat-agent"):
+                                t.small("継手API")
+                                if reply := turn.get("reply"):
+                                    show_result(reply)
+                                    if reply["kind"] in ("cancelled", "error"):
+                                        t.button(
+                                            "再試行",
+                                            type="button",
+                                            classes=button_classes("execute"),
+                                            on_click=suggestion(turn["question"]),
+                                            disabled=state["busy"],
+                                        )
+                                    if reply["kind"] in ("empty", "outside"):
+                                        offer_inquiry(turn)
+                                else:
+                                    t.p("回答を準備しています…", role="status", classes="chat-pending")
+                                    t.span("0秒経過", id="chat-elapsed")
+                                    t.button(
+                                        "待機を中止",
+                                        type="button",
+                                        classes=button_classes("execute"),
+                                        on_click=lambda event: state["task"].cancel(),
+                                    )
+                with t.form(classes="chat-composer", on_submit=submit):
+                    with t.label(classes="field"):
+                        t.span("質問")
+                        t.input(
+                            id="chat-question",
+                            type="text",
+                            required=input_rule("chat-question"),
+                            minlength=2,
+                            maxlength=400,
+                            classes="form-control",
+                            placeholder="この呼び出しについて質問を入力"
+                            if log
+                            else "利用目的や操作名を入力",
+                            value=state.get("question_text", ""),
+                            on_input=remember_question,
+                        )
+                    t.button(
+                        "送信", type="submit", disabled=state["busy"], classes=button_classes("execute")
+                    )
+                with t.div(classes="chat-actions"):
+                    t.a(
+                        "運営に問い合わせる",
+                        href="#/"
+                        + (
+                            path.replace("view=chat", "view=inquiry")
+                            if log
+                            else "inquiries/create?from=" + path
+                        ),
+                        classes=button_classes("view"),
+                    )
+                    t.a("自分の問い合わせ", href="#/inquiries")
