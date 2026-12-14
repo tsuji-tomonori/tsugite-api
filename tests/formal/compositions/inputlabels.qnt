@@ -87,6 +87,7 @@ module inputlabels {
     "base-path",
     "catalog-tags",
     "credential-check",
+    "credential-project-filter",
     "f-hours",
     "f-measure",
     "f-minutes",

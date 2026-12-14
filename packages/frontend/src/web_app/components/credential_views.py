@@ -519,7 +519,11 @@ def credentials_view(
             with t.label(classes="field"):
                 t.span("表示するプロジェクト")
                 with t.select(
-                    classes="form-select", aria_label="表示するプロジェクト", on_change=filter_project
+                    id="credential-project-filter",
+                    classes="form-select",
+                    aria_label="表示するプロジェクト",
+                    required=input_rule("credential-project-filter"),
+                    on_change=filter_project,
                 ):
                     t.option("すべてのプロジェクト", value="", selected=not selection)
                     for project in sorted(visible_projects, key=lambda p: (named.get(p, p), p)):
