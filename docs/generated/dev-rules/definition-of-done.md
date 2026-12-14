@@ -1306,7 +1306,7 @@
 | 送信前の要約が選択に追従し、PCとスマートフォンで読めて、取消は申請しない。 | — | [test_application_summary_tracks_choices](../../../tests/e2e/browser/test_application_summary.py#L13) |
 | 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
-| 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L76) |
+| 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L75) |
 | ホームから5操作で指定した呼び出しの200応答と開始・終了だけを確認できる。 | PC幅で照合する<br>スマートフォン幅で照合する | [test_five_action_trace](../../../tests/e2e/browser/test_audit_shortcut.py#L21) |
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
