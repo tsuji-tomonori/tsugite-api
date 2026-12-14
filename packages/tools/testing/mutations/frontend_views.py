@@ -68,6 +68,15 @@ MUTATIONS = (
     ),
     Mutation(
         "list-resume",
+        "組織の詳細を狭幅に変えたとき隠れる一覧のフォーカスを移さない",
+        "packages/frontend/public/portal-ux.js",
+        '  const detailPanel = ".paired-layout > .paired-list";',
+        '  const detailPanel = ".catalog-detail-layout > .paired-list";',
+        "tests/e2e/browser/test_list_resume.py::test_directory_resume",
+        "paired-list-resize-focus",
+    ),
+    Mutation(
+        "list-resume",
         "カーソル式の一覧で選択した利用者への復帰を失う",
         "packages/frontend/src/web_app/components/members.py",
         "resume=True,",
