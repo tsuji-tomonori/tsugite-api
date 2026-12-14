@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "demo-metadata",
+        "実画像と表示領域の倍率の違いを無視する",
+        "tests/support/demo_metadata.py",
+        "sx, sy = self.pixels[0] / self.viewport[0], self.pixels[1] / self.viewport[1]",
+        "sx, sy = 1, 1",
+        "tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image",
+        "demo-frame-scale",
+    ),
+    Mutation(
+        "demo-metadata",
+        "別実行の画像を同じ操作の前後として受け入れる",
+        "tests/support/demo_metadata.py",
+        "if self.before.run != self.after.run or self.after.number != self.before.number + 1:",
+        "if self.after.number != self.before.number + 1:",
+        "tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated",
+        "demo-frame-run",
+    ),
+    Mutation(
         "feature-import-graph",
         "配布した画面の短いモジュール名で循環するときに依存を記録しない",
         "tests/architecture/core/test_development_policy.py",
