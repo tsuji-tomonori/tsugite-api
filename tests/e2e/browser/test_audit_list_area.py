@@ -72,7 +72,9 @@ def assert_keyboard_scroll(page: Page, table: Locator, name: str) -> None:
         ),
     ],
 )
-def test_audit_list_area(portal_session: PortalSession, theme: str, width: int, height: int) -> None:
+def test_audit_list_area(
+    portal_session: PortalSession, theme: str, width: int, height: int, request: pytest.FixtureRequest
+) -> None:
     """条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。"""
     api, page, capture = portal_session
     owner, user = headers(api, "provider"), headers(api, "consumer")
@@ -94,7 +96,18 @@ def test_audit_list_area(portal_session: PortalSession, theme: str, width: int, 
         use_width(page, width, height)
         ratio = visible_table_ratio(table)
         assert ratio >= 0.70, f"[audit-list-area] {route} {width}×{height}: {ratio:.6f} < 0.70"
+        request.node.user_properties.append(
+            ("finding", f"実測値：{route} {width}×{height}の結果表は画面高の{ratio:.2%}。")
+        )
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if height >= 900:
+            heading_top = page.locator(".content > .page-heading").evaluate(
+                """heading => heading.getBoundingClientRect().top
+                    - heading.parentElement.getBoundingClientRect().top"""
+            )
+            assert heading_top == 24, (
+                f"[audit-list-roomy-heading-inset] {route} {width}×{height}: {heading_top}px"
+            )
         toggle = page.locator("summary").filter(has_text="検索条件")
         download = page.get_by_role("button", name="ダウンロードして保存", exact=False)
         expect(download).to_be_visible()

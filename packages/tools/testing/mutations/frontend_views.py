@@ -281,6 +281,16 @@ MUTATIONS = (
     ),
     Mutation(
         "audit-list-compact",
+        "高さが十分な画面でも監査履歴の見出しを狭い余白に戻す",
+        "packages/frontend/src/web_app/components/logs.css",
+        "@media (max-height: 850px) {\n    .content:has(> .audit-log-tools)",
+        ".content:has(> .audit-log-tools) { padding-block-start: var(--space-8px); }\n"
+        "@media (max-height: 850px) {\n    .content:has(> .audit-log-tools)",
+        "tests/e2e/browser/test_audit_list_area.py::test_audit_list_area[desktop-dark]",
+        "audit-list-roomy-heading-inset",
+    ),
+    Mutation(
+        "audit-list-compact",
         "小さな画面で監査表のフォーカス枠を外に出して検索条件に重ねる",
         "packages/frontend/src/web_app/components/logs.css",
         ".audit-log-tools ~ .log-table:focus-visible { outline-offset: -3px; }",

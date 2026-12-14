@@ -59,8 +59,6 @@
 }
 .audit-id-search > .btn { padding-inline: var(--space-8px); }
 
-.content:has(> .audit-log-tools) { padding-block-start: var(--space-8px); }
-
 @media (min-width: 900px) {
     .audit-log-tools { grid-template-columns: minmax(0, 1fr) auto auto; }
     .log-tools.audit-log-tools > .audit-id-search { grid-area: 1 / 1; }
@@ -106,6 +104,10 @@
     .content:has(> .page-heading:first-child + .audit-log-tools) > .log-table { margin-block-start: 0; }
     /* 表にキーボードフォーカスを置いても、上の検索条件と保存を覆わない。 */
     .audit-log-tools ~ .log-table:focus-visible { outline-offset: -3px; }
+}
+/* スマートフォンの表示高も含め、監査表に高さが必要な場合だけ余白を詰める。 */
+@media (max-height: 850px) {
+    .content:has(> .audit-log-tools) { padding-block-start: var(--space-8px); }
 }
 @media (max-height: 800px) {
     .content:has(> .operation-history-tools) { padding-block-start: var(--space-8px); }
