@@ -896,7 +896,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（355項目）
+### フロントエンド（356項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1214,12 +1214,13 @@
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
 | 却下と取り下げの後に次回の分岐を図とテキストで示し、現在の進捗と分ける。 | — | [test_next_publication_flow_renders_graph](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |
 | 最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。 | — | [test_trial_result_respects_visibility_and_current_form](../../../packages/frontend/tests/test_review_flow_editor.py#L143) |
-| 兼務時にも現在の権限を持つ作業だけに移動できる。 | 利用者は探索へ進む<br>提供者は担当作業へ進む<br>管理者は運営に進む<br>兼務者は双方の作業へ進む | [test_home_exposes_only_permitted_work](../../../packages/frontend/tests/test_role_workflows.py#L47) |
-| 公開審査に現在の商品だけの接続確認結果・責任者・許可操作を表示する。 | 許可操作を制限しない<br>照会の操作だけを許可する<br>すべての操作を非表示にする | [test_review_material_obeys_visible_operations](../../../packages/frontend/tests/test_role_workflows.py#L67) |
-| 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L107) |
-| 入力不足と取消では更新せず、確定時は旧版の版番号と指定した環境を送る。 | 移行先が空なら入力を求める<br>利用者が予約を取り消す<br>利用者が予約を確定する | [test_retirement_confirmation_targets_one_version](../../../packages/frontend/tests/test_role_workflows.py#L134) |
-| 公開操作から生成したクライアントは最新版を示し、同名になりうる商品パスを区別する。 | — | [test_release_sdk_follows_published_contract](../../../packages/frontend/tests/test_role_workflows.py#L166) |
-| 複数の申請者・所属・環境がある場合も、利用・審査確認・再申請を正しい対象に結び付ける。 | — | [test_application_actions_distinguish_project_environment_and_requester](../../../packages/frontend/tests/test_role_workflows.py#L211) |
+| 兼務時にも現在の権限を持つ作業だけに移動できる。 | 利用者は探索へ進む<br>提供者は担当作業へ進む<br>管理者は運営に進む<br>兼務者は双方の作業へ進む | [test_home_exposes_only_permitted_work](../../../packages/frontend/tests/test_role_workflows.py#L48) |
+| 公開審査に現在の商品だけの接続確認結果・責任者・許可操作を表示する。 | 許可操作を制限しない<br>照会の操作だけを許可する<br>すべての操作を非表示にする | [test_review_material_obeys_visible_operations](../../../packages/frontend/tests/test_role_workflows.py#L68) |
+| 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L108) |
+| 入力不足と取消では更新せず、確定時は旧版の版番号と指定した環境を送る。 | 移行先が空なら入力を求める<br>利用者が予約を取り消す<br>利用者が予約を確定する | [test_retirement_confirmation_targets_one_version](../../../packages/frontend/tests/test_role_workflows.py#L135) |
+| 公開操作から生成したクライアントは最新版を示し、同名になりうる商品パスを区別する。 | — | [test_release_sdk_follows_published_contract](../../../packages/frontend/tests/test_role_workflows.py#L167) |
+| 複数の申請者・所属・環境がある場合も、利用・審査確認・再申請を正しい対象に結び付ける。 | — | [test_application_actions_distinguish_project_environment_and_requester](../../../packages/frontend/tests/test_role_workflows.py#L212) |
+| 検証と本番を併設した商品の本番枠だけを確認し、取消後は再取得せず、確定で一度だけ更新する。 | — | [test_clear_shared_limit_only_for_selected_environment](../../../packages/frontend/tests/test_role_workflows.py#L259) |
 | 画面内の入力不備と不具合を区別し、商品と本人の識別子だけを残す。 | — | [test_screen_error_context](../../../packages/frontend/tests/test_screen_logs.py#L14) |
 | API呼び出しには登録済み画面の識別子だけを付加する。 | — | [test_request_carries_screen](../../../packages/frontend/tests/test_screen_logs.py#L34) |
 | 独立した画面ファイルを追加すると配布物に入り、URLからデータ取得と描画までできる。 | — | [test_new_screen_is_packaged_loaded_and_rendered](../../../packages/frontend/tests/test_screen_registry.py#L19) |
@@ -1438,7 +1439,7 @@
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
-| 検証環境の持続レートと集中件数を保存・解除し、設定APIの結果と照合する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L12) |
+| 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L14) |
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。 | — | [test_login_progress_marks_current_step](../../../tests/e2e/browser/test_ui_baseline.py#L499) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L528) |

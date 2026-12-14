@@ -7,6 +7,7 @@ from typing import Any
 from apis import client
 from apis import products as products_api
 from content.portal_labels import LABEL
+from js import window
 from puepy import t
 from runtime.portal_ui import ctx, value
 
@@ -22,7 +23,15 @@ def limits_form(asset: dict[str, Any]) -> None:
 
     async def save(env: str, clear: bool = False) -> None:
         data = None
-        if not clear:
+        if clear:
+            message = (
+                f"「{asset['name']}」の{LABEL[env]}環境の共有送信枠を解除しますか？\n"
+                "全プロジェクトでこの枠による制限がなくなります。プロジェクト別の利用上限は変わりません。"
+            )
+            if not window.confirm(message):
+                ctx["keep_form"] = True
+                return
+        else:
             try:
                 data = {"rate": int(value("rate-" + env)), "burst": int(value("burst-" + env))}
             except ValueError as exc:

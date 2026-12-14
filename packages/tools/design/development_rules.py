@@ -1725,8 +1725,8 @@ RULE_DETAILS = (
         "DEV-170",
         "testing",
         "登録画面と変更前後を比較する試験の対象を一致させる",
-        "フロントエンドが宣言するポータルの登録画面と認証フォームの状態、それらを比較するブラウザー試験の台帳。画面追加や廃止に伴う台帳の変更、業務デモの場面と実行証跡も対象。",
-        "登録と台帳がずれると、新しい画面が比較から抜けたり、廃止済みの画面を測り続けたりして、利用できる画面の表示や権限の変化を見落とします。",
+        "フロントエンドが宣言するポータルの登録画面と認証フォームの状態、それらを比較するブラウザー試験の台帳。画面追加や廃止に伴う台帳の変更、業務デモの場面と実行証跡も対象。操作の前後に撮影する画像と、対象の位置・時刻・役割・実行単位を記す目録を含む。",
+        "登録と台帳がずれると、新しい画面が比較から抜けたり、廃止済みの画面を測り続けたりして、利用できる画面の表示や権限の変化を見落とします。操作前の座標や別の撮影の画像を使うと、実際とは違う箇所を案内します。入力内容を目録に残すと、画面を隠しても情報が漏れます。",
         None,
     ),
 )
@@ -2819,12 +2819,18 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-170",
-        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。業務デモの各場面を要件と実画面試験に照合し、未確認の操作を区別する。条件の欠落や権限外の表示、別の版の証跡を合格にしない。",
+        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。業務デモの各場面を要件と実画面試験に照合し、未確認の操作を区別する。条件の欠落や権限外の表示、別の版の証跡を合格にしない。撮影時は同じ実行と版の画像だけを組にし、操作の前後で対象の位置と表示倍率を測り直す。対象が消えた後に古い位置を強調しない。入力値や不正な記録を受け付けず、撮影しないときは画像を収集しない。",
         (
             "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden",
+            "tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image",
+            "tests/architecture/frontend/test_demo_metadata.py::test_missing_target_never_reuses_previous_coordinates",
+            "tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text",
+            "tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated",
+            "tests/architecture/frontend/test_demo_metadata.py::test_demo_invalid_geometry_and_context",
+            "tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source",
         ),
     ),
 )

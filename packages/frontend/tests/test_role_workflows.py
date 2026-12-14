@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from test_components import render
+from test_required_people_support import Buttons
 
 Module = Callable[[str], ModuleType]
 
@@ -253,3 +254,33 @@ def test_application_actions_distinguish_project_environment_and_requester(
     assert "で試す" not in stopped.toxml()
     _, withdrawn = render(view.docs_actions, {**item, "published": False}, me, [rejected])
     assert "再申請" not in withdrawn.toxml()
+
+
+def test_clear_shared_limit_only_for_selected_environment(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """検証と本番を併設した商品の本番枠だけを確認し、取消後は再取得せず、確定で一度だけ更新する。"""
+    view = portal_module("components.traffic_limits")
+    buttons = Buttons(portal_module("components.controls"))
+    asset = {"id": "orders", "name": "受注", "environments": ["sandbox", "production"]}
+    limits = {"production": {"rate": 10, "burst": 20}}
+    read = AsyncMock(side_effect=[limits, {}])
+    write = AsyncMock()
+    confirm = Mock(side_effect=[False, True])
+    monkeypatch.setattr(view, "btn", buttons)
+    monkeypatch.setattr(view.window, "confirm", confirm, raising=False)
+    monkeypatch.setattr(view.products_api, "traffic_limits", read)
+    monkeypatch.setattr(view.products_api, "configure_traffic", write)
+    render(view.limits_form, asset)
+    buttons.click("共有送信枠を確認")
+    _, dom = render(view.limits_form, asset)
+    assert dom.toxml().count("送信枠を解除") == 1
+    buttons.click("送信枠を解除")
+    assert "「受注」の本番環境" in confirm.call_args.args[0]
+    assert view.ctx.pop("keep_form") is True
+    write.assert_not_awaited()
+    read.assert_awaited_once_with("orders")
+    assert view.ctx["traffic_editor"] == ("orders", limits)
+    buttons.click("送信枠を解除")
+    write.assert_awaited_once_with("orders", "production", None)
+    assert view.ctx["traffic_editor"] == ("orders", {})
