@@ -406,18 +406,20 @@ REQUIREMENTS = (
                             "test_personal_history",
                             "test_recent_and_favorite_links",
                         ),
-                        r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。""",
+                        r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。復元だけでは送信せず、利用者が明示して再実行したときの結果と新しい実行IDも照合する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png` / `history-rerun-result.png`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：履歴から入力を復元しただけでは送信されず、狭幅のキー操作で再実行した結果と新しい実行IDを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-11-30 仕様を読んだ直後と翌日の再実行で商品・操作・環境を選び直さずに済むようにした。
 - 2026-12-01 共通の受入テストで、API詳細から呼び出す前に本文入力例・履歴保存・実行の配置を確認するようにした。
@@ -2722,7 +2724,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-01 規則変更なし：承認済みの操作を履歴から復元し、明示して送信した一回だけ合成の接続先で受け取ることを検証する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：承認済み商品を選ぶ操作と、ポータル呼び出しURLで明示的にキーを選ぶ操作を既存の実画面試験に結び付ける。
 - 2026-12-11 AC-02 規則変更なし：キーを選ばないURL直接入力を画面で操作し、応答本文とHTTPステータス、別URLへの案内を追わないことをガイドと照合する。
@@ -3002,7 +3006,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：API仕様から実行を引き継ぐ共通の試験に、同じ入力を履歴から復元した場合の再実行と結果の照合を追加する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 AC-02 規則変更なし：業務デモの明暗配色で、API実行ボタンの処理中と無効を区別し、待機アイコンは操作ラベルと同じ色にする。
 - 2026-12-11 AC-04 規則変更なし：交換の400応答の理由を画面で読み、失敗時に業務APIを呼ばないことと正常な応答での再試行を照合する。
@@ -3078,7 +3084,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：共通のブラウザー試験で履歴から再実行した後、URL直接入力へ切り替えたときに送信せず、キーと応答を引き続き区別する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-02 規則変更なし：キーを選んだ状態の入力確認、案内と修正後の応答を同じ実画面で照合する。
 
@@ -5117,8 +5125,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_version_migration_preserves_isolation", "test_migrate_to_new_version"),
-                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。""",
+                        (
+                            "test_version_migration_preserves_isolation",
+                            "test_migrate_to_new_version",
+                            "test_migrate_to_new_version_desktop_dark",
+                        ),
+                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。狭幅の明色と通常幅の暗色で通知から申請し、新版の承認後に、終了した旧版と利用可能な新版の応答・版別の呼び出し記録・試用先を確認する。""",
                     ),
                 ),
             ),
@@ -5130,7 +5142,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_trace`
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
@@ -5142,6 +5155,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：390pxでは新版の承認前・審査中の拒否、期限を迎えた旧版の終了、承認後も利用できる新版と版別の呼び出し記録を照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：版履歴を確認するブラウザー試験では、再公開後の商品詳細の再読込を待ってから既存の検証を続ける。
