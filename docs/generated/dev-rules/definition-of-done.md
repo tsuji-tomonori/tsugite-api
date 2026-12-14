@@ -398,7 +398,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（196項目）
+### アーキテクチャ（202項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -518,6 +518,12 @@
 | CIが行数を指定しないとき、投入と測定に各表1,000万行を渡す。 | — | [test_database_scale_default_reaches_both_stages](../../../tests/architecture/database/test_table_contracts.py#L147) |
 | 局所検索は暖機を除く20回の19番目を250msと比較する。 | — | [test_database_scale_uses_nearest_rank_p95](../../../tests/architecture/database/test_table_contracts.py#L221) |
 | 全期間集計は暖機後の3回の最大を20秒と比較し、局所検索用の索引条件を強制しない。 | — | [test_database_scale_uses_full_history_maximum](../../../tests/architecture/database/test_table_contracts.py#L233) |
+| 狭幅で見切れた対象を切り詰め、要素移動後は画像ごとの位置と表示倍率で強調する。 | — | [test_demo_target_remeasured_per_image](../../../tests/architecture/frontend/test_demo_metadata.py#L23) |
+| 前画像で対象を確認できなければ拒否し、操作後の消失や画面外への移動なら強調しない。 | — | [test_missing_target_never_reuses_previous_coordinates](../../../tests/architecture/frontend/test_demo_metadata.py#L37) |
+| 四種類の操作だけを記録し、入力値やキー名、自由形式の識別子と未検証の結果を拒否する。 | — | [test_demo_step_contract_has_no_free_text](../../../tests/architecture/frontend/test_demo_metadata.py#L48) |
+| 同じ版と役割でも実行単位で素材を分離し、別の撮影の前後画像や目録を混在させない。 | — | [test_parallel_demo_runs_are_isolated](../../../tests/architecture/frontend/test_demo_metadata.py#L94) |
+| 欠損や異常な座標、画面寸法、未登録の役割とコミットを目録へ通さない。 | — | [test_demo_invalid_geometry_and_context](../../../tests/architecture/frontend/test_demo_metadata.py#L112) |
+| 撮影を無効にした呼び出しでは画像の収集や待機を開始しない。 | — | [test_disabled_demo_ignores_source](../../../tests/architecture/frontend/test_demo_metadata.py#L138) |
 | 公開スクリプトのPromise一括実行を最大16件に制限する。 | — | [test_bounded_promises](../../../tests/architecture/frontend/test_development_rules.py#L27) |
 | 画面にはHTML文字列を直接挿入せず、安全なDOM操作を使う。 | — | [test_html_insertion](../../../tests/architecture/frontend/test_development_rules.py#L32) |
 | ブラウザーで文字列をスクリプトとして動的に実行しない。 | — | [test_javascript_evaluation](../../../tests/architecture/frontend/test_development_rules.py#L51) |
@@ -1337,8 +1343,8 @@
 | 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L230) |
 | 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L237) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
-| 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L108) |
-| ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。 | — | [test_apply_demo](../../../tests/e2e/browser/test_demo_capture.py#L133) |
+| 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L141) |
+| ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。 | — | [test_apply_demo](../../../tests/e2e/browser/test_demo_capture.py#L199) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
 | 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
 | 商品が遅くてもガイドを選べ、後から結果が届いてもフォーカスを失わない。 | 狭幅の暗色でガイドを先に開ける<br>通常幅の明色で商品を後から挿入する<br>商品取得の失敗を案内してガイドを残す | [test_header_guide_does_not_wait_for_catalog](../../../tests/e2e/browser/test_header_guide_independent.py#L49) |

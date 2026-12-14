@@ -1442,11 +1442,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-09",
+                r"""隔離デモで操作の撮影を有効にしたときは、AC-06の条件を操作の前後で個別に検査し、クリック・入力・選択・キーボード操作を手順、役割、実行、コミット、時刻、表示領域、検証結果と結び付ける。字幕の画像を流用せず、操作前後の静的な写しごとに対象の位置と画像の寸法を測る。スクロールや倍率の変更に追従し、消えた対象を強調しない。目録に入力値を含めず、別実行の画像や未確認の結果を混ぜない。撮影が無効なら操作用の素材を生成せず、通常の証跡とガイドを維持する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_demo_capture", "test_apply_demo"),
+                        r"""開発工程：合成の申請を2経路で操作して、手順ごとの前後の画像と時刻、表示倍率と対象の移動・消失、機密値や認証欄の拒否、撮影無効時の素材不在を確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_demo_target_remeasured_per_image",
+                            "test_demo_step_contract_has_no_free_text",
+                            "test_parallel_demo_runs_are_isolated",
+                        ),
+                        r"""開発工程：目録で画像ごとの座標変換を照合し、自由入力、検査失敗、並列撮影の別実行に属する画像の混在を拒否する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_apply_demo` / `apply-demo-check.png`
+- 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image`
+- 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text`
+- 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
@@ -1468,6 +1491,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
+
+- 2026-12-15 AC-09 字幕用の画像だけでは操作の前後や別実行の素材の混在を検証できないため、操作ごとの撮影と目録の照合を独立した受入条件に追加する。AC-06 の秘匿と AC-08 の試写条件を維持し、test_business_purpose_scope_covers_all_requirements_and_conditions の対象を98要件・270受入条件に更新する。
 
 - 2026-12-15 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、申請の取下げ（REQ-029 AC-03）、環境別の条件（REQ-038 AC-04）、監査一覧（REQ-056 AC-04）、利用申請の試写（REQ-082 AC-08）を含む98要件・269受入条件を照合する。
 
@@ -2187,6 +2212,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、操作前後の撮影記録（REQ-082 AC-09）を実装適合性に加え、有限モデル91条件・実装適合性179条件を照合する。
 
 - 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、申請の取下げ、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性178条件を追跡する。
 

@@ -4,7 +4,6 @@ import base64
 import os
 import subprocess
 import sys
-from collections.abc import Callable
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,7 +15,7 @@ from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
 from packages.frontend.src.web_app.content.guide_content import BY_ID
 from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.catalog_journey import inspect_operation, navigate, submit_application
-from tests.support.demo_capture import DENIED, demo_recording
+from tests.support.demo_capture import DENIED, DemoCapture, demo_recording
 from tests.support.portal_server import ROOT
 
 
@@ -54,7 +53,7 @@ def check_response(data: dict, path: str, automatic: bool) -> str:
     return state
 
 
-def _apply(page: Page, capture: Callable[[Locator], None], automatic: bool) -> list[str]:
+def _apply(page: Page, capture: DemoCapture, automatic: bool) -> list[str]:
     """ガイドの手順と操作対象を対応させ、応答と利用者の一覧が一致した結果だけを撮る。"""
     guide = BY_ID["apply"]
     captions: list[str] = []
@@ -70,19 +69,35 @@ def _apply(page: Page, capture: Callable[[Locator], None], automatic: bool) -> l
     navigate(page, "APIカタログ")
     search = page.locator("#search")
     if automatic:
-        page.locator(".list-disclosure summary").first.click()
+        toggle = page.locator(".list-disclosure summary").first
+        with capture.operation("apply-1", "click", toggle):
+            toggle.click()
+            expect(page.get_by_label("タグ", exact=True)).to_be_visible()
         tag = page.get_by_label("タグ", exact=True)
-        tag.select_option("棚卸")
+        with capture.operation("apply-1", "select", tag):
+            tag.select_option("棚卸")
+            expect(tag).to_have_value("棚卸")
         frame(1, "検索", tag, "詳細な検索条件で「棚卸」を選択。\nタグは完全一致で探します。")
     else:
-        search.fill("棚卸し")
+        with capture.operation("apply-1", "input", search):
+            search.fill("棚卸し")
+            expect(search).to_have_value("棚卸し")
         frame(1, "#search", search, "「棚卸し」を入力して検索。\nキーワードは用途や操作名も探せます。")
-    page.get_by_role("button", name="検索", exact=True).click()
-    expect(page.get_by_text("絞り込み中", exact=True)).to_be_visible()
+    submit = page.get_by_role("button", name="検索", exact=True)
     product = page.get_by_role("link", name="在庫照会", exact=True)
-    expect(product).to_have_attribute("href", "#/api/" + path.split("/")[-1])
-    product.click()
-    operation = inspect_operation(page, "GET /items")
+    with capture.operation("apply-1", "keyboard", submit):
+        submit.press("Enter")
+        expect(page.get_by_text("絞り込み中", exact=True)).to_be_visible()
+        expect(product).to_have_attribute("href", "#/api/" + path.split("/")[-1])
+    with capture.operation("apply-2", "click", product):
+        product.click()
+        expect(page.get_by_role("heading", name="API操作一覧")).to_be_visible()
+    operation = page.locator(".doc-operation", has_text="GET /items")
+    if operation.get_attribute("open") is None:
+        with capture.operation("apply-2", "click", operation.locator("summary").first):
+            operation = inspect_operation(page, "GET /items")
+    else:
+        operation = inspect_operation(page, "GET /items")
     response = operation.get_by_role("heading", name="レスポンス")
     expect(operation).to_contain_text("200　在庫")
     frame(
@@ -90,21 +105,28 @@ def _apply(page: Page, capture: Callable[[Locator], None], automatic: bool) -> l
     )
     link = page.get_by_role("link", name="利用申請へ進む")
     frame(3, "利用申請へ進む", link, "目的の操作が見つかったら、\n「利用申請へ進む」を押します。")
-    link.click()
+    with capture.operation("apply-3", "click", link):
+        link.click()
+        expect(page.locator("#project")).to_be_visible()
     env, label = ("production", "本番") if automatic else ("sandbox", "検証")
-    page.locator("#project").select_option("finance")
-    page.locator("#grant-kind").select_option("project")
+    for selector, value in (("#project", "finance"), ("#grant-kind", "project"), ("#environment", env)):
+        field = page.locator(selector)
+        with capture.operation("apply-4", "select", field):
+            field.select_option(value)
+            expect(field).to_have_value(value)
+            if selector == "#environment":
+                expect(page.locator("#application-summary-environment")).to_contain_text(label)
     environment = page.locator("#environment")
-    environment.select_option(env)
-    expect(environment).to_have_value(env)
-    expect(page.locator("#application-summary-environment")).to_contain_text(label)
     frame(
         4,
         "#environment",
         environment,
         f"finance のプロジェクト全員を選択。\n今回は「{label}」環境を申請します。",
     )
-    page.locator("#reason").fill("倉庫の棚卸し")
+    reason = page.locator("#reason")
+    with capture.operation("apply-5", "input", reason):
+        reason.fill("倉庫の棚卸し")
+        expect(reason).to_have_value("倉庫の棚卸し")
     button = page.get_by_role("button", name="申請する", exact=True)
     frame(
         5,
@@ -112,17 +134,18 @@ def _apply(page: Page, capture: Callable[[Locator], None], automatic: bool) -> l
         button,
         "利用目的に「倉庫の棚卸し」と入力。\n内容を確かめて「申請する」を押します。",
     )
-    with page.expect_response(
-        lambda r: r.request.method == "POST" and r.url.endswith(path + "/requests")
-    ) as submitted:
-        submit_application(page)
-    state = check_response(submitted.value.json(), path, automatic)
-    if len(captions) != len(guide.walkthrough) or state not in guide.result:
-        raise ValueError(DENIED)
-    row = page.get_by_role("row").filter(has_text="在庫照会").filter(has_text=f"finance · {label}")
-    status = row.locator("strong")
-    expect(status).to_have_text(state)
-    expect(status).to_be_visible()
+    with capture.operation("apply-5", "click", button):
+        with page.expect_response(
+            lambda r: r.request.method == "POST" and r.url.endswith(path + "/requests")
+        ) as submitted:
+            submit_application(page)
+        state = check_response(submitted.value.json(), path, automatic)
+        if len(captions) != len(guide.walkthrough) or state not in guide.result:
+            raise ValueError(DENIED)
+        row = page.get_by_role("row").filter(has_text="在庫照会").filter(has_text=f"finance · {label}")
+        status = row.locator("strong")
+        expect(status).to_have_text(state)
+        expect(status).to_be_visible()
     capture(status)
     note = "自動承認され、呼び出せます。" if automatic else "提供者の判断を待ちます。"
     captions.append(f"自分の申請で「{label} · {state}」を確認。\n{note}")
@@ -131,7 +154,7 @@ def _apply(page: Page, capture: Callable[[Locator], None], automatic: bool) -> l
 
 def record(browser: Browser, directory: Path, automatic: bool) -> list[str]:
     """操作失敗や結果の矛盾がある場合は途中の画像も残さない。"""
-    with demo_recording(browser, directory) as (page, capture):
+    with demo_recording(browser, directory, operations=True) as (page, capture):
         return _apply(page, capture, automatic)
 
 

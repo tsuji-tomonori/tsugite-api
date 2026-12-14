@@ -1,6 +1,9 @@
 """デモ動画が架空の画面だけを含み、不合格時に素材を残さないことを確かめる。"""
 
+import hashlib
+import json
 import os
+import struct
 import traceback
 
 import pytest
@@ -9,7 +12,7 @@ from playwright.sync_api import sync_playwright
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.demo_capture import DENIED, demo_recording
 from tests.support.guide_pages import guide_page
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, source_sha
 
 
 @pytest.fixture
@@ -27,11 +30,14 @@ def verify_media(browser, tmp_path):
         navigate(page, "APIカタログ")
         assert page.video is None
         capture()
+        with capture.operation("apply-1", "input", page.locator("#search")):
+            assert capture.run is None and not capture.images
         page.locator("#search").evaluate("(field, value) => field.value = value", "tsc_" + "a" * 64)
         capture()
         navigate(page, "APIキー")
         assert not list(tmp_path.iterdir())
     output = tmp_path / "demo-media"
+    assert not list(output.rglob("manifest.json"))
     assert (output / "1.png").read_bytes() == (output / "2.png").read_bytes()
     assert (output / "preview.webm").read_bytes().startswith(b"\x1aE\xdf\xa3")
     assert (output / "captions.txt").read_text() == "APIカタログ\n" * 2
@@ -44,13 +50,35 @@ def verify_denials(browser, tmp_path, capfd):
     checked = []
 
     def run():
-        with demo_recording(browser, tmp_path) as (page, capture):
+        with demo_recording(browser, tmp_path, operations=True, scale=2) as (page, capture):
             navigate(page, "APIカタログ")
             capture()
+            page.set_viewport_size({"width": 320, "height": 640})
+            search = page.locator("#search")
+            with capture.operation("apply-1", "input", search):
+                search.fill("棚卸し")
+                assert search.input_value() == "棚卸し"
+                page.set_viewport_size({"width": 390, "height": 844})
+            (step,) = capture.steps
+            assert step.before.pixels == (640, 1280) and step.after.pixels == (780, 1688)
+            assert step.before.live != step.after.live
+            assert step.before.target != step.after.target
+            assert all(item.metadata()["highlight"] for item in (step.before, step.after))
+            with pytest.raises(ValueError, match=DENIED):
+                with capture.operation("apply-1", "input", search):
+                    search.fill(secret)
+            assert len(capture.images) == 3
+            with pytest.raises(ValueError, match=DENIED):
+                with capture.operation("apply-1", "input", search):
+                    raise AssertionError("禁止入力のある画面で操作を開始した")
+            assert len(capture.images) == 3
+            search.fill("")
             for fragment in ("profile", "keys", "keys/create", "login", "unknown", "catalog?code=1"):
                 page.evaluate("name => history.replaceState(null, '', '#/' + name)", fragment)
                 with pytest.raises(ValueError, match=DENIED):
                     capture()
+                with pytest.raises(ValueError, match=DENIED):
+                    capture._image(search)
                 checked.append(fragment)
             page.evaluate("history.replaceState(null, '', '#/catalog')")
             for tag in (
@@ -66,11 +94,16 @@ def verify_denials(browser, tmp_path, capfd):
                 )
                 with pytest.raises(ValueError, match=DENIED):
                     capture()
+                with pytest.raises(ValueError, match=DENIED):
+                    capture._image(search)
                 checked.append("機密欄")
                 page.locator("#app").evaluate("root => root.lastChild.remove()")
             page.evaluate("value => sessionStorage.setItem('access', value)", secret)
             with pytest.raises(ValueError, match=DENIED):
                 capture()
+            with pytest.raises(ValueError, match=DENIED):
+                capture._image(search)
+            assert len(capture.images) == 3
             checked.append("認証")
 
     with pytest.raises(ValueError, match=DENIED):
@@ -130,10 +163,44 @@ def test_demo_capture(browser, request, tmp_path, monkeypatch, capfd):
         )
 
 
+def verify_operations(output):
+    """手順ごとに再取得した前後画像、実画面の時刻、消失後の扱いを出力ファイルと照合する。"""
+    (path,) = output.glob("*/manifest.json")
+    manifest = json.loads(path.read_text())
+    run = manifest["run_id"]
+    assert path.parent.name == run
+    assert manifest["commit"] == source_sha() and manifest["role"] == "consumer"
+    steps = manifest["steps"]
+    assert list(dict.fromkeys(row["step_id"] for row in steps)) == [f"apply-{i}" for i in range(1, 6)]
+    assert {row["action"] for row in steps} == {"input", "select", "keyboard", "click"}
+    assert all(row["passed"] and row["before"]["highlight"] for row in steps)
+    assert all(row["before"]["source_css"] for row in steps)
+    assert steps[-1]["after"]["source_css"] is None
+    assert not steps[-1]["after"]["highlight"]
+    frames = [row[phase] for row in steps for phase in ("before", "after")]
+    assert len(frames) == len(list(path.parent.rglob("*.png")))
+    previous = -1
+    for n, frame in enumerate(frames, 1):
+        assert frame["at_us"] > previous
+        previous = frame["at_us"]
+        assert frame["image"] == f"{run}/demo-media/{n}.png"
+        image = (output / frame["image"]).read_bytes()
+        assert hashlib.sha256(image).hexdigest() == frame["sha256"]
+        width, height = struct.unpack(">II", image[16:24])
+        assert [width, height] == frame["pixels"] == frame["viewport"] == [390, 844]
+        if frame["highlight"]:
+            x, y, w, h = frame["target_px"]
+            assert 0 <= x < x + w <= width and 0 <= y < y + h <= height
+        else:
+            assert frame["target_css"] is frame["target_px"] is None
+    return run, len(steps)
+
+
 def test_apply_demo(browser, request, tmp_path, monkeypatch):
     """ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。"""
     from tests.support import demo_apply
 
+    runs = {}
     for mode, method, outcome in (
         ("manual", "キーワード", "検証 · 承認待ち"),
         ("auto", "タグ", "本番 · 利用中"),
@@ -143,6 +210,7 @@ def test_apply_demo(browser, request, tmp_path, monkeypatch):
         captions = demo_apply.record(browser, base, mode == "auto")
         output = base / "demo-media"
         assert len(captions) == len(list(output.glob("*.png"))) == 6
+        runs[mode] = verify_operations(output)
         assert method in captions[0]
         assert outcome in captions[-1]
         assert (output / "captions.txt").read_text().splitlines() == [
@@ -153,6 +221,8 @@ def test_apply_demo(browser, request, tmp_path, monkeypatch):
             "利用申請",
             "自分の申請",
         ]
+    assert runs["manual"][0] != runs["auto"][0]
+    assert runs["manual"][1] + 1 == runs["auto"][1]
     original = demo_apply.check_response
     observed = []
 
@@ -173,6 +243,7 @@ def test_apply_demo(browser, request, tmp_path, monkeypatch):
             '<main lang="ja" style="width:480px;padding:24px;font:18px/1.7 sans-serif">'
             "<h1>第04編　利用申請の撮影検査</h1>"
             "<p>キーワード検索：検証で承認待ち</p><p>タグ検索：本番で利用中</p>"
+            f"<p>操作前後の画像照合：手動審査 {runs['manual'][1]} 組、自動承認 {runs['auto'][1]} 組</p>"
             "<p>結果差し替え時の素材：0件</p></main>"
         )
         capture_image(
