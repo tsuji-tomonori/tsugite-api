@@ -1442,7 +1442,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（317項目）
+### 開発ツール（321項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1624,6 +1624,10 @@
 | 関数と2層の展開後サイズを合算し、上限の1バイト手前まで配備を許可する。 | — | [test_model_package_limit_includes_all_uncompressed_layers](../../../packages/tools/tests/test_lambda_layer.py#L86) |
 | 共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。 | — | [test_logging_wheel_layer_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L103) |
 | 認可・アクセス・非同期処理・モデル・DB移行のイベントが正しい出力元に対応する。 | — | [test_route_and_lambda_log_inventory](../../../packages/tools/tests/test_log_inventory.py#L8) |
+| 二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。 | — | [test_trace_both_directions](../../../packages/tools/tests/test_obligation_trace.py#L24) |
+| 同じ関数の別操作で検査しても削除した検査式や別のコミットの結果を補えない。 | — | [test_trace_rejects_missing_checks_and_foreign_results](../../../packages/tools/tests/test_obligation_trace.py#L35) |
+| 既存の別条件への付け替えと、表仕様を伴わない移行処理だけの変更を拒否する。 | — | [test_trace_rejects_wrong_policy_and_ddl](../../../packages/tools/tests/test_obligation_trace.py#L55) |
+| APIから到達しない更新関数を追加すると主張と更新元を特定して拒否する。 | — | [test_trace_rejects_unregistered_writer](../../../packages/tools/tests/test_obligation_trace.py#L70) |
 | 二つ目の操作の要件欠落を検出し、廃止操作にも変更原本内の受入先を求める。 | — | [test_each_changed_operation_requires_its_acceptance](../../../packages/tools/tests/test_operation_requirements.py#L17) |
 | スキーマの制約変更と、非掲載ルートの処理変更の影響先を区別する。 | — | [test_contract_includes_referenced_schema_and_handler](../../../packages/tools/tests/test_operation_requirements.py#L34) |
 | 別ファイルの共通関数は追跡し、未使用関数と整形だけの変更を操作差分から除外する。 | — | [test_contract_follows_called_helpers_only](../../../packages/tools/tests/test_operation_requirements.py#L64) |
@@ -1727,7 +1731,7 @@
 | 必須の受入層が実行対象から外れると、全件合格のゲートが失敗する。 | — | [test_complete_gate_rejects_excluded_suite](../../../packages/tools/tests/test_requirement_evidence.py#L486) |
 | 同じ要件内の別テストでは受入条件を満たせず、指定テストごとの結果を証跡から引ける。 | — | [test_acceptance_targets_link_to_exact_results](../../../packages/tools/tests/test_requirement_evidence.py#L491) |
 | 分岐で実行した条件と補助関数の照合だけを記録し、ループと期待例外を正しく数える。 | — | [test_assertions_follow_executed_branches](../../../packages/tools/tests/test_requirement_evidence.py#L525) |
-| 要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。 | — | [test_asserted_http_hides_credentials_and_preserves_response](../../../packages/tools/tests/test_requirement_evidence.py#L566) |
+| 要求と応答の認証値を伏せ、操作・入力・実際の本文と空応答を区別する。 | — | [test_asserted_http_hides_credentials_and_preserves_response](../../../packages/tools/tests/test_requirement_evidence.py#L575) |
 | 全REQ/ACを有限モデルか実装契約へ一意に分類し、対象と理由の欠落を拒否する。 | — | [test_every_acceptance_condition_has_one_verification_class](../../../packages/tools/tests/test_requirement_formalization.py#L61) |
 | 商品呼出の全境界を許可・拒否に分類し、他環境の承認状態が結果を変えないことを確認する。 | — | [test_invocation_reference_rule_covers_boundaries_and_isolates_environments](../../../packages/tools/tests/test_requirement_formalization.py#L80) |
 | 承認の全到達状態で本人・早期合流を拒否し、別環境の進捗を参照しない。 | — | [test_approval_reference_rule_rejects_self_early_join_and_foreign_progress](../../../packages/tools/tests/test_requirement_formalization.py#L88) |
