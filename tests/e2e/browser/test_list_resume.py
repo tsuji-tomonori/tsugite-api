@@ -108,6 +108,7 @@ def test_cursor_resume(portal_session: PortalSession) -> None:
             json={"items": [row], "next": "next-member" if key == "u1" else "", "projects": ["finance"]}
         )
 
+    page.set_viewport_size({"width": 1440, "height": 900})
     page.route("**/api/members?*", directory)
     open_portal(api, page, "管理者")
     navigate(page, "ユーザー管理")
@@ -118,13 +119,20 @@ def test_cursor_resume(portal_session: PortalSession) -> None:
     pager.get_by_role("button", name="次へ").click()
     row = page.get_by_role("row").filter(has_text="team-u2")
     link = row.get_by_role("link", name="権限・アカウントの詳細")
+    expect(link).to_be_in_viewport(ratio=1)
     link.press("Enter")
     back = page.get_by_role("link", name="ユーザー管理へ戻る")
+    expect(back).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
     back.press("Enter")
     expect(link, "[cursor-resume-focus]").to_be_focused()
     expect(prefix).to_have_value("team-")
     expect(pager.locator('[aria-current="page"]')).to_have_text("2")
     assert queries[-1] == {"cursor": ["next-member"], "prefix": ["team-"]}
+    region = page.get_by_role("region", name="登録ユーザー", exact=True)
+    expect(link, "[cursor-return-visible]").to_be_in_viewport(ratio=1)
+    assert region.evaluate("el => el.scrollLeft") > 0
+    assert page.evaluate("scrollX") == 0
     capture(page, "cursor-return", "検索条件と次のカーソルを保ち、同じ利用者に復帰")
     link.press("Enter")
     expect(back).to_be_visible()

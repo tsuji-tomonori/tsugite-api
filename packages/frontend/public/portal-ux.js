@@ -142,6 +142,16 @@
       left: table?.scrollLeft || 0, expanded: filters?.open, opened: false};
   }, true);
 
+  // 復帰時に表が狭くなり、以前の横位置では選択したリンクを読めない場合だけ補正する。
+  function restoreTablePosition(table, link, left) {
+    table.scrollLeft = left;
+    const start = table.getBoundingClientRect().left + table.clientLeft;
+    const end = start + table.clientWidth;
+    const rect = link.getBoundingClientRect();
+    if (rect.left < start || rect.width > table.clientWidth) table.scrollLeft += Math.floor(rect.left - start);
+    else if (rect.right > end) table.scrollLeft += Math.ceil(rect.right - end);
+  }
+
   function restoreListRow() {
     const saved = listReturn;
     if (!saved) return;
@@ -177,7 +187,7 @@
       if (!link.isConnected) return;
       const table = link.closest(".result-table");
       link.focus({preventScroll: true});
-      if (table) table.scrollLeft = saved.left;
+      if (table) restoreTablePosition(table, link, saved.left);
       window.scrollBy({top: link.getBoundingClientRect().top - saved.top, behavior: "instant"});
     });
   }

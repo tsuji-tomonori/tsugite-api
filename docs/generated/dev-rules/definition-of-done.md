@@ -1360,7 +1360,7 @@
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L469) |
 | 降順の部署一覧の2ページ目で選択を切り替え、狭幅でも元の表と対象に戻れる。 | — | [test_directory_resume](../../../tests/e2e/browser/test_list_resume.py#L16) |
 | 検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。 | — | [test_cursor_resume](../../../tests/e2e/browser/test_list_resume.py#L97) |
-| 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L140) |
+| 検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。 | — | [test_application_resume](../../../tests/e2e/browser/test_list_resume.py#L148) |
 | 提供者が名前・説明だけを保存しても、掲載状態・承認済みの利用と審査中の申請は変わらない。 | — | [test_name_edit_preserves_listing_and_requests](../../../tests/e2e/browser/test_listing_metadata_edit.py#L14) |
 | 文字を2倍にしても長い商品名・仕様・必須ラベルを末尾まで読める。 | 通常幅の明色表示で文字を二倍にする<br>通常幅の暗色表示で文字を二倍にする<br>狭幅の明色表示で文字を二倍にする<br>狭幅の暗色表示で文字を二倍にする | [test_long_product_labels_with_enlarged_text](../../../tests/e2e/browser/test_long_product_labels.py#L67) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
