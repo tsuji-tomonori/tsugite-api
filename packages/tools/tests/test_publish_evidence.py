@@ -288,3 +288,23 @@ def test_mask_command_checks_publication_directory(tmp_path, monkeypatch):
     log.write_text("Cookie: private\n")
     evidence_mask.main()
     assert log.read_text() == "Cookie: [REDACTED]\n"
+
+
+def test_demo_artifacts_stay_private(tmp_path):
+    """字幕とログは公開前に伏せ、撮影用の画像一式や録画が混じればアップロードを止める。"""
+    import pytest
+
+    from packages.tools.testing.evidence_mask import MASK, mask_tree
+
+    secret = "tsc_" + "c" * 64
+    for name in ("clip.vtt", "clip.srt", "failure.log"):
+        (tmp_path / name).write_text("確認 " + secret)
+    mask_tree(tmp_path)
+    assert all(path.read_text() == "確認 " + MASK for path in tmp_path.iterdir())
+    for name in ("clip.webm", "clip.MP4", "demo-media/1.png"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"raw")
+        with pytest.raises(ValueError, match="デモ撮影素材"):
+            mask_tree(tmp_path)
+        path.unlink()

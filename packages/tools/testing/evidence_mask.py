@@ -64,15 +64,17 @@ def mask_xml(root: ElementTree.Element) -> None:
 
 
 def mask_tree(root: Path) -> None:
-    """成果物のテキストをマスクし、画像などのバイナリを変えない。"""
+    """テキストを伏せ、通常の証跡にデモ素材や未検査の録画が混ざれば公開を止める。"""
     for path in sorted(root.rglob("*")):
+        if path.name == "demo-media" or path.suffix.lower() in {".webm", ".mp4", ".mov", ".mkv"}:
+            raise ValueError("デモ撮影素材は通常の証跡に含められません")
         if not path.is_file():
             continue
         if path.suffix == ".xml":
             tree = ElementTree.parse(path)
             mask_xml(tree.getroot())
             tree.write(path, encoding="utf-8", xml_declaration=True)
-        elif path.suffix in {".md", ".json", ".txt", ".html", ".log"}:
+        elif path.suffix.lower() in {".md", ".json", ".txt", ".html", ".log", ".srt", ".vtt"}:
             source = path.read_text(encoding="utf-8")
             cleaned = mask_text(source)
             if cleaned != source:

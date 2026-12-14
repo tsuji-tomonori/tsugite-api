@@ -4,22 +4,41 @@ import json
 import subprocess
 from functools import cache
 from urllib.parse import urlsplit
+from weakref import WeakSet
 
 import pytest
-from playwright.sync_api import Locator, Page
+from playwright.sync_api import BrowserContext, Locator, Page
 
 from tests.support.portal_server import ROOT
 
+PRIVATE_CONTEXTS: WeakSet[BrowserContext] = WeakSet()
+SENSITIVE = (
+    'input[type="password"], input[autocomplete="one-time-code"], #login-code, '
+    '.auth-qr, .auth-manual, .auth-key, [id^="credential-value-"]'
+)
+
 
 def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str, caption: str) -> None:
+    page = view if isinstance(view, Page) else view.page
+    url = urlsplit(page.url)
+    if page.context in PRIVATE_CONTEXTS or not (
+        url.hostname == "127.0.0.1"
+        or (mode == "reports" and url.scheme == "file")
+        or (
+            page.url == "about:blank"
+            and mode in {"api-docs", "layout", "inputs", "light", "dark", "reports"}
+        )
+    ):
+        return
+    mask = [page.locator(SENSITIVE)]
     folder = ROOT / "artifacts" / "screenshots" / mode
     folder.mkdir(parents=True, exist_ok=True)
 
     path = folder / (name + ".png")
     if isinstance(view, Page):
-        view.screenshot(path=path, animations="disabled", full_page=True)
+        view.screenshot(path=path, mask=mask, animations="disabled", full_page=True)
     else:
-        view.screenshot(path=path, animations="disabled")
+        view.screenshot(path=path, mask=mask, animations="disabled")
     case.user_properties.append(
         ("screenshot", path.relative_to(ROOT / "artifacts").as_posix() + "|" + caption)
     )
@@ -33,11 +52,20 @@ def source_sha() -> str:
 
 def capture_screen(case: pytest.Item, page: Page, role: str, phase: str, name: str) -> None:
     """合成データの業務画面と、撮影条件を同じ名前で保存する。"""
+    if page.context in PRIVATE_CONTEXTS or urlsplit(page.url).hostname != "127.0.0.1":
+        return
     width = (page.viewport_size or {})["width"]
     folder = ROOT / "artifacts/screenshots/journeys"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{role}-{name}-{phase}-{width}.jpg"
-    page.screenshot(path=path, full_page=True, type="jpeg", quality=72, animations="disabled")
+    page.screenshot(
+        path=path,
+        mask=[page.locator(SENSITIVE)],
+        full_page=True,
+        type="jpeg",
+        quality=72,
+        animations="disabled",
+    )
     screen = urlsplit(page.url).fragment.partition("?")[0]
     metadata = {
         "role": role,
