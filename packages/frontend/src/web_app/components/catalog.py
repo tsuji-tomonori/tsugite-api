@@ -84,6 +84,8 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     text=str(size),
                     on_change=action(change_size, screen),
                 )
+                if not inventory and filtered and count and not unavailable:
+                    btn("条件をクリア", clear_search, screen, intent="view")
     if unavailable:
         with t.div(classes="empty catalog-unavailable"):
             with t.div(role="alert"):

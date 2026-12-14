@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "catalog-exact-tag",
+        "絞り込みで商品が見つかると条件を一括解除できない",
+        "packages/frontend/src/web_app/components/catalog.py",
+        "if not inventory and filtered and count and not unavailable:",
+        "if not inventory and filtered and not count and not unavailable:",
+        "tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment[mobile-dark]",
+        "catalog-clear-matches",
+    ),
+    Mutation(
+        "catalog-exact-tag",
         "カタログの条件からタグだけを外す",
         "packages/frontend/src/web_app/actions/catalog.py",
         '    if state["tag"]:\n        params["tag"] = state["tag"]',
@@ -65,6 +74,15 @@ MUTATIONS = (
         "target = path",
         "tests/e2e/browser/test_list_resume.py::test_directory_resume",
         "directory-resume-page",
+    ),
+    Mutation(
+        "list-resume",
+        "組織の詳細を狭幅に変えたとき隠れる一覧のフォーカスを移さない",
+        "packages/frontend/public/portal-ux.js",
+        '  const detailPanel = ".paired-layout > .paired-list";',
+        '  const detailPanel = ".catalog-detail-layout > .paired-list";',
+        "tests/e2e/browser/test_list_resume.py::test_directory_resume",
+        "paired-list-resize-focus",
     ),
     Mutation(
         "list-resume",

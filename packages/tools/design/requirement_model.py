@@ -4492,7 +4492,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 
-- 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
 - 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing.png`　必須条件 `back-link` `browser-back`
@@ -4586,7 +4586,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 カタログのキーワード常時表示、Enter検索、件数切替とスマートフォンの比較表示を検証する。
 - 2026-12-05 AC-10 主要業務の全画面記録とホーム表示時間の実測を加え、名簿の任意の検索条件を形式入力仕様に反映した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
-- 2026-12-06 AC-05 入力の必須条件をPythonから直接取得し、Quintの全評価結果と実画面で照合する。規則変更なし：検証入力の移行のみ。""",
+- 2026-12-06 AC-05 入力の必須条件をPythonから直接取得し、Quintの全評価結果と実画面で照合する。規則変更なし：検証入力の移行のみ。
+- 2026-12-15 AC-11 組織の詳細を狭幅に切り替えるとき、隠れる一覧のフォーカスを戻りリンクに引き継ぎ、同じ行へ復帰できることを実画面で確かめる。規則変更なし：表示とフォーカスのみ。""",
     ),
     RequirementSource(
         path="利用者は、ポータルを開いたとき、ポータルにログインできる.md",
@@ -5890,7 +5891,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_inventory_table_visible_in_short_desktop",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。320px幅、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使い、操作の寸法と間隔を確かめる。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。320px幅、390px幅および高さ572pxの広幅で、条件を閉じた結果表に画面高の70%以上を使い、操作の寸法と間隔を確かめる。広幅の低い画面でもラベル・登録・検索条件の開閉を維持する。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。該当商品がある状態で条件を一括解除し、入力欄とURLに条件が残らず全商品の先頭ページに戻ることを確認する。""",
                     ),
                 ),
             ),
@@ -5924,7 +5925,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop` / `inventory-short-desktop.png`　必須条件 `minimum-wide` `short-desktop`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
-- 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png` / `combined-clear.png`　必須条件 `mobile-dark` `desktop-light`
 
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `filtered.png`
@@ -5942,6 +5943,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-02 規則変更なし：検索結果がある場合も条件を個別に戻さずに済むよう、既存の一括解除を詳細な検索条件に表示し、解除後の入力欄・URL・先頭ページを照合する。
 
 - 2026-12-14 AC-04 規則変更なし：商品を比較する段階で環境ごとの利用条件を読めるようにする。同意と申請、認可や公開範囲は変えない。
 
