@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "evidence-publisher",
+        "誤った承認結果でも申請動画を作る",
+        "tests/support/demo_apply.py",
+        'data["status"], data["environment"]',
+        'code, data["environment"]',
+        "packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result",
+    ),
+    Mutation(
+        "evidence-publisher",
         "録画を一般のCI成果物へ混入させる",
         "packages/tools/testing/evidence_mask.py",
         '".webm", ".mp4",',

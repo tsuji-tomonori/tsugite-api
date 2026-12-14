@@ -71,6 +71,18 @@ def navigate(page: Page, label: str) -> None:
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 
+def inspect_operation(page: Page, operation: str) -> Locator:
+    """申請前の操作を開き、応答仕様だけが読め、実行できないことを確認する。"""
+    expect(page.get_by_role("heading", name="API操作一覧")).to_be_visible()
+    item = page.locator(".doc-operation", has_text=operation)
+    if item.get_attribute("open") is None:
+        item.locator("summary").first.click()
+    expect(item.get_by_role("heading", name="レスポンス")).to_be_visible()
+    expect(item.get_by_text("呼び出しには利用申請の承認が必要です。")).to_be_visible()
+    expect(item.get_by_role("button", name="短期認証で呼び出す")).to_have_count(0)
+    return item
+
+
 def submit_application(page: Page) -> None:
     """利用申請の登録と一覧の読み込みが完了してから結果を調べる。"""
     with page.expect_response(

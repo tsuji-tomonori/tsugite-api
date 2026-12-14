@@ -34,6 +34,7 @@
 .operation-console [hidden] { display: none; }
 .offer-editor, .application-field { border-inline-start: 2px solid var(--line); margin-block: var(--space-p75rem); padding-inline-start: var(--space-1rem); }
 .terms-text { white-space: pre-wrap; }
+.usage-conditions > section { margin-block-start: var(--space-16px); }
 .release-history > summary span { padding-inline-start: var(--space-p5rem); }
 .release-table { margin-block-start: var(--space-1rem); max-height: none; }
 .release-table table { min-width: 44rem; }

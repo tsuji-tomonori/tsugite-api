@@ -1431,10 +1431,23 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-08",
+                r"""第04編の試写では、AC-06の撮影条件を守り、架空のAPIを検索して仕様を確認し、利用申請するまでの5手順を操作ガイドと照合する。申請したAPI・プロジェクト・環境と承認結果が応答と画面で一致した場合だけ、手動審査の「承認待ち」と自動承認の「利用中」を区別して字幕付きMP4を生成する。不一致なら動画も撮影素材も残さない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_apply_demo", "test_apply_recording_rejects_another_result"),
+                        r"""開発工程：隔離した実画面で2経路の操作対象・結果と字幕を照合し、応答の差し替えを拒否して素材を破棄することを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
+- 受入テスト `tests/e2e/browser/test_demo_capture.py::test_apply_demo` / `apply-demo-check.png`
+- 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
@@ -1455,6 +1468,18 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
+
+- 2026-12-15 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、申請の取下げ（REQ-029 AC-03）、環境別の条件（REQ-038 AC-04）、監査一覧（REQ-056 AC-04）、利用申請の試写（REQ-082 AC-08）を含む98要件・269受入条件を照合する。
+
+- 2026-12-14 AC-08 誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用申請の試写を独立して検証する REQ-082 AC-08 を含む98要件・266受入条件を照合する。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、取下げ前に申請対象を区別する REQ-029 AC-03 を含む98要件・268受入条件を照合する。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、環境別の利用条件を事前確認する REQ-038 AC-04 を含む98要件・267受入条件を照合する。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査一覧を読みやすくする REQ-056 AC-04 を含む98要件・266受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用状態を見分ける REQ-038 AC-03 を含む98要件・265受入条件を照合する。
 
@@ -2162,6 +2187,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、申請の取下げ、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性178条件を追跡する。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で利用申請の試写（REQ-082 AC-08）を実装適合性に加え、有限モデル91条件・実装適合性175条件を照合する。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で取下げ前の対象を実装適合性として照合し、有限モデル91条件・実装適合性177条件を追跡する。
+
+- 2026-12-14 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain と test_quality_counterexamples_cover_priority_domains で、表示のみの REQ-038 AC-04 を実装適合性176件に含め、有限状態の対象と混同しない。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で監査一覧の表示を実装適合性として照合し、有限モデル91条件・実装適合性175条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で一覧の利用状態を実装適合性として照合し、有限モデル91条件・実装適合性174条件を追跡する。
 
@@ -2877,6 +2912,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -4101,6 +4138,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-03 規則変更なし：使い方ガイドの赤枠を共通の色・太さ・余白で描き、抜粋と別タブの両方を明暗の組合せで照合する。
 
@@ -4456,6 +4495,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
@@ -5004,8 +5045,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""取り下げを確定する前に、選んだ申請の商品、プロジェクト、日本語名の提供環境、個人申請かプロジェクト申請か、審査が終わることを示す。中止した場合は理由を保持し、確定した場合は対象の申請だけを更新する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_confirmation_distinguishes_target",),
+                        r"""表示のみ：商品・プロジェクト・環境が同じ二つの申請で確認文、取消後の理由の保持、選んだ一行だけの更新を実画面と実際の申請APIで照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -5013,6 +5066,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-03 規則変更なし：誤って別の申請を終了しないよう、確認文に環境と申請対象を示す。取り下げの認可規則とAPIは変えない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -5145,6 +5200,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-01 規則変更なし：公開仕様にあるパスとクエリの入力例を、操作の仕様欄に表示する。取得範囲と呼び出しの権限は変更しない。
@@ -5821,8 +5878,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""公開中の商品の詳細では、個別の条件が設定されている商品について、提供される環境ごとの利用条件を申請前に読める。環境名、承認方法、提供者の案内、利用規約、申請時に入力する項目の必須・任意を区別する。詳細で読んだだけでは規約に同意したことにせず、申請画面で同意する。提供されない環境や入力値の候補はここに表示しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_offer_preview_keeps_comparison",),
+                        r"""表示のみ：合成した公開商品を比較一覧から開き、環境ごとに異なる条件をキーボードで確認する。フォーカスの枠が最初の環境の見出しに重ならないこと、元の検索へ復帰できること、申請に進んだ時点で規約に未同意であることを確認する。幅390pxの暗色と通常幅の明色で実行する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_offer_preview.py::test_catalog_offer_preview_keeps_comparison` / `catalog-offer-preview.png` / `catalog-offer-consent.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_status_is_not_guessed`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
@@ -5846,6 +5915,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：商品を比較する段階で環境ごとの利用条件を読めるようにする。同意と申請、認可や公開範囲は変えない。
 
 - 2026-12-14 AC-03 規則変更なし：既存の利用状態をカタログの各商品に明示し、取得前・失敗・提供一覧を未申請と混同しない。認可と検索対象は変えない。
 
@@ -6872,6 +6943,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：再申請後に新しい順序の最初を示すことを既存の進捗画面試験に追加する。
@@ -7330,6 +7403,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-13 AC-01 規則変更なし：必須欄と規約の不足は修正する欄に示して入力を保持し、連打でも申請が1件だけ登録されることを390pxで検査する。
@@ -7406,8 +7481,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""監査履歴と業務操作履歴に画面下端を超える記録がある場合、検索条件を閉じた最初の画面では、ヘッダーを含む画面高の70%以上に結果表を表示する。狭い画面では表内で横に移動し、見出しと列を対応させる。監査履歴のリクエストID照合は検索条件を閉じたまま入力して実行できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_audit_list_area",),
+                        r"""表示のみ：監査担当で320px・390px幅と高低二種類のPC幅を計測する。明暗で検索条件と保存、狭幅の横移動、既知IDの検索と業務操作履歴の同IDへの遷移を確かめる。高さに余裕がある画面では共通の見出し上の余白を保つ。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
+- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
@@ -7427,6 +7514,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：四つの表示条件で同じ論理名の画像をケースごとに別々に保存し、二つの一覧の画像と全条件の実行を証跡で確認する。
+- 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。見出し上の余白を詰めるのは高さの限られた場合だけとする。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -8289,6 +8379,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

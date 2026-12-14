@@ -39,7 +39,8 @@ def logs_view(scope: str = "personal") -> None:
         t.p("ログを取得できませんでした。")
         btn("再読み込み", load, intent="view")
         return
-    with t.div(classes="list-tools log-tools"):
+    classes = "list-tools log-tools audit-log-tools" if scope == "audit" else "list-tools log-tools"
+    with t.div(classes=classes):
         filters_view(False, scope=scope)
         if ctx["log_rows"]:
             download_button("アクセスログをダウンロード", action(download_logs))

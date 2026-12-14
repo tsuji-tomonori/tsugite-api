@@ -28,8 +28,14 @@
 
 > 実装検証 test_five_action_trace — 表示のみ：2件の呼び出しのうち選んだ1件の記録を照合する。
 
+<!-- AC-04 -->
+監査履歴と業務操作履歴に画面下端を超える記録がある場合、検索条件を閉じた最初の画面では、ヘッダーを含む画面高の70%以上に結果表を表示する。狭い画面では表内で横に移動し、見出しと列を対応させる。監査履歴のリクエストID照合は検索条件を閉じたまま入力して実行できる。
+
+> 実装検証 test_audit_list_area — 表示のみ：監査担当で320px・390px幅と高低二種類のPC幅を計測する。明暗で検索条件と保存、狭幅の横移動、既知IDの検索と業務操作履歴の同IDへの遷移を確かめる。高さに余裕がある画面では共通の見出し上の余白を保つ。
+
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
@@ -53,6 +59,9 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：四つの表示条件で同じ論理名の画像をケースごとに別々に保存し、二つの一覧の画像と全条件の実行を証跡で確認する。
+- 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。見出し上の余白を詰めるのは高さの限られた場合だけとする。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
