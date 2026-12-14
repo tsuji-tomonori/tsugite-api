@@ -7,7 +7,6 @@ from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
 import httpx
-import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
@@ -15,23 +14,18 @@ from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
 
-@pytest.mark.parametrize(
-    ("width", "mode", "suffix"),
-    [
-        pytest.param(
-            390, "light", "", id="mobile-light", marks=pytest.mark.case_detail("390pxの明色表示")
-        ),
-        pytest.param(
-            1440,
-            "dark",
-            "-desktop-dark",
-            id="desktop-dark",
-            marks=pytest.mark.case_detail("通常幅の暗色表示"),
-        ),
-    ],
-)
-def test_migrate_to_new_version(tmp_path, request, width, mode, suffix):
-    """利用者は通知から新版に申請し、承認後は旧版の期限が来ても新版を利用できる。"""
+def test_migrate_to_new_version(tmp_path, request):
+    """利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。"""
+    migrate_to_new_version(tmp_path, request, width=390, mode="light", suffix="")
+
+
+def test_migrate_to_new_version_desktop_dark(tmp_path, request):
+    """利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。"""
+    migrate_to_new_version(tmp_path, request, width=1440, mode="dark", suffix="-desktop-dark")
+
+
+def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
+    """隔離データで利用申請から旧版の終了までを操作し、条件ごとの画像を採取する。"""
     database = tmp_path / "versions.db"
     env = {
         **os.environ,

@@ -5079,7 +5079,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_version_migration_preserves_isolation", "test_migrate_to_new_version"),
+                        (
+                            "test_version_migration_preserves_isolation",
+                            "test_migrate_to_new_version",
+                            "test_migrate_to_new_version_desktop_dark",
+                        ),
                         r"""版別の転送、権限、通知、期限境界と移行導線を照合する。狭幅の明色と通常幅の暗色で通知から申請し、新版の承認後に、終了した旧版と利用可能な新版の応答・版別の呼び出し記録・試用先を確認する。""",
                     ),
                 ),
@@ -5092,7 +5096,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_trace`
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 

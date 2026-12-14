@@ -249,7 +249,7 @@ MUTATIONS = (
         "packages/backend/src/app/core/version_lifecycle.py",
         'return bool(window and now() >= datetime.fromisoformat(window["ends_at"]))',
         "return False",
-        "tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version[mobile-light]",
+        "tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version",
         "migration-old-after-deadline",
     ),
     Mutation(
