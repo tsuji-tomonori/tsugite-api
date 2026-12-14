@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "catalog-current-use",
+        "公開カタログで申請・利用がない商品に状態を表示しない",
+        "packages/frontend/src/web_app/components/catalog.py",
+        '                            t.small("申請なし", classes="muted")',
+        "                            pass",
+        "tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use[mobile-dark]",
+        "catalog-current-use-none",
+    ),
+    Mutation(
         "member-cursor-focus",
         "カーソル式の利用者一覧で次ページの結果へフォーカスを移さない",
         "packages/frontend/src/web_app/actions/members.py",

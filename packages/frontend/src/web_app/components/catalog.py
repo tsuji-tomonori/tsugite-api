@@ -115,6 +115,7 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
             if filtered:
                 btn("条件をクリア", clear_search, screen, intent="view")
         return
+    statuses = ctx.get("catalog_status")
     headings = ["API名", "用途", "更新日", "提供情報"]
     if inventory:
         headings.append("公開状態")
@@ -132,8 +133,13 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                         t.small("サンプルAPI", classes="muted")
                     elif row["environments"] == ["sandbox"]:
                         t.small("検証環境のみ", classes="muted")
-                    for status in sorted(ctx.get("catalog_status", {}).get(row["id"], [])):
-                        t.small(LABEL[status], classes="request-status")
+                    if not inventory and statuses is not None:
+                        active = statuses.get(row["id"], ())
+                        if active:
+                            for status in sorted(active):
+                                t.small(LABEL[status], classes="request-status")
+                        else:
+                            t.small("申請なし", classes="muted")
                     if row.get("tags"):
                         t.small("タグ　" + "、".join(row["tags"]), classes="muted")
                 t.td(description_excerpt(row["summary"]), classes="description")

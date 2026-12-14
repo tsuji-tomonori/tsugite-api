@@ -180,6 +180,28 @@ def test_catalog_displays_matching_product(portal_module: Module, portal: dict[s
     assert choices(control(doc, "select", "filter-env")) == ["", "sandbox", "staging", "production"]
 
 
+def test_catalog_status_is_not_guessed(portal_module: Module, portal: dict[str, Any]) -> None:
+    """状態の取得前と提供一覧には、申請・利用がないという判定を出さない。"""
+    catalog = portal_module("components.catalog")
+    neutral = "申請なし"
+
+    def show(*, inventory: bool = False) -> str:
+        return visible(render(lambda: catalog.catalog_results(portal, inventory=inventory))[1])
+
+    portal.pop("catalog_status", None)
+    assert neutral not in show()
+    portal["catalog_status"] = {}
+    assert neutral in show(), "[catalog-current-use-none]"
+    assert neutral not in show(inventory=True)
+    portal["catalog_status"] = {"s1": {"pending", "approved"}}
+    listing = show()
+    assert "利用中" in listing and "承認待ち" in listing and neutral not in listing
+    assert "利用中" not in show(inventory=True)
+    portal["catalog_load_failed"] = "catalog"
+    unavailable = show()
+    assert "APIカタログを読み込めませんでした" in unavailable and neutral not in unavailable
+
+
 def test_catalog_last_page_shows_count(portal_module: Module, portal: dict[str, Any]) -> None:
     """カタログ末尾のページでは総件数と今回の表示範囲を確認できる。"""
     portal.update(page=2, total=13)
