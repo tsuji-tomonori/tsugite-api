@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、同じ相談の質問位置を保つ REQ-033 AC-05 を含む98要件・263受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証手続きの進捗表示 REQ-025 AC-04 を含む98要件・262受入条件を照合する。
 
 - 2026-12-14 AC-06 規則変更なし：認証値が録画に残らないよう、撮影と公開前の検査を追加する。
@@ -2156,6 +2158,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で相談内の質問位置を実装適合性として照合し、有限モデル91条件・実装適合性172条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で認証手続きの進捗表示を実装適合性として照合し、有限モデル91条件・実装適合性171条件を追跡する。
 
@@ -5294,6 +5298,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""相談履歴から現在の会話の質問を読み直せる。質問を選んでも再送せず、回答が届いた場合は読み直している位置と編集中の入力を保つ。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_chat_conversation_index",),
+                        r"""表示のみ：広幅の左と狭幅の上から同じ会話へ戻り、別の質問に回答が届いてもスクロール、フォーカス、未送信の入力を保つ。履歴選択だけでは送信しない。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 公開操作 `portal/start_chat_api_chat_post` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
@@ -5302,6 +5317,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png` / `credential-reference.png` / `unmatched.png`
 - 受入テスト `tests/e2e/browser/test_chat_role_guidance.py::test_chat_shows_guidance_for_current_role` / `chat-role-consumer.png` / `chat-role-admin.png`
+- 受入テスト `tests/e2e/browser/test_chat_conversation_index.py::test_chat_conversation_index` / `chat-conversation-desktop.png` / `chat-conversation-mobile.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
 - 受入テスト `tests/architecture/model/test_development_rules.py::test_agent_generation_budget`　必須条件 `zero` `exhausted` `residual` `role-limit`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_chat_only_returns_currently_visible_products`
@@ -5313,6 +5329,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-14 AC-05 規則変更なし：チャットの履歴から表示中の質問へ戻り、後続回答を受け取っても操作位置と未送信の入力を保つ。
+
 - 2026-12-12 AC-01 規則変更なし：「いつ営業しているか」が案内範囲外になる不具合を防ぐため、営業日の言い換えと公開商品の絞り込みを検証する。
 
 - 2026-12-11 AC-01 規則変更なし：同じ招待の質問への案内を別々の役割の実画面で確認する。

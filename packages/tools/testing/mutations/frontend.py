@@ -68,6 +68,15 @@ MUTATIONS = (
         "login-progress-current",
     ),
     Mutation(
+        "chat-conversation-index",
+        "次の回答が届いたら過去の質問のフォーカスを失う",
+        "packages/frontend/src/web_app/components/chat_views.py",
+        'refresh(render, path, selected=state.get("selected_turn"))',
+        "refresh(render, path)",
+        "tests/e2e/browser/test_chat_conversation_index.py::test_chat_conversation_index",
+        "chat-index-keeps-position",
+    ),
+    Mutation(
         "credential-timeline",
         "時間軸を入力中に更新せず確定まで以前の時間を表示する",
         "packages/frontend/src/web_app/components/credential_views.py",
