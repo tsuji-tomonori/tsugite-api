@@ -1292,7 +1292,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（144項目）
+### ブラウザーE2E（145項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1326,6 +1326,7 @@
 | 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L18) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
+| 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L108) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
 | 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
 | 商品が遅くてもガイドを選べ、後から結果が届いてもフォーカスを失わない。 | 狭幅の暗色でガイドを先に開ける<br>通常幅の明色で商品を後から挿入する<br>商品取得の失敗を案内してガイドを残す | [test_header_guide_does_not_wait_for_catalog](../../../tests/e2e/browser/test_header_guide_independent.py#L49) |
@@ -1441,7 +1442,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（316項目）
+### 開発ツール（317項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1640,6 +1641,7 @@
 | 生JUnitと要件別証跡のアップロードは、対応するマスキングの成功を要求する。 | — | [test_artifacts_upload_after_masking](../../../packages/tools/tests/test_publish_evidence.py#L222) |
 | 壊れたHTTP証跡やXMLの本文・末尾も伏せ、バイナリと通常の説明を保つ。 | — | [test_mask_mixed_evidence_before_publication](../../../packages/tools/tests/test_publish_evidence.py#L240) |
 | 証跡がまだない場合は終了し、通常ファイルの誤指定は拒否し、出力先のログを伏せる。 | — | [test_mask_command_checks_publication_directory](../../../packages/tools/tests/test_publish_evidence.py#L269) |
+| 字幕とログは公開前に伏せ、撮影用の画像一式や録画が混じればアップロードを止める。 | — | [test_demo_artifacts_stay_private](../../../packages/tools/tests/test_publish_evidence.py#L293) |
 | 無効な演習入力をAWS接続前に拒否する。 | 本番と演習が同じアカウントなら拒否する。<br>予備費込みの見積もりが残予算を超えたら拒否する。<br>承認されていない切り戻しを拒否する。<br>演習用以外のエイリアスを拒否する。 | [test_recovery_drill_rejects_invalid_input_without_aws](../../../packages/tools/tests/test_recovery_drill.py#L60) |
 | 事前確認はAWSの認証先だけを照合し、別アカウントで停止する。 | — | [test_recovery_drill_preflight_and_wrong_account](../../../packages/tools/tests/test_recovery_drill.py#L69) |
 | 隔離先で確認したエイリアスの更新番号を指定し、更新後の版を読み戻す。 | — | [test_recovery_drill_rolls_back_only_the_compared_alias](../../../packages/tools/tests/test_recovery_drill.py#L83) |

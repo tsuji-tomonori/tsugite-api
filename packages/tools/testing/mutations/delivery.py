@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "evidence-publisher",
+        "録画を一般のCI成果物へ混入させる",
+        "packages/tools/testing/evidence_mask.py",
+        '".webm", ".mp4",',
+        '".mp4",',
+        "packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private",
+    ),
+    Mutation(
         "coverage-pr-lookup",
         "GitHubの成功絞り込みで同じ先端の成功した検証が一覧から落ちる",
         "packages/tools/ci/check_coverage.py",
