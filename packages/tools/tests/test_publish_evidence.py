@@ -308,3 +308,26 @@ def test_demo_artifacts_stay_private(tmp_path):
         with pytest.raises(ValueError, match="デモ撮影素材"):
             mask_tree(tmp_path)
         path.unlink()
+
+
+def test_apply_recording_rejects_another_result():
+    """申請結果を差し替えても別の環境や承認結果を動画用の正解として受理しない。"""
+    import pytest
+
+    from tests.support.demo_apply import DENIED, check_response
+
+    row = {"status": "pending", "environment": "sandbox", "project": "finance", "asset_id": "stock"}
+    path = "/api/apis/stock"
+    assert check_response(row, path, False) == "承認待ち"
+    for key, value in (
+        ("status", "approved"),
+        ("environment", "production"),
+        ("project", "other"),
+        ("asset_id", "other"),
+    ):
+        with pytest.raises(ValueError, match=DENIED):
+            check_response({**row, key: value}, path, False)
+    auto = {**row, "environment": "production", "status": "approved"}
+    assert check_response(auto, path, True) == "利用中"
+    with pytest.raises(ValueError, match=DENIED):
+        check_response({**auto, "status": "pending"}, path, True)

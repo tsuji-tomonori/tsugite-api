@@ -128,3 +128,53 @@ def test_demo_capture(browser, request, tmp_path, monkeypatch, capfd):
         capture_image(
             request.node, "reports", report.locator("main"), "demo-check", "デモ撮影の検証結果"
         )
+
+
+def test_apply_demo(browser, request, tmp_path, monkeypatch):
+    """ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。"""
+    from tests.support import demo_apply
+
+    for mode, method, outcome in (
+        ("manual", "キーワード", "検証 · 承認待ち"),
+        ("auto", "タグ", "本番 · 利用中"),
+    ):
+        base = tmp_path / mode
+        base.mkdir()
+        captions = demo_apply.record(browser, base, mode == "auto")
+        output = base / "demo-media"
+        assert len(captions) == len(list(output.glob("*.png"))) == 6
+        assert method in captions[0]
+        assert outcome in captions[-1]
+        assert (output / "captions.txt").read_text().splitlines() == [
+            "APIカタログ",
+            "APIの詳細",
+            "APIの詳細",
+            "利用申請",
+            "利用申請",
+            "自分の申請",
+        ]
+    original = demo_apply.check_response
+    observed = []
+
+    def wrong_result(data, path, automatic):
+        observed.append(data["status"])
+        return original({**data, "status": "approved"}, path, automatic)
+
+    monkeypatch.setattr(demo_apply, "check_response", wrong_result)
+    denied = tmp_path / "denied"
+    denied.mkdir()
+    with pytest.raises(ValueError, match=DENIED):
+        demo_apply.record(browser, denied, False)
+    assert observed == ["pending"]
+    assert not list(denied.iterdir())
+    with browser.new_context(offline=True) as context:
+        report = context.new_page()
+        report.set_content(
+            '<main lang="ja" style="width:480px;padding:24px;font:18px/1.7 sans-serif">'
+            "<h1>第04編　利用申請の撮影検査</h1>"
+            "<p>キーワード検索：検証で承認待ち</p><p>タグ検索：本番で利用中</p>"
+            "<p>結果差し替え時の素材：0件</p></main>"
+        )
+        capture_image(
+            request.node, "reports", report.locator("main"), "apply-demo-check", "利用申請の撮影検査"
+        )
