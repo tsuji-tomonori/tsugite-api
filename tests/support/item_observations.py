@@ -11,6 +11,8 @@ from weakref import WeakKeyDictionary
 
 import pytest
 
+STEP_OBSERVER = pytest.StashKey()
+
 
 @cache
 def acceptance_cases(root: Path) -> set[str]:
@@ -203,6 +205,8 @@ def pytest_runtest_call(item):
         if offset in checks:
             expression, operands = checks[offset]
             observed[expression, numeric_operands(operands, local)] += 1
+            if observer := item.stash.get(STEP_OBSERVER, None):
+                observer(sys._getframe(1), expression)
         if offset in reads:
             expression, names = reads[offset]
             for name in names:

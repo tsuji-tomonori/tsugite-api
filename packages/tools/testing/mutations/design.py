@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "obligation-trace",
+        "別のコミットの検査結果を受け入れる",
+        "packages/tools/design/obligation_trace.py",
+        "if item.commit != commit or not commit:",
+        "if not commit:",
+        "packages/tools/tests/test_obligation_trace.py::test_trace_rejects_missing_checks_and_foreign_results",
+    ),
+    Mutation(
         "skill-comparison",
         "回答の根拠が違っても正解にする",
         "packages/tools/testing/skill_comparison.py",
