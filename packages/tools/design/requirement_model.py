@@ -5488,7 +5488,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_owner_sees_counts_for_edit",
                             "test_provider_reviews_impact_before_saving",
                         ),
-                        r"""表示のみ：提供者の商品詳細の件数を確認する。広い画面と狭い画面で保存を取り消し、配置、入力、プレビュー、フォーカス、公開版と申請を照合する。""",
+                        r"""表示のみ：提供者の商品詳細の件数を確認する。広い画面と狭い画面で保存を取り消し、配置、入力、プレビュー、フォーカス、公開版と申請を照合する。保存に失敗しても入力とフォーカスを保ち、再送の応答待ちは再操作できず、更新が一度だけ確定することを確認する。""",
                     ),
                 ),
             ),
@@ -5496,13 +5496,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png` / `editor-keep-1440.png` / `editor-keep-390.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png` / `editor-keep-1440.png` / `editor-keep-390.png` / `editor-save-retry.png` / `editor-save-busy.png`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_catalog_tags.py::test_owner_sees_counts_for_edit`""",
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
 
+- 2026-12-14 AC-03 規則変更なし：仕様変更の保存を一度失敗させ、入力保持・明示的な再試行と応答待ちの連打防止により、更新が一度だけ確定することを確認する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-03 規則変更なし：編集中の説明と保存前の確認は、画面幅に応じてナビの表示が切り替わった後に同じ描画状態で配置を測る。
 - 2026-12-12 AC-03 表示のみ：編集欄と説明プレビュー、影響の確認操作と結果を広い画面では横、狭い画面では縦に並べる。取消時に入力とフォーカスを保持する。
@@ -6896,6 +6897,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 AC-01 規則変更なし：保存が失敗した時点では版・掲載・利用権を変更せず、同じ内容の再送で一度だけ更新することを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-03 規則変更なし：編集中の説明と保存前の確認は、画面幅に応じてナビの表示が切り替わった後に同じ描画状態で配置を測る。
 - 2026-12-12 AC-03 規則変更なし：環境別の終了件数と仕様差分を表示する位置を画面幅に合わせ、同じ取消・保存の条件を検証する。

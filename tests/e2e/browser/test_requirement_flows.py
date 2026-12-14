@@ -1002,7 +1002,7 @@ def test_compact_task_board(portal_session: PortalSession) -> None:
 
 
 def test_provider_reviews_impact_before_saving(portal_session: PortalSession) -> None:
-    """提供者は各画面幅で編集中の説明と保存の影響を確認し、取消で入力と公開状態を保てる。"""
+    """提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。"""
     from yaml import safe_load
 
     from tests.support.catalog_journey import open_guide_action
@@ -1140,14 +1140,75 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
             page, f"editor-keep-{width}", f"{width}px幅で保存を取り消し、入力と確認を保持した編集画面"
         )
 
+    held: list[Route] = []
+    endpoint = re.compile(re.escape(str(api.base_url).rstrip("/") + url) + r"(?:\?.*)?$")
+
+    failed_payloads: list[object] = []
+    failure_text = "保存できませんでした。時間をおいて再度お試しください。"
+
+    def fail_before_write(pending: Route) -> None:
+        if pending.request.method == "PUT":
+            failed_payloads.append(pending.request.post_data_json)
+            pending.fulfill(status=503, json={"detail": failure_text})
+        else:
+            pending.continue_()
+
+    editor_hash = page.evaluate("location.hash")
+    page.route(endpoint, fail_before_write)
     page.once("dialog", lambda dialog: dialog.accept())
-    with page.expect_event("dialog"):
+    try:
+        with page.expect_response(
+            lambda response: (
+                endpoint.fullmatch(response.url) is not None and response.request.method == "PUT"
+            )
+        ) as rejected:
+            save.press("Enter")
+        assert rejected.value.status == 503
+        expect(page.get_by_role("alert")).to_have_text(failure_text)
+        expect(save).to_be_enabled()
+        expect(save).not_to_have_attribute("aria-busy", "true")
+        expect(save).to_be_focused()
+        assert page.evaluate("location.hash") == editor_hash
+        expect(description).to_have_value(draft_description)
+        expect(release_note).to_have_value("在庫番号を必須化")
+        assert safe_load(definition.input_value()) == update, "[listing-error-keeps-input]"
+        assert len(writes) == len(failed_payloads) == 1 and stored() == initial
+        assert statuses() == before
+        capture(page, "editor-save-retry", "保存の失敗を表示し、同じ入力で再試行できる画面")
+    finally:
+        page.unroute(endpoint, fail_before_write)
+
+    def hold_first_save(pending: Route) -> None:
+        if pending.request.method == "PUT" and not held:
+            held.append(pending)
+        else:
+            pending.continue_()
+
+    page.route(endpoint, hold_first_save)
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_request(
+        lambda req: endpoint.fullmatch(req.url) is not None and req.method == "PUT"
+    ):
         save.click()
+    try:
+        expect(save, "[listing-save-disabled] 更新の応答待ちには同じ保存を操作できない").to_be_disabled()
+        expect(save).to_have_attribute("aria-busy", "true")
+        assert len(held) == 1 and len(writes) == 2
+        assert held[0].request.post_data_json == failed_payloads[0]
+        target = save.bounding_box()
+        assert target is not None
+        page.mouse.dblclick(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2)
+        assert len(writes) == 2 and stored() == initial
+        capture(page, "editor-save-busy", "応答待ちに保存を押し直しても送信が増えない画面")
+    finally:
+        if held:
+            held[0].continue_()
+        page.unroute(endpoint, hold_first_save)
     expect(
         page.get_by_text("下書きを保存しました。仕様を確認して公開してください。", exact=True)
     ).to_be_visible()
     saved = stored()
-    assert len(writes) == 1
+    assert len(writes) == 2
     assert not saved["published"] and saved["revision"] > initial["revision"]
     assert saved["spec"] == update and saved["summary"] == draft_description
     assert saved["access_counts"] == {}

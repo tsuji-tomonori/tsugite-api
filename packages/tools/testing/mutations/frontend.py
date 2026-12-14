@@ -679,6 +679,15 @@ MUTATIONS = (
         "listing-cancel-restores-focus",
     ),
     Mutation(
+        "listing-save-busy",
+        "商品編集の応答待ちにも保存操作を有効にする",
+        "packages/frontend/src/web_app/runtime/portal_ui.py",
+        "trigger.disabled = True",
+        "trigger.disabled = False",
+        "tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving",
+        "listing-save-disabled",
+    ),
+    Mutation(
         "manual-e2e",
         "新規登録を中止したときに絞り込みのない提供一覧へ戻す",
         "packages/frontend/src/web_app/components/listing_editor.py",
