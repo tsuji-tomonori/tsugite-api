@@ -4101,8 +4101,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_busy_icon_follows_button_color",
                             "test_portal_palette_separates_operation_states_light",
                             "test_portal_palette_separates_operation_states_dark",
+                            "test_close_result_banner_keeps_draft",
                         ),
-                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。""",
+                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。認証前後の成功・エラーの案内と閉じるボタンも明暗で観測する。""",
                     ),
                 ),
             ),
@@ -4126,7 +4127,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light` / `theme-contract-light.png`
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark` / `theme-contract-dark.png`
 
+- 受入テスト `tests/e2e/browser/test_portal.py::test_close_result_banner_keeps_draft` / `notice-light-status.png` / `notice-light-alert.png` / `notice-dark-status.png` / `notice-dark-alert.png`
+
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：認証前後の成功・エラーの案内と閉じるボタンについて、明暗別の文字コントラストと役割を実画面で照合する。
 
 - 2026-12-12 AC-01 規則変更なし：記事を再描画せずに開く見本の表示版も切り替わることを確認する。
 
@@ -5497,6 +5502,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_portal.py::test_close_result_banner_keeps_draft` / `close-current-result.png`
 
 ### 変更履歴
+
+- 2026-12-14 AC-01 規則変更なし：成功とエラーを実画面の明暗両テーマで確認し、閉じたときの入力保持と次の操作を照合する。
 
 - 2026-12-12 AC-01 規則変更なし：共通バナーをキーボードで閉じた直後、入力済みの値を保持して主見出しにフォーカスを移すことを確認する。
 - 2026-12-11 AC-01 規則変更なし：認証前の入力とプロフィールの入力を使い、クリック・キーボードで結果だけを閉じて次の操作を続けられることを実画面で確認する。
