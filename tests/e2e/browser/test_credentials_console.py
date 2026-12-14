@@ -7,8 +7,9 @@ from pathlib import Path
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Route, expect, sync_playwright
 
+from tests.e2e.browser.test_theme_contract import contrast
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
@@ -192,4 +193,122 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 401,
                 403,
             )
+        browser.close()
+
+
+def test_filter_credentials_by_project(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。"""
+    filter_credentials_by_project(tmp_path, request, width=390, mode="dark")
+
+
+def test_filter_credentials_by_project_desktop_light(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
+    """通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。"""
+    filter_credentials_by_project(tmp_path, request, width=1440, mode="light")
+
+
+def test_filter_credentials_by_project_mobile_light(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
+    """390pxの明色でも失効状態と許可操作を横移動なしで読める。"""
+    filter_credentials_by_project(tmp_path, request, width=390, mode="light")
+
+
+def test_filter_credentials_by_project_desktop_dark(
+    tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
+    """通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。"""
+    filter_credentials_by_project(tmp_path, request, width=1440, mode="dark")
+
+
+def filter_credentials_by_project(
+    tmp_path: Path, request: pytest.FixtureRequest, *, width: int, mode: str
+) -> None:
+    """絞り込み前後で認証方式と失効状態を保ち、選択したプロジェクトの行だけを表示する。"""
+    # 既存の読み取りAPIの合成応答を使い、認証情報の発行・失効は行わない。
+    base = {
+        "creator": "consumer",
+        "api_ids": [],
+        "ttl_minutes": 60,
+        "refresh_minutes": 45,
+        "kind": "personal",
+        "revoked": False,
+    }
+    keys = [
+        dict(base, id="demo-finance-key", name="財務照会", project="finance", mode="bearer"),
+        dict(
+            base,
+            id="demo-research-key",
+            name="調査用アプリ",
+            project="research",
+            mode="app",
+            revoked=True,
+            kind="shared",
+        ),
+    ]
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "filter.db")}
+    with serve_portal(env) as demo_url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        page = browser.new_page(viewport={"width": width, "height": 900})
+        page.add_init_script(f"localStorage.setItem('visual-mode', '{mode}')")
+        requests: list[str] = []
+
+        def keys_for_demo(route: Route) -> None:
+            requests.append(route.request.method)
+            route.fulfill(json=keys)
+
+        page.route(demo_url + "/api/keys", keys_for_demo)
+        with browser_evidence(request.node, "credential-project", page, page) as capture:
+            page.goto(demo_url)
+            page.get_by_role("button", name="利用チーム", exact=True).click()
+            navigate(page, "APIキー")
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
+            directory = page.get_by_role("table", name="APIキー一覧")
+            finance = directory.get_by_role("row").filter(has_text="財務照会")
+            research = directory.get_by_role("row").filter(has_text="調査用アプリ")
+            expect(finance).to_be_visible()
+            expect(research).to_be_visible()
+            selector = page.get_by_label("表示するプロジェクト")
+            status = page.locator("#credential-directory-count")
+            expect(status).to_have_text("2件を表示（全2件）")
+            capture(page, f"credentials-project-all-{width}-{mode}", "プロジェクト絞り込み前に2件を表示")
+            before_filter = tuple(requests)
+            assert set(before_filter) == {"GET"}
+            selector.focus()
+            selector.select_option("research")
+            expect(status).to_have_text("1件を表示（全2件）")
+            assert finance.count() == 0, "[credential-project-only]"
+            expect(research).to_be_visible()
+            expect(research.get_by_text("アプリ（ユーザー委任）", exact=True)).to_be_visible()
+            revoked = research.get_by_text("失効済み", exact=True)
+            expect(revoked).to_be_visible()
+            value = contrast(revoked)
+            assert value >= 4.5, (
+                f"[credential-directory-contrast] 失効状態の文字コントラスト {value:.2f}対1"
+            )
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if width == 390:
+                region = page.get_by_role("region", name="APIキー一覧")
+                client, content = region.evaluate("el => [el.clientWidth, el.scrollWidth]")
+                assert content <= client + 1, (
+                    f"[credential-directory-width] 表を横に動かさず対象APIと状態を確認できる ({content}/{client}px)"
+                )
+                expect(research.get_by_text("対象API・許可操作", exact=True)).to_be_visible()
+                expect(research.get_by_text("利用を承認されたすべてのAPI", exact=True)).to_be_visible()
+            else:
+                expect(directory.get_by_role("columnheader", name="状態・期限")).to_be_visible()
+            expect(research.get_by_role("button", name="APIキーを失効")).to_have_count(0)
+            expect(research.get_by_text("操作なし", exact=True)).to_be_visible()
+            expect(selector).to_be_focused()
+            capture(
+                page,
+                f"credentials-project-selected-{width}-{mode}",
+                "対象プロジェクトに絞り、失効済みの認証情報を確認",
+            )
+            selector.select_option("")
+            expect(finance).to_be_visible()
+            expect(research).to_be_visible()
+            expect(status).to_have_text("2件を表示（全2件）")
+            assert tuple(requests) == before_filter
         browser.close()

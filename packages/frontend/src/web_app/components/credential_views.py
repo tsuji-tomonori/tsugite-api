@@ -482,7 +482,6 @@ def credentials_view(
                     )
             t.p("この表示を閉じる前に、必要な値を保管してください。")
             btn("秘密の表示を閉じる", clear, intent="view")
-    named = dict(projects)
     rows = ctx.get("keys", [])
     t.p(
         "新しく発行したAPIキーは失効まで使えます。呼び出しには有効期限のあるアクセストークンを使い、期限に合わせて再取得してください。"
@@ -496,7 +495,47 @@ def credentials_view(
         t.p("表示できるAPIキーはありません。", classes="empty")
         return
     directory = ctx["workspace"]
+    named = {unit["id"]: unit["name"] for unit in directory.get("units", [])}
+    named.update(projects)
     names = {a["id"]: a["name"] for a in ctx.get("key_assets", [])}
+    visible_projects = {row["project"] for row in rows}
+    filter_owner, selection = ctx.get("credential_project_filter", (None, ""))
+    if filter_owner != owner or selection not in visible_projects or len(visible_projects) < 2:
+        selection = ""
+
+    def filter_project(event: Any) -> None:
+        current = str(event.target.value)
+        ctx["credential_project_filter"] = (owner, current)
+        count = 0
+        for record in document.getElementById("credential-directory-body").rows:
+            record.hidden = bool(current and record.dataset.credentialProject != current)
+            count += not record.hidden
+        document.getElementById(
+            "credential-directory-count"
+        ).textContent = f"{count}件を表示（全{len(rows)}件）"
+
+    if len(visible_projects) > 1:
+        with t.div(classes="list-tools"):
+            with t.label(classes="field"):
+                t.span("表示するプロジェクト")
+                with t.select(
+                    id="credential-project-filter",
+                    classes="form-select",
+                    aria_label="表示するプロジェクト",
+                    required=input_rule("credential-project-filter"),
+                    on_change=filter_project,
+                ):
+                    t.option("すべてのプロジェクト", value="", selected=not selection)
+                    for project in sorted(visible_projects, key=lambda p: (named.get(p, p), p)):
+                        t.option(
+                            named.get(project, project), value=project, selected=project == selection
+                        )
+            count = sum(not selection or row["project"] == selection for row in rows)
+            t.p(
+                f"{count}件を表示（全{len(rows)}件）",
+                id="credential-directory-count",
+                role="status",
+            )
 
     async def obtain(row: dict[str, Any]) -> None:
         result = await access_api.token(row["id"])
@@ -518,13 +557,21 @@ def credentials_view(
 
     users = {u["subject"]: person_label(u) for u in directory.get("users", [])}
     with result_table(
-        "APIキー一覧", ("名前", "認証方式・所有者", "状態・期限", "対象API・許可操作", "操作")
+        "APIキー一覧",
+        ("名前", "認証方式・所有者", "状態・期限", "対象API・許可操作", "操作"),
+        body_id="credential-directory-body",
+        credential_cards=True,
     ):
         for row in rows:
             mode = row.get("mode") or "legacy"
-            with t.tr():
-                t.th(row["name"], scope="row")
-                with t.td():
+            with t.tr(
+                role="row",
+                data_credential_project=row["project"],
+                hidden=bool(selection and row["project"] != selection),
+            ):
+                t.th(row["name"], scope="row", role="rowheader")
+                with t.td(role="cell"):
+                    t.span("認証方式・所有者", classes="credential-column-label", aria_hidden="true")
                     t.p(MODES.get(mode, "固定キー（旧方式）"))
                     t.p(
                         named.get(row["project"], row["project"])
@@ -535,7 +582,8 @@ def credentials_view(
                         t.p("利用者　" + "、".join(users.get(s, s) for s in row["users"]))
                     if mode in ("system", "app"):
                         t.small("クライアントID　" + (row.get("client_id") or row["id"]), classes="mono")
-                with t.td():
+                with t.td(role="cell"):
+                    t.span("状態・期限", classes="credential-column-label", aria_hidden="true")
                     t.strong("失効済み" if row["revoked"] else "有効")
                     if mode == "legacy":
                         t.p("発行から最長60分（更新不可）")
@@ -544,7 +592,8 @@ def credentials_view(
                         t.p(
                             f"トークン有効期限 {row['ttl_minutes']}分　更新開始 {row['refresh_minutes']}分後"
                         )
-                with t.td():
+                with t.td(role="cell"):
+                    t.span("対象API・許可操作", classes="credential-column-label", aria_hidden="true")
                     operations = row.get("operations", {})
                     if not row["api_ids"]:
                         t.p("利用を承認されたすべてのAPI")
@@ -565,14 +614,17 @@ def credentials_view(
                             else "失効前の設定です。現在は実行できません。",
                             classes="muted",
                         )
-                with t.td():
+                with t.td(role="cell"):
+                    t.span("操作", classes="credential-column-label", aria_hidden="true")
                     manager = (
                         directory["admin"]
                         or row["creator"] == owner
                         or row["kind"] == "shared"
                         and row["project"] in directory["leads"]
                     )
-                    if not row["revoked"]:
+                    if row["revoked"]:
+                        t.small("操作なし", classes="muted")
+                    else:
                         with t.details():
                             if mode == "legacy":
                                 t.summary("外部からの呼び出し方")

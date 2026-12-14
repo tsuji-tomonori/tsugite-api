@@ -22,11 +22,21 @@
 
 > 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。
 
+<!-- AC-03 -->
+認証情報が複数プロジェクトにある場合、取得済みの一覧をプロジェクトで絞り、表示件数と全件数を確認できる。絞り込みと解除で追加取得や更新は行わず、再表示時の選択は同じ利用者に限る。狭い画面では認証情報を縦に並べ、横方向に移動せずに状態と対象APIを確認できる。明暗どちらでも失効表示の文字コントラストを4.5対1以上にする。
+
+> 実装検証 test_filter_credentials_by_project test_filter_credentials_by_project_desktop_light test_filter_credentials_by_project_mobile_light test_filter_credentials_by_project_desktop_dark test_key_directory_restores_only_the_current_users_filter — 表示のみ：選択したプロジェクトと件数を2幅・2テーマで確認する。既知の取得済み一覧に対する絞り込みと解除だけで通信しないことと、再描画時に別人の選択を適用しないことを確認する。
+
 ### 受入テスト
 
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project` / `credentials-project-selected-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_light` / `credentials-project-selected-1440-light.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_mobile_light` / `credentials-project-selected-390-light.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_dark` / `credentials-project-selected-1440-dark.png`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_restores_only_the_current_users_filter`
 
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `keys.png`
@@ -41,6 +51,7 @@
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-14 AC-03：表示済みの認証情報の絞り込み・表示件数と狭幅・明暗の表示を独立した受入条件として追加した。認可・有効期限・操作権限は変えない。
 - 2026-12-13 AC-02 規則変更なし：test_key_directory_explains_each_method で認証情報の状態と利用範囲を分け、全API対象でも個別の操作制限を見落とさないようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。

@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証情報の絞り込み REQ-018 AC-03 を含む98要件・264受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、同じ相談の質問位置を保つ REQ-033 AC-05 を含む98要件・263受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証手続きの進捗表示 REQ-025 AC-04 を含む98要件・262受入条件を照合する。
@@ -2158,6 +2160,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で認証情報の絞り込みを実装適合性として照合し、有限モデル91条件・実装適合性173条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で相談内の質問位置を実装適合性として照合し、有限モデル91条件・実装適合性172条件を追跡する。
 
@@ -3239,6 +3243,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-01 規則変更なし：test_person_operation_console で、390pxの縦並びから対象APIと許可操作を横移動なしで読むことを実測する。本人とアプリの許可、転送の可否と失効の判定は維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-01 規則変更なし：test_person_operation_console で本人とアプリの許可範囲を区別し、通常幅と390pxで設定済みの操作と失効前後の表示を確認する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -3650,10 +3656,32 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""認証情報が複数プロジェクトにある場合、取得済みの一覧をプロジェクトで絞り、表示件数と全件数を確認できる。絞り込みと解除で追加取得や更新は行わず、再表示時の選択は同じ利用者に限る。狭い画面では認証情報を縦に並べ、横方向に移動せずに状態と対象APIを確認できる。明暗どちらでも失効表示の文字コントラストを4.5対1以上にする。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_filter_credentials_by_project",
+                            "test_filter_credentials_by_project_desktop_light",
+                            "test_filter_credentials_by_project_mobile_light",
+                            "test_filter_credentials_by_project_desktop_dark",
+                            "test_key_directory_restores_only_the_current_users_filter",
+                        ),
+                        r"""表示のみ：選択したプロジェクトと件数を2幅・2テーマで確認する。既知の取得済み一覧に対する絞り込みと解除だけで通信しないことと、再描画時に別人の選択を適用しないことを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project` / `credentials-project-selected-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_light` / `credentials-project-selected-1440-light.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_mobile_light` / `credentials-project-selected-390-light.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_dark` / `credentials-project-selected-1440-dark.png`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_restores_only_the_current_users_filter`
 
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `keys.png`
@@ -3665,6 +3693,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-14 AC-03：表示済みの認証情報の絞り込み・表示件数と狭幅・明暗の表示を独立した受入条件として追加した。認可・有効期限・操作権限は変えない。
 - 2026-12-13 AC-02 規則変更なし：test_key_directory_explains_each_method で認証情報の状態と利用範囲を分け、全API対象でも個別の操作制限を見落とさないようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。
@@ -4412,6 +4441,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-01 規則変更なし：test_catalog_search_width_after_filter で320pxと390pxの検索入力・検索ボタン・条件を開く操作が各44px以上であり、表の表示面積も保つことを確認する。
@@ -6734,6 +6765,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""本人を識別できない共有キーで個別の制限を回避する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-01 規則変更なし：test_person_operation_console で、提供者の操作指定と本人の権限を照合する既存試験を維持し、390pxではアプリの設定を横移動なしで確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-01 規則変更なし：test_person_operation_console で本人の操作権限をすべて外した後も、アプリの設定は一覧で別に確認できることを検証する。
