@@ -890,7 +890,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（353項目）
+### フロントエンド（354項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1076,6 +1076,7 @@
 | 有効期間を短くすると更新開始を指定できる上限も同じ期間までに短くなる。 | — | [test_change_expiry_updates_refresh_bounds](../../../packages/frontend/tests/test_required_people_credentials.py#L648) |
 | 共有キーの一覧で利用状態と対象APIを確認し、有効な間は呼び出し方を参照できる。 | 有効な共有キーにプロジェクト全体の呼び出し方を表示する<br>失効済みの共有キーを一覧で識別できる | [test_shared_legacy_key_status_and_usage](../../../packages/frontend/tests/test_required_people_credentials.py#L709) |
 | シークレット更新を取りやめた場合は既存のクライアント資格の更新を要求しない。 | — | [test_cancel_application_secret_rotation](../../../packages/frontend/tests/test_required_people_credentials.py#L729) |
+| 再描画では本人の選択を保ち、別の利用者の条件や存在しないプロジェクトは引き継がない。 | — | [test_key_directory_restores_only_the_current_users_filter](../../../packages/frontend/tests/test_required_people_credentials.py#L752) |
 | 受信者は通知の件名と本文を確認し、未読の通知だけを既読にできる。 | — | [test_recipient_reads_notice](../../../packages/frontend/tests/test_required_people_governance.py#L22) |
 | 通知送信フォームは送信者の役割に合う宛先と件名・本文の入力欄を表示する。 | 管理者は全体または指定した所属先を選べる<br>提供者は申請元を宛先に選べる | [test_sender_audiences](../../../packages/frontend/tests/test_required_people_governance.py#L67) |
 | 利用上限の表には対象API・環境・プロジェクトと通知のみか停止つきかを表示する。 | — | [test_alert_rule_table](../../../packages/frontend/tests/test_required_people_governance.py#L78) |
@@ -1292,7 +1293,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（147項目）
+### ブラウザーE2E（151項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1325,7 +1326,11 @@
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
-| ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L18) |
+| ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L19) |
+| 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L199) |
+| 通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。 | — | [test_filter_credentials_by_project_desktop_light](../../../tests/e2e/browser/test_credentials_console.py#L204) |
+| 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L211) |
+| 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L218) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L108) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |

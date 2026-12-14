@@ -747,3 +747,32 @@ def test_cancel_application_secret_rotation(
     render(views.keys_view)
     buttons.click("シークレットを更新")
     rotate.assert_not_awaited()
+
+
+def test_key_directory_restores_only_the_current_users_filter(portal_module: Module) -> None:
+    """再描画では本人の選択を保ち、別の利用者の条件や存在しないプロジェクトは引き継がない。"""
+    keys = portal_module("components.keys")
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx.update(
+        me=member(admin=True),
+        workspace=workspace(
+            [unit("stock", "在庫管理", "project"), unit("sales", "営業企画", "project")],
+            admin=True,
+        ),
+        keys=[issued("bearer"), dict(issued("app"), project="sales")],
+        credential_project_filter=("operator", "sales"),
+    )
+
+    def visible_key_names() -> list[str]:
+        dom = render(keys.keys_view)[1]
+        return [
+            content(row.getElementsByTagName("th")[0])
+            for row in dom.getElementsByTagName("tbody")[0].getElementsByTagName("tr")
+            if not row.hasAttribute("hidden")
+        ]
+
+    assert visible_key_names() == ["棚卸-app"]
+    ui.ctx["credential_project_filter"] = ("another-user", "sales")
+    assert visible_key_names() == ["棚卸-bearer", "棚卸-app"]
+    ui.ctx["credential_project_filter"] = ("operator", "missing")
+    assert visible_key_names() == ["棚卸-bearer", "棚卸-app"]

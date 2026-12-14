@@ -30,11 +30,14 @@ def result_table(
     *,
     body_id: str | None = None,
     comparison: bool = False,
+    credential_cards: bool = False,
     sort_first: tuple[bool, Callable[[Any], None]] | None = None,
 ) -> Iterator[None]:
     """一覧の見出しと表を描画し、比較表ではスクロールの案内を添える。"""
     classes = "resource-table result-table"
     attrs = {}
+    if credential_cards:
+        classes += " credential-directory"
     if comparison:
         classes += " catalog-comparison"
         attrs["aria_describedby"] = "catalog-comparison-help"
@@ -45,8 +48,11 @@ def result_table(
                 id="catalog-comparison-help",
                 hidden=True,
             )
-        with t.table(aria_label=label):
-            with t.thead(), t.tr():
+        with t.table(aria_label=label, **({"role": "table"} if credential_cards else {})):
+            group_role = {"role": "rowgroup"} if credential_cards else {}
+            row_role = {"role": "row"} if credential_cards else {}
+            header_role = {"role": "columnheader"} if credential_cards else {}
+            with t.thead(**group_role), t.tr(**row_role):
                 for index, heading in enumerate(headings):
                     if index == 0 and sort_first:
                         descending, change = sort_first
@@ -58,8 +64,8 @@ def result_table(
                                 on_click=change,
                             )
                     else:
-                        t.th(heading, scope="col")
-            with t.tbody(**({"id": body_id} if body_id else {})):
+                        t.th(heading, scope="col", **header_role)
+            with t.tbody(**group_role, **({"id": body_id} if body_id else {})):
                 yield
 
 
