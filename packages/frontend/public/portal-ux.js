@@ -97,7 +97,7 @@
   });
   // 比較列を隠す境界を越えたとき、選択中のリンクだけを可視の戻り先に引き継ぐ。
   const detailNarrow = window.matchMedia("(width < 1100px)");
-  const detailPanel = ".catalog-detail-layout > .paired-list";
+  const detailPanel = ".paired-layout > .paired-list";
   let panelFocus;
   document.addEventListener("focusin", event => {
     panelFocus = event.target.closest?.(detailPanel) ? event.target : undefined;
