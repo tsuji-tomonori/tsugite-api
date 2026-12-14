@@ -1368,7 +1368,7 @@ def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) 
     api, page, capture = portal_session
     open_portal(api, page, "利用チーム")
     query = re.compile(r"/api/metrics\?")
-    start, end = "2026-11-20T00:00:00Z", "2026-11-20T00:17:00Z"
+    end = "2026-11-20T00:17:00Z"
     rows = [(0, 3, 2, 1, 450), (5, 3, 2, 0, 150), (10, 4, 1, 0, 500), (15, 1, 0, 0, 500)]
 
     def metrics_response(body: dict[str, Any]) -> Callable[[Route], None]:
@@ -1386,6 +1386,9 @@ def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) 
             for minute, calls, errors, denied, maximum in rows
             if case != "empty"
         ]
+        start = "2026-11-19T23:55:00Z" if case == "errors" else "2026-11-20T00:00:00Z"
+        if case == "errors":
+            points.insert(0, {"at": start, "calls": 0, "errors": 0, "denied": 0, "max_ms": 0})
         payload = {"start": start, "end": end, "minutes": 5, "points": points}
         page.route(query, metrics_response(payload), times=1)
         navigate(page, "メトリクス")
@@ -1399,6 +1402,25 @@ def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) 
             capture(page, "metrics-empty-window", "呼び出しが記録されていない場合の案内")
             continue
         is_errors = case == "errors"
+        if is_errors:
+            page.locator("summary").filter(has_text="検索条件").click()
+            page.get_by_label("表示指標").select_option("errors")
+            page.get_by_label("集計間隔").select_option("5")
+            page.route(query, metrics_response(payload), times=1)
+            page.get_by_role("button", name="条件を適用", exact=True).click()
+            expect(page.get_by_role("heading", name="エラー件数", exact=True)).to_be_visible()
+            bars = page.locator(".time-bar")
+            expect(bars.first).to_have_text("—")
+            expect(bars.last).to_have_text("0")
+            expect(bars.first).to_have_accessible_name(re.compile("呼び出しなし$"))
+            expect(bars.last).to_have_accessible_name(re.compile("エラー件数 0$"))
+            page.get_by_text("データを表で確認", exact=True).click()
+            expect(page.locator(".table-scroll tbody td:nth-child(2)")).to_have_text(
+                ["呼び出しなし", "2", "2", "1", "0"]
+            )
+            capture(page, "metrics-idle-and-zero", "呼び出しなしとエラー0件の時間帯")
+            page.get_by_text("データを表で確認", exact=True).click()
+            expect(page.locator(".table-scroll tbody")).not_to_be_visible()
         for label, count in (
             ("呼び出し", "11 件"),
             ("エラー（HTTP 400以上）", "5 件" if is_errors else "0 件"),

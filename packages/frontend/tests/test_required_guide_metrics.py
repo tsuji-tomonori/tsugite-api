@@ -288,3 +288,21 @@ def test_catalog_interest_filters_and_history(
         "次の履歴",
     ):
         assert label in doc
+
+
+def test_zero_error_window_is_not_idle(portal_module: PortalModule) -> None:
+    """同じ期間で呼び出しがない枠とエラーが0件の枠を棒の表示・読み上げ・表で区別する。"""
+    page = portal_module("components.metrics")
+    idle = dict(POINT, calls=0, errors=0, success=0, denied=0, avg_ms=0, max_ms=0)
+    active = dict(POINT, at="2026-02-12T00:00:00Z", success=13, errors=0, denied=0)
+    data = {"start": START, "end": END, "minutes": 5, "points": [idle, active]}
+    _, dom = render(lambda: page.metrics_result(data, "errors"))
+    bars = [b for b in dom.getElementsByTagName("button") if b.getAttribute("class") == "time-bar"]
+    assert [visible_text(b) for b in bars] == ["—", "0"], "[metrics-idle-mark]"
+    assert bars[0].getAttribute("aria-label").endswith("呼び出しなし")
+    assert bars[1].getAttribute("aria-label").endswith("エラー件数 0")
+    for bar in bars:
+        assert bar.getAttribute("title") == bar.getAttribute("aria-label")
+    rows = dom.getElementsByTagName("tbody")[0].getElementsByTagName("tr")
+    values = [visible_text(row.getElementsByTagName("td")[1]) for row in rows]
+    assert values == ["呼び出しなし", "0"], "[metrics-idle-cell]"

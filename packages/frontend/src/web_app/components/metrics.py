@@ -87,7 +87,7 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
                     for p in pts:
                         with t.tr():
                             t.td(local_time(p["at"]), title=p["at"])
-                            t.td(str(p[key]))
+                            t.td(str(p[key]) if p["calls"] else "呼び出しなし")
                             with t.td():
                                 btn(
                                     "ログを見る", inspect_bucket, p["at"], minutes, period, intent="view"
