@@ -209,14 +209,21 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                     operation = app.get_by_text("DELETE " + path, exact=True)
                     if width == 390:
                         region = user.get_by_role("region", name="APIキー一覧")
-                        region.evaluate("el => el.scrollLeft = 0")
+                        assert region.evaluate("el => el.scrollWidth <= el.clientWidth"), (
+                            "[app-scope-mobile-no-overflow] 390pxで一覧を横移動せず読めます"
+                        )
+                        expect(app.get_by_text("対象API・許可操作", exact=True)).to_be_visible()
                         operation.scroll_into_view_if_needed()
-                        assert region.evaluate("el => el.scrollLeft > 0")
+                        assert region.evaluate("el => el.scrollLeft === 0"), (
+                            "[app-scope-mobile-no-overflow] 対象操作へ移動しても一覧を横移動しません"
+                        )
                         expect(operation).to_be_in_viewport(ratio=1)
                         expect(app.get_by_text("配送見積", exact=True)).to_be_in_viewport()
                         if mode == "dark":
                             capture(
-                                user, "app-scope-mobile", "390pxで表内を横移動し対象APIと許可操作を確認"
+                                user,
+                                "app-scope-mobile",
+                                "390pxの縦並びで対象APIとアプリに許可した操作を確認",
                             )
                     else:
                         expect(operation).to_be_in_viewport()
