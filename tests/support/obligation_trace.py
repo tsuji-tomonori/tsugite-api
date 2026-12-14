@@ -19,7 +19,15 @@ from packages.tools.design.effects import SourceIndex
 from packages.tools.design.formal_case_model import CASES
 from packages.tools.design.formal_changes import git
 from packages.tools.design.generate import catalog, dependencies, symbol
-from packages.tools.design.obligation_trace import ADMIN, HANDOFF, ROOT, Evidence, bindings, report
+from packages.tools.design.obligation_trace import (
+    ADMIN,
+    HANDOFF,
+    ROOT,
+    Evidence,
+    Statement,
+    bindings,
+    report,
+)
 from packages.tools.testing.mutation_test import copy_sources, run_test
 from tests.formal.tables.changes import DB, MODELS, SPECS, changed_tables, referenced_tables, sources
 from tests.support.item_observations import STEP_OBSERVER
@@ -121,6 +129,11 @@ class Replay:
         self.plans = plans
         self.index, self.operations, self.writes = inventory(plans)
         self.results = {}
+        self.passed = []
+
+    def pytest_runtest_logreport(self, report):
+        if report.when == "call" and report.passed and not hasattr(report, "wasxfail"):
+            self.passed.append(report.nodeid)
 
     @pytest.fixture(autouse=True)
     def trace(self, request, portal, monkeypatch):
@@ -138,6 +151,9 @@ class Replay:
                 "packages/tools/design/formal_case_model.py",
                 "packages/tools/design/obligation_trace.py",
                 "tests/support/obligation_trace.py",
+                "tests/support/item_observations.py",
+                "tests/formal/check.sh",
+                "packages/tools/testing/mutations/backend_routes.py",
             }
         )
         lines = [f"`{method} {path}` → `{endpoint}`", schema(claim.table, files)]
@@ -188,7 +204,7 @@ class Replay:
                 writers = [origin for origin, s in sql if s.startswith("UPDATE access_rights ")]
                 assert len(writers) == 1 and "revoke_during_read" in writers[0], claim.identifier
             for origin, statement in sql:
-                lines.append(f"  - `{origin}` → `{statement}`")
+                lines.append(Statement(origin, statement))
             for table, key, old, new, columns in rows:
                 detail = ", ".join(columns)
                 if table == claim.table:
@@ -212,7 +228,6 @@ class Replay:
 
         request.node.stash[STEP_OBSERVER] = executed
         yield
-        assert len(steps) == (len(CASES[claim.case]) - 1 if claim == ADMIN else 1), claim.identifier
         self.results[node] = steps, files, lines
 
 
@@ -226,7 +241,12 @@ def counterexample(workspace, node, claim, mutation, steps):
     finally:
         path.write_text(source)
     filename = node.partition("::")[0]
-    (line,) = {step[claim.assertions[0]] for step in steps if claim.assertions[0] in step}
+    locations = {step[claim.assertions[0]] for step in steps if claim.assertions[0] in step}
+    if len(locations) != 1:
+        raise ValueError(
+            f"{claim.identifier}: 変異を検出する検査式が一意ではありません {claim.assertions[0]}"
+        )
+    (line,) = locations
     expected = 409 if claim == ADMIN else 403
     (case,) = cases
     failure = case.findtext("failure", "")
@@ -258,6 +278,8 @@ def main():
     replay = Replay(plans)
     if pytest.main(["-q", "--tb=short", *plans], plugins=[replay]) != 0:
         raise SystemExit("重点条件の再生に失敗しました")
+    if sorted(replay.passed) != sorted(plans):
+        raise ValueError(f"重点条件の未実行・重複: {replay.passed}")
     evidence = []
     with TemporaryDirectory() as directory:
         workspace = Path(directory)

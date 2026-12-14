@@ -15,7 +15,7 @@ def observations():
             node,
             (claim.assertions,) * (7 if claim == trace.ADMIN else 1),
             frozenset({mutation.source}),
-            (f"SQL {claim.table}",),
+            (trace.Statement(mutation.source, f"SELECT id FROM {claim.table}"),),
         )
         for node, (claim, mutation) in trace.bindings().items()
     ]
@@ -25,8 +25,8 @@ def test_trace_both_directions():
     """二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。"""
     admin, handoff = observations()
     actual = trace.report("head", [admin, handoff], set(handoff.sources), set())
-    assert "SQL directory_tree → REQ-066/AC-01/administrators.handoverTest" in actual
-    assert "SQL access_rights → REQ-027/AC-01/grants.handoffTest" in actual
+    assert "SELECT id FROM directory_tree` → REQ-066/AC-01/administrators.handoverTest" in actual
+    assert "SELECT id FROM access_rights` → REQ-027/AC-01/grants.handoffTest" in actual
     assert "変更影響　packages/backend/src/app/apis/consumer/gateway.py" in actual
     assert "XL-06 → REQ-027/AC-01" in actual
     assert "tests.support.obligation_trace" in (trace.ROOT / "tests/formal/check.sh").read_text()

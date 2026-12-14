@@ -73,12 +73,18 @@ def bindings():
 
 
 @dataclass(frozen=True)
+class Statement:
+    origin: str
+    sql: str
+
+
+@dataclass(frozen=True)
 class Evidence:
     commit: str
     node: str
     steps: tuple[tuple[str, ...], ...]
     sources: frozenset[str]
-    results: tuple[str, ...]
+    results: tuple[str | Statement, ...]
 
 
 def report(commit: str, evidence: list[Evidence], changed: set[str], ddl: set[str]) -> str:
@@ -92,7 +98,7 @@ def report(commit: str, evidence: list[Evidence], changed: set[str], ddl: set[st
         "",
     ]
     reverse = defaultdict(set)
-    statements = {}
+    statements: dict[str, int] = {}
     if not expected:
         raise ValueError("検証対象が空です")
     for item in evidence:
@@ -102,7 +108,9 @@ def report(commit: str, evidence: list[Evidence], changed: set[str], ddl: set[st
         key = claim.identifier
         if item.commit != commit or not commit:
             raise ValueError(f"{key}: 実装SHAが一致しません")
-        if not item.steps or not item.results:
+        if not item.steps or not any(
+            isinstance(line, Statement) and claim.table in line.sql for line in item.results
+        ):
             raise ValueError(f"{key}: 実行結果がありません")
         start = 1 if claim == ADMIN else len(CASES[claim.case]) - 1
         if len(item.steps) != len(CASES[claim.case]) - start:
@@ -130,11 +138,12 @@ def report(commit: str, evidence: list[Evidence], changed: set[str], ddl: set[st
         for value in (*item.sources, item.node, mutation.name, *layers):
             reverse[value].add(key)
         for line in item.results:
-            value = line.removeprefix("  - ")
-            if " → `" in value and value.startswith("`packages/"):
+            if isinstance(line, Statement):
+                value = f"`{line.origin}` → `{line.sql}`"
                 number = statements.setdefault(value, len(statements) + 1)
-                lines.append(f"  - [SQL {number}](#sql-{number})　{value.partition(' → ')[0]}")
+                lines.append(f"  - [SQL {number}](#sql-{number})　`{line.origin}`")
             else:
+                value = line.removeprefix("  - ")
                 lines.append(line if line != value else f"- {line}")
             reverse[value].add(key)
         lines.append("")
