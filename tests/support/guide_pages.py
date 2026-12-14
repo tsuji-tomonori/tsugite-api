@@ -9,6 +9,7 @@ from playwright.sync_api import Locator, expect
 
 from packages.tools.testing.evidence_mask import mask_text
 from tests.support.portal_server import ROOT
+from tests.support.screenshots import PRIVATE_CONTEXTS
 
 MARKUP = """targets => {
     const root = document.querySelector("#app");
@@ -62,7 +63,7 @@ HEAD = """<!doctype html>
 def guide_page(target: Locator, *steps: str) -> None:
     """ローカルの業務画面を閲覧専用のHTMLにし、各手順のリンク先へ保存する。"""
     page = target.page
-    if urlsplit(page.url).hostname != "127.0.0.1":
+    if page.context in PRIVATE_CONTEXTS or urlsplit(page.url).hostname != "127.0.0.1":
         return
     deadline = monotonic() + 5
     while True:
