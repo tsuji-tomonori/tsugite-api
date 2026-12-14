@@ -1396,16 +1396,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-06",
-                r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、過去の実行記録に含まれるcurlの操作・HTTPステータス・リクエストの照合IDを維持する。マスキングの処理に失敗した成果物は公開しない。デモ動画は隔離環境の架空セッションで許可した画面だけを撮影し、認証情報を除く。失敗時は素材を残さず、通常のCI証跡への混入を拒否する。第04編は利用申請ガイドの5手順を照合し、申請先・環境・承認結果が応答と画面で一致したときだけ、手動審査と自動承認を区別する字幕付きMP4にする。""",
+                r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、過去の実行記録に含まれるcurlの操作・HTTPステータス・リクエストの照合IDを維持する。マスキングの処理に失敗した成果物は公開しない。デモ動画は隔離環境の架空セッションで許可した画面だけを撮影し、認証情報を除く。失敗時は素材を残さず、通常のCI証跡への混入を拒否する。""",
                 (
                     Observation(
                         "実装検証",
-                        (
-                            "test_demo_capture",
-                            "test_demo_artifacts_stay_private",
-                            "test_apply_demo",
-                            "test_apply_recording_rejects_another_result",
-                        ),
+                        ("test_demo_capture", "test_demo_artifacts_stay_private"),
                         r"""開発工程：撮影前の画面検査、失敗時の素材破棄と通常の証跡への混入防止を確認する。""",
                     ),
                     Observation(
@@ -1436,6 +1431,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-08",
+                r"""第04編の試写では、AC-06の撮影条件を守り、架空のAPIを検索して仕様を確認し、利用申請するまでの5手順を操作ガイドと照合する。申請したAPI・プロジェクト・環境と承認結果が応答と画面で一致した場合だけ、手動審査の「承認待ち」と自動承認の「利用中」を区別して字幕付きMP4を生成する。不一致なら動画も撮影素材も残さない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_apply_demo", "test_apply_recording_rejects_another_result"),
+                        r"""開発工程：隔離した実画面で2経路の操作対象・結果と字幕を照合し、応答の差し替えを拒否して素材を破棄することを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
@@ -1463,6 +1469,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 AC-08 誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用申請の試写を独立して検証する REQ-082 AC-08 を含む98要件・266受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用状態を見分ける REQ-038 AC-03 を含む98要件・265受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証情報の絞り込み REQ-018 AC-03 を含む98要件・264受入条件を照合する。
@@ -1470,8 +1480,6 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、同じ相談の質問位置を保つ REQ-033 AC-05 を含む98要件・263受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証手続きの進捗表示 REQ-025 AC-04 を含む98要件・262受入条件を照合する。
-
-- 2026-12-14 AC-06 規則変更なし：誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
 
 - 2026-12-14 AC-06 規則変更なし：認証値が録画に残らないよう、撮影と公開前の検査を追加する。
 
