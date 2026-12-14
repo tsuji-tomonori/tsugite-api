@@ -24,7 +24,10 @@ def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str,
     if page.context in PRIVATE_CONTEXTS or not (
         url.hostname == "127.0.0.1"
         or (mode == "reports" and url.scheme == "file")
-        or (page.url == "about:blank" and mode in {"api-docs", "layout", "inputs", "light", "dark"})
+        or (
+            page.url == "about:blank"
+            and mode in {"api-docs", "layout", "inputs", "light", "dark", "reports"}
+        )
     ):
         return
     mask = [page.locator(SENSITIVE)]

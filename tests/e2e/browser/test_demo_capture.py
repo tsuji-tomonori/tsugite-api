@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.demo_capture import DENIED, demo_recording
 from tests.support.guide_pages import guide_page
+from tests.support.screenshots import capture_image
 
 
 @pytest.fixture
@@ -20,7 +21,7 @@ def browser():
         yield instance
 
 
-def test_demo_media(browser, tmp_path):
+def verify_media(browser, tmp_path):
     """許可した実画面だけを複製し、入力値も途中の禁止画面も画像と動画に渡さない。"""
     with demo_recording(browser, tmp_path) as (page, capture):
         navigate(page, "APIカタログ")
@@ -34,9 +35,10 @@ def test_demo_media(browser, tmp_path):
     assert (output / "1.png").read_bytes() == (output / "2.png").read_bytes()
     assert (output / "preview.webm").read_bytes().startswith(b"\x1aE\xdf\xa3")
     assert (output / "captions.txt").read_text() == "APIカタログ\n" * 2
+    return len(list(output.glob("*.png"))), (output / "preview.webm").stat().st_size
 
 
-def test_demo_denies_unsafe_frames(browser, tmp_path, capfd):
+def verify_denials(browser, tmp_path, capfd):
     """禁止画面・認証欄・機密値・別セッションを拒み、先に通った素材も残さない。"""
     secret = "tsc_" + "b" * 64
     checked = []
@@ -76,9 +78,10 @@ def test_demo_denies_unsafe_frames(browser, tmp_path, capfd):
     assert len(checked) == 13
     assert not list(tmp_path.iterdir())
     assert secret not in "".join(capfd.readouterr())
+    return len(checked)
 
 
-def test_demo_failure_does_not_export(browser, request, tmp_path, monkeypatch):
+def verify_failure(browser, request, tmp_path, monkeypatch):
     """操作失敗時の自動画像とガイド保存を止め、例外の認証値をテストログに渡さない。"""
     secret = "key-" + "b" * 32
     monkeypatch.setenv("TSUGITE_GUIDE_PAGES", str(tmp_path))
@@ -100,3 +103,28 @@ def test_demo_failure_does_not_export(browser, request, tmp_path, monkeypatch):
     assert reached
     assert secret not in "".join(traceback.format_exception(failure.value))
     assert not list(tmp_path.iterdir())
+
+
+def test_demo_capture(browser, request, tmp_path, monkeypatch, capfd):
+    """隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。"""
+    images, size = verify_media(browser, tmp_path)
+    with monkeypatch.context() as isolated:
+        failure = tmp_path / "failure"
+        failure.mkdir()
+        verify_failure(browser, request, failure, isolated)
+    denied = tmp_path / "denied"
+    denied.mkdir()
+    rejected = verify_denials(browser, denied, capfd)
+    remaining = sum(1 for folder in (failure, denied) for path in folder.rglob("*") if path.is_file())
+    assert remaining == 0
+    with browser.new_context(offline=True) as context:
+        report = context.new_page()
+        report.set_content(
+            '<main lang="ja" style="width:480px;padding:24px;font:18px/1.7 sans-serif">'
+            f"<h1>デモ撮影の検証結果</h1><p>入力前後で一致した画像　{images}枚</p>"
+            f"<p>検査済みの録画　{size} バイト</p><p>撮影を拒否した条件　{rejected}件</p>"
+            f"<p>拒否・失敗時に残ったファイル　{remaining}件</p></main>"
+        )
+        capture_image(
+            request.node, "reports", report.locator("main"), "demo-check", "デモ撮影の検証結果"
+        )
