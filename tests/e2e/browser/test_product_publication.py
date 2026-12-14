@@ -12,7 +12,12 @@ from playwright.sync_api import expect, sync_playwright
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, SPEC, headers
-from tests.support.catalog_journey import approve_in_browser, navigate, open_guide_action
+from tests.support.catalog_journey import (
+    approve_in_browser,
+    inspect_operation,
+    navigate,
+    open_guide_action,
+)
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_screen
@@ -119,6 +124,8 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
             request.node, "publication", owner, "review-progress", "提供者が確認する公開承認の現在地"
         )
         approve_in_browser(browser, owner, url, "在庫")
+        # 再読み込み中の起動画面を、承認後の表示状態として判定しない。
+        owner.get_by_role("heading", name="在庫", exact=True, level=1).wait_for()
         expect(owner.get_by_role("button", name="掲載を取り下げる")).to_be_visible()
         open_guide_action(user, "APIを探して利用を申請する", "APIカタログ")
         user.locator(".list-disclosure summary").click()
@@ -129,12 +136,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(user.get_by_role("row").filter(has_text="在庫")).to_contain_text("タグ　物流、棚卸")
         capture_image(request.node, "publication", user, "tag-filter", "棚卸タグで絞り込んだAPI一覧")
         user.get_by_role("link", name="在庫", exact=True).click()
-        expect(user.get_by_role("heading", name="API操作一覧")).to_be_visible()
-        orders = user.locator(".doc-operation", has_text="POST /orders")
-        orders.locator("summary").first.click()
-        expect(orders.get_by_role("heading", name="レスポンス")).to_be_visible()
-        expect(orders.get_by_text("呼び出しには利用申請の承認が必要です。")).to_be_visible()
-        expect(orders.get_by_role("button", name="短期認証で呼び出す")).to_have_count(0)
+        orders = inspect_operation(user, "POST /orders")
         assert user.locator("button").filter(has_text="POST /orders").count() == 0
         guide_page(orders.get_by_role("heading", name="レスポンス"), "apply-2")
         capture_image(request.node, "publication", user, "operations", "選んだ操作の入力と応答仕様")

@@ -5,6 +5,14 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "evidence-publisher",
+        "誤った承認結果でも申請動画を作る",
+        "tests/support/demo_apply.py",
+        'data["status"], data["environment"]',
+        'code, data["environment"]',
+        "packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result",
+    ),
+    Mutation(
+        "evidence-publisher",
         "録画を一般のCI成果物へ混入させる",
         "packages/tools/testing/evidence_mask.py",
         '".webm", ".mp4",',
@@ -356,6 +364,32 @@ MUTATIONS = (
         'results[node] = "failure（観測点不一致）"',
         'results[node] = "failure"',
         "packages/tools/tests/test_issue_feedback.py::test_requires_observed_assertion",
+    ),
+    Mutation(
+        "ci-scope",
+        "ブラウザー分割を時間順から件数順に戻す",
+        "packages/tools/ci/ci_browser_shards.py",
+        "(-weights[name], name)",
+        "(-len(groups[name]), name)",
+        "packages/tools/tests/test_ci_browser_shards.py::test_slowest_files_are_separated_without_losing_variants",
+        "browser-duration-order",
+    ),
+    Mutation(
+        "ci-scope",
+        "条件数が変わっても旧版の参考時間を使う",
+        "packages/tools/ci/ci_browser_shards.py",
+        "elapsed if size == len(group) else",
+        "elapsed if size else",
+        "packages/tools/tests/test_ci_browser_shards.py::test_unmeasured_files_use_the_current_condition_count",
+        "browser-duration-count",
+    ),
+    Mutation(
+        "ci-scope",
+        "ブラウザー分割でスキップを成功として合算する",
+        "packages/tools/ci/ci_browser_shards.py",
+        'tag.tag in {"skipped", "failure", "error"}',
+        'tag.tag in {"failure", "error"}',
+        "packages/tools/tests/test_ci_browser_shards.py::test_merge_rejects_failed_or_skipped_results",
     ),
     Mutation(
         "ci-scope",

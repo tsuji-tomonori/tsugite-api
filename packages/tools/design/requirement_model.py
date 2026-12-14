@@ -1431,10 +1431,23 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-08",
+                r"""第04編の試写では、AC-06の撮影条件を守り、架空のAPIを検索して仕様を確認し、利用申請するまでの5手順を操作ガイドと照合する。申請したAPI・プロジェクト・環境と承認結果が応答と画面で一致した場合だけ、手動審査の「承認待ち」と自動承認の「利用中」を区別して字幕付きMP4を生成する。不一致なら動画も撮影素材も残さない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_apply_demo", "test_apply_recording_rejects_another_result"),
+                        r"""開発工程：隔離した実画面で2経路の操作対象・結果と字幕を照合し、応答の差し替えを拒否して素材を破棄することを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
+- 受入テスト `tests/e2e/browser/test_demo_capture.py::test_apply_demo` / `apply-demo-check.png`
+- 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
@@ -1455,6 +1468,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
+
+- 2026-12-15 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、申請の取下げ（REQ-029 AC-03）、環境別の条件（REQ-038 AC-04）、監査一覧（REQ-056 AC-04）、利用申請の試写（REQ-082 AC-08）を含む98要件・269受入条件を照合する。
+
+- 2026-12-14 AC-08 誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用申請の試写を独立して検証する REQ-082 AC-08 を含む98要件・266受入条件を照合する。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、取下げ前に申請対象を区別する REQ-029 AC-03 を含む98要件・268受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、環境別の利用条件を事前確認する REQ-038 AC-04 を含む98要件・267受入条件を照合する。
 
@@ -2166,6 +2187,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、申請の取下げ、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性178条件を追跡する。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で利用申請の試写（REQ-082 AC-08）を実装適合性に加え、有限モデル91条件・実装適合性175条件を照合する。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で取下げ前の対象を実装適合性として照合し、有限モデル91条件・実装適合性177条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain と test_quality_counterexamples_cover_priority_domains で、表示のみの REQ-038 AC-04 を実装適合性176件に含め、有限状態の対象と混同しない。
 
@@ -2885,6 +2912,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -4109,6 +4138,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-03 規則変更なし：使い方ガイドの赤枠を共通の色・太さ・余白で描き、抜粋と別タブの両方を明暗の組合せで照合する。
 
@@ -4193,19 +4224,20 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-02",
-                r"""その画面の主操作は青紫の塗りつぶしとし、画面移動や入力例の反映などの補助操作は作業面と同系色の背景と枠線を使う。削除・失効などの危険操作には赤系の文字と二重枠を使い、確認を伴う危険操作では確定前に対象と影響を示す。明色と暗色のどちらでも操作の役割を保ち、処理中は操作ラベルと同じ色のアイコンを表示する。単に無効な操作には処理中のアイコンを表示しない。""",
+                r"""その画面の主操作は青紫の塗りつぶしとし、画面移動や入力例の反映などの補助操作は作業面と同系色の背景と枠線を使う。削除・失効などの危険操作には赤系の文字と二重枠を使い、確定前に対象と影響を示して確認する。取り消した場合は更新を送信しない。明色と暗色のどちらでも操作の役割を保ち、処理中は操作ラベルと同じ色のアイコンを表示する。単に無効な操作には処理中のアイコンを表示しない。""",
                 (
                     Observation(
                         "実装検証",
                         (
                             "test_publication_button_intents",
                             "test_console_visual_modes",
+                            "test_provider_changes_traffic_limits",
                             "test_busy_icon_follows_button_color",
                             "test_portal_palette_separates_operation_states_light",
                             "test_portal_palette_separates_operation_states_dark",
                             "test_close_result_banner_keeps_draft",
                         ),
-                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。認証前後の成功・エラーの案内と閉じるボタンも明暗で観測する。""",
+                        r"""表示のみ：操作の役割、明暗の配色、待機中と無効の区別を実装で観測する。共有送信枠の解除では商品名と環境、全プロジェクトへの影響を示し、取消時の入力保持と未送信、確定後の一度だけの送信を照合する。認証前後の成功・エラーの案内と閉じるボタンも明暗で観測する。""",
                     ),
                 ),
             ),
@@ -4225,6 +4257,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_guide_navigation.py::test_theme_is_applied_and_remembered`
 
 - 受入テスト `packages/frontend/tests/test_components.py::test_publication_button_intents`
+- 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits` / `shared-traffic-limit.png`
 - 受入テスト `tests/e2e/browser/test_busy_icon.py::test_busy_icon_follows_button_color` / `busy-primary-dark.png`
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_light` / `theme-contract-light.png`
 - 受入テスト `tests/e2e/browser/test_theme_contract.py::test_portal_palette_separates_operation_states_dark` / `theme-contract-dark.png`
@@ -4234,6 +4267,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-14 AC-02 規則変更なし：危険操作の確認漏れを防ぐため、共有送信枠の解除を例に対象と影響の確認、取消時の未送信を検証する。権限と解除の効果は変えない。
 - 2026-12-14 AC-02 規則変更なし：認証前後の成功・エラーの案内と閉じるボタンについて、明暗別の文字コントラストと役割を実画面で照合する。
 
 - 2026-12-12 AC-01 規則変更なし：記事を再描画せずに開く見本の表示版も切り替わることを確認する。
@@ -4461,6 +4495,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
@@ -5009,8 +5045,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""取り下げを確定する前に、選んだ申請の商品、プロジェクト、日本語名の提供環境、個人申請かプロジェクト申請か、審査が終わることを示す。中止した場合は理由を保持し、確定した場合は対象の申請だけを更新する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_confirmation_distinguishes_target",),
+                        r"""表示のみ：商品・プロジェクト・環境が同じ二つの申請で確認文、取消後の理由の保持、選んだ一行だけの更新を実画面と実際の申請APIで照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -5018,6 +5066,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-03 規則変更なし：誤って別の申請を終了しないよう、確認文に環境と申請対象を示す。取り下げの認可規則とAPIは変えない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -5150,6 +5200,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-01 規則変更なし：公開仕様にあるパスとクエリの入力例を、操作の仕様欄に表示する。取得範囲と呼び出しの権限は変更しない。
@@ -6525,6 +6577,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 AC-02 規則変更なし：共有送信枠の誤解除を防ぐため、画面に確認を追加し、取消時は未送信、確定時は対象環境へ一度だけ送信することを検証する。枠の計算・権限は変えない。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_governance_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -6890,6 +6944,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -7348,6 +7404,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -8323,6 +8381,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

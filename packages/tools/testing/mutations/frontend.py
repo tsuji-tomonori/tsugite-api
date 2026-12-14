@@ -4,6 +4,24 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "traffic-clear-confirmation",
+        "共有送信枠の解除を取り消しても設定を更新する",
+        "packages/frontend/src/web_app/components/traffic_limits.py",
+        "if not window.confirm(message):",
+        "if window.confirm(message):",
+        "tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits",
+        "traffic-clear-cancel",
+    ),
+    Mutation(
+        "withdraw-confirm-target",
+        "個人申請の取下げ前にもプロジェクト申請と表示する",
+        "packages/frontend/src/web_app/actions/requests.py",
+        'scope = "個人申請" if row.get("subject") else "プロジェクト申請"',
+        'scope = "プロジェクト申請"',
+        "tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target[mobile-personal]",
+        "withdraw-confirm-target",
+    ),
+    Mutation(
         "catalog-offer-preview",
         "利用条件のフォーカス枠のすぐ下に最初の環境見出しを詰める",
         "packages/frontend/src/web_app/pages/discover/listing_detail.css",
