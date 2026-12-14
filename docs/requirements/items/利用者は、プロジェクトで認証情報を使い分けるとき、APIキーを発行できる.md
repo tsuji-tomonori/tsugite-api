@@ -18,9 +18,14 @@
 > 実装検証 test_workspace_key_console test_scoped_keys_reach_https test_legacy_credential_inventory_and_independent_revocation — 旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。
 
 <!-- AC-02 -->
-ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。複数プロジェクトの認証情報が表示される場合は、プロジェクトで絞り込み、表示件数と全件数を確認できる。狭い表示では各認証情報を縦に並べ、横方向に移動せず状態と対象APIを確認できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。
+ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。
 
-> 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_filter_credentials_by_project test_filter_credentials_by_project_desktop_light test_filter_credentials_by_project_mobile_light test_filter_credentials_by_project_desktop_dark test_key_directory_restores_only_the_current_users_filter test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内、プロジェクト絞り込み後の表示件数と再描画時の選択を確認する。狭幅と通常幅を明色・暗色で検証し、失効状態の文字を4.5対1以上で表示する。
+> 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。
+
+<!-- AC-03 -->
+認証情報が複数プロジェクトにある場合、取得済みの一覧をプロジェクトで絞り、表示件数と全件数を確認できる。絞り込みと解除で追加取得や更新は行わず、再表示時の選択は同じ利用者に限る。狭い画面では認証情報を縦に並べ、横方向に移動せずに状態と対象APIを確認できる。明暗どちらでも失効表示の文字コントラストを4.5対1以上にする。
+
+> 実装検証 test_filter_credentials_by_project test_filter_credentials_by_project_desktop_light test_filter_credentials_by_project_mobile_light test_filter_credentials_by_project_desktop_dark test_key_directory_restores_only_the_current_users_filter — 表示のみ：選択したプロジェクトと件数を2幅・2テーマで確認する。既知の取得済み一覧に対する絞り込みと解除だけで通信しないことと、再描画時に別人の選択を適用しないことを確認する。
 
 ### 受入テスト
 
@@ -46,8 +51,7 @@
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
-- 2026-12-14 AC-02 規則変更なし：test_filter_credentials_by_project_mobile_light と test_filter_credentials_by_project_desktop_dark を追加し、2幅・2テーマすべてで対象と失効の文言、既存の文字コントラストを照合する。
-- 2026-12-14 AC-02 規則変更なし：test_filter_credentials_by_project で表示済みの認証情報をプロジェクトごとに絞り、狭い画面でも横移動なしで状態と対象APIを確認する。操作権限・有効期限・表示する状態そのものは変えない。
+- 2026-12-14 AC-03：表示済みの認証情報の絞り込み・表示件数と狭幅・明暗の表示を独立した受入条件として追加した。認可・有効期限・操作権限は変えない。
 - 2026-12-13 AC-02 規則変更なし：test_key_directory_explains_each_method で認証情報の状態と利用範囲を分け、全API対象でも個別の操作制限を見落とさないようにする。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。
