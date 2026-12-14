@@ -546,17 +546,26 @@ def test_assertions_follow_executed_branches(tmp_path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     item = SimpleNamespace(
-        nodeid=CASE, path=path, config=SimpleNamespace(rootpath=tmp_path), user_properties=[]
+        nodeid=CASE,
+        path=path,
+        config=SimpleNamespace(rootpath=tmp_path),
+        user_properties=[],
+        stash=pytest.Stash(),
     )
     assert not item_observations.acceptance_cases(tmp_path / "旧版")
     items = tmp_path / ITEMS
     items.mkdir(parents=True)
     (items / "検査.md").write_text(f"- 受入テスト `{CASE}` / `screen.png`\n")
+    executed = []
+    item.stash[item_observations.STEP_OBSERVER] = lambda frame, expr: executed.append(
+        (frame.f_lineno, expr)
+    )
     observer = item_observations.pytest_runtest_call(item)
     next(observer)
     module.run()
     with pytest.raises(StopIteration):
         next(observer)
+    assert executed == [(3, "value < 3"), (3, "value < 3"), (9, "pytest.raises(ValueError)")]
     assert item.user_properties == [
         ("assertion", "value < 3\tvalue=2\t2"),
         ("assertion", "pytest.raises(ValueError)\t\t1"),
