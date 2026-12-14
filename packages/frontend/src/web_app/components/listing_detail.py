@@ -298,6 +298,7 @@ def detail_body(a: dict[str, Any]) -> None:
             )
             if row.get("decision_reason"):
                 t.span("判断理由　" + row["decision_reason"])
+    product_views.usage_conditions(a)
     product_views.release_history(a)
     api_docs.view(
         a,

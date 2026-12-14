@@ -34,7 +34,7 @@ def audit_download_button() -> None:
 
 def audit_view() -> None:
     """検索結果とページ移動を表示する。"""
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools operation-history-tools"):
         with disclosure(
             "検索条件", status="絞り込み中" if ctx["audit_id"] or ctx["audit_action"] else ""
         ):
