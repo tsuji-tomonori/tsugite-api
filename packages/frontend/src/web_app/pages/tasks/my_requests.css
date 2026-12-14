@@ -1,0 +1,36 @@
+/* 狭い画面では最後の操作列に幅を取られないよう、申請の識別に使う3列を確保する。 */
+@media (max-width: 480px) {
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
+    --request-title-width: 7rem;
+    --request-project-width: 7rem;
+    --request-status-width: 7.25rem;
+    min-inline-size: 46rem;
+    table-layout: fixed;
+  }
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) > thead th:first-child {
+    inline-size: var(--request-title-width);
+  }
+  .my-request-tables .result-table > table > thead th:nth-child(2):has(~ th:nth-child(5)) {
+    inline-size: var(--request-project-width);
+  }
+  .my-request-tables .result-table > table > thead th:nth-child(3):has(~ th:nth-child(5)) {
+    inline-size: var(--request-status-width);
+  }
+  .my-request-tables .result-table > table > thead th:nth-child(4):has(~ th:nth-child(5)) {
+    inline-size: 11rem;
+  }
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5))
+    > :is(thead, tbody) > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
+    padding-inline: var(--space-8px);
+  }
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5))
+    > tbody > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
+    white-space: normal;
+  }
+}
+@media (max-width: 360px) {
+  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
+    --request-title-width: 5.75rem;
+    --request-status-width: 5rem;
+  }
+}

@@ -175,7 +175,7 @@ JOURNEYS = (
             ),
             Scene(27, "履歴から再開", "test_openapi_key_console"),
             Scene(31, "送信前に確認", "test_openapi_key_console"),
-            Scene(35, "再実行の結果", None),
+            Scene(35, "再実行の結果", "test_openapi_key_console", narrow=True, key="Enter"),
         ),
     ),
     Journey(
@@ -221,8 +221,20 @@ JOURNEYS = (
         ("api/",),
         (
             Scene(0, "作成を開始", "test_publish_and_apply_from_product_page"),
-            Scene(3, "キャンセル", None),
-            Scene(6, "一覧に復帰", None),
+            Scene(
+                3,
+                "キャンセル",
+                "test_product_registration_cancel_restores_inventory",
+                narrow=True,
+                key="Enter",
+            ),
+            Scene(
+                6,
+                "一覧に復帰",
+                "test_product_registration_cancel_restores_inventory",
+                narrow=True,
+                key="Enter",
+            ),
             Scene(9, "エラーを修正", "test_editor_keeps_input_on_error_and_session_expiry", key="Enter"),
             Scene(
                 13, "識別名を設定", "test_editor_keeps_input_on_error_and_session_expiry", key="Enter"
@@ -277,7 +289,7 @@ JOURNEYS = (
             Scene(14, "移行の案内", "test_migrate_to_new_version", narrow=True, key="Enter"),
             Scene(18, "新規受付を終了", "test_governance_console"),
             Scene(22, "既存利用を維持", "test_name_edit_preserves_listing_and_requests"),
-            Scene(25.5, "移行が完了した後", None),
+            Scene(25.5, "移行が完了した後", "test_migrate_to_new_version", narrow=True, key="Enter"),
             Scene(29.5, "削除対象の確認", "test_governance_console"),
             Scene(33.5, "削除完了", "test_governance_console"),
         ),

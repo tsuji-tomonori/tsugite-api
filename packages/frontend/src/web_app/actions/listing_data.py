@@ -10,9 +10,10 @@ from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
 from js import window
-from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, value
+from routing.portal_navigation import go, load, set_catalog_location
+from runtime.portal_ui import ctx, expire_session, render, route, value, viewer
 
+from actions.catalog import catalog_parameters
 from actions.decision_confirmation import confirmed_reason
 
 
@@ -74,6 +75,8 @@ async def review_publication(
 async def load_listing(page: str) -> None:
     """詳細・権限・利用申請を読み込む。"""
     ctx["detail"] = None
+    ctx.pop("catalog_detail_rows", None)
+    ctx.pop("catalog_detail_panel", None)
     asset = await products_api.asset(page.split("/", 1)[1])
     ctx["keys"] = await access_api.keys()
     if asset["owner"] in ctx["me"]["owners"]:
@@ -85,3 +88,39 @@ async def load_listing(page: str) -> None:
         ctx["publication_policy"] = await products_api.publication_policy()
     ctx["rights"] = await access_api.asset_requests(asset["id"])
     ctx["detail"] = asset
+    if page.startswith("api/") and (origin := ctx.get("catalog_detail_origin")):
+        asyncio.create_task(load_catalog_detail_rows(page, origin, asset))
+
+
+async def load_catalog_detail_rows(page: str, origin: str, asset: dict[str, Any]) -> None:
+    """詳細を先に使えるようにし、現在の詳細だけに最新の検索結果を表示する。"""
+    subject, access = viewer(), client.store.getItem("access")
+    if not subject or not access:
+        return
+    state: dict[str, Any] = {}
+    set_catalog_location(state, origin)
+    try:
+        result = await products_api.catalog(catalog_parameters("catalog", state))
+    except client.ResponseError as error:
+        if error.status == 401:
+            while ctx["busy"] and not client.store.getItem("access"):
+                await ctx["action_done"].wait()
+            if ctx["me"] and not client.store.getItem("access"):
+                browser = getattr(window, "portalUX", None)
+                expire_session(browser.capture() if browser else None)
+                ctx.update(message=str(error), error=True)
+                render()
+        return
+    if (
+        route() != page
+        or ctx.get("detail") is not asset
+        or ctx.get("catalog_detail_origin") != origin
+        or subject != viewer()
+        or access != client.store.getItem("access")
+    ):
+        return
+    if result["page"] != state["page"] or not any(row["id"] == asset["id"] for row in result["items"]):
+        return
+    ctx["catalog_detail_rows"] = [{"id": row["id"], "name": row["name"]} for row in result["items"]]
+    if panel := ctx.get("catalog_detail_panel"):
+        panel.redraw()

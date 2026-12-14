@@ -9,7 +9,7 @@ from routing.screen_registry import Screen
 
 def register_link() -> None:
     """提供APIの一覧から新規登録に進むボタンを表示する。"""
-    btn("APIを登録", go, "register", intent="view")
+    btn("APIを登録", go, "register", intent="view", list_path="register")
 
 
 SCREENS = (

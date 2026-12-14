@@ -177,7 +177,7 @@ def fixed_feature_css_value(property_name, token):
         and token.value != 0
         or token.type == "function"
         and token.lower_name not in {"var", "url"}
-        or property_name in {"color", "background", "background-color"}
+        or property_name in {"color", "background", "background-color", "outline", "outline-color"}
         and token.type == "ident"
         and token.lower_value not in {"transparent", "currentcolor"}
         and parse_color(token) is not None
@@ -189,7 +189,9 @@ def feature_css_violations(root):
     bad = []
     for p in project_files(root / PAGES, ".css"):
         for d in declarations(tinycss2.parse_stylesheet(p.read_text())):
-            if d.lower_name.startswith(("color", "background", "margin", "padding", "gap", "font")):
+            if d.lower_name.startswith(
+                ("color", "background", "margin", "padding", "gap", "font", "outline")
+            ):
                 if any(fixed_feature_css_value(d.lower_name, t) for t in d.value):
                     bad.append((p, d.source_line))
     return bad
@@ -201,17 +203,27 @@ def test_feature_design_tokens():
 
 
 def test_feature_css_requires_tokens_for_named_colors(tmp_path):
-    """透明と参照の指定は受理し、配色と背景で直接使う色名は拒否する。"""
+    """透明・共通参照を受け入れ、配色・外枠の色や寸法の直書きを拒否する。"""
     path = tmp_path / PAGES / "fixture.css"
     path.parent.mkdir(parents=True)
     path.write_text(
         ".fixture { COLOR: currentColor; background: transparent; }\n"
-        ".panel { color: var(--ink); background-color: inherit; margin: 0; }\n",
+        ".panel { color: var(--ink); background-color: inherit; margin: 0; }\n"
+        ".guide { outline: var(--guide-mark-stroke) solid var(--guide-mark-color);"
+        " outline-color: currentColor; outline-offset: var(--guide-mark-gap); }\n",
         encoding="utf-8",
     )
     assert not feature_css_violations(tmp_path)
-    path.write_text(".fixture {\n  COLOR: red;\n  background: rebeccapurple;\n}\n", encoding="utf-8")
-    assert feature_css_violations(tmp_path) == [(path, 2), (path, 3)], "[feature-css-named-color-token]"
+    path.write_text(
+        ".fixture {\n  COLOR: red;\n  background: rebeccapurple;\n"
+        "  outline: var(--guide-mark-stroke) solid red;\n"
+        "  outline-color: rgb(214, 50, 50);\n"
+        "  outline-offset: 2px;\n}\n",
+        encoding="utf-8",
+    )
+    assert feature_css_violations(tmp_path) == [(path, i) for i in range(2, 7)], (
+        "[feature-css-named-color-token]"
+    )
 
 
 def test_feature_buttons():

@@ -1,0 +1,152 @@
+"""番号式とカーソル式の一覧で、選択した行への復帰を実画面で確認する。"""
+
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import Route, expect
+
+from tests.e2e.browser.test_layout import assert_action_spacing
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, headers
+from tests.support.catalog_journey import navigate
+from tests.support.list_layout import visible_table_ratio
+
+__all__ = ["portal_session"]
+
+
+def test_directory_resume(portal_session: PortalSession) -> None:
+    """降順の部署一覧の2ページ目で選択を切り替え、狭幅でも元の表と対象に戻れる。"""
+    api, page, capture = portal_session
+    actor = headers(api, "admin")
+    for i in range(20):
+        api.put(
+            f"/api/workspace/units/section{i:02}",
+            headers=actor,
+            json={"kind": "department", "name": f"企画部{i:02}"},
+        ).raise_for_status()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    open_portal(api, page, "管理者")
+    navigate(page, "部署")
+    page.get_by_role("button", name="名称（昇順）").click()
+    table = page.get_by_role("table", name="部署一覧")
+    expect(table.locator("th[aria-sort]")).to_have_attribute("aria-sort", "descending")
+    page.get_by_role("link", name="次へ", exact=True).click()
+    expect(table.get_by_role("link").first).to_have_text("企画部09")
+    origin = page.url
+    target = table.get_by_role("link", name="企画部02")
+    target.press("Enter")
+    side = page.get_by_role("navigation", name="部署一覧")
+    expect(side.locator('[aria-current="page"]')).to_have_text("企画部02")
+    side.get_by_role("link", name="企画部03").press("Enter")
+    expect(side.locator('[aria-current="page"]')).to_have_text("企画部03")
+    heading = page.get_by_role("heading", name="企画部03", exact=True)
+    left, right = side.bounding_box(), heading.bounding_box()
+    assert left and right and left["x"] + left["width"] < right["x"]
+    assert_action_spacing(page)
+    capture(page, "directory-pair", "一覧の選択行と右側の部署詳細")
+    back = page.get_by_role("link", name="部署一覧へ戻る", exact=True)
+    expect(back, "[directory-resume-page]").to_have_attribute("href", "#/departments/page/2")
+    back.press("Enter")
+    expect(page).to_have_url(origin)
+    expect(table.get_by_role("link", name="企画部03")).to_be_focused()
+    page.evaluate("document.activeElement.blur()")
+    page.set_viewport_size({"width": 390, "height": 844})
+    region = page.get_by_role("region", name="部署一覧")
+    page.evaluate("""async () => {
+      const frame = () => new Promise(requestAnimationFrame);
+      await frame();
+      await frame();
+      window.scrollTo({top: 0, behavior: 'instant'});
+      await frame();
+    }""")
+    expect(table.locator("thead")).to_be_visible()
+    assert page.evaluate("scrollY") == 0
+    assert visible_table_ratio(table) >= 0.70
+    assert region.evaluate("el => el.scrollWidth > el.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    target.focus()
+    pinned = target.evaluate("el => el.getBoundingClientRect().left")
+    region.evaluate("el => el.scrollLeft = 120")
+    top = target.evaluate("el => el.getBoundingClientRect().top")
+    target.press("Enter")
+    expect(page.get_by_role("heading", name="企画部02", exact=True)).to_be_visible()
+    expect(side).to_be_hidden()
+    back.press("Enter")
+    expect(target).to_be_focused()
+    assert abs(target.evaluate("el => el.getBoundingClientRect().top") - top) <= 2
+    assert region.evaluate("el => el.scrollLeft") == 120
+    assert abs(target.evaluate("el => el.getBoundingClientRect().left") - pinned) <= 1
+    expect(table.locator("th[aria-sort]")).to_have_attribute("aria-sort", "descending")
+    capture(page, "directory-return", "390pxで降順と2ページ目、表の横位置、フォーカスを復元")
+    create = page.get_by_role("link", name="部署を作成")
+    create.click()
+    page.get_by_role("link", name="キャンセル").click()
+    expect(page).to_have_url(origin)
+    expect(create).to_be_focused()
+
+
+def test_cursor_resume(portal_session: PortalSession) -> None:
+    """検索後の名簿で次のカーソルから詳細を開き、同じ条件で再取得した行だけに復帰する。"""
+    api, page, capture = portal_session
+    queries = []
+
+    def directory(route: Route) -> None:
+        params = parse_qs(urlsplit(route.request.url).query)
+        queries.append(params)
+        key = params.get("subject_id", ["u2" if params.get("cursor") else "u1"])[0]
+        row = {"subject": key, "username": "team-" + key, "admin": False, "project": "finance"}
+        route.fulfill(
+            json={"items": [row], "next": "next-member" if key == "u1" else "", "projects": ["finance"]}
+        )
+
+    page.route("**/api/members?*", directory)
+    open_portal(api, page, "管理者")
+    navigate(page, "ユーザー管理")
+    prefix = page.get_by_label("ユーザー名の前方一致")
+    prefix.fill("team-")
+    page.get_by_role("button", name="検索", exact=True).click()
+    pager = page.get_by_role("navigation", name="登録ユーザーのページ")
+    pager.get_by_role("button", name="次へ").click()
+    row = page.get_by_role("row").filter(has_text="team-u2")
+    link = row.get_by_role("link", name="権限・アカウントの詳細")
+    link.press("Enter")
+    back = page.get_by_role("link", name="ユーザー管理へ戻る")
+    back.press("Enter")
+    expect(link, "[cursor-resume-focus]").to_be_focused()
+    expect(prefix).to_have_value("team-")
+    expect(pager.locator('[aria-current="page"]')).to_have_text("2")
+    assert queries[-1] == {"cursor": ["next-member"], "prefix": ["team-"]}
+    capture(page, "cursor-return", "検索条件と次のカーソルを保ち、同じ利用者に復帰")
+    link.press("Enter")
+    expect(back).to_be_visible()
+    page.route(
+        "**/api/members?*", lambda route: route.fulfill(status=403, json={"detail": "閲覧不可"}), times=1
+    )
+    back.press("Enter")
+    expect(page.get_by_role("alert")).to_contain_text("閲覧する権限がありません")
+    expect(row).to_have_count(0)
+    expect(page.get_by_role("button", name="一覧を再試行")).to_have_count(0)
+
+
+def test_application_resume(portal_session: PortalSession) -> None:
+    """検索結果から利用申請を開いて詳細へ戻った後も、検索条件と元の商品行を復元する。"""
+    api, page, capture = portal_session
+    _, asset = publish(api, headers(api, "provider"), {**FORM, "name": "Warehouse Stock"})
+    open_portal(api, page, "利用チーム")
+    navigate(page, "APIカタログ")
+    search = page.get_by_label("キーワードで検索")
+    search.fill("Warehouse")
+    search.press("Enter")
+    expect(page.locator(".catalog-search summary")).to_contain_text("絞り込み中")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/catalog?q=Warehouse")
+    link = page.locator(f'.result-table a[href="#/api/{asset["id"]}"]')
+    link.press("Enter")
+    page.get_by_role("link", name="利用申請へ進む", exact=True).press("Enter")
+    expect(page.get_by_role("heading", name="利用申請", exact=True)).to_be_visible()
+    back = page.get_by_role("link", name="APIカタログへ戻る", exact=True)
+    expect(back, "[application-list-origin]").to_have_attribute("href", "#/catalog?q=Warehouse")
+    page.get_by_role("link", name="APIの詳細に戻る").press("Enter")
+    expect(page.get_by_role("heading", name="Warehouse Stock", level=1)).to_be_focused()
+    back.press("Enter")
+    expect(search).to_have_value("Warehouse")
+    expect(link).to_be_focused()
+    capture(page, "application-return", "申請を確定せず、検索した商品に復帰")

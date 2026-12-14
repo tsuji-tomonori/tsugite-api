@@ -89,9 +89,9 @@ def validate_inventory():
         for scene in job.scenes:
             assert scene.action.strip()
             assert scene.case or not (scene.key or scene.narrow or scene.boundary), scene
-    assert {
-        (job.issue, scene.seconds) for job in JOURNEYS for scene in job.scenes if not scene.case
-    } <= {(441, 35), (444, 3), (444, 6), (447, 25.5)}, "[scene-unassigned] 新たな試験の未割当があります"
+    assert not [scene for scene in SCENES if not scene.case], (
+        "[scene-unassigned] 試験の割当がない場面があります"
+    )
     return scene_index()
 
 

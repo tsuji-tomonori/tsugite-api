@@ -63,16 +63,6 @@
 [aria-invalid="true"] { outline: 2px solid var(--cs-color-text-status-error); }
 [id$="-copied"] { margin-inline-start: .8rem; }
 .nav-item { text-decoration: none; }
-@media (max-width: 780px) {
-  .result-table:not(.catalog-comparison) table:has(th:nth-child(4)) { min-width: 0; width: 100%; }
-  .result-table:not(.catalog-comparison) table, .result-table:not(.catalog-comparison) tbody, .result-table:not(.catalog-comparison) tbody > tr { display: block; }
-  .result-table:not(.catalog-comparison) table { display: flow-root; min-width: 0; width: 100%; }
-  .result-table:not(.catalog-comparison) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .result-table:not(.catalog-comparison) tbody > tr { margin: .5rem; padding: .5rem; border: 1px solid var(--line); border-radius: 4px; }
-  .result-table:not(.catalog-comparison) tbody > tr > :is(th,td) { display: block; min-width: 0; width: auto; padding: .35rem; white-space: normal; }
-  .result-table:not(.catalog-comparison) tbody > tr[hidden] { display: none; }
-  .result-table:not(.catalog-comparison) [data-label]::before { content: attr(data-label) / ""; display: block; font-weight: 700; color: var(--secondary); }
-}
 .list-tools > .form-select { width: auto; max-width: 100%; }
 .list-tools > .btn { padding-inline: 12px; }
 .result-table td > p:first-child { margin-top: 0; }
@@ -117,4 +107,36 @@
 /* 検索・表示・通知・個人メニューの間を4pxに保ち、狭い端末でも上段から押し出さない。 */
 @media (max-width: 360px) {
   .mast:has(.global-search):has(.personal-menu) { gap: 4px; }
+}
+
+/* 本文に二列分の幅がなければ、入力、確認の順に積む。 */
+.paired-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  align-items: start;
+  gap: var(--action-gap);
+}
+.paired-layout > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.paired-layout > .box { margin-block: 0; }
+.paired-layout > .paired-list { display: none; }
+@media (min-width: 1100px) {
+  .paired-layout:has(> .paired-list) { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); }
+  .paired-layout > .paired-list { display: grid; gap: var(--space-8px); }
+}
+.paired-list > a { padding: var(--space-8px); border-radius: var(--surface-radius); }
+.paired-list > [aria-current="page"], .result-table tr:has([data-list-row]:focus) {
+  background: var(--rollover);
+  box-shadow: inset 3px 0 var(--ink);
+}
+.result-table { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
+
+@media (max-width: 780px) {
+  .result-table:has(th[aria-sort]) :is(thead, tbody) tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--layer-table-column);
+    background: var(--surface);
+    border-inline-end: 1px solid var(--line);
+  }
+  .result-table:has(th[aria-sort]) tr:focus-within > th:first-child { background: var(--rollover); }
 }

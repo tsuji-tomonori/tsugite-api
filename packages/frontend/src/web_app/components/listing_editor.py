@@ -6,14 +6,16 @@ from typing import Any
 
 from actions.definition_preview import DefinitionEditor
 from actions.listing_editor import register, show_impact
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import document
 from puepy import t
+from routing.portal_navigation import registration_return
 from runtime.portal_ui import ctx, route, route_params
 
 from components import product_views
-from components.controls import btn, field, link
+from components.controls import btn, field
 from components.product_description import DescriptionPreview
 from components.review_flow import flow_preview
 from components.tag_picker import tag_picker
@@ -68,7 +70,7 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
     def update_preview(event: Any) -> None:
         preview.state["text"] = str(event.target.value)
 
-    with t.div(classes="input-preview"):
+    with t.div(classes="paired-layout input-preview"):
         with t.div():
             with t.div(on_input=update_preview):
                 field("用途・説明", "summary", textarea=True, text=source)
@@ -244,7 +246,7 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
             )
         if asset and asset.get("published"):
             t.h3("保存前の変更プレビュー")
-            with t.div(classes="input-preview"):
+            with t.div(classes="paired-layout input-preview"):
                 btn("変更の影響を確認", show_impact, definition, intent="view")
                 t.p(id="listing-impact", classes="terms-text", role="status", data_generation="0")
         with t.div(classes="btn-grouping"):
@@ -260,5 +262,5 @@ def editor() -> None:
                 "同じ商品の新版を登録します。旧版の利用権と接続先は維持され、新版は公開後に個別の利用申請が必要です。"
             )
         if route() == "register":
-            link("キャンセル", "inventory", button=True)
+            t.a("キャンセル", href="#/" + registration_return(), classes=button_classes("view"))
         inventory_form(ctx["detail"] if route().startswith("edit/") else None)

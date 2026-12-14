@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import Any
 
-from actions.catalog import change_size, clear_search, retry_inventory, search, turn_page
+from actions.catalog import change_size, clear_search, retry_catalog, search, turn_page
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.guide_search import search as search_guides
@@ -28,15 +29,22 @@ def cards() -> None:
 def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = False) -> None:
     """検索条件と該当するAPIを表示する。"""
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
-    unavailable = inventory and ctx.get("inventory_load_failed", False)
-    expanded = bool(inventory and ctx.pop("inventory_retry_filters", False))
+    screen = "inventory" if inventory else "catalog"
+    unavailable = ctx.get("catalog_load_failed") == screen
+    expanded = bool(ctx.pop("catalog_retry_filters", False))
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools inventory-tools" if inventory else "list-tools"):
         with t.div(classes="list-count"):
-            t.h2("API一覧" if unavailable else f"API一覧（{count}件）")
+            title = "API一覧" if unavailable else f"API一覧（{count}件）"
+            if inventory and not unavailable:
+                with t.h2(aria_label=title):
+                    t.span(title, classes="inventory-count-full")
+                    t.span(f"{count}件", classes="inventory-count-short", aria_hidden="true")
+            else:
+                t.h2(title)
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
-        with t.form(on_submit=action(search), classes="catalog-search"):
+        with t.form(on_submit=action(search, screen), classes="catalog-search"):
             with t.div(classes="catalog-keyword"):
                 field(
                     "キーワードで検索",
@@ -74,8 +82,19 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     "catalog-size",
                     options=[(str(n), f"{n}件") for n in (12, 24, 48)],
                     text=str(size),
-                    on_change=action(change_size),
+                    on_change=action(change_size, screen),
                 )
+    if unavailable:
+        with t.div(classes="empty catalog-unavailable"):
+            with t.div(role="alert"):
+                t.h3(
+                    "提供するAPIを読み込めませんでした"
+                    if inventory
+                    else "APIカタログを読み込めませんでした"
+                )
+                t.p("同じ条件で再試行できます。")
+            btn("一覧を再試行", retry_catalog, intent="view")
+        return
     if not inventory and ctx["query"] and not ctx["env"]:
         matches = search_guides(ctx["query"])
         if matches:
@@ -85,13 +104,6 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     for guide in matches:
                         with t.li():
                             t.a(guide.title, href="#/guide/" + guide.id)
-    if unavailable:
-        with t.div(classes="empty"):
-            with t.div(role="alert"):
-                t.h3("提供するAPIを読み込めませんでした")
-                t.p("同じ条件で再試行できます。")
-            btn("一覧を再試行", retry_inventory, intent="view")
-        return
     if not count:
         with t.div(classes="empty"):
             if inventory and not filtered:
@@ -101,7 +113,7 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                 t.h3("該当するAPIはありません。")
                 t.p("キーワード・提供環境・タグを変更して検索してください。")
             if filtered:
-                btn("条件をクリア", clear_search, intent="view")
+                btn("条件をクリア", clear_search, screen, intent="view")
         return
     headings = ["API名", "用途", "更新日", "提供情報"]
     if inventory:
@@ -137,4 +149,6 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
                     t.td(publication_status(row))
     if pages > 1:
         t.span(f"{start}–{min(count, page * size)} 件を表示")
-        pagination("API一覧のページ", page, pages, turn_page, status=f"{page} / {pages} ページ")
+        pagination(
+            "API一覧のページ", page, pages, partial(turn_page, screen), status=f"{page} / {pages} ページ"
+        )

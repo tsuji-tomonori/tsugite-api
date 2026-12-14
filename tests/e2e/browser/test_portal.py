@@ -383,8 +383,21 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(back).to_have_attribute("href", shared[shared.index("#") :])
             back.click()
             expect(mobile).to_have_url(shared)
+            filtered_heading = mobile.get_by_role("heading", name="API一覧（6件）", exact=True)
+            rows = mobile.locator(".result-table tbody tr")
+            keyword = mobile.get_by_label("キーワードで検索")
+            # URLが変わっただけでは、検索結果の読み直しは終わっていない。
+            expect(
+                filtered_heading, "[catalog-return-before-reload] 戻った検索結果を確認"
+            ).to_be_visible()
+            expect(keyword).to_have_value("岐阜")
+            expect(rows).to_have_count(6)
+            expect(mobile.locator("#app")).not_to_have_attribute("aria-busy", "true")
             mobile.reload()
-            expect(mobile.get_by_role("heading", name="API一覧（6件）")).to_be_visible()
+            expect(filtered_heading).to_be_visible()
+            expect(mobile).to_have_url(shared)
+            expect(keyword).to_have_value("岐阜")
+            expect(rows).to_have_count(6)
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
             mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")
@@ -1085,24 +1098,73 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
 
 
 def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """ログイン前後の成功・エラーを閉じても入力が残り、次の操作結果を表示できる。"""
+    """明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。"""
     import httpx
     from playwright.sync_api import Page, expect, sync_playwright
 
+    from tests.e2e.browser.test_theme_contract import contrast
     from tests.support.catalog import FORM, headers
     from tests.support.catalog_journey import navigate
 
+    appearances: dict[tuple[str, str, str], str] = {}
+
+    def verify_notice(page: Page, role: str, banner: Locator, message: Locator, close: Locator) -> None:
+        mode = page.get_by_label("表示モード")
+        phase = "login" if page.locator(".login").count() else "portal"
+        initial = mode.input_value()
+        for theme in ("light", "dark"):
+            mode.select_option(theme)
+            expect(page.locator("html")).to_have_attribute("data-mode", theme)
+            assert banner.evaluate("element => getComputedStyle(element).colorScheme") == theme
+            colors = banner.evaluate("element => getComputedStyle(element).backgroundColor")
+            assert colors != "rgba(0, 0, 0, 0)"
+            text_ratio, close_ratio = contrast(message), contrast(close)
+            assert min(text_ratio, close_ratio) >= 4.5, (
+                f"[status-banner-contrast] {phase}/{theme}/{role}の文字を読める"
+            )
+            close.hover()
+            hover_ratio = contrast(close)
+            assert hover_ratio >= 4.5
+            pair = (phase, theme, "alert" if role == "status" else "status")
+            if pair in appearances:
+                assert colors != appearances[pair], (
+                    f"[status-banner-state] {phase}/{theme}の成功と失敗を同じ背景にしない"
+                )
+            key = (phase, theme, role)
+            if key not in appearances:
+                request.node.user_properties.append(
+                    (
+                        "finding",
+                        f"{phase}/{theme}/{role}：本文 {text_ratio:.2f}:1、"
+                        f"閉じる {close_ratio:.2f}:1、ホバー {hover_ratio:.2f}:1",
+                    )
+                )
+                if phase == "portal":
+                    capture_image(
+                        request.node,
+                        "result-banner",
+                        banner,
+                        f"notice-{theme}-{role}",
+                        "操作結果と閉じるボタン",
+                    )
+            appearances[key] = colors
+        mode.select_option(initial)
+        expect(page.locator("html")).to_have_attribute("data-mode", initial)
+
     def dismiss(page: Page, message: str, role: str, field: Locator, *, keyboard: bool = False) -> None:
         banner = page.locator(".notice")
-        expect(banner.get_by_role(role)).to_have_text(message)
+        result = banner.get_by_role(role)
+        expect(result).to_have_text(message)
         close = banner.get_by_role("button", name="メッセージを閉じる", exact=True)
         expect(close).to_have_text("×")
+        draft = field.input_value()
+        assert draft
+        verify_notice(page, role, banner, result, close)
+        expect(field).to_have_value(draft)
         assert close.evaluate(
             "el => el.getBoundingClientRect().left >= "
             "el.previousElementSibling.getBoundingClientRect().right"
         )
-        draft = field.input_value()
-        assert draft
         if keyboard:
             close.press("Enter")
             expect(page.locator(".content h1, .login h1")).to_be_focused()
@@ -1229,6 +1291,12 @@ def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureR
             request.node, "result-banner", profile, "close-current-result", "入力欄と閉じるボタン"
         )
         dismiss(profile, conflict, "alert", search, keyboard=True)
+        assert set(appearances) == {
+            (phase, theme, role)
+            for phase in ("login", "portal")
+            for theme in ("light", "dark")
+            for role in ("status", "alert")
+        }
         expect(profile.get_by_role("region", name="完了", exact=True)).to_contain_text("公開承認依頼")
         assert api.get(item, headers=owner).raise_for_status().json()["published"]
         browser.close()

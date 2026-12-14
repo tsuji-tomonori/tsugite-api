@@ -99,8 +99,11 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             capture_image(request.node, "guide", page, article, role + "が検索して開いた手順")
             page.go_back()
-            page.locator("summary").filter(has_text="検索条件").click()
+            filters = page.locator("details").filter(has=page.locator("#guide-query"))
+            expect(filters, "[guide-resume-filters]").to_have_js_property("open", True)
             expect(user_input).to_have_value(query)
+            expect(page.get_by_label("業務の種類", exact=True)).to_have_value(role)
+            expect(first, "[guide-resume-row]").to_be_focused()
             user_input.fill("unmatchedXYZ")
             expect(page.locator("#guide-empty")).to_be_visible()
             page.get_by_role("button", name="条件をクリア").click()
@@ -131,7 +134,7 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
 def test_guide_whole_view_modes(
     tmp_path: Path, request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """別タブの実画面見本は親の明暗選択を反映し、端末設定なら端末に従い、通信や業務操作を行わない。"""
+    """端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。"""
     site = tmp_path / "site"
     shutil.copytree(Path(os.getenv("FRONTEND_DIST", ROOT / "packages/frontend/dist")), site)
     variants = site / "guide-pages"
@@ -193,7 +196,11 @@ def test_guide_whole_view_modes(
                         )
                         target = whole.locator("#guide-target")
                         expect(target).to_be_visible()
-                        expect(target).to_have_css("outline-color", "rgb(214, 50, 50)")
+                        for marker in (example.locator("[data-guide-target]").first, target):
+                            expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
+                            expect(marker).to_have_css("outline-style", "solid")
+                            expect(marker, "[guide-mark-stroke]").to_have_css("outline-width", "3px")
+                            expect(marker).to_have_css("outline-offset", "2px")
                         assert target.evaluate("el => el.disabled")
                         expect(
                             whole.locator(

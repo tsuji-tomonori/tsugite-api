@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from apis import access, client
 from apis import products as products_api
 from js import document, window
@@ -9,69 +11,75 @@ from routing.portal_navigation import catalog_url, load
 from runtime.portal_ui import ctx, route, value
 
 
-async def search() -> None:
+def current_catalog(screen: str) -> bool:
+    """操作を始めた一覧にいるときだけ、検索状態を変更する。"""
+    return screen in ("catalog", "inventory") and route() == screen
+
+
+async def search(screen: str) -> None:
     """入力条件で先頭ページを検索する。"""
+    if not current_catalog(screen):
+        return
     ctx.update(query=value("search"), env=value("filter-env"), tag=value("filter-tag"), page=1)
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def change_size() -> None:
+async def change_size(screen: str) -> None:
     """表示件数を変更して先頭ページから表示する。"""
+    if not current_catalog(screen):
+        return
     ctx["size"] = int(value("catalog-size"))
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def clear_search() -> None:
+async def clear_search(screen: str) -> None:
     """すべての検索条件を解除する。"""
+    if not current_catalog(screen):
+        return
     ctx.update(query="", tag="", env="")
-    await turn_page(1)
+    await turn_page(screen, 1)
 
 
-async def turn_page(n: int) -> None:
+async def turn_page(screen: str, n: int) -> None:
     """指定ページを開く。"""
+    if not current_catalog(screen):
+        return
     ctx["page"] = n
-    window.history.pushState(None, "", "#/" + catalog_url(route()))
+    window.history.pushState(None, "", "#/" + catalog_url(screen))
     await load()
     window.scrollTo(0, 0)
 
 
-async def retry_inventory() -> None:
-    """URLを変更せず、提供一覧を直前の条件で取得し直す。"""
+async def retry_catalog() -> None:
+    """カタログと提供一覧を、直前のURLと検索条件を保ったまま取得し直す。"""
+    current = route()
     original = str(window.location.hash)
     filters = document.querySelector(".catalog-search [data-list-filters]")
     expanded = bool(filters and filters.open)
     await load()
-    if original == str(window.location.hash) and route() == "inventory":
-        ctx["inventory_retry_filters"] = expanded
-        if not ctx.get("inventory_load_failed"):
+    if original == str(window.location.hash) and route() == current:
+        ctx["catalog_retry_filters"] = expanded
+        if not ctx.get("catalog_load_failed"):
             ctx["navigation_focus"] = "heading"
 
 
 async def load_catalog(page: str) -> None:
     """条件と閲覧権限に合う商品を取得する。"""
-    params = {"inventory": str(page == "inventory").lower(), "page": ctx["page"], "q": ctx["query"]}
-    if ctx.get("size") in (24, 48):
-        params["size"] = ctx["size"]
-    if ctx["env"]:
-        params["environment"] = ctx["env"]
-    if ctx["tag"]:
-        params["tag"] = ctx["tag"]
     try:
-        result = await products_api.catalog(params)
+        result = await products_api.catalog(catalog_parameters(page, ctx))
+        statuses: dict[str, set[str]] = {}
+        if "statuses" in result:
+            statuses = {key: set(values) for key, values in result["statuses"].items()}
+        elif page == "catalog" and result["items"]:
+            for grant in await access.request_list(False):
+                if grant["status"] in ("approved", "pending"):
+                    statuses.setdefault(grant["asset_id"], set()).add(grant["status"])
     except client.ResponseError as error:
-        if page != "inventory" or (error.status is not None and not 500 <= error.status < 600):
+        if error.status is not None and not 500 <= error.status < 600:
             raise
-        ctx.update(inventory_load_failed=True, rows=[], total=0, catalog_status={}, available_tags=[])
+        ctx.update(catalog_load_failed=page, rows=[], total=0, catalog_status={}, available_tags=[])
         return
-    if page == "inventory":
-        ctx.pop("inventory_load_failed", None)
-    statuses: dict[str, set[str]] = {}
-    if "statuses" in result:
-        statuses = {key: set(values) for key, values in result["statuses"].items()}
-    elif page == "catalog" and result["items"]:
-        for grant in await access.request_list(False):
-            if grant["status"] in ("approved", "pending"):
-                statuses.setdefault(grant["asset_id"], set()).add(grant["status"])
+    ctx.pop("catalog_load_failed", None)
     ctx.update(
         catalog_status=statuses,
         available_tags=result.get("available_tags", []),
@@ -80,3 +88,15 @@ async def load_catalog(page: str) -> None:
         page=result["page"],
         size=result["page_size"],
     )
+
+
+def catalog_parameters(page: str, state: dict[str, Any]) -> dict[str, Any]:
+    """カタログと詳細の一覧を同じ検索条件で取得する。"""
+    params = {"inventory": str(page == "inventory").lower(), "page": state["page"], "q": state["query"]}
+    if state.get("size") in (24, 48):
+        params["size"] = state["size"]
+    if state["env"]:
+        params["environment"] = state["env"]
+    if state["tag"]:
+        params["tag"] = state["tag"]
+    return params

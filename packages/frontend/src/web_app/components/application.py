@@ -134,7 +134,10 @@ def application_panel(
         )
 
     status = active.get((project, personal, env))
-    with t.section(classes="application-layout" if show_summary else "box", on_change=selection_changed):
+    with t.section(
+        classes="paired-layout application-layout" if show_summary else "box",
+        on_change=selection_changed,
+    ):
         with t.div(classes="box application-fields") if show_summary else nullcontext():
             field(
                 "利用プロジェクト",

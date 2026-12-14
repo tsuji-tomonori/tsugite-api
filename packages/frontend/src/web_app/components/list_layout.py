@@ -25,7 +25,12 @@ def disclosure(
 
 @contextmanager
 def result_table(
-    label: str, headings: Sequence[str], *, body_id: str | None = None, comparison: bool = False
+    label: str,
+    headings: Sequence[str],
+    *,
+    body_id: str | None = None,
+    comparison: bool = False,
+    sort_first: tuple[bool, Callable[[Any], None]] | None = None,
 ) -> Iterator[None]:
     """一覧の見出しと表を描画し、比較表ではスクロールの案内を添える。"""
     classes = "resource-table result-table"
@@ -42,8 +47,18 @@ def result_table(
             )
         with t.table(aria_label=label):
             with t.thead(), t.tr():
-                for heading in headings:
-                    t.th(heading, scope="col")
+                for index, heading in enumerate(headings):
+                    if index == 0 and sort_first:
+                        descending, change = sort_first
+                        with t.th(scope="col", aria_sort="descending" if descending else "ascending"):
+                            t.button(
+                                heading + ("（降順）" if descending else "（昇順）"),
+                                type="button",
+                                classes=button_classes("view"),
+                                on_click=change,
+                            )
+                    else:
+                        t.th(heading, scope="col")
             with t.tbody(**({"id": body_id} if body_id else {})):
                 yield
 

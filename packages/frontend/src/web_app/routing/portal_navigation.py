@@ -9,9 +9,10 @@ from urllib.parse import parse_qs, urlencode
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
-from runtime.portal_ui import ctx, route
+from runtime.portal_ui import ctx, route, viewer
 
 from routing.screen_registry import resolve
+from routing.workspace_path import directory_page, split_location
 
 
 def can_leave() -> bool:
@@ -61,6 +62,28 @@ def catalog_url(page: str) -> str:
     return page + ("?" + query if query else "")
 
 
+def registration_return() -> str:
+    """新規登録を開いた利用者に限り、元の提供一覧を返す。"""
+    subject, origin = ctx.get("registration_origin", (None, "inventory"))
+    return origin if subject and subject == viewer() else "inventory"
+
+
+def set_catalog_location(state: dict[str, Any], location: str) -> None:
+    """指定した状態へ、一覧のURLにある検索条件だけを設定する。"""
+    params = parse_qs(location.partition("?")[2])
+    number = params.get("page", ["1"])[0]
+    size = params.get("size", ["12"])[0]
+    state.update(
+        query=params.get("q", [""])[0],
+        size=int(size) if size in ("24", "48") else 12,
+        env=params.get("environment", [""])[0],
+        tag=params.get("tag", [""])[0],
+        page=int(number)
+        if number.isascii() and number.isdigit() and 0 < len(number) <= 8 and int(number) > 0
+        else 1,
+    )
+
+
 async def go(
     page: str,
     *,
@@ -99,18 +122,7 @@ async def load(*, restore_history: bool = False) -> None:
         if not previous.startswith("api/"):
             ctx["ticket_origin"] = "inbox" if previous == "inbox" else "tasks"
     if page in ("catalog", "inventory"):
-        params = parse_qs(target_hash.partition("?")[2])
-        number = params.get("page", ["1"])[0]
-        size = params.get("size", ["12"])[0]
-        ctx.update(
-            query=params.get("q", [""])[0],
-            size=int(size) if size in ("24", "48") else 12,
-            env=params.get("environment", [""])[0],
-            tag=params.get("tag", [""])[0],
-            page=int(number)
-            if number.isascii() and number.isdigit() and 0 < len(number) <= 8 and int(number) > 0
-            else 1,
-        )
+        set_catalog_location(ctx, target_hash)
     screen = resolve(page)
     if page != "keys":
         ctx.pop("issued_key", None)
@@ -134,19 +146,62 @@ async def load(*, restore_history: bool = False) -> None:
         and screen.restore_history()
     ):
         return
-    if screen and screen.path == "api/" and target_hash != ctx.get("loaded_hash"):
-        origin = ctx.get("loaded_hash", "").removeprefix("#/")
+    origin = str(ctx.get("loaded_hash", "")).removeprefix("#/")
+    if target_hash != ctx.get("loaded_hash"):
+        if page == "register" and origin.partition("?")[0] == "inventory":
+            if (subject := user.get("subject")) and subject == previous.get("subject"):
+                ctx["registration_origin"] = (subject, origin)
+        elif page != "register":
+            ctx.pop("registration_origin", None)
+    keep_catalog = (
+        screen
+        and screen.path in ("api/", "apply/")
+        and screen.visible(user)
+        and user.get("subject")
+        and previous.get("subject") == user.get("subject")
+        and "catalog" in user.get("allowed_screens", ())
+    )
+    if not keep_catalog:
+        ctx.pop("catalog_detail_origin", None)
+        ctx.pop("catalog_detail_rows", None)
+        ctx.pop("catalog_detail_panel", None)
+    if screen and screen.path in ("api/", "apply/", "edit/") and target_hash != ctx.get("loaded_hash"):
+        asset = page.split("/", 1)[1]
+        previous_path = origin.partition("?")[0]
+        if keep_catalog and screen.path == "api/":
+            catalog_origin = ctx.pop("catalog_detail_origin", None)
+            if previous_path == "catalog":
+                ctx["catalog_detail_origin"] = origin
+            elif (
+                catalog_origin
+                and previous_path.startswith(("api/", "apply/"))
+                and any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
+            ):
+                ctx["catalog_detail_origin"] = origin = catalog_origin
+        if previous_path in ("api/" + asset, "apply/" + asset, "edit/" + asset):
+            origin_list = str(ctx.get("api_list_origin", ""))
+            if origin_list.partition("?")[0] in ("catalog", "inventory"):
+                origin = origin_list
         ctx["api_list_origin"] = (
             origin
             if origin.partition("?")[0] in ("catalog", "inventory")
             or (
-                origin.startswith("tasks/REV-")
-                and origin.endswith("/publication/" + page.split("/", 1)[1])
+                screen.path == "api/"
+                and origin.startswith("tasks/REV-")
+                and origin.endswith("/publication/" + asset)
             )
-            else "catalog"
+            else screen.parent
         )
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
+    root, parts = split_location(page)
+    previous_root, previous_parts = split_location(origin)
+    if root != previous_root or not parts or directory_page(parts) is not None:
+        ctx.pop("directory_origin", None)
+    elif (root in ("departments", "projects") or root.startswith("attributes/")) and (
+        not previous_parts or directory_page(previous_parts) is not None
+    ):
+        ctx["directory_origin"] = origin
     ctx["loaded_hash"] = target_hash
     if screen:
         for key in screen.clear_on_load:

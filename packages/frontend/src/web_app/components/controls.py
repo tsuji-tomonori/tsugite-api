@@ -18,19 +18,23 @@ def btn(
     fn: Callable[..., Awaitable[None]] | None,
     *args: Any,
     intent: ButtonIntent,
+    list_path: str | None = None,
 ) -> Tag:
-    """クリックで非同期処理を実行するボタンを作る。"""
+    """ボタンを作り、一覧へ戻る操作で必要なときだけ移動先を記録する。"""
     return t.button(
         label,
         type="button",
         classes=button_classes(intent),
         **({"on_click": action(fn, *args)} if fn is not None else {}),
+        **({"data_list_row": "#/" + list_path} if list_path is not None else {}),
     )
 
 
-def link(label: str, path: str, *, button: bool = False) -> None:
+def link(label: str, path: str, *, button: bool = False, resume: bool = False) -> None:
     """ポータル画面へのリンクを描画する。"""
     attrs = {"classes": button_classes("view")} if button else {}
+    if resume or path.endswith("/create"):
+        attrs["data_list_row"] = "true"
     t.a(label, href="#/" + path, on_click=action(go, path), **attrs)
 
 

@@ -95,30 +95,62 @@
     }
     if (!summary.querySelector("li")) summary.hidden = true;
   });
+  // 比較列を隠す境界を越えたとき、選択中のリンクだけを可視の戻り先に引き継ぐ。
+  const detailNarrow = window.matchMedia("(width < 1100px)");
+  const detailPanel = ".catalog-detail-layout > .paired-list";
+  let panelFocus;
+  document.addEventListener("focusin", event => {
+    panelFocus = event.target.closest?.(detailPanel) ? event.target : undefined;
+  });
+  document.addEventListener("focusout", event => {
+    if (event.target === panelFocus && (event.relatedTarget || !detailNarrow.matches)) {
+      panelFocus = undefined;
+    }
+  });
+  window.addEventListener("blur", () => { panelFocus = undefined; });
+  detailNarrow.addEventListener("change", event => {
+    if (!event.matches) return;
+    const active = document.activeElement;
+    const previous = panelFocus;
+    panelFocus = undefined;
+    if (!previous?.isConnected || (active !== previous && active !== document.body)) return;
+    const back = previous.closest(".content")?.querySelector(".list-return");
+    back?.focus({preventScroll: true});
+  });
+
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
 
-  // 一覧と詳細のURL、行の位置だけをページのメモリに置く。
+  // 一覧への復帰に必要な位置と遷移先だけを、このタブの描画中に保持する。
+  const destination = el => el.hash || el.dataset.listRow;
   let listReturn;
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("a[data-list-row]");
-    const table = link?.closest(".result-table");
-    if (!table) return;
-    const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
-    listReturn = {origin: location.hash, detail: link.hash, top: link.getBoundingClientRect().top,
-      left: table.scrollLeft, expanded: filters?.open, opened: false};
-  });
+    const target = event.target;
+    const sibling = target.closest?.(".paired-list a");
+    if (sibling && listReturn) {
+      listReturn.detail = sibling.hash;
+      return;
+    }
+    const link = target.closest?.("[data-list-row]") || (!target.closest?.("button, a")
+      && target.closest?.(".log-table tbody tr")?.querySelector("[data-list-row]"));
+    if (!link) return;
+    const table = link.closest(".result-table");
+    const filters = link.closest(".content")?.querySelector("details[data-list-filters]");
+    listReturn = {origin: location.hash, detail: destination(link), top: link.getBoundingClientRect().top,
+      left: table?.scrollLeft || 0, expanded: filters?.open, opened: false};
+  }, true);
 
   function restoreListRow() {
     const saved = listReturn;
     if (!saved) return;
-    if (!document.querySelector(".content")) {
+    const content = document.querySelector(".content");
+    if (!content) {
       listReturn = undefined;
       return;
     }
-    if (location.hash === saved.detail) {
+    if (location.hash === saved.detail || content.querySelector(".list-return")?.hash === saved.origin) {
       saved.opened = true;
       return;
     }
@@ -128,16 +160,24 @@
     }
     if (!saved.opened) return;
     saved.opened = false;
-    const link = Array.from(document.querySelectorAll(".result-table a[data-list-row]"))
-      .find(row => row.hash === saved.detail);
-    if (!link) return; // 再取得した一覧に対象がない場合は、別の行にフォーカスしない。
+    const link = Array.from(content.querySelectorAll("[data-list-row]"))
+      .find(row => destination(row) === saved.detail && !row.closest("[hidden]"));
     requestAnimationFrame(() => {
-      if (listReturn !== saved || location.hash !== saved.origin || !link.isConnected) return;
-      const table = link.closest(".result-table");
-      const filters = table.closest(".content")?.querySelector("details[data-list-filters]");
+      if (listReturn !== saved || location.hash !== saved.origin || !content.isConnected) return;
+      const filters = content.querySelector("details[data-list-filters]");
       if (filters && saved.expanded != null) filters.open = saved.expanded;
+      if (!link) {
+        listReturn = undefined;
+        if (document.activeElement === document.body) {
+          window.scrollTo({top: 0, behavior: "instant"});
+          focusNavigation("heading");
+        }
+        return;
+      }
+      if (!link.isConnected) return;
+      const table = link.closest(".result-table");
       link.focus({preventScroll: true});
-      table.scrollLeft = saved.left;
+      if (table) table.scrollLeft = saved.left;
       window.scrollBy({top: link.getBoundingClientRect().top - saved.top, behavior: "instant"});
     });
   }
@@ -197,11 +237,12 @@
     content.replaceChildren(status);
   }
   function focusNavigation(destination) {
-    const target = document.querySelector(destination === "group"
-      ? '#portal-nav .nav-item[aria-expanded="true"]' : ".content h1");
+    const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',
+      "list-results": ".content [data-list-results]"};
+    const target = document.querySelector(selectors[destination] || ".content h1");
     if (!target) return;
-    if (destination === "heading") target.tabIndex = -1;
-    target.focus({preventScroll: true});
+    if (destination !== "group") target.tabIndex = -1;
+    target.focus({preventScroll: destination !== "list-results"});
   }
   window.portalUX = {capture, restore, feedback, fields, loading, focusNavigation,
     localTime(value) {

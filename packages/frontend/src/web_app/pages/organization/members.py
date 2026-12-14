@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
+from apis import client
 from apis import organization as organization_api
 from components.members import invite_form, member_rows, members_view
 from content import guide_examples as example
@@ -13,9 +14,14 @@ from runtime.portal_ui import ctx
 
 async def load_members(_page: str) -> None:
     """管理者向けの利用者一覧を取得する。"""
-    if ctx["me"]["admin"]:
-        cursor = ctx.get("member_cursor", "")
-        cursors = ctx.get("member_cursors", [""])
+    for key in ("members", "member_failure", "member_error"):
+        ctx.pop(key, None)
+    if not ctx["me"]["admin"]:
+        ctx["member_failure"] = 403
+        return
+    cursor = ctx.get("member_cursor", "")
+    cursors = ctx.get("member_cursors", [""])
+    try:
         ctx["members"] = await organization_api.members(
             urlencode(
                 {
@@ -25,11 +31,16 @@ async def load_members(_page: str) -> None:
                 }
             )
         )
-        index = cursors.index(cursor) if cursor in cursors else 0
-        following = ctx["members"]["next"]
-        if not following or cursors[index + 1 : index + 2] != [following]:
-            cursors = [*cursors[:index], cursor, *([following] if following else [])]
-        ctx["member_cursors"] = cursors
+    except client.ResponseError as exc:
+        if exc.status is not None and exc.status not in (403, 409) and exc.status < 500:
+            raise
+        ctx.update(member_failure=exc.status, member_error=str(exc))
+        return
+    index = cursors.index(cursor) if cursor in cursors else 0
+    following = ctx["members"]["next"]
+    if not following or cursors[index + 1 : index + 2] != [following]:
+        cursors = [*cursors[:index], cursor, *([following] if following else [])]
+    ctx["member_cursors"] = cursors
 
 
 SCREENS = (

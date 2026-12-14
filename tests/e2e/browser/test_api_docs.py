@@ -504,11 +504,31 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     assert calls[-1][:3] == ("/parcels/JP18/estimate", {}, {"packages": 2})
                     capture(page, "console-oauth", "ログイン中の利用者が承認済みの環境で配送見積を取得")
 
+                    before_resume = len(calls)
                     page.get_by_role("link", name="実行履歴を開く").click()
                     page.get_by_role("link", name="入力画面に戻す").first.click()
                     page.reload()
                     expect(page.get_by_label("parcel（path）")).to_have_value("JP18", timeout=30000)
                     expect(page.get_by_label("送信するリクエスト本文")).to_have_value('{"packages":2}')
+                    expect(page.locator("#console-call-response")).not_to_contain_text('"cost": 700')
+                    assert len(calls) == before_resume, (
+                        "[history-resume-no-send] 履歴を開く操作だけでは送信しない"
+                    )
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    with page.expect_response(
+                        lambda result: "/parcels/JP18/estimate" in result.url
+                    ) as rerun:
+                        page.get_by_role("button", name="この操作を実行").press("Enter")
+                    result = page.locator("#console-call-response")
+                    expect(result).to_contain_text('"cost": 700')
+                    rerun_id = rerun.value.headers["x-request-id"]
+                    expect(result).to_contain_text(rerun_id)
+                    assert rerun.value.status == 200 and len(calls) == before_resume + 1
+                    assert calls[-1] == ("/parcels/JP18/estimate", {}, {"packages": 2}, rerun_id)
+                    assert calls[-2][3] != rerun_id
+                    capture(
+                        result, "history-rerun-result", "履歴の値を使って再実行し、新しい応答とIDを照合"
+                    )
                     recent = page.get_by_role("region", name="最近使ったAPI")
                     favorite = page.get_by_role("region", name="お気に入りのAPI")
                     page.get_by_role("button", name="お気に入りに追加").click()
