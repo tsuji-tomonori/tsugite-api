@@ -1294,7 +1294,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（153項目）
+### ブラウザーE2E（154項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1318,6 +1318,7 @@
 | 幅切替で消える検索結果にフォーカスがある場合だけ、詳細の戻るリンクに移す。 | — | [test_resize_keeps_keyboard_position](../../../tests/e2e/browser/test_catalog_detail_width_focus.py#L14) |
 | 二ページ目で条件を選び、パネルを閉じても保持し、完全一致する一件を先頭に表示する。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_catalog_exact_tag_with_keyword_and_environment](../../../tests/e2e/browser/test_catalog_filter_combination.py#L62) |
 | 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_catalog_guide_layout.py#L15) |
+| 実商品を絞り込み、環境ごとの条件を読み、未同意のまま申請欄に進める。 | 幅390pxの暗色で使用条件を比較。<br>通常幅の明色で使用条件を比較。 | [test_catalog_offer_preview_keeps_comparison](../../../tests/e2e/browser/test_catalog_offer_preview.py#L31) |
 | 12件から24件に切替え、2ページ目で48件を選ぶと同じ全件数の先頭に戻る。 | スマートフォン幅の暗色で表示件数を検証する<br>デスクトップ幅の明色で表示件数を検証する | [test_catalog_selects_48_and_resets_page](../../../tests/e2e/browser/test_catalog_page_sizes.py#L35) |
 | 一時障害では古い商品・件数を隠し、条件を保って再取得する。 | 通常幅の明色表示<br>スマートフォン幅のダーク表示 | [test_catalog_retries_read_with_the_same_filters](../../../tests/e2e/browser/test_catalog_read_states.py#L32) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |

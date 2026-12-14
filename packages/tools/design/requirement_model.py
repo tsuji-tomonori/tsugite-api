@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、環境別の利用条件を事前確認する REQ-038 AC-04 を含む98要件・267受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査一覧を読みやすくする REQ-056 AC-04 を含む98要件・266受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用状態を見分ける REQ-038 AC-03 を含む98要件・265受入条件を照合する。
@@ -2164,6 +2166,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain と test_quality_counterexamples_cover_priority_domains で、表示のみの REQ-038 AC-04 を実装適合性176件に含め、有限状態の対象と混同しない。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で監査一覧の表示を実装適合性として照合し、有限モデル91条件・実装適合性175条件を追跡する。
 
@@ -5822,8 +5826,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""公開中の商品の詳細では、個別の条件が設定されている商品について、提供される環境ごとの利用条件を申請前に読める。環境名、承認方法、提供者の案内、利用規約、申請時に入力する項目の必須・任意を区別する。詳細で読んだだけでは規約に同意したことにせず、申請画面で同意する。提供されない環境や入力値の候補はここに表示しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_offer_preview_keeps_comparison",),
+                        r"""表示のみ：合成した公開商品を比較一覧から開き、環境ごとに異なる条件をキーボードで確認する。フォーカスの枠が最初の環境の見出しに重ならないこと、元の検索へ復帰できること、申請に進んだ時点で規約に未同意であることを確認する。幅390pxの暗色と通常幅の明色で実行する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_offer_preview.py::test_catalog_offer_preview_keeps_comparison` / `catalog-offer-preview.png` / `catalog-offer-consent.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_status_is_not_guessed`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
@@ -5847,6 +5863,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：商品を比較する段階で環境ごとの利用条件を読めるようにする。同意と申請、認可や公開範囲は変えない。
 
 - 2026-12-14 AC-03 規則変更なし：既存の利用状態をカタログの各商品に明示し、取得前・失敗・提供一覧を未申請と混同しない。認可と検索対象は変えない。
 
