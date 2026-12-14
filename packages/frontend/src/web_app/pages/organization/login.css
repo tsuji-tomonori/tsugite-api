@@ -25,15 +25,15 @@
 .auth-progress {
   min-width: 0;
   margin-block-end: var(--section-space);
-  padding: 12px;
+  padding: var(--space-12px);
   border: 1px solid var(--line);
   border-radius: var(--surface-radius);
   background: var(--rail-surface);
 }
-.auth-progress h2 { font-size: 1rem; }
-.auth-progress ol { margin: 8px 0 0; padding-inline-start: 1.5em; }
-.auth-progress li { padding: 3px 6px; overflow-wrap: anywhere; }
-.auth-progress [aria-current="step"] { font-weight: 700; border-inline-start: 3px solid var(--primary); }
+.auth-progress h2 { font-size: var(--portal-body); }
+.auth-progress ol { margin: var(--space-8px) 0 0; padding-inline-start: var(--space-1p5em); }
+.auth-progress li { padding: var(--space-3px) var(--space-6px); overflow-wrap: anywhere; }
+.auth-progress [aria-current="step"] { font-weight: var(--weight-bold); border-inline-start: 3px solid var(--primary); }
 @media (min-width: 781px) {
   .login.box:has(.auth-progress) { width: min(49rem, calc(100% - 2rem)); }
   .auth-layout:has(> .auth-progress) {
@@ -45,6 +45,6 @@
   .auth-progress { margin-block-end: 0; }
 }
 @media (max-width: 520px) {
-  .login.box:has(.auth-progress) { margin-block: 16px; }
-  .auth-main .auth-intro { margin-block-end: 16px; }
+  .login.box:has(.auth-progress) { margin-block: var(--space-16px); }
+  .auth-main .auth-intro { margin-block-end: var(--space-16px); }
 }
