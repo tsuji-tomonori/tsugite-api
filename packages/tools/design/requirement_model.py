@@ -2180,6 +2180,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で利用申請の試写（REQ-082 AC-08）を実装適合性に加え、有限モデル91条件・実装適合性175条件を照合する。
+
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で一覧の利用状態を実装適合性として照合し、有限モデル91条件・実装適合性174条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で認証情報の絞り込みを実装適合性として照合し、有限モデル91条件・実装適合性173条件を追跡する。
