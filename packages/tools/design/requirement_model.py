@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用状態を見分ける REQ-038 AC-03 を含む98要件・265受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証情報の絞り込み REQ-018 AC-03 を含む98要件・264受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、同じ相談の質問位置を保つ REQ-033 AC-05 を含む98要件・263受入条件を照合する。
@@ -2160,6 +2162,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で一覧の利用状態を実装適合性として照合し、有限モデル91条件・実装適合性174条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で認証情報の絞り込みを実装適合性として照合し、有限モデル91条件・実装適合性173条件を追跡する。
 
@@ -5802,8 +5806,21 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""公開カタログでは、その利用者が確認できる商品ごとの利用状態を表示する。承認待ちと利用中は分け、どちらもないと確認した商品には「申請なし」と表示する。一覧の取得に失敗した場合は未申請とみなさない。提供一覧の商品にはこの表示を出さない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_distinguishes_current_use", "test_catalog_status_is_not_guessed"),
+                        r"""表示のみ：隔離環境で商品を申請し、承認待ちと承認後の利用中を確認する。別商品は申請なしを保ち、取得失敗ではどちらの状態も表示しない。通常幅の明色と390pxの暗色で確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_status_is_not_guessed`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
 - 受入テスト `tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop` / `inventory-short-desktop.png`　必須条件 `minimum-wide` `short-desktop`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
@@ -5825,6 +5842,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-03 規則変更なし：既存の利用状態をカタログの各商品に明示し、取得前・失敗・提供一覧を未申請と混同しない。認可と検索対象は変えない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-02 規則変更なし：320×640では登録を現在地の横に置き、検索と条件の間隔、横あふれ、70%以上の結果表を照合する。
