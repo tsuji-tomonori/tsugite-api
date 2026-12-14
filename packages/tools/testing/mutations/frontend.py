@@ -59,6 +59,15 @@ MUTATIONS = (
         "withdraw-own-only",
     ),
     Mutation(
+        "login-progress-display",
+        "認証手続きの現在段階を別の項目に表示する",
+        "packages/frontend/src/web_app/components/login_views.py",
+        't.li(label, **({"aria_current": "step"} if index == current else {}))',
+        't.li(label, **({"aria_current": "step"} if index != current else {}))',
+        "tests/e2e/browser/test_ui_baseline.py::test_login_progress_marks_current_step",
+        "login-progress-current",
+    ),
+    Mutation(
         "credential-timeline",
         "時間軸を入力中に更新せず確定まで以前の時間を表示する",
         "packages/frontend/src/web_app/components/credential_views.py",
