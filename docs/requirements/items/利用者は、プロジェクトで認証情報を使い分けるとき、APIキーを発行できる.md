@@ -20,7 +20,7 @@
 <!-- AC-02 -->
 ポータルの「APIキーを作成」では短期Bearer・アプリ・システムの方式を提供し、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。
 
-> 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。
+> 実装検証 test_key_directory_explains_each_method test_revoke_selected_key test_credentials_console — 表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。390pxでも発行したアプリの利用者・許可操作と期限を、秘密を表示せずに確認できる。
 
 <!-- AC-03 -->
 認証情報が複数プロジェクトにある場合、取得済みの一覧をプロジェクトで絞り、表示件数と全件数を確認できる。絞り込みと解除で追加取得や更新は行わず、再表示時の選択は同じ利用者に限る。狭い画面では認証情報を縦に並べ、横方向に移動せずに状態と対象APIを確認できる。明暗どちらでも失効表示の文字コントラストを4.5対1以上にする。
@@ -31,7 +31,7 @@
 
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
-- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png` / `issued-app-mobile.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project` / `credentials-project-selected-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_light` / `credentials-project-selected-1440-light.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_mobile_light` / `credentials-project-selected-390-light.png`
@@ -49,6 +49,8 @@
 本人への承認を共有キーでプロジェクト全体に広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：test_credentials_console で発行処理の完了後に秘密を閉じ、390pxの一覧でアプリの利用者・操作・期限を確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-03：表示済みの認証情報の絞り込み・表示件数と狭幅・明暗の表示を独立した受入条件として追加した。認可・有効期限・操作権限は変えない。

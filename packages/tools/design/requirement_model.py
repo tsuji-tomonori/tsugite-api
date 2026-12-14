@@ -2378,6 +2378,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01・AC-02・AC-03 規則変更なし：リーダーの発行、短期トークン、更新前後、失効をポータル画面と合成データで照合する。
@@ -2654,6 +2656,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -3158,6 +3162,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-01 規則変更なし：発行前確認に入力と同期する時間軸を表示し、トークンの期限とAPIキー自体の失効を区別する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -3652,7 +3658,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_revoke_selected_key",
                             "test_credentials_console",
                         ),
-                        r"""表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。""",
+                        r"""表示のみ：発行窓口、方式別の行、失効操作と期限の案内を確認する。390pxでも発行したアプリの利用者・許可操作と期限を、秘密を表示せずに確認できる。""",
                     ),
                 ),
             ),
@@ -3676,7 +3682,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
-- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png` / `issued-app-mobile.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project` / `credentials-project-selected-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_desktop_light` / `credentials-project-selected-1440-light.png`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_filter_credentials_by_project_mobile_light` / `credentials-project-selected-390-light.png`
@@ -3691,6 +3697,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""本人への承認を共有キーでプロジェクト全体に広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-02 規則変更なし：test_credentials_console で発行処理の完了後に秘密を閉じ、390pxの一覧でアプリの利用者・操作・期限を確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-03：表示済みの認証情報の絞り込み・表示件数と狭幅・明暗の表示を独立した受入条件として追加した。認可・有効期限・操作権限は変えない。
@@ -5692,6 +5700,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""アプリの資格だけで利用者本人として実行する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

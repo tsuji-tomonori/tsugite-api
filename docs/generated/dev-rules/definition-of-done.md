@@ -1326,11 +1326,11 @@
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
-| ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L19) |
-| 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L199) |
-| 通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。 | — | [test_filter_credentials_by_project_desktop_light](../../../tests/e2e/browser/test_credentials_console.py#L204) |
-| 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L211) |
-| 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L218) |
+| ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L34) |
+| 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L218) |
+| 通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。 | — | [test_filter_credentials_by_project_desktop_light](../../../tests/e2e/browser/test_credentials_console.py#L223) |
+| 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L230) |
+| 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L237) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L108) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |

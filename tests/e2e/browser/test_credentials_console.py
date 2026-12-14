@@ -7,13 +7,28 @@ from pathlib import Path
 
 import httpx
 import pytest
-from playwright.sync_api import Route, expect, sync_playwright
+from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
 from tests.e2e.browser.test_theme_contract import contrast
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
+
+
+def issued_app_on_mobile(page: Page, label: str) -> Locator:
+    """発行直後、秘密の表示を閉じてから390pxでアプリの公開情報を読み直す。"""
+    page.set_viewport_size({"width": 390, "height": 844})
+    row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name=label, exact=True))
+    expect(row.get_by_text("アプリ（ユーザー委任）", exact=True)).to_be_visible()
+    expect(row.get_by_text("トークン有効期限 10分 更新開始 5分後", exact=True)).to_be_visible()
+    expect(row.get_by_text("GET /items", exact=True)).to_be_visible()
+    expect(row.get_by_text("利用者 consumer（佐藤 花子）", exact=True)).to_be_visible()
+    expect(page.locator('[id^="credential-value-"]')).to_have_count(0)
+    assert page.get_by_role("region", name="APIキー一覧").evaluate(
+        "el => el.scrollWidth <= el.clientWidth + 1"
+    ), "[issued-app-mobile-scope] 発行した操作と期限を横移動なしで確認できる"
+    return row
 
 
 def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -138,6 +153,10 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 page.get_by_role("button", name="秘密の表示を閉じる").click()
                 expect(output).to_have_count(0)
                 expect(page.get_by_role("rowheader", name=label, exact=True)).to_be_visible()
+                if mode == "app":
+                    row = issued_app_on_mobile(page, label)
+                    capture(row, "issued-app-mobile", "秘密を閉じ、発行した操作と期限を狭幅で確認")
+                    page.set_viewport_size({"width": 1440, "height": 960})
                 if mode == "bearer":
                     record = page.get_by_role("row").filter(
                         has=page.get_by_role("rowheader", name=label, exact=True)
