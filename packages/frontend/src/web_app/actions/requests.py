@@ -8,7 +8,7 @@ from apis import access as access_api
 from apis import client, organization, products
 from components.product_views import selected_step
 from components.review_flow import read_flow
-from content.portal_labels import REQUEST_ACTIONS
+from content.portal_labels import LABEL, REQUEST_ACTIONS
 from js import document
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
@@ -30,9 +30,23 @@ async def decide(
         "revoke": "この利用権での呼び出しを停止します。再利用には新しい申請と承認が必要です。",
         "withdraw": "この申請の審査を終了します。必要なときは再申請できます。",
     }
-    target = " · ".join(
-        str(row[k]) for k in ("asset_name", "project", "environment") if row.get(k)
-    ) or row.get("asset_id", "")
+    if decision == "withdraw":
+        environment = str(row.get("environment", ""))
+        scope = "個人申請" if row.get("subject") else "プロジェクト申請"
+        target = " · ".join(
+            str(part)
+            for part in (
+                row.get("asset_name") or row.get("asset_id"),
+                row.get("project"),
+                LABEL.get(environment, environment),
+                scope,
+            )
+            if part
+        )
+    else:
+        target = " · ".join(
+            str(row[k]) for k in ("asset_name", "project", "environment") if row.get(k)
+        ) or row.get("asset_id", "")
     if verb:
         confirmed = confirmed_reason(f"{target}　{verb}か？\n{effects[decision]}", reason, field_id)
         if confirmed is None:

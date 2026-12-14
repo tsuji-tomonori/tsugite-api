@@ -1469,11 +1469,13 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-15 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、環境別の条件（REQ-038 AC-04）、監査一覧（REQ-056 AC-04）、利用申請の試写（REQ-082 AC-08）を含む98要件・268受入条件を照合する。
+- 2026-12-15 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、申請の取下げ（REQ-029 AC-03）、環境別の条件（REQ-038 AC-04）、監査一覧（REQ-056 AC-04）、利用申請の試写（REQ-082 AC-08）を含む98要件・269受入条件を照合する。
 
 - 2026-12-14 AC-08 誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用申請の試写を独立して検証する REQ-082 AC-08 を含む98要件・266受入条件を照合する。
+
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、取下げ前に申請対象を区別する REQ-029 AC-03 を含む98要件・268受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、環境別の利用条件を事前確認する REQ-038 AC-04 を含む98要件・267受入条件を照合する。
 
@@ -2186,9 +2188,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性177条件を追跡する。
+- 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、申請の取下げ、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性178条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で利用申請の試写（REQ-082 AC-08）を実装適合性に加え、有限モデル91条件・実装適合性175条件を照合する。
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で取下げ前の対象を実装適合性として照合し、有限モデル91条件・実装適合性177条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain と test_quality_counterexamples_cover_priority_domains で、表示のみの REQ-038 AC-04 を実装適合性176件に含め、有限状態の対象と混同しない。
 
@@ -5038,8 +5042,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""取り下げを確定する前に、選んだ申請の商品、プロジェクト、日本語名の提供環境、個人申請かプロジェクト申請か、審査が終わることを示す。中止した場合は理由を保持し、確定した場合は対象の申請だけを更新する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_withdraw_confirmation_distinguishes_target",),
+                        r"""表示のみ：商品・プロジェクト・環境が同じ二つの申請で確認文、取消後の理由の保持、選んだ一行だけの更新を実画面と実際の申請APIで照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -5047,6 +5063,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-03 規則変更なし：誤って別の申請を終了しないよう、確認文に環境と申請対象を示す。取り下げの認可規則とAPIは変えない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
