@@ -27,7 +27,8 @@ details[open] > summary + .field { margin-top: var(--action-gap); }
   flex: 1; min-width: 0; display: flex; align-items: end; padding: 0;
   border: 0; border-inline-end: 1px solid var(--surface); background: transparent;
 }
-.time-bar::after {
+.time-bar:not(:empty) { justify-content: center; color: var(--ink); }
+.time-bar:empty::after {
   content: ""; width: 100%; height: max(1px, var(--height)); background: var(--ink);
 }
 .time-bar:hover, .time-bar:focus-visible { background: var(--rollover); }

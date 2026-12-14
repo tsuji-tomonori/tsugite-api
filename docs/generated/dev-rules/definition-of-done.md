@@ -896,7 +896,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（356項目）
+### フロントエンド（357項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1031,6 +1031,7 @@
 | 日付をまたぐ棒を選ぶと、APIとプロジェクトの条件を保ってその区間のログへ移る。 | — | [test_drilldown_carries_only_the_selected_utc_interval](../../../packages/frontend/tests/test_required_guide_metrics.py#L133) |
 | API・環境・プロジェクトと応答コードを選ぶと、指定の条件・期間・間隔で集計を取得する。 | 開始・終了を指定したらその区間を集計する。<br>相対期間を選んだら指定時間数のUTC区間を集計する。 | [test_selected_metric_filters_reach_the_api](../../../packages/frontend/tests/test_required_guide_metrics.py#L172) |
 | 集計条件の変更と商品選択で期間・ページを保持し、氏名・所属・検索時の質問を表示する。 | — | [test_catalog_interest_filters_and_history](../../../packages/frontend/tests/test_required_guide_metrics.py#L224) |
+| 同じ期間で呼び出しがない枠とエラーが0件の枠を棒の表示・読み上げ・表で区別する。 | — | [test_zero_error_window_is_not_idle](../../../packages/frontend/tests/test_required_guide_metrics.py#L293) |
 | 所属・ログアウト・現在地をヘッダーに置き、閲覧可能な子項目だけを左ナビに表示する。 | — | [test_header_and_current_page_for_an_authenticated_reader](../../../packages/frontend/tests/test_required_guide_navigation.py#L21) |
 | 未ログインでガイドを開くと、製品名が分かるログインフォームで案内する。 | — | [test_header_offers_signin_for_anonymous_reader](../../../packages/frontend/tests/test_required_guide_navigation.py#L66) |
 | モバイルメニューの開閉は利用者と支援技術の両方に同じ状態を伝える。 | — | [test_small_screen_menu_exposes_expanded_and_collapsed_states](../../../packages/frontend/tests/test_required_guide_navigation.py#L85) |

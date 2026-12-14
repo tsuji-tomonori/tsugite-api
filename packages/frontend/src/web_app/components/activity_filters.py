@@ -211,15 +211,22 @@ def graph(
     """時間帯別の集計値を棒グラフで描画する。"""
     maximum = max([1] + [p[key] for p in pts])
     t.small("最大目盛 " + str(maximum))
+    if any(not point["calls"] for point in pts):
+        note = "「—」は呼び出しがなかった時間帯です。"
+        if key != "calls":
+            note += "「0」は呼び出しがあり、選んだ指標が0の時間帯です。"
+        t.p(note, classes="muted")
     with t.div(
         classes="chart-scroll", role="region", aria_label="時間帯別の" + MEASURES[key], tabindex="0"
     ):
         with t.div(classes="chart-series", style=f"--buckets:{len(pts)}"):
             with t.div(classes="time-chart"):
                 for p in pts:
-                    label = local_time(p["at"]) + " · " + str(p[key])
+                    detail = f"{MEASURES[key]} {p[key]}" if p["calls"] else "呼び出しなし"
+                    label = local_time(p["at"]) + " · " + detail
+                    mark = "—" if not p["calls"] else "0" if p[key] == 0 else ""
                     t.button(
-                        "",
+                        mark,
                         type="button",
                         title=label,
                         aria_label=label,

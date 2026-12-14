@@ -4970,14 +4970,19 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_metrics_investigation", "test_metrics_open_latest_matching_log_window"),
-                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内を確認する。""",
+                        (
+                            "test_metrics_investigation",
+                            "test_zero_error_window_is_not_idle",
+                            "test_metrics_open_latest_matching_log_window",
+                        ),
+                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内、呼び出しなしとエラー0件の区別を確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
+- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5002,6 +5007,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-04 規則変更なし：調査先と集計値は変えず、同じ期間に混在する呼び出しなしとエラー0件を棒・読み上げ・表で区別する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
