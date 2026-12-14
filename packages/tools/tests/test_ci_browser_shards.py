@@ -184,3 +184,50 @@ def test_manifest_metadata_and_unidentified_junit_are_rejected(tmp_path):
     tree.write(report)
     with pytest.raises(ValueError, match="未識別"):
         shards.merge_shards(source, tmp_path / "unidentified", 2, COMMIT)
+
+
+def test_slowest_files_are_separated_without_losing_variants(monkeypatch):
+    """件数順では同じ組になる長い二つのファイルを分け、全条件を一度ずつ割り当てる。"""
+    files = {"a.py": (1, 90), "b.py": (1, 10), "c.py": (1, 80), "d.py": (1, 20)}
+    monkeypatch.setattr(shards, "FILE_TIMINGS", files)
+    nodes = [f"{shards.BROWSER}/{file}::test" for file in files]
+    a, b, c, d = nodes
+    groups = shards.partitions(nodes, 2)
+    assert groups == [[a, b], [c, d]], "[browser-duration-order]"
+    assert groups == shards.partitions(nodes[::-1], 2)
+    assert sorted(node for group in groups for node in group) == nodes
+
+
+def test_unmeasured_files_use_the_current_condition_count(monkeypatch):
+    """新規ファイルと測定後に条件数が変わったファイルには現在の件数を使う。"""
+    monkeypatch.setattr(shards, "DEFAULT_CASE_MS", 10)
+    monkeypatch.setattr(shards, "FILE_TIMINGS", {"a.py": (1, 999), "b.py": (1, 25)})
+    a, b, c = [f"{shards.BROWSER}/{file}.py::test" for file in "abc"]
+    nodes = [a + "[1]", a + "[2]", b, c]
+    assert shards.partitions(nodes, 2) == [[b], [nodes[0], nodes[1], c]], "[browser-duration-count]"
+    assert shards.partitions(nodes, 3) == [[b], nodes[:2], [c]]
+
+
+def test_merge_rejects_failed_or_skipped_results(tmp_path):
+    """識別子と件数が正しくてもスキップ・失敗・エラーは合算しない。"""
+    source = tmp_path / "source"
+    sample_shards(source)
+    path = source / "verify-browser-1" / shards.JUNIT
+    original = path.read_bytes()
+    for status in ("skipped", "failure", "error"):
+        root = ElementTree.fromstring(original)
+        ElementTree.SubElement(root[0], status)
+        ElementTree.ElementTree(root).write(path)
+        with pytest.raises(ValueError, match="未成功"):
+            shards.merge_shards(source, tmp_path / status, 2, COMMIT)
+
+
+def test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan(tmp_path, monkeypatch):
+    """参考値はすべて正とし、実行と合算の割当が異なるときは結果を拒否する。"""
+    assert shards.FILE_TIMINGS and shards.DEFAULT_CASE_MS > 0
+    assert all(count > 0 and ms > 0 for count, ms in shards.FILE_TIMINGS.values())
+    source = tmp_path / "source"
+    sample_shards(source)
+    monkeypatch.setattr(shards, "FILE_TIMINGS", {"test_a.py": (2, 10), "test_b.py": (1, 20)})
+    with pytest.raises(ValueError, match="収集対象"):
+        shards.merge_shards(source, tmp_path / "mismatch", 2, COMMIT)
