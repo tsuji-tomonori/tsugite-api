@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`fc1fdcba97343c6c105af91e50f9ae067ed2d4c7`
+検証コミット　`bd62b523f6934f11a9d4836466a34bbe10529cb9`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -745,3 +745,6 @@
 ## DEV-170　登録画面と変更前後を比較する試験の対象を一致させる
 
 - `python -m pytest tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden` → 合格 1 件
