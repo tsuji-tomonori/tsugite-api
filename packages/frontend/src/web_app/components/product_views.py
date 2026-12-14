@@ -351,6 +351,38 @@ def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], fi
             )
 
 
+def usage_conditions(asset: dict[str, Any]) -> None:
+    """申請に進む前に、公開中の商品の提供環境ごとの条件を読み取れるようにする。"""
+    environments = asset["environments"]
+    offers = asset.get("offers", {})
+    if not asset["published"] or not any(env in offers for env in environments):
+        return
+    with t.details(classes="box usage-conditions"):
+        t.summary("環境別の利用条件")
+        for env in environments:
+            label = ENV[env]
+            rule = offers.get(env, {})
+            with t.section(aria_label=label):
+                t.h3(label)
+                route = rule.get("route", "legacy")
+                route_label = {
+                    "flow": "申請条件に応じた承認経路で審査",
+                    "custom": "指定された順番で審査",
+                }.get(route, ROUTES.get(route))
+                if route_label:
+                    t.p("承認フロー　" + route_label)
+                if instructions := rule.get("instructions"):
+                    t.p(instructions, classes="terms-text")
+                if terms := rule.get("terms"):
+                    t.h4("利用規約")
+                    t.p(terms, classes="terms-text")
+                if fields := rule.get("fields"):
+                    t.h4("申請時に入力する項目")
+                    with t.ul():
+                        for item in fields:
+                            t.li(item["label"] + ("（必須）" if item["required"] else "（任意）"))
+
+
 def application_form(asset: dict[str, Any], field: Callable[..., None], environment: str = "") -> None:
     """利用申請の入力欄を組み立てる。"""
     envs = asset["environments"]
