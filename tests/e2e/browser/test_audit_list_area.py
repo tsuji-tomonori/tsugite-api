@@ -120,7 +120,7 @@ def test_audit_list_area(
         toggle.press("Space")
         expect(panel).to_be_hidden()
         use_width(page, width, height)
-        capture(page, f"audit-list-{image}-{width}-{height}", f"{route}の検索条件と結果表")
+        capture(page, f"audit-list-{image}", f"{route}の検索条件と結果表（{width}×{height}）")
         if width < 781:
             assert_keyboard_scroll(page, table, name)
             if route == "監査履歴" and width <= 360:

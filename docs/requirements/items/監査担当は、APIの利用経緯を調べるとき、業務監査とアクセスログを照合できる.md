@@ -35,7 +35,7 @@
 
 ### 受入テスト
 
-- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history-390-844.png` / `audit-list-operations-390-844.png`
+- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
@@ -60,6 +60,7 @@
 
 ### 変更履歴
 
+- 2026-12-14 AC-04 規則変更なし：四つの表示条件で同じ論理名の画像をケースごとに別々に保存し、二つの一覧の画像と全条件の実行を証跡で確認する。
 - 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。見出し上の余白を詰めるのは高さの限られた場合だけとする。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
