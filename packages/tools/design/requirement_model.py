@@ -1396,11 +1396,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-06",
-                r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、過去の実行記録に含まれるcurlの操作・HTTPステータス・リクエストの照合IDを維持する。マスキングの処理に失敗した成果物は公開しない。デモ動画は隔離環境の架空セッションで許可した画面だけを撮影し、認証情報を除く。失敗時は素材を残さず、通常のCI証跡への混入を拒否する。""",
+                r"""要件別の証跡は生成時と既存成果物の公開前に認証値を伏せる。APIキーとして検出される形式の識別子は伏せるが、過去の実行記録に含まれるcurlの操作・HTTPステータス・リクエストの照合IDを維持する。マスキングの処理に失敗した成果物は公開しない。デモ動画は隔離環境の架空セッションで許可した画面だけを撮影し、認証情報を除く。失敗時は素材を残さず、通常のCI証跡への混入を拒否する。第04編は利用申請ガイドの5手順を照合し、申請先・環境・承認結果が応答と画面で一致したときだけ、手動審査と自動承認を区別する字幕付きMP4にする。""",
                 (
                     Observation(
                         "実装検証",
-                        ("test_demo_capture", "test_demo_artifacts_stay_private"),
+                        (
+                            "test_demo_capture",
+                            "test_demo_artifacts_stay_private",
+                            "test_apply_demo",
+                            "test_apply_recording_rejects_another_result",
+                        ),
                         r"""開発工程：撮影前の画面検査、失敗時の素材破棄と通常の証跡への混入防止を確認する。""",
                     ),
                     Observation(
@@ -1435,6 +1440,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
+- 受入テスト `tests/e2e/browser/test_demo_capture.py::test_apply_demo` / `apply-demo-check.png`
+- 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_evidence_publish_credentials`
@@ -1463,6 +1470,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、同じ相談の質問位置を保つ REQ-033 AC-05 を含む98要件・263受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証手続きの進捗表示 REQ-025 AC-04 を含む98要件・262受入条件を照合する。
+
+- 2026-12-14 AC-06 規則変更なし：誤った申請結果を教材に残さないため、実操作と字幕の根拠を照合する。Chromium・日本語フォント・FFmpeg（libx264）を用意し、`uv run --locked --all-packages python -m tests.support.demo_apply` で2本を `build/demo-media` に試作する。既存の出力は上書きしない。
 
 - 2026-12-14 AC-06 規則変更なし：認証値が録画に残らないよう、撮影と公開前の検査を追加する。
 
@@ -2878,6 +2887,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-02 規則変更なし：実画面で分類辞書の保存と再公開前後のタグ検索を照合する。
@@ -4101,6 +4112,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-03 規則変更なし：使い方ガイドの赤枠を共通の色・太さ・余白で描き、抜粋と別タブの両方を明暗の組合せで照合する。
 
@@ -4453,6 +4466,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
@@ -5142,6 +5157,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-01 規則変更なし：公開仕様にあるパスとクエリの入力例を、操作の仕様欄に表示する。取得範囲と呼び出しの権限は変更しない。
@@ -6867,6 +6884,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：再申請後に新しい順序の最初を示すことを既存の進捗画面試験に追加する。
@@ -7324,6 +7343,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -8284,6 +8305,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
