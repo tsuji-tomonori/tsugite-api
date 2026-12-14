@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "withdraw-confirm-target",
+        "個人申請の取下げ前にもプロジェクト申請と表示する",
+        "packages/frontend/src/web_app/actions/requests.py",
+        'scope = "個人申請" if row.get("subject") else "プロジェクト申請"',
+        'scope = "プロジェクト申請"',
+        "tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target[mobile-personal]",
+        "withdraw-confirm-target",
+    ),
+    Mutation(
         "catalog-current-use",
         "公開カタログで申請・利用がない商品に状態を表示しない",
         "packages/frontend/src/web_app/components/catalog.py",
