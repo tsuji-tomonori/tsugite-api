@@ -1456,6 +1456,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査一覧を読みやすくする REQ-056 AC-04 を含む98要件・266受入条件を照合する。
+
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、利用状態を見分ける REQ-038 AC-03 を含む98要件・265受入条件を照合する。
 
 - 2026-12-14 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、認証情報の絞り込み REQ-018 AC-03 を含む98要件・264受入条件を照合する。
@@ -2162,6 +2164,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で監査一覧の表示を実装適合性として照合し、有限モデル91条件・実装適合性175条件を追跡する。
 
 - 2026-12-14 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で一覧の利用状態を実装適合性として照合し、有限モデル91条件・実装適合性174条件を追跡する。
 
@@ -7401,8 +7405,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-04",
+                r"""監査履歴と業務操作履歴に画面下端を超える記録がある場合、検索条件を閉じた最初の画面では、ヘッダーを含む画面高の70%以上に結果表を表示する。狭い画面では表内で横に移動し、見出しと列を対応させる。監査履歴のリクエストID照合は検索条件を閉じたまま入力して実行できる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_audit_list_area",),
+                        r"""表示のみ：監査担当で320px・390px幅と高低二種類のPC幅を計測する。明暗で検索条件と保存、狭幅の横移動、既知IDの検索と業務操作履歴の同IDへの遷移を確かめる。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history-390-844.png` / `audit-list-operations-390-844.png`
+- 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
@@ -7422,6 +7438,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
