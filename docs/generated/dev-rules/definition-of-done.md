@@ -1321,7 +1321,7 @@
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 検索結果から選んだ商品・対象・環境を1件だけ保存し、その申請の現在の担当を確認する。 | 広い画面の明色で検索結果と商品を並べて確認する。<br>広い画面の暗色で検索結果と商品を並べて確認する。<br>幅390pxの明色で商品詳細を別画面として確認する。<br>幅390pxの暗色で商品詳細を別画面として確認する。 | [test_catalog_application_preserves_selection](../../../tests/e2e/browser/test_catalog_application.py#L43) |
-| 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L68) |
+| 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L71) |
 | 補助一覧より先に詳細を操作でき、遅い応答を別画面へ表示しない。 | スマートフォン幅で応答を待たず一覧に戻る<br>通常幅で応答を待たず一覧に戻る<br>通常幅で補助一覧が後から表示されても操作対象を保つ<br>通常幅で遅れて認証期限切れが返ると再ログインを示す | [test_catalog_detail_does_not_wait_for_results](../../../tests/e2e/browser/test_catalog_detail_delay.py#L43) |
 | 広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。 | — | [test_catalog_detail_keeps_current_results](../../../tests/e2e/browser/test_catalog_detail_side.py#L17) |
 | 幅切替で消える検索結果にフォーカスがある場合だけ、詳細の戻るリンクに移す。 | — | [test_resize_keeps_keyboard_position](../../../tests/e2e/browser/test_catalog_detail_width_focus.py#L14) |
