@@ -3993,13 +3993,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_calendar_period` / `log-period.png`
 
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png` / `log-request-column.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_table_initial_disclosure`""",
         rejected=r"""少ない件数を空の行で水増しして表の高さを確保する方式は、実際の件数を分かりにくくするため採用しない。
 
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-15 AC-01 規則変更なし：390px幅の個人アクセスログで表内のみを横に移動し、往復しても見出しと各行の列位置、リクエストIDの対応が変わらないことを確認する。
 - 2026-12-12 AC-01 規則変更なし：320px幅でヘッダーの操作を残したまま表を70％以上表示し、高さの限られる1366×572でも同じ割合と検索条件の開閉を確認する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-12 規則変更なし：アクセスログ一覧の表示面積を70％以上とする条件を保ち、変異検査で失敗した検査式を区別するため、test_access_log_detail_and_support の失敗メッセージに識別タグだけを追加した。
