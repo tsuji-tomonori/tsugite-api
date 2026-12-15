@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
-from tests.support.catalog import FORM, headers
+from tests.support.catalog import FORM, headers, invocation_headers
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image
 
@@ -136,3 +136,20 @@ def test_catalog_application_preserves_selection(
     ]
     expect(table.get_by_role("rowheader", name=other["name"], exact=True)).to_have_count(0)
     capture_image(request.node, evidence, page, "after-submit", "同じ商品の承認待ち")
+
+    # 同じ本人・商品・認証情報で、最終承認の有無と利用環境だけを変える。
+    call = invocation_headers(api, requester)
+    approved_path = f"/api/invoke/{asset['id']}/production/finance/items"
+    other_path = f"/api/invoke/{asset['id']}/sandbox/finance/items"
+    assert api.get(approved_path, headers=call).status_code == 403
+    decision = "/api/requests/" + result["id"]
+    revision = result["revision"]
+    for actor, expected_status in ((headers(api, "admin"), 403), (owner, 200)):
+        review = api.post(
+            decision,
+            headers=actor,
+            json={"action": "approve", "reason": "対象を確認", "revision": revision},
+        ).raise_for_status()
+        revision = review.json()["revision"]
+        assert api.get(approved_path, headers=call).status_code == expected_status
+    assert api.get(other_path, headers=call).status_code == 403
