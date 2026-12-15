@@ -5078,7 +5078,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_reapply_shortcut",),
-                        r"""表示のみ：既存の申請APIを使用し、PC幅とスマートフォン幅で再申請を追試する。""",
+                        r"""表示のみ：PC幅とスマートフォン幅で個人申請の3操作と重複拒否を確認する。プロジェクト申請では、却下後に改訂した規約が未選択で表示され、再同意すると新しい版と本文が保存されることを照合する。""",
                     ),
                 ),
             ),
@@ -5095,7 +5095,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project`
-- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png` / `reapply-consent.png` / `reapply-accepted.png`　必須条件 `desktop` `mobile`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -5103,6 +5103,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-02 規則変更なし：却下後の規約改訂で旧版への同意が引き継がれないことを確認するため、両画面幅で再同意前と受付後の証跡を必須にする。
 
 - 2026-12-14 AC-03 規則変更なし：誤って別の申請を終了しないよう、確認文に環境と申請対象を示す。取り下げの認可規則とAPIは変えない。
 
