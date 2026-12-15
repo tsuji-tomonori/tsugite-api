@@ -70,6 +70,8 @@ def test_catalog_offer_preview_keeps_comparison(
     heading = page.get_by_role("heading", name=title, level=1, exact=True)
     table = page.get_by_role("table", name="API一覧")
     selected = table.get_by_role("link", name=title, exact=True)
+    href = selected.get_attribute("href")
+    assert href == f"#/api/{item['id']}"
     selected.focus()
     selected.press("Enter")
     expect(heading).to_be_visible()
@@ -132,3 +134,44 @@ def test_catalog_offer_preview_keeps_comparison(
     capture_image(
         request.node, f"catalog-offer/{theme}", page, "catalog-offer-consent", "申請画面で同意が必要"
     )
+
+    # 一覧の選択履歴を共有しない新規コンテキストでも、同じ公開商品を表示する。
+    browser = page.context.browser
+    assert browser is not None
+    direct = browser.new_page(viewport={"width": width, "height": 844})
+    detail_url = f"{base}/{href}"
+    try:
+        direct.goto(detail_url)
+        direct.get_by_role("button", name="利用チーム", exact=True).click()
+        expect(direct).to_have_url(detail_url)
+        expect(direct.get_by_role("heading", name=title, level=1, exact=True)).to_be_visible()
+        expect(direct.get_by_role("heading", name=other["name"], exact=True)).to_have_count(0)
+        expect(direct.get_by_role("navigation", name="検索結果", exact=True)).to_have_count(0)
+        expect(direct.get_by_role("link", name="APIカタログへ戻る")).to_have_attribute(
+            "href", "#/catalog"
+        )
+        for mode in ("light", "dark"):
+            direct.get_by_role("combobox", name="表示モード").select_option(mode)
+            expect(direct.locator("html")).to_have_attribute("data-mode", mode)
+            preview = direct.locator(".usage-conditions")
+            summary = preview.locator("summary")
+            expect(preview).not_to_have_attribute("open", "")
+            summary.press("Enter")
+            for label, terms in (("基本版（検証）", sandbox_terms), ("本番", production_terms)):
+                offer = preview.get_by_role("region", name=label, exact=True)
+                expect(
+                    offer.get_by_text(terms, exact=True), "[catalog-direct-current-offer]"
+                ).to_be_visible()
+            assert direct.evaluate(
+                "document.documentElement.scrollWidth === innerWidth && scrollX === 0"
+            )
+            capture_image(
+                request.node,
+                f"catalog-offer/{theme}",
+                direct,
+                f"catalog-direct-{mode}",
+                "検索履歴のないページで同じ商品と公開中の環境条件を表示",
+            )
+            summary.press("Enter")
+    finally:
+        direct.close()
