@@ -4482,6 +4482,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_member_list_states",
                             "test_application_resume",
                             "test_missing_catalog_row_returns_to_heading",
+                            "test_missing_attribute_returns_to_heading",
                         ),
                         r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。一覧に元の行がない場合は、戻りリンクでもブラウザーの履歴でも条件を保ち、別の行を選ばず見出しに戻る。""",
                     ),
@@ -4501,6 +4502,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
+- 受入テスト `tests/e2e/browser/test_missing_attribute_return.py::test_missing_attribute_returns_to_heading` / `attribute-selected-1440.png` / `attribute-missing-1440.png` / `attribute-selected-390.png` / `attribute-missing-390.png`
 - 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing.png`　必須条件 `back-link` `browser-back`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_list_states`
 
@@ -4528,6 +4530,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-11 規則変更なし：詳細を表示している間に対象の属性値が削除された場合も、戻るリンクと履歴操作で並び順とページを保ち、別の値を選ばず一覧見出しへフォーカスを戻すことを確認する。
 
 - 2026-12-15 AC-01 規則変更なし：狭幅で表を横に移しても、複数商品のタグと更新日時が元の行に対応することをブラウザーで確認する。
 
