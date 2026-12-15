@@ -22,7 +22,7 @@ def is_roster(response: Response) -> bool:
 
 
 def test_member_cursor_restores_row(portal_session: PortalSession) -> None:
-    """カーソル式の次ページで件数にフォーカスし、詳細から同じ条件と行に戻る。"""
+    """名簿の次ページで件数にフォーカスし、ブラウザー保存領域を書き換えずに同じ条件と行へ戻る。"""
     api, page, capture = portal_session
     admin = headers(api, "admin")
     prefix = "clipboard-roster-"
@@ -57,25 +57,61 @@ def test_member_cursor_restores_row(portal_session: PortalSession) -> None:
     expect(table.get_by_role("rowheader")).to_have_text(usernames[40:])
     target = table.get_by_role("row").filter(has_text=usernames[-1])
     detail = target.get_by_role("link", name="権限・アカウントの詳細", exact=True)
-    detail.focus()
-    left = region.evaluate("el => el.scrollLeft")
-    assert left > 0 and page.evaluate("scrollX") == 0
-    for by_history in (False, True):
-        position = detail.bounding_box()
-        assert position is not None
-        detail.press("Enter")
-        expect(page.get_by_role("heading", name=usernames[-1], exact=True)).to_be_visible()
-        with page.expect_response(is_roster) as restored:
-            if by_history:
-                page.go_back()
-            else:
-                page.get_by_role("link", name="ユーザー管理へ戻る", exact=True).press("Enter")
-        assert restored.value.ok and parse_qs(urlsplit(restored.value.url).query) == expected
-        expect(search).to_have_value(prefix)
-        expect(pager.locator('[aria-current="page"]')).to_have_text("2")
-        expect(table.get_by_role("rowheader")).to_have_text(usernames[40:])
-        expect(detail).to_be_focused()
-        returned = detail.bounding_box()
-        assert region.evaluate("el => el.scrollLeft") == left and page.evaluate("scrollX") == 0
-        assert returned is not None and abs(returned["y"] - position["y"]) <= 2
-    capture(page, "member-cursor-return", "名簿の2ページ目で同じ検索条件と選択行に復帰")
+    # アプリの復帰処理とは別に、ブラウザーから一時的な書き込みも観測する。
+    session = page.context.new_cdp_session(page)
+    changes: list[str] = []
+    for event in (
+        "domStorageItemAdded",
+        "domStorageItemRemoved",
+        "domStorageItemUpdated",
+        "domStorageItemsCleared",
+    ):
+        session.on("DOMStorage." + event, lambda _, kind=event: changes.append(kind))
+    session.send("DOMStorage.enable")
+    # 保存値はブラウザーから取り出さず、比較結果だけを受け取る。
+    unchanged = page.evaluate_handle("""() => {
+        const snapshot = () => JSON.stringify([localStorage, sessionStorage].map(store =>
+            Object.keys(store).sort().map(key => [key, store.getItem(key)])));
+        const initial = snapshot();
+        return () => snapshot() === initial;
+    }""")
+
+    def check_storage() -> None:
+        assert unchanged.evaluate("same => same()"), "[member-storage-values]"
+        assert not changes, "[member-storage-writes]"
+        assert page.evaluate("history.state == null"), "[member-history-state]"
+
+    for width, height in ((390, 844), (1440, 900)):
+        page.set_viewport_size({"width": width, "height": height})
+        expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+            "aria-expanded", "false" if width == 390 else "true"
+        )
+        detail.focus()
+        left = region.evaluate("el => el.scrollLeft")
+        if width == 390:
+            assert left > 0
+        assert page.evaluate("scrollX") == 0
+        for by_history in (False, True):
+            position = detail.bounding_box()
+            assert position is not None
+            detail.press("Enter")
+            expect(page.get_by_role("heading", name=usernames[-1], exact=True)).to_be_visible()
+            check_storage()
+            with page.expect_response(is_roster) as restored:
+                if by_history:
+                    page.go_back()
+                else:
+                    page.get_by_role("link", name="ユーザー管理へ戻る", exact=True).press("Enter")
+            assert restored.value.ok and parse_qs(urlsplit(restored.value.url).query) == expected
+            expect(search).to_have_value(prefix)
+            expect(pager.locator('[aria-current="page"]')).to_have_text("2")
+            expect(table.get_by_role("rowheader")).to_have_text(usernames[40:])
+            expect(detail).to_be_focused()
+            check_storage()
+            returned = detail.bounding_box()
+            assert region.evaluate("el => el.scrollLeft") == left and page.evaluate("scrollX") == 0
+            assert returned is not None and abs(returned["y"] - position["y"]) <= 2
+        if width == 390:
+            capture(page, "member-cursor-return", "名簿の2ページ目で同じ検索条件と選択行に復帰")
+    unchanged.dispose()
+    session.detach()

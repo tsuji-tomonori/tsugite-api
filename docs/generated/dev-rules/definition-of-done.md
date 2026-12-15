@@ -1365,7 +1365,7 @@
 | 文字を2倍にしても長い商品名・仕様・必須ラベルを末尾まで読める。 | 通常幅の明色表示で文字を二倍にする<br>通常幅の暗色表示で文字を二倍にする<br>狭幅の明色表示で文字を二倍にする<br>狭幅の暗色表示で文字を二倍にする | [test_long_product_labels_with_enlarged_text](../../../tests/e2e/browser/test_long_product_labels.py#L67) |
 | キーを選ばずにHTTPステータスと本文を読み、別URLへの案内は追従しない。 | — | [test_manual_url_displays_http_response](../../../tests/e2e/browser/test_manual_http_response.py#L11) |
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | — | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L12) |
-| カーソル式の次ページで件数にフォーカスし、詳細から同じ条件と行に戻る。 | — | [test_member_cursor_restores_row](../../../tests/e2e/browser/test_member_cursor_return.py#L24) |
+| 名簿の次ページで件数にフォーカスし、ブラウザー保存領域を書き換えずに同じ条件と行へ戻る。 | — | [test_member_cursor_restores_row](../../../tests/e2e/browser/test_member_cursor_return.py#L24) |
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
