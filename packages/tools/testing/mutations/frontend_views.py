@@ -86,6 +86,15 @@ MUTATIONS = (
     ),
     Mutation(
         "list-resume",
+        "一覧へ戻るときに表の幅が変わっても以前の横位置だけを復元する",
+        "packages/frontend/public/portal-ux.js",
+        "if (table) restoreTablePosition(table, link, saved.left);",
+        "if (table) table.scrollLeft = saved.left;",
+        "tests/e2e/browser/test_list_resume.py::test_cursor_resume",
+        "cursor-return-visible",
+    ),
+    Mutation(
+        "list-resume",
         "カーソル式の一覧で選択した利用者への復帰を失う",
         "packages/frontend/src/web_app/components/members.py",
         "resume=True,",
