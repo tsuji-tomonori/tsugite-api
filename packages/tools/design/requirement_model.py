@@ -5096,8 +5096,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_reapply_shortcut",),
-                        r"""表示のみ：PC幅とスマートフォン幅で個人申請の3操作と重複拒否を確認する。プロジェクト申請では、却下後に改訂した規約が未選択で表示され、再同意すると新しい版と本文が保存されることを照合する。""",
+                        ("test_reapply_shortcut", "test_project_reapplication_requires_fresh_consent"),
+                        r"""表示のみ：PC幅とスマートフォン幅で個人申請の3操作と重複拒否を確認する。プロジェクト申請は390pxと通常幅の明暗で未同意なら送信なし、再同意後は一度だけ送信し、同じ申請に新しい規約の版・本文・同意を保存したことを読み直して照合する。""",
                     ),
                 ),
             ),
@@ -5114,7 +5114,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project` `desktop-project-dark` `mobile-project-light` `mobile-project-dark`
-- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png` / `reapply-consent.png` / `reapply-accepted.png` / `reapply-input-light.png` / `reapply-input-dark.png`　必須条件 `desktop` `mobile`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png` / `reapply-input-light.png` / `reapply-input-dark.png`　必須条件 `desktop` `mobile`
+- 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_project_reapplication_requires_fresh_consent` / `reapply-consent.png` / `reapply-accepted.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_reapply`
@@ -5122,6 +5123,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-02 規則変更なし：個人の3操作は維持し、共有の再同意を通常幅・390pxの明暗に分ける。未同意では送信せず、同意後は一度だけ送信し、同じ申請に最新版への同意を保存したことを読み直して確認する。
 
 - 2026-12-15 AC-03 規則変更なし：プロジェクト申請の取り下げ確認を中止しても同じ行と理由が残り、送信しないことを390pxと通常幅の明暗で確かめる。
 
