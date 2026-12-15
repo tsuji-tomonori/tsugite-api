@@ -1,5 +1,7 @@
 """本人が却下理由を参照しながら行う再申請の操作数を検証する。"""
 
+from urllib.parse import urlsplit
+
 import pytest
 from playwright.sync_api import expect
 
@@ -18,7 +20,7 @@ __all__ = ["portal_session"]
     ],
 )
 def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
-    """本人は却下行から3操作で個人申請を再提出でき、規約改訂後の共有再申請には再同意が必要。"""
+    """本人は却下理由を見ながら却下行から3操作で個人申請を再提出できる。"""
     api, page, capture = portal_session
     owner, user = headers(api, "provider"), headers(api, "consumer")
     product = {**FORM, "offers": {"sandbox": {"route": "provider", "terms": "試験用の初版規約"}}}
@@ -70,7 +72,36 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
     expect(listing).to_contain_text("承認待ち")
     assert api.post(url + "/requests", headers=user, json=form).status_code == 409
 
-    # 規約がある場合は、前回の同意を引き継がず、改訂版を確認してから再申請する。
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            1440,
+            "light",
+            id="desktop-light",
+            marks=pytest.mark.case_detail("通常幅の明色で再同意する。"),
+        ),
+        pytest.param(
+            1440, "dark", id="desktop-dark", marks=pytest.mark.case_detail("通常幅の暗色で再同意する。")
+        ),
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("390pxの明色で再同意する。")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390pxの暗色で再同意する。")
+        ),
+    ],
+)
+def test_project_reapplication_requires_fresh_consent(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """却下されたプロジェクト申請は、最新版への同意後だけ一度送信して同じ申請を更新する。"""
+    api, page, capture = portal_session
+    owner, user = headers(api, "provider"), headers(api, "consumer")
+    old_terms = "試験用の初版規約"
+    product = {**FORM, "offers": {"sandbox": {"route": "provider", "terms": old_terms}}}
+    url, _ = publish(api, owner, product)
     asset = api.get(url, headers=user).raise_for_status().json()
     initial = asset["offers"]["sandbox"]["version"]
     shared = {
@@ -80,49 +111,100 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
         "terms_accepted": True,
         "offer_version": initial,
     }
-    rejected = api.post(url + "/requests", headers=user, json=shared).raise_for_status().json()
-    api.post(
-        "/api/requests/" + rejected["id"],
-        headers=owner,
-        json={"action": "reject", "reason": "改訂後の条件を確認", "revision": rejected["revision"]},
-    ).raise_for_status()
+    original = api.post(url + "/requests", headers=user, json=shared).raise_for_status().json()
+    rejected = (
+        api.post(
+            "/api/requests/" + original["id"],
+            headers=owner,
+            json={"action": "reject", "reason": "改訂後の条件を確認", "revision": original["revision"]},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert rejected["status"] == "rejected" and rejected["id"] == original["id"]
     terms = "改訂版：合成データに限る"
     product["offers"]["sandbox"]["terms"] = terms
     api.put(url, headers=owner, params={"revision": asset["revision"]}, json=product).raise_for_status()
     publish_asset(api, url, owner).raise_for_status()
-    current = api.get(url, headers=user).raise_for_status().json()["offers"]["sandbox"]["version"]
-    assert current != initial
-    page.goto(str(api.base_url).rstrip("/") + "/#/api/" + asset["id"])
-    expect(page.get_by_role("heading", name=product["name"], exact=True).first).to_be_visible()
+    offer = api.get(url, headers=user).raise_for_status().json()["offers"]["sandbox"]
+    current = offer["version"]
+    assert current != initial and offer["terms"] == terms
+
+    page.set_viewport_size({"width": width, "height": 850})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "自分の申請")
-    page.get_by_role("row").filter(has_text="在庫の検証").get_by_role(
-        "link", name="内容を修正して再申請"
-    ).click()
+    listing = page.get_by_role("table", name="自分の申請")
+    row = listing.get_by_role("row").filter(has_text=shared["reason"])
+    expect(row.get_by_text("却下", exact=True)).to_be_visible()
+    row.get_by_role("link", name="内容を修正して再申請").click()
     expect(page.get_by_text("前回の却下理由　改訂後の条件を確認")).to_be_visible()
     expect(page.locator("#application-summary-product")).to_have_text(product["name"])
-    expect(page.locator("#project")).to_have_value("finance")
+    expect(page.locator("#project")).to_have_value(shared["project"])
     expect(page.locator("#grant-kind")).to_have_value("project")
-    expect(page.locator("#environment")).to_have_value("sandbox")
-    expect(page.locator("#reason")).to_have_value("在庫の検証")
+    expect(page.locator("#environment")).to_have_value(shared["environment"])
+    expect(page.locator("#reason")).to_have_value(shared["reason"])
     expect(page.get_by_text(terms, exact=True)).to_be_visible()
+    expect(page.get_by_text(old_terms, exact=True)).to_have_count(0)
+
+    endpoint = url + "/requests"
+    sent = []
+    page.on(
+        "request",
+        lambda req: (
+            sent.append(req.post_data_json)
+            if req.method == "POST" and urlsplit(req.url).path == endpoint
+            else None
+        ),
+    )
     consent = page.get_by_label("基本版（検証）の利用規約に同意する")
     expect(consent).not_to_be_checked()
     submit = page.get_by_role("button", name="申請する", exact=True)
     submit.click()
     expect(consent).to_have_attribute("aria-invalid", "true")
-    capture(page, "reapply-consent", "改訂された規約への同意が必要な再申請")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    assert not sent, "[reapply-without-consent] 最新規約に同意するまでは申請を送らない"
+    before = api.get("/api/requests", headers=user).raise_for_status().json()
+    assert [(r["id"], r["status"], r["revision"]) for r in before] == [
+        (rejected["id"], "rejected", rejected["revision"])
+    ]
+    capture(page, "reapply-consent", "改訂規約への同意がなく、送信せずに入力欄へ戻った状態")
+
     consent.check()
     with page.expect_response(
-        lambda res: res.url.endswith(url + "/requests") and res.request.method == "POST"
+        lambda res: urlsplit(res.url).path == endpoint and res.request.method == "POST"
     ) as saved:
         submit.click()
     assert saved.value.status == 201
+    expect(row.get_by_text("承認待ち", exact=True)).to_be_visible()
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    assert len(sent) == 1 and sent[0]["offer_version"] == current and sent[0]["terms_accepted"] is True
     result = saved.value.json()
-    assert result["status"] == "pending" and result["id"] == rejected["id"]
-    evidence = result["application"]
-    assert evidence["version"] == current and evidence["terms"] == terms and evidence["terms_accepted"]
-    expect(listing.get_by_role("row").filter(has_text="在庫の検証")).to_contain_text("承認待ち")
-    capture(page, "reapply-accepted", "改訂した規約に同意した再申請の受付結果")
+    assert (result["id"], result["status"], result["revision"]) == (
+        rejected["id"],
+        "pending",
+        rejected["revision"] + 1,
+    )
+    after = api.get("/api/requests", headers=user).raise_for_status().json()
+    assert [r["id"] for r in after] == [rejected["id"]]
+    record = after[0]
+    assert (
+        record["status"],
+        record["revision"],
+        record["asset_id"],
+        record["project"],
+        record["environment"],
+    ) == ("pending", result["revision"], asset["id"], shared["project"], shared["environment"])
+    assert record["reason"] == shared["reason"] and record["subject"] is None
+    assert record["applicant"] == original["applicant"]
+    evidence = record["application"]
+    assert (
+        evidence["version"] == current
+        and evidence["terms"] == terms
+        and evidence["terms_accepted"] is True
+    )
+    capture(page, "reapply-accepted", "最新規約へ同意し、同じ申請が承認待ちになった状態")
 
 
 def test_application_status_by_target(portal_session: PortalSession) -> None:
