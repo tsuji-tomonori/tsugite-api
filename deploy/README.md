@@ -14,6 +14,8 @@
 | `main` | `AWS_DEPLOY_ROLE_ARN`、`AWS_REGION` | `BOOTSTRAP_ADMIN_EMAIL` | [Create initial administrator](../.github/workflows/bootstrap-admin.yml)、[Deploy to AWS](../.github/workflows/deploy.yml) |
 | `recovery-drill` | `RECOVERY_DRILL_ACCOUNT_ID`、`RECOVERY_DRILL_ALIAS_ARN`、`RECOVERY_DRILL_BACKUP_VAULT`、`RECOVERY_DRILL_RESTORE_ROLE_ARN`、`RECOVERY_DRILL_ROLE_ARN`、`RECOVERY_DRILL_SOURCE_CLUSTER_ARN`、`RECOVERY_PRODUCTION_ACCOUNT_ID` | — | [復旧演習](../.github/workflows/recovery-drill.yml) |
 
+[運用計測と復旧演習の計画](../docs/generated/operation-verification-plan.md)で、試行の条件、中止と撤収の基準を確認します。
+
 ## 復旧演習の手動実行
 
 1. 本番と別の東京リージョンのアカウントに、合成データを入れた演習先を準備します。`recovery-drill` 環境は main のみに制限し、OIDC の信頼条件を同じリポジトリと環境に限定します。演習ロールには指定のLambdaエイリアス更新、指定保管庫の復旧点の参照・復元、演習用AWS Backupサービスロールだけの引渡しを許可します。

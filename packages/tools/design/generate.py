@@ -23,6 +23,7 @@ from tsugite_logging.schema import LogRecord, ServerLogRecord, field_definitions
 
 from .cedar_permissions import permission_page
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
+from .operation_verification_plan import PLAN_PATH, render_plan
 from .route_contract import hidden_contract
 from .screen_usage import usage_page
 
@@ -589,6 +590,7 @@ def generate(out=OUT):
     screen_roles: dict[str, str] = {}
     pages["apis/screen-usage.md"] = usage_page(records, usage_links, grid, screen_roles=screen_roles)
     pages["apis/authorization.md"] = permission_page(spec[EXTENSION], permission_routes, screen_roles)
+    pages[PLAN_PATH] = render_plan()
     pages["README.md"] = [
         "# 自動生成ドキュメント",
         "",
@@ -611,6 +613,11 @@ def generate(out=OUT):
                     "DB",
                     "[テーブル・レコード・カラム定義](db/database.md) · "
                     "[入出力スキーマ](db/schemas.md) · [SQL・AWSのCRUD表](db/crud.md)",
+                    "`task docs:api`",
+                ),
+                (
+                    "運用検証",
+                    f"[運用計測と復旧演習の計画]({PLAN_PATH})",
                     "`task docs:api`",
                 ),
                 ("運用ログ", "[項目と値域](logging.md)", "`task docs:api`"),

@@ -12,6 +12,7 @@
 | 認可 | [Cedarの権限セットと対象API・画面](apis/authorization.md) | `task docs:api` |
 | サンプルAPI | [商品別のOpenAPI YAML](sample-api/) | `task docs:samples` |
 | DB | [テーブル・レコード・カラム定義](db/database.md) · [入出力スキーマ](db/schemas.md) · [SQL・AWSのCRUD表](db/crud.md) | `task docs:api` |
+| 運用検証 | [運用計測と復旧演習の計画](operation-verification-plan.md) | `task docs:api` |
 | 運用ログ | [項目と値域](logging.md) | `task docs:api` |
 | 運用ログ | [API・Lambda別の出力一覧](log-events.md) | `task docs:infra` |
 | インフラ | [CDKコンポーネント別の設計書](infra/README.md) | `task docs:infra` |

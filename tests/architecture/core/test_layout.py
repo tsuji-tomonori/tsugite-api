@@ -21,7 +21,7 @@ docs/requirements/index.md docs/requirements/glossary.md docs/requirements/dev-r
 docs/dev-rules/README.md docs/requirements/decisions.md docs/requirements/template.md
 docs/requirements/items/*.md docs/requirements/items/dev-rules/*.md
 docs/generated/README.md docs/generated/logging.md docs/generated/apis/*.md docs/generated/db/*.md
-docs/generated/security/cryptography.md docs/generated/screens.md
+docs/generated/security/cryptography.md docs/generated/screens.md docs/generated/operation-verification-plan.md
 docs/generated/formal/domains.md docs/generated/dev-rules/definition-of-done.md
 docs/generated/sample-api/*.yaml docs/generated/infra/README.md docs/generated/log-events.md
 docs/generated/infra/component-*.md docs/generated/infra/architecture.svg docs/generated/infra/translations.json
