@@ -62,7 +62,7 @@ def register_products(url: str) -> None:
 def test_catalog_exact_tag_with_keyword_and_environment(
     demo_url: str, request: pytest.FixtureRequest, width: int, mode: str
 ) -> None:
-    """二ページ目で条件を選び、パネルを閉じても保持し、完全一致する一件を先頭に表示する。"""
+    """二ページ目で入力した条件を保ち、検索時も表示件数の変更時も一致する一件を先頭に表示する。"""
     register_products(demo_url)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -148,6 +148,46 @@ def test_catalog_exact_tag_with_keyword_and_environment(
                 page,
                 "combined-clear",
                 "一件ある検索結果から全条件を解除し、全商品の先頭ページに復帰",
+            )
+
+            page.get_by_role("button", name="次へ", exact=True).press("Enter")
+            expect(rows).to_have_count(2)
+            details.press("Enter")
+            keyword.fill(QUERY)
+            tag.select_option("共同物流")
+            environment.select_option("sandbox")
+            with page.expect_response(
+                lambda response: urlsplit(response.url).path == "/api/catalog-page"
+            ) as resized:
+                page.get_by_label("表示件数", exact=True).select_option("24")
+            assert resized.value.ok
+            changed = resized.value.json()
+            assert (changed["page"], changed["page_size"], changed["total"]) == (
+                1,
+                24,
+                1,
+            ), "[catalog-size-current-filters]"
+            expect(page.get_by_role("heading", name="API一覧（1件）")).to_be_visible()
+            expect(rows).to_have_count(1)
+            expect(rows.first.get_by_role("link", name=MATCH, exact=True)).to_be_visible()
+            expect(keyword).to_have_value(QUERY)
+            expect(tag).to_have_value("共同物流")
+            expect(environment).to_have_value("sandbox")
+            expect(page.get_by_label("表示件数", exact=True)).to_have_value("24")
+            assert parse_qs(urlsplit(page.url).fragment.partition("?")[2]) == {
+                "q": [QUERY],
+                "tag": ["共同物流"],
+                "environment": ["sandbox"],
+                "size": ["24"],
+            }
+            details.press("Enter")
+            expect(page.get_by_label("表示件数", exact=True)).to_be_visible()
+            capture_image(
+                request.node,
+                f"catalog-filter-combination/{mode}",
+                page,
+                "resized-filters",
+                "表示件数を変えても入力中の条件を保ち、該当する一件を先頭に表示",
             )
         finally:
             browser.close()

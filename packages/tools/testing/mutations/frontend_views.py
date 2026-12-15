@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "catalog-page-size-reset",
+        "表示件数の変更時に入力中の検索条件を破棄する",
+        "packages/frontend/src/web_app/actions/catalog.py",
+        '    if screen == "catalog":\n        read_filters()',
+        "",
+        "tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment[desktop-light]",
+        "catalog-size-current-filters",
+    ),
+    Mutation(
         "catalog-exact-tag",
         "絞り込みで商品が見つかると条件を一括解除できない",
         "packages/frontend/src/web_app/components/catalog.py",
