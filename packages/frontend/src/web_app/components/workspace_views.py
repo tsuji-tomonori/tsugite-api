@@ -138,6 +138,7 @@ def unit_editor(
 ) -> None:
     """組織の作成・編集フォームを描画する。"""
     draft = unit or {}
+    custom = root.startswith("attributes/")
 
     async def save() -> None:
         key = draft["id"] if unit else value("org-unit-id")
@@ -158,7 +159,7 @@ def unit_editor(
         except client.ResponseError as error:
             if (
                 not unit
-                and kind in {"department", "project"}
+                and (kind in {"department", "project"} or custom)
                 and (error.status == 422 and str(error) == "識別子を確認してください")
             ):
                 raise client.FieldError({"org-unit-id": str(error)}) from error
@@ -181,7 +182,6 @@ def unit_editor(
                 ],
                 text=draft.get("interest_access", "off"),
             )
-        custom = root.startswith("attributes/")
         parents = [
             (k, paths[k])
             for k, row in by_id.items()
