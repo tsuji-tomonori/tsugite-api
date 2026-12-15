@@ -4476,6 +4476,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         "実装検証",
                         (
                             "test_directory_resume",
+                            "test_project_directory_resume",
                             "test_cursor_resume",
                             "test_member_list_states",
                             "test_application_resume",
@@ -4495,6 +4496,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
 - 受入テスト `tests/e2e/browser/test_missing_catalog_return.py::test_missing_catalog_row_returns_to_heading` / `catalog-return-missing.png`　必須条件 `back-link` `browser-back`
@@ -4525,6 +4527,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-15 AC-11 規則変更なし：部署に加えてプロジェクトでも、明暗両方で降順の2ページ目から詳細を開き、画面幅に応じた配置と結果表の表示面積、元の行への復帰を確認する。
 - 2026-12-15 AC-11 規則変更なし：test_cursor_resume で詳細を開いた後に画面を狭めても、検索条件とページを保ち、一覧の中で選択したリンクが見える位置に復帰することを確認する。
 
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
