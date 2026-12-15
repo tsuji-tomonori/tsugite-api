@@ -5576,7 +5576,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_catalog_application_preserves_selection",),
+                        (
+                            "test_catalog_application_preserves_selection",
+                            "test_manual_request_links_submission_review_and_invocation",
+                        ),
                         r"""業務画面：カタログで比較した商品に対して、選んだ申請対象・環境だけを連打でも一件保存する。""",
                     ),
                 ),
@@ -5597,7 +5600,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_request_workflow_link.py::test_manual_request_links_submission_review_and_invocation` / `linked-submission.png` / `linked-approval.png` / `linked-invocation.png`
+- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_distinguishes_projects` / `project-review-1440-light.png` / `project-review-1440-dark.png` / `project-review-390-light.png` / `project-review-390-dark.png` / `project-submitted.png`
@@ -5612,6 +5616,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-02 規則変更なし：合成画面の申請と提供者タスクを同じ申請ID・版・対象で照合し、その承認だけが利用者の対象環境の呼び出しを有効にすることを検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-02 規則変更なし：カタログから選んだ商品・対象・環境が連打でも一件だけ保存されることを実画面で確かめる。
