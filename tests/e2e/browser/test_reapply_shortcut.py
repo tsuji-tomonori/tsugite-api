@@ -24,23 +24,45 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
     product = {**FORM, "offers": {"sandbox": {"route": "provider", "terms": "試験用の初版規約"}}}
     url, _ = publish(api, owner, product)
     form = {"project": "finance", "personal": True, "environment": "production", "reason": "初回の目的"}
+    denied_reason = "棚卸対象を明記してください。倉庫名と確認したい商品の範囲を入力してください。"
     row = api.post(url + "/requests", headers=user, json=form).raise_for_status().json()
     api.post(
         "/api/requests/" + row["id"],
         headers=owner,
-        json={"action": "reject", "reason": "棚卸対象を明記", "revision": row["revision"]},
+        json={"action": "reject", "reason": denied_reason, "revision": row["revision"]},
     ).raise_for_status()
     page.set_viewport_size({"width": width, "height": 850})
     open_portal(api, page, "利用チーム")
     page.get_by_label("画面・API・マニュアルを検索").fill("自分の申請")
     page.locator("#global-suggestions").get_by_role("link", name="画面 自分の申請", exact=True).click()
     page.get_by_role("link", name="内容を修正して再申請").click()
-    expect(page.get_by_text("前回の却下理由　棚卸対象を明記")).to_be_visible()
+    rejection = page.get_by_text("前回の却下理由　" + denied_reason, exact=True)
+    expect(rejection).to_be_visible()
     expect(page.locator("#environment")).to_have_value("production")
     expect(page.locator("#grant-kind")).to_have_value("personal")
     expect(page.locator("#project")).to_have_value("finance")
     expect(page.locator("#reason")).to_have_value("初回の目的")
     capture(page, "reapply-review", "前回の却下理由と申請対象を確認")
+    theme = page.get_by_label("表示モード")
+    initial_mode = theme.input_value()
+    purpose = page.locator("#reason")
+    for mode in ("light", "dark"):
+        theme.select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
+        purpose.focus()
+        expect(purpose).to_be_focused()
+        expect(purpose).to_have_value("初回の目的")
+        expect(purpose).to_be_in_viewport(ratio=0.8)
+        expect(rejection, "[reapply-reason-in-view]").to_be_in_viewport(ratio=0.8)
+        assert rejection.evaluate("""el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const rects = [...range.getClientRects()];
+            return rects.length > 0 && rects.every(r => r.left >= 0 && r.right <= innerWidth);
+        }"""), "[reapply-reason-width]"
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")
+        capture(page, f"reapply-input-{mode}", "入力欄に戻っても、前回の却下理由を読める")
+    theme.select_option(initial_mode)
     page.locator("#reason").fill("棚卸対象は倉庫在庫")
     page.get_by_role("button", name="申請する", exact=True).click()
     listing = page.get_by_role("table", name="自分の申請")
