@@ -8688,12 +8688,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""部署とプロジェクトはそれぞれ独立した表で10件ずつ表示する。名称を選ぶと詳細が開き、その対象の所属・役職・リーダーを設定できる。基本設定の編集と利用状況のモニタリングには専用画面を設ける。モニタリングには呼び出し総数、エラー総数、プロジェクト別・API別の呼び出し件数を表示する。""",
+                r"""部署とプロジェクトはそれぞれ独立した表で10件ずつ表示する。名称を選ぶと詳細が開き、その対象の所属・役職・リーダーを設定できる。基本設定の編集と利用状況のモニタリングには専用画面を設ける。モニタリングには呼び出し総数、エラー総数、プロジェクト別・API別の呼び出し件数を表示する。部署とプロジェクトの作成時に識別子の形式が不正なら、その欄の直下に理由を表示してフォーカスを戻し、名称・識別子・親部署の入力を保持する。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_workspace_key_console",),
                         r"""組織の編成、移管の競合時の原子性、表の項目を確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_unit_input_recovery",),
+                        r"""表示のみ：390pxの明暗で部署とプロジェクトの名称・識別子のエラーを項目直下で区別し、入力を保持して修正後だけ選んだ親部署に保存する。""",
                     ),
                 ),
             ),
@@ -8745,7 +8750,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_unit_input_recovery.py::test_unit_input_recovery` / `unit-invalid-light.png` / `unit-corrected-light.png` / `unit-invalid-dark.png` / `unit-corrected-dark.png`　必須条件 `department` `project`
+- 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_membership_uses_current_directory` / `membership-retired-user-rejected.png` / `membership-current-user-saved.png`
 
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects`
@@ -8763,6 +8769,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-01 表示改善：作成時の識別子の形式エラーを該当欄の直下に表示し、名称・識別子・親部署を保持して修正できるようにする。APIの形式判定や保存規則は変更しない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

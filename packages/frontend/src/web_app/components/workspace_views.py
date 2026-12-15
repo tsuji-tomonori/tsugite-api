@@ -145,15 +145,24 @@ def unit_editor(
             raise client.InputError("名称と識別子を入力してください")
         if not unit and key in by_id:
             raise client.InputError("この識別子は既に使われています")
-        await organization_api.save_unit(
-            key,
-            {
-                "name": value("org-unit-name"),
-                "kind": kind,
-                "parent": value("org-parent"),
-                **({"interest_access": value("org-interest")} if kind != "project" else {}),
-            },
-        )
+        try:
+            await organization_api.save_unit(
+                key,
+                {
+                    "name": value("org-unit-name"),
+                    "kind": kind,
+                    "parent": value("org-parent"),
+                    **({"interest_access": value("org-interest")} if kind != "project" else {}),
+                },
+            )
+        except client.ResponseError as error:
+            if (
+                not unit
+                and kind in {"department", "project"}
+                and (error.status == 422 and str(error) == "識別子を確認してください")
+            ):
+                raise client.FieldError({"org-unit-id": str(error)}) from error
+            raise
         await go(url(root, "detail", key))
         ctx["message"] = label + "を保存しました"
 
