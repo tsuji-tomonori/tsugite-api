@@ -1302,7 +1302,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（163項目）
+### ブラウザーE2E（164項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1331,6 +1331,7 @@
 | 12件から24件に切替え、2ページ目で48件を選ぶと同じ全件数の先頭に戻る。 | スマートフォン幅の暗色で表示件数を検証する<br>デスクトップ幅の明色で表示件数を検証する | [test_catalog_selects_48_and_resets_page](../../../tests/e2e/browser/test_catalog_page_sizes.py#L35) |
 | 一時障害では古い商品・件数を隠し、条件を保って再取得する。 | 通常幅の明色表示<br>スマートフォン幅のダーク表示 | [test_catalog_retries_read_with_the_same_filters](../../../tests/e2e/browser/test_catalog_read_states.py#L32) |
 | 再公開まで検索分類を保ち、次の公開だけで自動タグを入れ替えて手動タグは残す。 | — | [test_catalog_reclassifies_only_on_publication](../../../tests/e2e/browser/test_catalog_reclassification.py#L25) |
+| 版1から2に公開更新した商品で、履歴を開いても現在の利用条件を切り替えない。 | — | [test_catalog_release_history_keeps_current_conditions](../../../tests/e2e/browser/test_catalog_release_history_layout.py#L14) |
 | PCと390pxで検索結果の2ページ目からEnterで詳細を開き、戻ると同じ行と位置に復帰する。 | — | [test_catalog_detail_restores_list_position](../../../tests/e2e/browser/test_catalog_return.py#L44) |
 | 検索と行選択が重なっても、詳細から元の一覧へ戻れる。 | — | [test_queued_search_does_not_retarget_detail](../../../tests/e2e/browser/test_catalog_search_navigation.py#L16) |
 | 公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。 | — | [test_catalog_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L66) |

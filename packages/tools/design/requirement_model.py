@@ -5300,6 +5300,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         (
                             "test_release_history",
+                            "test_catalog_release_history_keeps_current_conditions",
                             "test_openapi_archive_versions",
                             "test_publication_history_and_archive_failures",
                         ),
@@ -5346,12 +5347,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
 
+- 受入テスト `tests/e2e/browser/test_catalog_release_history_layout.py::test_catalog_release_history_keeps_current_conditions` / `release-history-1440-light.png` / `release-history-1440-dark.png` / `release-history-390-light.png` / `release-history-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_release_history` / `versions.png`
 - 受入テスト `tests/e2e/aws/test_resources.py::test_openapi_archive_versions`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_publication_history_and_archive_failures`""",
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-15 AC-01 規則変更なし：同一商品の新旧公開版を通常幅と狭幅の明暗で確認し、履歴の開閉や表内の横移動で現在の利用条件と商品が変わらないことを検証する。
 
 - 2026-12-14 AC-02 規則変更なし：390pxでは新版の承認前・審査中の拒否、期限を迎えた旧版の終了、承認後も利用できる新版と版別の呼び出し記録を照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
