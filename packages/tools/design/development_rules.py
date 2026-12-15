@@ -2214,6 +2214,8 @@ DEVELOPMENT_RULES = (
         "全保証を層間義務へ接続し、有限検査と実装適合性の範囲を生成する。",
         (
             "packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_guarantees_connect_models_and_implementation",
+            "packages/tools/tests/test_obligation_inventory.py::test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations",
+            "packages/tools/tests/test_obligation_inventory.py::test_current_inventory_keeps_both_existing_traces",
         ),
     ),
     (
