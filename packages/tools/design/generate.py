@@ -23,7 +23,7 @@ from tsugite_logging.schema import LogRecord, ServerLogRecord, field_definitions
 
 from .cedar_permissions import permission_page
 from .effects import ROOT, SourceIndex, body_nodes, sql_descriptions
-from .operation_verification_plan import PLAN, PLAN_PATH
+from .operation_verification_plan import PLAN_PATH, render_plan
 from .route_contract import hidden_contract
 from .screen_usage import usage_page
 
@@ -590,7 +590,7 @@ def generate(out=OUT):
     screen_roles: dict[str, str] = {}
     pages["apis/screen-usage.md"] = usage_page(records, usage_links, grid, screen_roles=screen_roles)
     pages["apis/authorization.md"] = permission_page(spec[EXTENSION], permission_routes, screen_roles)
-    pages[PLAN_PATH] = PLAN.splitlines()
+    pages[PLAN_PATH] = render_plan()
     pages["README.md"] = [
         "# 自動生成ドキュメント",
         "",
