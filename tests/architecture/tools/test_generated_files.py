@@ -1,6 +1,7 @@
 """公開したAPI・DB設計書と商品仕様の全ファイルを、空の出力先で再生成して照合する。"""
 
 from packages.tools.design import crypto_inventory, generate, sample_openapi
+from packages.tools.design.operation_verification_plan import PLAN_PATH
 
 from ..core.project import ROOT
 
@@ -32,7 +33,9 @@ def test_published_design_matches_clean_generation(tmp_path):
     sample_openapi.generate(tmp_path / "sample-api")
     crypto_inventory.generate(tmp_path)
     errors = differences(
-        ROOT / "docs/generated", tmp_path, ("README.md", "apis", "db", "sample-api", "security")
+        ROOT / "docs/generated",
+        tmp_path,
+        ("README.md", "apis", "db", "sample-api", "security", PLAN_PATH),
     )
     assert not errors, "生成結果との差分:\n" + "\n".join(map(str, errors))
 

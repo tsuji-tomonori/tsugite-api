@@ -90,6 +90,9 @@ task demo
     deploy.extend(
         [
             "",
+            "[運用計測と復旧演習の計画](../docs/generated/operation-verification-plan.md)で、"
+            "試行の条件、中止と撤収の基準を確認します。",
+            "",
             "## 復旧演習の手動実行",
             "",
             "1. 本番と別の東京リージョンのアカウントに、合成データを入れた演習先を準備します。"
