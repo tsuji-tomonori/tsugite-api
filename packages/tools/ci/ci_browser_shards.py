@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
@@ -73,6 +74,34 @@ def run_shard(index, count, commit):
     run_parts([BROWSER], pytest_args=["-p", "packages.tools.ci.ci_browser_shards"])
 
 
+def collect_nodes(count: int, commit: str) -> list[str]:
+    manifest = ARTIFACTS / MANIFEST
+    manifest.unlink(missing_ok=True)
+    env = {
+        **os.environ,
+        "TSUGITE_BROWSER_SHARD": "0",
+        "TSUGITE_BROWSER_SHARDS": str(count),
+        "TSUGITE_BROWSER_COMMIT": commit,
+    }
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            BROWSER,
+            "-p",
+            "packages.tools.ci.ci_browser_shards",
+        ],
+        env=env,
+        check=True,
+    )
+    recorded = json.loads(manifest.read_text())
+    manifest.unlink()
+    return recorded["nodes"]
+
+
 def junit_nodes(root: ElementTree.Element) -> Counter[str]:
     return Counter(
         prop.attrib["value"]
@@ -81,8 +110,14 @@ def junit_nodes(root: ElementTree.Element) -> Counter[str]:
     )
 
 
-def merge_shards(source: Path, destination: Path, count: int, commit: str):
-    expected: list[str] | None = None
+def merge_shards(
+    source: Path,
+    destination: Path,
+    count: int,
+    commit: str,
+    *,
+    expected: list[str] | None = None,
+):
     reports = ElementTree.Element("testsuites")
     coverage_path = destination / PART
     coverage_path.parent.mkdir(parents=True, exist_ok=True)
@@ -145,11 +180,20 @@ def main():
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--index", type=int)
     operation.add_argument("--merge", type=Path)
+    parser.add_argument("--verify-collection", action="store_true")
     args = parser.parse_args()
     if args.count < 1 or (args.index is not None and not 0 <= args.index < args.count):
         parser.error("分割番号が不正です")
+    if args.verify_collection and args.merge is None:
+        parser.error("独立収集の照合は合算時のみ指定できます")
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    if args.merge is not None:
+    if args.verify_collection:
+        expected_folders = {f"verify-browser-{index}" for index in range(args.count)}
+        if {path.name for path in args.merge.iterdir()} != expected_folders:
+            raise ValueError("ブラウザー分割の成果物が予定された組と一致しません")
+        expected = collect_nodes(args.count, commit)
+        merge_shards(args.merge, ARTIFACTS, args.count, commit, expected=expected)
+    elif args.merge is not None:
         merge_shards(args.merge, ARTIFACTS, args.count, commit)
     else:
         run_shard(args.index, args.count, commit)
