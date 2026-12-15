@@ -201,3 +201,119 @@ def test_application_summary_distinguishes_projects(portal_session: PortalSessio
         (result["id"], "finance-stock", "sandbox", None, "pending"),
     }
     capture(page, "project-submitted", "選んだ所属先だけに申請が追加された状態")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("390px・明色で確認する。")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390px・暗色で確認する。")
+        ),
+        pytest.param(
+            1440, "light", id="desktop-light", marks=pytest.mark.case_detail("通常幅・明色で確認する。")
+        ),
+        pytest.param(
+            1440, "dark", id="desktop-dark", marks=pytest.mark.case_detail("通常幅・暗色で確認する。")
+        ),
+    ],
+)
+def test_application_consent_is_isolated_by_environment(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """別の環境の同意を流用せず、選んだ環境の回答だけで一件を申請できる。"""
+    api, page, capture = portal_session
+    user = headers(api, "consumer")
+    form = {
+        **FORM,
+        "offers": {
+            "sandbox": {
+                "route": "provider",
+                "terms": "検証の同意文A",
+                "fields": [{"label": "回答A", "required": True}],
+            },
+            "production": {
+                "route": "provider",
+                "terms": "本番の同意文B",
+                "fields": [{"label": "回答B", "required": True}],
+            },
+        },
+    }
+    path, asset = publish(api, headers(api, "provider"), form)
+    base = str(api.base_url).rstrip("/")
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_role("combobox", name="表示モード").select_option(mode)
+    page.goto(f"{base}/#/api/{asset['id']}")
+    page.get_by_role("link", name="利用申請へ進む", exact=True).click()
+    expected_version = (
+        api.get(path, headers=user).raise_for_status().json()["offers"]["production"]["version"]
+    )
+    environment = page.locator("#environment")
+    environment.select_option("sandbox")
+    agree_a, agree_b = page.locator("#agree-sandbox"), page.locator("#agree-production")
+    answer_a, answer_b = page.locator("#answer-sandbox-0"), page.locator("#answer-production-0")
+    answer_a.fill("別環境の合成回答")
+    agree_a.check()
+    page.locator("#reason").fill("合成試験の利用目的")
+    environment.select_option("production")
+    expect(agree_a).to_be_hidden()
+    expect(agree_b).not_to_be_checked()
+    expect(page.get_by_text("本番の同意文B", exact=True)).to_be_visible()
+    expect(page.locator("#application-summary-environment")).to_have_text("本番")
+    answer_b.fill("選択環境の合成回答")
+    requests: list[dict[str, object]] = []
+    endpoint = base + path + "/requests"
+    page.on(
+        "request",
+        lambda req: (
+            requests.append(req.post_data_json) if req.method == "POST" and req.url == endpoint else None
+        ),
+    )
+    button = page.get_by_role("button", name="申請する", exact=True)
+    button.click()
+    expect(agree_b).to_have_attribute("aria-invalid", "true")
+    expect(agree_b).to_be_focused()
+    expect(agree_b).to_have_attribute("aria-describedby", "agree-production-error")
+    expect(page.locator("#agree-production-error")).to_have_text("利用規約への同意が必要です")
+    assert not requests, "[application-no-cross-environment-consent]"
+    assert (
+        api.get("/api/requests", params={"asset_id": asset["id"]}, headers=user)
+        .raise_for_status()
+        .json()
+        == []
+    )
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    capture(page, "environment-consent-blocked", "検証の同意は本番に引き継がれず、同意欄に戻る")
+    environment.select_option("sandbox")
+    expect(agree_a).to_be_checked()
+    expect(answer_a).to_have_value("別環境の合成回答")
+    environment.select_option("production")
+    expect(agree_b).not_to_be_checked()
+    expect(answer_b).to_have_value("選択環境の合成回答")
+    expect(page.locator("#reason")).to_have_value("合成試験の利用目的")
+    agree_b.check()
+    with page.expect_response(lambda res: res.url == endpoint and res.request.method == "POST") as event:
+        button.click()
+    assert event.value.status == 201
+    receipt = event.value.json()
+    assert len(requests) == 1
+    payload = requests[0]
+    assert payload["environment"] == "production" and payload["terms_accepted"] is True
+    assert payload["answers"] == {"回答B": "選択環境の合成回答"}
+    assert payload["offer_version"] == receipt["application"]["version"] == expected_version
+    assert receipt["application"]["terms"] == "本番の同意文B"
+    listed = (
+        api.get("/api/requests", params={"asset_id": asset["id"]}, headers=user)
+        .raise_for_status()
+        .json()
+    )
+    assert [(row["id"], row["environment"]) for row in listed] == [(receipt["id"], "production")]
+
+    expect(page).to_have_url(f"{base}/#/mine")
+    expect(page.get_by_role("row").filter(has_text="合成試験の利用目的")).to_contain_text(
+        "finance · 本番"
+    )
+    capture(page, "environment-consent-saved", "同意した環境だけに申請が保存された")

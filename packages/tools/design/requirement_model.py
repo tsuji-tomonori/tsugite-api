@@ -5589,6 +5589,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        ("test_application_consent_is_isolated_by_environment",),
+                        r"""業務画面：二つの提供環境を切り替え、選択中の環境の同意・回答・条件版だけで一件登録する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_user_flow", "test_application_status_by_target"),
                         r"""個人ワークスペースと申請画面での入力を確認する。""",
                     ),
@@ -5622,6 +5627,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
+- 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_consent_is_isolated_by_environment` / `environment-consent-blocked.png` / `environment-consent-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_distinguishes_projects` / `project-review-1440-light.png` / `project-review-1440-dark.png` / `project-review-390-light.png` / `project-review-390-dark.png` / `project-submitted.png`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_tracks_choices` / `review-1440-light.png` / `review-390-dark.png`
 - 受入テスト `packages/frontend/tests/test_application_summary_labels.py::test_application_summary_does_not_infer_a_reviewer`
@@ -5634,6 +5640,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-02 規則変更なし：新規申請で、選んだ環境の規約に同意するまでは送信せず、選択中の環境と回答だけで一件保存することを確認する。
 
 - 2026-12-15 AC-02 規則変更なし：合成画面の申請と提供者タスクを同じ申請ID・版・対象で照合し、その承認だけが利用者の対象環境の呼び出しを有効にすることを検証する。
 
@@ -7460,6 +7468,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""環境ごとに説明、同意が必要な規約、必須項目と受理する値を指定する。自動承認にも同じ入力条件を適用する。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_application_consent_is_isolated_by_environment",),
+                        r"""二つの環境を行き来しても同意を流用せず、選択した環境の規約本文・改訂版・回答だけを保存する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("review.termsTest",),
                         r"""古い条件版、未同意、不正な追加回答による申請を拒否する。""",
@@ -7495,6 +7508,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+- 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_consent_is_isolated_by_environment` / `environment-consent-blocked.png` / `environment-consent-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
@@ -7502,6 +7516,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-01 規則変更なし：二つの環境に異なる規約がある場合、一方の同意が他方を満たさないことと選択した規約本文の保存を確認する。
 
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
