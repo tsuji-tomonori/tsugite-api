@@ -1302,7 +1302,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（164項目）
+### ブラウザーE2E（165項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1377,6 +1377,7 @@
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |
+| 表示中に消えた属性値の代わりに別の行を選ばず、元の一覧の見出しに戻る。 | — | [test_missing_attribute_returns_to_heading](../../../tests/e2e/browser/test_missing_attribute_return.py#L12) |
 | 元の行を取得できないときは、条件を保持し、別の行を選ばず一覧の見出しに戻る。 | 戻りリンクをEnterで開く<br>ブラウザーの履歴で戻る | [test_missing_catalog_row_returns_to_heading](../../../tests/e2e/browser/test_missing_catalog_return.py#L24) |
 | 運用担当が検証環境の実呼び出し1件と本番環境の0件を選んで照合する。 | — | [test_monthly_latency_view](../../../tests/e2e/browser/test_monthly_latency.py#L14) |
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
