@@ -362,6 +362,8 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
         expect(page.get_by_label("照合するリクエストID")).to_be_hidden()
         ratio = visible_table_ratio(listing)
         assert ratio >= 0.70, f"[log-table-visible-area] {width}×{height}: {ratio:.6f} < 0.70"
+        if width == 390:
+            assert_log_columns(listing, ids[1:], capture)
         download = page.get_by_role("button", name="アクセスログをダウンロードして保存")
         toggle = page.locator("summary").filter(has_text="検索条件")
         position = download.bounding_box()
@@ -1475,3 +1477,36 @@ def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) 
         assert filters["start"] == [f"2026-11-20T00:{minute_from}:00+00:00"]
         assert filters["end"] == [f"2026-11-20T00:{minute_to}:00+00:00"]
         expect(page.get_by_role("heading", level=1, name="アクセスログ", exact=True)).to_be_visible()
+
+
+def assert_log_columns(
+    table: Locator, expected: list[str], capture: Callable[[Page | Locator, str, str], None]
+) -> None:
+    """390pxで表だけを右端へ動かして戻し、列見出しと全行の位置・IDを照合する。"""
+    region = table.page.get_by_role("region", name="アクセスログ一覧")
+    original = table.get_by_role("link").all_text_contents()
+    assert sorted(original) == sorted(expected), "[log-column-ids]"
+    for right in (False, True, False):
+        offset = region.evaluate(
+            "(el, end) => { el.scrollLeft = end ? el.scrollWidth : 0; return el.scrollLeft; }", right
+        )
+        assert offset > 0 if right else offset == 0, "[log-table-scroll]"
+        assert table.page.evaluate(
+            "scrollX === 0 && document.documentElement.scrollWidth <= innerWidth"
+        ), "[log-page-width]"
+        assert table.evaluate("""el => {
+            const headers = [...el.tHead.rows[0].cells];
+            const bounds = cell => cell.getBoundingClientRect();
+            return [...el.tBodies[0].rows].every(row => row.cells.length === headers.length &&
+                headers.every((header, i) => {
+                    const a = bounds(header), b = bounds(row.cells[i]);
+                    return header.scope === 'col' && Math.abs(a.left - b.left) < 1 && Math.abs(a.right - b.right) < 1;
+                }));
+        }"""), "[log-column-alignment]"
+        column = table.get_by_role("columnheader", name="リクエストID", exact=True)
+        index = column.evaluate("el => el.cellIndex + 1")
+        ids = table.locator(f"tbody td:nth-child({index}) a").all_text_contents()
+        assert ids == original, "[log-column-order]"
+        if right:
+            expect(column).to_be_in_viewport(ratio=1)
+            capture(table.page, "log-request-column", "390pxで横に移動したアクセスログのリクエストID列")

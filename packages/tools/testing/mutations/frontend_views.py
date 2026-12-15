@@ -354,6 +354,15 @@ MUTATIONS = (
     ),
     Mutation(
         "portal-layout-regressions",
+        "アクセスログのリクエストID列の見出しだけを横にずらす",
+        "packages/frontend/src/web_app/components/logs.css",
+        ".log-table tbody tr { cursor: pointer; }",
+        ".log-table tbody tr { cursor: pointer; } .log-table th:nth-child(5) { transform: translateX(8px); }",
+        "tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support",
+        "log-column-alignment",
+    ),
+    Mutation(
+        "portal-layout-regressions",
         "アクセスログの検索条件の上下余白を10pxに戻して表を押し下げる",
         "packages/frontend/src/web_app/components/logs.css",
         ".log-tools > .list-disclosure > summary { padding-block: 8px; }",

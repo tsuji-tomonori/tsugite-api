@@ -50,6 +50,25 @@ MUTATIONS = (
     ),
     Mutation(
         "member-cursor-focus",
+        "名簿の詳細を開くときに復帰用の印をタブに保存する",
+        "packages/frontend/public/portal-ux.js",
+        "    if (!link) return;",
+        '    if (!link) return;\n    sessionStorage.setItem("cursor-test", "1");',
+        "tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row",
+        "member-storage-values",
+    ),
+    Mutation(
+        "member-cursor-focus",
+        "名簿の詳細を開くときに復帰用の印を保存してすぐ消す",
+        "packages/frontend/public/portal-ux.js",
+        "    if (!link) return;",
+        "    if (!link) return;\n"
+        '    localStorage.setItem("cursor-test", "1"); localStorage.removeItem("cursor-test");',
+        "tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row",
+        "member-storage-writes",
+    ),
+    Mutation(
+        "member-cursor-focus",
         "カーソル式の利用者一覧で次ページの結果へフォーカスを移さない",
         "packages/frontend/src/web_app/actions/members.py",
         '    if route() == "members" and ctx.get("members") is not None:\n'
