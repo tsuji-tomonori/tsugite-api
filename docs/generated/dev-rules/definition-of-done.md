@@ -1302,7 +1302,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（165項目）
+### ブラウザーE2E（166項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1451,7 +1451,8 @@
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。 | — | [test_login_progress_marks_current_step](../../../tests/e2e/browser/test_ui_baseline.py#L499) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L528) |
-| 狭幅の明暗で既存の名称エラーと識別子エラーを区別し、修正時だけ保存する。 | 部署作成で識別子を修正する<br>プロジェクト作成で識別子を修正する | [test_unit_input_recovery](../../../tests/e2e/browser/test_unit_input_recovery.py#L30) |
+| 狭幅の明暗で既存の名称エラーと識別子エラーを区別し、修正時だけ保存する。 | 部署作成で識別子を修正する<br>プロジェクト作成で識別子を修正する | [test_unit_input_recovery](../../../tests/e2e/browser/test_unit_input_recovery.py#L32) |
+| 属性値を作成する管理者は不正な識別子を該当欄で修正し、保持された上位の値に一度だけ保存できる。 | — | [test_attribute_value_recovers_from_invalid_identifier](../../../tests/e2e/browser/test_unit_input_recovery.py#L107) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L22) |
 | 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L251) |
