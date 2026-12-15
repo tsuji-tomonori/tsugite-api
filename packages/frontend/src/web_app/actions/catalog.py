@@ -16,11 +16,16 @@ def current_catalog(screen: str) -> bool:
     return screen in ("catalog", "inventory") and route() == screen
 
 
+def read_filters() -> None:
+    """一覧に入力中の検索条件を読み取る。"""
+    ctx.update(query=value("search"), env=value("filter-env"), tag=value("filter-tag"))
+
+
 async def search(screen: str) -> None:
     """入力条件で先頭ページを検索する。"""
     if not current_catalog(screen):
         return
-    ctx.update(query=value("search"), env=value("filter-env"), tag=value("filter-tag"), page=1)
+    read_filters()
     await turn_page(screen, 1)
 
 
@@ -28,6 +33,8 @@ async def change_size(screen: str) -> None:
     """表示件数を変更して先頭ページから表示する。"""
     if not current_catalog(screen):
         return
+    if screen == "catalog":
+        read_filters()
     ctx["size"] = int(value("catalog-size"))
     await turn_page(screen, 1)
 
