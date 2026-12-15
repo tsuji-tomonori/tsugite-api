@@ -104,6 +104,13 @@ def request_progress(row: dict[str, Any]) -> None:
                             t.strong("承認待ち", aria_current="step")
                         elif decision:
                             t.span("却下" if decision["action"] == "reject" else "承認済み")
+                        elif (
+                            status == "rejected"
+                            and index == current
+                            and all(d["action"] == "approve" for d in decisions)
+                        ):
+                            # 提供条件の変更などで、担当者の判断を待たずに審査が終了した。
+                            t.span("終了")
                         else:
                             t.span("未到達" if index != current or status != "withdrawn" else "取下げ")
                     t.td(f"{decision['actor']}　{decision['reason']}" if decision else "—")

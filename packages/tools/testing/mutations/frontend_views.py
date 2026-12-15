@@ -512,6 +512,15 @@ MUTATIONS = (
         "parallel-current-stage-numbers",
     ),
     Mutation(
+        "request-progress-end",
+        "条件変更で審査が終了した段階を未到達と誤って表示する",
+        "packages/frontend/src/web_app/components/request_progress.py",
+        't.span("終了")',
+        't.span("未到達")',
+        "packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress",
+        "request-ended-stage",
+    ),
+    Mutation(
         "publication-progress",
         "承認順の現在地を一段ずらして表示する",
         "packages/frontend/src/web_app/components/product_views.py",
