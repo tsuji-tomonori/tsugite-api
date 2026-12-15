@@ -168,3 +168,65 @@ def test_application_resume(portal_session: PortalSession) -> None:
     expect(search).to_have_value("Warehouse")
     expect(link).to_be_focused()
     capture(page, "application-return", "申請を確定せず、検索した商品に復帰")
+
+
+def test_project_directory_resume(portal_session: PortalSession) -> None:
+    """降順のプロジェクト一覧の2ページ目で、明暗と画面幅ごとに詳細と選択行を往復する。"""
+    api, page, capture = portal_session
+    actor = headers(api, "admin")
+    for i in range(23):
+        api.put(
+            f"/api/workspace/units/p{i:02}",
+            headers=actor,
+            json={"kind": "project", "name": f"計画{i:02}"},
+        ).raise_for_status()
+    open_portal(api, page, "管理者")
+    navigate(page, "プロジェクト")
+    page.get_by_role("button", name="名称（昇順）").click()
+    table = page.get_by_role("table", name="プロジェクト一覧")
+    sort = table.locator("th[aria-sort]")
+    expect(sort).to_have_attribute("aria-sort", "descending")
+    page.get_by_role("link", name="次へ", exact=True).click()
+    origin = str(api.base_url).rstrip("/") + "/#/projects/page/2"
+    expect(page).to_have_url(origin)
+    target = table.get_by_role("link", name="計画09", exact=True)
+    side = page.get_by_role("navigation", name="プロジェクト一覧")
+    for width, height in ((1440, 900), (390, 844)):
+        page.set_viewport_size({"width": width, "height": height})
+        for theme in ("light", "dark"):
+            page.get_by_label("表示モード").select_option(theme)
+            expect(page.locator("html")).to_have_attribute("data-mode", theme)
+            expect(target).to_be_visible()
+            page.evaluate("""async () => {
+                window.scrollTo({top: 0, behavior: 'instant'});
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            }""")
+            assert visible_table_ratio(table) >= 0.70, (width, theme)
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+            target.focus()
+            region = page.get_by_role("region", name="プロジェクト一覧")
+            if width == 390:
+                region.evaluate("el => el.scrollLeft = 120")
+                assert region.evaluate("el => el.scrollLeft") == 120
+            top = target.evaluate("el => el.getBoundingClientRect().top")
+            target.press("Enter")
+            expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/projects/detail/p09")
+            heading = page.get_by_role("heading", name="計画09", exact=True)
+            expect(heading).to_be_visible()
+            if width == 1440:
+                expect(side.locator('[aria-current="page"]')).to_have_text("計画09")
+                left, right = side.bounding_box(), heading.bounding_box()
+                assert left and right and left["x"] + left["width"] < right["x"]
+            else:
+                expect(side).to_be_hidden()
+            capture(page, f"project-detail-{width}-{theme}", "降順2ページ目から開いた計画09の詳細")
+            back = page.get_by_role("link", name="プロジェクト一覧へ戻る", exact=True)
+            expect(back).to_have_attribute("href", "#/projects/page/2")
+            back.press("Enter")
+            expect(page).to_have_url(origin)
+            expect(target).to_be_focused()
+            expect(sort).to_have_attribute("aria-sort", "descending")
+            assert abs(target.evaluate("el => el.getBoundingClientRect().top") - top) <= 2
+            if width == 390:
+                assert region.evaluate("el => el.scrollLeft") == 120
+            capture(page, f"project-return-{width}-{theme}", "降順2ページ目の計画09に復帰")
