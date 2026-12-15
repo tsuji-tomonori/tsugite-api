@@ -5133,7 +5133,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。承認待ちで、本人が申請した行だけに取り下げ操作を表示する。同じ所属先の別の利用者が提出した申請は状況だけ確認できる。取り下げより前に別の判断が確定していたら、取り下げを再送せず本人の申請を取得し直し、最新状態と判断理由を示す。狭幅でも一覧を開いた位置で、商品名、プロジェクト・環境、ステータスと現在の担当を読める。""",
+                r"""「自分の申請」に申請ごとのステータスを表示する。段階が指定された申請は、申請時の順番と判断履歴から現在の段階番号と担当を示す。「承認経路」を開くと、各段階の担当・状態・判断者・理由を表で読める。終了した申請には承認待ちを表示しない。順番に審査中の申請が提供条件の変更で終了したときは、判断を待っていた段階を「終了」、後続を「未到達」と表示する。自動承認、商品共通の承認ルール、経路の記録がない旧申請はそれぞれ区別する。承認待ちで、本人が申請した行だけに取り下げ操作を表示する。同じ所属先の別の利用者が提出した申請は状況だけ確認できる。取り下げより前に別の判断が確定していたら、取り下げを再送せず本人の申請を取得し直し、最新状態と判断理由を示す。狭幅でも一覧を開いた位置で、商品名、プロジェクト・環境、ステータスと現在の担当を読める。""",
                 (
                     Observation(
                         "実装検証",
@@ -5174,7 +5174,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png` / `applicant-ended-1440-light.png` / `applicant-ended-1440-dark.png` / `applicant-ended-390-light.png` / `applicant-ended-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
 - 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal` / `withdraw-own-only.png`
@@ -5185,6 +5185,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-15 AC-01 規則変更なし：申請時の経路で、判断を待っていた段階の終了と後続の未到達を区別する。
 - 2026-12-13 AC-01 規則変更なし：本人が申請した承認待ちの行だけに取り下げ操作を出し、同じ所属先の別の申請者には審査状況を表示する。業務の権限規則は変更しない。
 - 2026-12-14 AC-01 規則変更なし：狭幅でも申請表の見出しを列の中の一行に収め、隣の列と重ならないことを実画面で確認する。
 - 2026-12-13 AC-01 規則変更なし：狭幅で商品名・対象環境と現在の担当を一覧の左に残し、操作は横に移動して開く。

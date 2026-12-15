@@ -626,11 +626,13 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
 
 
 def test_applicant_tracks_review(portal_session: PortalSession) -> None:
-    """申請者が自分の一覧から中間承認後の現在地と残りの担当を確認できる。"""
+    """申請者が中間承認後の現在地と、条件変更により審査が終了した段階を確認できる。"""
     api, page, capture = portal_session
     owner, admin, user = (headers(api, role) for role in ("provider", "admin", "consumer"))
     steps = ["admin", "provider", "admin"]
-    url, _ = publish(api, owner, {**FORM, "offers": {"sandbox": {"route": "custom", "steps": steps}}})
+    url, asset = publish(
+        api, owner, {**FORM, "offers": {"sandbox": {"route": "custom", "steps": steps}}}
+    )
     row = (
         api.post(
             url + "/requests",
@@ -660,6 +662,34 @@ def test_applicant_tracks_review(portal_session: PortalSession) -> None:
     expect(table.get_by_role("row").nth(3)).to_contain_text("未到達")
     guide_page(table, "status-2")
     capture(page, "applicant-progress", "申請者が確認する全3段階の承認経路と2段階目の担当")
+
+    api.put(
+        url,
+        headers=owner,
+        params={"revision": asset["revision"]},
+        json={**FORM, "offers": {"sandbox": {"route": "auto"}}},
+    ).raise_for_status()
+    page.reload()
+    expect(page.get_by_text("判断理由　この環境の利用条件が変更されました")).to_be_visible(
+        timeout=30_000
+    )
+    page.get_by_text("承認経路", exact=True).press("Enter")
+    rows = table.locator("tbody tr")
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        for mode in ("light", "dark"):
+            page.get_by_label("表示モード").select_option(mode)
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
+            expect(rows).to_have_count(3)
+            expect(rows.nth(0)).to_contain_text("利用目的を確認")
+            expect(rows.nth(1)).to_contain_text("提供プロジェクトのメンバー")
+            ended = rows.nth(1).get_by_role("cell").nth(1)
+            expect(ended).to_have_text("終了")
+            ended.evaluate("cell => cell.scrollIntoView({block:'nearest',inline:'center'})")
+            expect(ended).to_be_in_viewport(ratio=0.99)
+            expect(rows.nth(2)).to_contain_text("未到達")
+            expect(table).not_to_contain_text("承認待ち")
+            capture(page, f"applicant-ended-{width}-{mode}", "条件変更で終了した段階と後続の未到達")
 
 
 def test_notification_task_board(portal_session: PortalSession) -> None:

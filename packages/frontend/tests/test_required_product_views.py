@@ -982,6 +982,12 @@ def test_applicant_sees_request_progress(portal_module: Module, right: dict[str,
     ]
     rows, current = progress("rejected", [approved, rejected])
     assert not current and "却下 山田　対象外の環境" in rows[1] and "未到達" in rows[2]
+    for prior in ([], [approved]):
+        rows, current = progress("rejected", prior)
+        assert not current and rows[len(prior)] == f"{len(prior) + 1} 管理者 終了 —", (
+            "[request-ended-stage] 判断前に終了した段階を未到達と混同しない"
+        )
+        assert "未到達" in rows[len(prior) + 1]
     rows, current = progress("withdrawn", [approved])
     assert not current and "取下げ" in rows[1] and "未到達" in rows[2]
     for status in ("approved", "revoked"):
