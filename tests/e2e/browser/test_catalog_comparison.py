@@ -1,13 +1,16 @@
 """公開カタログの狭幅比較と、商品詳細を開いた後の同じ列への復帰を検証する。"""
 
 import os
+from datetime import datetime
+from time import sleep
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
 
 from tests.e2e.browser.test_portal import demo_url
-from tests.support.catalog import approved, headers
+from tests.support.catalog import FORM, approved, headers, publish_asset
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image
 
@@ -68,17 +71,56 @@ def compare_and_return(page: Page, region: Locator, row: Locator, width: int) ->
 def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest) -> None:
     """320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。"""
     with httpx.Client(base_url=demo_url, trust_env=False) as api:
-        approved(api, headers(api, "provider"), headers(api, "consumer"))
+        provider, consumer = (headers(api, role) for role in ("provider", "consumer"))
+        approved(api, provider, consumer)
+        # APIは秒まで表示する。合成商品の更新日時を別の秒にして、列の取り違えを検出する。
+        sleep(1.1)
+        second = (
+            api.post(
+                "/api/apis",
+                headers=provider,
+                json={**FORM, "name": "配送", "slug": "shipping-stock", "tags": ["配送照合"]},
+            )
+            .raise_for_status()
+            .json()
+        )
+        publish_asset(api, "/api/apis/" + second["id"], provider).raise_for_status()
+        products = api.get("/api/catalog-page", headers=consumer).raise_for_status().json()["items"]
+    expected = {
+        product["name"]: (
+            "タグ　" + "、".join(product["tags"]) if product["tags"] else "",
+            datetime.fromisoformat(product["updated_at"])
+            .astimezone(ZoneInfo("Asia/Tokyo"))
+            .strftime("%Y/%m/%d %H:%M:%S JST"),
+        )
+        for product in products
+    }
+    assert set(expected) == {"在庫", "配送"}
+    assert expected["在庫"][0] != expected["配送"][0]
+    assert expected["在庫"][1] != expected["配送"][1]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page = browser.new_page(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Tokyo")
         page.goto(demo_url)
         page.get_by_role("button", name="利用チーム", exact=True).click(timeout=30000)
         navigate(page, "APIカタログ")
         region = page.get_by_role("region", name="API一覧", exact=True)
         table = region.get_by_role("table", name="API一覧", exact=True)
-        row = table.locator("tbody").get_by_role("row")
-        expect(row).to_have_count(1)
+        rows = table.locator("tbody").get_by_role("row")
+        expect(rows).to_have_count(2)
+        row = rows.filter(has=page.get_by_role("link", name="在庫", exact=True))
+
+        def check_row_values() -> None:
+            for title, (tags, updated) in expected.items():
+                result = rows.filter(has=page.get_by_role("link", name=title, exact=True))
+                header = result.get_by_role("rowheader")
+                tag_line = header.get_by_text("タグ", exact=False)
+                if tags:
+                    expect(tag_line, "[catalog-row-tags]").to_have_text(tags)
+                else:
+                    expect(tag_line, "[catalog-row-tags]").to_have_count(0)
+                expect(result.get_by_role("cell").nth(1), "[catalog-row-updated]").to_have_text(updated)
+
         theme = page.get_by_role("combobox", name="表示モード")
         for width in (320, 390, 1440):
             page.set_viewport_size({"width": width, "height": 900})
@@ -111,6 +153,14 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                     expect(row.get_by_role("rowheader")).to_have_css("background-color", color)
                     measurement = compare_and_return(page, region, row, width)
                     request.node.user_properties.append(("finding", f"{mode} {measurement}"))
+                if width in (390, 1440):
+                    end = region.evaluate("el => el.scrollLeft")
+                    region.evaluate("el => el.scrollLeft = 0")
+                    check_row_values()
+                    if width == 390:
+                        assert end > 0
+                        region.evaluate("(el, end) => el.scrollLeft = end", end)
+                        check_row_values()
                 control = open_environment(row)
                 capture_image(
                     request.node,
