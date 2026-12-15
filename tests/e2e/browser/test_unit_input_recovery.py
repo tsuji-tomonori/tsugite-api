@@ -81,7 +81,7 @@ def test_unit_input_recovery(portal_session: PortalSession, label: str, kind: st
         expect(name).to_have_value(corrected)
         expect(parent).to_have_value(parent_id)
         assert api.get("/api/workspace", headers=admin).raise_for_status().json() == before
-        capture(page, f"unit-invalid-{kind}-{mode}", "識別子の直下にエラーを表示して入力を保持")
+        capture(page, f"unit-invalid-{mode}", "識別子の直下にエラーを表示して入力を保持")
 
         key.fill(valid)
         expect(page.locator("#org-unit-id-error")).to_have_count(0)
@@ -99,4 +99,4 @@ def test_unit_input_recovery(portal_session: PortalSession, label: str, kind: st
         after = api.get("/api/workspace", headers=admin).raise_for_status().json()
         listed = [item for item in after["units"] if item["id"] == valid]
         assert len(listed) == 1 and listed[0]["parent"] == parent_id
-        capture(page, f"unit-corrected-{kind}-{mode}", "入力を修正し選んだ親部署に保存した状態")
+        capture(page, f"unit-corrected-{mode}", "入力を修正し選んだ親部署に保存した状態")
