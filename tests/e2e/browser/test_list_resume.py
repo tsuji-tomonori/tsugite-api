@@ -170,27 +170,20 @@ def test_application_resume(portal_session: PortalSession) -> None:
     capture(page, "application-return", "申請を確定せず、検索した商品に復帰")
 
 
-def test_project_directory_resume(portal_session: PortalSession) -> None:
-    """降順のプロジェクト一覧の2ページ目で、明暗と画面幅ごとに詳細と選択行を往復する。"""
+def check_named_directory_resume(
+    portal_session: PortalSession, root: str, label: str, key: str, title: str, prefix: str
+) -> None:
+    """画面幅と配色ごとに同じ2ページ目の詳細を往復し、一覧の位置を確かめる。"""
     api, page, capture = portal_session
-    actor = headers(api, "admin")
-    for i in range(23):
-        api.put(
-            f"/api/workspace/units/p{i:02}",
-            headers=actor,
-            json={"kind": "project", "name": f"計画{i:02}"},
-        ).raise_for_status()
-    open_portal(api, page, "管理者")
-    navigate(page, "プロジェクト")
     page.get_by_role("button", name="名称（昇順）").click()
-    table = page.get_by_role("table", name="プロジェクト一覧")
+    table = page.get_by_role("table", name=label + "一覧")
     sort = table.locator("th[aria-sort]")
     expect(sort).to_have_attribute("aria-sort", "descending")
     page.get_by_role("link", name="次へ", exact=True).click()
-    origin = str(api.base_url).rstrip("/") + "/#/projects/page/2"
+    origin = str(api.base_url).rstrip("/") + f"/#/{root}/page/2"
     expect(page).to_have_url(origin)
-    target = table.get_by_role("link", name="計画09", exact=True)
-    side = page.get_by_role("navigation", name="プロジェクト一覧")
+    target = table.get_by_role("link", name=title, exact=True)
+    side = page.get_by_role("navigation", name=label + "一覧")
     for width, height in ((1440, 900), (390, 844)):
         page.set_viewport_size({"width": width, "height": height})
         for theme in ("light", "dark"):
@@ -204,24 +197,24 @@ def test_project_directory_resume(portal_session: PortalSession) -> None:
             assert visible_table_ratio(table) >= 0.70, (width, theme)
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             target.focus()
-            region = page.get_by_role("region", name="プロジェクト一覧")
+            region = page.get_by_role("region", name=label + "一覧")
             if width == 390:
                 region.evaluate("el => el.scrollLeft = 120")
                 assert region.evaluate("el => el.scrollLeft") == 120
             top = target.evaluate("el => el.getBoundingClientRect().top")
             target.press("Enter")
-            expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/projects/detail/p09")
-            heading = page.get_by_role("heading", name="計画09", exact=True)
+            expect(page).to_have_url(str(api.base_url).rstrip("/") + f"/#/{root}/detail/{key}")
+            heading = page.get_by_role("heading", name=title, exact=True)
             expect(heading).to_be_visible()
             if width == 1440:
-                expect(side.locator('[aria-current="page"]')).to_have_text("計画09")
+                expect(side.locator('[aria-current="page"]')).to_have_text(title)
                 left, right = side.bounding_box(), heading.bounding_box()
                 assert left and right and left["x"] + left["width"] < right["x"]
             else:
                 expect(side).to_be_hidden()
-            capture(page, f"project-detail-{width}-{theme}", "降順2ページ目から開いた計画09の詳細")
-            back = page.get_by_role("link", name="プロジェクト一覧へ戻る", exact=True)
-            expect(back).to_have_attribute("href", "#/projects/page/2")
+            capture(page, f"{prefix}-detail-{width}-{theme}", f"降順2ページ目から開いた{title}の詳細")
+            back = page.get_by_role("link", name=label + "一覧へ戻る", exact=True)
+            expect(back).to_have_attribute("href", f"#/{root}/page/2")
             back.press("Enter")
             expect(page).to_have_url(origin)
             expect(target).to_be_focused()
@@ -229,4 +222,53 @@ def test_project_directory_resume(portal_session: PortalSession) -> None:
             assert abs(target.evaluate("el => el.getBoundingClientRect().top") - top) <= 2
             if width == 390:
                 assert region.evaluate("el => el.scrollLeft") == 120
-            capture(page, f"project-return-{width}-{theme}", "降順2ページ目の計画09に復帰")
+            capture(page, f"{prefix}-return-{width}-{theme}", f"降順2ページ目の{title}に復帰")
+
+
+def test_project_directory_resume(portal_session: PortalSession) -> None:
+    """降順のプロジェクト一覧の2ページ目で、明暗と画面幅ごとに詳細と選択行を往復する。"""
+    api, page, _ = portal_session
+    actor = headers(api, "admin")
+    for i in range(23):
+        api.put(
+            f"/api/workspace/units/p{i:02}",
+            headers=actor,
+            json={"kind": "project", "name": f"計画{i:02}"},
+        ).raise_for_status()
+    open_portal(api, page, "管理者")
+    navigate(page, "プロジェクト")
+    check_named_directory_resume(portal_session, "projects", "プロジェクト", "p09", "計画09", "project")
+    table = page.get_by_role("table", name="プロジェクト一覧")
+    row = table.get_by_role("row").filter(has=page.get_by_role("link", name="計画09", exact=True))
+    expect(row.get_by_role("cell").first).to_have_text("p09")
+
+
+def test_attribute_directory_resume(portal_session: PortalSession) -> None:
+    """降順の属性値一覧の2ページ目から、詳細を開いた同じ行と位置に復帰する。"""
+    api, page, _ = portal_session
+    actor = headers(api, "admin")
+    api.put(
+        "/api/workspace/metadata/employment",
+        headers=actor,
+        json={"label": "雇用区分", "public_values": True},
+    ).raise_for_status()
+    for index in (20, *range(20), *range(21, 24)):
+        parent = {"parent": "value20"} if index in (0, 1) else {}
+        api.put(
+            f"/api/workspace/units/value{index:02}",
+            headers=actor,
+            json={"kind": "employment", "name": f"区分{index:02}", **parent},
+        ).raise_for_status()
+    open_portal(api, page, "管理者")
+    navigate(page, "属性一覧")
+    fields = page.get_by_role("table", name="メタデータ項目")
+    fields.get_by_role("link", name="雇用区分", exact=True).press("Enter")
+    check_named_directory_resume(
+        portal_session, "attributes/employment", "雇用区分", "value09", "区分09", "attribute"
+    )
+    table = page.get_by_role("table", name="雇用区分一覧")
+    expect(table.get_by_role("columnheader")).to_have_text(
+        ["名称（降順）", "識別子", "上位の値", "自分の所属"]
+    )
+    row = table.get_by_role("row").filter(has=page.get_by_role("link", name="区分09", exact=True))
+    expect(row.get_by_role("cell").first).to_have_text("value09")

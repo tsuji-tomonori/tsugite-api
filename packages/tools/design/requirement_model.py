@@ -4477,6 +4477,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         (
                             "test_directory_resume",
                             "test_project_directory_resume",
+                            "test_attribute_directory_resume",
                             "test_cursor_resume",
                             "test_member_list_states",
                             "test_application_resume",
@@ -4496,6 +4497,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
+- 受入テスト `tests/e2e/browser/test_list_resume.py::test_attribute_directory_resume` / `attribute-detail-1440-light.png` / `attribute-return-1440-light.png` / `attribute-detail-1440-dark.png` / `attribute-return-1440-dark.png` / `attribute-detail-390-light.png` / `attribute-return-390-light.png` / `attribute-detail-390-dark.png` / `attribute-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
@@ -4529,6 +4531,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-15 AC-01 規則変更なし：狭幅で表を横に移しても、複数商品のタグと更新日時が元の行に対応することをブラウザーで確認する。
 
+- 2026-12-15 AC-11 規則変更なし：属性値の一覧でも明暗両方で降順の2ページ目から詳細へ進み、表示面積・幅に応じた配置・選択行と表内の位置の復帰を確認する。
 - 2026-12-15 AC-11 規則変更なし：部署に加えてプロジェクトでも、明暗両方で降順の2ページ目から詳細を開き、画面幅に応じた配置と結果表の表示面積、元の行への復帰を確認する。
 - 2026-12-15 AC-11 規則変更なし：test_cursor_resume で詳細を開いた後に画面を狭めても、検索条件とページを保ち、一覧の中で選択したリンクが見える位置に復帰することを確認する。
 
