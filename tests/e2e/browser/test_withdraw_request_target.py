@@ -30,6 +30,27 @@ __all__ = ["portal_session"]
             id="desktop-project",
             marks=pytest.mark.case_detail("広幅の明色で、プロジェクト申請だけを取り下げる。"),
         ),
+        pytest.param(
+            1440,
+            "dark",
+            False,
+            id="desktop-project-dark",
+            marks=pytest.mark.case_detail("広幅の暗色で、プロジェクト申請だけを取り下げる。"),
+        ),
+        pytest.param(
+            390,
+            "light",
+            False,
+            id="mobile-project-light",
+            marks=pytest.mark.case_detail("390pxの明色で、プロジェクト申請だけを取り下げる。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            False,
+            id="mobile-project-dark",
+            marks=pytest.mark.case_detail("390pxの暗色で、プロジェクト申請だけを取り下げる。"),
+        ),
     ],
 )
 def test_withdraw_confirmation_distinguishes_target(
@@ -64,6 +85,7 @@ def test_withdraw_confirmation_distinguishes_target(
     page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "利用チーム")
     page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "自分の申請")
     table = page.get_by_role("table", name="自分の申請", exact=True)
     chosen = table.get_by_role("row").filter(has_text=purpose[personal])
@@ -86,7 +108,11 @@ def test_withdraw_confirmation_distinguishes_target(
     )
     action.scroll_into_view_if_needed()
     capture_image(
-        request.node, f"withdraw-target/{mode}", page, "withdraw-target-before", "確定前の申請行"
+        request.node,
+        f"withdraw-target/{request.node.name}",
+        page,
+        "withdraw-target-before",
+        "確定前の申請行",
     )
     page.once("dialog", lambda dialog: dialog.dismiss())
     with page.expect_event("dialog") as cancelled:
@@ -120,7 +146,7 @@ def test_withdraw_confirmation_distinguishes_target(
     ended.scroll_into_view_if_needed()
     capture_image(
         request.node,
-        f"withdraw-target/{mode}",
+        f"withdraw-target/{request.node.name}",
         page,
         "withdraw-target-after",
         "選んだ申請だけを取り下げた",
