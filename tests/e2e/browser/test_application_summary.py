@@ -119,3 +119,85 @@ def test_application_summary_tracks_choices(
         .json()
     )
     assert {row["id"] for row in rows} == {pending["id"]}
+
+
+def test_application_summary_distinguishes_projects(portal_session: PortalSession) -> None:
+    """同じAPIでも、承認待ちと重ならない所属先・環境だけを選び、その組に申請する。"""
+    api, page, capture = portal_session
+    admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    for key in ("finance-stock", "finance-stock-other"):
+        api.put(
+            f"/api/workspace/units/{key}",
+            headers=admin,
+            json={"kind": "project", "name": key},
+        ).raise_for_status()
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "finance-stock", "subject": "consumer"},
+    ).raise_for_status()
+    url, asset = publish(api, owner, FORM)
+    pending = (
+        api.post(
+            url + "/requests",
+            headers=user,
+            json={"project": "finance", "environment": "sandbox", "reason": "既存の棚卸し"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    open_portal(api, page, "利用チーム")
+    base = str(api.base_url).rstrip("/")
+    page.goto(f"{base}/#/api/{asset['id']}")
+    page.get_by_role("link", name="別の環境・申請対象を選ぶ", exact=True).click()
+    project, target, environment = (
+        page.locator("#" + field) for field in ("project", "grant-kind", "environment")
+    )
+    expect(project.locator('option[value="finance-stock"]')).to_have_count(1)
+    expect(project.locator('option[value="finance-stock-other"]')).to_have_count(0)
+    submit = page.get_by_role("button", name="申請する", exact=True)
+    for width, height in ((1440, 900), (390, 844)):
+        page.set_viewport_size({"width": width, "height": height})
+        for mode in ("light", "dark"):
+            page.get_by_label("表示モード").select_option(mode)
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
+            project.select_option("finance")
+            target.select_option("project")
+            environment.select_option("sandbox")
+            expect(submit).to_be_hidden()
+            expect(page.get_by_text("承認待ち", exact=True)).to_be_visible()
+            environment.select_option("production")
+            expect(submit).to_be_visible()
+            expect(page.locator("#application-summary-environment")).to_have_text("本番")
+            environment.select_option("sandbox")
+            expect(submit).to_be_hidden()
+            project.select_option("finance-stock")
+            expect(submit).to_be_visible()
+            for field, value in (
+                ("product", FORM["name"]),
+                ("project", "finance-stock"),
+                ("target", "プロジェクト全員"),
+                ("environment", "基本版（検証）"),
+            ):
+                expect(page.locator("#application-summary-" + field)).to_have_text(value)
+            capture(page, f"project-review-{width}-{mode}", "既存申請とは別の所属先を確定前に表示")
+    page.locator("#reason").fill("新しい棚卸し")
+    endpoint = base + url + "/requests"
+    with page.expect_response(lambda res: res.url == endpoint and res.request.method == "POST") as saved:
+        submit.click()
+    assert saved.value.status == 201
+    result = saved.value.json()
+    expect(page).to_have_url(f"{base}/#/mine")
+    expect(page.get_by_role("row").filter(has_text="新しい棚卸し")).to_contain_text(
+        "finance-stock · 検証"
+    )
+    rows = (
+        api.get("/api/requests", headers=user, params={"asset_id": asset["id"]})
+        .raise_for_status()
+        .json()
+    )
+    assert {(r["id"], r["project"], r["environment"], r["subject"], r["status"]) for r in rows} == {
+        (pending["id"], "finance", "sandbox", None, "pending"),
+        (result["id"], "finance-stock", "sandbox", None, "pending"),
+    }
+    capture(page, "project-submitted", "選んだ所属先だけに申請が追加された状態")
