@@ -177,3 +177,79 @@ def manifest(run: DemoRun | None, steps: Iterable[DemoStep]) -> dict | None:
         "role": run.role,
         "steps": rows,
     }
+
+
+@dataclass(frozen=True, slots=True)
+class SeriesClip:
+    """合成の申請を扱った一編の候補。認証、入力文、URL、応答本文は受け取らない。"""
+
+    run: DemoRun
+    entry: str
+    steps: tuple[DemoStep, ...]
+    request_id: UUID
+    asset_id: UUID
+    asset_revision: int
+    environment: str
+    project: str
+    generation: int
+    state: str
+    trace_id: UUID | None = None
+
+
+# 提供者は既存の「届いた申請」の記事を使う。タスク詳細のE2Eとは別の導線。
+SERIES = (
+    ("submit", "apply", (1, 2, 3, 4, 5), "pending"),
+    ("approve", "review", (1, 2), "approved"),
+    ("invoke", "invoke", (1, 2, 3, 4), "approved"),
+)
+
+
+def series_plan(submitted: SeriesClip, approved: SeriesClip, invoked: SeriesClip) -> dict:
+    """申請の観測と各編のschema=1目録を結び、撮影許可とは独立に混在を拒否する。"""
+    clips = (submitted, approved, invoked)
+    first = submitted
+    if (
+        len({clip.run.run_id for clip in clips}) != len(SERIES)
+        or first.environment != "sandbox"
+        or first.project != "finance"
+        or any(type(clip.generation) is not int or clip.generation < 1 for clip in clips)
+        or invocations_inconsistent(first, approved, invoked)
+    ):
+        raise ValueError(INVALID)
+    result = []
+    for clip, (chapter, guide, numbers, state) in zip(clips, SERIES, strict=True):
+        canonical = BY_ID[guide]
+        if (
+            type(clip.request_id) is not UUID
+            or type(clip.asset_id) is not UUID
+            or type(clip.asset_revision) is not int
+            or clip.asset_revision < 1
+            or clip.run.commit != first.run.commit
+            or clip.run.role != ROLES[canonical.role]
+            or clip.entry != canonical.start
+            or clip.state != state
+            or series_scope(clip) != series_scope(first)
+            or tuple(step.step_id for step in clip.steps) != tuple(f"{guide}-{n}" for n in numbers)
+        ):
+            raise ValueError(INVALID)
+        recorded = manifest(clip.run, clip.steps)
+        assert recorded is not None
+        result.append({"chapter": chapter, "guide": guide, "entry": clip.entry, "clip": recorded})
+    return {"series_schema": 1, "commit": first.run.commit, "chapters": result}
+
+
+def series_scope(clip: SeriesClip) -> tuple[UUID, UUID, int, str, str]:
+    """申請識別子、掲載APIの識別子・更新版、提供環境・対象を同じ単位で比較する。"""
+    return clip.request_id, clip.asset_id, clip.asset_revision, clip.environment, clip.project
+
+
+def invocations_inconsistent(submitted: SeriesClip, approved: SeriesClip, invoked: SeriesClip) -> bool:
+    """承認でだけ申請世代を進め、実行の照合IDは申請IDと分ける。"""
+    return (
+        approved.generation != submitted.generation + 1
+        or invoked.generation != approved.generation
+        or submitted.trace_id is not None
+        or approved.trace_id is not None
+        or type(invoked.trace_id) is not UUID
+        or invoked.trace_id == submitted.request_id
+    )
