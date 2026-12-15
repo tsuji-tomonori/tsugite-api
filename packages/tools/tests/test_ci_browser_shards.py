@@ -9,6 +9,7 @@ import pytest
 from coverage import CoverageData
 
 from packages.tools.ci import ci_browser_shards as shards
+from packages.tools.ci import ci_scope
 
 NODES = ["test_a.py::test_one[1]", "test_a.py::test_one[2]", "test_b.py::test_two"]
 COMMIT = "abc"
@@ -231,3 +232,154 @@ def test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan(tmp_path,
     monkeypatch.setattr(shards, "FILE_TIMINGS", {"test_a.py": (2, 10), "test_b.py": (1, 20)})
     with pytest.raises(ValueError, match="収集対象"):
         shards.merge_shards(source, tmp_path / "mismatch", 2, COMMIT)
+
+
+def test_merge_requires_independent_collection(tmp_path):
+    """両組が同じテストを見落としても、独立して収集した一覧と照合して拒否する。"""
+    source = tmp_path / "source"
+    sample_shards(source)
+    with pytest.raises(ValueError, match="収集対象が一致"):
+        shards.merge_shards(source, tmp_path / "out", 2, COMMIT, expected=[*NODES, "test_c.py::test"])
+    shards.merge_shards(source, tmp_path / "same", 2, COMMIT, expected=NODES)
+    data = CoverageData(basename=str(tmp_path / "same" / shards.PART))
+    data.read()
+    assert (data.lines("app.py"), sorted(data.arcs("app.py") or [])) == (
+        [1, 2, 3],
+        [(1, 2), (2, 3)],
+    )
+
+
+@pytest.mark.parametrize(
+    ("event", "cache_kind", "measure_browser", "measure_other", "reused"),
+    [
+        pytest.param(
+            "push",
+            "all",
+            False,
+            False,
+            True,
+            marks=pytest.mark.case_detail(
+                "すべての同一ツリー成果物があれば、測定を両方とも行わず再利用する。"
+            ),
+        ),
+        pytest.param(
+            "push",
+            "other",
+            True,
+            False,
+            True,
+            marks=pytest.mark.case_detail("通常層だけ再利用できれば、ブラウザーのみを測定する。"),
+        ),
+        pytest.param(
+            "push",
+            "browser",
+            False,
+            True,
+            True,
+            marks=pytest.mark.case_detail("ブラウザーだけ再利用できれば、通常層のみを測定する。"),
+        ),
+        pytest.param(
+            "push",
+            "none",
+            True,
+            True,
+            False,
+            marks=pytest.mark.case_detail(
+                "再利用できる成果物がなければ、ブラウザーと通常層を測定する。"
+            ),
+        ),
+        pytest.param(
+            "schedule",
+            "all",
+            True,
+            True,
+            False,
+            marks=pytest.mark.case_detail(
+                "定期検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。"
+            ),
+        ),
+        pytest.param(
+            "workflow_dispatch",
+            "all",
+            True,
+            True,
+            False,
+            marks=pytest.mark.case_detail(
+                "手動検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。"
+            ),
+        ),
+    ],
+)
+def test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement(
+    tmp_path, monkeypatch, event, cache_kind, measure_browser, measure_other, reused
+):
+    """全再利用・部分再利用と、定期／手動で再利用しない測定を区別する。"""
+    other = "packages/backend/tests"
+    monkeypatch.setattr(ci_scope, "configured_suites", lambda: [shards.BROWSER, other])
+    monkeypatch.setattr(ci_scope, "PARTS", tmp_path / "current")
+    monkeypatch.setattr(ci_scope, "compatible_coverage", lambda _: True)
+    for name in ("GITHUB_REPOSITORY", "GITHUB_REF_NAME", "GITHUB_SHA"):
+        monkeypatch.setenv(name, "test")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+
+    def download(_repo, _ref, _sha, destination):
+        for category, suite in (("browser", shards.BROWSER), ("other", other)):
+            if cache_kind in {category, "all"}:
+                part = destination / shards.PART.parent / shards.part_name(suite)
+                part.parent.mkdir(parents=True, exist_ok=True)
+                part.touch()
+                part.with_suffix(".json").write_text("[]")
+        return cache_kind != "none"
+
+    downloader = Mock(side_effect=download)
+    monkeypatch.setattr(ci_scope, "download_merged_coverage", downloader)
+    output = Mock()
+    monkeypatch.setattr(ci_scope, "write_outputs", output)
+    ci_scope.main_suites()
+    assert downloader.call_count == (event == "push")
+    output.assert_called_once_with(
+        {"suites": [other] if measure_other else [], "browser": measure_browser, "reused": reused}
+    )
+
+
+def test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection(
+    tmp_path, monkeypatch
+):
+    """定期合算は予定された2組だけを受け付け、独立収集を比較対象に使う。"""
+    source = tmp_path / "source"
+    sample_shards(source)
+    rogue = source / "verify-browser-2"
+    rogue.mkdir()
+    collector = Mock(return_value=NODES)
+    monkeypatch.setattr(shards, "collect_nodes", collector)
+    monkeypatch.setattr(shards.subprocess, "check_output", Mock(return_value=COMMIT))
+    monkeypatch.setattr(shards, "ARTIFACTS", tmp_path / "out")
+    monkeypatch.setattr(
+        shards.sys,
+        "argv",
+        ["ci_browser_shards", "--count", "2", "--merge", str(source), "--verify-collection"],
+    )
+    with pytest.raises(ValueError, match="予定された組"):
+        shards.main()
+    collector.assert_not_called()
+    rogue.rmdir()
+    shards.main()
+    collector.assert_called_once_with(2, COMMIT)
+    assert (shards.ARTIFACTS / shards.PART).is_file()
+
+
+def test_collect_nodes_records_complete_list_and_discards_manifest(tmp_path, monkeypatch):
+    """テストを実行せずに同じ設定で収集し、過去の名簿は使わない。"""
+    monkeypatch.setattr(shards, "ARTIFACTS", tmp_path)
+    manifest = tmp_path / shards.MANIFEST
+    manifest.write_text("古い名簿")
+
+    def collect(command, *, env, check):
+        assert not manifest.exists()
+        assert "--collect-only" in command and shards.BROWSER in command and check
+        assert env["TSUGITE_BROWSER_COMMIT"] == COMMIT
+        manifest.write_text(json.dumps({"nodes": NODES}))
+
+    monkeypatch.setattr(shards.subprocess, "run", collect)
+    assert shards.collect_nodes(2, COMMIT) == NODES
+    assert not manifest.exists()

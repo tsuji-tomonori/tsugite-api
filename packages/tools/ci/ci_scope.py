@@ -353,7 +353,40 @@ def main_suites():
                         reused.append(suite)
     remaining = [suite for suite in suites if suite not in reused]
     print(f"比較元から引き継ぐスイート: {reused}\n再計測するスイート: {remaining}")
-    write_outputs({"suites": remaining, "reused": bool(reused)})
+    write_outputs(
+        {
+            "suites": [suite for suite in remaining if suite != BROWSER],
+            "browser": BROWSER in remaining,
+            "reused": bool(reused),
+        }
+    )
+
+
+def validate_main_plan():
+    """失敗・欠落・選択の不一致を集約前に拒否する。"""
+    if os.environ["MAIN_PLAN_RESULT"] != "success":
+        raise ValueError("mainの測定計画が成功していません")
+    suites = json.loads(os.environ["MAIN_SUITES"])
+    browser = json.loads(os.environ["MAIN_BROWSER"])
+    reused = json.loads(os.environ["MAIN_REUSED"])
+    configured = configured_suites()
+    if (
+        not isinstance(suites, list)
+        or any(
+            not isinstance(suite, str) or suite not in configured or suite == BROWSER for suite in suites
+        )
+        or len(suites) != len(set(suites))
+        or not isinstance(browser, bool)
+        or not isinstance(reused, bool)
+    ):
+        raise ValueError("mainの測定計画の形式が不正です")
+    selected = {*suites, BROWSER} if browser else set(suites)
+    remaining = set(configured) - selected
+    if reused != bool(remaining) or (reused and os.environ["GITHUB_EVENT_NAME"] != "push"):
+        raise ValueError("mainの測定計画と再利用条件が一致しません")
+    for name, enabled in (("MAIN_MEASURE_RESULT", bool(suites)), ("MAIN_BROWSER_RESULT", browser)):
+        if os.environ[name] != ("success" if enabled else "skipped"):
+            raise ValueError(f"mainの測定計画とジョブ結果が一致しません：{name}")
 
 
 def scope_inputs(base):
@@ -540,12 +573,15 @@ if __name__ == "__main__":
     command.add_argument("--measure-base")
     command.add_argument("--combine-main", action="store_true")
     command.add_argument("--main-suites", action="store_true")
+    command.add_argument("--validate-main-plan", action="store_true")
     command.add_argument("--run-suites", action="store_true")
     args = parser.parse_args()
     if args.base:
         plan(args.base)
     elif args.main_suites:
         main_suites()
+    elif args.validate_main_plan:
+        validate_main_plan()
     elif args.combine_main:
         combine_coverage()
         (ARTIFACTS / POLICY_FILE).write_text(coverage_policy() + "\n")

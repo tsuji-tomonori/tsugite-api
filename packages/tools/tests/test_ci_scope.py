@@ -324,15 +324,15 @@ def test_main_remeasures_missing_parts_and_all_nightly(tmp_path, monkeypatch):
 
     monkeypatch.setattr(ci, "download_merged_coverage", download)
     ci.main_suites()
-    assert outputs == {"suites": [ci.MODEL], "reused": True}
+    assert outputs == {"suites": [ci.MODEL], "browser": False, "reused": True}
     assert (ci.PARTS / ci.part_name(ci.AGENT)).is_file()
     monkeypatch.setattr(ci, "compatible_coverage", lambda _: False)
     ci.main_suites()
-    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "reused": False}
+    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "browser": False, "reused": False}
     monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
     monkeypatch.setattr(ci, "download_merged_coverage", lambda *args: pytest.fail("定期検証で再利用"))
     ci.main_suites()
-    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "reused": False}
+    assert outputs == {"suites": [ci.AGENT, ci.MODEL], "browser": False, "reused": False}
 
 
 def test_template_plan_includes_canonical_acceptance(tmp_path, monkeypatch):
@@ -474,3 +474,45 @@ def test_invalid_acceptance_reference_stops_plan(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="test_absent"):
         ci.acceptance_plan([], SUITES, tmp_path)
     assert ci.missing_parts({"suites": []}, SUITES, tmp_path) == []
+
+
+def test_main_plan_validation_catches_malformed_outputs_and_unexpected_job_results(monkeypatch):
+    """集約は欠落や不正な値、選択外の実行や選択済みのスキップを合格にしない。"""
+    selected = {
+        "GITHUB_EVENT_NAME": "schedule",
+        "MAIN_PLAN_RESULT": "success",
+        "MAIN_MEASURE_RESULT": "success",
+        "MAIN_BROWSER_RESULT": "success",
+        "MAIN_SUITES": '["packages/agent/tests"]',
+        "MAIN_BROWSER": "true",
+        "MAIN_REUSED": "false",
+    }
+    baseline_changes = {
+        "GITHUB_EVENT_NAME": "push",
+        "MAIN_MEASURE_RESULT": "skipped",
+        "MAIN_BROWSER_RESULT": "skipped",
+        "MAIN_SUITES": "[]",
+        "MAIN_BROWSER": "false",
+        "MAIN_REUSED": "true",
+    }
+    monkeypatch.setattr(ci, "configured_suites", lambda: [ci.AGENT, ci.BROWSER])
+    for case in (selected, {**selected, **baseline_changes}):
+        for key, value in case.items():
+            monkeypatch.setenv(key, value)
+        ci.validate_main_plan()
+        for key, value in (
+            ("MAIN_PLAN_RESULT", "failure"),
+            ("MAIN_SUITES", ""),
+            ("MAIN_SUITES", "[{}]"),
+            ("MAIN_SUITES", '["packages/agent/tests","packages/agent/tests"]'),
+            ("MAIN_BROWSER", '"true"'),
+            ("MAIN_REUSED", "3"),
+            ("MAIN_MEASURE_RESULT", "failure"),
+            ("MAIN_BROWSER_RESULT", "cancelled"),
+            ("MAIN_BROWSER_RESULT", "skipped" if case == selected else "success"),
+            ("MAIN_MEASURE_RESULT", "skipped" if case == selected else "success"),
+        ):
+            with monkeypatch.context() as change:
+                change.setenv(key, value)
+                with pytest.raises(ValueError, match="mainの測定計画|Expecting value"):
+                    ci.validate_main_plan()

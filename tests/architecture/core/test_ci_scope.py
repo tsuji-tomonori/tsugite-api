@@ -219,8 +219,17 @@ def test_release_policy_workflows():
     assert "edited" in gate["on"]["pull_request"]["types"]
     assert gate["jobs"]["test"]["steps"][-1]["run"].endswith("verified_run.sh check.yml")
     assert main["on"]["push"]["branches"] == ["main"] and main["on"]["schedule"]
-    assert set(main["jobs"]["baseline"]["needs"]) == {"plan", "measure"}
-    assert "needs.measure.result == 'success'" in main["jobs"]["baseline"]["if"]
+    assert set(main["jobs"]["baseline"]["needs"]) == {"plan", "measure", "browser"}
+    assert main["jobs"]["baseline"]["if"] == "${{ !cancelled() }}"
+    assert main["jobs"]["browser"]["strategy"]["matrix"]["shard"] == ["0", "1"]
+    steps = main["jobs"]["baseline"]["steps"]
+    merge = next(i for i, step in enumerate(steps) if "--verify-collection" in step.get("run", ""))
+    combine = next(i for i, step in enumerate(steps) if "--combine-main" in step.get("run", ""))
+    validate = next(i for i, step in enumerate(steps) if "--validate-main-plan" in step.get("run", ""))
+    download = next(i for i, step in enumerate(steps) if "download-artifact" in step.get("uses", ""))
+    assert "if" not in steps[validate]
+    assert validate < download < merge < combine
+    assert steps[merge]["if"] == "needs.browser.result == 'success'"
     assert main["jobs"]["mutation"]["uses"] == "./.github/workflows/mutation.yml"
     assert "failure()" in main["jobs"]["notify"]["if"]
     merge = next(
