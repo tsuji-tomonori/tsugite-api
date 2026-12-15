@@ -4,7 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
-from tests.support.catalog import FORM, headers
+from tests.support.catalog import FORM, headers, publish_asset
 from tests.support.catalog_journey import navigate, restore_cognito_session
 
 __all__ = ["portal_session"]
@@ -18,10 +18,11 @@ __all__ = ["portal_session"]
     ],
 )
 def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
-    """本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。"""
+    """本人は却下行から3操作で個人申請を再提出でき、規約改訂後の共有再申請には再同意が必要。"""
     api, page, capture = portal_session
     owner, user = headers(api, "provider"), headers(api, "consumer")
-    url, _ = publish(api, owner, FORM)
+    product = {**FORM, "offers": {"sandbox": {"route": "provider", "terms": "試験用の初版規約"}}}
+    url, _ = publish(api, owner, product)
     form = {"project": "finance", "personal": True, "environment": "production", "reason": "初回の目的"}
     row = api.post(url + "/requests", headers=user, json=form).raise_for_status().json()
     api.post(
@@ -46,6 +47,60 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
     expect(listing).to_contain_text("棚卸対象は倉庫在庫")
     expect(listing).to_contain_text("承認待ち")
     assert api.post(url + "/requests", headers=user, json=form).status_code == 409
+
+    # 規約がある場合は、前回の同意を引き継がず、改訂版を確認してから再申請する。
+    asset = api.get(url, headers=user).raise_for_status().json()
+    initial = asset["offers"]["sandbox"]["version"]
+    shared = {
+        "project": "finance",
+        "environment": "sandbox",
+        "reason": "在庫の検証",
+        "terms_accepted": True,
+        "offer_version": initial,
+    }
+    rejected = api.post(url + "/requests", headers=user, json=shared).raise_for_status().json()
+    api.post(
+        "/api/requests/" + rejected["id"],
+        headers=owner,
+        json={"action": "reject", "reason": "改訂後の条件を確認", "revision": rejected["revision"]},
+    ).raise_for_status()
+    terms = "改訂版：合成データに限る"
+    product["offers"]["sandbox"]["terms"] = terms
+    api.put(url, headers=owner, params={"revision": asset["revision"]}, json=product).raise_for_status()
+    publish_asset(api, url, owner).raise_for_status()
+    current = api.get(url, headers=user).raise_for_status().json()["offers"]["sandbox"]["version"]
+    assert current != initial
+    page.goto(str(api.base_url).rstrip("/") + "/#/api/" + asset["id"])
+    expect(page.get_by_role("heading", name=product["name"], exact=True).first).to_be_visible()
+    navigate(page, "自分の申請")
+    page.get_by_role("row").filter(has_text="在庫の検証").get_by_role(
+        "link", name="内容を修正して再申請"
+    ).click()
+    expect(page.get_by_text("前回の却下理由　改訂後の条件を確認")).to_be_visible()
+    expect(page.locator("#application-summary-product")).to_have_text(product["name"])
+    expect(page.locator("#project")).to_have_value("finance")
+    expect(page.locator("#grant-kind")).to_have_value("project")
+    expect(page.locator("#environment")).to_have_value("sandbox")
+    expect(page.locator("#reason")).to_have_value("在庫の検証")
+    expect(page.get_by_text(terms, exact=True)).to_be_visible()
+    consent = page.get_by_label("基本版（検証）の利用規約に同意する")
+    expect(consent).not_to_be_checked()
+    submit = page.get_by_role("button", name="申請する", exact=True)
+    submit.click()
+    expect(consent).to_have_attribute("aria-invalid", "true")
+    capture(page, "reapply-consent", "改訂された規約への同意が必要な再申請")
+    consent.check()
+    with page.expect_response(
+        lambda res: res.url.endswith(url + "/requests") and res.request.method == "POST"
+    ) as saved:
+        submit.click()
+    assert saved.value.status == 201
+    result = saved.value.json()
+    assert result["status"] == "pending" and result["id"] == rejected["id"]
+    evidence = result["application"]
+    assert evidence["version"] == current and evidence["terms"] == terms and evidence["terms_accepted"]
+    expect(listing.get_by_role("row").filter(has_text="在庫の検証")).to_contain_text("承認待ち")
+    capture(page, "reapply-accepted", "改訂した規約に同意した再申請の受付結果")
 
 
 def test_application_status_by_target(portal_session: PortalSession) -> None:

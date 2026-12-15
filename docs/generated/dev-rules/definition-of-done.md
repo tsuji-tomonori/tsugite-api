@@ -1403,10 +1403,10 @@
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
 | 設定変更前の申請は指名者から管理者の順、変更後の申請は管理者だけで審査できる。 | — | [test_publication_keeps_submitted_order](../../../tests/e2e/browser/test_publication_policy_snapshot.py#L34) |
 | 接続確認の502で同じ申請・理由を保ち、再試行で一版だけ公開して履歴に表示する。 | — | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L14) |
-| 本人が却下行から3操作で本番の個人申請を再提出し、重複申請は拒否される。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L20) |
-| 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L51) |
-| 選んだ環境と共同・個人の別を、実際に保存された申請と一覧で照合する。 | 所属プロジェクト全員で検証を申請する<br>所属プロジェクトで本人が本番を申請する<br>所属がなければ個人ワークスペースで申請する | [test_submit_selected_application_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L112) |
-| 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L163) |
+| 本人は却下行から3操作で個人申請を再提出でき、規約改訂後の共有再申請には再同意が必要。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L20) |
+| 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L106) |
+| 選んだ環境と共同・個人の別を、実際に保存された申請と一覧で照合する。 | 所属プロジェクト全員で検証を申請する<br>所属プロジェクトで本人が本番を申請する<br>所属がなければ個人ワークスペースで申請する | [test_submit_selected_application_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L167) |
+| 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L218) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 本人の個人・プロジェクト申請だけに操作を出し、別の申請者の審査状況は読める。 | — | [test_only_applicant_sees_withdrawal](../../../tests/e2e/browser/test_request_withdraw_owner.py#L12) |
