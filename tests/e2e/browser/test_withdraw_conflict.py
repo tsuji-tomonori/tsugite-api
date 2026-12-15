@@ -81,3 +81,82 @@ def test_withdraw_conflict_reloads_latest_request(portal_session: PortalSession)
     assert saved[first["id"]]["status"] == "approved"
     assert saved[second["id"]]["status"] == "pending"
     capture(page, "withdraw-after-conflict", "競合後に最新の承認と判断理由を表示")
+
+
+def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> None:
+    """取り下げ確認の中止で理由を失わず、先に確定した却下と再申請の入口を表示する。"""
+    api, page, capture = portal_session
+    provider, applicant = (headers(api, actor) for actor in ("provider", "consumer"))
+    open_portal(api, page, "利用チーム")
+    for width, mode in ((1440, "light"), (1440, "dark"), (390, "light"), (390, "dark")):
+        name = f"倉庫照会 {width} {mode}"
+        asset, _ = publish(api, provider, {**FORM, "name": name, "slug": f"review-{width}-{mode}"})
+        row = (
+            api.post(
+                asset + "/requests",
+                headers=applicant,
+                json={
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "reason": "棚卸",
+                    "personal": True,
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        path = "/api/requests/" + row["id"]
+        page.set_viewport_size({"width": width, "height": 850})
+        page.reload()
+        expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_be_visible()
+        page.get_by_label("表示モード").select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
+        navigate(page, "自分の申請")
+        listing = page.get_by_role("table", name="自分の申請")
+        target = listing.get_by_role("row").filter(
+            has=page.get_by_role("rowheader", name=name, exact=True)
+        )
+        expect(target.get_by_text("承認待ち", exact=True)).to_be_visible()
+        button = target.get_by_role("button", name="申請を取り下げる", exact=True)
+        reason = target.get_by_label("取下げ理由")
+        reason.fill("集計を中止")
+        calls: list[tuple[str, str]] = []
+
+        def watch(request):
+            endpoint = urlsplit(request.url).path
+            if endpoint == "/api/requests" or request.method in ("POST", "PUT", "PATCH", "DELETE"):
+                calls.append((request.method, endpoint))
+
+        page.on("request", watch)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        with page.expect_event("dialog") as cancelled:
+            button.press("Enter")
+        assert cancelled.value.default_value == "集計を中止"
+        expect(reason).to_have_value("集計を中止")
+        assert not calls
+        capture(page, f"withdraw-cancelled-{width}-{mode}", "確定を中止した後も本人の理由が残る")
+
+        decision = (
+            api.post(
+                path,
+                headers=provider,
+                json={"action": "reject", "reason": "用途を明記", "revision": row["revision"]},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert decision["status"] == "rejected"
+        page.once("dialog", lambda dialog: dialog.accept(dialog.default_value))
+        with page.expect_response(
+            lambda res: urlsplit(res.url).path == path and res.request.method == "POST"
+        ) as conflict:
+            button.press("Enter")
+        assert conflict.value.status == 409
+        expect(target.get_by_text("却下", exact=True)).to_be_visible()
+        expect(target.get_by_text("判断理由　用途を明記", exact=True)).to_be_visible()
+        expect(target.get_by_role("link", name="内容を修正して再申請")).to_be_visible()
+        expect(button).to_have_count(0)
+        expect(reason).to_have_count(0)
+        assert calls == [("POST", path), ("GET", "/api/requests")]
+        page.remove_listener("request", watch)
+        capture(page, f"withdraw-rejected-{width}-{mode}", "競合後に最新の却下と再申請の入口を表示")
