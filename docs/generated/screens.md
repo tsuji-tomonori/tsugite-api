@@ -1411,7 +1411,7 @@
 | REQ-034/AC-01 | `/guide-reference/apply.html#REQ-034-AC-01`（条件別の試験） | [`test_submit_selected_application_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-034/AC-03 | `/guide-reference/apply.html#REQ-034-AC-03`（条件別の試験） | [`test_approved_scope_choices_follow_person_and_operation`](../../tests/e2e/browser/test_approved_scope_choices.py) |
 | REQ-034/AC-02 | `/guide-reference/apply.html#REQ-034-AC-02`（条件別の試験） | [`test_catalog_application_preserves_selection`](../../tests/e2e/browser/test_catalog_application.py)、[`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_application_status_by_target`](../../tests/e2e/browser/test_reapply_shortcut.py) |
-| REQ-034/AC-04 | `/guide-reference/apply.html#REQ-034-AC-04`（条件別の試験） | [`test_application_summary_tracks_choices`](../../tests/e2e/browser/test_application_summary.py) |
+| REQ-034/AC-04 | `/guide-reference/apply.html#REQ-034-AC-04`（条件別の試験） | [`test_application_summary_distinguishes_projects`](../../tests/e2e/browser/test_application_summary.py)、[`test_application_summary_tracks_choices`](../../tests/e2e/browser/test_application_summary.py) |
 | REQ-035/AC-01 | `/guide-reference/apply.html#REQ-035-AC-01`（条件別の試験） | [`test_retry_inquiry_submission`](../../tests/e2e/browser/test_inquiry_retry.py)、[`test_submit_from_inquiries`](../../tests/e2e/browser/test_portal.py) |
 | REQ-036/AC-01 | `/guide-reference/apply.html#REQ-036-AC-01`（条件別の試験） | [`test_close_result_banner_keeps_draft`](../../tests/e2e/browser/test_portal.py) |
 | REQ-037/AC-01 | `/guide-reference/credential.html#REQ-037-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
