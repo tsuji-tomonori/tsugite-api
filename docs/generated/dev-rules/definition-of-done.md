@@ -1302,7 +1302,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（156項目）
+### ブラウザーE2E（157項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1409,6 +1409,7 @@
 | 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L218) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
+| 本人の申請で自動承認、商品共通の承認ルール、経路記録のない旧申請を区別する。 | — | [test_applicant_distinguishes_route_history](../../../tests/e2e/browser/test_request_route_history.py#L12) |
 | 本人の個人・プロジェクト申請だけに操作を出し、別の申請者の審査状況は読める。 | — | [test_only_applicant_sees_withdrawal](../../../tests/e2e/browser/test_request_withdraw_owner.py#L12) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L58) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L101) |

@@ -5141,8 +5141,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_applicant_sees_request_progress",),
-                        r"""表示のみ：同じ担当を含む経路の現在地と終了後の各段階を確認する。""",
+                        (
+                            "test_applicant_sees_request_progress",
+                            "test_applicant_distinguishes_route_history",
+                        ),
+                        r"""表示のみ：同じ担当を含む経路の現在地と終了後の各段階を確認する。同じ申請者の利用中の行で、自動承認、商品共通のルール、経路記録のない旧申請の表示を区別する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -5179,6 +5182,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_applicant_sees_request_progress`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_applicant_tracks_review` / `applicant-progress.png` / `applicant-ended-1440-light.png` / `applicant-ended-1440-dark.png` / `applicant-ended-390-light.png` / `applicant-ended-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_request_route_history.py::test_applicant_distinguishes_route_history` / `route-closed-1440-light.png` / `route-history-1440-light.png` / `route-closed-1440-dark.png` / `route-history-1440-dark.png` / `route-closed-390-light.png` / `route-history-390-light.png` / `route-closed-390-dark.png` / `route-history-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
 - 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal` / `withdraw-own-only.png`
@@ -5189,12 +5193,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-15 AC-01 規則変更なし：本人の申請で承認経路を展開し、自動承認や商品共通のルールと、経路記録がない旧申請の表示を区別する。旧申請は一覧応答の記録だけを空にして再現する。
 - 2026-12-15 AC-01 規則変更なし：申請時の経路で、判断を待っていた段階の終了と後続の未到達を区別する。
 - 2026-12-13 AC-01 規則変更なし：本人が申請した承認待ちの行だけに取り下げ操作を出し、同じ所属先の別の申請者には審査状況を表示する。業務の権限規則は変更しない。
 - 2026-12-14 AC-01 規則変更なし：狭幅でも申請表の見出しを列の中の一行に収め、隣の列と重ならないことを実画面で確認する。
 - 2026-12-13 AC-01 規則変更なし：狭幅で商品名・対象環境と現在の担当を一覧の左に残し、操作は横に移動して開く。
 - 2026-12-13 AC-01 規則変更なし：競合後に既存の申請一覧を再取得し、先に確定した判断を表示する。決定と排他の規則は変えない。
 - 2026-12-13 AC-01 規則変更なし：カタログ起点で選んだ商品の送信後に現在の担当を確かめる試験を追加する。
+- 2026-12-15 AC-01 規則変更なし：カタログから申請して現在の担当を確認した同じ申請で、最初の担当が承認しても最終承認までは呼び出せないことを確かめる。
 - 2026-12-12 AC-01 規則変更なし：同じ承認担当が並列に審査するときも、現在地の段階番号を表示し、未到達と完了を実画面で照合する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-10 AC-01 規則変更なし：試験が観測する範囲を明記し、既存の業務画面の追試を受入条件に結び付ける。
@@ -5592,6 +5598,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-02 規則変更なし：カタログから選んだ商品・対象・環境が連打でも一件だけ保存されることを実画面で確かめる。
+- 2026-12-15 AC-02 規則変更なし：連打後の本人の申請を最後まで審査し、同じ認証情報で最終承認後だけ申請した環境を呼び出せ、別の環境では拒否されることを確認する。
 - 2026-12-12 AC-04 規則変更なし：商品・対象・環境と既存設定による承認経路を送信前に確認できるようにする。送信や審査の規則は従来どおりとする。
 
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

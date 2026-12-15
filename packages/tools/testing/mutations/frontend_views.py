@@ -521,6 +521,15 @@ MUTATIONS = (
         "parallel-current-stage-numbers",
     ),
     Mutation(
+        "request-progress",
+        "記録のない旧申請を自動承認と表示する",
+        "packages/frontend/src/web_app/components/request_progress.py",
+        'if route == "auto":',
+        'if route in ("auto", None):',
+        "tests/e2e/browser/test_request_route_history.py::test_applicant_distinguishes_route_history",
+        "applicant-route-kind",
+    ),
+    Mutation(
         "request-progress-end",
         "条件変更で審査が終了した段階を未到達と誤って表示する",
         "packages/frontend/src/web_app/components/request_progress.py",
