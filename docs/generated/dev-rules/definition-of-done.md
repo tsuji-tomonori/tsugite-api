@@ -1480,7 +1480,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（331項目）
+### 開発ツール（333項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1671,6 +1671,8 @@
 | 関数と2層の展開後サイズを合算し、上限の1バイト手前まで配備を許可する。 | — | [test_model_package_limit_includes_all_uncompressed_layers](../../../packages/tools/tests/test_lambda_layer.py#L86) |
 | 共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。 | — | [test_logging_wheel_layer_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L103) |
 | 認可・アクセス・非同期処理・モデル・DB移行のイベントが正しい出力元に対応する。 | — | [test_route_and_lambda_log_inventory](../../../packages/tools/tests/test_log_inventory.py#L8) |
+| 未登録の条件を残し、未分類、孤立、重複をそれぞれ拒否する。 | — | [test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations](../../../packages/tools/tests/test_obligation_inventory.py#L8) |
+| 正本から生成した一覧に重点二条件の逆引きを載せ、未登録の条件も見せる。 | — | [test_current_inventory_keeps_both_existing_traces](../../../packages/tools/tests/test_obligation_inventory.py#L35) |
 | 二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。 | — | [test_trace_both_directions](../../../packages/tools/tests/test_obligation_trace.py#L24) |
 | 同じ関数の別操作で検査しても削除した検査式や別のコミットの結果を補えない。 | — | [test_trace_rejects_missing_checks_and_foreign_results](../../../packages/tools/tests/test_obligation_trace.py#L35) |
 | 既存の別条件への付け替えと、表仕様を伴わない移行処理だけの変更を拒否する。 | — | [test_trace_rejects_wrong_policy_and_ddl](../../../packages/tools/tests/test_obligation_trace.py#L55) |
