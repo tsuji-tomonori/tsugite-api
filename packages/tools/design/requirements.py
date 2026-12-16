@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from importlib import import_module
@@ -15,9 +16,11 @@ from urllib.parse import quote
 
 if TYPE_CHECKING or __package__:
     from . import requirement_model, requirement_terms
+    from .policies import policies
 else:
     requirement_model = import_module("requirement_model")
     requirement_terms = import_module("requirement_terms")
+    policies = import_module("policies").policies
 
 
 ITEMS = Path("docs/requirements/items")
@@ -323,6 +326,79 @@ def check_feature(branch: str, base: str | None, items: list[Requirement]) -> No
     raise ValueError("機能追加には新規要件または既存要件の新しい受入条件が必要です")
 
 
+def stable_requirement_ids(bodies: Iterable[str]) -> dict[str, set[str]]:
+    """文書名・本文・検証種別でなく、既存の要件と方針のIDだけを集める。"""
+    roster: dict[str, set[str]] = {}
+    for body in bodies:
+        if identifier := requirement_id(body):
+            if identifier in roster:
+                raise ValueError(f"{identifier}: 要件IDが重複しています")
+            roster[identifier] = {condition.key for condition in policies(body) if condition.key}
+    return roster
+
+
+def base_requirement_ids(base: str) -> dict[str, set[str]]:
+    """対象ブランチとの分岐点にコミットされた、現行正本と同形式の掲載版を読む。"""
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], encoding="utf-8")
+
+    ancestor = git("merge-base", base, "HEAD").strip()
+    paths = git("ls-tree", "-r", "-z", "--name-only", ancestor, "--", ITEMS.as_posix())
+    return stable_requirement_ids(
+        git("cat-file", "blob", f"{ancestor}:{path}")
+        for path in paths.split("\0")
+        if path.endswith(".md")
+    )
+
+
+def retirement_lines(body: str) -> Iterable[str]:
+    """PR本文の地の文を読む。コード例や引用の中に書かれた廃止は申告として扱わない。"""
+    fence = ""
+    for line in body.splitlines():
+        if marker := re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line):
+            if not fence:
+                fence = marker[1]
+            elif marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        if not fence:
+            yield line
+
+
+def confirmed_retirements(
+    before: dict[str, set[str]], after: dict[str, set[str]], body: str
+) -> set[str]:
+    """差分で消えた固定IDと、理由付きの廃止申告を一対一で照合する。"""
+    removed = before.keys() - after.keys()
+    removed |= {
+        f"{identifier}/{condition}"
+        for identifier in before.keys() & after.keys()
+        for condition in before[identifier] - after[identifier]
+    }
+    lines = list(retirement_lines(body))
+    declared = set()
+    for line in lines:
+        if not line.startswith("要件廃止："):
+            continue
+        entry = re.fullmatch(r"要件廃止：(REQ-[0-9]{3,}(?:/AC-[0-9]{2,})?)[ \t]+(\S.*)", line)
+        if not entry:
+            raise ValueError("要件廃止：の後に対象の固定IDと理由を記載してください")
+        identifier = entry[1]
+        if identifier in declared:
+            raise ValueError(f"{identifier}: 廃止申告が重複しています")
+        declared.add(identifier)
+    if missing := removed - declared:
+        raise ValueError(
+            f"{'、'.join(sorted(missing))}: 固定IDを維持するか、廃止対象と理由を申告してください"
+        )
+    if surplus := declared - removed:
+        raise ValueError(f"{'、'.join(sorted(surplus))}: このPRの廃止対象外です")
+    if declared and "要件への影響：機能廃止" not in lines:
+        raise ValueError("要件廃止には「要件への影響：機能廃止」を明記してください")
+    return declared
+
+
 def check_maintenance(branch: str, base: str, items: list[Requirement], title: str, body: str) -> None:
     """PR差分に含まれる機能追加と要件原本の変更理由を検査する。"""
 
@@ -340,6 +416,9 @@ def check_maintenance(branch: str, base: str, items: list[Requirement], title: s
     if feature:
         check_feature("feat", base, items)
 
+    retirements = confirmed_retirements(
+        base_requirement_ids(base), stable_requirement_ids(item.body for item in items), body
+    )
     diff = f"{base}...HEAD"
     changed = set(git("diff", "--no-renames", "--name-only", "-z", diff, "--").split("\0"))
     updated = [item for item in items if item.path.as_posix() in changed]
@@ -352,6 +431,7 @@ def check_maintenance(branch: str, base: str, items: list[Requirement], title: s
     if (
         runtime
         and not updated
+        and not retirements
         and not any(
             line.removeprefix("要件への影響なし：").strip()
             for line in body.splitlines()

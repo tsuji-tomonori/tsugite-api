@@ -398,7 +398,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（204項目）
+### アーキテクチャ（208項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -490,6 +490,10 @@
 | 実装だけの差分ではテンプレート内のコメントを除き、要件が変わらない理由を求める。 | — | [test_runtime_change_declares_impact](../../../tests/architecture/core/test_requirement_maintenance.py#L75) |
 | PRの本文変更でも要件差分を検査し、同一コミットで受入テストの証跡を生成する。 | — | [test_pull_request_checks_requirements_and_evidence](../../../tests/architecture/core/test_requirement_maintenance.py#L89) |
 | DB移行や配備設定だけの差分でも要件が変わらない理由を求める。 | スキーマ移行の変更にも影響申告が必要である<br>公開経路を決める配備設定の変更にも影響申告が必要である<br>移行元を決める設定の変更にも影響申告が必要である | [test_data_and_deployment_change_declares_impact](../../../tests/architecture/core/test_requirement_maintenance.py#L140) |
+| 同一件数でも、残るべき固定IDを黙って消した差分は拒否する。 | 要件ファイルを消しても無申告では通さない。<br>Quintを使わない条件もIDを保全する。<br>新IDを足して件数を維持しても旧ID消失を拒否する。<br>要件数が同じでも別REQへの置き換えを検出する。 | [test_stable_requirement_ids_reject_unreported_retirement](../../../tests/architecture/core/test_requirement_retirement.py#L93) |
+| 実際に消えた要件または条件だけを、既存の廃止区分と理由付きで申告する。 | 理由付きの要件廃止は対象機能の削除と一緒に申告できる。<br>要件は保ち、廃止した特定条件に理由を付けられる。 | [test_requirement_retirement_requires_exact_explicit_scope](../../../tests/architecture/core/test_requirement_retirement.py#L124) |
+| 比較元ですでに廃止された要件を再申告せず、既存IDの文言改訂を許可する。 | — | [test_requirement_retirement_does_not_reopen_prior_decisions](../../../tests/architecture/core/test_requirement_retirement.py#L156) |
+| 分岐後に統合先だけで追加された要件は、このPRの廃止には数えない。 | — | [test_requirements_do_not_treat_a_parallel_addition_as_retired](../../../tests/architecture/core/test_requirement_retirement.py#L169) |
 | 各層の違反をインポートの別名・相対参照・完全修飾名でも行番号付きで報告する。 | — | [test_boundary_checker_rejects_cross_layer_imports](../../../tests/architecture/core/test_rule_checks.py#L17) |
 | APIのジョブ受付、エージェントのガイド共有、モデル内の参照を許可する。 | — | [test_boundary_checker_accepts_supported_collaboration](../../../tests/architecture/core/test_rule_checks.py#L53) |
 | 所属する層を定義していない新規パッケージを検査対象から漏らさない。 | — | [test_new_package_requires_layer_rules](../../../tests/architecture/core/test_rule_checks.py#L66) |

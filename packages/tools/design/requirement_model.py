@@ -6301,7 +6301,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair-390-light.png` / `task-pair-390-dark.png` / `task-pair-1440-light.png` / `task-pair-1440-dark.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 - 受入テスト `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 
@@ -6348,6 +6348,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-16 AC-11 規則変更なし：test_task_detail_keeps_paired_board の幅と明暗の4条件すべてについて、条件別の保存先で同じ画像名を使う。別条件の画像で代用せず、各条件の画像と観測結果を個別に照合する。
 
 - 2026-12-16 AC-02 規則変更なし：test_personal_review_board は、審査の応答だけでなくタスクボードへ戻り詳細が閉じたことを確認する。次に開いた詳細の件名を照合してから理由を入力し、左の補助一覧と前の詳細を次の審査対象に取り違えない。中間承認、最終承認・却下と他者・自動承認の判定は変更しない。
 

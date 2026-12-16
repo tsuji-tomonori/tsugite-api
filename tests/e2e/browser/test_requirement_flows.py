@@ -1122,7 +1122,7 @@ def test_task_detail_keeps_paired_board(portal_session: PortalSession, width: in
         before, after = panel.bounding_box(), detail.bounding_box()
         assert before and after and before["x"] + before["width"] < after["x"]
         expect(first).to_have_attribute("aria-current", "page")
-        capture(page, f"task-pair-{width}-{mode}", "一覧を左に残し、利用申請の詳細を右に表示")
+        capture(page, "task-pair", "一覧を左に残し、利用申請の詳細を右に表示")
         second.press("Enter")
         expect(detail.get_by_role("heading", name=requests[1][0], exact=True)).to_be_visible()
         expect(second).to_have_attribute("aria-current", "page")
@@ -1132,7 +1132,7 @@ def test_task_detail_keeps_paired_board(portal_session: PortalSession, width: in
     else:
         expect(panel).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        capture(page, f"task-pair-{width}-{mode}", "狭幅では一覧を隠し、利用申請の詳細を一列で表示")
+        capture(page, "task-pair", "狭幅では一覧を隠し、利用申請の詳細を一列で表示")
         current = first
     detail_url = page.url
     page.get_by_role("link", name="タスクボードへ戻る").click()
