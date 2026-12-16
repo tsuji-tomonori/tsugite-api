@@ -33,8 +33,17 @@
 
 > 実装検証 test_audit_list_area — 表示のみ：監査担当で320px・390px幅と高低二種類のPC幅を計測する。明暗で検索条件と保存、狭幅の横移動、既知IDの検索と業務操作履歴の同IDへの遷移を確かめる。高さに余裕がある画面では共通の見出し上の余白を保つ。
 
+<!-- AC-05 -->
+監査担当と管理者が取得した監査履歴の同じページからリクエストを選ぶと、広い画面では左にそのページの選択一覧、右に呼び出しの詳細を表示する。狭幅では詳細だけを表示する。監査履歴一覧への戻り先は検索条件・ページを保ち、最後に選んだ行へフォーカスを戻す。一覧を開いていない共有URLと担当範囲だけのリーダーには、従来どおり詳細だけを表示する。
+
+> 実装検証 test_audit_detail_keeps_paired_history — 表示のみ：監査担当が22件から絞り込み後の二ページ目を開き、390px・1440pxの明暗で同じリクエストの詳細、一覧復帰とフォーカス、別コンテキストの直接URLを確認する。広幅では取得済みの別の行に切り替え、一覧の追加取得がないことを確認する。
+> 実装検証 test_audit_pair_uses_only_the_selected_page test_audit_pair_ignores_old_detail_and_replaced_list — 表示のみ：監査担当と管理者、担当範囲だけのリーダー、別利用者の取得結果、直接URL、ページ外の選択を区別し、詳細一件の既存読込を保つ。別の行や戻った直後の遅い応答、別の検索結果が詳細の組合せを上書きしないことも確認する。
+
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_ignores_old_detail_and_replaced_list`
 - 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
@@ -59,6 +68,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-05 規則変更なし：詳細を開いた広幅で監査結果を選び直せるようにし、狭幅・共有URL・担当範囲のみは既存の専用詳細を保つ。四条件の個別画像と一覧に戻る操作を記録する。
 
 - 2026-12-14 AC-04 規則変更なし：四つの表示条件で同じ論理名の画像をケースごとに別々に保存し、二つの一覧の画像と全条件の実行を証跡で確認する。
 - 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。見出し上の余白を詰めるのは高さの限られた場合だけとする。

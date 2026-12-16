@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from actions.logs import PAGE_SIZE, can_audit, detail_path, download_logs, log_page
+from actions.logs import (
+    PAGE_SIZE,
+    audit_pair_rows,
+    audit_selection,
+    can_audit,
+    detail_path,
+    download_logs,
+    log_page,
+)
 from content.access_log_display import detail_fields, local_time, result_label
 from content.portal_labels import DEVICE_TIME
 from puepy import t
@@ -19,14 +27,27 @@ from components.list_layout import download_button
 from components.pagination import page_limit, pagination
 
 
+def select_audit_link(path: str, event: Any) -> None:
+    """別タブで開く操作には、現在の一覧の選択を引き継がない。"""
+    if not (event.ctrlKey or event.metaKey or event.shiftKey or event.altKey):
+        audit_selection(path)
+
+
 def request_link(request_id: str, path: str) -> None:
     """リクエストIDから呼び出しの詳細を開く。"""
-    t.a(request_id, href="#/" + path, classes="mono", data_list_row="true")
+    attrs = (
+        {"on_click": lambda event: select_audit_link(path, event)}
+        if path.startswith("audit-logs/")
+        else {}
+    )
+    t.a(request_id, href="#/" + path, classes="mono", data_list_row="true", **attrs)
 
 
 def follow_row(path: str, event: Any) -> None:
     """行内の明示的なリンクやボタンに詳細遷移が重ならないようにする。"""
     if not event.target.closest("a, button"):
+        if path.startswith("audit-logs/"):
+            select_audit_link(path, event)
         action(go, path)(event)
 
 
@@ -121,6 +142,28 @@ def detail_view() -> None:
         t.a(label, href="#/" + detail_path(key, unit, audit=audit))
         chat_views.home(ctx, render, log=row, path=path, inquiry_only=view == "inquiry")
         return
+    if audit and (entries := audit_pair_rows(path)):
+        with t.div(classes="paired-layout"):
+            with t.section(classes="paired-list", aria_label="選択できる監査履歴"):
+                for entry in entries:
+                    entry_id = entry["request_id"]
+                    target = detail_path(entry_id, unit, audit=True)
+                    attrs = {"aria_current": "page"} if entry_id == key else {}
+                    t.a(
+                        entry_id,
+                        href="#/" + target,
+                        on_click=lambda event, link=target: select_audit_link(link, event),
+                        **attrs,
+                    )
+            with t.div():
+                log_detail_body(row, unit, audit=audit)
+    else:
+        log_detail_body(row, unit, audit=audit)
+
+
+def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
+    """元の詳細表と、同じリクエストに対応する関連操作を表示する。"""
+    key = row["request_id"]
     with t.div(classes="box log-detail"):
         with t.table(aria_label="呼び出しの詳細"):
             with t.tbody():

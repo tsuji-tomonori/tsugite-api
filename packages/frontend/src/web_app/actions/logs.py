@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, quote, unquote, urlencode
 from apis import activity as activity_api
 from js import window
 from runtime.portal_download import save_blob
-from runtime.portal_ui import ctx, route
+from runtime.portal_ui import ctx, route, viewer
 
 from actions.activity import load_dimensions, time_params
 
@@ -41,6 +41,27 @@ async def log_page(offset: int) -> None:
     await fetch_log_rows(ctx["log_period"], offset)
 
 
+def full_audit_viewer() -> str | None:
+    """全体を閲覧できる場合だけ、表示中の監査一覧の利用者を返す。"""
+    me = ctx.get("me") or {}
+    return viewer() if me.get("admin") or me.get("auditor") else None
+
+
+def audit_selection(path: str) -> None:
+    """今の監査一覧から選んだ詳細だけを、左側の一覧と一緒に表示する。"""
+    ctx.pop("audit_pair_target", None)
+    if (subject := full_audit_viewer()) and subject == ctx.get("audit_list_viewer"):
+        ctx["audit_pair_target"] = (path, subject, ctx["log_rows"])
+
+
+def audit_pair_rows(page: str) -> list[dict[str, Any]]:
+    """現在の監査担当と同じ検索結果のページに含まれる行だけを描画に渡す。"""
+    current = ctx.get("audit_pair")
+    if current and current[:2] == (page, full_audit_viewer()) and current[2] is ctx.get("log_rows"):
+        return current[2][:PAGE_SIZE]
+    return []
+
+
 def detail_path(request_id: str, unit: str = "", view: str = "", *, audit: bool = False) -> str:
     """監査範囲とリクエストIDを含む詳細URLを作る。"""
     params = {k: v for k, v in (("unit", unit), ("view", view)) if v}
@@ -70,14 +91,22 @@ async def fetch_log_rows(period: dict[str, Any], offset: int) -> None:
         "limit": PAGE_SIZE + 1,
         "numbered": "true",
     }
+    subject = full_audit_viewer()
+    ctx.pop("audit_list_viewer", None)
     rows = await activity_api.logs(params)
     if period["scope"] == ctx.get("log_scope"):
         ctx.update(log_rows=rows, log_offset=offset, log_period=period)
+        if period["scope"] == "audit" and subject and subject == full_audit_viewer():
+            ctx["audit_list_viewer"] = subject
 
 
 async def load_detail(page: str) -> None:
     """遷移先のリクエスト一件を読み込む。"""
     ctx.pop("log_detail", None)
+    ctx.pop("audit_pair", None)
+    selected = ctx.pop("audit_pair_target", None)
+    load_token = object()
+    ctx["log_detail_load"] = load_token
     root, _, key_query = page.partition("/")
     key, _, query = key_query.partition("?")
     params = parse_qs(query)
@@ -85,5 +114,18 @@ async def load_detail(page: str) -> None:
     unit = params.get("unit", [""])[0]
     scope = "audit" if root == "audit-logs" else "personal"
     row = await activity_api.log_detail(request_id, unit, scope)
-    if route() == page:
-        ctx["log_detail"] = (page, row, unit, params.get("view", [""])[0])
+    if route() == page and ctx.get("log_detail_load") is load_token:
+        view = params.get("view", [""])[0]
+        ctx["log_detail"] = (page, row, unit, view)
+        if (
+            scope == "audit"
+            and selected
+            and selected[0] == page
+            and not view
+            and selected[1] == full_audit_viewer() == ctx.get("audit_list_viewer")
+            and selected[2] is ctx.get("log_rows")
+            and unit == (ctx.get("log_period") or {}).get("unit", "")
+            and row["request_id"] == request_id
+            and any(item["request_id"] == request_id for item in selected[2][:PAGE_SIZE])
+        ):
+            ctx["audit_pair"] = selected

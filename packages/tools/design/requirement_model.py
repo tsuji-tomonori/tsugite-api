@@ -1506,6 +1506,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で監査履歴の二面表示と一覧復帰の REQ-056 AC-05 を含む98要件・272受入条件を照合する。
+
 - 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、タスクの二面表示と選択の REQ-094 AC-11 を含む98要件・271受入条件と、その実装検証先を照合する。
 
 - 2026-12-16 AC-09 規則変更なし：三編の合成台本を同じ申請と掲載版、提供環境、申請世代に結び、既存目録の形式と録画条件を変えずに混在を検出する。
@@ -2232,6 +2234,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-16 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-056 AC-05 を実装適合性に加え、有限モデル91条件と実装適合性181条件を照合する。
+
 - 2026-12-16 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-094 AC-11 の二面表示を実装適合性に加え、271受入条件のうち有限モデル91条件・実装適合性180条件を照合する。
 
 - 2026-12-16 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、名簿の一時障害後に復帰する受入試験を REQ-063 AC-02 の実装検証先に含め、既存2件と合わせた全3件の一致を確認する。
@@ -2593,6 +2597,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""同じプロジェクトに所属するだけで、ほかのメンバーの記録も読める方式は、担当外の呼び出しまで表示するため採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_lead_access_audit で、担当リーダーが取得済みの記録を開いても従来の専用詳細だけが表示されることを確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -7695,8 +7701,30 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""監査担当と管理者が取得した監査履歴の同じページからリクエストを選ぶと、広い画面では左にそのページの選択一覧、右に呼び出しの詳細を表示する。狭幅では詳細だけを表示する。監査履歴一覧への戻り先は検索条件・ページを保ち、最後に選んだ行へフォーカスを戻す。一覧を開いていない共有URLと担当範囲だけのリーダーには、従来どおり詳細だけを表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_audit_detail_keeps_paired_history",),
+                        r"""表示のみ：監査担当が22件から絞り込み後の二ページ目を開き、390px・1440pxの明暗で同じリクエストの詳細、一覧復帰とフォーカス、別コンテキストの直接URLを確認する。広幅では取得済みの別の行に切り替え、一覧の追加取得がないことを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_audit_pair_uses_only_the_selected_page",
+                            "test_audit_pair_ignores_old_detail_and_replaced_list",
+                        ),
+                        r"""表示のみ：監査担当と管理者、担当範囲だけのリーダー、別利用者の取得結果、直接URL、ページ外の選択を区別し、詳細一件の既存読込を保つ。別の行や戻った直後の遅い応答、別の検索結果が詳細の組合せを上書きしないことも確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_ignores_old_detail_and_replaced_list`
+- 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
@@ -7717,6 +7745,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-05 規則変更なし：詳細を開いた広幅で監査結果を選び直せるようにし、狭幅・共有URL・担当範囲のみは既存の専用詳細を保つ。四条件の個別画像と一覧に戻る操作を記録する。
 
 - 2026-12-14 AC-04 規則変更なし：四つの表示条件で同じ論理名の画像をケースごとに別々に保存し、二つの一覧の画像と全条件の実行を証跡で確認する。
 - 2026-12-14 AC-04 規則変更なし：二つの監査一覧で検索条件を閉じた最初の結果表の高さを実測し、ID照合と表内スクロールを追試する。見出し上の余白を詰めるのは高さの限られた場合だけとする。

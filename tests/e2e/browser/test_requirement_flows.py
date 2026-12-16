@@ -571,6 +571,7 @@ def test_lead_access_audit(portal_session: PortalSession, request: pytest.Fixtur
     capture(page, "department-audit", "部署リーダーが配下のプロジェクトの呼び出しを監査")
     table.get_by_role("link", name=trace).click()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
+    expect(page.get_by_role("region", name="選択できる監査履歴")).to_have_count(0)
     api.delete(
         "/api/workspace/memberships", headers=admin, params={"subject": "provider", "unit_id": "sales"}
     ).raise_for_status()
@@ -1677,3 +1678,123 @@ def assert_log_columns(
         if right:
             expect(column).to_be_in_viewport(ratio=1)
             capture(table.page, "log-request-column", "390pxで横に移動したアクセスログのリクエストID列")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅・明色で専用詳細と一覧復帰を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅・暗色で専用詳細と一覧復帰を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("広幅・明色で取得済み一覧と選択した詳細を並べる。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("広幅・暗色で取得済み一覧と選択した詳細を並べる。"),
+        ),
+    ),
+)
+def test_audit_detail_keeps_paired_history(portal_session: PortalSession, width: int, mode: str) -> None:
+    """監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    _, _, invocation = approved(api, owner, user)
+    credentials = invocation_headers(api, user)
+    traces = {
+        api.get(invocation, headers=credentials).raise_for_status().headers["x-request-id"]
+        for _ in range(22)
+    }
+    assert len(traces) == 22
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "監査担当")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "監査履歴")
+    filters = page.locator("summary").filter(has_text="検索条件")
+    filters.click()
+    status = page.locator("#f-status")
+    status.select_option("200")
+    page.get_by_role("button", name="条件を適用").click()
+    expect(filters).to_contain_text("絞り込み中")
+    table = page.get_by_role("table", name="監査履歴一覧", exact=True)
+    expect(table.locator("tbody tr")).to_have_count(20)
+    page.get_by_role("button", name="2", exact=True).click()
+    rows = table.locator("tbody [data-list-row]")
+    expect(rows).to_have_count(2)
+    selected = rows.all_text_contents()
+    assert len(set(selected)) == 2 and set(selected) <= traces
+    expect(page.get_by_text("21～22件", exact=True)).to_be_visible()
+
+    reads = []
+    page.on("request", lambda item: reads.append(urlsplit(item.url).path))
+    rows.first.press("Enter")
+    detail = page.get_by_role("table", name="呼び出しの詳細", exact=True)
+    expect(detail.get_by_text(selected[0], exact=True)).to_be_visible()
+    expect(detail).to_contain_text("HTTP 200")
+    first_url = page.url
+    panel = page.get_by_role("region", name="選択できる監査履歴")
+    if width == 1440:
+        assert panel.is_visible(), "[wide-audit-pair] 取得済み監査一覧が表示されていません"
+        before, after = panel.bounding_box(), detail.bounding_box()
+        assert before and after and before["x"] + before["width"] < after["x"]
+        assert panel.get_by_role("link").all_text_contents() == selected
+        expect(panel.get_by_role("link", name=selected[0], exact=True)).to_have_attribute(
+            "aria-current", "page"
+        )
+        capture(page, "audit-pair", "二ページ目の監査記録と選んだ呼び出しの詳細")
+        chosen = selected[1]
+        second = panel.get_by_role("link", name=chosen, exact=True)
+        second.press("Enter")
+        expect(detail.get_by_text(chosen, exact=True)).to_be_visible()
+        expect(second).to_have_attribute("aria-current", "page")
+        expect(panel.get_by_role("link", name=selected[0], exact=True)).not_to_have_attribute(
+            "aria-current", "page"
+        )
+    else:
+        expect(panel).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        capture(page, "audit-pair", "狭幅では選んだ呼び出しだけの専用詳細")
+        chosen = selected[0]
+    assert reads.count("/api/access-logs") == 0
+    assert reads.count("/api/access-logs/detail") == (2 if width == 1440 else 1)
+    page.get_by_role("link", name="監査履歴一覧へ戻る", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/#/audit-logs$"))
+    expect(page.get_by_text("21～22件", exact=True)).to_be_visible()
+    expect(status).to_have_value("200")
+    expect(table.get_by_role("link", name=chosen, exact=True)).to_be_focused()
+    page.get_by_label("照合するリクエストID").fill(chosen)
+    page.get_by_role("button", name="IDで検索").click()
+    expect(rows).to_have_text([chosen])
+
+    browser = page.context.browser
+    assert browser is not None
+    direct = browser.new_page(viewport={"width": width, "height": 844})
+    try:
+        open_portal(api, direct, "監査担当")
+        direct.get_by_label("表示モード").select_option(mode)
+        direct_reads = []
+        direct.on("request", lambda item: direct_reads.append(urlsplit(item.url).path))
+        direct.goto(first_url)
+        expect(
+            direct.get_by_role("table", name="呼び出しの詳細").get_by_text(selected[0], exact=True)
+        ).to_be_visible()
+        expect(direct.locator(".paired-list")).to_have_count(0)
+        expect(direct.get_by_role("link", name="監査履歴一覧へ戻る", exact=True)).to_be_visible()
+        assert direct_reads.count("/api/access-logs") == 0
+    finally:
+        direct.close()
