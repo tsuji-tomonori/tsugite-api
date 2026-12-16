@@ -6246,6 +6246,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_compact_task_board", "test_assign_review_from_board"),
                         r"""表示のみ：担当者変更の位置と文字の折り返し、詳細画面で引き継いだ後の表示をブラウザーで照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_task_detail_keeps_paired_board",),
+                        r"""表示のみ：ボードから開いた利用承認依頼は広幅で選択中のカードと詳細を並べ、390pxでは詳細を一列にする。名前付きの戻るリンクで絞り込み・状態・選択カードのフォーカスを復元する。共有URLの直接表示にボードを要求しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6283,6 +6288,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair-390-light.png` / `task-pair-390-dark.png` / `task-pair-1440-light.png` / `task-pair-1440-dark.png`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 - 受入テスト `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 
@@ -6329,6 +6335,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-16 AC-07 規則変更なし：ボードから開いた利用承認依頼は、広幅では取得済みの一覧と詳細を並べる。狭幅は詳細を一列にし、戻るリンクで絞り込み・状態と選択カードのフォーカスを復元する。既存のURL、直接表示の閲覧範囲や審査の確定条件は変更しない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-03 規則変更なし：通知以外から開き直すときは左ナビの「自分の申請」と「自分の対応待ち」を順に使い、通知への戻り先の有無を照合する。本人だけが回答を確認できる条件は維持する。

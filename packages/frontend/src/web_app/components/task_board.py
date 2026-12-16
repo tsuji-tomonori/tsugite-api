@@ -36,12 +36,14 @@ def ticket(
     status: str = "",
 ) -> None:
     """種別と概要をひとつのボタンにまとめ、キーボードでも詳細を開けるようにする。"""
-    with t.article(classes="task-card", id=key):
+    selected = ((ctx.get("board") or {}).get("anchor") or ("",))[0]
+    with t.article(classes="task-card", id="task-card-" + key):
         with t.button(
             type="button",
             classes="task-ticket",
             id="ticket-" + key,
             on_click=action(open_ticket, key, path, summary, detail, *args),
+            **({"aria_current": "page"} if selected == key and ctx["board"].get("selected") else {}),
         ):
             t.span(kind, classes="task-kind")
             if context:
@@ -111,6 +113,17 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
 def task_detail_page() -> None:
     """共有リンクまたは一覧から開いた一件のタスクを描画する。"""
     board = ctx.get("board") or {}
+    if board.get("selected") and board.get("anchor") and board.get("share_path") != "#/tasks":
+        with t.div(classes="paired-layout task-detail-layout"):
+            with t.section(classes="paired-list", aria_label="タスクボードの一覧"):
+                board_list(board, paired=True)
+            task_detail_body(board)
+    else:
+        task_detail_body(board)
+
+
+def task_detail_body(board: dict[str, Any]) -> None:
+    """選択中のタスクまたは現在の権限で取得した共有タスクだけを描画する。"""
     with t.section(classes="task-detail", aria_label="タスク詳細"):
         detail: Callable[..., None]
         args: tuple[Any, ...]
@@ -151,6 +164,11 @@ def task_board() -> None:
     if board.get("selected"):
         task_detail_page()
         return
+    board_list(board)
+
+
+def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
+    """同じページ・表示条件のカードを、専用一覧または詳細の横に表示する。"""
     admin = ctx["me"]["admin"]
     unanswered = board["unanswered"][:20]
     legacy = board.get("answered", [])[:20]
@@ -193,36 +211,37 @@ def task_board() -> None:
     counts["利用者確認待ち"] = len(awaiting[:20])
     counts["完了"] = len(completed[:20]) + len(finals)
     lane = board.get("lane", "すべて")
-    with t.div(classes="task-toolbar"):
-        field(
-            "審査タスクの表示",
-            "review-scope",
-            options=[
-                ("all", "すべての宛先"),
-                ("mine", "自分の担当"),
-                ("actionable", "自分が対応できるタスク"),
-                *[("project/" + key, names.get(key, key)) for key in projects],
-            ],
-            text=scope,
-            on_change=action(change_review_scope),
-        )
-        with t.div(classes="btn-grouping"):
-            if ctx.get("task_from_notifications"):
-                t.a("通知一覧に戻る", href="#/notifications")
-            btn("再読み込み", fetch_board, board["offsets"], intent="view")
-    t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
-    with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
-        for label in ("すべて", *counts):
-            with t.button(
-                type="button",
-                id="task-filter-" + label,
-                classes=button_classes("view") + " task-filter",
-                aria_pressed=str(lane == label).lower(),
-                on_click=action(show_lane, label),
-            ):
-                t.span(label)
-                if label in counts:
-                    t.span(str(counts[label]) + "件", classes="task-count")
+    if not paired:
+        with t.div(classes="task-toolbar"):
+            field(
+                "審査タスクの表示",
+                "review-scope",
+                options=[
+                    ("all", "すべての宛先"),
+                    ("mine", "自分の担当"),
+                    ("actionable", "自分が対応できるタスク"),
+                    *[("project/" + key, names.get(key, key)) for key in projects],
+                ],
+                text=scope,
+                on_change=action(change_review_scope),
+            )
+            with t.div(classes="btn-grouping"):
+                if ctx.get("task_from_notifications"):
+                    t.a("通知一覧に戻る", href="#/notifications")
+                btn("再読み込み", fetch_board, board["offsets"], intent="view")
+        t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
+        with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
+            for label in ("すべて", *counts):
+                with t.button(
+                    type="button",
+                    id="task-filter-" + label,
+                    classes=button_classes("view") + " task-filter",
+                    aria_pressed=str(lane == label).lower(),
+                    on_click=action(show_lane, label),
+                ):
+                    t.span(label)
+                    if label in counts:
+                        t.span(str(counts[label]) + "件", classes="task-count")
 
     def visible_lane(title: str) -> bool:
         return lane == title or (lane == "すべて" and counts[title] > 0)
@@ -287,13 +306,15 @@ def task_board() -> None:
                     t.p(f"確認待ち {board['awaiting_count']}件")
                 for row in awaiting[:20]:
                     inquiry_ticket(row, False)
-                pager("確認待ちの問い合わせ", "awaiting", awaiting)
+                if not paired:
+                    pager("確認待ちの問い合わせ", "awaiting", awaiting)
         if visible_lane("完了"):
             with t.section(aria_label="完了", classes="task-lane", data_lane="完了"):
                 t.h2("完了")
                 for row in completed[:20]:
                     inquiry_ticket(row, False)
-                pager("完了した問い合わせ", "completed", completed)
+                if not paired:
+                    pager("完了した問い合わせ", "completed", completed)
                 for index, row in enumerate(finals):
                     ticket(
                         f"review-{row.get('id', index)}",

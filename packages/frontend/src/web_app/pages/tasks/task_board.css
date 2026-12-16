@@ -70,3 +70,10 @@
 .task-drop { padding: var(--space-p8rem); text-align: center; border: 1px dashed var(--field-edge); border-radius: .5rem; }
 .task-board ~ nav, .task-lane nav { margin-block: var(--action-gap); }
 .task-card + .task-card { margin-top: var(--space-p35rem); }
+
+/* 詳細の横では現在の列を一列で読み、選んだカードを示す。 */
+.task-detail-layout .task-board { grid-template-columns: minmax(0, 1fr); margin-block: 0; }
+.task-detail-layout .task-ticket[aria-current="page"] {
+  background: var(--rollover);
+  box-shadow: inset 3px 0 var(--ink);
+}

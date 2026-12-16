@@ -242,14 +242,25 @@ async def open_ticket(
 ) -> None:
     """元のカードの高さと履歴を記録して詳細へ進む。"""
     board = ctx["board"]
-    button = document.getElementById("ticket-" + key)
-    board["anchor"] = (key, button.getBoundingClientRect().top, window.scrollY)
+    anchor = board.get("anchor") if board.get("selected") else None
+    if anchor and anchor[0] == key:
+        return
+    if anchor:
+        _, top, scroll = anchor
+    else:
+        button = document.getElementById("ticket-" + key)
+        top, scroll = button.getBoundingClientRect().top, window.scrollY
+    material: dict[str, Any] = {}
+    await review_material(material, unquote(path.removeprefix("#/tasks/").partition("/")[2]))
     board.pop("review_asset", None)
-    await review_material(board, unquote(path.removeprefix("#/tasks/").partition("/")[2]))
+    board.update(material, anchor=(key, top, scroll))
     await select_task(detail, *args)
     board.update(last_detail=board["selected"], share_path=path, summary=summary)
-    board["list_hash"] = str(window.location.hash)
-    window.history.replaceState(None, "", window.location.hash)
-    window.history.pushState("ticket-" + key, "", path)
+    if anchor:
+        window.history.replaceState("ticket-" + key, "", path)
+    else:
+        board["list_hash"] = str(window.location.hash)
+        window.history.replaceState(None, "", window.location.hash)
+        window.history.pushState("ticket-" + key, "", path)
     ctx["loaded_hash"] = path
     window.scrollTo(0, 0)
