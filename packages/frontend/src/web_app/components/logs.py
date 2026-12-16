@@ -57,7 +57,9 @@ def logs_view(scope: str = "personal") -> None:
         t.p("監査履歴を閲覧する権限がありません。")
         return
     if "log_rows" not in ctx:
-        t.p("ログを取得できませんでした。")
+        retry = scope == "audit" and ctx.get("audit_list_retry_pending")
+        attrs = {"data_list_retry_pending": "true"} if retry else {}
+        t.p("ログを取得できませんでした。", **attrs)
         btn("再読み込み", load, intent="view")
         return
     classes = "list-tools log-tools audit-log-tools" if scope == "audit" else "list-tools log-tools"

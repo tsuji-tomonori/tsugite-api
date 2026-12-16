@@ -6,6 +6,7 @@ from typing import Any, NamedTuple
 from urllib.parse import parse_qs, quote, unquote, urlencode
 
 from apis import activity as activity_api
+from apis.client import ResponseError
 from js import window
 from runtime.portal_download import save_blob
 from runtime.portal_ui import ctx, route, viewer
@@ -98,7 +99,13 @@ async def load_logs(page: str) -> None:
     await load_dimensions(scope)
     offset = ctx.get("log_offset", 0)
     period = ctx.get("log_period") if offset else None
-    await fetch_log_rows(period or {**time_params(), "scope": scope}, offset)
+    subject = viewer()
+    try:
+        await fetch_log_rows(period or {**time_params(), "scope": scope}, offset)
+    except ResponseError as exc:
+        if scope == "audit" and exc.status == 503 and route() == page and subject == viewer():
+            ctx["audit_list_retry_pending"] = True
+        raise
 
 
 async def fetch_log_rows(period: dict[str, Any], offset: int) -> None:

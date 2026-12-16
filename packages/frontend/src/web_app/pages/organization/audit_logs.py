@@ -12,7 +12,7 @@ SCREENS = (
         load_logs,
         group="組織・管理",
         order=100,
-        clear_on_load=("log_rows", "dims", "workspace"),
+        clear_on_load=("log_rows", "dims", "workspace", "audit_list_retry_pending"),
         purpose="監査対象のアクセス履歴を検索して確認します。",
     ),
 )

@@ -1506,6 +1506,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-056 AC-05 の監査履歴の再試行を含む四つの検証先の完全一致を確認する。要件と受入条件の総数は変えない。
+
 - 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で監査履歴の二面表示と一覧復帰の REQ-056 AC-05 を含む98要件・272受入条件を照合する。
 
 - 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、タスクの二面表示と選択の REQ-094 AC-11 を含む98要件・271受入条件と、その実装検証先を照合する。
@@ -2233,6 +2235,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-056 AC-05 の実装検証に監査履歴の再試行を加えた四つの検証先が揃うことを確認する。受入条件の総数と有限モデルは変えない。
 
 - 2026-12-16 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-056 AC-05 を実装適合性に加え、有限モデル91条件と実装適合性181条件を照合する。
 
@@ -4515,6 +4519,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_cursor_resume",
                             "test_member_cursor_retries_return_without_losing_row",
                             "test_member_list_states",
+                            "test_audit_list_retries_return",
                             "test_application_resume",
                             "test_missing_catalog_row_returns_to_heading",
                             "test_missing_attribute_returns_to_heading",
@@ -4536,6 +4541,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_attribute_directory_resume` / `attribute-detail-1440-light.png` / `attribute-return-1440-light.png` / `attribute-detail-1440-dark.png` / `attribute-return-1440-dark.png` / `attribute-detail-390-light.png` / `attribute-return-390-light.png` / `attribute-detail-390-dark.png` / `attribute-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
 - 受入テスト `tests/e2e/browser/test_missing_attribute_return.py::test_missing_attribute_returns_to_heading` / `attribute-selected-1440.png` / `attribute-missing-1440.png` / `attribute-selected-390.png` / `attribute-missing-390.png`
@@ -4567,6 +4573,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-11 規則変更なし：test_audit_list_retries_return で、監査一覧の復帰時に一時障害と成功した検索0件を区別する。再試行では同じページと行へ戻る。
 
 - 2026-12-17 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、狭幅での操作間隔の違反だけをJUnitから識別できる観測点を付ける。間隔の基準、入力値と再ログインの確認は変えない。
 
@@ -7712,6 +7720,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_audit_list_retries_return",),
+                        r"""表示のみ：二ページ目へ戻るときにHTTP 503なら、同じ検索条件と位置に再試行し、選んだリクエストへ戻る。HTTP 200で記録がなければ一覧の見出しへ戻り、別の行を選ばない。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         (
                             "test_audit_pair_uses_only_the_selected_page",
                             "test_audit_pair_ignores_old_detail_and_replaced_list",
@@ -7722,6 +7735,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_ignores_old_detail_and_replaced_list`
 - 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
@@ -7745,6 +7759,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-05 規則変更なし：test_audit_list_retries_return で二ページ目から開いた詳細の復帰時にHTTP 503の一時障害と検索0件を区別し、明示的な再試行または見出しに戻る場合を確認する。
 
 - 2026-12-16 AC-05 規則変更なし：詳細を開いた広幅で監査結果を選び直せるようにし、狭幅・共有URL・担当範囲のみは既存の専用詳細を保つ。四条件の個別画像と一覧に戻る操作を記録する。
 
