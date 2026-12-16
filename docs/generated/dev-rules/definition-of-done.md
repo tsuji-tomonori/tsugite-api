@@ -1309,7 +1309,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（171項目）
+### ブラウザーE2E（172項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1422,6 +1422,7 @@
 | 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L210) |
 | 選んだ環境と共同・個人の別を、実際に保存された申請と一覧で照合する。 | 所属プロジェクト全員で検証を申請する<br>所属プロジェクトで本人が本番を申請する<br>所属がなければ個人ワークスペースで申請する | [test_submit_selected_application_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L271) |
 | 本番・検証の二つの申請について、記録された承認・却下理由を申請者の一覧で区別できる。 | — | [test_applicant_reads_both_decision_reasons](../../../tests/e2e/browser/test_reapply_shortcut.py#L322) |
+| 別セッションが再申請したら、古い却下行のリンクからは再開も送信もできない。 | 通常幅の明色で確認する。<br>通常幅の暗色で確認する。<br>390pxの明色で確認する。<br>390pxの暗色で確認する。 | [test_stale_reapplication_after_another_session](../../../tests/e2e/browser/test_reapply_shortcut.py#L384) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
 | 本人の申請で自動承認、商品共通の承認ルール、経路記録のない旧申請を区別する。 | — | [test_applicant_distinguishes_route_history](../../../tests/e2e/browser/test_request_route_history.py#L12) |
