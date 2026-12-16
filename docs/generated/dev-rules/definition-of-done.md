@@ -990,10 +990,10 @@
 | 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L208) |
 | ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L243) |
 | 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L267) |
-| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L321) |
-| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L356) |
-| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L372) |
-| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L395) |
+| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L325) |
+| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L362) |
+| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L381) |
+| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L404) |
 | 表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。 | — | [test_description_uses_text_nodes](../../../packages/frontend/tests/test_product_description.py#L9) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
