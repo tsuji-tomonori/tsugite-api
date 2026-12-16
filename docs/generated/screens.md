@@ -1582,10 +1582,11 @@
 | REQ-094/AC-04 | `/guide-reference/status.html#REQ-094-AC-04`（条件別の試験） | [`test_inquiry_conflict_refreshes_task`](../../tests/e2e/browser/test_inquiry_retry.py)、[`test_retry_inquiry_answer`](../../tests/e2e/browser/test_inquiry_retry.py) |
 | REQ-094/AC-05 | `/guide-reference/review.html#REQ-094-AC-05`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-06 | `/guide-reference/status.html#REQ-094-AC-06`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-094/AC-07 | `/guide-reference/status.html#REQ-094-AC-07`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_task_detail_keeps_paired_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-07 | `/guide-reference/status.html#REQ-094-AC-07`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-08 | `/guide-reference/status.html#REQ-094-AC-08`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-09 | `/guide-reference/status.html#REQ-094-AC-09`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-10 | `/guide-reference/status.html#REQ-094-AC-10`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-11 | `/guide-reference/status.html#REQ-094-AC-11`（条件別の試験） | [`test_task_detail_keeps_paired_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-098/AC-01 | `/guide-reference/status.html#REQ-098-AC-01`（条件別の試験） | [`test_cancel_creation`](../../tests/e2e/browser/test_cancel_creation.py) |
 | REQ-106/AC-01 | `/guide-reference/review.html#REQ-106-AC-01`（条件別の試験） | [`test_publication_waits_for_required_reviewers`](../../tests/e2e/browser/test_publication_join.py) |
 | REQ-106/AC-02 | `/guide-reference/review.html#REQ-106-AC-02`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
