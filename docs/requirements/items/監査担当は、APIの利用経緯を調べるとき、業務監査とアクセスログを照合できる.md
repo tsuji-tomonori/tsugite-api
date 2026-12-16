@@ -37,11 +37,13 @@
 監査担当と管理者が取得した監査履歴の同じページからリクエストを選ぶと、広い画面では左にそのページの選択一覧、右に呼び出しの詳細を表示する。狭幅では詳細だけを表示する。監査履歴一覧への戻り先は検索条件・ページを保ち、最後に選んだ行へフォーカスを戻す。一覧を開いていない共有URLと担当範囲だけのリーダーには、従来どおり詳細だけを表示する。
 
 > 実装検証 test_audit_detail_keeps_paired_history — 表示のみ：監査担当が22件から絞り込み後の二ページ目を開き、390px・1440pxの明暗で同じリクエストの詳細、一覧復帰とフォーカス、別コンテキストの直接URLを確認する。広幅では取得済みの別の行に切り替え、一覧の追加取得がないことを確認する。
+> 実装検証 test_audit_list_retries_return — 表示のみ：二ページ目へ戻るときにHTTP 503なら、同じ検索条件と位置に再試行し、選んだリクエストへ戻る。HTTP 200で記録がなければ一覧の見出しへ戻り、別の行を選ばない。
 > 実装検証 test_audit_pair_uses_only_the_selected_page test_audit_pair_ignores_old_detail_and_replaced_list — 表示のみ：監査担当と管理者、担当範囲だけのリーダー、別利用者の取得結果、直接URL、ページ外の選択を区別し、詳細一件の既存読込を保つ。別の行や戻った直後の遅い応答、別の検索結果が詳細の組合せを上書きしないことも確認する。
 
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_ignores_old_detail_and_replaced_list`
 - 受入テスト `tests/e2e/browser/test_audit_list_area.py::test_audit_list_area` / `audit-list-history.png` / `audit-list-operations.png`　必須条件 `small-dark` `mobile-light` `short-desktop` `desktop-dark`
@@ -68,6 +70,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-05 規則変更なし：test_audit_list_retries_return で二ページ目から開いた詳細の復帰時にHTTP 503の一時障害と検索0件を区別し、明示的な再試行または見出しに戻る場合を確認する。
 
 - 2026-12-16 AC-05 規則変更なし：詳細を開いた広幅で監査結果を選び直せるようにし、狭幅・共有URL・担当範囲のみは既存の専用詳細を保つ。四条件の個別画像と一覧に戻る操作を記録する。
 

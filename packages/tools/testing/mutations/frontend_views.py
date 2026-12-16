@@ -316,6 +316,15 @@ MUTATIONS = (
         "wide-audit-pair",
     ),
     Mutation(
+        "audit-list-retry",
+        "監査履歴の一時障害で選んだ行への復帰を取り消す",
+        "packages/frontend/src/web_app/components/logs.py",
+        'attrs = {"data_list_retry_pending": "true"} if retry else {}',
+        "attrs = {}",
+        "tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return[mobile-dark]",
+        "audit-list-retry-focus",
+    ),
+    Mutation(
         "audit-list-compact",
         "スマートフォン幅でID照合の入力欄と検索ボタンを別の行に戻す",
         "packages/frontend/src/web_app/components/logs.css",

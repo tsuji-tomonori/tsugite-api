@@ -1798,3 +1798,103 @@ def test_audit_detail_keeps_paired_history(portal_session: PortalSession, width:
         assert direct_reads.count("/api/access-logs") == 0
     finally:
         direct.close()
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅・暗色で監査履歴へ戻る。")
+        ),
+        pytest.param(
+            1440, "light", id="wide-light", marks=pytest.mark.case_detail("広幅・明色で監査履歴へ戻る。")
+        ),
+    ),
+)
+def test_audit_list_retries_return(portal_session: PortalSession, width: int, mode: str) -> None:
+    """監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    _, _, invocation = approved(api, owner, user)
+    credentials = invocation_headers(api, user)
+    traces = {
+        api.get(invocation, headers=credentials).raise_for_status().headers["x-request-id"]
+        for _ in range(22)
+    }
+    assert len(traces) == 22
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "監査担当")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "監査履歴")
+    filters = page.locator("summary").filter(has_text="検索条件")
+    filters.click()
+    status = page.locator("#f-status")
+    status.select_option("200")
+    page.get_by_role("button", name="条件を適用").click()
+    expect(filters).to_contain_text("絞り込み中")
+    table = page.get_by_role("table", name="監査履歴一覧", exact=True)
+    expect(table.locator("tbody tr")).to_have_count(20)
+
+    def audit_list(url: str) -> bool:
+        target = urlsplit(url)
+        return target.path == "/api/access-logs" and parse_qs(target.query).get("scope") == ["audit"]
+
+    with page.expect_response(lambda response: audit_list(response.url)) as second:
+        page.get_by_role("button", name="2", exact=True).click()
+    assert second.value.ok
+    query = parse_qs(urlsplit(second.value.url).query, keep_blank_values=True)
+    assert query["offset"] == ["20"] and query["status"] == ["200"]
+    ids = [row["request_id"] for row in second.value.json()]
+    assert len(ids) == 2 and set(ids) <= traces
+    rows = table.locator("tbody [data-list-row]")
+    expect(rows).to_have_text(ids)
+    region = page.get_by_role("region", name="監査履歴一覧", exact=True)
+    selected = rows.first
+    selected.focus()
+    left = region.evaluate("el => el.scrollLeft")
+    if width == 390:
+        assert left > 0
+    detail = page.get_by_role("table", name="呼び出しの詳細", exact=True)
+    back = page.get_by_role("link", name="監査履歴一覧へ戻る", exact=True)
+
+    def return_response(status_code: int, payload: object) -> None:
+        def supply(route: Route) -> None:
+            assert parse_qs(urlsplit(route.request.url).query, keep_blank_values=True) == query
+            route.fulfill(status=status_code, json=payload)
+
+        page.route(audit_list, supply, times=1)
+        with page.expect_response(lambda response: audit_list(response.url)) as returned:
+            back.press("Enter")
+        assert returned.value.status == status_code
+
+    selected.press("Enter")
+    expect(detail.get_by_text(ids[0], exact=True)).to_be_visible()
+    return_response(503, {"detail": "合成の一時障害"})
+    failure = page.get_by_text("ログを取得できませんでした。", exact=True)
+    empty = page.get_by_text("条件に一致するアクセスログはありません。", exact=True)
+    retry = page.get_by_role("button", name="再読み込み", exact=True)
+    expect(failure).to_be_visible()
+    expect(empty).to_have_count(0)
+    expect(table).to_have_count(0)
+    capture(page, "audit-list-retry-error", "監査履歴の一時障害を検索0件と区別する")
+    with page.expect_response(lambda response: audit_list(response.url)) as loaded:
+        retry.press("Enter")
+    assert (
+        loaded.value.ok and parse_qs(urlsplit(loaded.value.url).query, keep_blank_values=True) == query
+    )
+    expect(status).to_have_value("200")
+    expect(page.get_by_text("21～22件", exact=True)).to_be_visible()
+    expect(rows).to_have_text(ids)
+    expect(selected, "[audit-list-retry-focus]").to_be_focused()
+    assert region.evaluate("el => el.scrollLeft") == left and page.evaluate("scrollX") == 0
+    capture(page, "audit-list-retry-returned", "同じ検索条件と二ページ目の選択へフォーカスを戻す")
+
+    selected.press("Enter")
+    expect(detail.get_by_text(ids[0], exact=True)).to_be_visible()
+    return_response(200, [])
+    expect(empty).to_be_visible()
+    expect(failure).to_have_count(0)
+    expect(retry).to_have_count(0)
+    expect(table).to_have_count(0)
+    expect(page.get_by_role("heading", level=1, name="監査履歴", exact=True)).to_be_focused()

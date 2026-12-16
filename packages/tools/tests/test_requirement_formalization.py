@@ -263,6 +263,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     assert audit_pair.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert set(audit_pair.targets) == {
         "test_audit_detail_keeps_paired_history",
+        "test_audit_list_retries_return",
         "test_audit_pair_uses_only_the_selected_page",
         "test_audit_pair_ignores_old_detail_and_replaced_list",
     }
