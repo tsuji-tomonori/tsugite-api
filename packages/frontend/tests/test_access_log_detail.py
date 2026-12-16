@@ -119,3 +119,143 @@ def test_paging_back_keeps_the_time_window(
         ("0", "first"),
         ("0", "refreshed"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("role", "owner", "select", "visible_entry", "paired"),
+    [
+        pytest.param(
+            "auditor",
+            "viewer",
+            True,
+            True,
+            True,
+            id="auditor",
+            marks=pytest.mark.case_detail("監査担当の取得済みページの選択を保つ。"),
+        ),
+        pytest.param(
+            "admin",
+            "viewer",
+            True,
+            True,
+            True,
+            id="admin",
+            marks=pytest.mark.case_detail("管理者の取得済みページの選択を保つ。"),
+        ),
+        pytest.param(
+            "leader",
+            "viewer",
+            True,
+            True,
+            False,
+            id="leader",
+            marks=pytest.mark.case_detail("担当リーダーは元の詳細だけを表示する。"),
+        ),
+        pytest.param(
+            "auditor",
+            "other",
+            True,
+            True,
+            False,
+            id="other-viewer",
+            marks=pytest.mark.case_detail("別の利用者が取得したページを使わない。"),
+        ),
+        pytest.param(
+            "auditor",
+            "viewer",
+            False,
+            True,
+            False,
+            id="direct",
+            marks=pytest.mark.case_detail("一覧を選ばない直URLでは詳細だけを読み込む。"),
+        ),
+        pytest.param(
+            "auditor",
+            "viewer",
+            True,
+            False,
+            False,
+            id="off-page",
+            marks=pytest.mark.case_detail("選択が今のページになければ左側に一覧を出さない。"),
+        ),
+    ],
+)
+def test_audit_pair_uses_only_the_selected_page(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    role: str,
+    owner: str,
+    select: bool,
+    visible_entry: bool,
+    paired: bool,
+) -> None:
+    """同じ全体監査の利用者が取得済みページから選んだ場合にだけ詳細と一覧を組み合わせる。"""
+    logs = portal_module("actions.logs")
+    detail = AsyncMock(return_value=ROW)
+    monkeypatch.setattr(logs.activity_api, "log_detail", detail)
+    page = logs.detail_path(ROW["request_id"], "team", audit=True)
+    monkeypatch.setattr(logs, "route", lambda: page)
+    logs.ctx.update(
+        me={"subject": "viewer", **({"leads": ["team"]} if role == "leader" else {role: True})},
+        audit_list_viewer=owner,
+        log_period={"scope": "audit", "unit": "team"},
+        log_rows=[ROW if visible_entry else {**ROW, "request_id": "other-request"}],
+    )
+    if select:
+        logs.audit_selection(page)
+    asyncio.run(logs.load_detail(page))
+    detail.assert_awaited_once_with(ROW["request_id"], "team", "audit")
+    assert logs.ctx["log_detail"][:2] == (page, ROW)
+    assert logs.audit_pair_rows(page) == ([ROW] if paired else [])
+    assert "audit_pair_target" not in logs.ctx
+
+
+def test_audit_pair_ignores_old_detail_and_replaced_list(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """古い詳細の応答で選択を上書きせず、新しい検索結果を別の詳細に混ぜない。"""
+    logs = portal_module("actions.logs")
+    first = ROW["request_id"]
+    second = "other-authorized-request"
+    paths = {key: logs.detail_path(key, audit=True) for key in (first, second)}
+    location = paths[first]
+    monkeypatch.setattr(logs, "route", lambda: location)
+    logs.ctx.update(
+        me={"subject": "viewer", "auditor": True},
+        audit_list_viewer="viewer",
+        log_period={"scope": "audit"},
+        log_rows=[ROW, {**ROW, "request_id": second}],
+    )
+
+    async def visit() -> None:
+        nonlocal location
+        started, release = asyncio.Event(), asyncio.Event()
+        calls = []
+
+        async def log_detail(key: str, unit: str, scope: str) -> dict[str, Any]:
+            calls.append((key, unit, scope))
+            if len(calls) == 1:
+                started.set()
+                await release.wait()
+                return {**ROW, "request_id": key, "duration_ms": 1}
+            return {**ROW, "request_id": key, "duration_ms": 99}
+
+        monkeypatch.setattr(logs.activity_api, "log_detail", log_detail)
+        logs.audit_selection(location)
+        old = asyncio.create_task(logs.load_detail(location))
+        await started.wait()
+        for key in (second, first):
+            location = paths[key]
+            logs.audit_selection(location)
+            await logs.load_detail(location)
+            assert logs.ctx["log_detail"][1]["request_id"] == key
+            assert [row["request_id"] for row in logs.audit_pair_rows(location)] == [first, second]
+        release.set()
+        await old
+        assert calls == [(key, "", "audit") for key in (first, second, first)]
+        assert logs.ctx["log_detail"][1]["duration_ms"] == 99
+        logs.ctx["log_rows"] = [{**ROW, "request_id": second}]
+        assert logs.audit_pair_rows(location) == []
+        assert logs.ctx["log_detail"][1]["request_id"] == first
+
+    asyncio.run(visit())

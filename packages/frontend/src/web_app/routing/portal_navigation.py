@@ -203,6 +203,8 @@ async def load(*, restore_history: bool = False) -> None:
     ):
         ctx["directory_origin"] = origin
     ctx["loaded_hash"] = target_hash
+    if (selection := ctx.get("audit_pair_target")) and page != selection[0]:
+        ctx.pop("audit_pair_target", None)
     if screen:
         for key in screen.clear_on_load:
             ctx.pop(key, None)

@@ -307,6 +307,15 @@ MUTATIONS = (
         "registration-error-spacing",
     ),
     Mutation(
+        "audit-paired-history",
+        "一覧から選んでも広幅の監査履歴から選択一覧を取り除く",
+        "packages/frontend/src/web_app/actions/logs.py",
+        "and selected.page == page",
+        "and selected.page != page",
+        "tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history[wide-light]",
+        "wide-audit-pair",
+    ),
+    Mutation(
         "audit-list-compact",
         "スマートフォン幅でID照合の入力欄と検索ボタンを別の行に戻す",
         "packages/frontend/src/web_app/components/logs.css",
