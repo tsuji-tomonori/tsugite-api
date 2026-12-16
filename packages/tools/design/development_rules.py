@@ -2833,6 +2833,8 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated",
             "tests/architecture/frontend/test_demo_metadata.py::test_demo_invalid_geometry_and_context",
             "tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source",
+            "tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request",
+            "tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases",
         ),
     ),
 )

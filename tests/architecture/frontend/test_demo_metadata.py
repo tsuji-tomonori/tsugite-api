@@ -3,10 +3,19 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from uuid import UUID
 
 import pytest
 
-from tests.support.demo_metadata import INVALID, DemoFrame, DemoRun, DemoStep, manifest
+from tests.support.demo_metadata import (
+    INVALID,
+    DemoFrame,
+    DemoRun,
+    DemoStep,
+    SeriesClip,
+    manifest,
+    series_plan,
+)
 
 SHA = "1234abcd" * 5
 
@@ -138,3 +147,75 @@ def test_demo_invalid_geometry_and_context() -> None:
 def test_disabled_demo_ignores_source() -> None:
     """撮影を無効にした呼び出しでは画像の収集や待機を開始しない。"""
     assert manifest(None, (sample(DemoRun("", "")) for _ in range(1))) is None
+
+
+def linked_samples() -> tuple[SeriesClip, SeriesClip, SeriesClip]:
+    """録画・アプリなしで照合用の合成申請と、別々の編の台本を作る。"""
+
+    def clip(role: str, guide: str, entry: str, n: int, generation: int, state: str) -> SeriesClip:
+        run = DemoRun(SHA, role)
+        steps = []
+        for i in range(n):
+            geometry = sample(DemoRun(SHA, "consumer"), 2 * i + 1)
+            steps.append(
+                DemoStep(
+                    f"{guide}-{i + 1}",
+                    "click",
+                    replace(geometry.before, run=run),
+                    replace(geometry.after, run=run),
+                    True,
+                )
+            )
+        return SeriesClip(
+            run,
+            entry,
+            tuple(steps),
+            UUID(int=10),
+            UUID(int=20),
+            4,
+            "sandbox",
+            "finance",
+            generation,
+            state,
+            UUID(int=30) if guide == "invoke" else None,
+        )
+
+    return (
+        clip("consumer", "apply", "catalog", 5, 1, "pending"),
+        clip("provider", "review", "inbox", 2, 2, "approved"),
+        clip("consumer", "invoke", "mine", 4, 2, "approved"),
+    )
+
+
+def test_demo_series_links_synthetic_request() -> None:
+    """申請・届いた申請での承認・実行を同じ合成申請に結び、各編の既存目録を保持する。"""
+    clips = linked_samples()
+    result = series_plan(*clips)
+    assert [entry["chapter"] for entry in result["chapters"]] == ["submit", "approve", "invoke"]
+    assert [entry["entry"] for entry in result["chapters"]] == ["catalog", "inbox", "mine"]
+    assert [entry["clip"] for entry in result["chapters"]] == [
+        manifest(clip.run, clip.steps) for clip in clips
+    ]
+    assert all(entry["clip"]["schema"] == 1 for entry in result["chapters"])
+    rendered = json.dumps(result)
+    for forbidden in (clips[0].request_id, clips[0].asset_id, clips[2].trace_id):
+        assert str(forbidden) not in rendered
+
+
+def test_demo_series_refuses_mixed_cases() -> None:
+    """申請ID・商品版・環境・世代やタスク詳細など、別の対象・導線を混ぜた台本を拒否する。"""
+    submitted, approved, invoked = linked_samples()
+    for bad in (
+        replace(approved, request_id=UUID(int=11)),
+        replace(approved, asset_id=UUID(int=21)),
+        replace(approved, asset_revision=5),
+        replace(approved, environment="production"),
+        replace(approved, generation=submitted.generation),
+        replace(approved, entry="tasks"),
+    ):
+        with pytest.raises(ValueError, match=INVALID):
+            series_plan(submitted, bad, invoked)
+    with pytest.raises(ValueError, match=INVALID):
+        series_plan(submitted, approved, replace(invoked, trace_id=submitted.request_id))
+    with pytest.raises(ValueError, match=INVALID):
+        series_plan(submitted, approved, replace(invoked, steps=invoked.steps[::-1]))
