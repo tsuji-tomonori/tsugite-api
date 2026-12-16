@@ -307,6 +307,15 @@ MUTATIONS = (
         "registration-error-spacing",
     ),
     Mutation(
+        "registration-public-url-error",
+        "商品登録で公開URL欄直下の理由だけを隠す",
+        "packages/frontend/public/portal-ux.js",
+        '(input.closest("label") || input).after(note);',
+        'if (input.id !== "url-sandbox") (input.closest("label") || input).after(note);',
+        "tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry",
+        "registration-public-url-inline",
+    ),
+    Mutation(
         "audit-paired-history",
         "一覧から選んでも広幅の監査履歴から選択一覧を取り除く",
         "packages/frontend/src/web_app/actions/logs.py",

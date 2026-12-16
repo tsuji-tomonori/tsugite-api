@@ -161,6 +161,35 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     expect(page.locator("#sandbox")).to_be_focused()
     page.locator("#sandbox").select_option(label="公開HTTPS URLを入力")
     destination = page.locator("#url-sandbox")
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(destination).to_be_visible()
+    expect(destination).to_have_js_property("required", True)
+    description.fill("架空の倉庫で在庫を照会する")
+    bad_url = "http://inventory.example.test/v1"
+    destination.fill(bad_url)
+    save.press("Enter")
+    expect(page.locator("#listing-errors")).to_be_focused()
+    error_link = page.locator('#listing-errors a[href="#url-sandbox"]')
+    error_link.press("Enter")
+    expect(destination).to_be_focused()
+    expect(destination).to_have_attribute("aria-invalid", "true")
+    error = page.locator("#url-sandbox-error")
+    expect(error, "[registration-public-url-inline]").to_have_text(
+        "https:// で始まる公開ベースURLを入力してください"
+    )
+    assert (error.get_attribute("id") or "") in (
+        destination.get_attribute("aria-describedby") or ""
+    ).split()
+    bounds, reason = destination.bounding_box(), error.bounding_box()
+    assert bounds and reason and reason["y"] >= bounds["y"] + bounds["height"]
+    expect(destination).to_have_value(bad_url)
+    expect(name).to_have_value("在庫照会の編集")
+    expect(slug).to_have_value("stock-edit")
+    expect(description).to_have_value("架空の倉庫で在庫を照会する")
+    assert creations == []
+    assert_action_spacing(page)
+    capture(page, "register-public-url-error-390", "狭幅で公開URLの下にエラーを示し、他の入力を保つ")
+    page.set_viewport_size(viewport)
     destination.fill("https://inventory.example.org/v1")
     page.route(
         "**/api/apis", lambda route: route.fulfill(status=401, json={"detail": "ログインしてください"})
