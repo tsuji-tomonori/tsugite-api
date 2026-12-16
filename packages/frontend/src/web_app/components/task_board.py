@@ -36,14 +36,17 @@ def ticket(
     status: str = "",
 ) -> None:
     """種別と概要をひとつのボタンにまとめ、キーボードでも詳細を開けるようにする。"""
-    selected = ((ctx.get("board") or {}).get("anchor") or ("",))[0]
-    with t.article(classes="task-card", id="task-card-" + key):
+    board = ctx.get("board") or {}
+    paired = bool(board.get("selected"))
+    selected = (board.get("anchor") or ("",))[0] if paired else ""
+    card_id = "task-card-" + key if paired else key
+    with t.article(classes="task-card", id=card_id):
         with t.button(
             type="button",
             classes="task-ticket",
             id="ticket-" + key,
             on_click=action(open_ticket, key, path, summary, detail, *args),
-            **({"aria_current": "page"} if selected == key and ctx["board"].get("selected") else {}),
+            **({"aria_current": "page"} if selected == key else {}),
         ):
             t.span(kind, classes="task-kind")
             if context:

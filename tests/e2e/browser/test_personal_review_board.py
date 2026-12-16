@@ -24,6 +24,7 @@ def decide_review(page: Page, name: str, reason: str, operation: str) -> None:
     pending = page.get_by_role("region", name="要対応", exact=True)
     pending.get_by_role("button", name=re.compile("利用承認依頼.*" + re.escape(name))).click()
     detail = page.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_role("heading", name=name, exact=True)).to_be_visible()
     detail.get_by_label("判断理由").fill(reason)
     if operation == "却下":
         page.once("dialog", lambda confirmation: confirmation.accept(reason))
@@ -32,6 +33,8 @@ def decide_review(page: Page, name: str, reason: str, operation: str) -> None:
     ) as response:
         detail.get_by_role("button", name=operation, exact=True).click()
     assert response.value.ok
+    expect(page).to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
+    expect(detail).to_have_count(0)
 
 
 def test_personal_review_board(portal_session: PortalSession) -> None:

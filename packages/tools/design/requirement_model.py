@@ -1506,6 +1506,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、タスクの二面表示と選択の REQ-094 AC-11 を含む98要件・271受入条件と、その実装検証先を照合する。
+
 - 2026-12-16 AC-09 規則変更なし：三編の合成台本を同じ申請と掲載版、提供環境、申請世代に結び、既存目録の形式と録画条件を変えずに混在を検出する。
 
 - 2026-12-15 AC-09 字幕用の画像だけでは操作の前後や別実行の素材の混在を検証できないため、操作ごとの撮影と目録の照合を独立した受入条件に追加する。AC-06 の秘匿と AC-08 の試写条件を維持し、test_business_purpose_scope_covers_all_requirements_and_conditions の対象を98要件・270受入条件に更新する。
@@ -2229,6 +2231,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-094 AC-11 の二面表示を実装適合性に加え、271受入条件のうち有限モデル91条件・実装適合性180条件を照合する。
 
 - 2026-12-16 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、名簿の一時障害後に復帰する受入試験を REQ-063 AC-02 の実装検証先に含め、既存2件と合わせた全3件の一致を確認する。
 
@@ -5231,7 +5235,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
 - 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal` / `withdraw-own-only.png`
-- 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_displays_rejection` / `withdraw-cancelled-1440-light.png` / `withdraw-rejected-1440-light.png` / `withdraw-cancelled-1440-dark.png` / `withdraw-rejected-1440-dark.png` / `withdraw-cancelled-390-light.png` / `withdraw-rejected-390-light.png` / `withdraw-cancelled-390-dark.png` / `withdraw-rejected-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_displays_rejection` / `withdraw-cancelled-1440-light.png` / `withdraw-rejected-1440-light.png` / `withdraw-cancelled-1440-dark.png` / `withdraw-rejected-1440-dark.png` / `withdraw-cancelled-390-light.png` / `withdraw-rejected-390-light.png` / `withdraw-cancelled-390-dark.png` / `withdraw-rejected-390-dark.png` / `withdraw-rejected-project-1440-light.png` / `withdraw-rejected-project-1440-dark.png` / `withdraw-rejected-project-390-light.png` / `withdraw-rejected-project-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_reloads_latest_request` / `withdraw-before-conflict.png` / `withdraw-after-conflict.png`
 - 受入テスト `tests/e2e/browser/test_personal_request_layout.py::test_personal_request_keeps_title_and_status_readable` / `request-status.png`　必須条件 `320-dark` `390-light`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
@@ -5244,6 +5248,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-13 AC-01 規則変更なし：本人が申請した承認待ちの行だけに取り下げ操作を出し、同じ所属先の別の申請者には審査状況を表示する。業務の権限規則は変更しない。
 - 2026-12-14 AC-01 規則変更なし：狭幅でも申請表の見出しを列の中の一行に収め、隣の列と重ならないことを実画面で確認する。
 - 2026-12-13 AC-01 規則変更なし：狭幅で商品名・対象環境と現在の担当を一覧の左に残し、操作は横に移動して開く。
+- 2026-12-16 AC-01 規則変更なし：プロジェクト申請でも広幅・狭幅の明暗で、競合後の同一行・兄弟行・保存結果を照合する。
 - 2026-12-15 AC-01 規則変更なし：本人が取り下げ確認を中止すると理由を保持して送信せず、提供者が先に却下した場合は取り下げを再送せず、最新の判断理由と再申請の入口を表示することを確認する。
 - 2026-12-13 AC-01 規則変更なし：競合後に既存の申請一覧を再取得し、先に確定した判断を表示する。決定と排他の規則は変えない。
 - 2026-12-16 AC-01 規則変更なし：本番と検証に同じ商品・申請者の行が並んでも、同一の申請IDに含まれる担当と段階を表示することを確認する。
@@ -6343,6 +6348,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-16 AC-02 規則変更なし：test_personal_review_board は、審査の応答だけでなくタスクボードへ戻り詳細が閉じたことを確認する。次に開いた詳細の件名を照合してから理由を入力し、左の補助一覧と前の詳細を次の審査対象に取り違えない。中間承認、最終承認・却下と他者・自動承認の判定は変更しない。
+
+- 2026-12-16 AC-07 規則変更なし：詳細とカードが並ぶときだけ左カードの画面内の識別子を分ける。通常のタスクボードでは従来の識別子を維持し、応答消失からの再試行で同じ受付番号への回答が一度だけ確定することを既存試験で照合する。
 
 - 2026-12-16 AC-11 追加：広い画面では、絞り込んだ一覧を見ながら別の利用承認依頼の詳細へ移れるようにする。狭幅の専用詳細と名前付きの戻るリンクを保ち、既存のURL、直接表示の閲覧範囲や審査の確定条件は変更しない。
 
