@@ -1464,6 +1464,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：目録で画像ごとの座標変換を照合し、自由入力、検査失敗、並列撮影の別実行に属する画像の混在を拒否する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_demo_series_links_synthetic_request",
+                            "test_demo_series_refuses_mixed_cases",
+                        ),
+                        r"""開発工程：録画とは独立した合成の台本目録で、別申請・掲載版・提供環境・世代の混在や別のガイド導線を拒否する。""",
+                    ),
                 ),
             ),
         ),
@@ -1474,6 +1482,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image`
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text`
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated`
+- 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request`
+- 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
@@ -1495,6 +1505,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
 
 ### 変更履歴
+
+- 2026-12-16 AC-09 規則変更なし：三編の合成台本を同じ申請と掲載版、提供環境、申請世代に結び、既存目録の形式と録画条件を変えずに混在を検出する。
 
 - 2026-12-15 AC-09 字幕用の画像だけでは操作の前後や別実行の素材の混在を検証できないため、操作ごとの撮影と目録の照合を独立した受入条件に追加する。AC-06 の秘匿と AC-08 の試写条件を維持し、test_business_purpose_scope_covers_all_requirements_and_conditions の対象を98要件・270受入条件に更新する。
 
