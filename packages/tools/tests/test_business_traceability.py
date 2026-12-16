@@ -68,6 +68,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         target for observation in audit_pair.observations for target in observation.observation.targets
     } == {
         "test_audit_detail_keeps_paired_history",
+        "test_audit_list_retries_return",
         "test_audit_pair_uses_only_the_selected_page",
         "test_audit_pair_ignores_old_detail_and_replaced_list",
     }

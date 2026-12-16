@@ -1506,6 +1506,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-056 AC-05 の監査履歴の再試行を含む四つの検証先の完全一致を確認する。要件と受入条件の総数は変えない。
+
 - 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で監査履歴の二面表示と一覧復帰の REQ-056 AC-05 を含む98要件・272受入条件を照合する。
 
 - 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、タスクの二面表示と選択の REQ-094 AC-11 を含む98要件・271受入条件と、その実装検証先を照合する。
