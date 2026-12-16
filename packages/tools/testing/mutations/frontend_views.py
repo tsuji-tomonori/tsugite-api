@@ -298,6 +298,15 @@ MUTATIONS = (
         "ui-baseline-registration",
     ),
     Mutation(
+        "registration-error-spacing",
+        "商品登録で説明と承認条件の直後の操作間隔を削る",
+        "packages/frontend/src/web_app/components/listing_editor.css",
+        "#approval-settings + .field { margin-block-start: var(--space-8px); }",
+        "#approval-settings + .field { margin-block-start: 0; }",
+        "tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry",
+        "registration-error-spacing",
+    ),
+    Mutation(
         "audit-list-compact",
         "スマートフォン幅でID照合の入力欄と検索ボタンを別の行に戻す",
         "packages/frontend/src/web_app/components/logs.css",

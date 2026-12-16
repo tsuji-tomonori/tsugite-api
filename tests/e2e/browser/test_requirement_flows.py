@@ -13,6 +13,7 @@ import httpx
 import pytest
 from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
+from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.deployed.test_portal import verify_board_snapshot
 from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
@@ -110,6 +111,15 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     name.fill("在庫照会の編集")
     slug.fill("Bad Slug")
     save = page.get_by_role("button", name="下書きを保存")
+    creations = []
+    page.on(
+        "request",
+        lambda item: (
+            creations.append(item.url)
+            if item.method == "POST" and urlsplit(item.url).path == "/api/apis"
+            else None
+        ),
+    )
     save.press("Enter")
     expect(page.locator("#listing-errors")).to_be_focused()
     expect(page.locator("#listing-errors a")).to_have_count(2)
@@ -119,6 +129,33 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     expect(name).to_have_value("在庫照会の編集")
     check_controls(page, axe_script)
     capture(page, "invalid-slug", "識別名に修正理由が表示され、他の入力が維持されている")
+    viewport = page.viewport_size
+    assert viewport is not None
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator('#listing-errors a[href="#sandbox"]').press("Enter")
+    expect(page.locator("#sandbox")).to_be_focused()
+    for field_error in ("api-slug-error", "sandbox-error"):
+        expect(page.locator("#" + field_error)).to_be_visible()
+    expect(name).to_have_value("在庫照会の編集")
+    page.evaluate("document.fonts.ready")
+    preview = page.get_by_text("説明のプレビュー", exact=True)
+    description = page.locator("#summary")
+    narrow_note, narrow_preview = description.bounding_box(), preview.bounding_box()
+    assert (
+        narrow_note
+        and narrow_preview
+        and narrow_preview["y"] >= narrow_note["y"] + narrow_note["height"]
+    )
+    try:
+        assert_action_spacing(page)
+    except AssertionError as failure:
+        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
+    capture(page, "register-errors-390", "狭幅で識別名と接続先のエラーを示した商品登録")
+    page.set_viewport_size(viewport)
+    wide_note, wide_preview = description.bounding_box(), preview.bounding_box()
+    assert wide_note and wide_preview and wide_preview["x"] >= wide_note["x"] + wide_note["width"]
+    assert_action_spacing(page)
+    assert creations == []
     slug.fill("stock-edit")
     page.locator('#listing-errors a[href="#sandbox"]').press("Enter")
     expect(page.locator("#sandbox")).to_be_focused()
