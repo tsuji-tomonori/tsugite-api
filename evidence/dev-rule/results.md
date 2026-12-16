@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`7a2ebcfe0a3e4c6e14b2b897612629ca65852b49`
+検証コミット　`0801d961617dc1acf8284b4012bc4b51365ef74a`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -754,3 +754,5 @@
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_invalid_geometry_and_context` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases` → 合格 1 件
