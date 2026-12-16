@@ -5225,7 +5225,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_parallel_request_progress.py::test_applicant_identifies_parallel_review_stages` / `parallel-progress-1440-light.png` / `parallel-progress-390-light.png` / `parallel-progress-390-dark.png` / `parallel-progress-completed.png`
 - 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_request_withdraw_owner.py::test_only_applicant_sees_withdrawal` / `withdraw-own-only.png`
-- 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_displays_rejection` / `withdraw-cancelled-1440-light.png` / `withdraw-rejected-1440-light.png` / `withdraw-cancelled-1440-dark.png` / `withdraw-rejected-1440-dark.png` / `withdraw-cancelled-390-light.png` / `withdraw-rejected-390-light.png` / `withdraw-cancelled-390-dark.png` / `withdraw-rejected-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_displays_rejection` / `withdraw-cancelled-1440-light.png` / `withdraw-rejected-1440-light.png` / `withdraw-cancelled-1440-dark.png` / `withdraw-rejected-1440-dark.png` / `withdraw-cancelled-390-light.png` / `withdraw-rejected-390-light.png` / `withdraw-cancelled-390-dark.png` / `withdraw-rejected-390-dark.png` / `withdraw-rejected-project-1440-light.png` / `withdraw-rejected-project-1440-dark.png` / `withdraw-rejected-project-390-light.png` / `withdraw-rejected-project-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_withdraw_conflict.py::test_withdraw_conflict_reloads_latest_request` / `withdraw-before-conflict.png` / `withdraw-after-conflict.png`
 - 受入テスト `tests/e2e/browser/test_personal_request_layout.py::test_personal_request_keeps_title_and_status_readable` / `request-status.png`　必須条件 `320-dark` `390-light`""",
         rejected=r"""現在の商品設定から過去の申請経路を組み立てると、実際の審査順と異なることがあるため採用しない。
@@ -5238,6 +5238,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-13 AC-01 規則変更なし：本人が申請した承認待ちの行だけに取り下げ操作を出し、同じ所属先の別の申請者には審査状況を表示する。業務の権限規則は変更しない。
 - 2026-12-14 AC-01 規則変更なし：狭幅でも申請表の見出しを列の中の一行に収め、隣の列と重ならないことを実画面で確認する。
 - 2026-12-13 AC-01 規則変更なし：狭幅で商品名・対象環境と現在の担当を一覧の左に残し、操作は横に移動して開く。
+- 2026-12-16 AC-01 規則変更なし：プロジェクト申請でも広幅・狭幅の明暗で、競合後の同一行・兄弟行・保存結果を照合する。
 - 2026-12-15 AC-01 規則変更なし：本人が取り下げ確認を中止すると理由を保持して送信せず、提供者が先に却下した場合は取り下げを再送せず、最新の判断理由と再申請の入口を表示することを確認する。
 - 2026-12-13 AC-01 規則変更なし：競合後に既存の申請一覧を再取得し、先に確定した判断を表示する。決定と排他の規則は変えない。
 - 2026-12-13 AC-01 規則変更なし：カタログ起点で選んだ商品の送信後に現在の担当を確かめる試験を追加する。
