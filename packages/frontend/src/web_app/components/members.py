@@ -50,7 +50,7 @@ def members_view() -> None:
     data = ctx.get("members")
     with t.div(classes="list-tools"):
         link("ユーザーを追加", "members/create", button=True)
-    with t.form(on_submit=action(filter_members)):
+    with t.form(on_submit=action(filter_members), data_list_forget_return="true"):
         field("ユーザー名の前方一致", "member-prefix", text=ctx.get("member_prefix", ""))
         field(
             "権限で絞り込み",
@@ -64,7 +64,11 @@ def members_view() -> None:
             t.p("一覧の内容が変更されました。検索条件を保って先頭から読み直してください。", role="alert")
             btn("先頭から読み直す", filter_members, intent="view")
         else:
-            t.p("ユーザー一覧を読み込めませんでした。" + ctx.get("member_error", ""), role="alert")
+            t.p(
+                "ユーザー一覧を読み込めませんでした。" + ctx.get("member_error", ""),
+                role="alert",
+                data_list_retry_pending="true",
+            )
             btn("一覧を再試行", load, intent="view")
         return
     if not data["items"] and not data.get("next") and not ctx.get("member_cursor"):

@@ -124,6 +124,9 @@
   // 一覧への復帰に必要な位置と遷移先だけを、このタブの描画中に保持する。
   const destination = el => el.hash || el.dataset.listRow;
   let listReturn;
+  document.addEventListener("submit", event => {
+    if (event.target.matches?.("[data-list-forget-return]")) listReturn = undefined;
+  }, true);
   document.addEventListener("click", event => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
         event.shiftKey || event.altKey) return;
@@ -169,7 +172,9 @@
       return;
     }
     if (!saved.opened) return;
-    saved.opened = false;
+    // 一時障害の表示では未取得なので、同じ条件の再試行まで選択した行を保持する。
+    const retryPending = Boolean(content.querySelector("[data-list-retry-pending]"));
+    if (!retryPending) saved.opened = false;
     const link = Array.from(content.querySelectorAll("[data-list-row]"))
       .find(row => destination(row) === saved.detail && !row.closest("[hidden]"));
     requestAnimationFrame(() => {
@@ -177,7 +182,7 @@
       const filters = content.querySelector("details[data-list-filters]");
       if (filters && saved.expanded != null) filters.open = saved.expanded;
       if (!link) {
-        listReturn = undefined;
+        if (!retryPending) listReturn = undefined;
         if (document.activeElement === document.body) {
           window.scrollTo({top: 0, behavior: "instant"});
           focusNavigation("heading");

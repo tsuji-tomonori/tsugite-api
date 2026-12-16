@@ -241,6 +241,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     assert set(cursor_focus.targets) == {
         "test_member_cursor_restores_row",
         "test_member_page_focuses_current_results",
+        "test_member_cursor_retries_return_without_losing_row",
     }
 
     auth_progress = next(item for item in items if item.identifier == "REQ-025/AC-04")
