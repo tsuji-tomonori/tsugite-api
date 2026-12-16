@@ -1309,7 +1309,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（170項目）
+### ブラウザーE2E（171項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1392,7 +1392,7 @@
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
 | 担当が重なる並列審査も段階番号で区別し、未到達や承認済みを現在地に含めない。 | — | [test_applicant_identifies_parallel_review_stages](../../../tests/e2e/browser/test_parallel_request_progress.py#L12) |
 | 狭幅の初期位置で商品・対象環境・審査状況を読め、見出しが折り返さず隣の列にも重ならない。 | 幅320pxのダーク表示<br>幅390pxのライト表示 | [test_personal_request_keeps_title_and_status_readable](../../../tests/e2e/browser/test_personal_request_layout.py#L21) |
-| 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L37) |
+| 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L40) |
 | デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
 | ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
 | 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L166) |
@@ -1443,11 +1443,12 @@
 | 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L893) |
 | 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L980) |
 | 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L1013) |
-| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1036) |
-| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1250) |
-| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1291) |
-| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1351) |
-| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1398) |
+| 一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。 | 狭幅の明色で専用詳細へ進む。<br>狭幅の暗色で専用詳細へ進む。<br>通常幅の明色で一覧を左に残す。<br>通常幅の暗色で一覧を左に残す。 | [test_task_detail_keeps_paired_board](../../../tests/e2e/browser/test_requirement_flows.py#L1059) |
+| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1166) |
+| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1380) |
+| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1421) |
+| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1481) |
+| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1528) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L14) |
 | 提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L90) |
@@ -1509,9 +1510,9 @@
 | AWS CLI の照会結果を読み取り、グループ追加で応答が空でも成功する。 | — | [test_cli_returns_json_and_handles_empty_responses](../../../packages/tools/tests/test_bootstrap_admin.py#L126) |
 | AWS CLI が失敗したときは操作名を示し、引数の招待先を例外に含めない。 | — | [test_cli_error_hides_invitation_address](../../../packages/tools/tests/test_bootstrap_admin.py#L139) |
 | 全要件の関係者・目的・成功条件をレビュー対象にし、運用判断待ちを分ける。 | — | [test_business_purpose_scope_covers_all_requirements_and_conditions](../../../packages/tools/tests/test_business_traceability.py#L31) |
-| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L65) |
-| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L103) |
-| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L124) |
+| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L70) |
+| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L108) |
+| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L129) |
 | 収集順が変わっても重複や漏れなく分割し、同じファイルの条件を同じ組に置く。 | — | [test_partition_is_complete_stable_and_keeps_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L41) |
 | 各組が全収集結果と選択結果を保存し、担当外のテストを実行しない。 | — | [test_collection_records_all_nodes_and_runs_only_its_shard](../../../packages/tools/tests/test_ci_browser_shards.py#L49) |
 | 両組のJUnit・実行分岐・画面証跡を再実行せずに既存形式へ合算する。 | — | [test_merge_preserves_all_nodes_arcs_and_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L63) |

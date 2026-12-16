@@ -1033,6 +1033,136 @@ def test_compact_task_board(portal_session: PortalSession) -> None:
     expect(page.get_by_role("region", name="担当中", exact=True)).to_contain_text("タスクはありません")
 
 
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で専用詳細へ進む。"),
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅の暗色で専用詳細へ進む。")
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色で一覧を左に残す。"),
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("通常幅の暗色で一覧を左に残す。")
+        ),
+    ),
+)
+def test_task_detail_keeps_paired_board(portal_session: PortalSession, width: int, mode: str) -> None:
+    """一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    requests = []
+    for suffix in ("first", "second"):
+        name = f"合成棚卸 {suffix}"
+        url, _ = publish(
+            api,
+            owner,
+            {
+                **FORM,
+                "name": name,
+                "slug": f"synthetic-stock-{suffix}",
+                "offers": {"sandbox": {"route": "custom", "steps": ["provider"]}},
+            },
+        )
+        request = (
+            api.post(
+                url + "/requests",
+                headers=user,
+                json={"environment": "sandbox", "project": "finance", "reason": f"確認理由 {suffix}"},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert request["status"] == "pending"
+        requests.append((name, request["id"], f"確認理由 {suffix}"))
+
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "自分の対応待ち")
+    page.get_by_label("審査タスクの表示").select_option("actionable")
+    lane_filter = page.locator("#task-filter-要対応")
+    lane_filter.press("Enter")
+    expect(lane_filter).to_have_attribute("aria-pressed", "true")
+    lane = page.get_by_role("region", name="要対応", exact=True)
+    first, second = [
+        lane.get_by_role("button", name=re.compile(re.escape(name))) for name, _, _ in requests
+    ]
+    expect(first).to_contain_text("finance")
+    mutations = []
+    page.on(
+        "request",
+        lambda item: (
+            mutations.append(item.method)
+            if "/api/" in item.url and item.method in {"POST", "PUT", "PATCH", "DELETE"}
+            else None
+        ),
+    )
+
+    first.press("Enter")
+    detail = page.get_by_role("region", name="タスク詳細", exact=True)
+    expect(detail.get_by_role("heading", name=requests[0][0], exact=True)).to_be_visible()
+    for value in requests[0][1:]:
+        expect(detail).to_contain_text(value)
+    first_url = page.url
+    assert "/#/tasks/REV-" in first_url and f"/access/{requests[0][1]}" in first_url
+    panel = page.get_by_role("region", name="タスクボードの一覧", exact=True)
+    if width == 1440:
+        expect(panel, "[wide-task-pair]").to_be_visible()
+        before, after = panel.bounding_box(), detail.bounding_box()
+        assert before and after and before["x"] + before["width"] < after["x"]
+        expect(first).to_have_attribute("aria-current", "page")
+        capture(page, "task-pair", "一覧を左に残し、利用申請の詳細を右に表示")
+        second.press("Enter")
+        expect(detail.get_by_role("heading", name=requests[1][0], exact=True)).to_be_visible()
+        expect(second).to_have_attribute("aria-current", "page")
+        expect(first).not_to_have_attribute("aria-current", "page")
+        current = second
+        assert "/#/tasks/REV-" in page.url and f"/access/{requests[1][1]}" in page.url
+    else:
+        expect(panel).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        capture(page, "task-pair", "狭幅では一覧を隠し、利用申請の詳細を一列で表示")
+        current = first
+    detail_url = page.url
+    page.get_by_role("link", name="タスクボードへ戻る").click()
+    expect(page).to_have_url(re.compile(r"/#/tasks\?scope=actionable$"))
+    expect(page.get_by_label("審査タスクの表示")).to_have_value("actionable")
+    expect(lane_filter).to_have_attribute("aria-pressed", "true")
+    expect(current).to_be_focused()
+    page.go_forward()
+    expect(page).to_have_url(detail_url)
+    selected = requests[1 if width == 1440 else 0]
+    expect(detail.get_by_role("heading", name=selected[0], exact=True)).to_be_visible()
+    expect(detail).to_contain_text(selected[1])
+    assert mutations == []
+
+    browser = page.context.browser
+    assert browser is not None
+    direct = browser.new_page(viewport={"width": width, "height": 844})
+    try:
+        open_portal(api, direct, "提供チーム")
+        direct.get_by_label("表示モード").select_option(mode)
+        direct.goto(first_url)
+        direct_detail = direct.get_by_role("region", name="タスク詳細", exact=True)
+        expect(direct_detail.get_by_role("heading", name=requests[0][0], exact=True)).to_be_visible()
+        expect(direct_detail).to_contain_text(requests[0][1])
+        expect(direct.get_by_role("region", name="タスクボードの一覧", exact=True)).to_have_count(0)
+        expect(direct.get_by_role("link", name="タスクボードへ戻る")).to_be_visible()
+    finally:
+        direct.close()
+
+
 def test_provider_reviews_impact_before_saving(portal_session: PortalSession) -> None:
     """提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。"""
     from yaml import safe_load

@@ -1506,6 +1506,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-16 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、タスクの二面表示と選択の REQ-094 AC-11 を含む98要件・271受入条件と、その実装検証先を照合する。
+
 - 2026-12-16 AC-09 規則変更なし：三編の合成台本を同じ申請と掲載版、提供環境、申請世代に結び、既存目録の形式と録画条件を変えずに混在を検出する。
 
 - 2026-12-15 AC-09 字幕用の画像だけでは操作の前後や別実行の素材の混在を検証できないため、操作ごとの撮影と目録の照合を独立した受入条件に追加する。AC-06 の秘匿と AC-08 の試写条件を維持し、test_business_purpose_scope_covers_all_requirements_and_conditions の対象を98要件・270受入条件に更新する。
@@ -2229,6 +2231,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-094 AC-11 の二面表示を実装適合性に加え、271受入条件のうち有限モデル91条件・実装適合性180条件を照合する。
 
 - 2026-12-16 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、名簿の一時障害後に復帰する受入試験を REQ-063 AC-02 の実装検証先に含め、既存2件と合わせた全3件の一致を確認する。
 
@@ -6284,8 +6288,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-11",
+                r"""タスクボードから利用承認依頼を開くと、十分に広い画面では絞り込んだ一覧を左に、選択した詳細を右に並べる。左で別のカードを選ぶと、選択表示、右の詳細、詳細URLを同じタスクへ切り替える。幅390pxでは一覧を並べず詳細だけを表示する。名前付きの一覧への戻るリンクで元の絞り込みと状態を保ち、最後に選んだカードにフォーカスを戻す。共有URLを直接開く場合は既存の閲覧範囲でそのタスクの詳細だけを表示する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_task_detail_keeps_paired_board",),
+                        r"""表示のみ：提供チームで390px・1440pxの明暗を照合する。1440pxでは左の別カードを選ぶと右の申請IDと既存URLが切り替わる。390pxでは詳細だけを表示する。戻る・進むと共有URLの直接表示を通して、元の絞り込み、選択、表示する申請を確認し、審査は確定しない。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 - 受入テスト `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 
@@ -6332,6 +6348,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-16 AC-11 規則変更なし：test_task_detail_keeps_paired_board の幅と明暗の4条件すべてについて、条件別の保存先で同じ画像名を使う。別条件の画像で代用せず、各条件の画像と観測結果を個別に照合する。
+
+- 2026-12-16 AC-02 規則変更なし：test_personal_review_board は、審査の応答だけでなくタスクボードへ戻り詳細が閉じたことを確認する。次に開いた詳細の件名を照合してから理由を入力し、左の補助一覧と前の詳細を次の審査対象に取り違えない。中間承認、最終承認・却下と他者・自動承認の判定は変更しない。
+
+- 2026-12-16 AC-07 規則変更なし：詳細とカードが並ぶときだけ左カードの画面内の識別子を分ける。通常のタスクボードでは従来の識別子を維持し、応答消失からの再試行で同じ受付番号への回答が一度だけ確定することを既存試験で照合する。
+
+- 2026-12-16 AC-11 追加：広い画面では、絞り込んだ一覧を見ながら別の利用承認依頼の詳細へ移れるようにする。狭幅の専用詳細と名前付きの戻るリンクを保ち、既存のURL、直接表示の閲覧範囲や審査の確定条件は変更しない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-03 規則変更なし：通知以外から開き直すときは左ナビの「自分の申請」と「自分の対応待ち」を順に使い、通知への戻り先の有無を照合する。本人だけが回答を確認できる条件は維持する。
