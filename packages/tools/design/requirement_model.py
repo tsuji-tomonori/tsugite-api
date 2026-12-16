@@ -4437,6 +4437,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_role_screen_layout", "test_table_action_clearance"),
                         r"""表示のみ：承認済みの申請を用意し、各権限のメニューと詳細で操作領域の間隔をブラウザーで実測する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_editor_keeps_input_on_error_and_session_expiry",),
+                        r"""表示のみ：提供者の商品登録で識別名と接続先の項目別エラーを開き、390px幅で既存の共通測定を使って表示中の操作の間隔を確認する。狭幅と通常幅で説明欄とプレビューの配置を比べ、無効入力を送信しないことを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4538,6 +4543,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_layout.py::test_project_header_scroll` / `project-header-scroll.png` / `project-header-desktop.png`
 
 - 受入テスト `tests/e2e/browser/test_layout.py::test_table_action_clearance` / `table-clearance.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `register-errors-390.png`
 
 - 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `api-key-table-320.png`
 
@@ -4555,6 +4561,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、商品登録で識別名と接続先のエラーを表示した際の390px幅の共通間隔測定と画面証跡を加える。
 
 - 2026-12-16 AC-11 規則変更なし：一時障害と該当なしを分け、同じカーソルで名簿を再試行した場合だけ選択行を復元することを確認する。
 
@@ -5748,6 +5756,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
+
+- 2026-12-16 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry で同じ識別名エラー、入力の保持、接続先への移動を維持し、390px幅の表示時だけ操作の間隔を追試する。
 
 - 2026-12-14 AC-03 規則変更なし：仕様変更の保存を一度失敗させ、入力保持・明示的な再試行と応答待ちの連打防止により、更新が一度だけ確定することを確認する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。

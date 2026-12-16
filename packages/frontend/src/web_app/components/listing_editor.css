@@ -5,3 +5,7 @@
 .input-preview > .btn { justify-self: start; }
 .input-preview > :is(.description-preview, #listing-impact) { margin-block: 0; }
 .input-preview > #listing-impact:empty { display: none; }
+
+/* 説明のプレビューとタグ、承認条件と変更内容の操作領域を離す。 */
+[data-editor] > .input-preview + .field:has(#catalog-tags),
+[data-editor] > #approval-settings + .field { margin-block-start: var(--space-8px); }
