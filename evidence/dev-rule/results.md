@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`60471fe834ade1da2c96c114893ed11a32f4c38f`
+検証コミット　`95714f640f6afa83b921634a004d2f854c74bcca`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -599,6 +599,10 @@
 ## DEV-134　PR本文の変更も要件差分を検査し同じ先端の受入証跡を作る
 
 - `python -m pytest tests/architecture/core/test_requirement_maintenance.py::test_pull_request_checks_requirements_and_evidence` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_requirement_retirement.py::test_stable_requirement_ids_reject_unreported_retirement` → 合格 4 件
+- `python -m pytest tests/architecture/core/test_requirement_retirement.py::test_requirement_retirement_requires_exact_explicit_scope` → 合格 2 件
+- `python -m pytest tests/architecture/core/test_requirement_retirement.py::test_requirement_retirement_does_not_reopen_prior_decisions` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_requirement_retirement.py::test_requirements_do_not_treat_a_parallel_addition_as_retired` → 合格 1 件
 
 ## DEV-135　DB移行や配備設定だけのPRにも要件への影響がない理由を書く
 
