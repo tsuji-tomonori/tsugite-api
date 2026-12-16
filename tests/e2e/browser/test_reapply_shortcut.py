@@ -1,6 +1,6 @@
 """本人が却下理由を参照しながら行う再申請の操作数を検証する。"""
 
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import expect
@@ -362,3 +362,134 @@ def test_applicant_reads_both_decision_reasons(portal_session: PortalSession) ->
             "[application-decision-reason-visible]",
         ).to_be_visible()
     capture(page, "application-decision-reasons", "申請者が承認理由と却下理由を自分の申請で読む画面")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            1440, "light", id="desktop-light", marks=pytest.mark.case_detail("通常幅の明色で確認する。")
+        ),
+        pytest.param(
+            1440, "dark", id="desktop-dark", marks=pytest.mark.case_detail("通常幅の暗色で確認する。")
+        ),
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("390pxの明色で確認する。")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390pxの暗色で確認する。")
+        ),
+    ],
+)
+def test_stale_reapplication_after_another_session(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """別セッションが再申請したら、古い却下行のリンクからは再開も送信もできない。"""
+    api, stale, capture = portal_session
+    owner, user = headers(api, "provider"), headers(api, "consumer")
+    product, _ = publish(api, owner, FORM)
+    endpoint = product + "/requests"
+    form = {"project": "finance", "environment": "sandbox", "reason": "利用用途を確認する"}
+    first = api.post(endpoint, headers=user, json=form).raise_for_status().json()
+    other = (
+        api.post(
+            endpoint,
+            headers=user,
+            json={**form, "personal": True, "reason": "個人の別申請"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    rejection = "用途の対象を補足してください"
+    rejected = (
+        api.post(
+            "/api/requests/" + first["id"],
+            headers=owner,
+            json={"action": "reject", "reason": rejection, "revision": first["revision"]},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert rejected["id"] == first["id"] and rejected["status"] == "rejected"
+
+    stale.set_viewport_size({"width": width, "height": 850})
+    open_portal(api, stale, "利用チーム")
+    stale.get_by_label("表示モード").select_option(mode)
+    expect(stale.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(stale, "自分の申請")
+    listing = stale.get_by_role("table", name="自分の申請")
+    previous_row = listing.get_by_role("row").filter(has_text=form["reason"])
+    expect(previous_row.get_by_text("却下", exact=True)).to_be_visible()
+    link = previous_row.get_by_role("link", name="内容を修正して再申請")
+    expect(link).to_be_visible()
+    saved_route = urlsplit(urlsplit(link.get_attribute("href") or "").fragment)
+    assert saved_route.path == "/apply/" + first["asset_id"]
+    assert parse_qs(saved_route.query) == {"reapply": [first["id"]]}
+    capture(stale, "reapply-stale-before", "古い画面に残った却下行と再申請の入口")
+
+    def saved_rows():
+        """対象・別申請の確定値だけでなく、表示操作で一覧に追加がないことも照合する。"""
+        return {
+            item["id"]: item for item in api.get("/api/requests", headers=user).raise_for_status().json()
+        }
+
+    unrelated_before = saved_rows()[other["id"]]
+    browser = stale.context.browser
+    assert browser is not None
+    device = browser.new_context(timezone_id="Asia/Tokyo")
+    try:
+        current = device.new_page()
+        open_portal(api, current, "利用チーム")
+        navigate(current, "自分の申請")
+        current.get_by_role("row").filter(has_text=form["reason"]).get_by_role(
+            "link", name="内容を修正して再申請"
+        ).click()
+        expect(current.get_by_text("前回の却下理由　" + rejection, exact=True)).to_be_visible()
+        purpose = "合成倉庫の月次棚卸に利用する"
+        current.locator("#reason").fill(purpose)
+        with current.expect_response(
+            lambda res: urlsplit(res.url).path == endpoint and res.request.method == "POST"
+        ) as saved:
+            current.get_by_role("button", name="申請する", exact=True).click()
+        assert saved.value.status == 201
+        row = saved.value.json()
+        assert (row["id"], row["status"], row["revision"], row["reason"]) == (
+            rejected["id"],
+            "pending",
+            rejected["revision"] + 1,
+            purpose,
+        )
+        expect(current.get_by_role("row").filter(has_text=purpose)).to_contain_text("承認待ち")
+    finally:
+        device.close()
+
+    before = saved_rows()
+    assert set(before) == {first["id"], other["id"]}
+    assert before[other["id"]] == unrelated_before
+    writes = []
+
+    def record(request):
+        """古い画面から業務データを書き込む通信だけを記録する。"""
+        if urlsplit(request.url).path.startswith("/api/") and request.method in {
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+        }:
+            writes.append(request.method)
+
+    stale.on("request", record)
+    link.click()
+    message = "申請状態または利用条件が変わったため、この申請を再開できません。"
+    expect(stale.get_by_text(message, exact=True), "[reapply-stale-state-visible]").to_be_visible()
+    expect(stale.get_by_role("button", name="申請する", exact=True)).to_have_count(0)
+    expect(stale.locator("#reason")).to_have_count(0)
+    expect(stale.get_by_text("前回の却下理由", exact=False)).to_have_count(0)
+    capture(stale, "reapply-stale-blocked", "別の画面で処理済みのため、古い申請を再開できない")
+    navigate(stale, "自分の申請")
+    updated = listing.get_by_role("row").filter(has_text=purpose)
+    expect(updated.get_by_text("承認待ち", exact=True)).to_be_visible()
+    expect(updated.get_by_role("link", name="内容を修正して再申請")).to_have_count(0)
+    expect(listing.get_by_role("row").filter(has_text="個人の別申請")).to_contain_text("承認待ち")
+    assert not writes and saved_rows() == before, "[reapply-stale-no-write]"
+    capture(stale, "reapply-stale-current", "送り直さず、元の申請と別申請の最新状態を確認")
