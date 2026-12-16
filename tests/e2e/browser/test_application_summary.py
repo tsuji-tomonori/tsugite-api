@@ -1,10 +1,14 @@
 """申請前に選んだ対象・環境・承認経路を実画面で照合する。"""
 
+from typing import Any
+from urllib.parse import urlsplit
+
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
+from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image
 
 __all__ = ["portal_session"]
@@ -317,3 +321,162 @@ def test_application_consent_is_isolated_by_environment(
         "finance · 本番"
     )
     capture(page, "environment-consent-saved", "同意した環境だけに申請が保存された")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("390px・明色で確認する。")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390px・暗色で確認する。")
+        ),
+        pytest.param(
+            1440, "light", id="desktop-light", marks=pytest.mark.case_detail("通常幅・明色で確認する。")
+        ),
+        pytest.param(
+            1440, "dark", id="desktop-dark", marks=pytest.mark.case_detail("通常幅・暗色で確認する。")
+        ),
+    ],
+)
+def test_application_blocks_only_matching_approved_personal_target(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """利用中の個人申請と同じ組だけを送信不可にし、別の対象の一件だけを保存する。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    url, asset = publish(api, owner, FORM)
+    me = api.get("/api/me", headers=user).raise_for_status().json()
+    workspace = me["personal_project"]
+    endpoint = url + "/requests"
+
+    def listed() -> dict[str, dict[str, Any]]:
+        rows = (
+            api.get("/api/requests", headers=user, params={"asset_id": asset["id"]})
+            .raise_for_status()
+            .json()
+        )
+        return {row["id"]: row for row in rows}
+
+    for project_id, env in (("finance", "sandbox"), (workspace, "production")):
+        row = (
+            api.post(
+                endpoint,
+                headers=user,
+                json={
+                    "project": project_id,
+                    "personal": True,
+                    "environment": env,
+                    "reason": "既に承認された個人の利用",
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        api.post(
+            "/api/requests/" + row["id"],
+            headers=owner,
+            json={"action": "approve", "reason": "用途を確認", "revision": row["revision"]},
+        ).raise_for_status()
+    before = listed()
+    assert {(r["project"], r["environment"], r["subject"], r["status"]) for r in before.values()} == {
+        ("finance", "sandbox", me["subject"], "approved"),
+        (workspace, "production", me["subject"], "approved"),
+    }
+    assert len(before) == 2
+    sent: list[tuple[str, dict[str, object]]] = []
+
+    def record(req: Request) -> None:
+        path = urlsplit(req.url).path
+        if req.method == "POST" and path.startswith("/api/apis/") and path.endswith("/requests"):
+            sent.append((path, req.post_data_json))
+
+    page.on("request", record)
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "APIカタログ")
+    page.get_by_role("link", name=FORM["name"], exact=True).click()
+    page.get_by_role("link", name="別の環境・申請対象を選ぶ", exact=True).click()
+    expect(page.get_by_role("heading", name="利用申請", exact=True)).to_be_visible()
+    project, target, environment = (
+        page.locator("#" + field) for field in ("project", "grant-kind", "environment")
+    )
+    status = page.locator("#application-status")
+    purpose = page.get_by_label("利用目的")
+    submit = page.get_by_role("button", name="申請する", exact=True)
+
+    project.select_option("finance")
+    environment.select_option("sandbox")
+    target.select_option("personal")
+    expect(status, "[apply-approved-on-team]").to_have_text("利用中")
+    expect(status).to_be_visible()
+    expect(submit, "[apply-approved-on-team-no-submit]").to_be_hidden()
+    expect(purpose).to_be_hidden()
+    capture(page, "approved-personal-on-team", "所属内の本人と検証が利用中のため、同じ組は送信できない")
+
+    environment.select_option("production")
+    expect(submit, "[apply-other-environment-remains]").to_be_visible()
+    expect(status).to_be_hidden()
+    project.select_option(workspace)
+    expect(target).to_be_disabled()
+    expect(target).to_have_value("personal")
+    expect(status, "[apply-approved-personal-workspace]").to_have_text("利用中")
+    expect(status).to_be_visible()
+    expect(submit, "[apply-approved-personal-workspace-no-submit]").to_be_hidden()
+    expect(purpose).to_be_hidden()
+    capture(
+        page,
+        "approved-personal-workspace",
+        "個人ワークスペースと本番が利用中のため、同じ組は送信できない",
+    )
+
+    environment.select_option("sandbox")
+    expect(submit, "[apply-other-workspace-environment-remains]").to_be_visible()
+    expect(status).to_be_hidden()
+    project.select_option("finance")
+    target.select_option("project")
+    expect(submit, "[apply-shared-target-remains]").to_be_visible()
+    expect(status).to_be_hidden()
+    expect(page.locator("#application-summary-target")).to_have_text("プロジェクト全員")
+    expect(page.locator("#application-summary-environment")).to_have_text("基本版（検証）")
+    reason = "別の対象に共有で申請する"
+    purpose.fill(reason)
+    assert not sent, "[apply-approved-targets-no-post]"
+    assert listed() == before, "[apply-approved-targets-records-unchanged]"
+    capture(
+        page,
+        "nonmatching-shared-target",
+        "同じ商品と環境でも、別の申請対象であるプロジェクト全員は送信できる",
+    )
+
+    with page.expect_response(
+        lambda res: urlsplit(res.url).path == endpoint and res.request.method == "POST"
+    ) as saved:
+        submit.click()
+    assert saved.value.status == 201
+    result = saved.value.json()
+    assert len(sent) == 1 and sent[0][0] == endpoint
+    payload = sent[0][1]
+    assert (payload["project"], payload["personal"], payload["environment"], payload["reason"]) == (
+        "finance",
+        False,
+        "sandbox",
+        reason,
+    )
+    assert (result["project"], result["subject"], result["environment"], result["status"]) == (
+        "finance",
+        None,
+        "sandbox",
+        "pending",
+    )
+    after = listed()
+    assert set(after) == set(before) | {result["id"]}
+    assert {key: after[key] for key in before} == before, "[apply-approved-targets-not-overwritten]"
+    row = page.get_by_role("table", name="自分の申請").get_by_role("row").filter(has_text=reason)
+    expect(row).to_contain_text("finance · 検証")
+    expect(row).to_contain_text("プロジェクト申請")
+    expect(row.get_by_text("承認待ち", exact=True)).to_be_visible()
+    capture(page, "nonmatching-shared-saved", "利用中の二件を残し、共有の一件だけを承認待ちで保存")

@@ -1309,7 +1309,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（172項目）
+### ブラウザーE2E（173項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1318,9 +1318,10 @@
 | 履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。 | — | [test_wrapped_history_label_keeps_action_rows](../../../tests/e2e/browser/test_api_docs.py#L178) |
 | OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する | — | [test_openapi_key_console](../../../tests/e2e/browser/test_api_docs.py#L213) |
 | 3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。 | — | [test_schema_colors_and_native_copy](../../../tests/e2e/browser/test_api_docs.py#L617) |
-| 送信前の要約が選択に追従し、PCとスマートフォンで読めて、取消は申請しない。 | — | [test_application_summary_tracks_choices](../../../tests/e2e/browser/test_application_summary.py#L13) |
-| 同じAPIでも、承認待ちと重ならない所属先・環境だけを選び、その組に申請する。 | — | [test_application_summary_distinguishes_projects](../../../tests/e2e/browser/test_application_summary.py#L124) |
-| 別の環境の同意を流用せず、選んだ環境の回答だけで一件を申請できる。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_consent_is_isolated_by_environment](../../../tests/e2e/browser/test_application_summary.py#L223) |
+| 送信前の要約が選択に追従し、PCとスマートフォンで読めて、取消は申請しない。 | — | [test_application_summary_tracks_choices](../../../tests/e2e/browser/test_application_summary.py#L17) |
+| 同じAPIでも、承認待ちと重ならない所属先・環境だけを選び、その組に申請する。 | — | [test_application_summary_distinguishes_projects](../../../tests/e2e/browser/test_application_summary.py#L128) |
+| 別の環境の同意を流用せず、選んだ環境の回答だけで一件を申請できる。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_consent_is_isolated_by_environment](../../../tests/e2e/browser/test_application_summary.py#L227) |
+| 利用中の個人申請と同じ組だけを送信不可にし、別の対象の一件だけを保存する。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_blocks_only_matching_approved_personal_target](../../../tests/e2e/browser/test_application_summary.py#L343) |
 | 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
 | 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L75) |

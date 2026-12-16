@@ -5631,6 +5631,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        ("test_application_blocks_only_matching_approved_personal_target",),
+                        r"""業務画面：利用中の所属内本人と個人ワークスペースは同じ組だけ送信せず、別の環境・対象を選べる。プロジェクト全員で送信した一件だけを追加し、既存二件は変えない。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_application_consent_is_isolated_by_environment",),
                         r"""業務画面：二つの提供環境を切り替え、選択中の環境の同意・回答・条件版だけで一件登録する。""",
                     ),
@@ -5671,6 +5676,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_consent_is_isolated_by_environment` / `environment-consent-blocked.png` / `environment-consent-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_distinguishes_projects` / `project-review-1440-light.png` / `project-review-1440-dark.png` / `project-review-390-light.png` / `project-review-390-dark.png` / `project-submitted.png`
+- 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_blocks_only_matching_approved_personal_target` / `approved-personal-on-team.png` / `approved-personal-workspace.png` / `nonmatching-shared-target.png` / `nonmatching-shared-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_summary_tracks_choices` / `review-1440-light.png` / `review-390-dark.png`
 - 受入テスト `packages/frontend/tests/test_application_summary_labels.py::test_application_summary_does_not_infer_a_reviewer`
 
@@ -5682,6 +5688,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：利用中の個人の申請と商品・所属先・対象・環境が同じときだけ再送信を防ぎ、別の組に申請しても元の申請を変えないことを確認する。
 
 - 2026-12-16 AC-02 規則変更なし：新規申請で、選んだ環境の規約に同意するまでは送信せず、選択中の環境と回答だけで一件保存することを確認する。
 
