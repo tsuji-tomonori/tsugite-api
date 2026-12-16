@@ -19,7 +19,7 @@ def inventory(roster, classifications, claims, layers):
     if missing := sorted(expected.keys() - methods.keys()):
         raise ValueError(f"検証分類が未定義: {missing}")
 
-    forward = {identifier: [] for identifier in expected}
+    forward: dict[str, list[str]] = {identifier: [] for identifier in expected}
     reverse = {}
     for identifier, claim, case in claims:
         if identifier not in expected or claim in reverse:
