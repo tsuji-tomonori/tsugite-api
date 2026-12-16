@@ -430,3 +430,33 @@ def test_audit_history_paginates_filtered_records(
     dom = render(views.audit_view)[1]
     assert "承認済み" in content(row_with(dom, "trace-review"))
     assert any("新しい記録" in content(b) for b in dom.getElementsByTagName("button"))
+
+
+@pytest.mark.parametrize(
+    "threshold",
+    [
+        pytest.param("", id="empty", marks=pytest.mark.case_detail("空欄のまま保存する。")),
+        pytest.param("十", id="not-integer", marks=pytest.mark.case_detail("整数でない値で保存する。")),
+        pytest.param("0", id="below-limit", marks=pytest.mark.case_detail("下限を下回る値で保存する。")),
+        pytest.param(
+            "100000001", id="above-limit", marks=pytest.mark.case_detail("上限を超える値で保存する。")
+        ),
+    ],
+)
+def test_invalid_alert_threshold_does_not_call_api(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch, threshold: str
+) -> None:
+    """不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。"""
+    actions = portal_module("actions.alerts")
+    activity = portal_module("apis.activity")
+    client = portal_module("apis.client")
+    values = {"alert-target": "inventory/stock/sandbox", "alert-threshold": threshold}
+    monkeypatch.setattr(actions, "value", values.__getitem__)
+    submit = AsyncMock()
+    monkeypatch.setattr(activity, "save_alert", submit)
+    with pytest.raises(client.FieldError) as caught:
+        asyncio.run(actions.save_alert())
+    assert caught.value.fields == {
+        "alert-threshold": "しきい値は1から100000000までの整数で入力してください。"
+    }
+    submit.assert_not_awaited()
