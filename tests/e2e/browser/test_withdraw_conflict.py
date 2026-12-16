@@ -88,9 +88,11 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
     api, page, capture = portal_session
     provider, applicant = (headers(api, actor) for actor in ("provider", "consumer"))
     open_portal(api, page, "利用チーム")
-    for width, mode in ((1440, "light"), (1440, "dark"), (390, "light"), (390, "dark")):
-        name = f"倉庫照会 {width} {mode}"
-        asset, _ = publish(api, provider, {**FORM, "name": name, "slug": f"review-{width}-{mode}"})
+    variants = ((1440, "light"), (1440, "dark"), (390, "light"), (390, "dark"))
+    for personal, (width, mode) in ((p, view) for p in (True, False) for view in variants):
+        variant = f"{width}-{mode}" if personal else f"project-{width}-{mode}"
+        name = f"倉庫照会 {variant}"
+        asset, _ = publish(api, provider, {**FORM, "name": name, "slug": f"review-{variant}"})
         row = (
             api.post(
                 asset + "/requests",
@@ -99,12 +101,27 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
                     "project": "finance",
                     "environment": "sandbox",
                     "reason": "棚卸",
-                    "personal": True,
+                    "personal": personal,
                 },
             )
             .raise_for_status()
             .json()
         )
+        sibling = (
+            api.post(
+                asset + "/requests",
+                headers=applicant,
+                json={
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "reason": "別の用途",
+                    "personal": not personal,
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert sibling["id"] != row["id"]
         path = "/api/requests/" + row["id"]
         page.set_viewport_size({"width": width, "height": 850})
         page.reload()
@@ -113,8 +130,15 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
         expect(page.locator("html")).to_have_attribute("data-mode", mode)
         navigate(page, "自分の申請")
         listing = page.get_by_role("table", name="自分の申請")
-        target = listing.get_by_role("row").filter(
-            has=page.get_by_role("rowheader", name=name, exact=True)
+        target = (
+            listing.get_by_role("row")
+            .filter(has=page.get_by_role("rowheader", name=name, exact=True))
+            .filter(has_text="利用目的　棚卸")
+        )
+        other = (
+            listing.get_by_role("row")
+            .filter(has_text="利用目的　別の用途")
+            .filter(has=page.get_by_role("rowheader", name=name, exact=True))
         )
         expect(target.get_by_text("承認待ち", exact=True)).to_be_visible()
         button = target.get_by_role("button", name="申請を取り下げる", exact=True)
@@ -134,7 +158,7 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
         assert cancelled.value.default_value == "集計を中止"
         expect(reason).to_have_value("集計を中止")
         assert not calls
-        capture(page, f"withdraw-cancelled-{width}-{mode}", "確定を中止した後も本人の理由が残る")
+        capture(page, f"withdraw-cancelled-{variant}", "確定を中止した後も本人の理由が残る")
 
         decision = (
             api.post(
@@ -158,5 +182,14 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
         expect(button).to_have_count(0)
         expect(reason).to_have_count(0)
         assert calls == [("POST", path), ("GET", "/api/requests")]
+        expect(other.get_by_text("承認待ち", exact=True)).to_be_visible()
+        persisted = {
+            entry["id"]: entry
+            for entry in api.get("/api/requests", headers=applicant).raise_for_status().json()
+        }
+        assert persisted[row["id"]]["revision"] == decision["revision"]
+        assert persisted[row["id"]]["status"] == "rejected"
+        assert persisted[sibling["id"]]["status"] == "pending"
+        assert persisted[sibling["id"]]["revision"] == sibling["revision"]
         page.remove_listener("request", watch)
-        capture(page, f"withdraw-rejected-{width}-{mode}", "競合後に最新の却下と再申請の入口を表示")
+        capture(page, f"withdraw-rejected-{variant}", "競合後に最新の却下と再申請の入口を表示")
