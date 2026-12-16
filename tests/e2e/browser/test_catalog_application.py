@@ -43,7 +43,7 @@ __all__ = ["portal_session"]
 def test_catalog_application_preserves_selection(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
 ) -> None:
-    """検索結果から選んだ商品・対象・環境を1件だけ保存し、その申請の現在の担当を確認する。"""
+    """同じ商品の別環境に申請があっても、選んだ組に一件だけ保存し、申請ごとの現在の担当を確認する。"""
     api, page, _ = portal_session
     owner, requester = (headers(api, role) for role in ("provider", "consumer"))
     name, other_name = "倉庫在庫 照会", "倉庫在庫 集計"
@@ -54,12 +54,28 @@ def test_catalog_application_preserves_selection(
             **FORM,
             "name": name,
             "offers": {
-                "sandbox": {"route": "provider"},
+                "sandbox": {"route": "custom", "steps": ["provider", "admin", "provider"]},
                 "production": {"route": "custom", "steps": ["admin", "provider"]},
             },
         },
     )
     _, other = publish(api, owner, {**FORM, "name": other_name, "slug": "stock-total"})
+    previous_purpose = "検証環境で先に提出した棚卸し"
+    previous = (
+        api.post(
+            item + "/requests",
+            headers=requester,
+            json={
+                "project": "finance",
+                "personal": True,
+                "environment": "sandbox",
+                "reason": previous_purpose,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert previous["status"] == "pending"
     page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "利用チーム")
     page.get_by_role("combobox", name="表示モード").select_option(theme)
@@ -80,7 +96,7 @@ def test_catalog_application_preserves_selection(
     else:
         expect(comparison).to_be_hidden()
     expect(page.get_by_text("/items", exact=True)).to_be_visible()
-    page.get_by_role("link", name="利用申請へ進む", exact=True).press("Enter")
+    page.get_by_role("link", name="別の環境・申請対象を選ぶ", exact=True).press("Enter")
     expect(page.get_by_role("heading", name="利用申請", level=1, exact=True)).to_be_visible()
     page.locator("#project").select_option("finance")
     page.locator("#grant-kind").select_option("personal")
@@ -121,19 +137,33 @@ def test_catalog_application_preserves_selection(
     base = str(api.base_url).rstrip("/")
     expect(page, "[catalog-application-lands-on-mine]").to_have_url(f"{base}/#/mine")
     table = page.get_by_role("table", name="自分の申請", exact=True)
-    row = table.get_by_role("row").filter(has=page.get_by_role("rowheader", name=name, exact=True))
-    expect(row).to_contain_text("finance · 本番")
-    expect(row).to_contain_text("個人申請")
-    expect(row).to_contain_text("1/2段階　管理者")
+    same_product = table.get_by_role("row").filter(
+        has=page.get_by_role("rowheader", name=name, exact=True)
+    )
+    expect(same_product).to_have_count(2)
+    for receipt, environment_label, reason, active, neighbor in (
+        (result, "本番", purpose, "1/2段階　管理者", "1/3段階　提供プロジェクトのメンバー"),
+        (previous, "検証", previous_purpose, "1/3段階　提供プロジェクトのメンバー", "1/2段階　管理者"),
+    ):
+        row = same_product.filter(has=page.locator(f'[id="reason-{receipt["id"]}"]'))
+        expect(
+            row.get_by_role("cell", name=f"finance · {environment_label}", exact=True)
+        ).to_be_visible()
+        expect(row).to_contain_text("個人申請")
+        expect(row.get_by_text("利用目的　" + reason, exact=True)).to_be_visible()
+        expect(row.get_by_text("承認待ち", exact=True)).to_be_visible()
+        expect(row.get_by_text(active, exact=True), "[application-reviewer-for-request]").to_be_visible()
+        expect(row.get_by_text(neighbor, exact=True)).to_have_count(0)
     expected = {"project": "finance", "personal": True, "environment": "production", "reason": purpose}
     assert len(sent) == 1, "[catalog-application-one-post] 連打しても利用申請を1件だけ送る"
     target, payload = sent[0]
     assert target == base + item + "/requests"
     assert {key: payload[key] for key in expected} == expected
     rows = api.get("/api/requests", headers=requester).raise_for_status().json()
-    assert [(r["id"], r["asset_id"], r["status"]) for r in rows] == [
-        (result["id"], asset["id"], "pending")
-    ]
+    assert {(r["id"], r["asset_id"], r["environment"], r["status"]) for r in rows} == {
+        (result["id"], asset["id"], "production", "pending"),
+        (previous["id"], asset["id"], "sandbox", "pending"),
+    }
     expect(table.get_by_role("rowheader", name=other["name"], exact=True)).to_have_count(0)
     capture_image(request.node, evidence, page, "after-submit", "同じ商品の承認待ち")
 

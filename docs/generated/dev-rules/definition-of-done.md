@@ -898,7 +898,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（357項目）
+### フロントエンド（358項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1099,6 +1099,7 @@
 | 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L346) |
 | 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L374) |
 | 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L396) |
+| 不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。 | 空欄のまま保存する。<br>整数でない値で保存する。<br>下限を下回る値で保存する。<br>上限を超える値で保存する。 | [test_invalid_alert_threshold_does_not_call_api](../../../packages/frontend/tests/test_required_people_governance.py#L446) |
 | 監査ログの全項目をページ上に置き、参照先をリンク、相談と照合をボタンで示す。 | — | [test_log_detail_navigation_and_actions](../../../packages/frontend/tests/test_required_people_logs.py#L33) |
 | ログの詳細は共通のリクエストIDと主体・対象、時刻、処理時間、結果を確認できる。 | 正常な記録に開始・応答時刻とHTTP 200を示す<br>接続先が利用できなかった記録にHTTP 503と理由を示す | [test_access_log_detail](../../../packages/frontend/tests/test_required_people_logs.py#L71) |
 | 詳細画面で選択中の実行について質問すると、その記録に基づく答えを読める。 | 処理時間を聞くと選んだ呼び出しのミリ秒数がわかる<br>実行者を聞くと選んだ呼び出しの主体がわかる | [test_question_about_selected_log](../../../packages/frontend/tests/test_required_people_logs.py#L110) |
@@ -1304,7 +1305,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（169項目）
+### ブラウザーE2E（170項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1323,7 +1324,7 @@
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
-| 検索結果から選んだ商品・対象・環境を1件だけ保存し、その申請の現在の担当を確認する。 | 広い画面の明色で検索結果と商品を並べて確認する。<br>広い画面の暗色で検索結果と商品を並べて確認する。<br>幅390pxの明色で商品詳細を別画面として確認する。<br>幅390pxの暗色で商品詳細を別画面として確認する。 | [test_catalog_application_preserves_selection](../../../tests/e2e/browser/test_catalog_application.py#L43) |
+| 同じ商品の別環境に申請があっても、選んだ組に一件だけ保存し、申請ごとの現在の担当を確認する。 | 広い画面の明色で検索結果と商品を並べて確認する。<br>広い画面の暗色で検索結果と商品を並べて確認する。<br>幅390pxの明色で商品詳細を別画面として確認する。<br>幅390pxの暗色で商品詳細を別画面として確認する。 | [test_catalog_application_preserves_selection](../../../tests/e2e/browser/test_catalog_application.py#L43) |
 | 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L71) |
 | 補助一覧より先に詳細を操作でき、遅い応答を別画面へ表示しない。 | スマートフォン幅で応答を待たず一覧に戻る<br>通常幅で応答を待たず一覧に戻る<br>通常幅で補助一覧が後から表示されても操作対象を保つ<br>通常幅で遅れて認証期限切れが返ると再ログインを示す | [test_catalog_detail_does_not_wait_for_results](../../../tests/e2e/browser/test_catalog_detail_delay.py#L43) |
 | 広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。 | — | [test_catalog_detail_keeps_current_results](../../../tests/e2e/browser/test_catalog_detail_side.py#L17) |
@@ -1452,7 +1453,8 @@
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
-| 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L14) |
+| 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L15) |
+| 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L98) |
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。 | — | [test_login_progress_marks_current_step](../../../tests/e2e/browser/test_ui_baseline.py#L499) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L528) |
@@ -1478,7 +1480,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（331項目）
+### 開発ツール（333項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1669,6 +1671,8 @@
 | 関数と2層の展開後サイズを合算し、上限の1バイト手前まで配備を許可する。 | — | [test_model_package_limit_includes_all_uncompressed_layers](../../../packages/tools/tests/test_lambda_layer.py#L86) |
 | 共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。 | — | [test_logging_wheel_layer_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L103) |
 | 認可・アクセス・非同期処理・モデル・DB移行のイベントが正しい出力元に対応する。 | — | [test_route_and_lambda_log_inventory](../../../packages/tools/tests/test_log_inventory.py#L8) |
+| 未登録の条件を残し、未分類、孤立、重複をそれぞれ拒否する。 | — | [test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations](../../../packages/tools/tests/test_obligation_inventory.py#L8) |
+| 正本から生成した一覧に重点二条件の逆引きを載せ、未登録の条件も見せる。 | — | [test_current_inventory_keeps_both_existing_traces](../../../packages/tools/tests/test_obligation_inventory.py#L35) |
 | 二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。 | — | [test_trace_both_directions](../../../packages/tools/tests/test_obligation_trace.py#L24) |
 | 同じ関数の別操作で検査しても削除した検査式や別のコミットの結果を補えない。 | — | [test_trace_rejects_missing_checks_and_foreign_results](../../../packages/tools/tests/test_obligation_trace.py#L35) |
 | 既存の別条件への付け替えと、表仕様を伴わない移行処理だけの変更を拒否する。 | — | [test_trace_rejects_wrong_policy_and_ddl](../../../packages/tools/tests/test_obligation_trace.py#L55) |

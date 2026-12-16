@@ -5247,6 +5247,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-16 AC-01 規則変更なし：プロジェクト申請でも広幅・狭幅の明暗で、競合後の同一行・兄弟行・保存結果を照合する。
 - 2026-12-15 AC-01 規則変更なし：本人が取り下げ確認を中止すると理由を保持して送信せず、提供者が先に却下した場合は取り下げを再送せず、最新の判断理由と再申請の入口を表示することを確認する。
 - 2026-12-13 AC-01 規則変更なし：競合後に既存の申請一覧を再取得し、先に確定した判断を表示する。決定と排他の規則は変えない。
+- 2026-12-16 AC-01 規則変更なし：本番と検証に同じ商品・申請者の行が並んでも、同一の申請IDに含まれる担当と段階を表示することを確認する。
 - 2026-12-13 AC-01 規則変更なし：カタログ起点で選んだ商品の送信後に現在の担当を確かめる試験を追加する。
 - 2026-12-15 AC-01 規則変更なし：カタログから申請して現在の担当を確認した同じ申請で、最初の担当が承認しても最終承認までは呼び出せないことを確かめる。
 - 2026-12-12 AC-01 規則変更なし：同じ承認担当が並列に審査するときも、現在地の段階番号を表示し、未到達と完了を実画面で照合する。
@@ -5665,6 +5666,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-15 AC-02 規則変更なし：合成画面の申請と提供者タスクを同じ申請ID・版・対象で照合し、その承認だけが利用者の対象環境の呼び出しを有効にすることを検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-16 AC-02 規則変更なし：同じ商品の別環境に先の申請があるときも、連打で選んだ環境だけに一件を追加し、前の申請は変更しないことを確認する。
 - 2026-12-13 AC-02 規則変更なし：カタログから選んだ商品・対象・環境が連打でも一件だけ保存されることを実画面で確かめる。
 - 2026-12-15 AC-02 規則変更なし：連打後の本人の申請を最後まで審査し、同じ認証情報で最終承認後だけ申請した環境を呼び出せ、別の環境では拒否されることを確認する。
 - 2026-12-15 AC-04 規則変更なし：同じ商品の申請で所属先と環境を切り替え、重複する組だけを送信不可にし、未所属の候補を表示せず、確認欄で選んだ申請先だけに保存することを確かめる。
@@ -6670,6 +6672,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        (
+                            "test_alert_threshold_recovery",
+                            "test_invalid_alert_threshold_does_not_call_api",
+                        ),
+                        r"""業務画面：しきい値の不足・非整数・範囲外は該当欄に示し、対象と期間を保持する。範囲内に直すと選んだ設定だけを保存する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_governance_console", "test_alert_window_and_access_logs"),
                         r"""並行呼び出し時の計数と通知のみの設定をDBで確認する。""",
                     ),
@@ -6695,12 +6705,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_reservation_retry_preserves_limits`
 - 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits` / `shared-traffic-limit.png`
 
+- 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_invalid_alert_threshold_does_not_call_api`
+- 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_alert_threshold_recovery` / `alert-threshold-invalid.png` / `alert-threshold-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `alert.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_alert_window_and_access_logs`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_threshold_history`""",
         rejected=r"""上限内の最後の1件を拒否する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-01 規則変更なし：しきい値の入力誤りを項目直下に示し、設定を保つ。従来の上下限、通知と停止の規則は変えず、有効な値だけで保存されることを確認する。
 
 - 2026-12-14 AC-02 規則変更なし：共有送信枠の誤解除を防ぐため、画面に確認を追加し、取消時は未送信、確定時は対象環境へ一度だけ送信することを検証する。枠の計算・権限は変えない。
 
