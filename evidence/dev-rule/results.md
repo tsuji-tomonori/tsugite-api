@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d34e9054e7dd9256c157c4499c397cb4f5e5bb18`
+検証コミット　`4ad14bca7d90e93deaa1f6743532679a4a29672f`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -341,6 +341,8 @@
 ## DEV-078　各保証を層間の検証義務と確認範囲に結び付ける
 
 - `python -m pytest packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_guarantees_connect_models_and_implementation` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_obligation_inventory.py::test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations` → 合格 1 件
+- `python -m pytest packages/tools/tests/test_obligation_inventory.py::test_current_inventory_keeps_both_existing_traces` → 合格 1 件
 
 ## DEV-079　各物理表に同名のQuint仕様を一つずつ置く
 
