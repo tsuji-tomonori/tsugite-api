@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import parse_qs, quote, unquote, urlencode
 
 from apis import activity as activity_api
@@ -13,6 +13,14 @@ from runtime.portal_ui import ctx, route, viewer
 from actions.activity import load_dimensions, time_params
 
 PAGE_SIZE = 20
+
+
+class AuditSelection(NamedTuple):
+    """現在の閲覧者が監査一覧から選んだ詳細と、取得済みのページを結ぶ。"""
+
+    page: str
+    subject: str
+    rows: list[dict[str, Any]]
 
 
 def can_audit(me: dict[str, Any]) -> bool:
@@ -50,15 +58,26 @@ def full_audit_viewer() -> str | None:
 def audit_selection(path: str) -> None:
     """今の監査一覧から選んだ詳細だけを、左側の一覧と一緒に表示する。"""
     ctx.pop("audit_pair_target", None)
-    if (subject := full_audit_viewer()) and subject == ctx.get("audit_list_viewer"):
-        ctx["audit_pair_target"] = (path, subject, ctx["log_rows"])
+    rows: object = ctx.get("log_rows")
+    if (
+        isinstance(rows, list)
+        and (subject := full_audit_viewer())
+        and subject == ctx.get("audit_list_viewer")
+    ):
+        ctx["audit_pair_target"] = AuditSelection(path, subject, rows)
 
 
 def audit_pair_rows(page: str) -> list[dict[str, Any]]:
     """現在の監査担当と同じ検索結果のページに含まれる行だけを描画に渡す。"""
-    current = ctx.get("audit_pair")
-    if current and current[:2] == (page, full_audit_viewer()) and current[2] is ctx.get("log_rows"):
-        return current[2][:PAGE_SIZE]
+    current: object = ctx.get("audit_pair")
+    rows: object = ctx.get("log_rows")
+    if (
+        isinstance(current, AuditSelection)
+        and current.page == page
+        and current.subject == full_audit_viewer()
+        and current.rows is rows
+    ):
+        return current.rows[:PAGE_SIZE]
     return []
 
 
@@ -104,7 +123,7 @@ async def load_detail(page: str) -> None:
     """遷移先のリクエスト一件を読み込む。"""
     ctx.pop("log_detail", None)
     ctx.pop("audit_pair", None)
-    selected = ctx.pop("audit_pair_target", None)
+    selected: object = ctx.pop("audit_pair_target", None)
     load_token = object()
     ctx["log_detail_load"] = load_token
     root, _, key_query = page.partition("/")
@@ -115,17 +134,18 @@ async def load_detail(page: str) -> None:
     scope = "audit" if root == "audit-logs" else "personal"
     row = await activity_api.log_detail(request_id, unit, scope)
     if route() == page and ctx.get("log_detail_load") is load_token:
+        rows: object = ctx.get("log_rows")
         view = params.get("view", [""])[0]
         ctx["log_detail"] = (page, row, unit, view)
         if (
             scope == "audit"
-            and selected
-            and selected[0] == page
+            and isinstance(selected, AuditSelection)
+            and selected.page == page
             and not view
-            and selected[1] == full_audit_viewer() == ctx.get("audit_list_viewer")
-            and selected[2] is ctx.get("log_rows")
+            and selected.subject == full_audit_viewer() == ctx.get("audit_list_viewer")
+            and selected.rows is rows
             and unit == (ctx.get("log_period") or {}).get("unit", "")
             and row["request_id"] == request_id
-            and any(item["request_id"] == request_id for item in selected[2][:PAGE_SIZE])
+            and any(item["request_id"] == request_id for item in selected.rows[:PAGE_SIZE])
         ):
             ctx["audit_pair"] = selected
