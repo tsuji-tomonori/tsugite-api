@@ -763,7 +763,7 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `'アラート設定を保存しました'` [代入](../../packages/frontend/src/web_app/actions/alerts.py#L25)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `'アラート設定を保存しました'` [代入](../../packages/frontend/src/web_app/actions/alerts.py#L34)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
 | `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 表示先未特定 |
 
 <a name="screen-attributes/"></a>
@@ -1429,7 +1429,7 @@
 | REQ-042/AC-01 | `/guide-reference/publish.html#REQ-042-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（条件別の試験） | [`test_definition_examples_keep_saved_yaml`](../../tests/e2e/browser/test_product_publication.py) |
-| REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
+| REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_alert_threshold_recovery`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-043/AC-02 | `/guide-reference/publish.html#REQ-043-AC-02`（条件別の試験） | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-044/AC-01 | `/guide-reference/visibility.html#REQ-044-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
 | REQ-045/AC-01 | `/guide-reference/rotate.html#REQ-045-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
