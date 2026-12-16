@@ -4562,6 +4562,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、狭幅での操作間隔の違反だけをJUnitから識別できる観測点を付ける。間隔の基準、入力値と再ログインの確認は変えない。
+
 - 2026-12-16 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、商品登録で識別名と接続先のエラーを表示した際の390px幅の共通間隔測定と画面証跡を加える。
 
 - 2026-12-16 AC-11 規則変更なし：一時障害と該当なしを分け、同じカーソルで名簿を再試行した場合だけ選択行を復元することを確認する。
@@ -5756,6 +5758,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、狭幅での操作間隔の違反だけをJUnitから識別できる観測点を付ける。間隔の基準、入力値と再ログインの確認は変えない。
 
 - 2026-12-16 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry で同じ識別名エラー、入力の保持、接続先への移動を維持し、390px幅の表示時だけ操作の間隔を追試する。
 

@@ -146,7 +146,10 @@ def test_editor_keeps_input_on_error_and_session_expiry(
         and narrow_preview
         and narrow_preview["y"] >= narrow_note["y"] + narrow_note["height"]
     )
-    assert_action_spacing(page)
+    try:
+        assert_action_spacing(page)
+    except AssertionError as failure:
+        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
     capture(page, "register-errors-390", "狭幅で識別名と接続先のエラーを示した商品登録")
     page.set_viewport_size(viewport)
     wide_note, wide_preview = description.bounding_box(), preview.bounding_box()

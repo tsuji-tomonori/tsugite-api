@@ -304,7 +304,7 @@ MUTATIONS = (
         "#approval-settings + .field { margin-block-start: var(--space-8px); }",
         "#approval-settings + .field { margin-block-start: 0; }",
         "tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry",
-        "説明のプレビュー",
+        "registration-error-spacing",
     ),
     Mutation(
         "audit-list-compact",
