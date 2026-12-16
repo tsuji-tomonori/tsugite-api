@@ -4450,7 +4450,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     Observation(
                         "実装検証",
                         ("test_editor_keeps_input_on_error_and_session_expiry",),
-                        r"""表示のみ：提供者の商品登録で識別名と接続先の項目別エラーを開き、390px幅で既存の共通測定を使って表示中の操作の間隔を確認する。狭幅と通常幅で説明欄とプレビューの配置を比べ、無効入力を送信しないことを確認する。""",
+                        r"""表示のみ：提供者の商品登録で識別名と接続先の項目別エラーを開き、390px幅で既存の共通測定を使って表示中の操作の間隔を確認する。公開HTTPSを選んだときのURL欄のエラーも同じ測定に含める。狭幅と通常幅で説明欄とプレビューの配置を比べ、無効入力を送信しないことを確認する。""",
                     ),
                 ),
             ),
@@ -4555,7 +4555,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_layout.py::test_project_header_scroll` / `project-header-scroll.png` / `project-header-desktop.png`
 
 - 受入テスト `tests/e2e/browser/test_layout.py::test_table_action_clearance` / `table-clearance.png`
-- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `register-errors-390.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `register-errors-390.png` / `register-public-url-error-390.png`
 
 - 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `api-key-table-320.png`
 
@@ -4575,6 +4575,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 ### 変更履歴
 
 - 2026-12-17 AC-11 規則変更なし：test_audit_list_retries_return で、監査一覧の復帰時に一時障害と成功した検索0件を区別する。再試行では同じページと行へ戻る。
+
+- 2026-12-17 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、公開HTTPSの選択で表示したURL欄を390px幅で検証する条件を加える。欄ごとの理由、フォーカス、入力保持、未送信と操作間隔を確認する。
 
 - 2026-12-17 AC-06 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、狭幅での操作間隔の違反だけをJUnitから識別できる観測点を付ける。間隔の基準、入力値と再ログインの確認は変えない。
 
@@ -5749,7 +5751,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_editor_keeps_input_on_error_and_session_expiry",),
-                        r"""表示のみ：識別名のエラー、フォーカス、再ログイン後の商品名をブラウザーで確認する。""",
+                        r"""表示のみ：識別名のエラー、フォーカス、再ログイン後の商品名をブラウザーで確認する。390px幅で公開HTTPSを選んだときは、URL欄の直下の理由とフォーカス、他の入力が残り無効値の作成要求を送らないことも確認する。""",
                     ),
                 ),
             ),
@@ -5779,7 +5781,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_editor_keeps_input_on_error_and_session_expiry` / `resumed-editor.png` / `register-public-url-error-390.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_withdraw_pending` / `withdrawn.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_reviews_impact_before_saving` / `environment-impact.png` / `editor-keep-1440.png` / `editor-keep-390.png` / `editor-save-retry.png` / `editor-save-busy.png`
@@ -5788,6 +5790,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、公開HTTPSの選択で表示したURL欄を390px幅で検証する条件を加える。欄ごとの理由、フォーカス、入力保持、未送信と操作間隔を確認する。
 
 - 2026-12-17 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、狭幅での操作間隔の違反だけをJUnitから識別できる観測点を付ける。間隔の基準、入力値と再ログインの確認は変えない。
 
