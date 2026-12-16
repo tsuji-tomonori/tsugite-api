@@ -902,7 +902,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（360項目）
+### フロントエンド（361項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -956,6 +956,7 @@
 | 応答を受け取れずに再送しても受付番号を再利用し、次の新規送信には別の番号を使う。 | — | [test_retry_reuses_pending_inquiry_id](../../../packages/frontend/tests/test_inquiry_form.py#L13) |
 | 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L50) |
 | 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L63) |
+| 別の応答、未選択の詳細、および表示範囲が変わった組み合わせを使わない。 | — | [test_inventory_pair_requires_current_page_and_scope](../../../packages/frontend/tests/test_inventory_selection.py#L9) |
 | 直接開いた詳細でも、本文の最初に閲覧可能な一覧へのリンクが一つ表示される。 | — | [test_detail_list_return](../../../packages/frontend/tests/test_list_return.py#L13) |
 | 新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。 | — | [test_registration_heading_sets_list_return_target](../../../packages/frontend/tests/test_list_return.py#L64) |
 | 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L80) |
@@ -1311,7 +1312,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（175項目）
+### ブラウザーE2E（176項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1455,6 +1456,7 @@
 | エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1595) |
 | 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L1741) |
 | 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L1843) |
+| 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L1932) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L14) |
 | 提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L90) |
@@ -1516,9 +1518,9 @@
 | AWS CLI の照会結果を読み取り、グループ追加で応答が空でも成功する。 | — | [test_cli_returns_json_and_handles_empty_responses](../../../packages/tools/tests/test_bootstrap_admin.py#L126) |
 | AWS CLI が失敗したときは操作名を示し、引数の招待先を例外に含めない。 | — | [test_cli_error_hides_invitation_address](../../../packages/tools/tests/test_bootstrap_admin.py#L139) |
 | 全要件の関係者・目的・成功条件をレビュー対象にし、運用判断待ちを分ける。 | — | [test_business_purpose_scope_covers_all_requirements_and_conditions](../../../packages/tools/tests/test_business_traceability.py#L31) |
-| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L80) |
-| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L118) |
-| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L139) |
+| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L87) |
+| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L125) |
+| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L146) |
 | 収集順が変わっても重複や漏れなく分割し、同じファイルの条件を同じ組に置く。 | — | [test_partition_is_complete_stable_and_keeps_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L41) |
 | 各組が全収集結果と選択結果を保存し、担当外のテストを実行しない。 | — | [test_collection_records_all_nodes_and_runs_only_its_shard](../../../packages/tools/tests/test_ci_browser_shards.py#L49) |
 | 両組のJUnit・実行分岐・画面証跡を再実行せずに既存形式へ合算する。 | — | [test_merge_preserves_all_nodes_arcs_and_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L63) |

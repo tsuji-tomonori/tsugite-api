@@ -11,6 +11,7 @@ from apis import session as session_api
 from js import window
 from runtime.portal_ui import ctx, route, viewer
 
+from routing.inventory_selection import enter_inventory_detail
 from routing.screen_registry import resolve
 from routing.workspace_path import directory_page, split_location
 
@@ -153,6 +154,11 @@ async def load(*, restore_history: bool = False) -> None:
                 ctx["registration_origin"] = (subject, origin)
         elif page != "register":
             ctx.pop("registration_origin", None)
+    inventory_origin = enter_inventory_detail(
+        page,
+        visible=bool(screen and screen.visible(user)),
+        same_location=target_hash == ctx.get("loaded_hash"),
+    )
     keep_catalog = (
         screen
         and screen.path in ("api/", "apply/")
@@ -182,7 +188,7 @@ async def load(*, restore_history: bool = False) -> None:
             origin_list = str(ctx.get("api_list_origin", ""))
             if origin_list.partition("?")[0] in ("catalog", "inventory"):
                 origin = origin_list
-        ctx["api_list_origin"] = (
+        ctx["api_list_origin"] = inventory_origin or (
             origin
             if origin.partition("?")[0] in ("catalog", "inventory")
             or (

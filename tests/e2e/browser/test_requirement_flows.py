@@ -1927,3 +1927,86 @@ def test_audit_list_retries_return(portal_session: PortalSession, width: int, mo
     expect(retry).to_have_count(0)
     expect(table).to_have_count(0)
     expect(page.get_by_role("heading", level=1, name="監査履歴", exact=True)).to_be_focused()
+
+
+def test_inventory_detail_keeps_selected_results(portal_session: PortalSession) -> None:
+    """提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。"""
+    api, page, capture = portal_session
+    owner = headers(api, "provider")
+    for name, slug in (
+        ("照合倉庫 A", "paired-warehouse-a"),
+        ("照合倉庫 B", "paired-warehouse-b"),
+        ("別の配送", "paired-shipping"),
+    ):
+        api.post(
+            "/api/apis", headers=owner, json={**FORM, "name": name, "slug": slug}
+        ).raise_for_status()
+    page.set_viewport_size({"width": 1440, "height": 844})
+    open_portal(api, page, "提供チーム")
+    navigate(page, "提供するAPI")
+    search = page.get_by_role("textbox", name="キーワードで検索", exact=True)
+    search.fill("照合倉庫")
+    search.press("Enter")
+    table = page.get_by_role("table", name="API一覧", exact=True)
+    choices = table.locator("tbody .asset-title")
+    expect(choices).to_have_count(2)
+    names = choices.all_text_contents()
+    paths = choices.evaluate_all("links => links.map(link => link.getAttribute('href'))")
+    assert set(names) == {"照合倉庫 A", "照合倉庫 B"}
+    assert len(set(paths)) == 2 and all(path.startswith("#/api/") for path in paths)
+    origin = page.url
+    reads = []
+    page.on("request", lambda req: reads.append(urlsplit(req.url).path))
+    choices.first.press("Enter")
+    expect(page.get_by_role("heading", name=names[0], exact=True, level=1)).to_be_visible()
+    expect(page).to_have_url(re.compile(re.escape(paths[0]) + "$"))
+    side = page.get_by_role("navigation", name="提供するAPIの一覧", exact=True)
+    expect(side, "[inventory-paired-detail]").to_be_visible()
+    assert side.get_by_role("link").all_text_contents() == names
+    expect(side.get_by_role("link", name=names[0], exact=True)).to_have_attribute("aria-current", "page")
+    before, after = side.bounding_box(), page.locator(".catalog-detail-main").bounding_box()
+    assert before and after and before["x"] + before["width"] <= after["x"]
+    side.get_by_role("link", name=names[1], exact=True).press("Enter")
+    expect(page.get_by_role("heading", name=names[1], exact=True, level=1)).to_be_visible()
+    expect(page).to_have_url(re.compile(re.escape(paths[1]) + "$"))
+    expect(side.get_by_role("link", name=names[1], exact=True)).to_have_attribute("aria-current", "page")
+    expect(side.get_by_role("link", name=names[0], exact=True)).not_to_have_attribute(
+        "aria-current", "page"
+    )
+    assert "/api/catalog-page" not in reads
+    capture(page, "inventory-detail-wide", "提供するAPIの同じ取得結果と選んだ商品を横に表示")
+    back = page.get_by_role("link", name="提供するAPIへ戻る", exact=True)
+    back.press("Enter")
+    expect(page).to_have_url(origin)
+    expect(search).to_have_value("照合倉庫")
+    expect(choices).to_have_text(names)
+    expect(table.get_by_role("link", name=names[1], exact=True)).to_be_focused()
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_label("表示モード").select_option("dark")
+    expect(page.locator("html")).to_have_attribute("data-mode", "dark")
+    choices.first.press("Enter")
+    expect(page.get_by_role("heading", name=names[0], exact=True, level=1)).to_be_visible()
+    expect(page).to_have_url(re.compile(re.escape(paths[0]) + "$"))
+    expect(side).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture(page, "inventory-detail-mobile", "390pxで同じ商品の専用詳細を表示")
+    back.press("Enter")
+    expect(page).to_have_url(origin)
+    expect(search).to_have_value("照合倉庫")
+    expect(table.get_by_role("link", name=names[0], exact=True)).to_be_focused()
+
+    browser = page.context.browser
+    assert browser is not None
+    direct = browser.new_page(viewport={"width": 1440, "height": 844})
+    try:
+        url = str(api.base_url).rstrip("/")
+        direct_reads = []
+        direct.on("request", lambda req: direct_reads.append(urlsplit(req.url).path))
+        direct.goto(url + "/" + paths[0])
+        direct.get_by_role("button", name="提供チーム", exact=True).click(timeout=30000)
+        expect(direct.get_by_role("heading", name=names[0], exact=True, level=1)).to_be_visible()
+        expect(direct.locator(".paired-list")).to_have_count(0)
+        assert "/api/catalog-page" not in direct_reads
+    finally:
+        direct.close()

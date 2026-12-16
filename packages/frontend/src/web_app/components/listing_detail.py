@@ -15,6 +15,7 @@ from content.product_sdk import generate
 from js import window
 from puepy import t
 from puepy.core import Component
+from routing.inventory_selection import choose_inventory_detail, current_selection
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
 from runtime.portal_ui import ctx
@@ -204,6 +205,21 @@ def detail_page() -> None:
         t.p("APIを読み込み中…")
         return
     page_heading(a["name"])
+    if (selected := current_selection()) is not None:
+        with t.div(classes="paired-layout catalog-detail-layout"):
+            with t.nav(classes="paired-list box", aria_label="提供するAPIの一覧"):
+                for row in selected.listing.rows:
+                    key = row["id"]
+                    attrs = {"aria_current": "page"} if key == a["id"] else {}
+                    t.a(
+                        row["name"],
+                        href="#/api/" + key,
+                        on_click=lambda event, asset_id=key: choose_inventory_detail(asset_id, event),
+                        **attrs,
+                    )
+            with t.div(classes="catalog-detail-main"):
+                detail_body(a)
+        return
     if not ctx.get("catalog_detail_origin"):
         detail_body(a)
         return

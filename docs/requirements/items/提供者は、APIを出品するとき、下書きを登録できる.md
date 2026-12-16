@@ -39,6 +39,12 @@
 
 > 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：320・390・1440px幅で入力の保持と中止を確認する。更新要求がなく、同じ検索条件とページ、操作に戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。
 
+<!-- AC-06 -->
+提供者が提供するAPIの結果から既存商品を開くと、十分に広い画面では取得済みの同じ提供一覧のページを左に、その商品詳細を右に表示する。別の商品を選ぶと、選択表示と既存の詳細URLを同じ商品へ切り替える。幅390pxと共有URLの直接表示は商品詳細だけを表示する。戻るリンクは提供一覧の検索条件とページを保ち、選んだ行にフォーカスを戻す。同じ利用者と提供範囲で取得した一覧だけを使い、詳細を開くための一覧の再取得は行わない。
+
+> 実装検証 test_inventory_detail_keeps_selected_results — 表示のみ：架空の提供者が二商品に絞った結果から1440px幅で別の行へ切り替え、既存の詳細IDを照合する。390pxと直接URLでは専用詳細を表示する。名前付きの戻りリンクで条件とフォーカスを戻し、詳細側で一覧を再取得しないことを確認する。
+> 実装検証 test_inventory_pair_requires_current_page_and_scope — 表示のみ：取得が遅れた応答、別一覧の応答、選んでいない商品や異なる詳細IDを使わず、主体と提供範囲が変わった一覧も表示しない。
+
 ### 受入テスト
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
@@ -51,6 +57,9 @@
 - 公開操作 `portal/decide_publication_api_apis__key__publication_decisions_post` → `packages/backend/tests/test_quint_public_targets.py::test_public_destination`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_save_public_destination` / `public-url.png`
 
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_inventory_detail_keeps_selected_results` / `inventory-detail-wide.png` / `inventory-detail-mobile.png`
+- 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
+
 - 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
@@ -62,6 +71,8 @@
 入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-05 規則変更なし：320×640で登録を中止し、検索条件とページ、フォーカスを復元する。画面の高さを変えても同じ操作に留まる。

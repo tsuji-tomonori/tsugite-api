@@ -7,6 +7,7 @@ from typing import Any
 from apis import access, client
 from apis import products as products_api
 from js import document, window
+from routing.inventory_selection import begin_inventory_read, record_inventory_read
 from routing.portal_navigation import catalog_url, load
 from runtime.portal_ui import ctx, route, value
 
@@ -72,6 +73,7 @@ async def retry_catalog() -> None:
 
 async def load_catalog(page: str) -> None:
     """条件と閲覧権限に合う商品を取得する。"""
+    inventory_read = begin_inventory_read() if page == "inventory" else None
     try:
         result = await products_api.catalog(catalog_parameters(page, ctx))
         statuses: dict[str, set[str]] = {}
@@ -95,6 +97,8 @@ async def load_catalog(page: str) -> None:
         page=result["page"],
         size=result["page_size"],
     )
+    if inventory_read is not None:
+        record_inventory_read(inventory_read, result["items"])
 
 
 def catalog_parameters(page: str, state: dict[str, Any]) -> dict[str, Any]:

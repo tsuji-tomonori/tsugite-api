@@ -38,7 +38,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         scope.waiting,
         scope.not_applicable,
         scope.operational_waiting,
-    ) == (98, 272, 98, 0, 0, 2)
+    ) == (98, 273, 98, 0, 0, 2)
     assert {trace.requirement.identifier for trace in scope.traces} == {
         item.identifier for item in REQUIREMENTS
     }
@@ -47,7 +47,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     )
 
     report = render_scope(scope)
-    assert "対象 98要件・272受入条件" in report
+    assert "対象 98要件・273受入条件" in report
     assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
     assert "運用実績の判断待ち 2条件" in report
     registration = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-040")
@@ -57,6 +57,13 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         for observation in cancellation.observations
         for target in observation.observation.targets
     )
+    inventory = next(row for row in registration.conditions if row.condition.key == "AC-06")
+    assert {
+        target for observation in inventory.observations for target in observation.observation.targets
+    } == {
+        "test_inventory_detail_keeps_selected_results",
+        "test_inventory_pair_requires_current_page_and_scope",
+    }
     board = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-094")
     paired = next(row for row in board.conditions if row.condition.key == "AC-11")
     assert {
