@@ -2230,6 +2230,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-16 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、名簿の一時障害後に復帰する受入試験を REQ-063 AC-02 の実装検証先に含め、既存2件と合わせた全3件の一致を確認する。
+
 - 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、操作前後の撮影記録（REQ-082 AC-09）を実装適合性に加え、有限モデル91条件・実装適合性179条件を照合する。
 
 - 2026-12-15 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、申請の取下げ、環境別の条件、監査一覧、利用申請の試写を実装適合性として照合し、有限モデル91条件・実装適合性178条件を追跡する。
@@ -4496,6 +4498,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_project_directory_resume",
                             "test_attribute_directory_resume",
                             "test_cursor_resume",
+                            "test_member_cursor_retries_return_without_losing_row",
                             "test_member_list_states",
                             "test_application_resume",
                             "test_missing_catalog_row_returns_to_heading",
@@ -4517,6 +4520,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_attribute_directory_resume` / `attribute-detail-1440-light.png` / `attribute-return-1440-light.png` / `attribute-detail-1440-dark.png` / `attribute-return-1440-dark.png` / `attribute-detail-390-light.png` / `attribute-return-390-light.png` / `attribute-detail-390-dark.png` / `attribute-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
+- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
 - 受入テスト `tests/e2e/browser/test_missing_attribute_return.py::test_missing_attribute_returns_to_heading` / `attribute-selected-1440.png` / `attribute-missing-1440.png` / `attribute-selected-390.png` / `attribute-missing-390.png`
@@ -4547,6 +4551,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-11 規則変更なし：一時障害と該当なしを分け、同じカーソルで名簿を再試行した場合だけ選択行を復元することを確認する。
 
 - 2026-12-15 AC-11 規則変更なし：詳細を表示している間に対象の属性値が削除された場合も、戻るリンクと履歴操作で並び順とページを保ち、別の値を選ばず一覧見出しへフォーカスを戻すことを確認する。
 
@@ -8277,7 +8283,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_member_cursor_restores_row", "test_member_page_focuses_current_results"),
+                        (
+                            "test_member_cursor_restores_row",
+                            "test_member_page_focuses_current_results",
+                            "test_member_cursor_retries_return_without_losing_row",
+                        ),
                         r"""表示のみ：キーボードで次のページを開き、表示中の名簿を取得できた場合だけ件数にフォーカスする。個別の管理画面から戻ると、同じ開始位置と検索条件で一覧を読み直し、開いた行と表のスクロール位置に戻る。""",
                     ),
                 ),
@@ -8296,6 +8306,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/invite_api_members_post` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/list_members_api_members_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_directory_pagination`
+- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row` / `member-cursor-return.png`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_page_focuses_current_results`
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
@@ -8304,6 +8315,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-02 規則変更なし：詳細から戻るときの一時障害で行を誤選択せず、再取得に成功すれば同じ行に戻り、条件を変えた場合は以前の行を復元しないことを確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-15 AC-02 規則変更なし：390pxと1440pxで名簿の詳細と一覧を往復し、戻るリンクでもブラウザーの戻る操作でも、Web Storageの保存値が変わらず、一時的な変更も発生しないことを確認する。

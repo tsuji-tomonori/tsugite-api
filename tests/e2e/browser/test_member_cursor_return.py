@@ -2,7 +2,8 @@
 
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import Response, expect
+import pytest
+from playwright.sync_api import Response, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
@@ -115,3 +116,118 @@ def test_member_cursor_restores_row(portal_session: PortalSession) -> None:
             capture(page, "member-cursor-return", "名簿の2ページ目で同じ検索条件と選択行に復帰")
     unchanged.dispose()
     session.detach()
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390px・暗色で復帰する。")
+        ),
+        pytest.param(
+            1440, "light", id="desktop-light", marks=pytest.mark.case_detail("通常幅・明色で復帰する。")
+        ),
+    ],
+)
+def test_member_cursor_retries_return_without_losing_row(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """名簿に戻ったときの一時障害を区別し、再試行で同じ検索・ページ・行に復帰する。"""
+    api, page, capture = portal_session
+    admin = headers(api, "admin")
+    prefix = "resume-retry-"
+    usernames = [f"{prefix}{index:02d}@example.test" for index in range(42)]
+    for username in usernames:
+        api.post(
+            "/api/members",
+            headers=admin,
+            json={"email": username, "full_name": "一覧 復帰", "project": "finance"},
+        ).raise_for_status()
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "管理者")
+    page.get_by_role("combobox", name="表示モード").select_option(mode)
+    navigate(page, "ユーザー管理")
+    search = page.get_by_label("ユーザー名の前方一致", exact=True)
+    search.fill(prefix)
+    with page.expect_response(is_roster) as first:
+        search.press("Enter")
+    cursor = first.value.json()["next"]
+    assert cursor
+    expected = {"prefix": [prefix], "cursor": [cursor]}
+    pager = page.get_by_role("navigation", name="登録ユーザーのページ")
+    with page.expect_response(is_roster) as second:
+        pager.get_by_role("button", name="次へ", exact=True).press("Enter")
+    assert second.value.ok
+    table = page.get_by_role("table", name="登録ユーザー")
+    expect(table.get_by_role("rowheader")).to_have_text(usernames[40:])
+    row = table.get_by_role("row").filter(has_text=usernames[-1])
+    link = row.get_by_role("link", name="権限・アカウントの詳細", exact=True)
+    region = page.get_by_role("region", name="登録ユーザー", exact=True)
+    link.focus()
+    left = region.evaluate("el => el.scrollLeft")
+    link.press("Enter")
+    expect(page.get_by_role("heading", name=usernames[-1], exact=True)).to_be_visible()
+    fail_next = True
+
+    def transient(route: Route) -> None:
+        nonlocal fail_next
+        if fail_next and parse_qs(urlsplit(route.request.url).query) == expected:
+            fail_next = False
+            route.fulfill(status=503, json={"detail": "合成の一時障害"})
+        else:
+            route.continue_()
+
+    page.route("**/api/members?*", transient)
+    with page.expect_response(is_roster) as failed:
+        page.get_by_role("link", name="ユーザー管理へ戻る", exact=True).press("Enter")
+    assert failed.value.status == 503 and not fail_next
+    expect(page.get_by_role("alert")).to_contain_text("ユーザー一覧を読み込めませんでした")
+    expect(page.get_by_text("条件に一致するユーザーはいません。", exact=True)).to_have_count(0)
+    expect(table).to_have_count(0)
+    expect(search).to_have_value(prefix)
+    retry = page.get_by_role("button", name="一覧を再試行", exact=True)
+    capture(page, "member-retry-error", "一時障害と検索結果なしを区別し、検索条件を保持")
+    with page.expect_response(is_roster) as restored:
+        retry.press("Enter")
+    assert restored.value.ok and parse_qs(urlsplit(restored.value.url).query) == expected
+    expect(search).to_have_value(prefix)
+    expect(pager.locator('[aria-current="page"]')).to_have_text("2")
+    expect(table.get_by_role("rowheader")).to_have_text(usernames[40:])
+    expect(link, "[member-retry-return-focus]").to_be_focused()
+    assert region.evaluate("el => el.scrollLeft") == left and page.evaluate("scrollX") == 0
+    capture(page, "member-retry-returned", "同じ条件とカーソルを再取得し、同じ行に復帰")
+
+    # 条件を変えた場合は、未取得だった元の行を後から復元しない。
+    link.press("Enter")
+    expect(page.get_by_role("heading", name=usernames[-1], exact=True)).to_be_visible()
+    fail_next = True
+    with page.expect_response(is_roster) as again:
+        page.get_by_role("link", name="ユーザー管理へ戻る", exact=True).press("Enter")
+    assert again.value.status == 503
+    expect(retry).to_be_visible()
+    search.fill(usernames[-1])
+    with page.expect_response(is_roster) as changed:
+        search.press("Enter")
+    assert changed.value.ok
+    assert parse_qs(urlsplit(changed.value.url).query) == {"prefix": [usernames[-1]]}
+    expect(table.get_by_role("rowheader")).to_have_text([usernames[-1]])
+    expect(search).to_be_focused()
+    expect(link, "[member-new-search-does-not-restore-old-focus]").not_to_be_focused()
+
+    search.fill("matching-no-synthetic-users-")
+    with page.expect_response(is_roster) as empty:
+        search.press("Enter")
+    assert empty.value.ok and empty.value.json()["items"] == []
+    assert parse_qs(urlsplit(empty.value.url).query) == {"prefix": ["matching-no-synthetic-users-"]}
+    expect(
+        page.get_by_role("status").filter(has_text="条件に一致するユーザーはいません。")
+    ).to_be_visible()
+    expect(page.get_by_role("alert")).to_have_count(0)
+    expect(retry).to_have_count(0)
+    expect(table).to_have_count(0)
+
+    search.fill(prefix)
+    with page.expect_response(is_roster):
+        search.press("Enter")
+    expect(table.get_by_role("rowheader")).to_have_text(usernames[:40])
+    expect(link).to_have_count(0)
