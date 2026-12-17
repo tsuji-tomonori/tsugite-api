@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "直近の呼び出しから同じIDの詳細ではなく本人ログ一覧を開く",
+        "packages/frontend/src/web_app/components/dashboard.py",
+        'href="#/" + detail_path(request_id),',
+        'href="#/logs",',
+        "tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request[mobile-dark]",
+        "dashboard-recent-keep-request",
+    ),
+    Mutation(
+        "manual-e2e",
         "狭い画面で時間帯のボタンの幅を24px未満にする",
         "packages/frontend/public/governance.css",
         ".chart-series { min-width: calc(var(--buckets) * 24px + 1px); }",
