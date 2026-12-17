@@ -1,5 +1,6 @@
 /* 利用申請の入力、事前に確認する要約、送信操作を画面幅に合わせて配置する。 */
 .paired-layout.application-layout { grid-template-columns: minmax(0, 1fr); margin-block: var(--section-space); }
+.application-layout > .application-rejection { margin-block: 0; }
 .application-summary dl {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -13,4 +14,12 @@
   .paired-layout.application-layout { grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); }
   .application-summary { grid-column: 2; grid-row: 1 / span 2; }
   .application-actions { grid-column: 1; }
+  .application-layout:has(> .application-rejection) {
+    grid-template-areas: "fields rejection" "fields summary" "actions summary";
+    grid-template-rows: max-content 1fr auto;
+  }
+  .application-layout:has(> .application-rejection) > .application-fields { grid-area: fields; }
+  .application-rejection { grid-area: rejection; }
+  .application-layout:has(> .application-rejection) > .application-summary { grid-area: summary; }
+  .application-layout:has(> .application-rejection) > .application-actions { grid-area: actions; }
 }

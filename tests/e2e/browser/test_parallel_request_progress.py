@@ -59,7 +59,9 @@ def test_applicant_identifies_parallel_review_stages(portal_session: PortalSessi
         summary.press("Space")
         expect(stages.first).to_be_hidden()
 
-    for node, reason in enumerate(("本人の用途を確認", "利用条件を確認", "接続範囲を確認", "最終承認")):
+    reviewer = api.get("/api/me", headers=admin).raise_for_status().json()["subject"]
+    reasons = ("本人の用途を確認", "利用条件を確認", "接続範囲を確認", "最終承認")
+    for node, reason in enumerate(reasons):
         row = (
             api.post(
                 "/api/requests/" + row["id"],
@@ -73,7 +75,11 @@ def test_applicant_identifies_parallel_review_stages(portal_session: PortalSessi
             page.reload()
             expect(current).to_have_text("承認待ち　第2段階　管理者・第3段階　管理者", timeout=30_000)
             summary.press("Enter")
-            expect(stages.nth(0)).to_contain_text("本人の用途を確認")
+            expect(stages.nth(0).get_by_role("rowheader")).to_have_text("1")
+            expect(
+                stages.nth(0).get_by_role("cell").last, "[parallel-decision-actor-stage]"
+            ).to_have_text(reviewer + "　" + reasons[0])
+            expect(stages.nth(3).get_by_role("cell").last).to_have_text("—")
             expect(stages.nth(3)).to_contain_text("未到達")
             summary.press("Space")
     assert row["status"] == "approved"
@@ -82,5 +88,10 @@ def test_applicant_identifies_parallel_review_stages(portal_session: PortalSessi
     expect(current).to_have_count(0)
     summary.press("Enter")
     expect(stages.get_by_text("承認済み", exact=True)).to_have_count(4)
-    expect(stages.nth(3)).to_contain_text("最終承認")
+    for index, reason in enumerate(reasons):
+        stage = stages.nth(index)
+        expect(stage.get_by_role("rowheader")).to_have_text(str(index + 1))
+        expect(stage.get_by_role("cell").last, "[parallel-decision-actor-stage]").to_have_text(
+            reviewer + "　" + reason
+        )
     capture(page, "parallel-progress-completed", "完了後に現在の承認待ちではなく全段階の判断を表示")
