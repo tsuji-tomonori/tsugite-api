@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "利用審査の詳細で目的と承認範囲の見出しを省く",
+        "packages/frontend/src/web_app/components/task_detail.py",
+        'with t.section(classes="box", aria_label="利用目的と承認範囲"):',
+        'with t.section(classes="box"):',
+        "tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope[mobile-light]",
+        "task-review-scope",
+    ),
+    Mutation(
+        "manual-e2e",
         "狭い画面で時間帯のボタンの幅を24px未満にする",
         "packages/frontend/public/governance.css",
         ".chart-series { min-width: calc(var(--buckets) * 24px + 1px); }",
