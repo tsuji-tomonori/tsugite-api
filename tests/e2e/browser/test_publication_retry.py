@@ -42,6 +42,7 @@ def test_retry_publication_check_from_task(portal_session: PortalSession) -> Non
 
     page.route("**" + endpoint, first_check_failed, times=1)
     with page.expect_response(lambda response: response.url.endswith(endpoint)) as failed:
+        page.once("dialog", lambda dialog: dialog.accept())
         approve.press("Enter")
     assert failed.value.status == 502
     expect(detail.get_by_role("alert"), "[publication-retry-failed-check]").to_have_text(alert)
@@ -54,6 +55,7 @@ def test_retry_publication_check_from_task(portal_session: PortalSession) -> Non
     capture(page, "publication-check-failed", "接続確認の失敗と、再試行できる同じ申請・入力内容")
 
     with page.expect_response(lambda response: response.url.endswith(endpoint)) as retried:
+        page.once("dialog", lambda dialog: dialog.accept())
         approve.press("Enter")
     winner = retried.value
     assert winner.ok and winner.request.post_data_json == failed.value.request.post_data_json

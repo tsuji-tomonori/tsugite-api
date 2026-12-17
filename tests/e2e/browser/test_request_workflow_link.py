@@ -60,6 +60,7 @@ def test_manual_request_links_submission_review_and_invocation(portal_session: P
         with reviewer.expect_response(
             lambda res: res.url == decision_url and res.request.method == "POST"
         ) as approved:
+            page.once("dialog", lambda dialog: dialog.accept())
             detail.get_by_role("button", name="この段階を承認", exact=True).click()
         assert approved.value.status == 200
         assert approved.value.request.post_data_json["revision"] == pending["revision"]

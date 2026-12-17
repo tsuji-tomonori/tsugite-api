@@ -70,6 +70,10 @@
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
 
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。
+
 ## 却下した方針
 
 OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。

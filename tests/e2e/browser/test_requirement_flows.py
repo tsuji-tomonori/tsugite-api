@@ -820,8 +820,26 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
         recipient.close()
     detail.get_by_role("button", name="この段階を承認").click()
     expect(detail.get_by_label("判断理由")).to_be_focused()
-    detail.get_by_label("判断理由").fill("仕様と接続先を確認")
-    detail.get_by_role("article").drag_to(detail.locator(".task-drop"), source_position={"x": 7, "y": 7})
+    reason = detail.get_by_label("判断理由")
+    reason.fill("仕様と接続先を確認")
+    approve = detail.get_by_role("button", name="この段階を承認")
+    writes = []
+    page.on("request", lambda request: writes.append(request.url) if request.method == "POST" else None)
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    with page.expect_event("dialog") as cancelled:
+        approve.press("Enter")
+    message = cancelled.value.message
+    assert "公開承認依頼" in message and "仕様と接続先を確認" in message
+    expect(approve).to_be_enabled()
+    expect(approve).to_be_focused()
+    expect(reason).to_have_value("仕様と接続先を確認")
+    assert not writes
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_event("dialog") as confirmed:
+        detail.get_by_role("article").drag_to(
+            detail.locator(".task-drop"), source_position={"x": 7, "y": 7}
+        )
+    assert confirmed.value.message == message
     expect(approval).to_have_count(0)
     done.get_by_role("button", name=re.compile("公開承認依頼")).click()
     expect(detail).to_contain_text("仕様と接続先を確認")
@@ -950,6 +968,7 @@ def test_assign_review_from_board(portal_session: PortalSession) -> None:
     expect(detail).to_contain_text("自分の担当")
     capture(page, "assigned-review", "詳細画面で利用審査の内容と担当者を確認し、判断理由を入力できる")
     detail.get_by_label("判断理由").fill("提供条件を確認")
+    page.once("dialog", lambda dialog: dialog.accept())
     detail.get_by_role("button", name="この段階を承認").click()
     page.get_by_role("region", name="完了", exact=True).get_by_role(
         "button", name=re.compile("利用承認依頼")

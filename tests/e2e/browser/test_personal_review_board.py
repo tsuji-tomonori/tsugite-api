@@ -34,6 +34,8 @@ def finish_review(page: Page, detail: Locator, reason: str, operation: str) -> N
     """現在のタスクで判断を確定し、最新の一覧へ戻る。"""
     if operation == "却下":
         page.once("dialog", lambda confirmation: confirmation.accept(reason))
+    else:
+        page.once("dialog", lambda confirmation: confirmation.accept())
     with page.expect_response(
         lambda reply: reply.request.method == "POST" and "/api/requests/" in reply.url
     ) as response:
