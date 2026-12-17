@@ -1313,7 +1313,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（183項目）
+### ブラウザーE2E（185項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1326,6 +1326,7 @@
 | 同じAPIでも、承認待ちと重ならない所属先・環境だけを選び、その組に申請する。 | — | [test_application_summary_distinguishes_projects](../../../tests/e2e/browser/test_application_summary.py#L128) |
 | 別の環境の同意を流用せず、選んだ環境の回答だけで一件を申請できる。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_consent_is_isolated_by_environment](../../../tests/e2e/browser/test_application_summary.py#L227) |
 | 利用中の個人申請と同じ組だけを送信不可にし、別の対象の一件だけを保存する。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_blocks_only_matching_approved_personal_target](../../../tests/e2e/browser/test_application_summary.py#L343) |
+| 同じ選択で再実行し、403を古い成功表示ではなく現在の失敗として読む。 | — | [test_approved_console_denial_replaces_previous_success](../../../tests/e2e/browser/test_approved_console_denial.py#L26) |
 | 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
 | 承認済み操作の通信から本文を読むまでの時間を、成功と上流失敗の両方で表示する。 | 狭い明色の画面で成功・失敗の計測を確認する<br>狭い暗色の画面で成功・失敗の計測を確認する<br>広い明色の画面で成功・失敗の計測を確認する<br>広い暗色の画面で成功・失敗の計測を確認する | [test_approved_api_measures_response_body](../../../tests/e2e/browser/test_approved_response_time.py#L44) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
@@ -1354,6 +1355,7 @@
 | 承認待ち・利用中・該当なしを見分け、取得失敗では直前の状態を表示しない。 | 狭い暗色の比較表で商品名の下に表示する。<br>広い明色の一覧で行ごとの状態を区別する。 | [test_catalog_distinguishes_current_use](../../../tests/e2e/browser/test_catalog_use_status.py#L35) |
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
+| 同一利用者の別タブでは履歴を共有し、独立したブラウザーコンテキストには持ち越さない。 | — | [test_console_history_stays_in_browser_context](../../../tests/e2e/browser/test_console_history_context.py#L34) |
 | 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L34) |
 | 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L218) |

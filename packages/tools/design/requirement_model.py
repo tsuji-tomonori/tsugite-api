@@ -409,6 +409,11 @@ REQUIREMENTS = (
                         ),
                         r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。復元だけでは送信せず、利用者が明示して再実行したときの結果と新しい実行IDも照合する。直接入力では、保存を選んだときだけクエリと本文を復元し、認証ヘッダーは保存または復元しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_console_history_stays_in_browser_context",),
+                        r"""表示のみ：同じ利用者の共有タブで同じ履歴を開き、独立したブラウザーの保存領域には引き継がず、元の履歴を維持することを合成応答で照合する。""",
+                    ),
                 ),
             ),
         ),
@@ -416,9 +421,11 @@ REQUIREMENTS = (
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
 - 受入テスト `tests/e2e/browser/test_manual_history_opt_in.py::test_manual_history_preserves_only_opted_in_inputs` / `manual-history-false.png` / `manual-history-true.png` / `manual-history-rerun.png`
+- 受入テスト `tests/e2e/browser/test_console_history_context.py::test_console_history_stays_in_browser_context` / `history-origin-context.png` / `history-shared-tab.png` / `history-isolated-context.png` / `history-origin-retained.png`
 
 ### 変更履歴
 
+- 2026-12-17 AC-02 規則変更なし：同じ利用者の共有タブと独立したブラウザーの保存領域で、実行履歴の表示を照合する。
 - 2026-12-17 AC-02 規則変更なし：test_manual_history_preserves_only_opted_in_inputs で、復元後に明示して再実行すると新しい応答が返り、保存した入力だけが送られることを確認する。
 
 - 2026-12-17 AC-02 規則変更なし：URL直接入力で選んだ保存範囲と復元時の送信・認証情報の境界を検証する。
@@ -3119,6 +3126,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_approved_api_measures_response_body",),
                         r"""表示のみ：許可やHTTP応答の判定は変えず、ブラウザーの時計と本文読取の遅延を含む表示を合成応答で検証し、応答がない場合は所要時間を表示しないことを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_approved_console_denial_replaces_previous_success",),
+                        r"""表示のみ：承認済みクライアントで同じ操作を再実行し、合成の拒否を直前の成功とは区別して表示し、本文とリクエストIDが今回の応答に切り替わることを照合する。""",
+                    ),
                 ),
             ),
         ),
@@ -3139,6 +3151,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl`
 - 受入テスト `tests/e2e/browser/test_approved_first_call.py::test_first_approved_call_reads_response_and_trace` / `first-use-prompt.png` / `first-use-response.png`
 - 受入テスト `tests/e2e/browser/test_approved_response_time.py::test_approved_api_measures_response_body` / `response-time-ok.png` / `response-time-upstream-error.png`
+- 受入テスト `tests/e2e/browser/test_approved_console_denial.py::test_approved_console_denial_replaces_previous_success` / `approved-console-denial-before.png` / `approved-console-denial-after.png`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `busy-hourglass.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `response.png` / `curl-copied.png`
@@ -3148,6 +3161,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：承認済みクライアントで直前の成功表示が同じ操作への拒否応答に置き換わることを明暗・2幅で確認する。
 - 2026-12-17 AC-07 呼び出し結果の表示に、ブラウザーから送信して本文を読み取るまでの所要時間を追加する。
 - 2026-12-14 AC-02 規則変更なし：API仕様から実行を引き継ぐ共通の試験に、同じ入力を履歴から復元した場合の再実行と結果の照合を追加する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
