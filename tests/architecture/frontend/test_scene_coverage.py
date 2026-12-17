@@ -3,8 +3,10 @@
 import ast
 import json
 import os
+import re
 import subprocess
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -144,6 +146,36 @@ def check_baseline(routes, login, commit):
     )
 
 
+def check_baseline_images(folder, routes, login):
+    """同じ版の一覧で指定した各画像を、画面ラベルと実バイトに照合する。"""
+    screenshots = []
+    for row in routes["routes"]:
+        route = row["route"]
+        slug = route.replace("/", "-").removesuffix("-")
+        if route.endswith("/"):
+            slug += "-detail"
+        screenshots.append((f"route-{slug}-{row['width']}.png", row))
+    for row in login["states"]:
+        screenshots.append((f"auth-{row['state']}-{row['width']}.png", row))
+    journeys = routes["journeys"]
+    assert Counter((r["role"], r["width"]) for r in journeys) == Counter(
+        (role, width) for role in ("consumer", "admin") for width in (390, 1440)
+    ), "[scene-image-name] 主要業務画像の役割・幅が一致しません"
+    for row in journeys:
+        screenshots.append((f"journey-{row['role']}-{row['width']}.png", row))
+    names = [name for name, _ in screenshots]
+    assert len(names) == len(set(names)), "[scene-image-name] 画像名が重複しています"
+    for name, row in screenshots:
+        assert re.fullmatch(r"[a-z0-9][a-z0-9_-]*\.png", name) and row.get("image") == name, (
+            f"[scene-image-name] {name}: 画面・役割・幅の画像名と一致しません"
+        )
+        path = folder / name
+        assert path.is_file() and not path.is_symlink(), f"[scene-image-missing] {name}"
+        assert sha256(path.read_bytes()).hexdigest() == row.get("image_sha256"), (
+            f"[scene-image-digest] {name}: 基準画像の内容が一致しません"
+        )
+
+
 def gaps(scenes):
     return [
         sum(not scene.case for scene in scenes),
@@ -220,6 +252,7 @@ def write_report(folder):
         for name in ("routes.json", "login.json")
     )
     check_baseline(routes, login, commit)
+    check_baseline_images(baseline, routes, login)
     report = render(index, commit)
     (folder / "ui-scenes.md").write_text(report, encoding="utf-8")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
@@ -290,6 +323,48 @@ def test_scene_baseline_rejects_stale_or_forbidden():
     report = render(scene_index(), "new")
     assert report.count("| 未割当 |") == gaps(SCENES)[0]
     assert report.count("| 合計 | 146 |") == 1
+
+
+def test_scene_baseline_checks_image_identity(tmp_path):
+    """欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。"""
+    import pytest
+
+    def image(name):
+        content = f"合成画像: {name}".encode()
+        (tmp_path / name).write_bytes(content)
+        return {"image": name, "image_sha256": sha256(content).hexdigest()}
+
+    route = {"route": "example/", "width": 390, **image("route-example-detail-390.png")}
+    state = {"state": "new_password", "width": 390, **image("auth-new_password-390.png")}
+    routes = {
+        "routes": [route],
+        "journeys": [
+            {"role": role, "width": width, **image(f"journey-{role}-{width}.png")}
+            for role in ("consumer", "admin")
+            for width in (390, 1440)
+        ],
+    }
+    login = {"states": [state]}
+    check_baseline_images(tmp_path, routes, login)
+
+    expected_path = tmp_path / route["image"]
+    original = expected_path.read_bytes()
+    expected_path.unlink()
+    with pytest.raises(AssertionError, match="scene-image-missing"):
+        check_baseline_images(tmp_path, routes, login)
+    expected_path.write_bytes(b"changed")
+    with pytest.raises(AssertionError, match="scene-image-digest"):
+        check_baseline_images(tmp_path, routes, login)
+    expected_path.write_bytes((tmp_path / state["image"]).read_bytes())
+    with pytest.raises(AssertionError, match="scene-image-digest"):
+        check_baseline_images(tmp_path, routes, login)
+    expected_path.write_bytes(original)
+    bad_route = {**route, "image": "../" + route["image"]}
+    swapped = {**route, **state, "width": route["width"]}
+    for bad in (bad_route, swapped):
+        with pytest.raises(AssertionError, match="scene-image-name"):
+            check_baseline_images(tmp_path, {**routes, "routes": [bad]}, login)
+    check_baseline_images(tmp_path, routes, login)
 
 
 if __name__ == "__main__":
