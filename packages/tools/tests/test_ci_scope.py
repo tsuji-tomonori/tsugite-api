@@ -26,6 +26,15 @@ def test_docs_reuse_complete_report(tmp_path):
     assert not any(value for key, value in plan.items() if key != "reuse_xml")
 
 
+def test_scene_evidence_validator_selects_the_browser_artifacts(tmp_path):
+    """画面証跡を検査する処理の変更は、同じ版のブラウザー試験と画像を選ぶ。"""
+    path = "tests/architecture/frontend/test_scene_coverage.py"
+    plan = ci.select([path], [*SUITES, ci.ARCHITECTURE], tmp_path)
+    assert set(plan["suites"]) == {ci.BROWSER, ci.ARCHITECTURE}
+    assert plan["chromium"] and plan["frontend_build"]
+    assert not plan["full"] and not plan["aws"]
+
+
 def test_requirement_scope_includes_acceptance_suites(tmp_path, monkeypatch):
     """要件の受入層と同時変更を合わせ、参照不明や削除では全検証に戻す。"""
     monkeypatch.chdir(tmp_path)
