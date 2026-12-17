@@ -405,8 +405,9 @@ REQUIREMENTS = (
                             "test_openapi_key_console",
                             "test_personal_history",
                             "test_recent_and_favorite_links",
+                            "test_manual_history_preserves_only_opted_in_inputs",
                         ),
-                        r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。復元だけでは送信せず、利用者が明示して再実行したときの結果と新しい実行IDも照合する。""",
+                        r"""表示のみ：再読込後の入力値と固定状態、利用者を切り替えたときの履歴を照合する。復元だけでは送信せず、利用者が明示して再実行したときの結果と新しい実行IDも照合する。直接入力では、保存を選んだときだけクエリと本文を復元し、認証ヘッダーは保存または復元しない。""",
                     ),
                 ),
             ),
@@ -414,9 +415,11 @@ REQUIREMENTS = (
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png` / `history-rerun-result.png`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
+- 受入テスト `tests/e2e/browser/test_manual_history_opt_in.py::test_manual_history_preserves_only_opted_in_inputs` / `manual-history-false.png` / `manual-history-true.png`
 
 ### 変更履歴
 
+- 2026-12-17 AC-02 規則変更なし：URL直接入力で選んだ保存範囲と復元時の送信・認証情報の境界を検証する。
 - 2026-12-14 AC-02 規則変更なし：履歴から入力を復元しただけでは送信されず、狭幅のキー操作で再実行した結果と新しい実行IDを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 
