@@ -6263,12 +6263,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
+                r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。利用審査の詳細では、申請の利用目的と、承認した場合に利用できる対象（申請者本人のみ、または申請元プロジェクト全員）を判断前に同時に確認できる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_notification_task_board",),
                         r"""表示のみ：既存の承認・回答操作をボードから実行し、保存結果を再読込した列と画面画像で確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_task_review_shows_requested_scope",),
+                        r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。判断を送信せず、元の列・カード・フォーカスに戻ることを照合する。""",
                     ),
                 ),
             ),
@@ -6452,6 +6457,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
+- 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review` / `inbox-publication.png` / `board-publication.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
@@ -6461,6 +6467,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：判断前に利用目的と承認した場合の対象を区別して表示する。審査・認可・確定の規則は変えない。
 
 - 2026-12-17 AC-09 規則変更なし：届いた申請とタスクボードの公開審査が同じ段階・対象・操作の詳細を開くことを確認する。
 

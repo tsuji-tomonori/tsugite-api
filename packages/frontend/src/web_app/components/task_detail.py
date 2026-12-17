@@ -174,7 +174,10 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
             request_status(row)
             request_progress(row)
-            t.p(row["reason"], classes="chat-text")
+            with t.section(classes="box", aria_label="利用目的と承認範囲"):
+                t.p("利用目的　" + row["reason"], classes="chat-text")
+                target = "申請者本人のみ" if row.get("subject") else "申請元プロジェクト全員"
+                t.p("承認した場合の対象　" + target)
             t.small("受付番号 " + key)
         if actionable:
             reason = "reason-" + card_id
