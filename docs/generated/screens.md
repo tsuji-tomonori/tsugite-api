@@ -1361,7 +1361,7 @@
 | REQ-009/AC-04 | `/guide-reference/invoke.html#REQ-009-AC-04`（条件別の試験） | [`test_api_docs_shows_exchange_error_description`](../../tests/e2e/browser/test_exchange_error_guidance.py) |
 | REQ-009/AC-05 | `/guide-reference/invoke.html#REQ-009-AC-05`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-009/AC-06 | `/guide-reference/invoke.html#REQ-009-AC-06`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
-| REQ-009/AC-07 | `/guide-reference/invoke.html#REQ-009-AC-07`（条件別の試験） | [`test_approved_api_measures_response_body`](../../tests/e2e/browser/test_approved_response_time.py) |
+| REQ-009/AC-07 | `/guide-reference/invoke.html#REQ-009-AC-07`（条件別の試験） | [`test_approved_console_denial_replaces_previous_success`](../../tests/e2e/browser/test_approved_console_denial.py)、[`test_approved_api_measures_response_body`](../../tests/e2e/browser/test_approved_response_time.py) |
 | REQ-010/AC-01 | `/guide-reference/keys.html#REQ-010-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
 | REQ-010/AC-02 | `/guide-reference/keys.html#REQ-010-AC-02`（条件別の試験） | [`test_manual_key_warns_before_sending`](../../tests/e2e/browser/test_manual_key_choice.py) |
 | REQ-011/AC-01 | `/guide-reference/credential.html#REQ-011-AC-01`（条件別の試験） | [`test_bearer_validity_timeline`](../../tests/e2e/browser/test_credential_timeline.py)、[`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
@@ -1611,5 +1611,5 @@
 | REQ-106/AC-02 | `/guide-reference/review.html#REQ-106-AC-02`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py) |
 | REQ-106/AC-03 | `/guide-reference/review.html#REQ-106-AC-03`（条件別の試験） | [`test_design_review_flow`](../../tests/e2e/browser/test_review_flow.py)、[`test_provider_previews_unsaved_review`](../../tests/e2e/browser/test_review_flow.py) |
 | REQ-107/AC-01 | `/guide-reference/invoke.html#REQ-107-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
-| REQ-107/AC-02 | `/guide-reference/invoke.html#REQ-107-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_manual_history_preserves_only_opted_in_inputs`](../../tests/e2e/browser/test_manual_history_opt_in.py) |
+| REQ-107/AC-02 | `/guide-reference/invoke.html#REQ-107-AC-02`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_console_history_stays_in_browser_context`](../../tests/e2e/browser/test_console_history_context.py)、[`test_manual_history_preserves_only_opted_in_inputs`](../../tests/e2e/browser/test_manual_history_opt_in.py) |
 | REQ-115/AC-01 | `/guide-reference/publish.html#REQ-115-AC-01`（条件別の試験） | [`test_product_description_round_trip`](../../tests/e2e/browser/test_description.py) |
