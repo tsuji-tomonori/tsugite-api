@@ -45,6 +45,8 @@ FULL = {"full"}
 
 
 def affected(path, suites):
+    if path == "tests/architecture/frontend/test_scene_coverage.py":
+        return {ARCHITECTURE, BROWSER}
     if path in {"tests/e2e/browser/conftest.py", "tests/support/pyodide_trace.py"}:
         return FULL
     for suite in suites:
