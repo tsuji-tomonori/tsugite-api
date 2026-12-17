@@ -18,6 +18,7 @@
 
 > Quint slug.reservedTest — 作成・改名・削除・再登録時の識別名の予約を検査する。
 > 実装検証 test_api_slug_is_unique_and_fixed test_api_slug_openapi_matches_http test_existing_api_keeps_grants_when_named test_user_flow — 識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。
+> 実装検証 test_product_identifier_retry — 提供者が重複した識別名を訂正し、同じ利用者で再ログインして下書きを一度だけ保存することをブラウザーで確認する。
 
 ### 受入テスト
 
@@ -29,12 +30,15 @@
 - 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
+- 受入テスト `tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry` / `duplicate-identifier.png` / `identifier-resumed.png` / `identifier-fixed.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 ## 却下した方針
 
 表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：重複と再ログイン後の訂正・保存を明暗と二つの幅で確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

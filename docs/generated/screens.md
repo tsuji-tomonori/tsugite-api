@@ -1468,7 +1468,7 @@
 | REQ-052/AC-01 | `/guide-reference/edit.html#REQ-052-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
-| REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
+| REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_product_identifier_retry`](../../tests/e2e/browser/test_product_identifier_retry.py) |
 | REQ-055/AC-01 | `/guide-reference/visibility.html#REQ-055-AC-01`（条件別の試験） | [`test_application_consent_is_isolated_by_environment`](../../tests/e2e/browser/test_application_summary.py)、[`test_apply_environment_requirements_before_auto_approval`](../../tests/e2e/browser/test_product_publication.py)、[`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-055/AC-02 | `/guide-reference/visibility.html#REQ-055-AC-02`（条件別の試験） | [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-056/AC-01 | `/guide-reference/audit.html#REQ-056-AC-01`（条件別の試験） | [`test_audit_attribution_and_reason`](../../tests/e2e/browser/test_audit_shortcut.py) |

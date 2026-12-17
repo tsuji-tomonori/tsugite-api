@@ -62,7 +62,7 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
             required=input_rule("api-slug", not bool(item)),
         )
         t.small(
-            "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。設定後は変更できません。"
+            "呼び出しURLに使います。半角小文字の英字で始め、数字とハイフンも使えます。全商品で重複しない名前を指定してください。設定後は変更できません。"
         )
     source = item.get("summary", "")
     preview: DescriptionPreview
