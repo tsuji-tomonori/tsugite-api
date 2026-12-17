@@ -8493,6 +8493,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_duplicate_invitation_keeps_input_until_corrected",),
+                        r"""表示のみ：メールアドレスの重複で拒否されても入力を維持し、メールだけを訂正すると既存利用者を変えず新規1件になることを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_external_directory_pagination",),
                         r"""実装の利用者一覧を開き、次ページの取得で外部名簿に同じトークンを渡すことを確認する。""",
                     ),
@@ -8534,8 +8539,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/remove_member_api_members__subject__delete` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`""",
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
+- 受入テスト `tests/e2e/browser/test_duplicate_member_invitation.py::test_duplicate_invitation_keeps_input_until_corrected` / `duplicate-invitation-error.png` / `corrected-invitation-added.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：招待時に既存のメールアドレスで拒否されたあと、入力を保って訂正できることを合成で確認する。
 
 - 2026-12-17 AC-02 規則変更なし：名簿の二ページ目へ戻る際の競合を一時障害や該当なしと区別し、先頭から読み直すと同じ条件を使って初回ページが表示され、以前の行を選ばないことを狭幅・広幅で確認する。
 
