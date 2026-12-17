@@ -102,7 +102,6 @@ def test_manual_history_preserves_only_opted_in_inputs(
         assert len(outgoing) == (2 if retain else 1), "[manual-history-no-send]"
         capture(page, "manual-history-" + str(retain).lower(), f"クエリと本文を{suffix}場合の復元結果")
 
-
     # 保存を選んだ履歴を復元しただけでは通信しない。本人の実行操作で新しい応答になる。
     send = page.get_by_role("button", name="指定したURLに送信", exact=True)
     with page.expect_response(endpoint + "?marker=retain") as rerun:
