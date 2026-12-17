@@ -4528,7 +4528,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_missing_catalog_row_returns_to_heading",
                             "test_missing_attribute_returns_to_heading",
                         ),
-                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。一覧に元の行がない場合は、戻りリンクでもブラウザーの履歴でも条件を保ち、別の行を選ばず見出しに戻る。""",
+                        r"""表示のみ：番号式とカーソル式の復帰、再取得時の権限と失敗表示、表の寸法を確認する。名簿の競合時は先頭から読み直し、同じ条件と初回ページを表示し、元の行を選ばない。一覧に元の行がない場合は、戻りリンクでもブラウザーの履歴でも条件を保ち、別の行を選ばず見出しに戻る。""",
                     ),
                 ),
             ),
@@ -4544,7 +4544,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_attribute_directory_resume` / `attribute-detail-1440-light.png` / `attribute-return-1440-light.png` / `attribute-detail-1440-dark.png` / `attribute-return-1440-dark.png` / `attribute-detail-390-light.png` / `attribute-return-390-light.png` / `attribute-detail-390-dark.png` / `attribute-return-390-dark.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_project_directory_resume` / `project-detail-1440-light.png` / `project-return-1440-light.png` / `project-detail-1440-dark.png` / `project-return-1440-dark.png` / `project-detail-390-light.png` / `project-return-390-light.png` / `project-detail-390-dark.png` / `project-return-390-dark.png`
-- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png` / `member-restart-conflict.png` / `member-restarted-first.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_cursor_resume` / `cursor-return.png`
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_application_resume` / `application-return.png`
@@ -4577,6 +4577,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-11 規則変更なし：名簿の二ページ目へ戻る際の競合を一時障害や該当なしと区別し、先頭から読み直すと同じ条件を使って初回ページが表示され、以前の行を選ばないことを狭幅・広幅で確認する。
 
 - 2026-12-17 AC-11 規則変更なし：test_audit_list_retries_return で、監査一覧の復帰時に一時障害と成功した検索0件を区別する。再試行では同じページと行へ戻る。
 
@@ -5329,17 +5331,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""公開仕様で取得できるパスとクエリの入力例を、未承認でも型とともに確認できる。下書きや操作対象外の例をこの表示に加えず、ダウンロードした仕様と一致する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_sku_spec_matches_direct_current_version",),
+                        r"""用途検索と共有URLの双方から公開中の同じ商品版を開き、操作行で現行版のSKU入力例と応答スキーマを読む。利用条件や版履歴を開閉しても表示する仕様の版が変わらないことを、幅390px・1440pxの明暗で確かめる。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `operations.png`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_docs_match_openapi_operations`
 - 受入テスト `tests/e2e/browser/test_public_docs_parameter_examples.py::test_public_docs_parameter_examples_before_approval` / `warehouse-stock-public-path-example.png` / `warehouse-stock-public-limit-example.png` / `return-grading-public-path-example.png` / `return-grading-public-limit-example.png`
-- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`""",
+- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`
+- 受入テスト `tests/e2e/browser/test_catalog_sku_version.py::test_catalog_sku_spec_matches_direct_current_version` / `sku-catalog.png` / `sku-direct.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`""",
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-17 AC-01 規則変更なし：用途検索と共有URLで同じ商品の公開中の版を開き、現行のSKU入力例と応答スキーマを読めることを実画面で確認する。
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -8452,7 +8461,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/invite_api_members_post` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/list_members_api_members_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_directory_pagination`
-- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png`　必須条件 `mobile-dark` `desktop-light`
+- 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_retries_return_without_losing_row` / `member-retry-error.png` / `member-retry-returned.png` / `member-restart-conflict.png` / `member-restarted-first.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_member_cursor_return.py::test_member_cursor_restores_row` / `member-cursor-return.png`
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_page_focuses_current_results`
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
@@ -8461,6 +8470,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：名簿の二ページ目へ戻る際の競合を一時障害や該当なしと区別し、先頭から読み直すと同じ条件を使って初回ページが表示され、以前の行を選ばないことを狭幅・広幅で確認する。
 
 - 2026-12-16 AC-02 規則変更なし：詳細から戻るときの一時障害で行を誤選択せず、再取得に成功すれば同じ行に戻り、条件を変えた場合は以前の行を復元しないことを確認する。
 

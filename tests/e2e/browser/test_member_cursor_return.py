@@ -231,3 +231,42 @@ def test_member_cursor_retries_return_without_losing_row(
         search.press("Enter")
     expect(table.get_by_role("rowheader")).to_have_text(usernames[:40])
     expect(link).to_have_count(0)
+
+    # 競合は一時障害と異なり、古いカーソルでは再試行しない。
+    with page.expect_response(is_roster) as next_page:
+        pager.get_by_role("button", name="次へ", exact=True).press("Enter")
+    assert next_page.value.ok and parse_qs(urlsplit(next_page.value.url).query) == expected
+    expect(link).to_be_visible()
+    link.press("Enter")
+    expect(page.get_by_role("heading", name=usernames[-1], exact=True)).to_be_visible()
+
+    def stale_cursor(route: Route) -> None:
+        assert parse_qs(urlsplit(route.request.url).query) == expected
+        route.fulfill(status=409, json={"detail": "合成の名簿競合"})
+
+    page.route("**/api/members?*", stale_cursor, times=1)
+    with page.expect_response(is_roster) as conflict:
+        page.get_by_role("link", name="ユーザー管理へ戻る", exact=True).press("Enter")
+    assert conflict.value.status == 409
+    expect(page.get_by_role("alert")).to_have_text(
+        "一覧の内容が変更されました。検索条件を保って先頭から読み直してください。"
+    )
+    expect(page.get_by_text("条件に一致するユーザーはいません。", exact=True)).to_have_count(0)
+    expect(table).to_have_count(0)
+    expect(retry).to_have_count(0)
+    expect(search).to_have_value(prefix)
+    restart = page.get_by_role("button", name="先頭から読み直す", exact=True)
+    expect(restart).to_be_visible()
+    capture(page, "member-restart-conflict", "名簿の競合を再試行や該当なしと区別して案内")
+
+    with page.expect_response(is_roster) as first_page:
+        restart.press("Enter")
+    assert first_page.value.ok
+    assert parse_qs(urlsplit(first_page.value.url).query) == {"prefix": [prefix]}, (
+        "[member-conflict-restarts-first-page]"
+    )
+    expect(search).to_have_value(prefix)
+    expect(pager.locator('[aria-current="page"]')).to_have_text("1")
+    expect(table.get_by_role("rowheader")).to_have_text(usernames[:40])
+    expect(link).to_have_count(0)
+    capture(page, "member-restarted-first", "同じ検索条件で先頭へ戻り、旧カーソルの行を選ばない")

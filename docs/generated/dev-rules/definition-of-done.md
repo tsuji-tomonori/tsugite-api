@@ -1312,7 +1312,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（176項目）
+### ブラウザーE2E（177項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1348,6 +1348,7 @@
 | 検索と行選択が重なっても、詳細から元の一覧へ戻れる。 | — | [test_queued_search_does_not_retarget_detail](../../../tests/e2e/browser/test_catalog_search_navigation.py#L16) |
 | 公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。 | — | [test_catalog_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L66) |
 | 提供一覧は320pxと390pxで検索・登録・70%以上の結果表を表示し、操作間隔も狭めない。 | — | [test_inventory_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L71) |
+| 用途検索と直URLが同じ現在版・SKU仕様を示し、公開条件や履歴の開閉で変わらない。 | 幅390pxの明色で同じSKU仕様を読む。<br>幅390pxの暗色で同じSKU仕様を読む。<br>通常幅の明色で同じSKU仕様を読む。<br>通常幅の暗色で同じSKU仕様を読む。 | [test_catalog_sku_spec_matches_direct_current_version](../../../tests/e2e/browser/test_catalog_sku_version.py#L46) |
 | 承認待ち・利用中・該当なしを見分け、取得失敗では直前の状態を表示しない。 | 狭い暗色の比較表で商品名の下に表示する。<br>広い明色の一覧で行ごとの状態を区別する。 | [test_catalog_distinguishes_current_use](../../../tests/e2e/browser/test_catalog_use_status.py#L35) |
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
