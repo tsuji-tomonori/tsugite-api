@@ -1413,7 +1413,7 @@
 | REQ-028/AC-01 | `/guide-reference/metrics.html#REQ-028-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（条件別の試験） | [`test_dashboard_recovers_after_metrics_only_failure`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（条件別の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py) |
-| REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の試験） | [`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の試験） | [`test_metrics_bucket_keyboard_keeps_hit_area`](../../tests/e2e/browser/test_metric_bucket_keyboard.py)、[`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-01 | `/guide-reference/status.html#REQ-029-AC-01`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-02 | `/guide-reference/status.html#REQ-029-AC-02`（条件別の試験） | [`test_project_reapplication_requires_fresh_consent`](../../tests/e2e/browser/test_reapply_shortcut.py)、[`test_reapply_shortcut`](../../tests/e2e/browser/test_reapply_shortcut.py)、[`test_stale_reapplication_after_another_session`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-029/AC-03 | `/guide-reference/status.html#REQ-029-AC-03`（条件別の試験） | [`test_withdraw_confirmation_distinguishes_target`](../../tests/e2e/browser/test_withdraw_request_target.py) |
