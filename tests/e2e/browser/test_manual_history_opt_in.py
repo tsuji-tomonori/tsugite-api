@@ -56,7 +56,10 @@ def test_manual_history_preserves_only_opted_in_inputs(
     def respond(route: Route) -> None:
         sent = route.request
         outgoing.append((sent.url, sent.all_headers().get("authorization"), sent.method, sent.post_data))
-        route.fulfill(status=202, body="合成履歴の応答")
+        if len(outgoing) == 3:
+            route.fulfill(status=207, body="合成の再実行で受け取った新しい本文")
+        else:
+            route.fulfill(status=202, body="合成履歴の応答")
 
     page.route(endpoint + "?*", respond)
     for retain in (False, True):
@@ -98,3 +101,19 @@ def test_manual_history_preserves_only_opted_in_inputs(
         expect(page.locator("#manual-headers")).to_have_value("")
         assert len(outgoing) == (2 if retain else 1), "[manual-history-no-send]"
         capture(page, "manual-history-" + str(retain).lower(), f"クエリと本文を{suffix}場合の復元結果")
+
+    # 保存を選んだ履歴を復元しただけでは通信しない。本人の実行操作で新しい応答になる。
+    send = page.get_by_role("button", name="指定したURLに送信", exact=True)
+    with page.expect_response(endpoint + "?marker=retain") as rerun:
+        send.press("Enter")
+    assert rerun.value.status == 207
+    result = page.locator("#manual-response")
+    expect(result, "[manual-history-rerun-fresh]").to_contain_text("HTTP 207")
+    expect(result, "[manual-history-rerun-fresh]").to_contain_text("合成の再実行で受け取った新しい本文")
+    expect(result).not_to_contain_text("HTTP 202")
+    assert outgoing == [
+        (endpoint + "?marker=omit", auth_value, "POST", '{"marker":"omit"}'),
+        (endpoint + "?marker=retain", auth_value, "POST", '{"marker":"retain"}'),
+        (endpoint + "?marker=retain", None, "POST", '{"marker":"retain"}'),
+    ], "[manual-history-rerun-one-no-original-auth]"
+    capture(page, "manual-history-rerun", "明示した再実行で新しいHTTPステータスと本文を確認")

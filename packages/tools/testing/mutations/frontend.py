@@ -345,7 +345,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/manual_request.py",
         "output.textContent = str(exc)",
         'output.textContent = "入力を確認してください" if "手入力した認証" in str(exc) else str(exc)',
-        "tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending",
+        "tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending[mobile-light]",
         "manual-shows-duplicate-header-warning",
     ),
     Mutation(

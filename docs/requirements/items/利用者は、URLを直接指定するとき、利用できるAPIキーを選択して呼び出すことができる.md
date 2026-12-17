@@ -29,7 +29,7 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_legacy_key_uses_id`
-- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`
+- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url-key.png`
 
 ## 却下した方針
@@ -37,6 +37,8 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 任意の外部URLへのポータル認証情報の送信。
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：test_manual_key_warns_before_sending で、未選択と送信前の案内、修正後の成功を幅390px・通常幅の明暗両方で照合する。
 
 - 2026-12-14 AC-02 規則変更なし：共通のブラウザー試験で履歴から再実行した後、URL直接入力へ切り替えたときに送信せず、キーと応答を引き続き区別する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。

@@ -415,9 +415,11 @@ REQUIREMENTS = (
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png` / `history-rerun-result.png`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
-- 受入テスト `tests/e2e/browser/test_manual_history_opt_in.py::test_manual_history_preserves_only_opted_in_inputs` / `manual-history-false.png` / `manual-history-true.png`
+- 受入テスト `tests/e2e/browser/test_manual_history_opt_in.py::test_manual_history_preserves_only_opted_in_inputs` / `manual-history-false.png` / `manual-history-true.png` / `manual-history-rerun.png`
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：test_manual_history_preserves_only_opted_in_inputs で、復元後に明示して再実行すると新しい応答が返り、保存した入力だけが送られることを確認する。
 
 - 2026-12-17 AC-02 規則変更なし：URL直接入力で選んだ保存範囲と復元時の送信・認証情報の境界を検証する。
 - 2026-12-14 AC-02 規則変更なし：履歴から入力を復元しただけでは送信されず、狭幅のキー操作で再実行した結果と新しい実行IDを照合する。
@@ -3219,11 +3221,13 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_checks_destination_before_exchange`
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_legacy_key_uses_id`
-- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`
+- 受入テスト `tests/e2e/browser/test_manual_key_choice.py::test_manual_key_warns_before_sending` / `manual-key-url-warning.png` / `manual-key-header-warning.png` / `manual-key-corrected-response.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `console-url-key.png`""",
         rejected=r"""任意の外部URLへのポータル認証情報の送信。
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：test_manual_key_warns_before_sending で、未選択と送信前の案内、修正後の成功を幅390px・通常幅の明暗両方で照合する。
 
 - 2026-12-14 AC-02 規則変更なし：共通のブラウザー試験で履歴から再実行した後、URL直接入力へ切り替えたときに送信せず、キーと応答を引き続き区別する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
