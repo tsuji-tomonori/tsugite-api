@@ -3339,17 +3339,24 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_access_log_detail_and_support", "test_access_log_detail"),
+                        (
+                            "test_access_log_detail_and_support",
+                            "test_access_log_detail",
+                            "test_admin_pages_only_personal_logs",
+                        ),
                         r"""ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_admin_pages_only_personal_logs` / `personal-log-second-page-error.png` / `personal-log-inquiry.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`""",
         rejected=r"""利用者が問い合わせのたびにリクエストIDを転記する方式は、取り違えが起きるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：管理者で本人アクセスログを開き、20件の次ページにあるエラーの時刻・IDを確認し、同じIDで問い合わせを開く。
 
 - 2026-12-15 AC-01 規則変更なし：共有試験 test_access_log_detail_and_support で、詳細を開く前に390px幅で一覧を横に往復し、リクエストIDと見出しの対応や行順が変わらないことを確認する。詳細から問い合わせへのIDの引き継ぎは従来どおり検証する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -6228,17 +6235,24 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_access_log_scopes", "test_access_log_detail_and_support"),
+                        (
+                            "test_access_log_scopes",
+                            "test_access_log_detail_and_support",
+                            "test_admin_pages_only_personal_logs",
+                        ),
                         r"""本人スコープが一覧・詳細・ダウンロードすべてに効くことを確認する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_admin_pages_only_personal_logs` / `personal-log-first-page.png`
+- 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：管理者で本人アクセスログを開き、20件の次ページにあるエラーの時刻・IDを確認し、同じIDで問い合わせを開く。
 
 - 2026-12-15 AC-01 規則変更なし：共有試験 test_access_log_detail_and_support で、本人のアクセスログを390px幅で横に移動しても、ページ全体は横に動かず、各列と本人のリクエストIDが対応することを確認する。閲覧範囲やダウンロードの条件は変更しない。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
