@@ -48,6 +48,7 @@
 承認済み操作の実行結果では、実際の送信開始から応答本文の読み取り完了までの所要時間をブラウザーで計測して表示する。認証情報の取得は計測に含めない。成功とHTTPの失敗は区別し、応答がない場合に所要時間を作らない。
 
 > 実装検証 test_approved_api_measures_response_body — 表示のみ：許可やHTTP応答の判定は変えず、ブラウザーの時計と本文読取の遅延を含む表示を合成応答で検証し、応答がない場合は所要時間を表示しないことを照合する。
+> 実装検証 test_approved_console_denial_replaces_previous_success — 表示のみ：承認済みクライアントで同じ操作を再実行し、合成の拒否を直前の成功とは区別して表示し、本文とリクエストIDが今回の応答に切り替わることを照合する。
 
 ### 受入テスト
 
@@ -68,6 +69,7 @@
 - 受入テスト `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl`
 - 受入テスト `tests/e2e/browser/test_approved_first_call.py::test_first_approved_call_reads_response_and_trace` / `first-use-prompt.png` / `first-use-response.png`
 - 受入テスト `tests/e2e/browser/test_approved_response_time.py::test_approved_api_measures_response_body` / `response-time-ok.png` / `response-time-upstream-error.png`
+- 受入テスト `tests/e2e/browser/test_approved_console_denial.py::test_approved_console_denial_replaces_previous_success` / `approved-console-denial-before.png` / `approved-console-denial-after.png`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `busy-hourglass.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `response.png` / `curl-copied.png`
@@ -80,6 +82,7 @@
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：承認済みクライアントで直前の成功表示が同じ操作への拒否応答に置き換わることを明暗・2幅で確認する。
 - 2026-12-17 AC-07 呼び出し結果の表示に、ブラウザーから送信して本文を読み取るまでの所要時間を追加する。
 - 2026-12-14 AC-02 規則変更なし：API仕様から実行を引き継ぐ共通の試験に、同じ入力を履歴から復元した場合の再実行と結果の照合を追加する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
