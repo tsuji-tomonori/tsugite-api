@@ -549,8 +549,8 @@ def try_operation(
             out.className = "code " + ("http-success" if success else "http-failure")
             out.textContent = (
                 f"{'成功' if success else '失敗'}　HTTP {result.status}\n"
-                f"所要時間（ブラウザー計測）　{elapsed_ms:.1f} ms\n"
-                f"リクエストID　{trace}\n{response}"
+                f"所要時間（ブラウザー計測）　{elapsed_ms:.1f} ms"
+                f"\nリクエストID　{trace}\n{response}"
             )
         except Exception as exc:
             client.report(
