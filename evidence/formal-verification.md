@@ -1,6 +1,6 @@
 # 形式検証の実行・検出力
 
-対象コミット　`ef8d1f7a7e0b3ad0cdaeb5493e31d9db9a2ee7e1`
+対象コミット　`aea0aefeda8b363a0bd3ec106b1010f8b0016ae1`
 
 ## 判定
 
