@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`1ff1e6872fb65ceef8a9a1d85c7170c1f9e59273`
+検証コミット　`8b83af82fe2b1b9116192312bc440d8db459e03b`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -754,6 +754,7 @@
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_checks_image_identity` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_missing_target_never_reuses_previous_coordinates` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text` → 合格 1 件
