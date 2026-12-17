@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from actions.logs import detail_path
 from content.access_log_display import local_time
 from puepy import t
 from routing.portal_navigation import go, load
@@ -46,7 +47,15 @@ def dashboard_view() -> None:
             for row in (logs or [])[:4]:
                 with t.div(classes="recent-call"):
                     t.strong(str(row["status"]))
-                    t.span(row["method"] + " " + (row["operation"] or "操作未確定"))
+                    operation = row["method"] + " " + (row["operation"] or "操作未確定")
+                    if request_id := row.get("request_id"):
+                        t.a(
+                            operation + " の詳細",
+                            href="#/" + detail_path(request_id),
+                            aria_label=f"{operation} の詳細（リクエストID {request_id}）",
+                        )
+                    else:
+                        t.span(operation)
                     t.small(local_time(row["at"]), title=row["at"])
             if logs is None:
                 t.p("最近の呼び出しを取得できませんでした。")

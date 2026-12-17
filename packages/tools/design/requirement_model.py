@@ -5056,8 +5056,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_dashboard_recovers_from_metrics_failure",
                             "test_dashboard_recovers_after_metrics_only_failure",
+                            "test_dashboard_recent_opens_same_request",
                         ),
-                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。""",
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。""",
                     ),
                 ),
             ),
@@ -5111,6 +5112,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `metrics.png`
 - 受入テスト `packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure` / `dashboard-metrics-unavailable.png` / `dashboard-metrics-recovered.png`
+- 受入テスト `tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request` / `dashboard-recent-request.png` / `dashboard-recent-inquiry.png`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5122,6 +5124,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
 
 - 2026-12-17 AC-04 規則変更なし：時間帯ボタンの幅とキーボードでの絞り込みを画面で検証する。
 
