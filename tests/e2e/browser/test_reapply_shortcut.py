@@ -56,6 +56,16 @@ def test_reapply_shortcut(portal_session: PortalSession, width: int) -> None:
         expect(purpose).to_have_value("初回の目的")
         expect(purpose).to_be_in_viewport(ratio=0.8)
         expect(rejection, "[reapply-reason-in-view]").to_be_in_viewport(ratio=0.8)
+        form_box = page.locator(".application-fields").bounding_box()
+        reason_box = rejection.bounding_box()
+        assert form_box and reason_box
+        if width == 1440:
+            assert (
+                form_box["x"] + form_box["width"] <= reason_box["x"]
+                and form_box["y"] <= reason_box["y"] < form_box["y"] + form_box["height"]
+            ), "[reapply-reason-side]"
+        else:
+            assert reason_box["y"] + reason_box["height"] <= form_box["y"], "[reapply-reason-above]"
         assert rejection.evaluate("""el => {
             const range = document.createRange();
             range.selectNodeContents(el);

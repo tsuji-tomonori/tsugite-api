@@ -38,11 +38,6 @@ def application_page() -> None:
     if previous == {}:
         t.p("申請状態または利用条件が変わったため、この申請を再開できません。")
         return
-    if previous:
-        t.p(
-            "前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし"),
-            classes="decision",
-        )
     application_panel(
         a, ctx["me"], ctx.get("application_env", ""), previous, ctx["rights"], show_summary=True
     )
@@ -85,8 +80,15 @@ def application_panel(
     previous = previous or {}
     projects = [p for p in me["projects"] if p != me["personal_project"]]
 
+    rejection = (
+        "前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし")
+        if show_summary and previous
+        else ""
+    )
     active = active_applications(a, rights or [], me["subject"])
     if not any(target not in active for target in application_targets(a, me)):
+        if rejection:
+            t.p(rejection, classes="decision")
         t.p("申請できる対象はありません。")
         for existing_status in sorted(set(active.values())):
             t.span(LABEL[existing_status], classes="pill " + existing_status)
@@ -138,6 +140,8 @@ def application_panel(
         classes="paired-layout application-layout" if show_summary else "box",
         on_change=selection_changed,
     ):
+        if rejection:
+            t.p(rejection, classes="decision application-rejection")
         with t.div(classes="box application-fields") if show_summary else nullcontext():
             field(
                 "利用プロジェクト",
