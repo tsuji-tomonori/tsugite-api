@@ -316,7 +316,7 @@
 
 - メニュー　利用状況
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L14)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L15)
 - 初期読込　[件数・時系列・直近ログを並行して取得する。](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L13)
 
 **入力・API応答から表示まで**
@@ -324,11 +324,11 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L202) | `access_id` | 表示先未特定 |
-| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L31) |
+| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L32) |
 | この経路で代入未特定 | `home_metrics` | [components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L213) |
 | `0` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L203) | `log_offset` | 表示先未特定 |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| この経路で代入未特定 | `recent_logs` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L48) |
+| この経路で代入未特定 | `recent_logs` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L49) |
 | `応答 apis.activity.dashboard()、応答 apis.activity.hourly_metrics()、応答 apis.activity.recent_logs()` [代入](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L23) | `〈動的キー〉` | 表示先未特定 |
 
 <a name="screen-keys"></a>
@@ -1411,7 +1411,7 @@
 | REQ-027/AC-13 | `/guide-reference/invoke.html#REQ-027-AC-13`（条件別の試験） | [`test_approved_scope_choices_follow_person_and_operation`](../../tests/e2e/browser/test_approved_scope_choices.py) |
 | REQ-027/AC-14 | `/guide-reference/invoke.html#REQ-027-AC-14`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-028/AC-01 | `/guide-reference/metrics.html#REQ-028-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（条件別の試験） | [`test_dashboard_recovers_after_metrics_only_failure`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-028/AC-02 | `/guide-reference/metrics.html#REQ-028-AC-02`（条件別の試験） | [`test_dashboard_recent_opens_same_request`](../../tests/e2e/browser/test_dashboard_recent_request.py)、[`test_dashboard_recovers_after_metrics_only_failure`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（条件別の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py) |
 | REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の試験） | [`test_metrics_bucket_keyboard_keeps_hit_area`](../../tests/e2e/browser/test_metric_bucket_keyboard.py)、[`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-01 | `/guide-reference/status.html#REQ-029-AC-01`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |

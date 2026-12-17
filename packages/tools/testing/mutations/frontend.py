@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "直近の呼び出しから同じIDの詳細ではなく本人ログ一覧を開く",
+        "packages/frontend/src/web_app/components/dashboard.py",
+        'href="#/" + detail_path(request_id),',
+        'href="#/logs",',
+        "tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request[mobile-dark]",
+        "dashboard-recent-keep-request",
+    ),
+    Mutation(
+        "manual-e2e",
         "利用審査の詳細で目的と承認範囲の見出しを省く",
         "packages/frontend/src/web_app/components/task_detail.py",
         'with t.section(classes="box", aria_label="利用目的と承認範囲"):',
