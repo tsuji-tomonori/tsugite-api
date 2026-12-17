@@ -1509,6 +1509,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、ブラウザーの所要時間を表示する REQ-009 AC-07 を含め、98要件・274受入条件を照合する。
+
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧と既存商品詳細の一対を扱う REQ-040 AC-06 を含む98要件・273受入条件と二つの実装検証先を照合する。
 
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-056 AC-05 の監査履歴の再試行を含む四つの検証先の完全一致を確認する。要件と受入条件の総数は変えない。
@@ -2240,6 +2242,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、新しい所要時間の表示を実装適合性に加え、有限モデル91条件と実装適合性183条件を照合する。
 
 - 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-040 AC-06 の提供一覧と既存商品詳細を加え、有限モデル91条件と実装適合性182条件を照合する。
 
@@ -3104,6 +3108,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""承認済み操作の実行結果では、実際の送信開始から応答本文の読み取り完了までの所要時間をブラウザーで計測して表示する。認証情報の取得は計測に含めない。成功とHTTPの失敗は区別し、応答がない場合に所要時間を作らない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_approved_api_measures_response_body",),
+                        r"""表示のみ：許可やHTTP応答の判定は変えず、ブラウザーの時計と本文読取の遅延を含む表示を合成応答で検証し、応答がない場合は所要時間を表示しないことを照合する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_product_views.py::test_mock_responses_require_publication`
 - 受入テスト `packages/backend/tests/test_product_sdk.py::test_generated_product_client`
@@ -3121,6 +3136,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `packages/frontend/tests/test_required_product_trial.py::test_api_docs_runs_and_copies_curl`
 - 受入テスト `tests/e2e/browser/test_approved_first_call.py::test_first_approved_call_reads_response_and_trace` / `first-use-prompt.png` / `first-use-response.png`
+- 受入テスト `tests/e2e/browser/test_approved_response_time.py::test_approved_api_measures_response_body` / `response-time-ok.png` / `response-time-upstream-error.png`
 
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `busy-hourglass.png`
 - 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `response.png` / `curl-copied.png`
@@ -3130,6 +3146,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 呼び出し結果の表示に、ブラウザーから送信して本文を読み取るまでの所要時間を追加する。
 - 2026-12-14 AC-02 規則変更なし：API仕様から実行を引き継ぐ共通の試験に、同じ入力を履歴から復元した場合の再実行と結果の照合を追加する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 

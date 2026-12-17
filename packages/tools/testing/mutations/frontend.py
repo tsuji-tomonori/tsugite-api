@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "approved-response-time",
+        "承認済み操作の所要時間を測らず固定値を表示する",
+        "packages/frontend/src/web_app/components/api_docs.py",
+        "elapsed_ms = (perf_counter() - started) * 1000",
+        "elapsed_ms = 0.0",
+        "tests/e2e/browser/test_approved_response_time.py::test_approved_api_measures_response_body[mobile-light]",
+        "approved-api-measures-response-body",
+    ),
+    Mutation(
         "traffic-clear-confirmation",
         "共有送信枠の解除を取り消しても設定を更新する",
         "packages/frontend/src/web_app/components/traffic_limits.py",

@@ -7,6 +7,7 @@ import json
 import re
 import shlex
 from collections.abc import Awaitable, Callable, Sequence
+from time import perf_counter
 from typing import Any
 from urllib.parse import quote, unquote, urlencode
 
@@ -517,6 +518,7 @@ def try_operation(
                     "body": opts.get("body", ""),
                     "media": headers.get("Content-Type", ""),
                 }
+            started = perf_counter()
             result = await fetch(url, **opts)
             remember(
                 {
@@ -534,6 +536,7 @@ def try_operation(
                 audit.dataset.trace = trace
                 audit.hidden = False
             response = await result.string()
+            elapsed_ms = (perf_counter() - started) * 1000
             if len(response) <= 12000:
                 raw_response = response
                 try:
@@ -544,7 +547,11 @@ def try_operation(
                 response = response[:12000] + "\n（先頭12,000文字まで表示）"
             success = 200 <= result.status < 300
             out.className = "code " + ("http-success" if success else "http-failure")
-            out.textContent = f"{'成功' if success else '失敗'}　HTTP {result.status}\nリクエストID　{trace}\n{response}"
+            out.textContent = (
+                f"{'成功' if success else '失敗'}　HTTP {result.status}\n"
+                f"所要時間（ブラウザー計測）　{elapsed_ms:.1f} ms"
+                f"\nリクエストID　{trace}\n{response}"
+            )
         except Exception as exc:
             client.report(
                 exc,
