@@ -1,9 +1,10 @@
 """タスクボードが本人の最終判断を途中段階・自動承認と区別することを確かめる。"""
 
 import re
+from collections.abc import Callable
 
 from httpx import Client
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
@@ -26,6 +27,11 @@ def decide_review(page: Page, name: str, reason: str, operation: str) -> None:
     detail = page.get_by_role("region", name="タスク詳細")
     expect(detail.get_by_role("heading", name=name, exact=True)).to_be_visible()
     detail.get_by_label("判断理由").fill(reason)
+    finish_review(page, detail, reason, operation)
+
+
+def finish_review(page: Page, detail: Locator, reason: str, operation: str) -> None:
+    """現在のタスクで判断を確定し、最新の一覧へ戻る。"""
     if operation == "却下":
         page.once("dialog", lambda confirmation: confirmation.accept(reason))
     with page.expect_response(
@@ -37,6 +43,56 @@ def decide_review(page: Page, name: str, reason: str, operation: str) -> None:
     expect(detail).to_have_count(0)
 
 
+def cancel_rejection(
+    page: Page,
+    capture: Callable[[Page | Locator, str, str], None],
+    pending: Callable[[], bool],
+) -> None:
+    """却下を中止しても同じ詳細にとどまり、入力とフォーカスを保って送信しない。"""
+    name, reason = "拠点別在庫", "対象の申請先が異なる"
+    page.get_by_role("region", name="要対応", exact=True).get_by_role(
+        "button", name=re.compile("利用承認依頼.*" + name)
+    ).click()
+    detail = page.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_role("heading", name=name, exact=True)).to_be_visible()
+    location = page.url
+    expect(page).to_have_url(re.compile(r"/#/tasks/REV-"))
+    field = detail.get_by_label("判断理由")
+    reject = detail.get_by_role("button", name="却下", exact=True)
+    mode = page.get_by_label("表示モード")
+    old_mode, old_viewport = mode.input_value(), page.viewport_size
+    assert old_viewport is not None
+    submits: list[str] = []
+
+    def observed(request: Request) -> None:
+        if request.method == "POST" and "/api/requests/" in request.url:
+            submits.append(request.url)
+
+    page.on("request", observed)
+    for width, theme in ((390, "dark"), (1440, "light")):
+        page.set_viewport_size({"width": width, "height": 844})
+        mode.select_option(theme)
+        expect(page.locator("html")).to_have_attribute("data-mode", theme)
+        field.fill(reason)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        with page.expect_event("dialog") as result:
+            reject.press("Enter")
+        assert name in result.value.message and "却下" in result.value.message
+        expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        expect(page).to_have_url(location)
+        expect(field).to_have_value(reason)
+        expect(reject).to_be_focused()
+        assert not submits and pending(), "[task-reject-cancel-no-write]"
+        capture(page, f"review-reject-cancel-{width}", "却下の取消後も判断理由と審査中の詳細を保持")
+    page.remove_listener("request", observed)
+    page.set_viewport_size(old_viewport)
+    mode.select_option(old_mode)
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(page).to_have_url(location)
+    expect(field).to_have_value(reason)
+    finish_review(page, detail, reason, "却下")
+
+
 def test_personal_review_board(portal_session: PortalSession) -> None:
     """中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。"""
     api, admin_page, capture = portal_session
@@ -46,6 +102,7 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
         ("拠点別在庫", "site-stock", {"route": "custom", "steps": ["provider"]}),
         ("公開在庫", "public-stock", {"route": "auto"}),
     )
+    application_ids: dict[str, str] = {}
     for name, slug, offer in records:
         url, _ = publish(api, owner, {**FORM, "name": name, "slug": slug, "offers": {"sandbox": offer}})
         result = api.post(
@@ -54,6 +111,7 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
             json={"environment": "sandbox", "project": "finance", "reason": "棚卸のため"},
         ).raise_for_status()
         assert result.json()["status"] == ("approved" if offer["route"] == "auto" else "pending")
+        application_ids[name] = result.json()["id"]
 
     open_review_board(api, admin_page, "管理者")
     decide_review(admin_page, "期間別在庫", "申請先を確認した", "この段階を承認")
@@ -71,7 +129,14 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
     try:
         open_review_board(api, provider, "提供チーム")
         decide_review(provider, "期間別在庫", "利用目的を確認した", "この段階を承認")
-        decide_review(provider, "拠点別在庫", "対象の申請先が異なる", "却下")
+
+        def site_request_is_pending() -> bool:
+            rows = api.get("/api/requests", headers=user).raise_for_status().json()
+            return any(
+                row["id"] == application_ids["拠点別在庫"] and row["status"] == "pending" for row in rows
+            )
+
+        cancel_rejection(provider, capture, site_request_is_pending)
         finished = provider.get_by_role("region", name="完了", exact=True)
         expect(finished.get_by_role("button"), "[review-board-personal-finals]").to_have_count(2)
         approved = finished.get_by_role("button", name=re.compile("期間別在庫.*承認"))
