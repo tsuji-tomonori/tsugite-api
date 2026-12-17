@@ -5,6 +5,24 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "狭い画面で時間帯のボタンの幅を24px未満にする",
+        "packages/frontend/public/governance.css",
+        ".chart-series { min-width: calc(var(--buckets) * 24px + 1px); }",
+        ".chart-series { min-width: calc(var(--buckets) * 12px + 1px); }",
+        "tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area[mobile-dark]",
+        "metric-bucket-hit-width",
+    ),
+    Mutation(
+        "manual-e2e",
+        "グラフで選んだ時間帯ではなく最初の時間帯のログを開く",
+        "packages/frontend/src/web_app/components/activity_filters.py",
+        'on_click=action(inspect_bucket, p["at"], minutes, period),',
+        'on_click=action(inspect_bucket, pts[0]["at"], minutes, period),',
+        "tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area[mobile-dark]",
+        "metric-bucket-log-window",
+    ),
+    Mutation(
+        "manual-e2e",
         "届いた申請の公開審査リンクから元の申請が分からない",
         "packages/frontend/src/web_app/components/requests.py",
         'href=task_path("REV-" + stage["task_id"], "publication/" + asset["id"]),',

@@ -5069,8 +5069,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_metrics_investigation",
                             "test_zero_error_window_is_not_idle",
                             "test_metrics_open_latest_matching_log_window",
+                            "test_metrics_bucket_keyboard_keeps_hit_area",
                         ),
-                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内、呼び出しなしとエラー0件の区別を確認する。""",
+                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内、呼び出しなしとエラー0件の区別を確認する。幅390pxと通常幅の明暗で、グラフの全時間帯の操作領域が幅24px以上あり、キーボードで選んだ時間帯のUTC範囲をログへ引き継ぐことを確認する。""",
                     ),
                 ),
             ),
@@ -5078,6 +5079,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
+- 受入テスト `tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area` / `metrics-keyboard-bucket.png` / `metrics-keyboard-logs.png`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5102,6 +5104,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-04 規則変更なし：時間帯ボタンの幅とキーボードでの絞り込みを画面で検証する。
 
 - 2026-12-15 AC-04 規則変更なし：調査先と集計値は変えず、同じ期間に混在する呼び出しなしとエラー0件を棒・読み上げ・表で区別する。
 
