@@ -8494,7 +8494,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_duplicate_invitation_keeps_input_until_corrected",),
-                        r"""表示のみ：メールアドレスの重複で拒否されても入力を維持し、メールだけを訂正すると既存利用者を変えず新規1件になることを確認する。""",
+                        r"""メールアドレスの重複で拒否されても入力を維持し、メールだけを訂正すると既存利用者を変えず新規1件になることを確認する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -8537,9 +8537,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_list_return.py::test_member_page_focuses_current_results`
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/remove_member_api_members__subject__delete` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
-- 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`""",
+- 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
+- 受入テスト `tests/e2e/browser/test_duplicate_member_invitation.py::test_duplicate_invitation_keeps_input_until_corrected` / `duplicate-invitation-error.png` / `corrected-invitation-added.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`""",
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
-- 受入テスト `tests/e2e/browser/test_duplicate_member_invitation.py::test_duplicate_invitation_keeps_input_until_corrected` / `duplicate-invitation-error.png` / `corrected-invitation-added.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
 

@@ -398,7 +398,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（208項目）
+### アーキテクチャ（209項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -574,9 +574,10 @@
 | 保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。 | — | [test_listing_required_fields_match_save_contract](../../../tests/architecture/frontend/test_input_labels.py#L200) |
 | 編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。 | — | [test_edit_routes_have_rendered_cases](../../../tests/architecture/frontend/test_input_labels.py#L215) |
 | 起動画面が読む静的資材を照合し、参照のないファイルと参照先の欠落を検出する。 | — | [test_public_files_match_portal_references](../../../tests/architecture/frontend/test_public_assets.py#L25) |
-| 業務デモにある全場面を登録画面・要件原本・実在する試験と照合する。 | — | [test_scene_inventory](../../../tests/architecture/frontend/test_scene_coverage.py#L98) |
-| 狭幅の未実行・重複・スキップ・失敗を通常幅の成功で補えない。 | — | [test_scene_results_require_all_variants](../../../tests/architecture/frontend/test_scene_coverage.py#L230) |
-| 古い認証前証跡と許可外の画面への到達を検出し、未割当を成功として表示しない。 | — | [test_scene_baseline_rejects_stale_or_forbidden](../../../tests/architecture/frontend/test_scene_coverage.py#L259) |
+| 業務デモにある全場面を登録画面・要件原本・実在する試験と照合する。 | — | [test_scene_inventory](../../../tests/architecture/frontend/test_scene_coverage.py#L100) |
+| 狭幅の未実行・重複・スキップ・失敗を通常幅の成功で補えない。 | — | [test_scene_results_require_all_variants](../../../tests/architecture/frontend/test_scene_coverage.py#L263) |
+| 古い認証前証跡と許可外の画面への到達を検出し、未割当を成功として表示しない。 | — | [test_scene_baseline_rejects_stale_or_forbidden](../../../tests/architecture/frontend/test_scene_coverage.py#L292) |
+| 欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。 | — | [test_scene_baseline_checks_image_identity](../../../tests/architecture/frontend/test_scene_coverage.py#L328) |
 | 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/architecture/frontend/test_ui_baseline_registry.py#L17) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
@@ -1503,7 +1504,7 @@
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 
-### 開発ツール（333項目）
+### 開発ツール（334項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1552,31 +1553,32 @@
 | GitHubの特定APT障害だけを一度再試行し、永続する失敗は終了コードに残す。 | 初回で導入できれば余分な再試行をしない。<br>APT配布元のHTTP 403を検出し、同じ引数で再試行する。<br>二度目も失敗した場合は二度目の終了コードを返す。<br>無関係の依存不足は最初のエラーを返す。<br>GitHub Actions以外では同じエラーでも再試行しない。<br>索引ではない配布物のHTTP 403は再試行しない。<br>他の配布先のHTTP 403ではインストールをやり直さない。 | [test_chromium_install_retries_only_hosted_apt_fetch_failure](../../../packages/tools/tests/test_ci_chromium_install.py#L92) |
 | PR・main・配備後確認のブラウザー準備が同じシステム依存導入手順を使う。 | — | [test_all_hosted_chromium_system_dependency_installs_use_the_retry_wrapper](../../../packages/tools/tests/test_ci_chromium_install.py#L131) |
 | 説明文のみの変更は既存の全体カバレッジを引き継ぎ、実行環境の準備を省ける。 | — | [test_docs_reuse_complete_report](../../../packages/tools/tests/test_ci_scope.py#L21) |
-| 要件の受入層と同時変更を合わせ、参照不明や削除では全検証に戻す。 | — | [test_requirement_scope_includes_acceptance_suites](../../../packages/tools/tests/test_ci_scope.py#L29) |
-| 単体テストの変更は該当層に絞り、複数層の変更は両方を選ぶ。 | — | [test_component_tests_and_mixed_changes](../../../packages/tools/tests/test_ci_scope.py#L49) |
-| CSSは画面の検証を行い、認証クライアントの変更ではCognitoの画面操作も確認する。 | — | [test_css_and_authentication_have_different_consumers](../../../packages/tools/tests/test_ci_scope.py#L62) |
-| 画面のビルド処理を変えるとCSS解析とコード解析の規則も検査する。 | — | [test_frontend_builder_runs_stylesheet_and_design_policy_tests](../../../packages/tools/tests/test_ci_scope.py#L72) |
-| インフラの実装変更ではCDK・監査・AWSの画面連携に必要な環境を用意する。 | — | [test_infra_and_aws_require_browser_and_assets](../../../packages/tools/tests/test_ci_scope.py#L81) |
-| 計測対象コードの変更時は以前に実行行を記録した層も再計測する。 | — | [test_measured_source_invalidates_suites_that_executed_it](../../../packages/tools/tests/test_ci_scope.py#L90) |
-| 保存結果がない層は比較元での補完対象にし、PRの実行対象とは区別する。 | — | [test_missing_coverage_never_becomes_a_partial_baseline](../../../packages/tools/tests/test_ci_scope.py#L99) |
-| 未知の領域・依存ロック・CI定義を変更した場合は全検証を選ぶ。 | — | [test_unknown_or_shared_input_runs_all_checks](../../../packages/tools/tests/test_ci_scope.py#L111) |
-| 日本語と空白を含むパスの移動と削除を移動元も含めて判定する。 | — | [test_git_diff_includes_deleted_and_both_renamed_paths](../../../packages/tools/tests/test_ci_scope.py#L125) |
-| 全領域の実行行と未実行行を区別し、未読込のモデルとインフラの入口も分母に含める。 | — | [test_coverage_includes_all_runtime_layers_and_unexecuted_files](../../../packages/tools/tests/test_ci_scope.py#L147) |
-| 画面変更時はその画面を実行した別の層を再計測し、無関係な層の結果を再利用する。 | — | [test_changed_screen_invalidates_only_suites_that_executed_it](../../../packages/tools/tests/test_ci_scope.py#L188) |
-| 旧形式または異なる計測条件の結果は再利用せず、同じ条件の結果だけを使う。 | — | [test_cache_requires_same_coverage_policy](../../../packages/tools/tests/test_ci_scope.py#L202) |
-| 比較元でブラウザーのタイムアウトだけが起きた場合に限り再計測する。 | — | [test_baseline_retry_requires_only_browser_timeouts](../../../packages/tools/tests/test_ci_scope.py#L213) |
-| エージェントとモデルの変更で単体・API結合・構造・型・配布物の検査を選ぶ。 | — | [test_agent_sources_select_agent_consumers_and_deployment_checks](../../../packages/tools/tests/test_ci_scope.py#L228) |
-| 移動前と同じ範囲の総カバレッジを比較に使い、古いパスのスイート別結果は再利用しない。 | — | [test_moved_agent_reuses_only_aggregate_baseline](../../../packages/tools/tests/test_ci_scope.py#L244) |
-| 間接依存の更新は利用パッケージに絞り、移動した依存は変更前と変更後の両方を検証する。 | — | [test_lock_changes_follow_transitive_old_and_new_consumers](../../../packages/tools/tests/test_ci_scope.py#L261) |
-| Lambdaが使う各依存宣言と推移的なロック変更は、合成と監査の両方を選ぶ。 | — | [test_lambda_dependency_changes_select_the_audit](../../../packages/tools/tests/test_ci_scope.py#L290) |
-| mainは同じ計測条件で索引もある層だけを引き継ぎ、定期検証は全層を実行する。 | — | [test_main_remeasures_missing_parts_and_all_nightly](../../../packages/tools/tests/test_ci_scope.py#L304) |
-| テンプレートだけの差分でも正本が指定する受入層を実行し、AWS試験を限定しない。 | — | [test_template_plan_includes_canonical_acceptance](../../../packages/tools/tests/test_ci_scope.py#L338) |
-| 独立ジョブで取得したパッケージのJUnitとカバレッジを再実行せず全体に合算する。 | — | [test_parallel_package_reports_are_combined_without_rerunning](../../../packages/tools/tests/test_ci_scope.py#L365) |
-| フック用リポジトリの生成処理を変えるとフックとツールの回帰テストを選ぶ。 | — | [test_git_hook_fixture_scope](../../../packages/tools/tests/test_ci_scope.py#L391) |
-| 計測器、共有ログ、ビルドや検証ツールの変更が必要な消費側の検証を選ぶ。 | — | [test_shared_build_and_runtime_changes_select_consumers](../../../packages/tools/tests/test_ci_scope.py#L397) |
-| ブラウザーの失敗は集約前に拒否し、成功した並列スイートのJUnitを一度だけ統合する。 | — | [test_partial_browser_result_blocks_aggregation](../../../packages/tools/tests/test_ci_scope.py#L440) |
-| 受入テストの参照先が存在しない場合は実行計画を作らない。 | — | [test_invalid_acceptance_reference_stops_plan](../../../packages/tools/tests/test_ci_scope.py#L468) |
-| 集約は欠落や不正な値、選択外の実行や選択済みのスキップを合格にしない。 | — | [test_main_plan_validation_catches_malformed_outputs_and_unexpected_job_results](../../../packages/tools/tests/test_ci_scope.py#L479) |
+| 画面証跡を検査する処理の変更は、同じ版のブラウザー試験と画像を選ぶ。 | — | [test_scene_evidence_validator_selects_the_browser_artifacts](../../../packages/tools/tests/test_ci_scope.py#L29) |
+| 要件の受入層と同時変更を合わせ、参照不明や削除では全検証に戻す。 | — | [test_requirement_scope_includes_acceptance_suites](../../../packages/tools/tests/test_ci_scope.py#L38) |
+| 単体テストの変更は該当層に絞り、複数層の変更は両方を選ぶ。 | — | [test_component_tests_and_mixed_changes](../../../packages/tools/tests/test_ci_scope.py#L58) |
+| CSSは画面の検証を行い、認証クライアントの変更ではCognitoの画面操作も確認する。 | — | [test_css_and_authentication_have_different_consumers](../../../packages/tools/tests/test_ci_scope.py#L71) |
+| 画面のビルド処理を変えるとCSS解析とコード解析の規則も検査する。 | — | [test_frontend_builder_runs_stylesheet_and_design_policy_tests](../../../packages/tools/tests/test_ci_scope.py#L81) |
+| インフラの実装変更ではCDK・監査・AWSの画面連携に必要な環境を用意する。 | — | [test_infra_and_aws_require_browser_and_assets](../../../packages/tools/tests/test_ci_scope.py#L90) |
+| 計測対象コードの変更時は以前に実行行を記録した層も再計測する。 | — | [test_measured_source_invalidates_suites_that_executed_it](../../../packages/tools/tests/test_ci_scope.py#L99) |
+| 保存結果がない層は比較元での補完対象にし、PRの実行対象とは区別する。 | — | [test_missing_coverage_never_becomes_a_partial_baseline](../../../packages/tools/tests/test_ci_scope.py#L108) |
+| 未知の領域・依存ロック・CI定義を変更した場合は全検証を選ぶ。 | — | [test_unknown_or_shared_input_runs_all_checks](../../../packages/tools/tests/test_ci_scope.py#L120) |
+| 日本語と空白を含むパスの移動と削除を移動元も含めて判定する。 | — | [test_git_diff_includes_deleted_and_both_renamed_paths](../../../packages/tools/tests/test_ci_scope.py#L134) |
+| 全領域の実行行と未実行行を区別し、未読込のモデルとインフラの入口も分母に含める。 | — | [test_coverage_includes_all_runtime_layers_and_unexecuted_files](../../../packages/tools/tests/test_ci_scope.py#L156) |
+| 画面変更時はその画面を実行した別の層を再計測し、無関係な層の結果を再利用する。 | — | [test_changed_screen_invalidates_only_suites_that_executed_it](../../../packages/tools/tests/test_ci_scope.py#L197) |
+| 旧形式または異なる計測条件の結果は再利用せず、同じ条件の結果だけを使う。 | — | [test_cache_requires_same_coverage_policy](../../../packages/tools/tests/test_ci_scope.py#L211) |
+| 比較元でブラウザーのタイムアウトだけが起きた場合に限り再計測する。 | — | [test_baseline_retry_requires_only_browser_timeouts](../../../packages/tools/tests/test_ci_scope.py#L222) |
+| エージェントとモデルの変更で単体・API結合・構造・型・配布物の検査を選ぶ。 | — | [test_agent_sources_select_agent_consumers_and_deployment_checks](../../../packages/tools/tests/test_ci_scope.py#L237) |
+| 移動前と同じ範囲の総カバレッジを比較に使い、古いパスのスイート別結果は再利用しない。 | — | [test_moved_agent_reuses_only_aggregate_baseline](../../../packages/tools/tests/test_ci_scope.py#L253) |
+| 間接依存の更新は利用パッケージに絞り、移動した依存は変更前と変更後の両方を検証する。 | — | [test_lock_changes_follow_transitive_old_and_new_consumers](../../../packages/tools/tests/test_ci_scope.py#L270) |
+| Lambdaが使う各依存宣言と推移的なロック変更は、合成と監査の両方を選ぶ。 | — | [test_lambda_dependency_changes_select_the_audit](../../../packages/tools/tests/test_ci_scope.py#L299) |
+| mainは同じ計測条件で索引もある層だけを引き継ぎ、定期検証は全層を実行する。 | — | [test_main_remeasures_missing_parts_and_all_nightly](../../../packages/tools/tests/test_ci_scope.py#L313) |
+| テンプレートだけの差分でも正本が指定する受入層を実行し、AWS試験を限定しない。 | — | [test_template_plan_includes_canonical_acceptance](../../../packages/tools/tests/test_ci_scope.py#L347) |
+| 独立ジョブで取得したパッケージのJUnitとカバレッジを再実行せず全体に合算する。 | — | [test_parallel_package_reports_are_combined_without_rerunning](../../../packages/tools/tests/test_ci_scope.py#L374) |
+| フック用リポジトリの生成処理を変えるとフックとツールの回帰テストを選ぶ。 | — | [test_git_hook_fixture_scope](../../../packages/tools/tests/test_ci_scope.py#L400) |
+| 計測器、共有ログ、ビルドや検証ツールの変更が必要な消費側の検証を選ぶ。 | — | [test_shared_build_and_runtime_changes_select_consumers](../../../packages/tools/tests/test_ci_scope.py#L406) |
+| ブラウザーの失敗は集約前に拒否し、成功した並列スイートのJUnitを一度だけ統合する。 | — | [test_partial_browser_result_blocks_aggregation](../../../packages/tools/tests/test_ci_scope.py#L449) |
+| 受入テストの参照先が存在しない場合は実行計画を作らない。 | — | [test_invalid_acceptance_reference_stops_plan](../../../packages/tools/tests/test_ci_scope.py#L477) |
+| 集約は欠落や不正な値、選択外の実行や選択済みのスキップを合格にしない。 | — | [test_main_plan_validation_catches_malformed_outputs_and_unexpected_job_results](../../../packages/tools/tests/test_ci_scope.py#L488) |
 | 正常コードを変更せず、一時コピーの変更行を記録して重複する置換元を拒否する。 | — | [test_mutate_requires_unique_anchor](../../../packages/tools/tests/test_compare_decision_types.py#L12) |
 | 期待する行と診断種別が一致する場合だけ検出済みとして数える。 | Pyrightの引数型違反<br>tyの引数型違反<br>mypyの引数型違反 | [test_relevant_diagnostic_requires_rule_and_line](../../../packages/tools/tests/test_compare_decision_types.py#L32) |
 | チェッカーが全ファイルを成功扱いしても、変異を見逃したらゲートを失敗させる。 | — | [test_regression_fails_on_missing_diagnostic](../../../packages/tools/tests/test_compare_decision_types.py#L39) |
