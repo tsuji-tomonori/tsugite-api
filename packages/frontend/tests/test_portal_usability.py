@@ -269,6 +269,8 @@ def test_catalog_status_uses_only_active_requests(
 ) -> None:
     """取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。"""
     action = portal_module("actions.catalog")
+    location = SimpleNamespace(hash="#/catalog")
+    monkeypatch.setattr(portal_module("js").window, "location", location, raising=False)
     action.ctx.update(page=1, query="", env="", tag="")
     response = {"items": [{"id": "one"}], "page": 1, "page_size": 12, "total": 1}
     monkeypatch.setattr(action.products_api, "catalog", AsyncMock(return_value=response))
@@ -278,8 +280,10 @@ def test_catalog_status_uses_only_active_requests(
     monkeypatch.setattr(action.access, "request_list", grants)
     asyncio.run(action.load_catalog("catalog"))
     assert action.ctx["catalog_status"] == {"one": {"approved", "pending"}}
+    location.hash = "#/inventory"
     asyncio.run(action.load_catalog("inventory"))
     assert action.ctx["catalog_status"] == {}
+    location.hash = "#/catalog"
     response.update(items=[], total=0)
     asyncio.run(action.load_catalog("catalog"))
     assert action.ctx["rows"] == []
@@ -323,6 +327,8 @@ def test_catalog_replays_the_same_read(
 ) -> None:
     """取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。"""
     action = portal_module("actions.catalog")
+    location = SimpleNamespace(hash=f"#/{screen}?q=%E6%9C%AD%E5%B9%8C&page=3")
+    monkeypatch.setattr(portal_module("js").window, "location", location, raising=False)
     current = {"page": 3, "query": "札幌", "env": "sandbox", "tag": "配送", "size": 24}
     action.ctx.update(**current, rows=[{"id": "old-result"}], total=60, available_tags=["以前のタグ"])
     catalog = AsyncMock(
@@ -359,7 +365,10 @@ def test_catalog_does_not_treat_authentication_or_permission_as_an_outage(
     """カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。"""
     action = portal_module("actions.catalog")
     action.ctx.update(page=1, query="", env="", tag="")
+    location = SimpleNamespace(hash="")
+    monkeypatch.setattr(portal_module("js").window, "location", location, raising=False)
     for screen in ("inventory", "catalog"):
+        location.hash = "#/" + screen
         for code in (401, 403, 422):
             original = action.client.ResponseError("取得できない", status=code)
             monkeypatch.setattr(action.products_api, "catalog", AsyncMock(side_effect=original))

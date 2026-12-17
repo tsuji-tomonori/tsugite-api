@@ -11,6 +11,7 @@ from content.button_style import button_classes
 from content.guide_search import search as search_guides
 from content.portal_labels import LABEL
 from puepy import t
+from routing.inventory_selection import choose_inventory_detail
 from runtime.portal_ui import action, ctx, route
 
 from components.controls import btn, field
@@ -125,11 +126,17 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
         for row in ctx["rows"]:
             with t.tr():
                 with t.th(scope="row"):
+                    attrs = {}
+                    if inventory:
+                        attrs["on_click"] = lambda event, key=row["id"]: choose_inventory_detail(
+                            key, event
+                        )
                     t.a(
                         row["name"],
                         href="#/api/" + row["id"],
                         classes="asset-title",
                         data_list_row="true",
+                        **attrs,
                     )
                     if row.get("sample"):
                         t.small("サンプルAPI", classes="muted")

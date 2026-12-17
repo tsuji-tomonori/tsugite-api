@@ -316,6 +316,15 @@ MUTATIONS = (
         "registration-public-url-inline",
     ),
     Mutation(
+        "inventory-paired-detail",
+        "提供一覧から既存商品を選んでも広幅では一覧を表示しない",
+        "packages/frontend/src/web_app/components/listing_detail.py",
+        "if (selected := current_selection()) is not None:",
+        "if (selected := current_selection()) is not None and False:",
+        "tests/e2e/browser/test_requirement_flows.py::test_inventory_detail_keeps_selected_results",
+        "inventory-paired-detail",
+    ),
+    Mutation(
         "audit-paired-history",
         "一覧から選んでも広幅の監査履歴から選択一覧を取り除く",
         "packages/frontend/src/web_app/actions/logs.py",
