@@ -1312,7 +1312,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（181項目）
+### ブラウザーE2E（182項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1469,6 +1469,7 @@
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |
+| 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
 | 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L15) |

@@ -1,0 +1,116 @@
+"""承認する前に同じ商品の個人申請とプロジェクト申請を見分ける。"""
+
+import pytest
+from playwright.sync_api import expect
+
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, headers
+from tests.support.catalog_journey import navigate
+
+__all__ = ["portal_session"]
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で、目的と承認対象を照合する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色で、目的と承認対象を照合する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色で、目的と承認対象を照合する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色で、目的と承認対象を照合する。"),
+        ),
+    ),
+)
+def test_task_review_shows_requested_scope(portal_session: PortalSession, width: int, mode: str) -> None:
+    """提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    resource, _ = publish(api, owner, FORM)
+    purposes = {"personal": "本人が在庫を確認する", "project": "部署の棚卸しに使う"}
+    targets = {"personal": "申請者本人のみ", "project": "申請元プロジェクト全員"}
+    issues = {}
+    for key, purpose in purposes.items():
+        entry = (
+            api.post(
+                resource + "/requests",
+                headers=user,
+                json={
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "personal": key == "personal",
+                    "reason": purpose,
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert entry["status"] == "pending" and bool(entry["subject"]) == (key == "personal")
+        issues[key] = entry["id"]
+    assert issues["personal"] != issues["project"]
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "自分の対応待ち")
+    scope = page.get_by_label("審査タスクの表示")
+    scope.select_option("project/supply")
+    pending = page.locator("#task-filter-要対応")
+    pending.press("Enter")
+    lane = page.get_by_role("region", name="要対応", exact=True)
+    expect(lane.get_by_role("article")).to_have_count(2)
+    capture(page, "task-scope-list", "同じAPI・環境に届いた2件の利用申請を選ぶ前の状態")
+
+    writes = []
+    page.on(
+        "request",
+        lambda req: (
+            writes.append(req.method)
+            if "/api/" in req.url and req.method in {"POST", "PUT", "PATCH", "DELETE"}
+            else None
+        ),
+    )
+    detail = page.get_by_role("region", name="タスク詳細", exact=True)
+    for key, purpose in purposes.items():
+        other = "project" if key == "personal" else "personal"
+        ticket = lane.locator(f'[id="ticket-access-{issues[key]}-0"]')
+        expect(ticket).to_contain_text("未割当")
+        ticket.scroll_into_view_if_needed()
+        assert (before := ticket.bounding_box()) is not None
+        ticket.press("Enter")
+        expect(detail).to_contain_text(issues[key])
+        expect(detail).to_contain_text("プロジェクト宛て　supply ／ 未割当")
+        review_scope = detail.get_by_role("region", name="利用目的と承認範囲")
+        expect(review_scope, "[task-review-scope]").to_be_visible()
+        expect(review_scope).to_contain_text("利用目的　" + purpose)
+        expect(review_scope).to_contain_text("承認した場合の対象　" + targets[key])
+        expect(review_scope).not_to_contain_text(targets[other])
+        expect(review_scope).not_to_contain_text(purposes[other])
+        expect(detail.get_by_label("判断理由")).to_have_value("")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        capture(page, "task-scope-" + key, "判断前に目的・対象・担当を表示した利用審査")
+        page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
+        expect(scope).to_have_value("project/supply")
+        expect(pending).to_have_attribute("aria-pressed", "true")
+        expect(ticket).to_be_focused()
+        expect(ticket).to_contain_text("未割当")
+        assert (after := ticket.bounding_box()) is not None
+        assert abs(after["y"] - before["y"]) <= 1
+    assert writes == []
