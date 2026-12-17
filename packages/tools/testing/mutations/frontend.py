@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "manual-e2e",
+        "届いた申請の公開審査リンクから元の申請が分からない",
+        "packages/frontend/src/web_app/components/requests.py",
+        'href=task_path("REV-" + stage["task_id"], "publication/" + asset["id"]),',
+        'href=task_path("REV-" + stage["task_id"]),',
+        "tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review[mobile-light]",
+        "inbox-board-same-stage",
+    ),
+    Mutation(
         "approved-response-time",
         "承認済み操作の所要時間を測らず固定値を表示する",
         "packages/frontend/src/web_app/components/api_docs.py",

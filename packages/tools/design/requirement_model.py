@@ -6360,6 +6360,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_notification_task_board",),
                         r"""表示のみ：共有した問い合わせを別の利用者がログイン後に直接開き、コピーした件名・キーとURLを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_inbox_and_board_show_same_publication_review",),
+                        r"""表示のみ：管理者が届いた申請とボードから同じ公開申請を開き、申請IDとタスクキー、現在の段階と操作が一致することを照合する。別の申請を開かず、承認や却下は送信しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6425,6 +6430,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
+- 受入テスト `tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review` / `inbox-publication.png` / `board-publication.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
@@ -6433,6 +6439,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-17 AC-09 規則変更なし：届いた申請とタスクボードの公開審査が同じ段階・対象・操作の詳細を開くことを確認する。
 
 - 2026-12-16 AC-11 規則変更なし：test_task_detail_keeps_paired_board の幅と明暗の4条件すべてについて、条件別の保存先で同じ画像名を使う。別条件の画像で代用せず、各条件の画像と観測結果を個別に照合する。
 
