@@ -1509,6 +1509,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、ブラウザーの所要時間を表示する REQ-009 AC-07 を含め、98要件・274受入条件を照合する。
+
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧と既存商品詳細の一対を扱う REQ-040 AC-06 を含む98要件・273受入条件と二つの実装検証先を照合する。
 
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-056 AC-05 の監査履歴の再試行を含む四つの検証先の完全一致を確認する。要件と受入条件の総数は変えない。
@@ -2240,6 +2242,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、新しい所要時間の表示を実装適合性に加え、有限モデル91条件と実装適合性183条件を照合する。
 
 - 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-040 AC-06 の提供一覧と既存商品詳細を加え、有限モデル91条件と実装適合性182条件を照合する。
 
