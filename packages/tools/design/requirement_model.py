@@ -6396,6 +6396,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_inbox_and_board_show_same_publication_review",),
                         r"""表示のみ：管理者が届いた申請とボードから同じ公開申請を開き、申請IDとタスクキー、現在の段階と操作が一致することを照合する。別の申請を開かず、承認や却下は送信しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_task_review_link_roundtrip",),
+                        r"""表示のみ：提供者が利用審査のキー・件名・URLをコピーし、別タブで同じ審査を直接開く。元のタブではブラウザーの戻る操作で列・フォーカス・カードの画面内の位置を復元する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6462,6 +6467,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
 - 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_task_review_link.py::test_task_review_link_roundtrip` / `review-link-before.png` / `review-link-copied.png` / `review-link-direct.png` / `review-link-return.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review` / `inbox-publication.png` / `board-publication.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
@@ -6473,6 +6479,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-17 AC-01 規則変更なし：判断前に利用目的と承認した場合の対象を区別して表示する。審査・認可・確定の規則は変えない。
+
+- 2026-12-18 AC-09 規則変更なし：利用審査のコピー、別タブでの直接表示、元のボードへの復帰を確認する。共有URLの閲覧範囲や審査の規則は変更しない。
 
 - 2026-12-17 AC-09 規則変更なし：届いた申請とタスクボードの公開審査が同じ段階・対象・操作の詳細を開くことを確認する。
 

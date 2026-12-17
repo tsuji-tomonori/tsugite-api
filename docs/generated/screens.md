@@ -1603,7 +1603,7 @@
 | REQ-094/AC-06 | `/guide-reference/status.html#REQ-094-AC-06`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-07 | `/guide-reference/status.html#REQ-094-AC-07`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-08 | `/guide-reference/status.html#REQ-094-AC-08`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-094/AC-09 | `/guide-reference/status.html#REQ-094-AC-09`（条件別の試験） | [`test_inbox_and_board_show_same_publication_review`](../../tests/e2e/browser/test_inbox_board_identity.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-09 | `/guide-reference/status.html#REQ-094-AC-09`（条件別の試験） | [`test_inbox_and_board_show_same_publication_review`](../../tests/e2e/browser/test_inbox_board_identity.py)、[`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_task_review_link_roundtrip`](../../tests/e2e/browser/test_task_review_link.py) |
 | REQ-094/AC-10 | `/guide-reference/status.html#REQ-094-AC-10`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-11 | `/guide-reference/status.html#REQ-094-AC-11`（条件別の試験） | [`test_task_detail_keeps_paired_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-098/AC-01 | `/guide-reference/status.html#REQ-098-AC-01`（条件別の試験） | [`test_cancel_creation`](../../tests/e2e/browser/test_cancel_creation.py) |

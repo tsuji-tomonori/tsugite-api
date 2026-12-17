@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "タスクキー・件名・リンクのコピーから件名を落とす",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        'clipboard.writeText(f"[{key}] {summary}\\n{url}")',
+        'clipboard.writeText(f"[{key}]\\n{url}")',
+        "tests/e2e/browser/test_task_review_link.py::test_task_review_link_roundtrip[mobile-light]",
+        "task-review-link",
+    ),
+    Mutation(
+        "manual-e2e",
         "直近の呼び出しから同じIDの詳細ではなく本人ログ一覧を開く",
         "packages/frontend/src/web_app/components/dashboard.py",
         'href="#/" + detail_path(request_id),',
