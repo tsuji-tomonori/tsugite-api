@@ -16,6 +16,7 @@
 
 > 実装検証 test_publish_and_apply_from_product_page test_docs_match_openapi_operations — OpenAPIの項目を正しく表示できるかは実際の画面で確認する。
 > 実装検証 test_public_docs_parameter_examples_before_approval test_parameter_examples_do_not_widen_public_spec — 公開仕様で取得できるパスとクエリの入力例を、未承認でも型とともに確認できる。下書きや操作対象外の例をこの表示に加えず、ダウンロードした仕様と一致する。
+> 実装検証 test_catalog_sku_spec_matches_direct_current_version — 用途検索と共有URLの双方から公開中の同じ商品版を開き、操作行で現行版のSKU入力例と応答スキーマを読む。利用条件や版履歴を開閉しても表示する仕様の版が変わらないことを、幅390px・1440pxの明暗で確かめる。
 
 ### 受入テスト
 
@@ -23,6 +24,7 @@
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_docs_match_openapi_operations`
 - 受入テスト `tests/e2e/browser/test_public_docs_parameter_examples.py::test_public_docs_parameter_examples_before_approval` / `warehouse-stock-public-path-example.png` / `warehouse-stock-public-limit-example.png` / `return-grading-public-path-example.png` / `return-grading-public-limit-example.png`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`
+- 受入テスト `tests/e2e/browser/test_catalog_sku_version.py::test_catalog_sku_spec_matches_direct_current_version` / `sku-catalog.png` / `sku-direct.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 ## 却下した方針
 
@@ -30,6 +32,7 @@
 
 ### 変更履歴
 
+- 2026-12-17 AC-01 規則変更なし：用途検索と共有URLで同じ商品の公開中の版を開き、現行のSKU入力例と応答スキーマを読めることを実画面で確認する。
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
