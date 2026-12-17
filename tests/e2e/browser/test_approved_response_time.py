@@ -103,3 +103,15 @@ def test_approved_api_measures_response_body(
         expect(submit).to_be_enabled()
         capture(page, trace, "HTTP応答と本文の読み取りまでの時間を確認")
     assert calls == ["GET", "GET"]
+
+    def abort(route: Route) -> None:
+        calls.append(route.request.method)
+        route.abort("failed")
+
+    page.route(respond_pattern, abort, times=1)
+    submit.click()
+    expect(output).to_contain_text("実行できませんでした。")
+    expect(output).not_to_contain_text("所要時間（ブラウザー計測）")
+    expect(output).not_to_contain_text("response-time-upstream-error")
+    expect(submit).to_be_enabled()
+    assert calls == ["GET", "GET", "GET"]
