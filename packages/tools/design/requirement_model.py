@@ -6352,8 +6352,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_personal_review_board",),
-                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。""",
+                        ("test_personal_review_board", "test_stale_review_refreshes_the_task_board"),
+                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。 別画面で確定済みの同じ受付では競合を案内し、先の判断だけを完了列に表示する。""",
                     ),
                 ),
             ),
@@ -6530,9 +6530,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png` / `review-reject-cancel-390.png` / `review-reject-cancel-1440.png`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board` / `stale-approval-before.png` / `stale-approval-refreshed.png`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：同じ申請を2画面で開き、先に確定した後の承認が競合になること、最新の完了列に先の判断だけが表示されることを確認する。
 
 - 2026-12-18 AC-02 規則変更なし：幅390pxの暗色で、第2段階の担当と同じ受付番号を開き、キーボードから確認して最終承認すると、完了一件と残る要対応一件が即時に表示されることを照合する。
 

@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "先に確定した利用審査で競合が起きてもタスクを読み直さない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        '        offsets = board["offsets"]\n        ctx.pop("board", None)',
+        "        ctx.update(message=str(exc), error=True)\n        return",
+        "tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board",
+        "stale-review-refresh",
+    ),
+    Mutation(
+        "manual-e2e",
         "本人ログ画面の日時指定を31日から32日に緩める",
         "packages/frontend/src/web_app/components/activity_filters.py",
         "if not timedelta(0) < span <= timedelta(days=31):",
