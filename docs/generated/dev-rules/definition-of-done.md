@@ -1395,7 +1395,7 @@
 | 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
-| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L326) |
+| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L332) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |
