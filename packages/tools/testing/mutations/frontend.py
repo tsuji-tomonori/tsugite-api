@@ -1602,6 +1602,15 @@ MUTATIONS = (
     ),
     Mutation(
         "manual-e2e",
+        "提供一覧の提供情報に環境を表示しない",
+        "packages/frontend/src/web_app/components/catalog.py",
+        '+ ("、".join(LABEL[env] for env in row["environments"]) or "—")',
+        '+ "—"',
+        "tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row[mobile-dark]",
+        observation="inventory-compare-environment",
+    ),
+    Mutation(
+        "manual-e2e",
         "提供商品の編集から戻るとき元の一覧条件を使わない",
         "packages/frontend/src/web_app/components/list_return.py",
         'if screen_path in ("api/", "apply/", "edit/"):',
