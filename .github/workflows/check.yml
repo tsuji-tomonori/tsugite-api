@@ -357,7 +357,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1]
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -369,7 +369,7 @@ jobs:
       # 実行準備
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。
-      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --index "$SHARD"
+      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 3 --index "$SHARD"
         env:
           SHARD: ${{ matrix.shard }}
       #: 生のテスト証跡にも認証値を残さない。
@@ -490,7 +490,7 @@ jobs:
           pattern: verify-browser-*
           path: ${{ runner.temp }}/verify-browser
       #: 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。
-      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --merge "$RUNNER_TEMP/verify-browser"
+      - run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 3 --merge "$RUNNER_TEMP/verify-browser" --verify-collection
         if: needs.browser.result == 'success'
       #: 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。
       - run: python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml

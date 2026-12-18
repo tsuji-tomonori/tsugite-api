@@ -5,6 +5,7 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 import yaml
@@ -231,6 +232,109 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
             "保存した本番の公開ベースURL",
         )
         browser.close()
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色表示で環境ごとの利用・承認条件を読み戻す"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色表示で環境ごとの利用・承認条件を読み戻す"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色表示で環境ごとの利用・承認条件を読み戻す"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色表示で環境ごとの利用・承認条件を読み戻す"),
+        ),
+    ],
+)
+def test_draft_keeps_settings_by_environment(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """環境別の接続先と利用・承認条件を下書きに一度保存し、未申請のまま再編集で読み戻す。"""
+    api, page, capture = portal_session
+    page.set_viewport_size({"width": width, "height": 900})
+    open_portal(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "提供するAPI")
+    page.get_by_role("button", name="APIを登録", exact=True).click()
+    page.locator("#name").fill("環境別の在庫照会API")
+    page.locator("#api-slug").fill("environment-stock")
+    cases = {
+        "sandbox": ("sample-sandbox", "auto", "検証データだけを使う", "検証結果を保管する"),
+        "production": (
+            "sample-production",
+            "provider",
+            "本番データの用途を確認する",
+            "利用目的を記録する",
+        ),
+    }
+
+    def inspect_editor(*, reopened: bool) -> None:
+        page.locator("#connection-summary").click()
+        expect(page.locator("#staging")).to_have_value("")
+        for env, (binding, _, _, _) in cases.items():
+            target = page.locator("#" + env)
+            if not reopened:
+                target.select_option(binding)
+            expect(target).to_have_value(binding)
+        phase = "reopened" if reopened else "before-save"
+        capture(page.locator("#listing-targets"), f"environment-connections-{phase}", "環境別の接続先")
+        page.locator("#approval-summary").click()
+        expect(page.locator("#conditions-staging")).to_be_hidden()
+        for env, (_, route, instructions, terms) in cases.items():
+            section = page.locator("#conditions-" + env)
+            expect(section).to_be_visible()
+            section.locator(".offer-editor > summary").click()
+            route_field = section.locator(f"#offer-{env}-route")
+            instructions_field = section.locator(f"#offer-{env}-instructions")
+            terms_field = section.locator(f"#offer-{env}-terms")
+            if not reopened:
+                route_field.select_option(route)
+                instructions_field.fill(instructions)
+                terms_field.fill(terms)
+            expect(route_field, "[provider-draft-environment-route]").to_have_value(route)
+            expect(instructions_field).to_have_value(instructions)
+            expect(terms_field).to_have_value(terms)
+            capture(section, f"environment-{env}-{phase}", f"{env}の利用・承認条件")
+
+    inspect_editor(reopened=False)
+    writes: list[str] = []
+
+    def observe(outgoing: Request) -> None:
+        target = urlsplit(outgoing.url).path
+        if target.startswith("/api/apis") and outgoing.method in ("POST", "PUT", "PATCH", "DELETE"):
+            writes.append(target)
+
+    page.on("request", observe)
+    with page.expect_response(
+        lambda response: response.request.method == "POST" and urlsplit(response.url).path == "/api/apis"
+    ) as saved:
+        page.get_by_role("button", name="下書きを保存", exact=True).click()
+    assert saved.value.status == 201
+    assert not saved.value.json()["published"]
+    expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
+    page.reload()
+    expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
+    page.get_by_role("button", name="内容を編集", exact=True).click()
+    inspect_editor(reopened=True)
+    assert writes == ["/api/apis"]
 
 
 def test_check_definition_before_publication(tmp_path: Path, request: pytest.FixtureRequest) -> None:
