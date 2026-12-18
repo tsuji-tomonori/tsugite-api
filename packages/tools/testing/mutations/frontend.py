@@ -712,7 +712,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/review_flow.py",
         '"skipped": "条件対象外"',
         '"skipped": "承認待ち"',
-        "tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review",
+        "tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review[mobile-dark]",
         "review-trial-condition-excluded",
     ),
     Mutation(
@@ -721,7 +721,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/review_flow.py",
         "who.append(f\"閲覧範囲外の候補 {stage['undisclosed']}人\")",
         "pass",
-        "tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review",
+        "tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review[mobile-dark]",
         "review-trial-candidate-count",
     ),
     Mutation(

@@ -3,6 +3,7 @@
 import os
 
 import httpx
+import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import FORM, headers
@@ -10,39 +11,81 @@ from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
+VIEWPORTS = (
+    pytest.param(
+        390, "light", id="mobile-light", marks=pytest.mark.case_detail("390pxの明色で経路を操作する。")
+    ),
+    pytest.param(
+        390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390pxの暗色で経路を操作する。")
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("1280pxの明色で経路を操作する。"),
+    ),
+    pytest.param(
+        1280, "dark", id="standard-dark", marks=pytest.mark.case_detail("1280pxの暗色で経路を操作する。")
+    ),
+    pytest.param(
+        1440, "light", id="wide-light", marks=pytest.mark.case_detail("1440pxの明色で経路を操作する。")
+    ),
+    pytest.param(
+        1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("1440pxの暗色で経路を操作する。")
+    ),
+)
 
-def test_design_review_flow(tmp_path, request):
+
+@pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
+def test_design_review_flow(tmp_path, request, width, mode):
     """図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page()
+        page = browser.new_page(viewport={"width": width, "height": 940}, color_scheme=mode)
         page.goto(url)
         page.get_by_role("button", name="管理者", exact=True).click()
+        page.get_by_label("表示モード").select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
         navigate(page, "届いた申請")
-        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).click()
+        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).press("Enter")
+        method = page.get_by_label("公開承認の編集方法")
+        expect(method).to_be_visible()
+        capture_image(
+            request.node, "approval", page, "review-policy-before", "並列を追加する前の公開承認設定"
+        )
         page.get_by_label("公開承認の編集方法").select_option("flow")
-        page.get_by_role("button", name="選択段階と並列に追加").click()
+        page.get_by_role("button", name="選択段階と並列に追加").press("Enter")
         page.get_by_label("この段階の承認担当").select_option("member/supply")
         page.get_by_label("実行条件").select_option("environment")
         page.get_by_label("比較値", exact=False).fill("production")
-        page.get_by_role("button", name="選択段階の次に追加").click()
+        page.get_by_role("button", name="選択段階の次に追加").press("Enter")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
-        page.get_by_text("この承認フローを試す", exact=True).click()
+        page.get_by_text("この承認フローを試す", exact=True).press("Enter")
         page.locator("#publication-trial-applicant").select_option("provider")
         page.locator("#publication-trial-owner").select_option("supply")
         page.locator("#publication-trial-env").select_option("sandbox")
-        page.get_by_role("button", name="経路と担当者を確認").click()
+        page.get_by_role("button", name="経路と担当者を確認").press("Enter")
         expect(page.locator("#publication-trial-result")).to_contain_text("条件対象外")
         page.locator("#publication-trial-env").select_option("production")
-        page.get_by_role("button", name="経路と担当者を確認").click()
+        page.get_by_role("button", name="経路と担当者を確認").press("Enter")
         expect(page.locator("#publication-trial-result")).to_contain_text("担当者がいません")
-        page.get_by_role("button", name="提供ガイドラインと承認順を保存").click()
+        page.get_by_role("button", name="提供ガイドラインと承認順を保存").press("Enter")
         expect(page.get_by_text("提供ガイドラインと公開承認の順番を保存しました")).to_be_visible()
         page.reload()
-        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).click()
+        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).press("Enter")
         page.get_by_label("編集する段階").select_option("2")
         expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+            "[review-editor-viewport]"
+        )
+        capture_image(
+            request.node,
+            "approval",
+            page,
+            "review-policy-persisted",
+            "再読込して先行段階を確認した公開承認設定",
+        )
         capture_image(
             request.node,
             "approval",
@@ -50,13 +93,15 @@ def test_design_review_flow(tmp_path, request):
             "approval-graph",
             "保存した本番用の並列承認と全件合流",
         )
-        owner = browser.new_page()
+        owner = browser.new_page(viewport={"width": width, "height": 940}, color_scheme=mode)
         response = owner.request.post(url + "/api/demo/provider").json()
         item = owner.request.post(
             url + "/api/apis", headers={"Authorization": "Bearer " + response["access_token"]}, data=FORM
         ).json()
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
+        owner.get_by_label("表示モード").select_option(mode)
+        expect(owner.locator("html")).to_have_attribute("data-mode", mode)
         navigate(owner, "提供するAPI")
         owner.get_by_role("link", name="在庫", exact=True).click()
         owner.get_by_role("button", name="内容を編集").click()
@@ -71,7 +116,7 @@ def test_design_review_flow(tmp_path, request):
         editor = owner.locator(".offer-editor").first
         editor.locator("summary").first.click()
         editor.get_by_label("承認フロー", exact=True).select_option("flow")
-        editor.get_by_role("button", name="選択段階と並列に追加").click()
+        editor.get_by_role("button", name="選択段階と並列に追加").press("Enter")
         editor.get_by_label("この段階の承認担当").select_option("admin")
         with owner.expect_response(
             lambda res: res.request.method == "PUT" and "/api/apis/" in res.url
@@ -87,12 +132,15 @@ def test_design_review_flow(tmp_path, request):
         browser.close()
 
 
-def test_provider_previews_unsaved_review(tmp_path, request):
+@pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
+def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
     """提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(base_url=url)
+        page = browser.new_page(
+            base_url=url, viewport={"width": width, "height": 940}, color_scheme=mode
+        )
         admin = headers(page.request, "admin")
         provider = headers(page.request, "provider")
         department = page.request.put(
@@ -107,6 +155,8 @@ def test_provider_previews_unsaved_review(tmp_path, request):
         initial = page.request.get(product_url, headers=provider).json()["offers"]
         page.goto(url)
         page.get_by_role("button", name="提供チーム", exact=True).click()
+        page.get_by_label("表示モード").select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
         navigate(page, "提供するAPI")
         page.get_by_role("link", name="在庫", exact=True).click()
         page.get_by_role("button", name="内容を編集").click()
@@ -114,22 +164,22 @@ def test_provider_previews_unsaved_review(tmp_path, request):
         editor = page.locator(".offer-editor").filter(has=page.locator("#offer-sandbox-route"))
         editor.locator("summary").first.click()
         editor.get_by_label("承認フロー", exact=True).select_option("flow")
-        editor.get_by_role("button", name="選択段階と並列に追加").click()
+        editor.get_by_role("button", name="選択段階と並列に追加").press("Enter")
         editor.get_by_label("この段階の承認担当").select_option("admin")
         editor.get_by_label("実行条件").select_option("department")
         editor.get_by_label("比較値", exact=False).fill("trial-dept")
-        editor.get_by_text("この承認フローを試す", exact=True).click()
+        editor.get_by_text("この承認フローを試す", exact=True).press("Enter")
         scenario = editor.locator("details[data-flow-trial]")
         trial = scenario.get_by_role("status")
         button = scenario.get_by_role("button", name="経路と担当者を確認")
         scenario.get_by_label("申請者", exact=True).select_option("provider")
         scenario.get_by_label("申請元プロジェクト").select_option("supply")
         scenario.get_by_label("対象環境").select_option("sandbox")
-        button.click()
+        button.press("Enter")
         expect(trial, "[review-trial-condition-excluded]").to_contain_text("2. 管理者（条件対象外）")
         scenario.get_by_label("想定する所属部署").select_option("trial-dept")
         with page.expect_response(lambda res: res.url.endswith("/api/review-flow-trial")) as trial_call:
-            button.click()
+            button.press("Enter")
         response = trial_call.value
         assert response.ok
         payload = response.request.post_data_json
@@ -151,6 +201,9 @@ def test_provider_previews_unsaved_review(tmp_path, request):
             "1. 提供プロジェクトのメンバー（承認待ち） 条件指定なし　担当者がいません"
         )
         assert page.request.get(product_url, headers=provider).json()["offers"] == initial
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+            "[review-editor-viewport]"
+        )
         capture_image(
             request.node, "approval", page, "unsaved-access-review", "未保存の利用審査を試行した結果"
         )
