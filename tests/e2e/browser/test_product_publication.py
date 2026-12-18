@@ -281,7 +281,7 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
 
 
 def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.FixtureRequest) -> None:
-    """入力例の不備では更新せず、修正したJSONはYAMLで保存して再編集できる。"""
+    """入力例の不備では更新せず、修正した定義は下書きのまま再編集できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -309,7 +309,10 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         expect(status).to_contain_text("JSONをYAMLに変換しました")
         owner.get_by_role("button", name="下書きを保存", exact=True).click()
         edit = owner.get_by_role("button", name="内容を編集", exact=True)
-        expect(edit).to_be_visible()
+        submit = owner.get_by_role("button", name="公開申請する", exact=True)
+        withdraw = owner.get_by_role("button", name="公開申請を取り下げる", exact=True)
+        expect(submit).to_be_visible()
+        expect(withdraw).to_have_count(0)
         edit.click()
         expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
         saved = field.input_value()
@@ -372,6 +375,8 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         upload_json()
         expect(status).to_contain_text("JSONをYAMLに変換しました")
         save.click()
+        expect(submit).to_be_visible()
+        expect(withdraw).to_have_count(0)
         edit.click()
         expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
         assert yaml.safe_load(field.input_value()) == spec
