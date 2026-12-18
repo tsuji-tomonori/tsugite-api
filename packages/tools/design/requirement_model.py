@@ -8719,7 +8719,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_metadata_groups_and_visibility",
                             "test_metadata_value_becomes_catalog_audience",
                         ),
-                        r"""部署とプロジェクトの表示、任意属性とメンバーの作成、名前を公開した値の名簿とカタログ公開条件の違いを、実際のAPIと画面で確認する。""",
+                        r"""部署とプロジェクトの表示、任意属性とメンバーの作成、名前を公開した値の名簿とカタログ公開条件の違いを、実際のAPIと画面で確認する。管理者・提供者・利用者の画面は390pxと通常幅の明暗で照合する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -8748,7 +8748,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_assignment_console` / `user-metadata.png`
 - 受入テスト `tests/e2e/browser/test_unit_input_recovery.py::test_attribute_value_recovers_from_invalid_identifier` / `attribute-invalid-390-light.png` / `attribute-corrected-390-light.png` / `attribute-invalid-390-dark.png` / `attribute-corrected-390-dark.png` / `attribute-invalid-1440-light.png` / `attribute-corrected-1440-light.png` / `attribute-invalid-1440-dark.png` / `attribute-corrected-1440-dark.png`
-- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-standard-fields.png` / `metadata-value-and-role.png` / `metadata-selected-for-product.png` / `metadata-assigned-catalog.png`
+- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-standard-fields.png` / `metadata-value-and-role.png` / `metadata-selected-for-product.png` / `metadata-assigned-catalog.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_groups_and_visibility`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_audience_and_transfer`
 - 受入テスト `packages/frontend/tests/test_required_people_metadata.py::test_profile_lists_assigned_values_and_roles`
@@ -8757,6 +8757,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署以外の属性を一律にプロジェクトとして扱うと、所属会社や雇用区分を登録しただけでAPIの利用範囲が変わる。
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：test_metadata_value_becomes_catalog_audience で、任意属性の設定・公開条件・閲覧を390pxと通常幅の明暗で確認する。
 
 - 2026-12-16 AC-01 表示改善：属性値の作成で既存の識別子エラーを該当欄に結び、名称・識別子・上位の値を保持する。APIの形式判定や保存・権限の規則は変更しない。
 

@@ -559,7 +559,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/metadata.py",
         't.span("標準項目", classes="metadata-badge")',
         "pass",
-        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience",
+        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience[mobile-dark]",
         "metadata-standard-fields",
     ),
     Mutation(
@@ -568,7 +568,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/listing_detail.py",
         'choices = selected | {key for key, u in values.items() if u["kind"] in field_labels}',
         "choices = selected",
-        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience",
+        "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience[mobile-dark]",
         "metadata-product-choice",
     ),
     Mutation(
