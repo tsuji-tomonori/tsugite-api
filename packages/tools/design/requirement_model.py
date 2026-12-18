@@ -8595,6 +8595,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_member_removal_warns_about_issued_tokens", "test_confirm_member_removal"),
+                        r"""削除対象とログイン・発行済みの個人トークンへの影響を確認に示す。明暗と広狭の4条件で取消時に削除が送られず同じ利用者が名簿に残ることを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_external_directory_pagination",),
                         r"""実装の利用者一覧を開き、次ページの取得で外部名簿に同じトークンを渡すことを確認する。""",
                     ),
@@ -8622,6 +8627,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retired_token_history`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `member-removed.png`
+- 受入テスト `tests/e2e/browser/test_member_removal_confirmation.py::test_member_removal_warns_about_issued_tokens` / `member-remove-before.png` / `member-remove-cancelled.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_confirm_member_removal`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `members.png`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_cognito_member_lifecycle`
@@ -8639,6 +8646,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：既発行の個人トークン停止を削除の確認に明記し、取り消しても送信せず同じ利用者が残ることを検査する。削除・認可の条件は変えない。
 
 - 2026-12-17 AC-01 規則変更なし：招待時に既存のメールアドレスで拒否されたあと、入力を保って訂正できることを合成で確認する。
 
