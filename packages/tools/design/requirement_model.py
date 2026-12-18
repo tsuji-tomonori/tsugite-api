@@ -6689,6 +6689,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_provider_edit_returns_to_selected_inventory_row",),
+                        r"""表示のみ：390pxと1440pxの明暗で、二ページ目の商品を開いて編集画面から保存せずに戻る。同じ画面の検索語、提供環境、ページ、行のフォーカスを復元し、更新要求がないことを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_inventory_pair_requires_current_page_and_scope",),
                         r"""表示のみ：取得が遅れた応答、別一覧の応答、選んでいない商品や異なる詳細IDを使わず、主体と提供範囲が変わった一覧も表示しない。""",
                     ),
@@ -6707,6 +6712,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_inventory_detail_keeps_selected_results` / `inventory-detail-wide.png` / `inventory-detail-mobile.png`
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
+- 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-before-390-dark.png` / `edit-return-after-390-dark.png` / `edit-return-before-390-light.png` / `edit-return-after-390-light.png` / `edit-return-before-1440-dark.png` / `edit-return-after-1440-dark.png` / `edit-return-before-1440-light.png` / `edit-return-after-1440-light.png`
 
 - 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
@@ -6718,6 +6724,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
+- 2026-12-18 AC-06 規則変更なし：test_provider_edit_returns_to_selected_inventory_row で、提供商品の編集から保存せずに戻ると同じ検索条件、ページ、選択行のフォーカスを復元することを確認する。
 - 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。

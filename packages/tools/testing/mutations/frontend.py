@@ -1573,4 +1573,13 @@ MUTATIONS = (
         "if False:",
         "packages/frontend/tests/test_required_product_actions.py::test_review_requires_reason_and_confirmation",
     ),
+    Mutation(
+        "manual-e2e",
+        "提供商品の編集から戻るとき元の一覧条件を使わない",
+        "packages/frontend/src/web_app/components/list_return.py",
+        'if screen_path in ("api/", "apply/", "edit/"):',
+        'if screen_path in ("api/", "apply/"):',
+        "tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row[mobile-dark]",
+        observation="inventory-edit-return-origin",
+    ),
 )

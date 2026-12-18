@@ -1443,7 +1443,7 @@
 | REQ-040/AC-03 | `/guide-reference/publish.html#REQ-040-AC-03`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-040/AC-04 | `/guide-reference/publish.html#REQ-040-AC-04`（条件別の試験） | [`test_save_public_destination`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-040/AC-05 | `/guide-reference/publish.html#REQ-040-AC-05`（条件別の試験） | [`test_product_registration_cancel_restores_inventory`](../../tests/e2e/browser/test_product_registration_cancel.py) |
-| REQ-040/AC-06 | `/guide-reference/publish.html#REQ-040-AC-06`（条件別の試験） | [`test_inventory_detail_keeps_selected_results`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-040/AC-06 | `/guide-reference/publish.html#REQ-040-AC-06`（条件別の試験） | [`test_provider_edit_returns_to_selected_inventory_row`](../../tests/e2e/browser/test_provider_edit_return.py)、[`test_inventory_detail_keeps_selected_results`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-041/AC-01 | `/guide-reference/limits.html#REQ-041-AC-01`（条件別の試験） | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-042/AC-01 | `/guide-reference/publish.html#REQ-042-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
