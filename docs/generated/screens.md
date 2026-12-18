@@ -1446,7 +1446,7 @@
 | REQ-040/AC-06 | `/guide-reference/publish.html#REQ-040-AC-06`（条件別の試験） | [`test_provider_edit_returns_to_selected_inventory_row`](../../tests/e2e/browser/test_provider_edit_return.py)、[`test_inventory_detail_keeps_selected_results`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-041/AC-01 | `/guide-reference/limits.html#REQ-041-AC-01`（条件別の試験） | [`test_provider_shortens_token_lifetime`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-042/AC-01 | `/guide-reference/publish.html#REQ-042-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
-| REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py) |
+| REQ-042/AC-02 | `/guide-reference/publish.html#REQ-042-AC-02`（条件別の試験） | [`test_check_definition_before_publication`](../../tests/e2e/browser/test_product_publication.py)、[`test_definition_invalid_upload_and_paste`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（条件別の試験） | [`test_definition_examples_keep_saved_yaml`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_alert_threshold_recovery`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-043/AC-02 | `/guide-reference/publish.html#REQ-043-AC-02`（条件別の試験） | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |

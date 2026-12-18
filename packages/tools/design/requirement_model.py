@@ -1526,6 +1526,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧へ戻る追加検証が対応表に含まれることを照合する。
+
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、ブラウザーの所要時間を表示する REQ-009 AC-07 を含め、98要件・274受入条件を照合する。
 
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧と既存商品詳細の一対を扱う REQ-040 AC-06 を含む98要件・273受入条件と二つの実装検証先を照合する。
@@ -2259,6 +2261,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-18 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、提供一覧に戻る追加検証を同じ実行可能な契約として照合する。
 
 - 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、新しい所要時間の表示を実装適合性に加え、有限モデル91条件と実装適合性183条件を照合する。
 
@@ -6835,8 +6839,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_check_definition_before_publication", "test_definition_preview"),
-                        r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。""",
+                        (
+                            "test_check_definition_before_publication",
+                            "test_definition_preview",
+                            "test_definition_invalid_upload_and_paste",
+                        ),
+                        r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。 ファイル選択の不備はアップロード欄、貼り付けの不備は貼り付け欄に表示し、YAML行列・未解決参照とサイズ超過を確認する。""",
                     ),
                 ),
             ),
@@ -6861,6 +6869,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste` / `invalid-definition-upload.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
@@ -6877,6 +6886,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続を確認せずに公開する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：定義のエラーはファイル選択と貼り付けを区別し、上限超過・YAML行列・未定義参照を実ブラウザーで確認する。
 
 - 2026-12-18 AC-03 規則変更なし：仕様を初回保存したときと入力例を修正して再保存したときに、どちらも公開申請されず下書きに留まることを画面で照合する。
 - 2026-12-18 規則変更なし：通常とCognitoの共通公開導線で、確認を経た承認の後に公開・申請できることを照合する。

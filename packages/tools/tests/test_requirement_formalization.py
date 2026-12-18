@@ -240,6 +240,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     assert set(inventory.targets) == {
         "test_inventory_detail_keeps_selected_results",
         "test_inventory_pair_requires_current_page_and_scope",
+        "test_provider_edit_returns_to_selected_inventory_row",
     }
 
     cursor_focus = next(item for item in items if item.identifier == "REQ-063/AC-02")

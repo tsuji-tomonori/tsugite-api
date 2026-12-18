@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "定義ファイルのエラーを貼り付け欄に関連付ける",
+        "packages/frontend/src/web_app/actions/definition_preview.py",
+        "control = upload if upload.files.length else field",
+        "control = field",
+        "tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste",
+        "definition-invalid-upload-control",
+    ),
+    Mutation(
+        "manual-e2e",
         "利用者削除の確認から既発行の個人トークンへの案内を外す",
         "packages/frontend/src/web_app/actions/members.py",
         "発行済みの個人トークンも使えなくなります。\\n",
