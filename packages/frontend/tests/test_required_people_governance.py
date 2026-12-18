@@ -1,7 +1,7 @@
 """通知・利用上限・操作履歴とユーザー管理を、ポータルの利用手順と各APIの公開契約から検証する。"""
 
 import asyncio
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from test_components import render
@@ -331,12 +331,18 @@ def test_confirm_member_removal(
     """管理者が確認した場合だけ、選択した対象者の在籍終了を反映する。"""
     actions = portal_module("actions.members")
     service = portal_module("apis.organization")
-    monkeypatch.setattr(portal_module("js").window, "confirm", lambda _: confirm, raising=False)
+    prompt = Mock(return_value=confirm)
+    monkeypatch.setattr(portal_module("js").window, "confirm", prompt, raising=False)
     monkeypatch.setattr(actions, "load", AsyncMock())
     monkeypatch.setattr(actions, "go", AsyncMock())
     delete = AsyncMock(return_value={})
     monkeypatch.setattr(service, "remove_member", delete)
     asyncio.run(actions.member_remove(person("former", "suzuki", "former@example.test")))
+    prompt.assert_called_once()
+    message = prompt.call_args.args[0]
+    assert "suzuki を削除" in message
+    assert "発行済みの個人トークンも使えなくなります。" in message
+    assert "既存の利用権は復元されません" in message
     if confirm:
         delete.assert_awaited_once_with("former")
     else:
