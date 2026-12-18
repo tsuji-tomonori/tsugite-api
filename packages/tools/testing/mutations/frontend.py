@@ -1593,6 +1593,15 @@ MUTATIONS = (
     ),
     Mutation(
         "manual-e2e",
+        "下書き再編集で検証の利用条件を全環境に表示する",
+        "packages/frontend/src/web_app/components/listing_editor.py",
+        'item.get("offers", {}).get(env, {}),',
+        'item.get("offers", {}).get("sandbox", {}),',
+        "tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment[mobile-dark]",
+        observation="provider-draft-environment-route",
+    ),
+    Mutation(
+        "manual-e2e",
         "提供商品の編集から戻るとき元の一覧条件を使わない",
         "packages/frontend/src/web_app/components/list_return.py",
         'if screen_path in ("api/", "apply/", "edit/"):',

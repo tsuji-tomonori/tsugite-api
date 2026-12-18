@@ -21,6 +21,7 @@
 <!-- AC-02 -->
 提供チームは委任された環境別の接続先を選ぶ。Lambdaには呼び出し情報を渡し、HTTPSでは必要に応じてSecrets Managerの接続先用Bearerを使う。
 
+> 実装検証 test_draft_keeps_settings_by_environment — 検証と本番の接続先だけを選び、準本番を未設定にした下書きの再編集で区別を保つ。
 > 実装検証 test_save_public_destination test_lambda_adapter test_https_adapter — 提供者の画面で環境別の接続先を選び、保存後に選択を再表示する。Lambdaの呼び出し情報とHTTPS接続先のBearerは転送処理の単体試験で確認する。
 
 <!-- AC-03 -->
@@ -48,6 +49,7 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-connections-before-save.png` / `environment-connections-reopened.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
@@ -74,6 +76,7 @@
 
 ### 変更履歴
 
+- 2026-12-19 AC-02 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
 - 2026-12-18 AC-06 規則変更なし：test_provider_edit_returns_to_selected_inventory_row で、提供商品の編集から保存せずに戻ると同じ検索条件、ページ、選択行のフォーカスを復元することを確認する。
 - 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
