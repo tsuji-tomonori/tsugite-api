@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Request, expect, sync_playwright
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, SPEC, headers
@@ -265,6 +265,7 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
             "ファイル選択直後に表示した必須項目の不足",
         )
         owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        expect(owner.locator("#spec-file-error")).to_contain_text("#/info")
         expect(owner.locator("#spec-file")).to_have_attribute("aria-invalid", "true")
         owner.locator("#spec").fill(
             "openapi: 3.1.0\ninfo: {title: Stock, version: '1'}\npaths: {/stock: {}}"
@@ -384,6 +385,103 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         capture_image(
             request.node, "publication", owner, "saved-example-yaml", "保存後、YAMLで再編集できる画面"
         )
+        browser.close()
+
+
+def test_definition_invalid_upload_and_paste(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """不備のある定義の入力元を識別し、保存済み下書きを修正できる。"""
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        owner = browser.new_page()
+        owner.goto(url)
+        owner.get_by_role("button", name="提供チーム", exact=True).click()
+        navigate(owner, "提供するAPI")
+        owner.get_by_role("button", name="APIを登録", exact=True).click()
+        owner.locator("#name").fill("定義検証の在庫")
+        owner.locator("#api-slug").fill("inventory-validation")
+        owner.locator("#connection-summary").click()
+        owner.locator("#sandbox").select_option("sample-sandbox")
+        field, status, upload = (
+            owner.locator("#spec"),
+            owner.locator("#spec-status"),
+            owner.locator("#spec-file"),
+        )
+        upload.set_input_files(
+            {
+                "name": "inventory.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(SPEC).encode(),
+            }
+        )
+        expect(status).to_contain_text("JSONをYAMLに変換しました")
+        owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        edit = owner.get_by_role("button", name="内容を編集", exact=True)
+        submit = owner.get_by_role("button", name="公開申請する", exact=True)
+        withdraw = owner.get_by_role("button", name="公開申請を取り下げる", exact=True)
+        expect(submit).to_be_visible()
+        expect(withdraw).to_have_count(0)
+        edit.click()
+        expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
+        saved = field.input_value()
+        assert yaml.safe_load(saved) == SPEC
+
+        previews: list[str] = []
+
+        def observe_preview(query: Request) -> None:
+            if query.method == "POST" and query.url.endswith("/api/definition-preview"):
+                previews.append(query.url)
+
+        owner.on("request", observe_preview)
+        upload.set_input_files(
+            {"name": "oversize.yaml", "mimeType": "text/yaml", "buffer": b" " * 500_001}
+        )
+        expect(status).to_contain_text("500KB以内のファイルを選んでください")
+        expect(upload, "[definition-invalid-upload-control]").to_have_attribute("aria-invalid", "true")
+        expect(field).not_to_have_attribute("aria-invalid", "true")
+        expect(field).to_have_value(saved)
+        assert not previews
+        owner.remove_listener("request", observe_preview)
+        upload.set_input_files(
+            {"name": "invalid.yaml", "mimeType": "text/yaml", "buffer": b"openapi: [\n"}
+        )
+        expect(status).to_contain_text("YAMLの2行1列")
+        expect(upload).to_have_attribute("aria-invalid", "true")
+        invalid_reference = {
+            **SPEC,
+            "components": {"schemas": {"Item": {"$ref": "#/components/schemas/Missing"}}},
+        }
+        upload.set_input_files(
+            {
+                "name": "missing.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(invalid_reference).encode(),
+            }
+        )
+        expect(status).to_contain_text("#/components/schemas/Item/$ref")
+        expect(status).to_contain_text("#/components/schemas/Missing")
+        expect(upload).to_have_attribute("aria-invalid", "true")
+        capture_image(
+            request.node,
+            "publication",
+            owner,
+            "invalid-definition-upload",
+            "定義ファイルの未解決参照をアップロード欄に示す画面",
+        )
+        field.fill("openapi: [\n")
+        field.blur()
+        expect(status).to_contain_text("YAMLの2行1列")
+        expect(field).to_have_attribute("aria-invalid", "true")
+        expect(upload).not_to_have_attribute("aria-invalid", "true")
+
+        field.fill(saved)
+        field.blur()
+        expect(status).to_contain_text("OpenAPI 3.0.3 の検証に成功しました")
+        owner.get_by_role("button", name="変更を保存", exact=True).click()
+        expect(submit).to_be_visible()
+        expect(withdraw).to_have_count(0)
+        edit.click()
+        expect(field).to_have_value(saved)
         browser.close()
 
 
