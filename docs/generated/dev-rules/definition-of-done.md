@@ -1297,7 +1297,7 @@
 | 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L250) |
 | 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L274) |
 
-### データベース（11項目）
+### データベース（12項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1312,6 +1312,7 @@
 | Aurora DSQL 接続では Amazon ルート CA を含むバンドルで証明書とホスト名を検証する。 | — | [test_dsql_uses_a_bundled_ca_for_full_tls_verification](../../../packages/database/tests/test_session.py#L10) |
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
+| 補填を確定して版005の記録前に中断しても、再開で日時・旧値・履歴を上書きしない。 | — | [test_credentials_backfill_resumes_before_version_record](../../../packages/database/tests/test_table_migrations.py#L243) |
 
 ### ブラウザーE2E（196項目）
 

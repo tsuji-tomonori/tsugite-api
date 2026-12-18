@@ -654,6 +654,11 @@ REQUIREMENTS = (
                         ),
                         r"""開発工程：SQLiteとPostgreSQLでスキーマと実データを移行の前後で比較する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_credentials_backfill_resumes_before_version_record",),
+                        r"""開発工程：隔離したSQLiteで005の日時補填後、移行版の記録前に中断する。再開しても既存行と最初に補った日時が変わらず、完了後だけ005を記録することを確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -706,10 +711,13 @@ REQUIREMENTS = (
 - 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations`
 - 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema`
-- 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`""",
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_credentials_backfill_resumes_before_version_record`""",
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-16 AC-02 規則変更なし：005の補填後から版の記録までに処理が中断した場合も、SQLiteで再開し、既存行と補填日時を保持することを検証する。
 
 - 2026-12-12 AC-05 規則変更なし：層間検証の参照先は、ファイルの有無だけでなく、参照する関数または所属クラスのメソッドが定義されていることまで受入テストで照合する。
 
