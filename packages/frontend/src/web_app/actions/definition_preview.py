@@ -79,7 +79,8 @@ class DefinitionEditor:
             ) + f"OpenAPI {version} の検証に成功しました。"
         except (client.InputError, client.ResponseError) as exc:
             if revision == self.revision and field.isConnected:
-                field.setAttribute("aria-invalid", "true")
+                control = upload if upload.files.length else field
+                control.setAttribute("aria-invalid", "true")
                 status.textContent = str(exc)
 
     async def definition(self) -> dict[str, Any]:
