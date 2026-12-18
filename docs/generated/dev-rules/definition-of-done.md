@@ -1423,7 +1423,7 @@
 | 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L923) |
 | 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1000) |
 | 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1108) |
-| 1,000文字の説明で、プレビュー・保存後・再編集に普通のタグ文字を残す。 | 狭幅の明色で説明のタグ文字を確認する。<br>狭幅の暗色で説明のタグ文字を確認する。<br>広幅の明色で説明のタグ文字を確認する。<br>広幅の暗色で説明のタグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L48) |
+| 1,000文字の説明で、プレビュー・保存後・再編集に普通のタグ文字を残す。 | 狭幅の明色で説明のタグ文字を確認する。<br>狭幅の暗色で説明のタグ文字を確認する。<br>広幅の明色で説明のタグ文字を確認する。<br>広幅の暗色で説明のタグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L50) |
 | 形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。 | 狭幅の明色表示で識別名の重複を訂正する<br>狭幅の暗色表示で識別名の重複を訂正する<br>通常幅の明色表示で識別名の重複を訂正する<br>通常幅の暗色表示で識別名の重複を訂正する | [test_product_identifier_retry](../../../tests/e2e/browser/test_product_identifier_retry.py#L44) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L28) |
 | 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L166) |

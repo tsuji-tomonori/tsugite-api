@@ -10,6 +10,7 @@ from apis import organization as organization_api
 from apis import products as products_api
 from components import product_views
 from components.tag_picker import merged_tags
+from content.input_rules import PRODUCT_DESCRIPTION_LENGTH_ERROR, PRODUCT_DESCRIPTION_MAX
 from content.portal_labels import DRAFT_SAVED, PUBLISHED_SAVED
 from js import document, window
 from routing.portal_navigation import go
@@ -21,6 +22,9 @@ from actions.listing_data import publication
 
 async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
     """保存と事前確認に共通する入力を読み、修正が必要な欄をまとめる。"""
+    summary = value("summary")
+    if len(summary) > PRODUCT_DESCRIPTION_MAX:
+        raise client.FieldError({"summary": PRODUCT_DESCRIPTION_LENGTH_ERROR})
     editing = route().startswith("edit/")
     slug = (ctx["detail"].get("slug") if editing else "") or value("api-slug").strip()
     errors = {}
@@ -88,7 +92,7 @@ async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
         "base_path": value("base-path"),
         "name": name,
         "slug": slug or None,
-        "summary": value("summary") or info.get("description") or info.get("title", ""),
+        "summary": summary or info.get("description") or info.get("title", ""),
         "owner": owner,
         "targets": chosen,
         "spec": spec,
