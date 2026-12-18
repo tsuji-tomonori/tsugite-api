@@ -4,9 +4,10 @@ import json
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
@@ -105,3 +106,63 @@ def test_admin_pages_only_personal_logs(
     expect(page.locator("p.mono").filter(has_text="own-error")).to_be_visible()
     expect(page.locator("p.mono").filter(has_text="another-person")).to_have_count(0)
     capture(page, "personal-log-inquiry", "次ページで選んだエラーIDを引き継いだ問い合わせ入力")
+
+
+def test_personal_log_rejects_more_than_31_days(portal_session: PortalSession) -> None:
+    """本人ログは31日を超えると検索せず、終了時刻を訂正すれば同じ条件で検索する。"""
+    api, page, capture = portal_session
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option("dark")
+    expect(page.locator("html")).to_have_attribute("data-mode", "dark")
+    navigate(page, "アクセスログ")
+    expect(page.get_by_text("条件に一致するアクセスログはありません。", exact=True)).to_be_visible()
+    toggle = page.locator("summary").filter(has_text="検索条件")
+    toggle.click()
+    page.get_by_label("期間", exact=True).select_option("custom")
+    start_day = page.get_by_label("開始日", exact=True)
+    end_day = page.get_by_label("終了日", exact=True)
+    start_day.fill("2026-01-01")
+    end_day.fill("2026-02-01")
+    page.get_by_label("開始時刻（UTC）", exact=True).fill("00:00")
+    end_time = page.get_by_label("終了時刻（UTC）", exact=True)
+    end_time.fill("00:01")
+    end_time.evaluate(
+        """el => el.addEventListener("invalid", () => {
+            el.dataset.validationObserved = el.validationMessage;
+        }, {once: true})"""
+    )
+    log_requests: list[Request] = []
+
+    def watch_log_search(request: Request) -> None:
+        if urlsplit(request.url).path == "/api/access-logs":
+            log_requests.append(request)
+
+    page.on("request", watch_log_search)
+    apply = page.get_by_role("button", name="条件を適用", exact=True)
+    capture(page, "personal-log-over-31-days", "本人ログで31日を1分超える期間を指定")
+    apply.click()
+    expect(end_time, "[personal-log-31-days]").to_have_attribute(
+        "data-validation-observed", "終了日時は開始日時より後で、31日以内にしてください。", timeout=1500
+    )
+    expect(end_time).to_be_focused()
+    expect(end_time).to_have_value("00:01")
+    expect(start_day).to_have_value("2026-01-01")
+    expect(end_day).to_have_value("2026-02-01")
+    assert not log_requests
+    end_time.fill("00:00")
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == "/api/access-logs"
+    ) as search:
+        apply.click()
+    response = search.value
+    assert response.ok
+    query = parse_qs(urlsplit(response.request.url).query)
+    assert (query["start"], query["end"], query["scope"]) == (
+        ["2026-01-01T00:00:00Z"],
+        ["2026-02-01T00:00:00Z"],
+        ["personal"],
+    )
+    expect(toggle).to_contain_text("日時指定")
+    assert len(log_requests) == 1
+    capture(page, "personal-log-31-day-boundary", "31日ちょうどのUTC期間を適用した本人アクセスログ")
