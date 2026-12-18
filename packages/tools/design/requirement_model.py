@@ -6716,7 +6716,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_inventory_detail_keeps_selected_results` / `inventory-detail-wide.png` / `inventory-detail-mobile.png`
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
-- 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-before-390-dark.png` / `edit-return-after-390-dark.png` / `edit-return-before-390-light.png` / `edit-return-after-390-light.png` / `edit-return-before-1440-dark.png` / `edit-return-after-1440-dark.png` / `edit-return-before-1440-light.png` / `edit-return-after-1440-light.png`
+- 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-before.png` / `edit-return-after.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 
 - 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`

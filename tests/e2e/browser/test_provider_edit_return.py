@@ -88,9 +88,9 @@ def test_provider_edit_returns_to_selected_inventory_row(
         selected.focus()
         capture_image(
             request.node,
-            "publication",
+            f"publication/{width}-{mode}",
             page,
-            f"edit-return-before-{width}-{mode}",
+            "edit-return-before",
             "提供一覧の二ページ目で、先頭以外の商品を選択",
         )
         selected.press("Enter")
@@ -115,9 +115,9 @@ def test_provider_edit_returns_to_selected_inventory_row(
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         capture_image(
             request.node,
-            "publication",
+            f"publication/{width}-{mode}",
             page,
-            f"edit-return-after-{width}-{mode}",
+            "edit-return-after",
             "編集せず戻ったときの検索結果と同じ選択行",
         )
         browser.close()
