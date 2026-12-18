@@ -4080,20 +4080,27 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_access_log_detail_and_support", "test_access_log_calendar_period"),
-                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われることを確認する。""",
+                        (
+                            "test_access_log_detail_and_support",
+                            "test_access_log_calendar_period",
+                            "test_personal_log_rejects_more_than_31_days",
+                        ),
+                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われ、本人ログの31日境界で検索を制御することを確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_calendar_period` / `log-period.png`
+- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days` / `personal-log-over-31-days.png` / `personal-log-31-day-boundary.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png` / `log-request-column.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_table_initial_disclosure`""",
         rejected=r"""少ない件数を空の行で水増しして表の高さを確保する方式は、実際の件数を分かりにくくするため採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-03 規則変更なし：本人ログの実ブラウザーで31日1分は送らず、31日ちょうどに直すと本人範囲で一度だけ検索することを確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-15 AC-01 規則変更なし：390px幅の個人アクセスログで表内のみを横に移動し、往復しても見出しと各行の列位置、リクエストIDの対応が変わらないことを確認する。
