@@ -210,3 +210,78 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
     finally:
         provider.close()
         consumer.close()
+
+
+def test_stale_review_refreshes_the_task_board(portal_session: PortalSession) -> None:
+    """別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。"""
+    api, stale, capture = portal_session
+    owner, applicant = (headers(api, role) for role in ("provider", "consumer"))
+    name = "棚卸時の在庫"
+    asset, _ = publish(
+        api,
+        owner,
+        {
+            **FORM,
+            "name": name,
+            "slug": "inventory-review",
+            "offers": {"sandbox": {"route": "custom", "steps": ["provider"]}},
+        },
+    )
+    application = (
+        api.post(
+            asset + "/requests",
+            headers=applicant,
+            json={"environment": "sandbox", "project": "finance", "reason": "在庫を照会したい"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert application["status"] == "pending"
+    request_id = application["id"]
+    winner_reason = "先に確認した利用目的"
+    stale_reason = "古い画面で入力した理由"
+
+    stale.set_viewport_size({"width": 390, "height": 844})
+    open_review_board(api, stale, "提供チーム")
+    stale.get_by_label("表示モード").select_option("dark")
+    expect(stale.locator("html")).to_have_attribute("data-mode", "dark")
+    pending = stale.get_by_role("region", name="要対応", exact=True)
+    pending.get_by_role("button", name=re.compile("利用承認依頼.*" + name)).click()
+    detail = stale.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_text("受付番号 " + request_id, exact=True)).to_be_visible()
+    detail_location = stale.url.split("/access/", 1)[0]
+    detail.get_by_label("判断理由").fill(stale_reason)
+    browser = stale.context.browser
+    assert browser is not None
+    winner = browser.new_page()
+    try:
+        open_review_board(api, winner, "提供チーム")
+        decide_review(winner, name, winner_reason, "この段階を承認")
+    finally:
+        winner.close()
+
+    capture(stale, "stale-approval-before", "別画面で確定済みの申請を開いたままのタスク詳細")
+    stale.once("dialog", lambda confirmation: confirmation.accept())
+    with stale.expect_response(
+        lambda reply: (
+            reply.request.method == "POST" and reply.url.endswith("/api/requests/" + request_id)
+        )
+    ) as response:
+        detail.get_by_role("button", name="この段階を承認", exact=True).press("Enter")
+    assert response.value.status == 409
+    expect(stale, "[stale-review-refresh]").to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
+    expect(detail).to_have_count(0)
+    expect(
+        stale.get_by_text(re.compile("最新のタスクを表示しました。")), "[stale-review-refresh]"
+    ).to_be_visible()
+    expect(stale.get_by_text("申請状態を更新しました", exact=True)).to_have_count(0)
+    expect(pending.get_by_role("button", name=re.compile(name))).to_have_count(0)
+    completed = stale.get_by_role("region", name="完了", exact=True).get_by_role(
+        "button", name=re.compile(name + ".*承認")
+    )
+    expect(completed).to_have_count(1)
+    capture(stale, "stale-approval-refreshed", "競合を知らせ、先に確定した申請だけが完了列にある")
+    completed.click()
+    expect(detail).to_contain_text(winner_reason)
+    expect(detail).not_to_contain_text(stale_reason)
+    expect(stale).to_have_url(detail_location)
