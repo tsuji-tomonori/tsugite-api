@@ -15,13 +15,13 @@ NODES = ["test_a.py::test_one[1]", "test_a.py::test_one[2]", "test_b.py::test_tw
 COMMIT = "abc"
 
 
-def sample_shards(source):
-    for index, selected in enumerate(shards.partitions(NODES, 2)):
+def sample_shards(source, nodes=NODES, count=2):
+    for index, selected in enumerate(shards.partitions(nodes, count)):
         folder = source / f"verify-browser-{index}"
         (folder / shards.PART).parent.mkdir(parents=True)
         (folder / shards.MANIFEST).write_text(
             json.dumps(
-                {"commit": COMMIT, "index": index, "count": 2, "nodes": NODES, "selected": selected}
+                {"commit": COMMIT, "index": index, "count": count, "nodes": nodes, "selected": selected}
             )
         )
         root = ElementTree.Element("testsuite")
@@ -73,6 +73,30 @@ def test_merge_preserves_all_nodes_arcs_and_evidence(tmp_path):
     assert (output / "tests-e2e-browser-0.md").read_text() == "0"
     assert (output / "tests-e2e-browser-1.md").read_text() == "1"
     assert (output / "shot-0.png").is_file() and (output / "shot-1.png").is_file()
+
+
+def test_three_shards_require_same_commit_and_keep_all_evidence(tmp_path):
+    """3分割でも全条件・全分岐・画面を合算し、3番目の欠落・異なるコミットを拒否する。"""
+    nodes = [*NODES, "test_c.py::test_three"]
+    source, destination = tmp_path / "source", tmp_path / "out"
+    sample_shards(source, nodes, 3)
+    shards.merge_shards(source, destination, 3, COMMIT, expected=nodes)
+    assert shards.junit_nodes(ElementTree.parse(destination / shards.JUNIT).getroot()) == dict.fromkeys(
+        nodes, 1
+    )
+    data = CoverageData(basename=str(destination / shards.PART))
+    data.read()
+    assert set(data.arcs("app.py") or []) == {(1, 2), (2, 3), (3, 4)}
+    assert all((destination / f"shot-{index}.png").read_bytes() == b"image" for index in range(3))
+    manifest = source / "verify-browser-2" / shards.MANIFEST
+    edited = json.loads(manifest.read_text())
+    edited["commit"] = "wrong"
+    manifest.write_text(json.dumps(edited))
+    with pytest.raises(ValueError, match="コミット"):
+        shards.merge_shards(source, tmp_path / "foreign", 3, COMMIT, expected=nodes)
+    manifest.unlink()
+    with pytest.raises(FileNotFoundError):
+        shards.merge_shards(source, tmp_path / "missing", 3, COMMIT, expected=nodes)
 
 
 def test_missing_or_duplicate_junit_is_rejected(tmp_path):
