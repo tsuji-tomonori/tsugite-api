@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "定義ファイルのエラーを貼り付け欄に関連付ける",
+        "packages/frontend/src/web_app/actions/definition_preview.py",
+        "control = upload if upload.files.length else field",
+        "control = field",
+        "tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml",
+        "definition-invalid-upload-control",
+    ),
+    Mutation(
+        "manual-e2e",
         "タスクキー・件名・リンクのコピーから件名を落とす",
         "packages/frontend/src/web_app/actions/task_board.py",
         'clipboard.writeText(f"[{key}] {summary}\\n{url}")',

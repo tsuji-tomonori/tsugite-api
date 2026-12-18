@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Request, expect, sync_playwright
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, SPEC, headers
@@ -318,6 +318,54 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
         saved = field.input_value()
         assert yaml.safe_load(saved) == SPEC
+
+        previews: list[str] = []
+
+        def observe_preview(query: Request) -> None:
+            if query.method == "POST" and query.url.endswith("/api/definition-preview"):
+                previews.append(query.url)
+
+        owner.on("request", observe_preview)
+        upload.set_input_files(
+            {"name": "oversize.yaml", "mimeType": "text/yaml", "buffer": b" " * 500_001}
+        )
+        expect(status).to_contain_text("500KB以内のファイルを選んでください")
+        expect(upload, "[definition-invalid-upload-control]").to_have_attribute("aria-invalid", "true")
+        expect(field).not_to_have_attribute("aria-invalid", "true")
+        expect(field).to_have_value(saved)
+        assert not previews
+        owner.remove_listener("request", observe_preview)
+        upload.set_input_files(
+            {"name": "invalid.yaml", "mimeType": "text/yaml", "buffer": b"openapi: [\n"}
+        )
+        expect(status).to_contain_text("YAMLの2行1列")
+        expect(upload).to_have_attribute("aria-invalid", "true")
+        invalid_reference = {
+            **SPEC,
+            "components": {"schemas": {"Item": {"$ref": "#/components/schemas/Missing"}}},
+        }
+        upload.set_input_files(
+            {
+                "name": "missing.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(invalid_reference).encode(),
+            }
+        )
+        expect(status).to_contain_text("#/components/schemas/Item/$ref")
+        expect(status).to_contain_text("#/components/schemas/Missing")
+        expect(upload).to_have_attribute("aria-invalid", "true")
+        capture_image(
+            request.node,
+            "publication",
+            owner,
+            "invalid-definition-upload",
+            "定義ファイルの未解決参照をアップロード欄に示す画面",
+        )
+        field.fill("openapi: [\n")
+        field.blur()
+        expect(status).to_contain_text("YAMLの2行1列")
+        expect(field).to_have_attribute("aria-invalid", "true")
+        expect(upload).not_to_have_attribute("aria-invalid", "true")
 
         spec = deepcopy(SPEC)
         params = [

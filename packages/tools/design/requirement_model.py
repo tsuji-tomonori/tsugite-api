@@ -6818,8 +6818,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_check_definition_before_publication", "test_definition_preview"),
-                        r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。""",
+                        (
+                            "test_check_definition_before_publication",
+                            "test_definition_preview",
+                            "test_definition_examples_keep_saved_yaml",
+                        ),
+                        r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。 ファイル選択の不備はアップロード欄、貼り付けの不備は貼り付け欄に表示し、YAML行列・未解決参照とサイズ超過を確認する。""",
                     ),
                 ),
             ),
@@ -6844,7 +6848,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-definition-upload.png` / `invalid-request-example.png` / `saved-example-yaml.png`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 
@@ -6860,6 +6864,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続を確認せずに公開する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：定義のエラーはファイル選択と貼り付けを区別し、上限超過・YAML行列・未定義参照を実ブラウザーで確認する。
 
 - 2026-12-18 AC-03 規則変更なし：仕様を初回保存したときと入力例を修正して再保存したときに、どちらも公開申請されず下書きに留まることを画面で照合する。
 - 2026-12-18 規則変更なし：通常とCognitoの共通公開導線で、確認を経た承認の後に公開・申請できることを照合する。
