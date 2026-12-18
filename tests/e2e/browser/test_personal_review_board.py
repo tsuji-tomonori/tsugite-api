@@ -130,7 +130,51 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
     provider, consumer = browser.new_page(), browser.new_page()
     try:
         open_review_board(api, provider, "提供チーム")
-        decide_review(provider, "期間別在庫", "利用目的を確認した", "この段階を承認")
+        provider.set_viewport_size({"width": 390, "height": 844})
+        mode = provider.get_by_label("表示モード")
+        mode.select_option("dark")
+        expect(provider.locator("html")).to_have_attribute("data-mode", "dark")
+        pending = provider.get_by_role("region", name="要対応", exact=True)
+        count = provider.locator('[id="task-filter-要対応"] .task-count')
+        expect(count).to_have_text("2件")
+        period = pending.get_by_role("button", name=re.compile("利用承認依頼.*期間別在庫"))
+        remaining = pending.get_by_role("button", name=re.compile("利用承認依頼.*拠点別在庫"))
+        expect(period.locator(".task-owner")).to_contain_text("第2段階")
+        expect(remaining).to_have_count(1)
+        period.press("Enter")
+        detail = provider.get_by_role("region", name="タスク詳細")
+        expect(detail.get_by_role("heading", name="期間別在庫", exact=True)).to_be_visible()
+        expect(detail.get_by_text("第2段階　提供プロジェクトのメンバー", exact=True)).to_be_visible()
+        expect(
+            detail.get_by_text("受付番号 " + application_ids["期間別在庫"], exact=True)
+        ).to_be_visible()
+        reason = "利用目的を確認した"
+        detail.get_by_label("判断理由").fill(reason)
+        approve = detail.get_by_role("button", name="この段階を承認", exact=True)
+        provider.once("dialog", lambda confirmation: confirmation.accept())
+        with (
+            provider.expect_event("dialog") as confirmation,
+            provider.expect_response(
+                lambda reply: (
+                    reply.request.method == "POST"
+                    and reply.url.endswith("/api/requests/" + application_ids["期間別在庫"])
+                )
+            ) as response,
+        ):
+            approve.press("Enter")
+        assert "期間別在庫" in confirmation.value.message and reason in confirmation.value.message
+        assert response.value.ok and response.value.json()["status"] == "approved"
+        expect(detail).to_have_count(0)
+        expect(period).to_have_count(0)
+        expect(remaining).to_have_count(1)
+        expect(count).to_have_text("1件")
+        expect(
+            provider.get_by_role("region", name="完了", exact=True).get_by_role(
+                "button", name=re.compile("期間別在庫.*承認")
+            )
+        ).to_have_count(1)
+        mode.select_option("light")
+        provider.set_viewport_size({"width": 1280, "height": 900})
 
         def site_request_is_pending() -> bool:
             rows = api.get("/api/requests", headers=user).raise_for_status().json()
