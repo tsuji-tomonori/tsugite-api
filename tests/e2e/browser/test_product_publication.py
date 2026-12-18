@@ -112,6 +112,7 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         expect(user.get_by_role("button", name="この段階を承認")).to_be_visible()
         capture_screen(request.node, user, "consumer", "判断前", "公開審査")
         user.get_by_label("判断理由").fill("提供規約を確認")
+        user.once("dialog", lambda dialog: dialog.accept())
         user.get_by_role("button", name="この段階を承認").click()
         expect(user.get_by_text("公開申請の判断を記録しました")).to_be_visible()
         capture_screen(request.node, user, "consumer", "完了", "公開審査")

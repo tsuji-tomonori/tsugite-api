@@ -1286,6 +1286,7 @@ def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureR
             json={"approved": True, "reason": "別の担当が承認", "revision": pending["revision"]},
         )
         assert decided.raise_for_status().json()["published"]
+        profile.once("dialog", lambda dialog: dialog.accept())
         detail.get_by_role("button", name="この段階を承認", exact=True).click()
         conflict = "公開申請が更新されました。再読み込みしてください　最新のタスクを表示しました。"
         # 詳細を閉じて一覧に戻り、履歴遷移後のバナーとフォームを検証する。

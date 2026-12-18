@@ -15,6 +15,7 @@ def approve_publication(page: Page, name: str, reason: str) -> None:
     navigate(page, "届いた申請")
     page.get_by_role("link", name=name, exact=True).click()
     page.get_by_label("判断理由").fill(reason)
+    page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="この段階を承認").click()
     expect(page.get_by_text("公開申請の判断を記録しました", exact=True)).to_be_visible()
 

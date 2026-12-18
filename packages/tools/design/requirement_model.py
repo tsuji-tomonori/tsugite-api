@@ -2996,7 +2996,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page`
 - 公開操作 `portal/key_assets_api_key_assets_get` → `packages/backend/tests/test_required_credentials.py::test_legacy_credential_inventory_and_independent_revocation`
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_chat_api.py::test_async_chat_resolves_public_product_through_worker`
-- 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`""",
+- 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
@@ -4252,7 +4256,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough` / `walkthrough.png`
 - 受入テスト `tests/e2e/browser/test_usage_guide.py::test_guide_whole_view_modes` / `light-dark.png` / `dark-light.png`
 
-- 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_guide_pages`""",
+- 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_guide_pages`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""外部のマニュアルを別途探す運用は採用しない。
 
 ### 変更履歴
@@ -4405,7 +4413,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-12 AC-02 規則変更なし：現行の継手マーク版の業務デモに合わせ、明暗共通で主操作・補助・危険操作を区別する。確定前の確認や操作の権限は変更しない。
 - 2026-12-12 AC-03 規則変更なし：元の継手マークの輪郭と角度を明暗テーマの描画で保証する。
-- 2026-12-12 AC-02 規則変更なし：明色と暗色を同じ表示契約の独立した受入テストに分け、各ケースで撮影した1枚をそのケースの証跡として照合する。""",
+- 2026-12-12 AC-02 規則変更なし：明色と暗色を同じ表示契約の独立した受入テストに分け、各ケースで撮影した1枚をそのケースの証跡として照合する。
+
+- 2026-12-18 AC-02 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
     ),
     RequirementSource(
         path="利用者は、ポータルを狭い画面で開いたとき、カタログを閲覧できる.md",
@@ -4626,7 +4636,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_catalog_comparison.py::test_mobile_catalog_comparison` / `catalog-compare-320-light.png` / `catalog-compare-320-dark.png` / `catalog-compare-390-light.png` / `catalog-compare-390-dark.png` / `catalog-compare-1440-light.png` / `catalog-compare-1440-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `phone.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_large_catalog` / `expanded-rail.png`
-- 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_search_resets_page_and_submits_filters`""",
+- 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_search_resets_page_and_submits_filters`
+
+### 変更履歴
+
+- 2026-12-18 AC-10 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
 
 ### 変更履歴
@@ -5016,6 +5030,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：利用申請までの共通導線で、公開審査の確認を経てから利用申請できることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01・AC-11・AC-12・AC-13 規則変更なし：承認範囲と操作に対応したキー、本人と別アカウント、取消後の一覧を実画面で確認する。
@@ -5408,7 +5423,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_docs_match_openapi_operations`
 - 受入テスト `tests/e2e/browser/test_public_docs_parameter_examples.py::test_public_docs_parameter_examples_before_approval` / `warehouse-stock-public-path-example.png` / `warehouse-stock-public-limit-example.png` / `return-grading-public-path-example.png` / `return-grading-public-limit-example.png`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`
-- 受入テスト `tests/e2e/browser/test_catalog_sku_version.py::test_catalog_sku_spec_matches_direct_current_version` / `sku-catalog.png` / `sku-direct.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`""",
+- 受入テスト `tests/e2e/browser/test_catalog_sku_version.py::test_catalog_sku_spec_matches_direct_current_version` / `sku-catalog.png` / `sku-direct.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""商品を代表する1操作だけを表示する方法は採用しない。
 
 ### 変更履歴
@@ -5505,6 +5524,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：公開審査の確認を経た後、版の履歴が更新されることを既存の試験で照合する。
 - 2026-12-15 AC-01 規則変更なし：同一商品の新旧公開版を通常幅と狭幅の明暗で確認し、履歴の開閉や表内の横移動で現在の利用条件と商品が変わらないことを検証する。
 
 - 2026-12-14 AC-02 規則変更なし：390pxでは新版の承認前・審査中の拒否、期限を迎えた旧版の終了、承認後も利用できる新版と版別の呼び出し記録を照合する。
@@ -5778,7 +5798,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_application.py::test_catalog_application_preserves_selection` / `before-submit.png` / `after-submit.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
-- 受入テスト `packages/backend/tests/test_required_products.py::test_personal_workspace_solicits_and_uses_a_single_api`""",
+- 受入テスト `packages/backend/tests/test_required_products.py::test_personal_workspace_solicits_and_uses_a_single_api`
+
+### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
 ### 変更履歴
@@ -5977,7 +6001,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-11-28 確認済みの操作結果を利用者が任意に閉じられるようにした。
 - 2026-11-29 要件と受入条件に固定の識別子を付け、用語の定義を共通化した。
-- 2026-12-05 プロフィール管理に使うユーザーの招待を専用画面から開始するよう受入手順を更新した。""",
+- 2026-12-05 プロフィール管理に使うユーザーの招待を専用画面から開始するよう受入手順を更新した。
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
     ),
     RequirementSource(
         path="利用者は、本人の利用権でアプリを動かすとき、アプリ認証を発行できる.md",
@@ -6289,12 +6315,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。利用審査の詳細では、申請の利用目的と、承認した場合に利用できる対象（申請者本人のみ、または申請元プロジェクト全員）を判断前に同時に確認できる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
+                r"""通知から開くボードで利用承認依頼、公開承認依頼、問い合わせを見分けられる。利用審査の詳細では、申請の利用目的と、承認した場合に利用できる対象（申請者本人のみ、または申請元プロジェクト全員）を判断前に同時に確認できる。選んだタスクの詳細で判断理由・回答を入力し、「この段階を確定」へのドラッグまたは詳細内のボタンで現在の審査段階の承認・回答を送信する。承認の前には対象と判断理由を確認し、取り消した場合は入力を保って送信しない。保存後に列を再取得する。本人が送った未回答の問い合わせは一般利用者には回答待ちと表示する。""",
                 (
                     Observation(
                         "実装検証",
                         ("test_notification_task_board",),
-                        r"""表示のみ：既存の承認・回答操作をボードから実行し、保存結果を再読込した列と画面画像で確認する。""",
+                        r"""表示のみ：キーボードで開いた承認確認を取り消すと理由とフォーカスを維持し、送信しない。ドラッグで同じ確認を開いて承認し、回答操作とともに保存結果を再読込した列と画面画像で確認する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -6504,6 +6530,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-18 AC-09 規則変更なし：利用審査のコピー、別タブでの直接表示、元のボードへの復帰を確認する。共有URLの閲覧範囲や審査の規則は変更しない。
 
+- 2026-12-18 AC-01 規則変更なし：操作前に承認対象と理由を確認し、取り消した場合は送信しない。審査・認可・確定の規則と回答操作は変えない。
+
 - 2026-12-17 AC-09 規則変更なし：届いた申請とタスクボードの公開審査が同じ段階・対象・操作の詳細を開くことを確認する。
 
 - 2026-12-16 AC-11 規則変更なし：test_task_detail_keeps_paired_board の幅と明暗の4条件すべてについて、条件別の保存先で同じ画像名を使う。別条件の画像で代用せず、各条件の画像と観測結果を個別に照合する。
@@ -6676,6 +6704,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
 - 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -6830,6 +6859,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-18 AC-03 規則変更なし：仕様を初回保存したときと入力例を修正して再保存したときに、どちらも公開申請されず下書きに留まることを画面で照合する。
+- 2026-12-18 規則変更なし：通常とCognitoの共通公開導線で、確認を経た承認の後に公開・申請できることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-03 規則変更なし：登録済み定義が入力例の不備で失われず、修正・保存後はYAMLにそろうことを操作ガイドと画面で確認する。
@@ -7022,6 +7052,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：共通の公開・利用導線で、公開承認の確認を通った後も既存の条件を照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-08 転送前の最終確認で確定済みの取消を反映するケースを追加する。
@@ -7159,6 +7190,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：共通のタスク導線で、公開審査の確認を操作に加え、承認後に操作欄が閉じることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：承認理由と却下理由が申請者本人の画面に表示されることを操作ガイドと照合する。
@@ -7284,7 +7316,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`
 - 受入テスト `packages/frontend/tests/test_review_flow_editor.py::test_next_publication_flow_renders_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_owner_reads_future_graph_after_closed_review` / `graph-next-withdrawn.png` / `graph-next-rejected.png`
-- 公開操作 `portal/detail` → `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`""",
+- 公開操作 `portal/detail` → `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
 ### 変更履歴
@@ -7402,6 +7438,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：版履歴を確認する試験で、公開承認の確定前に対象と理由を確認する操作を通る。
 - 2026-12-14 AC-01 規則変更なし：保存が失敗した時点では版・掲載・利用権を変更せず、同じ内容の再送で一度だけ更新することを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-03 規則変更なし：編集中の説明と保存前の確認は、画面幅に応じてナビの表示が切り替わった後に同じ描画状態で配置を測る。
@@ -7623,6 +7660,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：共通の公開・利用導線で、公開審査が確認を経てから終わることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：掲載の取り下げは新規受付だけを終え、既存利用は続くことを操作ガイドと既存の実画面試験に対応付ける。
@@ -7686,6 +7724,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：共通の新規登録導線で、登録後の公開審査は確認を通して確定する。
 - 2026-12-18 AC-01 規則変更なし：重複と再ログイン後の訂正・保存を明暗と二つの幅で確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -7758,7 +7797,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
-- 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
+- 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
 ### 変更履歴
@@ -8419,7 +8462,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
 - 2026-12-07 規則変更なし：test_parallel_review_integration、test_portal_permissions_integration、test_portal_permissions_unit、test_review_nodes_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
-- 2026-12-07 AC-01 規則変更なし：並列承認の本人・重複・早期合流・別環境干渉を独立Python参照規則の192決定で検査し、Quint操作列と実装へ再生する。""",
+- 2026-12-07 AC-01 規則変更なし：並列承認の本人・重複・早期合流・別環境干渉を独立Python参照規則の192決定で検査し、Quint操作列と実装へ再生する。
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
     ),
     RequirementSource(
         path="管理者は、利用者に周知するとき、通知を配信できる.md",
@@ -8795,7 +8840,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_review`
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
-- 受入テスト `packages/backend/tests/test_quint_publication.py::test_named_and_project_usage_approvals`""",
+- 受入テスト `packages/backend/tests/test_quint_publication.py::test_named_and_project_usage_approvals`
+
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
 ### 変更履歴

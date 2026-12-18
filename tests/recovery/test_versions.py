@@ -58,6 +58,8 @@ def test_old_screen(tmp_path):
                     route.fulfill(response=response)
 
                 page.route("**/api/**", forward)
+                if index == 1:
+                    page.once("dialog", lambda dialog: dialog.accept())
                 card.get_by_role("button", name="この段階を承認").click()
                 done = page.get_by_role("region", name="完了", exact=True)
                 if ticket_layout:
