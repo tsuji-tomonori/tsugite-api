@@ -1,5 +1,6 @@
 """提供者が識別名の重複を直し、再ログイン後に下書きを保存する。"""
 
+import re
 from urllib.parse import urlsplit
 
 import pytest
@@ -41,7 +42,7 @@ __all__ = ["portal_session"]
     ],
 )
 def test_product_identifier_retry(portal_session: PortalSession, width: int, mode: str) -> None:
-    """登録済みの識別名は再利用せず、同じ提供者の訂正を一度だけ保存する。"""
+    """形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。"""
     api, page, capture = portal_session
     owner = headers(api, "provider")
     original = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
@@ -50,10 +51,13 @@ def test_product_identifier_retry(portal_session: PortalSession, width: int, mod
     page.get_by_label("表示モード").select_option(mode)
     page.goto(str(api.base_url).rstrip("/") + "/#/register")
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
-    expect(page.get_by_text("全商品で重複しない名前を指定してください。", exact=False)).to_be_visible()
+    guidance = page.get_by_text("全商品で重複しない名前を指定してください。", exact=False)
+    expect(guidance).to_be_visible()
+    expect(guidance).to_contain_text("半角小文字の英字で始め、数字とハイフンも使えます。")
+    expect(guidance).to_contain_text("設定後は変更できません。")
     name, slug, summary = (page.locator("#" + key) for key in ("name", "api-slug", "summary"))
     name.fill("識別名を訂正する在庫API")
-    slug.fill(original["slug"])
+    slug.fill("Stock_lookup")
     summary.fill("架空の倉庫の在庫を集計する。")
     page.locator("#connection-summary").click()
     target = page.locator("#sandbox")
@@ -65,6 +69,28 @@ def test_product_identifier_retry(portal_session: PortalSession, width: int, mod
         return response.request.method == "POST" and urlsplit(response.url).path == "/api/apis"
 
     page.on("response", lambda response: statuses.append(response.status) if created(response) else None)
+    attempts: list[str] = []
+    page.on(
+        "request",
+        lambda outgoing: (
+            attempts.append(outgoing.url)
+            if outgoing.method == "POST" and urlsplit(outgoing.url).path == "/api/apis"
+            else None
+        ),
+    )
+    save.click()
+    expect(page.locator("#api-slug-error"), "[identifier-format-before-save]").to_contain_text(
+        "半角英小文字で始め"
+    )
+    expect(slug).to_have_attribute("aria-invalid", "true")
+    expect(slug).to_have_attribute("aria-describedby", re.compile(r"(?:^|\s)api-slug-error(?:\s|$)"))
+    expect(slug).to_have_value("Stock_lookup")
+    expect(name).to_have_value("識別名を訂正する在庫API")
+    expect(summary).to_have_value("架空の倉庫の在庫を集計する。")
+    expect(target).to_have_value("sample-sandbox")
+    assert attempts == [] and statuses == []
+    capture(page, "identifier-format", "形式違反を欄の近くに表示し、ほかの入力を保持")
+    slug.fill(original["slug"])
     with page.expect_response(created) as conflict:
         save.click()
     assert conflict.value.status == 409
@@ -87,6 +113,7 @@ def test_product_identifier_retry(portal_session: PortalSession, width: int, mod
     page.get_by_role("button", name="提供チーム", exact=True).click()
     expect(name).to_have_value("識別名を訂正する在庫API")
     expect(slug).to_have_value("stock-corrected")
+    expect(summary).to_have_value("架空の倉庫の在庫を集計する。")
     expect(target).to_have_value("sample-sandbox")
     capture(page, "identifier-resumed", "同じ提供者が再ログインして修正を再開")
     with page.expect_response(created) as result:
