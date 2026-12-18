@@ -1313,7 +1313,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（195項目）
+### ブラウザーE2E（196項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1425,13 +1425,14 @@
 | 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1108) |
 | 1,000文字の説明で、プレビュー・保存後・再編集に普通のタグ文字を残す。 | 狭幅の明色で説明のタグ文字を確認する。<br>狭幅の暗色で説明のタグ文字を確認する。<br>広幅の明色で説明のタグ文字を確認する。<br>広幅の暗色で説明のタグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L50) |
 | 形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。 | 狭幅の明色表示で識別名の重複を訂正する<br>狭幅の暗色表示で識別名の重複を訂正する<br>通常幅の明色表示で識別名の重複を訂正する<br>通常幅の暗色表示で識別名の重複を訂正する | [test_product_identifier_retry](../../../tests/e2e/browser/test_product_identifier_retry.py#L44) |
-| 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L28) |
-| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L166) |
-| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L236) |
-| 入力例の不備では更新せず、修正した定義は下書きのまま再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L285) |
-| 不備のある定義の入力元を識別し、保存済み下書きを修正できる。 | — | [test_definition_invalid_upload_and_paste](../../../tests/e2e/browser/test_product_publication.py#L391) |
-| 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L488) |
-| 狭い申請画面で必須欄に戻って修正でき、環境別の規約と受理値を満たした申請だけを1件登録する。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L612) |
+| 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L29) |
+| 本番の公開URLと検証の割り当て済み接続先を保存し、再編集時に両方を表示する。 | — | [test_save_public_destination](../../../tests/e2e/browser/test_product_publication.py#L167) |
+| 環境別の接続先と利用・承認条件を下書きに一度保存し、未申請のまま再編集で読み戻す。 | 狭幅の明色表示で環境ごとの利用・承認条件を読み戻す<br>狭幅の暗色表示で環境ごとの利用・承認条件を読み戻す<br>通常幅の明色表示で環境ごとの利用・承認条件を読み戻す<br>通常幅の暗色表示で環境ごとの利用・承認条件を読み戻す | [test_draft_keeps_settings_by_environment](../../../tests/e2e/browser/test_product_publication.py#L266) |
+| 不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。 | — | [test_check_definition_before_publication](../../../tests/e2e/browser/test_product_publication.py#L340) |
+| 入力例の不備では更新せず、修正した定義は下書きのまま再編集できる。 | — | [test_definition_examples_keep_saved_yaml](../../../tests/e2e/browser/test_product_publication.py#L389) |
+| 不備のある定義の入力元を識別し、保存済み下書きを修正できる。 | — | [test_definition_invalid_upload_and_paste](../../../tests/e2e/browser/test_product_publication.py#L495) |
+| 提供者は提出時の承認順を追い、取り下げ・却下の後は次回の承認順を確認できる。 | — | [test_provider_sees_next_review_after_termination](../../../tests/e2e/browser/test_product_publication.py#L592) |
+| 狭い申請画面で必須欄に戻って修正でき、環境別の規約と受理値を満たした申請だけを1件登録する。 | — | [test_apply_environment_requirements_before_auto_approval](../../../tests/e2e/browser/test_product_publication.py#L716) |
 | 小さく低い画面も含む三つの幅で入力保持と中止後の復帰を確かめる。 | — | [test_product_registration_cancel_restores_inventory](../../../tests/e2e/browser/test_product_registration_cancel.py#L17) |
 | 非先頭の商品を編集せずに閉じると、同じ検索・環境・ページと選択行に戻る。 | 狭幅・暗色で編集から選んだ行へ戻る<br>狭幅・明色で編集から選んだ行へ戻る<br>通常幅・暗色で編集から選んだ行へ戻る<br>通常幅・明色で編集から選んだ行へ戻る | [test_provider_edit_returns_to_selected_inventory_row](../../../tests/e2e/browser/test_provider_edit_return.py#L46) |
 | 絞り込んだ一覧の一時障害で件数を出さず、再試行後も条件を失わない。 | 通常幅の明色表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_provider_inventory_states](../../../tests/e2e/browser/test_provider_inventory_states.py#L31) |

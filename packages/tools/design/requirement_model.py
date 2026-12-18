@@ -6641,6 +6641,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        ("test_draft_keeps_settings_by_environment",),
+                        r"""検証と本番の接続先だけを選び、準本番を未設定にした下書きの再編集で区別を保つ。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_save_public_destination", "test_lambda_adapter", "test_https_adapter"),
                         r"""提供者の画面で環境別の接続先を選び、保存後に選択を再表示する。Lambdaの呼び出し情報とHTTPS接続先のBearerは転送処理の単体試験で確認する。""",
                     ),
@@ -6706,7 +6711,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-connections-before-save.png` / `environment-connections-reopened.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_create_requires_product_identifier`
@@ -6729,6 +6735,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-02 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
 - 2026-12-18 AC-06 規則変更なし：test_provider_edit_returns_to_selected_inventory_row で、提供商品の編集から保存せずに戻ると同じ検索条件、ページ、選択行のフォーカスを復元することを確認する。
 - 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
@@ -7788,6 +7795,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
+                        ("test_draft_keeps_settings_by_environment",),
+                        r"""検証と本番で別の利用説明・規約・承認条件を下書きに保存し、再編集時に混同しないことを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_application_consent_is_isolated_by_environment",),
                         r"""二つの環境を行き来しても同意を流用せず、選択した環境の規約本文・改訂版・回答だけを保存する。""",
                     ),
@@ -7826,7 +7838,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-sandbox-before-save.png` / `environment-production-before-save.png` / `environment-sandbox-reopened.png` / `environment-production-reopened.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_consent_is_isolated_by_environment` / `environment-consent-blocked.png` / `environment-consent-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
@@ -7835,6 +7848,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。
 
