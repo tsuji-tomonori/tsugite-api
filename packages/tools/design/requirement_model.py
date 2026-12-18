@@ -4080,20 +4080,27 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_access_log_detail_and_support", "test_access_log_calendar_period"),
-                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われることを確認する。""",
+                        (
+                            "test_access_log_detail_and_support",
+                            "test_access_log_calendar_period",
+                            "test_personal_log_rejects_more_than_31_days",
+                        ),
+                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われ、本人ログの31日境界で検索を制御することを確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_calendar_period` / `log-period.png`
+- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days` / `personal-log-over-31-days.png` / `personal-log-31-day-boundary.png`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png` / `log-request-column.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_table_initial_disclosure`""",
         rejected=r"""少ない件数を空の行で水増しして表の高さを確保する方式は、実際の件数を分かりにくくするため採用しない。
 
 ### 変更履歴
+
+- 2026-12-18 AC-03 規則変更なし：本人ログの実ブラウザーで31日1分は送らず、31日ちょうどに直すと本人範囲で一度だけ検索することを確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-15 AC-01 規則変更なし：390px幅の個人アクセスログで表内のみを横に移動し、往復しても見出しと各行の列位置、リクエストIDの対応が変わらないことを確認する。
@@ -6345,8 +6352,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_personal_review_board",),
-                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。""",
+                        ("test_personal_review_board", "test_stale_review_refreshes_the_task_board"),
+                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。 別画面で確定済みの同じ受付では競合を案内し、先の判断だけを完了列に表示する。""",
                     ),
                 ),
             ),
@@ -6523,9 +6530,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png` / `review-reject-cancel-390.png` / `review-reject-cancel-1440.png`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board` / `stale-approval-before.png` / `stale-approval-refreshed.png`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：同じ申請を2画面で開き、先に確定した後の承認が競合になること、最新の完了列に先の判断だけが表示されることを確認する。
 
 - 2026-12-18 AC-02 規則変更なし：幅390pxの暗色で、第2段階の担当と同じ受付番号を開き、キーボードから確認して最終承認すると、完了一件と残る要対応一件が即時に表示されることを照合する。
 
@@ -6821,7 +6831,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_check_definition_before_publication",
                             "test_definition_preview",
-                            "test_definition_examples_keep_saved_yaml",
+                            "test_definition_invalid_upload_and_paste",
                         ),
                         r"""表示のみ：ファイル選択から検証結果と変換済み本文を確認し、同じスキーマで公開操作に進む。 ファイル選択の不備はアップロード欄、貼り付けの不備は貼り付け欄に表示し、YAML行列・未解決参照とサイズ超過を確認する。""",
                     ),
@@ -6848,7 +6858,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-definition-upload.png` / `invalid-request-example.png` / `saved-example-yaml.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste` / `invalid-definition-upload.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 
