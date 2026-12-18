@@ -463,16 +463,18 @@ REQUIREMENTS = (
                     Observation(
                         "実装検証",
                         ("test_product_description_literal_tag_round_trip",),
-                        r"""表示のみ：1,000文字の登録プレビュー、保存後、再編集で、通常のタグは文字のまま、Markdownの太字は構造を持つことを照合する。""",
+                        r"""表示のみ：1,000文字の登録プレビュー、保存後、再編集で、通常のタグは文字のまま、Markdownの太字は構造を持つことを照合する。 1,001文字の場合は入力を保持し、変更確認と更新を送らず、訂正して一度だけ更新できる。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_description.py::test_product_description_round_trip` / `description-200.png` / `description-400.png` / `description-1000.png`
 - 受入テスト `packages/frontend/tests/test_product_description.py::test_description_uses_text_nodes`
-- 受入テスト `tests/e2e/browser/test_product_description_literal_tag.py::test_product_description_literal_tag_round_trip` / `description-literal-before.png` / `description-literal-saved.png` / `description-literal-edit.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_description_literal_tag.py::test_product_description_literal_tag_round_trip` / `description-literal-before.png` / `description-literal-saved.png` / `description-literal-edit.png` / `description-literal-too-long.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：test_product_description_literal_tag_round_trip で、1,001文字は欄で案内し、訂正後だけ更新することを確認する。
 
 - 2026-12-17 AC-01 規則変更なし：登録から保存・再編集まで通常のタグが文字のまま残ることを明暗・2幅で照合する。
 

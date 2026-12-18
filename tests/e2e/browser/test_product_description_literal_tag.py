@@ -1,5 +1,7 @@
 """商品説明の普通のHTMLタグが登録から再編集まで文字として残ることを確認する。"""
 
+from urllib.parse import urlsplit
+
 import pytest
 from playwright.sync_api import Locator, expect
 
@@ -89,3 +91,41 @@ def test_product_description_literal_tag_round_trip(
     expect(preview.get_by_text("1000 / 1,000文字", exact=True)).to_be_visible()
     _expect_literal_tag(preview.locator(".product-description"))
     capture(page, "description-literal-edit", "再編集で元のタグ文字とプレビューを保つ")
+
+    writes: list[str] = []
+    previews: list[str] = []
+    page.on(
+        "request",
+        lambda outgoing: (
+            writes.append(outgoing.url)
+            if outgoing.method == "PUT" and urlsplit(outgoing.url).path.startswith("/api/apis/")
+            else None
+        ),
+    )
+    page.on(
+        "request",
+        lambda outgoing: (
+            previews.append(outgoing.url)
+            if outgoing.method == "POST" and urlsplit(outgoing.url).path.endswith("/change-preview")
+            else None
+        ),
+    )
+    field.fill(source + "。")
+    expect(preview.get_by_text("1001 / 1,000文字", exact=True)).to_be_visible()
+    save = page.get_by_role("button", name="変更を保存", exact=True)
+    save.click()
+    expect(page.locator("#summary-error"), "[product-description-blocks-before-save]").to_contain_text(
+        "1,000文字以内で入力してください。"
+    )
+    expect(field).to_have_attribute("aria-invalid", "true")
+    expect(field).to_have_value(source + "。")
+    assert previews == [] and writes == [], "[product-description-blocks-before-save]"
+    capture(page, "description-literal-too-long", "1,001文字を保持し、説明欄に上限を案内")
+    corrected = source[:-1] + "。"
+    field.fill(corrected)
+    save.click()
+    expect(edit).to_be_visible()
+    assert len(writes) == 1
+    page.reload()
+    edit.click()
+    expect(field).to_have_value(corrected)

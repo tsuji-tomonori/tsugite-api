@@ -1600,4 +1600,13 @@ MUTATIONS = (
         "tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row[mobile-dark]",
         observation="inventory-edit-return-origin",
     ),
+    Mutation(
+        "manual-e2e",
+        "商品説明の長さを保存前に確認しない",
+        "packages/frontend/src/web_app/actions/listing_editor.py",
+        "if len(summary) > PRODUCT_DESCRIPTION_MAX:",
+        "if False:",
+        "tests/e2e/browser/test_product_description_literal_tag.py::test_product_description_literal_tag_round_trip[mobile-dark]",
+        observation="product-description-blocks-before-save",
+    ),
 )
