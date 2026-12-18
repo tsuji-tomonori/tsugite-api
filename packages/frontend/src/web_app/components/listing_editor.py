@@ -7,7 +7,7 @@ from typing import Any
 from actions.definition_preview import DefinitionEditor
 from actions.listing_editor import register, show_impact
 from content.button_style import button_classes
-from content.input_rules import input_rule
+from content.input_rules import PRODUCT_DESCRIPTION_MAX, input_rule
 from content.portal_labels import LABEL
 from js import document
 from puepy import t
@@ -74,7 +74,9 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
         with t.div():
             with t.div(on_input=update_preview):
                 field("用途・説明", "summary", textarea=True, text=source)
-            t.small("Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（1,000文字まで）。")
+            t.small(
+                f"Markdownで見出し（##、###）、箇条書き、太字、表を入力できます（{PRODUCT_DESCRIPTION_MAX:,}文字まで）。"
+            )
         with t.details(classes="description-preview"):
             t.summary("説明のプレビュー")
             preview = t.description_preview(source=source)

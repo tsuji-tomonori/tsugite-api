@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from typing import Any, cast
 
 import mistune
+from content.input_rules import PRODUCT_DESCRIPTION_LENGTH_ERROR, PRODUCT_DESCRIPTION_MAX
 from puepy import t
 from puepy.core import Component
 
@@ -95,8 +96,8 @@ class DescriptionPreview(Component):
     def populate(self) -> None:
         """入力した文字数と商品詳細での表示を示す。"""
         text = self.state["text"]
-        t.small(f"{len(text)} / 1,000文字")
-        if len(text) > 1000:
-            t.p("1,000文字以内で入力してください。")
+        t.small(f"{len(text)} / {PRODUCT_DESCRIPTION_MAX:,}文字")
+        if len(text) > PRODUCT_DESCRIPTION_MAX:
+            t.p(PRODUCT_DESCRIPTION_LENGTH_ERROR)
         elif text:
             asset_description(text)
