@@ -8446,8 +8446,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/tools/tests/test_requirement_formalization.py::test_approval_reference_rule_rejects_self_early_join_and_foreign_progress`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png` / `review-policy-before.png` / `review-policy-persisted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -8464,6 +8464,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/requests` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 
 ### 変更履歴
+
+- 2026-12-18 AC-02 規則変更なし：390・1280・1440pxの明暗で、公開承認順の追加・保存をEnterで操作し、再読込後の先行段階を照合する。
+- 2026-12-18 AC-03 規則変更なし：同じ幅と明暗で未保存の利用審査をEnterで試行し、閲覧範囲外の候補は人数だけを表示することを照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
