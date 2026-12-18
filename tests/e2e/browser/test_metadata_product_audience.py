@@ -3,6 +3,7 @@
 import re
 from urllib.parse import urlsplit
 
+import pytest
 from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
@@ -12,11 +13,45 @@ from tests.support.catalog_journey import navigate
 __all__ = ["portal_session"]
 
 
-def test_metadata_value_becomes_catalog_audience(portal_session: PortalSession) -> None:
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で属性の公開条件を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色で属性の公開条件を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色で属性の公開条件を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色で属性の公開条件を確認する。"),
+        ),
+    ],
+)
+def test_metadata_value_becomes_catalog_audience(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
     """標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。"""
     api, admin_page, capture = portal_session
     owner, admin, user = (headers(api, role) for role in ("provider", "admin", "consumer"))
+    admin_page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, admin_page, "管理者")
+    admin_page.get_by_label("表示モード").select_option(mode)
+    expect(admin_page.locator("html")).to_have_attribute("data-mode", mode)
     for label in ("部署", "プロジェクト"):
         navigate(admin_page, label)
         count = admin_page.get_by_text(re.compile(r"^全 \d+ 件$"))
@@ -66,9 +101,12 @@ def test_metadata_value_becomes_catalog_audience(portal_session: PortalSession) 
     publish_asset(api, path, owner, admin).raise_for_status()
     browser = admin_page.context.browser
     assert browser is not None
-    provider, reader = browser.new_page(), browser.new_page()
+    viewport = {"width": width, "height": 844}
+    provider, reader = browser.new_page(viewport=viewport), browser.new_page(viewport=viewport)
     try:
         open_portal(api, provider, "提供チーム")
+        provider.get_by_label("表示モード").select_option(mode)
+        expect(provider.locator("html")).to_have_attribute("data-mode", mode)
         navigate(provider, "提供するAPI")
         provider.get_by_role("link", name=name, exact=True).click()
         summary = provider.get_by_text("公開範囲と承認ルール", exact=True)
@@ -93,6 +131,8 @@ def test_metadata_value_becomes_catalog_audience(portal_session: PortalSession) 
         assert policy["visibility"] == "restricted" and policy["metadata_values"] == ["external-liaison"]
         assert api.get(path, headers=user).raise_for_status().json()["name"] == name
         open_portal(api, reader, "利用チーム")
+        reader.get_by_label("表示モード").select_option(mode)
+        expect(reader.locator("html")).to_have_attribute("data-mode", mode)
         navigate(reader, "APIカタログ")
         expect(reader.get_by_role("link", name=name, exact=True)).to_be_visible()
         capture(reader, "metadata-assigned-catalog", "指定した属性値の所属者が開いたカタログ")

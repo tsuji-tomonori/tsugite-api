@@ -1399,7 +1399,7 @@
 | 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
-| 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |
+| 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | 狭幅の明色で属性の公開条件を確認する。<br>狭幅の暗色で属性の公開条件を確認する。<br>通常幅の明色で属性の公開条件を確認する。<br>通常幅の暗色で属性の公開条件を確認する。 | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L45) |
 | 各時間帯に幅24px以上を確保し、選んだ非ピーク時間帯のログをキーボードで開く。 | 幅390pxの明色では、グラフ内を横に動かして調査する。<br>幅390pxの暗色では表全体でなくグラフ内だけを横に動かして調査する。<br>幅1440pxの暗色では、時間帯の幅と焦点を保って調査する。<br>幅1440pxの明色では時間帯の幅を保ってキーボードで調査する。 | [test_metrics_bucket_keyboard_keeps_hit_area](../../../tests/e2e/browser/test_metric_bucket_keyboard.py#L46) |
 | 表示中に消えた属性値の代わりに別の行を選ばず、元の一覧の見出しに戻る。 | — | [test_missing_attribute_returns_to_heading](../../../tests/e2e/browser/test_missing_attribute_return.py#L12) |
 | 元の行を取得できないときは、条件を保持し、別の行を選ばず一覧の見出しに戻る。 | 戻りリンクをEnterで開く<br>ブラウザーの履歴で戻る | [test_missing_catalog_row_returns_to_heading](../../../tests/e2e/browser/test_missing_catalog_return.py#L24) |
