@@ -63,6 +63,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     } == {
         "test_inventory_detail_keeps_selected_results",
         "test_inventory_pair_requires_current_page_and_scope",
+        "test_provider_edit_returns_to_selected_inventory_row",
     }
     board = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-094")
     paired = next(row for row in board.conditions if row.condition.key == "AC-11")

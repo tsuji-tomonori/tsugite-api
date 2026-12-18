@@ -1528,6 +1528,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-18 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧へ戻る追加検証が対応表に含まれることを照合する。
+
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、ブラウザーの所要時間を表示する REQ-009 AC-07 を含め、98要件・274受入条件を照合する。
 
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧と既存商品詳細の一対を扱う REQ-040 AC-06 を含む98要件・273受入条件と二つの実装検証先を照合する。
@@ -2261,6 +2263,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-18 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、提供一覧に戻る追加検証を同じ実行可能な契約として照合する。
 
 - 2026-12-17 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、新しい所要時間の表示を実装適合性に加え、有限モデル91条件と実装適合性183条件を照合する。
 
@@ -6691,6 +6695,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_provider_edit_returns_to_selected_inventory_row",),
+                        r"""表示のみ：390pxと1440pxの明暗で、二ページ目の商品を開いて編集画面から保存せずに戻る。同じ画面の検索語、提供環境、ページ、行のフォーカスを復元し、更新要求がないことを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_inventory_pair_requires_current_page_and_scope",),
                         r"""表示のみ：取得が遅れた応答、別一覧の応答、選んでいない商品や異なる詳細IDを使わず、主体と提供範囲が変わった一覧も表示しない。""",
                     ),
@@ -6709,6 +6718,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_inventory_detail_keeps_selected_results` / `inventory-detail-wide.png` / `inventory-detail-mobile.png`
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
+- 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-before.png` / `edit-return-after.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 
 - 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
@@ -6720,6 +6730,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
+- 2026-12-18 AC-06 規則変更なし：test_provider_edit_returns_to_selected_inventory_row で、提供商品の編集から保存せずに戻ると同じ検索条件、ページ、選択行のフォーカスを復元することを確認する。
 - 2026-12-17 AC-06 提供者が既存商品の詳細を行き来する際に、同じ検索条件で取得した提供一覧から選び直せるようにする。狭幅、直接URLと既存の閲覧範囲は変えず、一覧への復帰位置を検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
