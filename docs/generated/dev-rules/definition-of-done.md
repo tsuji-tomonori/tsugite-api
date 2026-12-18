@@ -1104,10 +1104,10 @@
 | 未読の通知を既読にすると通知一覧を再取得し、次ページの取得位置を更新できる。 | — | [test_read_and_change_notice_page](../../../packages/frontend/tests/test_required_people_governance.py#L257) |
 | 管理者が招待を確定すると、指定した氏名・表示名・所属で登録し名簿を再取得する。 | — | [test_invite_and_show_members](../../../packages/frontend/tests/test_required_people_governance.py#L276) |
 | 管理者が確認した場合だけ、選択した対象者の在籍終了を反映する。 | 在籍終了を確定すると選択した利用者を削除する<br>削除を取りやめると利用者を残す | [test_confirm_member_removal](../../../packages/frontend/tests/test_required_people_governance.py#L328) |
-| 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L346) |
-| 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L374) |
-| 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L396) |
-| 不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。 | 空欄のまま保存する。<br>整数でない値で保存する。<br>下限を下回る値で保存する。<br>上限を超える値で保存する。 | [test_invalid_alert_threshold_does_not_call_api](../../../packages/frontend/tests/test_required_people_governance.py#L446) |
+| 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L352) |
+| 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L380) |
+| 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L402) |
+| 不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。 | 空欄のまま保存する。<br>整数でない値で保存する。<br>下限を下回る値で保存する。<br>上限を超える値で保存する。 | [test_invalid_alert_threshold_does_not_call_api](../../../packages/frontend/tests/test_required_people_governance.py#L452) |
 | 監査ログの全項目をページ上に置き、参照先をリンク、相談と照合をボタンで示す。 | — | [test_log_detail_navigation_and_actions](../../../packages/frontend/tests/test_required_people_logs.py#L33) |
 | ログの詳細は共通のリクエストIDと主体・対象、時刻、処理時間、結果を確認できる。 | 正常な記録に開始・応答時刻とHTTP 200を示す<br>接続先が利用できなかった記録にHTTP 503と理由を示す | [test_access_log_detail](../../../packages/frontend/tests/test_required_people_logs.py#L71) |
 | 詳細画面で選択中の実行について質問すると、その記録に基づく答えを読める。 | 処理時間を聞くと選んだ呼び出しのミリ秒数がわかる<br>実行者を聞くと選んだ呼び出しの主体がわかる | [test_question_about_selected_log](../../../packages/frontend/tests/test_required_people_logs.py#L110) |
@@ -1313,7 +1313,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（190項目）
+### ブラウザーE2E（191項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1396,6 +1396,7 @@
 | 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
 | 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L332) |
+| 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | — | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L15) |

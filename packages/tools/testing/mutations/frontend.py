@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "利用者削除の確認から既発行の個人トークンへの案内を外す",
+        "packages/frontend/src/web_app/actions/members.py",
+        "発行済みの個人トークンも使えなくなります。\\n",
+        "",
+        "tests/e2e/browser/test_member_removal_confirmation.py::test_member_removal_warns_about_issued_tokens[mobile-dark]",
+        "member-removal-token-warning",
+    ),
+    Mutation(
+        "manual-e2e",
         "タスクキー・件名・リンクのコピーから件名を落とす",
         "packages/frontend/src/web_app/actions/task_board.py",
         'clipboard.writeText(f"[{key}] {summary}\\n{url}")',

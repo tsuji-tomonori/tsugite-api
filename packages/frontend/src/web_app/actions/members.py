@@ -35,7 +35,9 @@ async def member_remove(row: dict[str, Any]) -> None:
     """確認済みの利用者を削除する。"""
     if not window.confirm(
         row["username"]
-        + " を削除してログインを停止しますか？\n同じメールアドレスを再登録しても既存の利用権は復元されません。"
+        + " を削除してログインを停止しますか？\n"
+        + "発行済みの個人トークンも使えなくなります。\n"
+        + "同じメールアドレスを再登録しても既存の利用権は復元されません。"
     ):
         return
     await organization_api.remove_member(row["subject"])
