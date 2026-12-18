@@ -290,6 +290,12 @@ def test_invite_email_and_profile_edits(portal_session: PortalSession) -> None:
             "本人の表示名",
             address,
         )
+        row = admin_page.get_by_role("row").filter(
+            has=admin_page.get_by_role("rowheader", name=address, exact=True)
+        )
+        name_cell = row.locator('td[data-label="氏名"]')
+        admin_page.reload()
+        expect(name_cell).to_contain_text("本人の表示名")
         display.fill("")
         save(user, owner_endpoint)
         cleared = stored()
@@ -299,9 +305,9 @@ def test_invite_email_and_profile_edits(portal_session: PortalSession) -> None:
         assert cleared["full_name"] == "合成 本人更新"
         expect(display).to_have_value("")
 
-        admin_page.get_by_role("row").filter(has_text=address).get_by_role(
-            "button", name="プロフィールを編集", exact=True
-        ).click()
+        admin_page.reload()
+        expect(name_cell).to_have_text("合成 本人更新")
+        row.get_by_role("button", name="プロフィールを編集", exact=True).click()
         admin_name = admin_page.get_by_label("氏名（必須）", exact=True)
         admin_display = admin_page.get_by_label("表示名（任意）", exact=True)
         expect(admin_name).to_have_value("合成 本人更新")
