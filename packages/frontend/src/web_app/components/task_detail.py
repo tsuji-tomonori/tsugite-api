@@ -12,14 +12,15 @@ from actions.task_board import (
     process_card,
     save_assignee,
 )
+from apis import client
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import resolve
 from content.portal_labels import ACTIONS, LABEL
-from js import document
+from js import document, window
 from puepy import t
-from runtime.portal_ui import action, ctx
+from runtime.portal_ui import action, ctx, value
 
 from components.controls import btn, field
 from components.operation_area import operation_area
@@ -54,7 +55,11 @@ def drop_task(event: Any) -> None:
         return
     card = document.getElementById(key)
     if card and card.matches(".task-detail .task-operation[draggable=true]"):
-        card.querySelector(".task-submit").click()
+        button = card.querySelector(".task-submit")
+        if button:
+            if button.hasAttribute("data-approval-confirmation"):
+                button.focus()
+            button.click()
 
 
 def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
@@ -64,7 +69,27 @@ def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
         type="button",
         classes=button_classes("execute") + " task-submit",
         on_click=action(process_card, ctx["board"], fn, *args),
+        **({"data_approval_confirmation": "true"} if fn is approve_stage else {}),
     )
+
+
+async def approve_stage(row: dict[str, Any], publication: bool, field_id: str, node: int | None) -> None:
+    """理由を入力した後、選択中の段階の承認を確認してから送信する。"""
+    reason = value(field_id)
+    if not reason:
+        message = "公開判断の理由を入力してください。" if publication else "理由を入力してください。"
+        raise client.FieldError({field_id: message})
+    title = row.get("name") or row.get("asset_name") or row["id"]
+    stage = f"第{node + 1}段階" if node is not None else "現在の段階"
+    if not window.confirm(
+        f"{review_kind(publication)}：{title}\n{stage}を承認しますか？\n判断理由：{reason}"
+    ):
+        ctx["keep_form"] = True
+        return
+    if publication:
+        await review_publication(row, True, field_id, node)
+    else:
+        await decide(row, "approve", field_id, node)
 
 
 def drop_target() -> None:
@@ -185,7 +210,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             if publication:
                 field("判断理由", reason, required=input_rule("publication-reason"))
                 with t.div(classes="btn-grouping"):
-                    submit("この段階を承認", review_publication, row, True, reason, node)
+                    submit("この段階を承認", approve_stage, row, True, reason, node)
                     with operation_area("申請の却下"):
                         btn(
                             "却下",
@@ -202,7 +227,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             else:
                 field("判断理由", reason, required=input_rule("decision-reason"))
                 with t.div(classes="btn-grouping"):
-                    submit("この段階を承認", decide, row, "approve", reason, node)
+                    submit("この段階を承認", approve_stage, row, False, reason, node)
                     with operation_area("申請の却下"):
                         btn(
                             "却下",

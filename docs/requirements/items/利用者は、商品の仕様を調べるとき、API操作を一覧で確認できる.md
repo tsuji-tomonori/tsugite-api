@@ -26,6 +26,10 @@
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_parameter_examples_do_not_widen_public_spec`
 - 受入テスト `tests/e2e/browser/test_catalog_sku_version.py::test_catalog_sku_spec_matches_direct_current_version` / `sku-catalog.png` / `sku-direct.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
+### 変更履歴
+
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。
+
 ## 却下した方針
 
 商品を代表する1操作だけを表示する方法は採用しない。

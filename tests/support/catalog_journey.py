@@ -132,6 +132,7 @@ def approve_in_browser(browser, owner, url, title, tokens=None, cookies=None):
     navigate(admin, "届いた申請")
     admin.get_by_role("link", name=title, exact=True).click()
     admin.get_by_label("判断理由").fill("用途と接続仕様を確認")
+    admin.once("dialog", lambda dialog: dialog.accept())
     admin.get_by_role("button", name="この段階を承認", exact=True).click()
     expect(admin.get_by_role("button", name="この段階を承認")).to_have_count(0)
     admin.close()

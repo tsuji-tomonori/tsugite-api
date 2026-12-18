@@ -81,16 +81,19 @@ def test_lost_response(tmp_path):
         with page.expect_event(
             "requestfailed", predicate=lambda req: req.url.endswith("/publication-decisions")
         ):
+            page.once("dialog", lambda dialog: dialog.accept())
             card.get_by_role("button", name="この段階を承認").click()
         assert replies == [200]
         assert len(history(api, asset, admin)) == trace[1]["history"]
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
         expect(card.get_by_label("判断理由")).to_have_value(reason)
         with page.expect_response("**/publication-decisions"):
+            page.once("dialog", lambda dialog: dialog.accept())
             card.get_by_role("button", name="この段階を承認").click()
         assert replies == [200, 409]
         other_card.get_by_label("判断理由").fill("別タブの判断")
         with other_tab.expect_response("**/publication-decisions") as conflict:
+            other_tab.once("dialog", lambda dialog: dialog.accept())
             other_card.get_by_role("button", name="この段階を承認").click()
         assert conflict.value.status == 409
         for tab, pending_card in ((page, card), (other_tab, other_card)):
