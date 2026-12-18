@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "本人ログ画面の日時指定を31日から32日に緩める",
+        "packages/frontend/src/web_app/components/activity_filters.py",
+        "if not timedelta(0) < span <= timedelta(days=31):",
+        "if not timedelta(0) < span <= timedelta(days=32):",
+        "tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days",
+        "personal-log-31-days",
+    ),
+    Mutation(
+        "manual-e2e",
         "タスクキー・件名・リンクのコピーから件名を落とす",
         "packages/frontend/src/web_app/actions/task_board.py",
         'clipboard.writeText(f"[{key}] {summary}\\n{url}")',
