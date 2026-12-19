@@ -13,6 +13,7 @@ class Scene:
     boundary: str = ""
     capture_role: str = ""
     capture_route: str = ""
+    capture_cases: tuple[tuple[str, int, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,17 @@ class Journey:
 
 CAPTURE_WIDTHS = {"mobile": 390, "standard": 1280, "wide": 1440}
 CAPTURE_THEMES = ("light", "dark")
+DEFAULT_CAPTURE_CASES = tuple(
+    (f"{label}-{theme}", width, theme)
+    for label, width in CAPTURE_WIDTHS.items()
+    for theme in CAPTURE_THEMES
+)
+PRODUCT_CANCEL_CAPTURES = tuple(("", width, theme) for width in (390, 1440) for theme in CAPTURE_THEMES)
+PRODUCT_DRAFT_CAPTURES = tuple(
+    (f"{label}-{theme}", width, theme)
+    for label, width in (("narrow", 390), ("wide", 1440))
+    for theme in CAPTURE_THEMES
+)
 
 
 def scene_image(issue: int, seconds: float, role: str, width: int, theme: str) -> str:
@@ -239,6 +251,9 @@ JOURNEYS = (
                 "test_product_registration_cancel_restores_inventory",
                 narrow=True,
                 key="Enter",
+                capture_role="provider",
+                capture_route="register",
+                capture_cases=PRODUCT_CANCEL_CAPTURES,
             ),
             Scene(
                 6,
@@ -246,6 +261,9 @@ JOURNEYS = (
                 "test_product_registration_cancel_restores_inventory",
                 narrow=True,
                 key="Enter",
+                capture_role="provider",
+                capture_route="inventory",
+                capture_cases=PRODUCT_CANCEL_CAPTURES,
             ),
             Scene(9, "エラーを修正", "test_editor_keeps_input_on_error_and_session_expiry", key="Enter"),
             Scene(
@@ -253,7 +271,15 @@ JOURNEYS = (
             ),
             Scene(17, "説明を編集", "test_product_description_round_trip"),
             Scene(22, "仕様を登録", "test_check_definition_before_publication"),
-            Scene(27, "下書き保存", "test_save_public_destination"),
+            Scene(
+                27,
+                "下書き保存",
+                "test_definition_examples_keep_saved_yaml",
+                narrow=True,
+                capture_role="provider",
+                capture_route="api/",
+                capture_cases=PRODUCT_DRAFT_CAPTURES,
+            ),
         ),
     ),
     Journey(

@@ -11,7 +11,7 @@ from playwright.sync_api import Dialog, Request, expect, sync_playwright
 from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
 
 
 def test_product_registration_cancel_restores_inventory(
@@ -90,6 +90,8 @@ def verify_registration_cancel(
             cancel.press("Enter")
         expect(page).to_have_url(f"{url}/#/register")
         expect(name).to_have_value("保存しない在庫API")
+        if width in (390, 1440):
+            capture_scene(request.node, page, 444, 3, "provider", cancel)
         with page.expect_event("dialog"):
             cancel.press("Enter")
         assert len(dialogs) == 2
@@ -107,6 +109,8 @@ def verify_registration_cancel(
         expect(page.get_by_text("2 / 2 ページ")).to_be_visible()
         assert table.get_by_role("row").all_inner_texts() == rows
         assert writes == []
+        if width in (390, 1440):
+            capture_scene(request.node, page, 444, 6, "provider", entry)
         primary = mode == ("dark" if width <= 390 else "light")
         capture_image(
             request.node,
