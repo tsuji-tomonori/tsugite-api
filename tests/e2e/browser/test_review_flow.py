@@ -12,7 +12,7 @@ from tests.e2e.browser.test_publication_policy_snapshot import approve_publicati
 from tests.support.catalog import FORM, SPEC, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
 
 VIEWPORTS = (
     pytest.param(
@@ -87,6 +87,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(method).to_be_visible()
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
         expect(page.locator("#publication-who option[value='member/supply']")).to_have_count(1)
+        capture_scene(request.node, page, 453, 0, "admin")
         capture_image(
             request.node, "approval", page, "review-policy-before", "並列を追加する前の公開承認設定"
         )
@@ -103,11 +104,16 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.get_by_label("この段階の承認担当").select_option("member/review-quality")
         page.get_by_role("button", name="選択段階と並列に追加").press("Enter")
         page.get_by_label("この段階の承認担当").select_option("member/review-security")
+        expect(page.get_by_label("編集する段階").locator("option")).to_have_count(2)
+        expect(page.get_by_label("先行段階", exact=False)).to_have_values([])
+        capture_scene(request.node, page, 453, 3.5, "admin")
         page.get_by_label("実行条件").select_option("environment")
         page.get_by_label("比較値", exact=False).fill("production")
         page.get_by_role("button", name="選択段階の次に追加").press("Enter")
         page.get_by_label("この段階の承認担当").select_option("unit/review-release")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
+        expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
+        capture_scene(request.node, page, 453, 8.5, "admin")
         before_trial = saved_revision.inner_text()
         writes: list[tuple[str, str]] = []
 
@@ -171,6 +177,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(page.get_by_label("この段階の承認担当")).to_have_value("member/review-security")
         expect(page.get_by_label("実行条件")).to_have_value("environment")
         expect(page.get_by_label("比較値", exact=False)).to_have_value("production")
+        capture_scene(request.node, page, 453, 22.5, "admin")
         # 中間段階をキーボードから削除。旧先行の片方だけが残り、後続を誤って孤立させない。
         page.get_by_role("button", name="選択段階を削除").press("Enter")
         expect(stage.locator("option"), "[review-editor-keyboard-remove-stage]").to_have_count(2)
@@ -302,6 +309,7 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         scenario.get_by_label("対象環境").select_option("sandbox")
         button.press("Enter")
         expect(trial, "[review-trial-condition-excluded]").to_contain_text("2. 管理者（条件対象外）")
+        capture_scene(request.node, page, 453, 12, "provider")
         scenario.get_by_label("想定する所属部署").select_option("trial-dept")
         with page.expect_response(lambda res: res.url.endswith("/api/review-flow-trial")) as trial_call:
             button.press("Enter")
@@ -325,6 +333,8 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         expect(trial).to_contain_text(
             "1. 提供プロジェクトのメンバー（承認待ち） 条件指定なし　担当者がいません"
         )
+        expect(trial).not_to_contain_text("棚卸リーダー")
+        capture_scene(request.node, page, 453, 17.5, "provider")
         assert page.request.get(product_url, headers=provider).json()["offers"] == initial
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
             "[review-editor-viewport]"

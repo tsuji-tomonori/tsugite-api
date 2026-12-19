@@ -2836,6 +2836,7 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_results_require_all_variants",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_rejects_stale_or_forbidden",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_baseline_checks_image_identity",
+            "tests/architecture/frontend/test_scene_coverage.py::test_scene_captures_reject_invalid_runs",
             "tests/architecture/frontend/test_demo_metadata.py::test_demo_target_remeasured_per_image",
             "tests/architecture/frontend/test_demo_metadata.py::test_missing_target_never_reuses_previous_coordinates",
             "tests/architecture/frontend/test_demo_metadata.py::test_demo_step_contract_has_no_free_text",

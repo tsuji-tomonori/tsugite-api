@@ -20,7 +20,7 @@ from tests.support.screen_baseline import (
     require_registry,
     screen_cases,
 )
-from tests.support.ui_scenes import JOURNEYS
+from tests.support.ui_scenes import CAPTURE_THEMES, CAPTURE_WIDTHS, JOURNEYS, Journey, Scene, scene_image
 
 BROWSER = "tests/e2e/browser"
 CASES = screen_cases("asset", "product", "log", "person")
@@ -91,6 +91,9 @@ def validate_inventory():
         for scene in job.scenes:
             assert scene.action.strip()
             assert scene.case or not (scene.key or scene.narrow or scene.boundary), scene
+            assert bool(scene.capture_role) == bool(scene.capture_route)
+            if scene.capture_route:
+                assert scene.case and scene.capture_route in job.routes + job.linked
     assert not [scene for scene in SCENES if not scene.case], (
         "[scene-unassigned] 試験の割当がない場面があります"
     )
@@ -176,6 +179,63 @@ def check_baseline_images(folder, routes, login):
         )
 
 
+def check_scene_captures(folder, commit, index, results, journeys=JOURNEYS):
+    """場面・試験の成功・版・画面・画像を照合し、未撮影は成功と扱わない。"""
+    selected = {
+        (journey.issue, scene.seconds): (journey, scene)
+        for journey in journeys
+        for scene in journey.scenes
+        if scene.capture_role
+    }
+    expected = {
+        (issue, second, width, theme)
+        for (issue, second) in selected
+        for width in CAPTURE_WIDTHS.values()
+        for theme in CAPTURE_THEMES
+    }
+    captures = {}
+    for test, cases in results.items():
+        if "[" in test:  # read_resultsはパラメーター付きのケースを関数名でも引けるよう返す。
+            continue
+        for case in cases:
+            for value in property_values(case, "ui_scene"):
+                row = json.loads(value)
+                issue, seconds, width, theme = (
+                    row[key] for key in ("issue", "seconds", "width", "theme")
+                )
+                key = (issue, seconds, width, theme)
+                assert key in expected and key not in captures, f"[scene-capture-id] {key}"
+                _, scene = selected[(issue, seconds)]
+                variant = next(label for label, pixels in CAPTURE_WIDTHS.items() if width == pixels)
+                assert test == index[scene.case] and property_values(case, "nodeid") == [
+                    f"{test}[{variant}-{theme}]"
+                ], f"[scene-capture-case] {key}"
+                assert all(case.find(state) is None for state in ("skipped", "error", "failure")), (
+                    f"[scene-capture-result] {key}"
+                )
+                role = scene.capture_role
+                assert row["sha"] == commit and row["role"] == role, f"[scene-capture-source] {key}"
+                screen = row["screen"].removeprefix("/")
+                route = scene.capture_route
+                assert screen.startswith(route) if route.endswith("/") else screen == route, (
+                    f"[scene-capture-screen] {key}: {screen}"
+                )
+                image = f"screenshots/ui-scenes/{scene_image(issue, seconds, role, width, theme)}.png"
+                assert row["image"] == image, f"[scene-capture-image] {key}"
+                path = folder / image
+                assert path.is_file() and not path.is_symlink(), f"[scene-capture-missing] {key}"
+                content = path.read_bytes()
+                assert (
+                    content.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
+                    and content.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")
+                    and int.from_bytes(content[16:20], "big") == width
+                    and sha256(content).hexdigest() == row["image_sha256"]
+                ), f"[scene-capture-digest] {key}"
+                captures[key] = image
+    assert set(captures) == expected, f"[scene-capture-unobserved] {sorted(expected - captures.keys())}"
+    return captures
+
+
 def gaps(scenes):
     return [
         sum(not scene.case for scene in scenes),
@@ -185,13 +245,15 @@ def gaps(scenes):
     ]
 
 
-def render(index, commit):
+def render(index, commit, captures=None):
     """同じ試験で確認した別の操作を、その場面の検証には数えない。"""
+    captures = captures or {}
     lines = [
         "# 業務デモと回帰試験の照合",
         "",
         f"対象コミット `{commit}`。各欄の数字は未確認の場面数。各観点の重複あり。",
         "関連試験の成功は場面全体の再現を保証しない。キーは該当操作のみ、権限は対象外の拒否・非表示などを個別に照合した範囲。実利用時の疲労は未測定。",
+        "場面画像は隔離した合成データの実ブラウザー静止画のみ。デモ動画そのもの、実機、実利用の確認とは区別する。画像未照合は関連試験が成功しても撮影済みとは扱わない。",
         "",
         "| 業務 | 場面 | 試験未割当 | 390px未確認 | キー未確認 | 権限境界未確認 |",
         "|---|---:|---:|---:|---:|---:|",
@@ -227,15 +289,22 @@ def render(index, commit):
                 "",
                 "連携　" + "、".join(job.linked),
                 "",
-                "| 開始秒 | 操作 | 390px | キー | 権限境界 | 成功した関連試験 |",
-                "|---:|---|---|---|---|---|",
+                "| 開始秒 | 操作 | 390px | キー | 権限境界 | 成功した関連試験 | 場面画像（幅・明暗） |",
+                "|---:|---|---|---|---|---|---|",
             ]
         )
         for scene in job.scenes:
             case = f"`{index[scene.case]}`" if scene.case else "未割当"
+            images = [
+                f"[{width} {'明' if theme == 'light' else '暗'}]({path})"
+                for (issue, seconds, width, theme), path in sorted(captures.items())
+                if issue == job.issue and seconds == scene.seconds
+            ]
             lines.append(
                 f"| {scene.seconds} | {scene.action} | {'あり' if scene.narrow else '未確認'} | "
-                f"{scene.key or '未確認'} | {scene.boundary or '未確認'} | {case} |"
+                f"{scene.key or '未確認'} | {scene.boundary or '未確認'} | {case} | "
+                + ("、".join(images) or "未照合")
+                + " |"
             )
     return "\n".join(lines) + "\n"
 
@@ -253,7 +322,10 @@ def write_report(folder):
     )
     check_baseline(routes, login, commit)
     check_baseline_images(baseline, routes, login)
-    report = render(index, commit)
+    results, errors = read_results([folder / "tests-e2e-browser.xml"])
+    assert not errors, errors
+    captures = check_scene_captures(folder, commit, index, results)
+    report = render(index, commit, captures)
     (folder / "ui-scenes.md").write_text(report, encoding="utf-8")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(summary).open("a", encoding="utf-8") as out:
@@ -365,6 +437,85 @@ def test_scene_baseline_checks_image_identity(tmp_path):
         with pytest.raises(AssertionError, match="scene-image-name"):
             check_baseline_images(tmp_path, {**routes, "routes": [bad]}, login)
     check_baseline_images(tmp_path, routes, login)
+
+
+def test_scene_captures_reject_invalid_runs(tmp_path):
+    """同じ場面の写真でも失敗・古い版・別役割・別画面・差替え・不足を拒否する。"""
+    import pytest
+
+    target = "test_sample"
+    case_name = f"{BROWSER}/test_sample.py::{target}"
+    scene = Scene(17.5, "試す", target, capture_role="provider", capture_route="edit/")
+    journeys = (Journey(453, "審査", (106,), (), ("edit/",), (scene,)),)
+    results = {case_name: []}
+    properties = []
+    for setting, width in CAPTURE_WIDTHS.items():
+        for theme in CAPTURE_THEMES:
+            name = f"screenshots/ui-scenes/{scene_image(453, 17.5, 'provider', width, theme)}.png"
+            content = (
+                b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                + width.to_bytes(4, "big")
+                + b"\x00\x00\x03\xac\x00\x00\x00\x00IEND\xaeB`\x82"
+            )
+            path = tmp_path / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+            case = ElementTree.Element("testcase")
+            entries = ElementTree.SubElement(case, "properties")
+            node = f"{case_name}[{setting}-{theme}]"
+            identity = ElementTree.SubElement(entries, "property", name="nodeid", value=node)
+            row = {
+                "issue": 453,
+                "seconds": 17.5,
+                "role": "provider",
+                "screen": "/edit/sample",
+                "width": width,
+                "theme": theme,
+                "sha": "current",
+                "image": name,
+                "image_sha256": sha256(content).hexdigest(),
+            }
+            prop = ElementTree.SubElement(entries, "property", name="ui_scene", value=json.dumps(row))
+            results[case_name].append(case)
+            results[node] = [case]
+            properties.append((case, identity, prop, row, path))
+
+    def verify():
+        return check_scene_captures(tmp_path, "current", {target: case_name}, results, journeys)
+
+    assert len(verify()) == 6
+    case, identity, prop, row, path = properties[0]
+    for changed, error in (
+        ({"sha": "old"}, "scene-capture-source"),
+        ({"role": "admin"}, "scene-capture-source"),
+        ({"screen": "/tasks"}, "scene-capture-screen"),
+        ({"image": "../entry.png"}, "scene-capture-image"),
+        ({"image_sha256": "replaced"}, "scene-capture-digest"),
+        ({"seconds": 12}, "scene-capture-id"),
+    ):
+        prop.set("value", json.dumps({**row, **changed}))
+        with pytest.raises(AssertionError, match=error):
+            verify()
+    prop.set("value", json.dumps(row))
+    identity.set("value", f"{case_name}[wide-light]")
+    with pytest.raises(AssertionError, match="scene-capture-case"):
+        verify()
+    identity.set("value", f"{case_name}[mobile-light]")
+    status = ElementTree.SubElement(case, "skipped")
+    with pytest.raises(AssertionError, match="scene-capture-result"):
+        verify()
+    case.remove(status)
+    results[case_name].append(case)
+    with pytest.raises(AssertionError, match="scene-capture-id"):
+        verify()
+    results[case_name].pop()
+    results[case_name].pop(0)
+    with pytest.raises(AssertionError, match="scene-capture-unobserved"):
+        verify()
+    results[case_name].insert(0, case)
+    path.unlink()
+    with pytest.raises(AssertionError, match="scene-capture-missing"):
+        verify()
 
 
 if __name__ == "__main__":

@@ -11,6 +11,8 @@ class Scene:
     narrow: bool = False
     key: str = ""
     boundary: str = ""
+    capture_role: str = ""
+    capture_route: str = ""
 
 
 @dataclass(frozen=True)
@@ -21,6 +23,16 @@ class Journey:
     routes: tuple[str, ...]
     linked: tuple[str, ...]
     scenes: tuple[Scene, ...]
+
+
+CAPTURE_WIDTHS = {"mobile": 390, "standard": 1280, "wide": 1440}
+CAPTURE_THEMES = ("light", "dark")
+
+
+def scene_image(issue: int, seconds: float, role: str, width: int, theme: str) -> str:
+    """台帳の場面・役割・幅・テーマごとに衝突しない画像名を返す。"""
+    point = f"{seconds:g}".replace(".", "-")
+    return f"scene-{issue}-{point}-{role}-{width}-{theme}"
 
 
 JOURNEYS = (
@@ -436,10 +448,42 @@ JOURNEYS = (
         (),
         ("inbox", "edit/", "register", "tasks", "tasks/"),
         (
-            Scene(0, "公開条件を編集", "test_design_review_flow", narrow=True, key="Enter"),
-            Scene(3.5, "並列審査を追加", "test_design_review_flow", narrow=True, key="Enter"),
-            Scene(8.5, "承認順を確認", "test_design_review_flow", narrow=True),
-            Scene(12, "経路を試す", "test_provider_previews_unsaved_review", narrow=True, key="Enter"),
+            Scene(
+                0,
+                "公開条件を編集",
+                "test_design_review_flow",
+                narrow=True,
+                key="Enter",
+                boundary="提供者には管理者用の入口と編集欄を表示しない",
+                capture_role="admin",
+                capture_route="inbox",
+            ),
+            Scene(
+                3.5,
+                "並列審査を追加",
+                "test_design_review_flow",
+                narrow=True,
+                key="Enter",
+                capture_role="admin",
+                capture_route="inbox",
+            ),
+            Scene(
+                8.5,
+                "承認順を確認",
+                "test_design_review_flow",
+                narrow=True,
+                capture_role="admin",
+                capture_route="inbox",
+            ),
+            Scene(
+                12,
+                "経路を試す",
+                "test_provider_previews_unsaved_review",
+                narrow=True,
+                key="Enter",
+                capture_role="provider",
+                capture_route="edit/",
+            ),
             Scene(
                 17.5,
                 "経路を試す",
@@ -447,8 +491,18 @@ JOURNEYS = (
                 narrow=True,
                 key="Enter",
                 boundary="閲覧範囲外の候補名は開示せず人数だけ表示",
+                capture_role="provider",
+                capture_route="edit/",
             ),
-            Scene(22.5, "変更を保存", "test_design_review_flow", narrow=True, key="Enter"),
+            Scene(
+                22.5,
+                "変更を保存",
+                "test_design_review_flow",
+                narrow=True,
+                key="Enter",
+                capture_role="admin",
+                capture_route="inbox",
+            ),
         ),
     ),
     Journey(

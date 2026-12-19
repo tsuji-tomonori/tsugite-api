@@ -398,7 +398,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（209項目）
+### アーキテクチャ（210項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -574,10 +574,11 @@
 | 保存APIの必須項目が増えたときは自動補完・固定値・画面入力の対応を見直す。 | — | [test_listing_required_fields_match_save_contract](../../../tests/architecture/frontend/test_input_labels.py#L200) |
 | 編集・所属・プロフィールの登録ルートと包括ルートに実画面の照合ケースを必須とする。 | — | [test_edit_routes_have_rendered_cases](../../../tests/architecture/frontend/test_input_labels.py#L215) |
 | 起動画面が読む静的資材を照合し、参照のないファイルと参照先の欠落を検出する。 | — | [test_public_files_match_portal_references](../../../tests/architecture/frontend/test_public_assets.py#L25) |
-| 業務デモにある全場面を登録画面・要件原本・実在する試験と照合する。 | — | [test_scene_inventory](../../../tests/architecture/frontend/test_scene_coverage.py#L100) |
-| 狭幅の未実行・重複・スキップ・失敗を通常幅の成功で補えない。 | — | [test_scene_results_require_all_variants](../../../tests/architecture/frontend/test_scene_coverage.py#L263) |
-| 古い認証前証跡と許可外の画面への到達を検出し、未割当を成功として表示しない。 | — | [test_scene_baseline_rejects_stale_or_forbidden](../../../tests/architecture/frontend/test_scene_coverage.py#L292) |
-| 欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。 | — | [test_scene_baseline_checks_image_identity](../../../tests/architecture/frontend/test_scene_coverage.py#L328) |
+| 業務デモにある全場面を登録画面・要件原本・実在する試験と照合する。 | — | [test_scene_inventory](../../../tests/architecture/frontend/test_scene_coverage.py#L103) |
+| 狭幅の未実行・重複・スキップ・失敗を通常幅の成功で補えない。 | — | [test_scene_results_require_all_variants](../../../tests/architecture/frontend/test_scene_coverage.py#L335) |
+| 古い認証前証跡と許可外の画面への到達を検出し、未割当を成功として表示しない。 | — | [test_scene_baseline_rejects_stale_or_forbidden](../../../tests/architecture/frontend/test_scene_coverage.py#L364) |
+| 欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。 | — | [test_scene_baseline_checks_image_identity](../../../tests/architecture/frontend/test_scene_coverage.py#L400) |
+| 同じ場面の写真でも失敗・古い版・別役割・別画面・差替え・不足を拒否する。 | — | [test_scene_captures_reject_invalid_runs](../../../tests/architecture/frontend/test_scene_coverage.py#L442) |
 | 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/architecture/frontend/test_ui_baseline_registry.py#L17) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
@@ -1488,8 +1489,8 @@
 | 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2024) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図と設定の同期・キーボード削除と、並列・合流・条件の保存と再読込を確認する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L43) |
-| 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L230) |
-| 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L375) |
+| 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L237) |
+| 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L385) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |

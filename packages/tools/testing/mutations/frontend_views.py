@@ -272,6 +272,14 @@ MUTATIONS = (
     ),
     Mutation(
         "ui-scene-regression",
+        "場面の画像がすり替わっても検出しない",
+        "tests/architecture/frontend/test_scene_coverage.py",
+        'and sha256(content).hexdigest() == row["image_sha256"]',
+        'and bool(row["image_sha256"])',
+        "tests/architecture/frontend/test_scene_coverage.py::test_scene_captures_reject_invalid_runs",
+    ),
+    Mutation(
+        "ui-scene-regression",
         "履歴から再開する場面を照合対象から外す",
         "tests/support/ui_scenes.py",
         '            Scene(27, "履歴から再開", "test_openapi_key_console"),',
