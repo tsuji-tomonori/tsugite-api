@@ -160,6 +160,11 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
 
     all_rows = cards("all")
     assert len(all_rows) == 3
+    assert all("提供元" not in card and "設定環境" not in card for card in all_rows)
+    board["publications"][0]["environments"] = ["sandbox"]
+    assert all("設定環境 検証" in card and "提供元" not in card for card in cards("all"))
+    board["publications"][0]["owner"] = "supply"
+    assert all("提供元 supply ／ 設定環境 検証" in card for card in cards("all"))
     assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
     (peer,) = cards("project/all")
     assert "担当者を変更" not in peer and "第1段階 · 同僚" in peer

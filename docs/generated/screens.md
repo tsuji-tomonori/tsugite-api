@@ -1599,7 +1599,7 @@
 | REQ-094/AC-02 | `/guide-reference/status.html#REQ-094-AC-02`（条件別の試験） | [`test_personal_review_board`](../../tests/e2e/browser/test_personal_review_board.py)、[`test_stale_review_refreshes_the_task_board`](../../tests/e2e/browser/test_personal_review_board.py) |
 | REQ-094/AC-03 | `/guide-reference/status.html#REQ-094-AC-03`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-04 | `/guide-reference/status.html#REQ-094-AC-04`（条件別の試験） | [`test_inquiry_conflict_refreshes_task`](../../tests/e2e/browser/test_inquiry_retry.py)、[`test_retry_inquiry_answer`](../../tests/e2e/browser/test_inquiry_retry.py) |
-| REQ-094/AC-05 | `/guide-reference/review.html#REQ-094-AC-05`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-094/AC-05 | `/guide-reference/review.html#REQ-094-AC-05`（条件別の試験） | [`test_review_handoff_refreshes_stale_detail`](../../tests/e2e/browser/test_personal_review_board.py)、[`test_review_role_change_reloads_old_detail`](../../tests/e2e/browser/test_personal_review_board.py)、[`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-06 | `/guide-reference/status.html#REQ-094-AC-06`（条件別の試験） | [`test_notification_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-07 | `/guide-reference/status.html#REQ-094-AC-07`（条件別の試験） | [`test_assign_review_from_board`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_compact_task_board`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-094/AC-08 | `/guide-reference/status.html#REQ-094-AC-08`（条件別の試験） | [`test_confirmation_page_boundary`](../../tests/e2e/browser/test_requirement_flows.py) |

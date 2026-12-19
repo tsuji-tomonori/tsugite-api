@@ -6342,7 +6342,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_task_review_shows_requested_scope",),
-                        r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。判断を送信せず、元の列・カード・フォーカスに戻ることを照合する。""",
+                        r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。届いた申請とタスクボードで同じ申請の識別子、環境、状態に対応する操作を照合する。幅と明暗の4条件で、同じ詳細からドラッグで確認を開いて個人申請だけを確定し、もう一方が承認待ちのまま残ることを照合する。判断を送信せず、元の列・カード・フォーカスに戻ることを照合する。""",
                     ),
                 ),
             ),
@@ -6362,7 +6362,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_personal_review_board", "test_stale_review_refreshes_the_task_board"),
-                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。 別画面で確定済みの同じ受付では競合を案内し、先の判断だけを完了列に表示する。""",
+                        r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。 別画面で確定済みの同じ受付では競合を案内し、先の判断だけを完了列に表示する。幅390pxの暗色で確定応答を待っている間、操作は無効になり、続けてEnterを押しても最初の判断だけを送信する。""",
                     ),
                 ),
             ),
@@ -6404,8 +6404,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_assign_review_from_board",),
-                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。""",
+                        (
+                            "test_assign_review_from_board",
+                            "test_review_handoff_refreshes_stale_detail",
+                            "test_review_role_change_reloads_old_detail",
+                        ),
+                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。幅390pxと通常幅の明暗で、別画面で担当を変更すると前の版は確定せず、最新の担当と審査待ちを表示し、変更前の担当には承認操作を表示しない。担当資格の解除では旧画面からの判断が拒否され、同じ申請の版と審査段階を保ち、自分の要対応としては表示しない。""",
                     ),
                 ),
             ),
@@ -6523,6 +6527,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/confirmInquiry` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_assign_review_from_board` / `assigned-review.png` / `mobile-task-detail.png` / `review-unassigned.png`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_handoff_refreshes_stale_detail` / `review-handoff-before.png` / `review-handoff-assignee.png` / `review-handoff-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_role_change_reloads_old_detail` / `review-role-before.png` / `review-role-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_consumer_inquiry_board`
 
@@ -6531,7 +6537,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
-- 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-inbox.png` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png` / `task-scope-drag-before.png` / `task-scope-drag-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_task_review_link.py::test_task_review_link_roundtrip` / `review-link-before.png` / `review-link-copied.png` / `review-link-direct.png` / `review-link-return.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review` / `inbox-publication.png` / `board-publication.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
@@ -6548,7 +6554,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-18 AC-02 規則変更なし：同じ申請を2画面で開き、先に確定した後の承認が競合になること、最新の完了列に先の判断だけが表示されることを確認する。
 
+- 2026-12-19 AC-02 規則変更なし：審査の応答を待つ間に続けて確定キーを押しても、同じ判断を一度だけ送信することを照合する。
+
+- 2026-12-19 AC-05 規則変更なし：担当資格が解除されてから古い画面で判断すると、申請を変更せず最新のボードに戻ることを幅と配色別に照合する。
+
+- 2026-12-19 AC-05 規則変更なし：別の画面で担当を引き継いだ後、変更前の版を拒否し、最新の担当と審査待ちへ戻ることを幅・配色別に照合する。
+
 - 2026-12-18 AC-02 規則変更なし：幅390pxの暗色で、第2段階の担当と同じ受付番号を開き、キーボードから確認して最終承認すると、完了一件と残る要対応一件が即時に表示されることを照合する。
+
+- 2026-12-19 AC-01 規則変更なし：届いた申請とタスクボードの利用審査を、幅390pxと通常幅の明暗で同じ申請に結び付ける。同じ詳細からドラッグし、対象の段階だけが一度確定することを確認する。
 
 - 2026-12-17 AC-01 規則変更なし：判断前に利用目的と承認した場合の対象を区別して表示する。審査・認可・確定の規則は変えない。
 
@@ -6558,6 +6572,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-17 AC-09 規則変更なし：届いた申請とタスクボードの公開審査が同じ段階・対象・操作の詳細を開くことを確認する。
 
+- 2026-12-19 規則変更なし：公開審査カードに既存応答の提供元と設定環境を示す。利用審査カードの種別、申請元、環境、経過、担当と、担当変更欄の狭幅表示を確認する。
 - 2026-12-16 AC-11 規則変更なし：test_task_detail_keeps_paired_board の幅と明暗の4条件すべてについて、条件別の保存先で同じ画像名を使う。別条件の画像で代用せず、各条件の画像と観測結果を個別に照合する。
 
 - 2026-12-17 AC-02 規則変更なし：却下確認を中止すると同じタスクの判断理由とフォーカスが残り、送信せず審査中のままであることを確認する。その後の確定操作も既存どおり検査する。

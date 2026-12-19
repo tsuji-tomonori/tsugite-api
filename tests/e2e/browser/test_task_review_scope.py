@@ -69,6 +69,16 @@ def test_task_review_shows_requested_scope(portal_session: PortalSession, width:
     open_portal(api, page, "提供チーム")
     page.get_by_label("表示モード").select_option(mode)
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "届いた申請")
+    inbox = page.get_by_role("table", name="届いた申請")
+    expect(inbox.locator("tbody tr")).to_have_count(2)
+    for key, purpose in purposes.items():
+        row = inbox.get_by_role("row").filter(has_text=purpose)
+        expect(row, "[task-inbox-same-request]").to_contain_text("finance · 検証 · 承認待ち")
+        expect(row.locator(f'[id="reason-{issues[key]}"]')).to_have_value("")
+        expect(row.get_by_role("button", name="承認", exact=True)).to_be_visible()
+        expect(row.get_by_role("button", name="却下", exact=True)).to_be_visible()
+    capture(page, "task-scope-inbox", "届いた申請の同じ2件について、環境・状態と判断入口を確認")
     navigate(page, "自分の対応待ち")
     scope = page.get_by_label("審査タスクの表示")
     scope.select_option("project/supply")
@@ -104,6 +114,8 @@ def test_task_review_shows_requested_scope(portal_session: PortalSession, width:
         expect(review_scope).not_to_contain_text(targets[other])
         expect(review_scope).not_to_contain_text(purposes[other])
         expect(detail.get_by_label("判断理由")).to_have_value("")
+        expect(detail.get_by_role("button", name="この段階を承認", exact=True)).to_be_visible()
+        expect(detail.get_by_role("button", name="却下", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         capture(page, "task-scope-" + key, "判断前に目的・対象・担当を表示した利用審査")
         page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
@@ -114,3 +126,34 @@ def test_task_review_shows_requested_scope(portal_session: PortalSession, width:
         assert (after := ticket.bounding_box()) is not None
         assert abs(after["y"] - before["y"]) <= 1
     assert writes == []
+
+    # 一方だけを選び、ドラッグで同じ確認を経て現在の段階を確定する。
+    lane.locator(f'[id="ticket-access-{issues["personal"]}-0"]').press("Enter")
+    expect(detail).to_contain_text(issues["personal"])
+    reason = "本人の利用目的を確認した"
+    detail.get_by_label("判断理由").fill(reason)
+    drag = detail.get_by_role("article")
+    drop = detail.locator(".task-drop")
+    capture(detail, "task-scope-drag-before", "個人申請だけを選んで判断理由を入力した状態")
+    page.once("dialog", lambda dialog: dialog.accept())
+    with (
+        page.expect_event("dialog") as confirmation,
+        page.expect_response(
+            lambda response: (
+                response.request.method == "POST"
+                and response.url.endswith("/api/requests/" + issues["personal"])
+            )
+        ) as accepted,
+    ):
+        drag.drag_to(drop, source_position={"x": 7, "y": 7})
+    assert reason in confirmation.value.message
+    assert accepted.value.ok and accepted.value.json()["status"] == "approved"
+    expect(detail).to_have_count(0)
+    expect(lane.locator(f'[id="ticket-access-{issues["project"]}-0"]')).to_be_visible()
+    rows = api.get("/api/requests", headers=user).raise_for_status().json()
+    assert {row["id"]: row["status"] for row in rows} == {
+        issues["personal"]: "approved",
+        issues["project"]: "pending",
+    }
+    assert writes == ["POST"], "[task-review-drag-single-step]"
+    capture(page, "task-scope-drag-after", "個人申請だけが確定し、プロジェクト申請が残る状態")
