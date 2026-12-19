@@ -54,6 +54,9 @@ def source_sha() -> str:
 
 def capture_scene(case: pytest.Item, page: Page, issue: int, seconds: float, role: str) -> None:
     """隔離ブラウザーの場面と撮影条件を同じJUnitケースに結び付ける。"""
+    # 変異試験の一時コピーにはGitの版がないため、実画面の判定だけを残す。
+    if not (ROOT / ".git").exists():
+        return
     url = urlsplit(page.url)
     assert page.context not in PRIVATE_CONTEXTS and url.hostname == "127.0.0.1"
     assert page.viewport_size
