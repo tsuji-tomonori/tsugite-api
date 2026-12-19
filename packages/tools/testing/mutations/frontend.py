@@ -1645,4 +1645,13 @@ MUTATIONS = (
         "tests/e2e/browser/test_product_description_literal_tag.py::test_product_description_literal_tag_round_trip[mobile-dark]",
         observation="product-description-blocks-before-save",
     ),
+    Mutation(
+        "manual-e2e",
+        "タスクの履歴から戻ったときカードのフォーカスを復元しない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        "        button.focus()",
+        "        pass",
+        "tests/e2e/browser/test_personal_review_board.py::test_personal_review_board",
+        observation="task-review-completed-return-focus",
+    ),
 )
