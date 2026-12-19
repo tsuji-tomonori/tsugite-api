@@ -1163,15 +1163,15 @@
 | 既存商品の仕様をJSONファイルで変更すると、入力済みの名称を維持して説明を取り込み、識別名と表示中の版を保って更新する。 | — | [test_upload_updates_existing_listing_with_openapi_metadata](../../../packages/frontend/tests/test_required_product_actions.py#L565) |
 | 新規商品にAPI識別名を入力しないと必要な項目を知らせ、商品を作成しない。 | — | [test_create_requires_product_identifier](../../../packages/frontend/tests/test_required_product_actions.py#L618) |
 | 停止・削除の確認を取り消したときは状態変更を送らず、商品と利用権を維持する。 | — | [test_cancel_confirmation_leaves_publication_and_grants](../../../packages/frontend/tests/test_required_product_actions.py#L636) |
-| OpenAPI原本をダウンロードすると商品名の付いたYAMLファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_yaml](../../../packages/frontend/tests/test_required_product_actions.py#L652) |
-| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L678) |
-| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L735) |
-| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L769) |
-| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L827) |
-| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L849) |
-| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L921) |
-| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L952) |
-| 同じ商品の申請でも他人の却下理由や所属を失ったプロジェクトを復元しない。 | — | [test_reapply_source_visibility](../../../packages/frontend/tests/test_required_product_actions.py#L982) |
+| OpenAPI原本をダウンロードすると商品名の付いたYAMLファイルに登録済みの仕様全体を保存する。 | — | [test_download_preserves_original_openapi_yaml](../../../packages/frontend/tests/test_required_product_actions.py#L668) |
+| URL直接指定の送信ボタンを連続して押しても通信は一度だけで、完了後は再び操作できる。 | — | [test_manual_click_prevents_duplicate_during_send](../../../packages/frontend/tests/test_required_product_actions.py#L694) |
+| 部署・プロジェクトの公開先を指定しない商品で、選択した任意属性の値と限定公開の指定を一緒に保存する。 | 公開先がなくても限定公開の商品を全体公開に変更しない<br>社員という任意属性だけを公開先に指定できる | [test_metadata_only_audience_is_saved_as_restricted](../../../packages/frontend/tests/test_required_product_actions.py#L751) |
+| 受信画面で設定した個人指名と段階順を保存し、判断時の商品版と理由を送信する。 | — | [test_publication_settings_and_decisions_use_displayed_revision](../../../packages/frontend/tests/test_required_product_actions.py#L785) |
+| 取消理由が空なら入力欄を示し、理由を入れても確認を取り消すと利用権を維持する。 | — | [test_review_requires_reason_and_confirmation](../../../packages/frontend/tests/test_required_product_actions.py#L843) |
+| 全環境の仕様変更と環境別の規約変更で終了件数を区別し、キャンセル時は送信しない。 | — | [test_save_confirms_only_affected_environments](../../../packages/frontend/tests/test_required_product_actions.py#L865) |
+| 識別名、接続先、貼り付けた仕様とアップロードした仕様のエラーを区別する。 | — | [test_registration_errors_identify_correct_control](../../../packages/frontend/tests/test_required_product_actions.py#L937) |
+| 割り当て済み接続先がなくても、提供プロジェクトを指定して本番URLを登録できる。 | — | [test_public_url_without_assigned_target](../../../packages/frontend/tests/test_required_product_actions.py#L968) |
+| 同じ商品の申請でも他人の却下理由や所属を失ったプロジェクトを復元しない。 | — | [test_reapply_source_visibility](../../../packages/frontend/tests/test_required_product_actions.py#L998) |
 | ゲートウェイの呼び出し先は商品の識別名、承認環境、利用プロジェクトで決まる。 | 識別名を指定した商品は識別名で呼び出す<br>識別名のない既存商品は従来の識別子で呼び出す | [test_gateway_url_uses_product_identity](../../../packages/frontend/tests/test_required_product_client.py#L31) |
 | OpenAPIのパス・クエリを別々にエンコードし、任意の未入力値を送信対象から外す。 | — | [test_openapi_location_uses_path_and_query](../../../packages/frontend/tests/test_required_product_client.py#L39) |
 | OpenAPI内部参照の型、パス共通の入力、個別操作で上書きした入力を正しく解決する。 | — | [test_openapi_schema_names_and_request_parameters](../../../packages/frontend/tests/test_required_product_client.py#L53) |
@@ -1316,7 +1316,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（202項目）
+### ブラウザーE2E（205項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1507,8 +1507,11 @@
 | 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L251) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
-| 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L17) |
-| 利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。 | — | [test_migrate_to_new_version_desktop_dark](../../../tests/e2e/browser/test_version_migration.py#L22) |
+| 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L18) |
+| 利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。 | — | [test_migrate_to_new_version_desktop_dark](../../../tests/e2e/browser/test_version_migration.py#L23) |
+| 利用者は390pxの暗色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_mobile_dark](../../../tests/e2e/browser/test_version_migration.py#L28) |
+| 利用者は通常幅の明色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_desktop_light](../../../tests/e2e/browser/test_version_migration.py#L33) |
+| 旧版の削除確認は対象の版と影響を示し、取り消すと削除を送らない。 | 狭い画面の明色表示で旧版を取り消す<br>狭い画面の暗色表示で旧版を取り消す<br>通常幅の明色表示で旧版を取り消す<br>通常幅の暗色表示で旧版を取り消す | [test_cancel_deletion_of_old_version](../../../tests/e2e/browser/test_version_migration.py#L214) |
 | 古い状態から取り下げても、先に確定した承認と判断理由を実画面に表示する。 | — | [test_withdraw_conflict_reloads_latest_request](../../../tests/e2e/browser/test_withdraw_conflict.py#L14) |
 | 取り下げ確認の中止で理由を失わず、先に確定した却下と再申請の入口を表示する。 | — | [test_withdraw_conflict_displays_rejection](../../../tests/e2e/browser/test_withdraw_conflict.py#L86) |
 | 確定前に環境と対象を読み分け、中止では更新せず、選んだ申請だけを取り下げる。 | 390pxの暗色で、個人申請だけを取り下げる。<br>広幅の明色で、プロジェクト申請だけを取り下げる。<br>広幅の暗色で、プロジェクト申請だけを取り下げる。<br>390pxの明色で、プロジェクト申請だけを取り下げる。<br>390pxの暗色で、プロジェクト申請だけを取り下げる。 | [test_withdraw_confirmation_distinguishes_target](../../../tests/e2e/browser/test_withdraw_request_target.py#L56) |

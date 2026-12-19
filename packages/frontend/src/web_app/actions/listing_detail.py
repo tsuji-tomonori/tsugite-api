@@ -41,9 +41,14 @@ async def save_policy(asset: dict[str, Any]) -> None:
 
 async def delete_listing(asset: dict[str, Any]) -> None:
     """確認済みの商品を削除する。"""
+    version = (asset.get("spec") or {}).get("info", {}).get("version")
+    target = f"削除するAPI：{asset['name']}（ID：{asset['id']}）"
+    if version:
+        target += f"\nAPI仕様の版：{version}"
     if window.confirm(
-        asset["name"]
-        + "を削除し、既存の利用権も終了しますか？\nこの画面から商品と利用権を元に戻すことはできません。"
+        target
+        + "\nこのAPIの既存の利用権と審査中の利用申請を終了します。監査記録は保持します。"
+        + "\n削除しますか？ この画面から商品と利用権を元に戻すことはできません。"
     ):
         await products_api.delete_asset(asset["id"], asset["revision"])
         await go("inventory")

@@ -5518,8 +5518,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_version_migration_preserves_isolation",
                             "test_migrate_to_new_version",
                             "test_migrate_to_new_version_desktop_dark",
+                            "test_migrate_to_new_version_mobile_dark",
+                            "test_migrate_to_new_version_desktop_light",
                         ),
-                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。狭幅の明色と通常幅の暗色で通知から申請し、新版の承認後に、終了した旧版と利用可能な新版の応答・版別の呼び出し記録・試用先を確認する。""",
+                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。390px・通常幅の明暗両方で通知から申請し、新版の承認後に、終了した旧版と利用可能な新版の応答・版別の呼び出し記録・試用先を確認する。""",
                     ),
                 ),
             ),
@@ -5533,6 +5535,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_mobile_dark` / `migration-request-mobile-dark.png` / `migration-approved-mobile-dark.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_light` / `migration-request-desktop-light.png` / `migration-approved-desktop-light.png`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
@@ -7690,6 +7694,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_cancel_deletion_of_old_version` / `deletion-cancelled.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 公開操作 `portal/delete_api_apis__key__delete` → `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`""",
@@ -7697,6 +7702,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：削除の確認に対象のAPIと仕様の版、利用権と審査中の申請の終了、監査記録の保持を表示する。確認を取り消すと削除は送信されない。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-09 規則変更なし：提供終了時の利用権の状態遷移をドメイン層に分離したため、終了後の呼び出し拒否を照合する。

@@ -298,6 +298,15 @@ MUTATIONS = (
         "migration-old-after-deadline",
     ),
     Mutation(
+        "ui-version-migration",
+        "旧版を削除する確認から監査記録を保持する案内を消す",
+        "packages/frontend/src/web_app/actions/listing_detail.py",
+        "監査記録は保持します。",
+        "",
+        "packages/frontend/tests/test_required_product_actions.py::test_cancel_confirmation_leaves_publication_and_grants",
+        "delete-confirm-audit-retained",
+    ),
+    Mutation(
         "ui-baseline-registry",
         "登録されたホームを証跡のないルート名に置き換える",
         "packages/frontend/src/web_app/pages/discover/home.py",
