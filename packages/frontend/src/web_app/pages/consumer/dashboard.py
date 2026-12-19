@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import asyncio
 
+from actions.dashboard_projects import load_project_dashboard
 from apis import activity as activity_api
 from components.dashboard import dashboard_view
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
 
 
-async def load_dashboard(_page: str) -> None:
+async def load_dashboard(page: str) -> None:
     """件数・時系列・直近ログを並行して取得する。"""
+    if await load_project_dashboard(page):
+        return
     results = await asyncio.gather(
         activity_api.dashboard(),
         activity_api.hourly_metrics(),
@@ -34,7 +37,13 @@ SCREENS = (
         load_dashboard,
         group="APIを使う",
         order=30,
-        clear_on_load=("dashboard", "home_metrics", "recent_logs"),
+        clear_on_load=(
+            "dashboard",
+            "home_metrics",
+            "recent_logs",
+            "dashboard_project",
+            "dashboard_project_load",
+        ),
         purpose="APIの利用状況と直近の呼び出し結果を確認します。",
     ),
 )

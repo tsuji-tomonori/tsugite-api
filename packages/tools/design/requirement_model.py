@@ -5102,7 +5102,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。メトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。""",
+                r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。通常の画面ではメトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。利用者が現在の本人所属からプロジェクトを選ぶと、同じUTCの24時間でプロジェクトの1時間ごとの集計と本人の呼び出しを区別する。申請・契約は選んだプロジェクトの現在件数を表示する。プロジェクトの集計に失敗した場合も、申請・契約と本人の呼び出しは表示し、集計が不明な件数を0として表示しない。""",
                 (
                     Observation(
                         "実装検証",
@@ -5110,8 +5110,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_dashboard_recovers_from_metrics_failure",
                             "test_dashboard_recovers_after_metrics_only_failure",
                             "test_dashboard_recent_opens_same_request",
+                            "test_dashboard_project_scope",
+                            "test_project_dashboard_ignores_older_person_and_project",
                         ),
-                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。""",
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示し、集計失敗でも選択先の申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。""",
                     ),
                 ),
             ),
@@ -5166,6 +5168,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure` / `dashboard-metrics-unavailable.png` / `dashboard-metrics-recovered.png`
 - 受入テスト `tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request` / `dashboard-recent-request.png` / `dashboard-recent-inquiry.png`
+- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope` / `dashboard-project-finance.png` / `dashboard-project-metrics-failure.png` / `dashboard-project-recovered.png` / `dashboard-project-own-window.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_state.py::test_project_dashboard_ignores_older_person_and_project`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5177,6 +5181,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-02 規則変更なし：利用状況で有効な本人所属に切り替え、同じUTC期間の集計と本人の直近ログを区別する。集計だけ失敗しても選んだ所属の申請・契約と本人ログを表示する。既存の認可・集計規則は変えない。
 
 - 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
 

@@ -1015,4 +1015,13 @@ MUTATIONS = (
         "tests/e2e/browser/test_workspace_monitor_scope.py::test_workspace_monitor_uses_selected_unit[mobile-light]",
         "workspace-monitor-error-count",
     ),
+    Mutation(
+        "dashboard-project",
+        "利用状況で選んだプロジェクト名を表示しない",
+        "packages/frontend/src/web_app/components/dashboard.py",
+        'f"現在の絞り込み：{name}"',
+        '"現在の絞り込み：選択なし"',
+        "tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope[mobile-light]",
+        "dashboard-project-label",
+    ),
 )
