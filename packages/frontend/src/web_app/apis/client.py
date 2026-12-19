@@ -158,6 +158,15 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
                 key = ".".join(loc)
                 kind = issue.get("type", "")
                 limits = issue.get("ctx", {})
+                if (
+                    result.status == 422
+                    and method == "POST"
+                    and path == "/members"
+                    and key == "email"
+                    and kind == "string_pattern_mismatch"
+                ):
+                    fields[key] = "メールアドレスを name@example.test のような形式で入力してください。"
+                    continue
                 if kind == "string_pattern_mismatch" and key == "slug":
                     message = (
                         "先頭を半角英小文字にし、英小文字・数字・単語間のハイフンで入力してください。"
