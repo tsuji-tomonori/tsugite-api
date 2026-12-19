@@ -231,7 +231,20 @@ def check_scene_captures(folder, commit, index, results, journeys=JOURNEYS):
                     and int.from_bytes(content[16:20], "big") == width
                     and sha256(content).hexdigest() == row["image_sha256"]
                 ), f"[scene-capture-digest] {key}"
-                captures[key] = image
+                highlighted = image.removesuffix(".png") + "-highlight.png"
+                assert row["highlight"] == highlighted, f"[scene-capture-highlight] {key}"
+                marked_path = folder / highlighted
+                assert marked_path.is_file() and not marked_path.is_symlink(), (
+                    f"[scene-capture-highlight-missing] {key}"
+                )
+                marked = marked_path.read_bytes()
+                assert (
+                    marked[:24] == content[:24]
+                    and marked.endswith(b"\x00\x00\x00\x00IEND\xaeB`\x82")
+                    and sha256(marked).hexdigest() == row["highlight_sha256"]
+                    and marked != content
+                ), f"[scene-capture-highlight-digest] {key}"
+                captures[key] = (image, highlighted)
     assert set(captures) == expected, f"[scene-capture-unobserved] {sorted(expected - captures.keys())}"
     return captures
 
@@ -253,7 +266,7 @@ def render(index, commit, captures=None):
         "",
         f"対象コミット `{commit}`。各欄の数字は未確認の場面数。各観点の重複あり。",
         "関連試験の成功は場面全体の再現を保証しない。キーは該当操作のみ、権限は対象外の拒否・非表示などを個別に照合した範囲。実利用時の疲労は未測定。",
-        "場面画像は隔離した合成データの実ブラウザー静止画のみ。デモ動画そのもの、実機、実利用の確認とは区別する。画像未照合は関連試験が成功しても撮影済みとは扱わない。",
+        "場面画像は隔離した合成データの実ブラウザー静止画のみ。デモ動画そのもの、実機、実利用の確認とは区別する。画像未照合は関連試験が成功しても撮影済みとは扱わない。 赤枠版は操作や結果を見つける案内用で、無加工の原画も同じ場面から閲覧できる。",
         "",
         "| 業務 | 場面 | 試験未割当 | 390px未確認 | キー未確認 | 権限境界未確認 |",
         "|---|---:|---:|---:|---:|---:|",
@@ -296,8 +309,8 @@ def render(index, commit, captures=None):
         for scene in job.scenes:
             case = f"`{index[scene.case]}`" if scene.case else "未割当"
             images = [
-                f"[{width} {'明' if theme == 'light' else '暗'}]({path})"
-                for (issue, seconds, width, theme), path in sorted(captures.items())
+                f"{width} {'明' if theme == 'light' else '暗'}: [赤枠]({marked}) [原画]({raw})"
+                for (issue, seconds, width, theme), (raw, marked) in sorted(captures.items())
                 if issue == job.issue and seconds == scene.seconds
             ]
             lines.append(
@@ -460,6 +473,9 @@ def test_scene_captures_reject_invalid_runs(tmp_path):
             path = tmp_path / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
+            highlighted = name.removesuffix(".png") + "-highlight.png"
+            marked = content[:-12] + b"marked" + content[-12:]
+            (tmp_path / highlighted).write_bytes(marked)
             case = ElementTree.Element("testcase")
             entries = ElementTree.SubElement(case, "properties")
             node = f"{case_name}[{setting}-{theme}]"
@@ -474,6 +490,8 @@ def test_scene_captures_reject_invalid_runs(tmp_path):
                 "sha": "current",
                 "image": name,
                 "image_sha256": sha256(content).hexdigest(),
+                "highlight": highlighted,
+                "highlight_sha256": sha256(marked).hexdigest(),
             }
             prop = ElementTree.SubElement(entries, "property", name="ui_scene", value=json.dumps(row))
             results[case_name].append(case)
@@ -491,6 +509,8 @@ def test_scene_captures_reject_invalid_runs(tmp_path):
         ({"screen": "/tasks"}, "scene-capture-screen"),
         ({"image": "../entry.png"}, "scene-capture-image"),
         ({"image_sha256": "replaced"}, "scene-capture-digest"),
+        ({"highlight": "../wrong.png"}, "scene-capture-highlight"),
+        ({"highlight_sha256": "replaced"}, "scene-capture-highlight-digest"),
         ({"seconds": 12}, "scene-capture-id"),
     ):
         prop.set("value", json.dumps({**row, **changed}))

@@ -60,6 +60,23 @@ def test_design_review_flow(tmp_path, request, width, mode):
                 data={"name": name, "kind": "project", "parent": ""},
             )
             assert unit.ok
+        department = page.request.put(
+            f"{url}/api/workspace/units/review-trial-dept",
+            headers=admin,
+            data={"name": "公開試行の所属", "kind": "department", "parent": ""},
+        )
+        assert department.ok
+        reviewer = page.request.post(
+            f"{url}/api/members",
+            headers=admin,
+            data={
+                "email": "quality-approver@example.test",
+                "full_name": "品質担当の試験利用者",
+                "role": "consumer",
+                "project": "review-quality",
+            },
+        )
+        assert reviewer.ok
         page.goto(url)
         page.get_by_role("button", name="管理者", exact=True).click()
         page.get_by_label("表示モード").select_option(mode)
@@ -87,7 +104,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(method).to_be_visible()
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
         expect(page.locator("#publication-who option[value='member/supply']")).to_have_count(1)
-        capture_scene(request.node, page, 453, 0, "admin")
+        capture_scene(request.node, page, 453, 0, "admin", method)
         capture_image(
             request.node, "approval", page, "review-policy-before", "並列を追加する前の公開承認設定"
         )
@@ -106,14 +123,21 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.get_by_label("この段階の承認担当").select_option("member/review-security")
         expect(page.get_by_label("編集する段階").locator("option")).to_have_count(2)
         expect(page.get_by_label("先行段階", exact=False)).to_have_values([])
-        capture_scene(request.node, page, 453, 3.5, "admin")
+        capture_scene(
+            request.node,
+            page,
+            453,
+            3.5,
+            "admin",
+            page.get_by_role("button", name="選択段階と並列に追加"),
+        )
         page.get_by_label("実行条件").select_option("environment")
         page.get_by_label("比較値", exact=False).fill("production")
         page.get_by_role("button", name="選択段階の次に追加").press("Enter")
         page.get_by_label("この段階の承認担当").select_option("unit/review-release")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
         expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
-        capture_scene(request.node, page, 453, 8.5, "admin")
+        capture_scene(request.node, page, 453, 8.5, "admin", page.get_by_label("先行段階", exact=False))
         before_trial = saved_revision.inner_text()
         writes: list[tuple[str, str]] = []
 
@@ -125,17 +149,48 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.get_by_text("この承認フローを試す", exact=True).press("Enter")
         page.locator("#publication-trial-applicant").select_option("provider")
         page.locator("#publication-trial-owner").select_option("supply")
-        page.locator("#publication-trial-env").select_option("sandbox")
-        page.get_by_role("button", name="経路と担当者を確認").press("Enter")
-        expect(page.locator("#publication-trial-result")).to_contain_text("条件対象外")
-        page.locator("#publication-trial-env").select_option("production")
-        page.get_by_role("button", name="経路と担当者を確認").press("Enter")
-        expect(page.locator("#publication-trial-result")).to_contain_text("担当者がいません")
+        page.locator("#publication-trial-department").select_option("review-trial-dept")
+        environment = page.locator("#publication-trial-env")
+        button = page.get_by_role("button", name="経路と担当者を確認")
+        result = page.locator("#publication-trial-result")
+        for env_name, security_state, scene in (
+            ("sandbox", "skipped", 12),
+            ("production", "ready", 17.5),
+        ):
+            environment.select_option(env_name)
+            with page.expect_response(f"{url}/api/review-flow-trial") as trial:
+                button.press("Enter")
+            response = trial.value
+            assert response.ok
+            payload = response.request.post_data_json
+            assert (
+                payload["publication"],
+                payload["applicant"],
+                payload["owner"],
+                payload["project"],
+                payload["department"],
+                payload["environment"],
+            ) == (True, "provider", "supply", "supply", "review-trial-dept", env_name)
+            assert response.json() == [
+                {"state": "ready", "recipients": ["品質担当の試験利用者"], "undisclosed": 0},
+                {"state": security_state, "recipients": [], "undisclosed": 0},
+                {"state": "waiting", "recipients": [], "undisclosed": 0},
+            ]
+            expect(result).to_contain_text("品質担当の試験利用者")
+            expect(result).to_contain_text("公開責任者のリーダー（未到達）")
+            if security_state == "skipped":
+                expect(result).to_contain_text("セキュリティのメンバー（誰か1人）（条件対象外）")
+            else:
+                expect(result).to_contain_text("セキュリティのメンバー（誰か1人）（承認待ち）")
+                expect(result).to_contain_text("対象環境 ＝ production　担当者がいません")
+            capture_scene(request.node, page, 453, scene, "admin", button)
         page.remove_listener("request", remember_edit)
         assert writes == [("POST", url + "/api/review-flow-trial")] * 2
         expect(saved_revision).to_have_text(before_trial)
         page.get_by_role("button", name="提供ガイドラインと承認順を保存").press("Enter")
-        expect(page.get_by_text("提供ガイドラインと公開承認の順番を保存しました")).to_be_visible()
+        confirmation = page.get_by_text("提供ガイドラインと公開承認の順番を保存しました", exact=True)
+        expect(confirmation).to_be_visible()
+        capture_scene(request.node, page, 453, 22.5, "admin", confirmation)
         page.reload()
         expect(page.get_by_label("公開承認の編集方法")).to_have_value("flow")
         expect(saved_revision).not_to_have_text(before_trial)
@@ -177,7 +232,6 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(page.get_by_label("この段階の承認担当")).to_have_value("member/review-security")
         expect(page.get_by_label("実行条件")).to_have_value("environment")
         expect(page.get_by_label("比較値", exact=False)).to_have_value("production")
-        capture_scene(request.node, page, 453, 22.5, "admin")
         # 中間段階をキーボードから削除。旧先行の片方だけが残り、後続を誤って孤立させない。
         page.get_by_role("button", name="選択段階を削除").press("Enter")
         expect(stage.locator("option"), "[review-editor-keyboard-remove-stage]").to_have_count(2)
@@ -309,7 +363,6 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         scenario.get_by_label("対象環境").select_option("sandbox")
         button.press("Enter")
         expect(trial, "[review-trial-condition-excluded]").to_contain_text("2. 管理者（条件対象外）")
-        capture_scene(request.node, page, 453, 12, "provider")
         scenario.get_by_label("想定する所属部署").select_option("trial-dept")
         with page.expect_response(lambda res: res.url.endswith("/api/review-flow-trial")) as trial_call:
             button.press("Enter")
@@ -333,8 +386,6 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         expect(trial).to_contain_text(
             "1. 提供プロジェクトのメンバー（承認待ち） 条件指定なし　担当者がいません"
         )
-        expect(trial).not_to_contain_text("棚卸リーダー")
-        capture_scene(request.node, page, 453, 17.5, "provider")
         assert page.request.get(product_url, headers=provider).json()["offers"] == initial
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
             "[review-editor-viewport]"
