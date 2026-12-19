@@ -6538,11 +6538,13 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_inquiry_conflict_refreshes_task` / `answer-conflict.png`
 - 公開操作 `portal/get_inquiries_api_inquiries_get` → `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board`
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
-- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png` / `review-reject-cancel-390.png` / `review-reject-cancel-1440.png`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png` / `review-reject-cancel-390.png` / `review-reject-cancel-1440.png` / `keyboard-review-confirm.png` / `keyboard-review-complete.png`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board` / `stale-approval-before.png` / `stale-approval-refreshed.png`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-19 AC-02・09 規則変更なし：第2段階の担当者がTabキーで対象を開き、理由の入力と確認を経て1回承認し、完了履歴と戻り先のフォーカスを照合する。
 
 - 2026-12-18 AC-02 規則変更なし：同じ申請を2画面で開き、先に確定した後の承認が競合になること、最新の完了列に先の判断だけが表示されることを確認する。
 
