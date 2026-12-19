@@ -56,15 +56,20 @@ async def review_publication(
         reason = confirmed
     if node is None and asset.get("reviewable"):
         node = int(value("publication-node-" + asset["id"]))
-    await products_api.decide_publication(
-        asset["id"],
-        {
-            **({"node": node} if node is not None else {}),
-            "revision": asset["revision"],
-            "approved": approved,
-            "reason": reason,
-        },
-    )
+    try:
+        await products_api.decide_publication(
+            asset["id"],
+            {
+                **({"node": node} if node is not None else {}),
+                "revision": asset["revision"],
+                "approved": approved,
+                "reason": reason,
+            },
+        )
+    except client.ResponseError as exc:
+        if exc.status == 502 and approved and "active_board_offsets" in ctx:
+            ctx["board"]["failed_check"] = (asset["id"], asset["revision"], str(exc))
+        raise
     if field_id == "publication-reason":
         await go("inbox")
     else:

@@ -50,6 +50,7 @@ def test_retry_publication_check_from_task(portal_session: PortalSession, width:
     card = pending.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
     card.click()
     detail = page.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_text(re.compile("成功した結果はまだ記録されていません"))).to_be_visible()
     reason = "検証環境の接続先と仕様を確認した"
     field = detail.get_by_label("判断理由")
     field.fill(reason)

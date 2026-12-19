@@ -8496,7 +8496,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_publication_waits_for_required_reviewers",),
-                        r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。""",
+                        r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。 管理者詳細に残る判断段階が表示され、前提が揃うまでは最終段階を操作できず、提出者には承認ボタンがないことも確かめる。""",
                     ),
                 ),
             ),
@@ -8548,7 +8548,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png` / `review-policy-before.png` / `review-policy-persisted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
+- 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png` / `publication-join-admin-pending.png` / `publication-join-admin-final.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 公開操作 `portal/apply` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -8565,6 +8565,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：管理者の審査詳細で承認済み・承認待ち・未到達を分け、前提を満たす前に最終段階を操作せず、提出者には承認操作を表示しないことを照合する。
 - 2026-12-19 AC-03 規則変更なし：test_provider_previews_unsaved_review で先行段階と未到達、担当候補の人数、本人除外、試行前後の保存済み設定を照合する。
 - 2026-12-18 AC-02 規則変更なし：390・1280・1440pxの明暗で、公開承認順の追加・保存をEnterで操作し、再読込後の先行段階を照合する。
 - 2026-12-18 AC-03 規則変更なし：同じ幅と明暗で未保存の利用審査をEnterで試行し、閲覧範囲外の候補は人数だけを表示することを照合する。
@@ -9024,6 +9025,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-19 AC-04 規則変更なし：test_stale_publication_tab_keeps_one_release で古い審査タブを最新の一覧に戻し、先の判断理由と単一の公開版が保たれることを照合する。
 - 2026-12-19 AC-01 規則変更なし：test_publication_task_shows_only_matching_review_material で同じ改訂の定義版と対象環境を示し、再申請の資料を前の改訂のタスクへ混ぜないことを確認する。
 - 2026-12-19 AC-04 規則変更なし：test_retry_publication_check_from_task で、接続確認の失敗中と復旧後を提供一覧・商品詳細・カタログで読み直し、同じ商品と単一の公開版を照合する。
+- 2026-12-19 AC-04 規則変更なし：接続未確認からの失敗表示を同じ申請・改訂に結び付け、別の改訂の結果として表示しない。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 

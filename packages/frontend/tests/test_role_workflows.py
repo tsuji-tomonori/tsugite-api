@@ -73,21 +73,56 @@ def test_review_material_obeys_visible_operations(
     detail = {
         "id": "stock",
         "revision": 3,
+        "published": False,
+        "publication_nodes": [
+            {"reviewer": "admin", "state": "approved"},
+            {"reviewer": "admin", "state": "ready"},
+            {"reviewer": "admin", "state": "waiting"},
+        ],
         "environments": ["sandbox", "production"],
         "owner": "物流部",
         "publication_guidelines": "倉庫内で利用",
         "spec": {"paths": {"/stock": {"get": {"summary": "照会"}, "post": {"summary": "登録"}}}},
         "allowed_operations": allowed,
     }
-    view.ctx["board"] = {"review_asset": detail, "failed_check": ("stock", "接続先が応答しません")}
+    view.ctx["board"] = {"review_asset": detail, "failed_check": ("stock", 3, "接続先が応答しません")}
     _, dom = render(view.publication_material, {"id": "stock", "revision": 3})
     result = dom.toxml()
     assert all(s in result for s in ("物流部", "倉庫内で利用", "接続先が応答しません", "#/api/stock"))
+    assert all(f"管理者（{state}）" in result for state in ("承認済み", "承認待ち", "未到達"))
+    _, stale = render(view.publication_material, {"id": "stock", "revision": 4})
+    assert "成功した結果はまだ記録されていません" in stale.toxml()
+    assert "接続先が応答しません" not in stale.toxml()
+    assert "公開申請の進捗" not in stale.toxml()
     for operation in ("GET /stock", "POST /stock"):
         assert (operation in result) == (allowed is None or operation in allowed)
     _, other = render(view.publication_material, {"id": "other"})
     assert "参照できるAPI仕様はありません" in other.toxml()
     assert "接続先が応答しません" not in other.toxml()
+
+
+def test_publication_connection_result_belongs_to_decision(portal_module: Module, monkeypatch) -> None:
+    """判断APIの失敗だけを同じ改訂の接続結果として扱い、取得失敗とは区別する。"""
+    view = portal_module("actions.listing_data")
+    board = {}
+    view.ctx.update(board=board, active_board_offsets={})
+    error = view.client.ResponseError("接続できない", status=502)
+    request = AsyncMock(side_effect=error)
+    load = AsyncMock()
+    monkeypatch.setattr(view, "value", lambda _: "接続確認")
+    monkeypatch.setattr(view.products_api, "decide_publication", request)
+    monkeypatch.setattr(view, "load", load)
+    asset = {"id": "stock", "revision": 3}
+    with pytest.raises(view.client.ResponseError, match="接続できない"):
+        asyncio.run(view.review_publication(asset, True, "reason-stock"))
+    assert board.pop("failed_check") == ("stock", 3, "接続できない")
+    load.assert_not_awaited()
+
+    request.side_effect = None
+    load.side_effect = view.client.ResponseError("一覧を取得できない", status=502)
+    with pytest.raises(view.client.ResponseError, match="一覧を取得できない"):
+        asyncio.run(view.review_publication(asset, True, "reason-stock"))
+    assert "failed_check" not in board
 
 
 @pytest.mark.parametrize(

@@ -26,6 +26,7 @@ from runtime.portal_ui import action, ctx, value
 from components.controls import btn, field
 from components.operation_area import operation_area
 from components.product_views import (
+    publication_progress,
     publication_status,
     review_node_field,
     stage_is_actionable,
@@ -146,8 +147,8 @@ def publication_material(row: dict[str, Any]) -> None:
     """閲覧可能な仕様と公開審査時点で確認できる接続状態を表示する。"""
     detail = (ctx.get("board") or {}).get("review_asset", {})
     failed = (ctx.get("board") or {}).get("failed_check")
-    if failed and failed[0] == row["id"]:
-        t.p("直前の最終承認時に接続を確認できませんでした。" + failed[1])
+    if failed and failed[:2] == (row["id"], row.get("revision")):
+        t.p("直前の最終承認時に接続を確認できませんでした。" + failed[2])
     else:
         t.p("接続確認は最終承認時に実行します。成功した結果はまだ記録されていません。")
     if detail.get("id") != row["id"]:
@@ -159,6 +160,7 @@ def publication_material(row: dict[str, Any]) -> None:
     t.p(f"審査に使う改訂番号　{row['revision']}")
     t.p("OpenAPIに記載されたAPI版　" + (detail["spec"].get("info", {}).get("version") or "—"))
     t.p("公開対象の環境　" + ("、".join(LABEL[env] for env in detail["environments"]) or "—"))
+    publication_progress(detail)
     t.p("公開責任者　" + (detail.get("responsible_label") or detail["owner"]))
     if detail.get("publication_guidelines"):
         t.p(detail["publication_guidelines"])
