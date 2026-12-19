@@ -1509,7 +1509,7 @@
 | REQ-069/AC-01 | `/guide-reference/organization.html#REQ-069-AC-01`（条件別の試験） | [`test_unit_input_recovery`](../../tests/e2e/browser/test_unit_input_recovery.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-02 | `/guide-reference/organization.html#REQ-069-AC-02`（条件別の試験） | [`test_membership_uses_current_directory`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-069/AC-03 | `/guide-reference/organization.html#REQ-069-AC-03`（条件別の試験） | [`test_department_transfer_preserves_roles_after_conflict`](../../tests/e2e/browser/test_workspace_console.py) |
-| REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の試験） | [`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-069/AC-04 | `/guide-reference/organization.html#REQ-069-AC-04`（条件別の試験） | [`test_project_roster_and_monitoring`](../../tests/e2e/browser/test_workspace_console.py)、[`test_workspace_monitor_uses_selected_unit`](../../tests/e2e/browser/test_workspace_monitor_scope.py) |
 | REQ-070/AC-01 | `/guide-reference/organization.html#REQ-070-AC-01`（条件別の試験） | [`test_project_transfer_keeps_usage_from_the_legacy_url`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-071/AC-01 | `/guide-reference/organization.html#REQ-071-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
 | REQ-072/AC-01 | 操作ガイド対象外（配備資産のタグ付け） | 直接の参照なし |

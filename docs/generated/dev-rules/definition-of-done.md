@@ -1317,7 +1317,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（206項目）
+### ブラウザーE2E（207項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1527,6 +1527,7 @@
 | 名簿に残る人だけを所属に追加し、編集中に退会した人への付与を保存しない。 | — | [test_membership_uses_current_directory](../../../tests/e2e/browser/test_workspace_console.py#L636) |
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
+| 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L143) |
 
 ### 開発ツール（335項目）
 
