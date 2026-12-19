@@ -14,7 +14,7 @@ from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS
 from js import document
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, route_params
 
 from components import product_views
 from components.controls import btn, field
@@ -194,8 +194,14 @@ def inbox() -> None:
             document.getElementById("publication-visual").hidden = not visual
             document.getElementById("publication-serial").hidden = visual
 
-        with t.details(classes="box", on_click=manage, on_change=product_views.change_step_target):
+        with t.details(
+            classes="box",
+            open=route_params().get("settings") == "publication",
+            on_click=manage,
+            on_change=product_views.change_step_target,
+        ):
             t.summary("提供ガイドラインと公開承認の設定")
+            t.p(f"保存済みの設定：版 {policy.get('revision', 0)}", id="publication-saved-revision")
             field(
                 "提供ガイドライン",
                 "publication-guidelines",
