@@ -36,7 +36,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/activity_filters.py",
         "if not timedelta(0) < span <= timedelta(days=31):",
         "if not timedelta(0) < span <= timedelta(days=32):",
-        "tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days",
+        "tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days[390-dark]",
         "personal-log-31-days",
     ),
     Mutation(

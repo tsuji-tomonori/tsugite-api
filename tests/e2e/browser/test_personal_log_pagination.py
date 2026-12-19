@@ -108,13 +108,25 @@ def test_admin_pages_only_personal_logs(
     capture(page, "personal-log-inquiry", "次ページで選んだエラーIDを引き継いだ問い合わせ入力")
 
 
-def test_personal_log_rejects_more_than_31_days(portal_session: PortalSession) -> None:
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    tuple(
+        pytest.param(
+            width, mode, marks=pytest.mark.case_detail(f"幅{width}px・{mode}のUTC期間を訂正する。")
+        )
+        for width in (390, 1440)
+        for mode in ("light", "dark")
+    ),
+)
+def test_personal_log_rejects_more_than_31_days(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
     """本人ログは31日を超えると検索せず、終了時刻を訂正すれば同じ条件で検索する。"""
     api, page, capture = portal_session
-    page.set_viewport_size({"width": 390, "height": 844})
+    page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "利用チーム")
-    page.get_by_label("表示モード").select_option("dark")
-    expect(page.locator("html")).to_have_attribute("data-mode", "dark")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "アクセスログ")
     expect(page.get_by_text("条件に一致するアクセスログはありません。", exact=True)).to_be_visible()
     toggle = page.locator("summary").filter(has_text="検索条件")
