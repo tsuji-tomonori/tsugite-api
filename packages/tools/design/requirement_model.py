@@ -9373,8 +9373,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_direct_members_have_aligned_table_columns",
                             "test_project_monitor_shows_members_as_a_table",
                             "test_project_roster_and_monitoring",
+                            "test_workspace_monitor_uses_selected_unit",
                         ),
-                        r"""直接名簿の氏名・メール・役割・管理操作の列と、選択したプロジェクトの実績・役職・管理権限を照合する。""",
+                        r"""直接名簿の氏名・メール・役割・管理操作の列と、選択した部署・プロジェクトの実績・役職・管理権限を照合する。総数、エラー、プロジェクト別とAPI別の内訳に別組織の呼び出しを混ぜない。""",
                     ),
                 ),
             ),
@@ -9388,6 +9389,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `directory.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_project_roster_and_monitoring` / `project-roster-columns.png` / `project-monitor-roster.png`
+- 受入テスト `tests/e2e/browser/test_workspace_monitor_scope.py::test_workspace_monitor_uses_selected_unit` / `departments-scope-detail.png` / `departments-scope-monitor.png` / `projects-scope-detail.png` / `projects-scope-monitor.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-320.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-768.png`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_department_directory_layout` / `directory-1440.png`
@@ -9398,6 +9400,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-04 規則変更なし：部署と配下プロジェクトを行き来し、所属ごとの役職と、選んだ組織だけの総数・エラー・両内訳を狭幅と通常幅の明暗で照合する。
 
 - 2026-12-15 AC-01 表示改善：作成時の識別子の形式エラーを該当欄の直下に表示し、名称・識別子・親部署を保持して修正できるようにする。APIの形式判定や保存規則は変更しない。
 

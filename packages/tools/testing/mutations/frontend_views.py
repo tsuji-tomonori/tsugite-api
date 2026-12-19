@@ -1006,4 +1006,13 @@ MUTATIONS = (
         "tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation[mobile-light]",
         "grant-confirm-target",
     ),
+    Mutation(
+        "workspace-monitor",
+        "組織のモニタリングでエラー件数の代わりに総数を表示する",
+        "packages/frontend/src/web_app/components/workspace_monitor.py",
+        '("エラー", "errors")',
+        '("エラー", "calls")',
+        "tests/e2e/browser/test_workspace_monitor_scope.py::test_workspace_monitor_uses_selected_unit[mobile-light]",
+        "workspace-monitor-error-count",
+    ),
 )
