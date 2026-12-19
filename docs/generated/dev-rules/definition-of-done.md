@@ -903,7 +903,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（363項目）
+### フロントエンド（364項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1229,11 +1229,12 @@
 | 最新条件の結果だけを表示し、非公開の候補、担当者なし、対象外の段階を区別する。 | — | [test_trial_result_respects_visibility_and_current_form](../../../packages/frontend/tests/test_review_flow_editor.py#L143) |
 | 兼務時にも現在の権限を持つ作業だけに移動できる。 | 利用者は探索へ進む<br>提供者は担当作業へ進む<br>管理者は運営に進む<br>兼務者は双方の作業へ進む | [test_home_exposes_only_permitted_work](../../../packages/frontend/tests/test_role_workflows.py#L48) |
 | 公開審査に現在の商品だけの接続確認結果・責任者・許可操作を表示する。 | 許可操作を制限しない<br>照会の操作だけを許可する<br>すべての操作を非表示にする | [test_review_material_obeys_visible_operations](../../../packages/frontend/tests/test_role_workflows.py#L68) |
-| 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L108) |
-| 入力不足と取消では更新せず、確定時は旧版の版番号と指定した環境を送る。 | 移行先が空なら入力を求める<br>利用者が予約を取り消す<br>利用者が予約を確定する | [test_retirement_confirmation_targets_one_version](../../../packages/frontend/tests/test_role_workflows.py#L135) |
-| 公開操作から生成したクライアントは最新版を示し、同名になりうる商品パスを区別する。 | — | [test_release_sdk_follows_published_contract](../../../packages/frontend/tests/test_role_workflows.py#L167) |
-| 複数の申請者・所属・環境がある場合も、利用・審査確認・再申請を正しい対象に結び付ける。 | — | [test_application_actions_distinguish_project_environment_and_requester](../../../packages/frontend/tests/test_role_workflows.py#L212) |
-| 検証と本番を併設した商品の本番枠だけを確認し、取消後は再取得せず、確定で一度だけ更新する。 | — | [test_clear_shared_limit_only_for_selected_environment](../../../packages/frontend/tests/test_role_workflows.py#L259) |
+| 判断APIの失敗だけを同じ改訂の接続結果として扱い、取得失敗とは区別する。 | — | [test_publication_connection_result_belongs_to_decision](../../../packages/frontend/tests/test_role_workflows.py#L104) |
+| 担当外の商品と終了予定の重複登録をフォームから選べない。 | 担当外の商品には操作を表示しない<br>全環境を予約済み<br>未予約の環境だけを選択できる | [test_retirement_form_limits_environment](../../../packages/frontend/tests/test_role_workflows.py#L147) |
+| 入力不足と取消では更新せず、確定時は旧版の版番号と指定した環境を送る。 | 移行先が空なら入力を求める<br>利用者が予約を取り消す<br>利用者が予約を確定する | [test_retirement_confirmation_targets_one_version](../../../packages/frontend/tests/test_role_workflows.py#L174) |
+| 公開操作から生成したクライアントは最新版を示し、同名になりうる商品パスを区別する。 | — | [test_release_sdk_follows_published_contract](../../../packages/frontend/tests/test_role_workflows.py#L206) |
+| 複数の申請者・所属・環境がある場合も、利用・審査確認・再申請を正しい対象に結び付ける。 | — | [test_application_actions_distinguish_project_environment_and_requester](../../../packages/frontend/tests/test_role_workflows.py#L251) |
+| 検証と本番を併設した商品の本番枠だけを確認し、取消後は再取得せず、確定で一度だけ更新する。 | — | [test_clear_shared_limit_only_for_selected_environment](../../../packages/frontend/tests/test_role_workflows.py#L298) |
 | 画面内の入力不備と不具合を区別し、商品と本人の識別子だけを残す。 | — | [test_screen_error_context](../../../packages/frontend/tests/test_screen_logs.py#L14) |
 | API呼び出しには登録済み画面の識別子だけを付加する。 | — | [test_request_carries_screen](../../../packages/frontend/tests/test_screen_logs.py#L34) |
 | 独立した画面ファイルを追加すると配布物に入り、URLからデータ取得と描画までできる。 | — | [test_new_screen_is_packaged_loaded_and_rendered](../../../packages/frontend/tests/test_screen_registry.py#L19) |
@@ -1315,7 +1316,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（200項目）
+### ブラウザーE2E（202項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1445,7 +1446,9 @@
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
 | 設定変更前の申請は指名者から管理者の順、変更後の申請は管理者だけで審査できる。 | — | [test_publication_keeps_submitted_order](../../../tests/e2e/browser/test_publication_policy_snapshot.py#L35) |
-| 接続確認の502で同じ申請・理由を保ち、再試行で一版だけ公開して履歴に表示する。 | — | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L14) |
+| 接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。 | 狭幅の明色で復旧する。<br>狭幅の暗色で復旧する。<br>通常幅の明色で復旧する。<br>通常幅の暗色で復旧する。 | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L32) |
+| 同じ版を審査資料として示し、提供者が別版に更新した場合は旧タスクに混ぜない。 | 狭幅の明色で資料を確認する。<br>狭幅の暗色で資料を確認する。<br>通常幅の明色で資料を確認する。<br>通常幅の暗色で資料を確認する。 | [test_publication_task_shows_only_matching_review_material](../../../tests/e2e/browser/test_publication_review_material.py#L38) |
+| 先に承認したタブだけが成功し、古いタブは競合を案内して同じ第1版と一つの履歴を保つ。 | 狭幅の明色で競合を確認する。<br>狭幅の暗色で競合を確認する。<br>通常幅の明色で競合を確認する。<br>通常幅の暗色で競合を確認する。 | [test_stale_publication_tab_keeps_one_release](../../../tests/e2e/browser/test_publication_stale_approval.py#L39) |
 | 本人は却下理由を見ながら却下行から3操作で個人申請を再提出できる。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L22) |
 | 却下されたプロジェクト申請は、最新版への同意後だけ一度送信して同じ申請を更新する。 | 通常幅の明色で再同意する。<br>通常幅の暗色で再同意する。<br>390pxの明色で再同意する。<br>390pxの暗色で再同意する。 | [test_project_reapplication_requires_fresh_consent](../../../tests/e2e/browser/test_reapply_shortcut.py#L106) |
 | 承認待ちの共有申請は詳細と直接URLで再提出できず、環境・対象を切り替えると申請できる。 | — | [test_application_status_by_target](../../../tests/e2e/browser/test_reapply_shortcut.py#L220) |
@@ -1483,9 +1486,9 @@
 | 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L1926) |
 | 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2015) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
-| 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L40) |
-| 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L136) |
-| 公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L280) |
+| 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L42) |
+| 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L138) |
+| 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L283) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |

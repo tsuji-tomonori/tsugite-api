@@ -7384,8 +7384,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_owner_sees_publication_progress",
                             "test_provider_sees_next_review_after_termination",
+                            "test_owner_reads_future_graph_after_closed_review",
                         ),
-                        r"""表示のみ：順番を指定した公開審査について、提供一覧の担当、提出時の順序と進捗、取下げ・却下後に次回適用される最新の承認順を確認する。""",
+                        r"""表示のみ：順番を指定した公開審査について、提供一覧の担当、提出時の順序と進捗、取下げ・却下後に次回適用される最新の承認順を確認する。390pxと通常幅の明暗で、同じ申請を提供一覧の対象環境から商品詳細の仕様版と並列段階へたどり、取下げ後の次回経路と区別する。""",
                     ),
                 ),
             ),
@@ -7412,11 +7413,13 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_rejection_and_edits`
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`
 - 受入テスト `packages/frontend/tests/test_review_flow_editor.py::test_next_publication_flow_renders_graph`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_owner_reads_future_graph_after_closed_review` / `graph-next-withdrawn.png` / `graph-next-rejected.png`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_owner_reads_future_graph_after_closed_review` / `graph-next-withdrawn.png` / `graph-next-rejected.png` / `publication-progress-inventory.png` / `publication-progress-parallel.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_publication.py::test_owner_can_see_next_graph_publication`
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：test_owner_reads_future_graph_after_closed_review で提供一覧の対象環境から同じ商品の仕様版と提出時の並列進捗を確認する。
+- 2026-12-19 AC-02 規則変更なし：同じ商品を画面から取り下げた後に仕様版を維持し、次回の経路を進行中の経路と区別する。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""申請後に変更された承認順で進捗を表示する案は、実際の担当と一致しないため採用しない。
 
@@ -8493,7 +8496,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_publication_waits_for_required_reviewers",),
-                        r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。""",
+                        r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。 管理者詳細に残る判断段階が表示され、前提が揃うまでは最終段階を操作できず、提出者には承認ボタンがないことも確かめる。""",
                     ),
                 ),
             ),
@@ -8545,7 +8548,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png` / `review-policy-before.png` / `review-policy-persisted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
+- 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png` / `publication-join-admin-pending.png` / `publication-join-admin-final.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 公開操作 `portal/apply` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -8562,6 +8565,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：管理者の審査詳細で承認済み・承認待ち・未到達を分け、前提を満たす前に最終段階を操作せず、提出者には承認操作を表示しないことを照合する。
 - 2026-12-19 AC-03 規則変更なし：test_provider_previews_unsaved_review で先行段階と未到達、担当候補の人数、本人除外、試行前後の保存済み設定を照合する。
 - 2026-12-18 AC-02 規則変更なし：390・1280・1440pxの明暗で、公開承認順の追加・保存をEnterで操作し、再読込後の先行段階を照合する。
 - 2026-12-18 AC-03 規則変更なし：同じ幅と明暗で未保存の利用審査をEnterで試行し、閲覧範囲外の候補は人数だけを表示することを照合する。
@@ -8932,6 +8936,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_publication_keeps_submitted_order",),
                         r"""公開の承認順を管理画面で変更しても、提出済みの申請は元の段階で進み、新しい申請だけが更新後の順番で進むことを確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_publication_task_shows_only_matching_review_material",),
+                        r"""390pxと通常幅の明暗で、審査に使う改訂番号、OpenAPIに記載されたAPI版、公開対象環境を、同じ改訂のときに判断理由欄と同じ画面で表示する。提供者が編集して再申請したとき、古いタスクに新しい版や環境を表示しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -8946,7 +8955,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_retry_publication_check_from_task", "test_failed_probe_keeps_draft"),
-                        r"""接続確認失敗の応答を隔離ブラウザーで受けた後、同じ申請・判断理由で再試行し、公開版が一つだけ増えることを確認する。別のAPI試験では接続先を模擬し、失敗後の下書きと再公開版を照合する。""",
+                        r"""接続確認失敗の応答を隔離ブラウザーで受けた後、同じ申請・判断理由で再試行し、公開版が一つだけ増えることを確認する。390pxと通常幅の明暗で、失敗中は提供一覧が承認待ちで商品詳細は未掲載、利用者のカタログにも表示されず、復旧後は再読込した同じ商品の提供一覧・商品詳細・カタログで同じ公開版に到達する。別のAPI試験では接続先を模擬し、失敗後の下書きと再公開版を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_stale_publication_tab_keeps_one_release",),
+                        r"""390pxと通常幅の明暗で、二つのタブから同じ改訂を通常の確認操作で承認する。古い方は成功を表示せず最新のタスクに戻り、先の判断理由・公開版・改訂だけが残ることを照合する。""",
                     ),
                 ),
             ),
@@ -8995,7 +9009,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-restarted.png` / `rejected-restarted.png`
-- 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png`
+- 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png` / `publication-retry-inventory-pending.png` / `publication-retry-detail-unlisted.png` / `publication-retry-catalog-unlisted.png` / `publication-retry-inventory-published.png` / `publication-retry-detail-release.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_publication_stale_approval.py::test_stale_publication_tab_keeps_one_release` / `publication-stale-before.png` / `publication-stale-refreshed.png` / `publication-stale-history.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_publication_review_material.py::test_publication_task_shows_only_matching_review_material` / `review-material-matching.png` / `review-material-stale.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_policy_snapshot.py::test_publication_keeps_submitted_order` / `saved-next-review-policy.png` / `old-review-order-kept.png` / `original-order-published.png`
 - 受入テスト `tests/e2e/browser/test_usage_review_policy.py::test_provider_keeps_distinct_review_routes` / `saved-environment-routes.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_failed_probe_keeps_draft`
@@ -9006,6 +9022,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-04 規則変更なし：test_stale_publication_tab_keeps_one_release で古い審査タブを最新の一覧に戻し、先の判断理由と単一の公開版が保たれることを照合する。
+- 2026-12-19 AC-01 規則変更なし：test_publication_task_shows_only_matching_review_material で同じ改訂の定義版と対象環境を示し、再申請の資料を前の改訂のタスクへ混ぜないことを確認する。
+- 2026-12-19 AC-04 規則変更なし：test_retry_publication_check_from_task で、接続確認の失敗中と復旧後を提供一覧・商品詳細・カタログで読み直し、同じ商品と単一の公開版を照合する。
+- 2026-12-19 AC-04 規則変更なし：接続未確認からの失敗表示を同じ申請・改訂に結び付け、別の改訂の結果として表示しない。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""商品の登録者が自分の申請だけで公開を確定する方法は採用しない。
 
