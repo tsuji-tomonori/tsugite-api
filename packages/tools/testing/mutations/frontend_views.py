@@ -965,7 +965,7 @@ MUTATIONS = (
     Mutation(
         "inbox-approval-confirmation",
         "承認の確認画面に判断理由を表示しない",
-        "packages/frontend/src/web_app/components/task_detail.py",
+        "packages/frontend/src/web_app/actions/decision_confirmation.py",
         r"を承認しますか？\n判断理由：{reason}",
         "を承認しますか？",
         "tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope[mobile-light]",

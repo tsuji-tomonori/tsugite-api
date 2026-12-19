@@ -3,9 +3,10 @@
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from actions.decision_confirmation import confirmed_approval
 from actions.inquiries import reply_inquiry
 from actions.listing_data import review_publication
-from actions.requests import decide
+from actions.requests import approve_access_stage, decide
 from actions.task_board import (
     choose_assignee,
     confirm_answer,
@@ -18,7 +19,7 @@ from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import resolve
 from content.portal_labels import ACTIONS, LABEL
-from js import document, window
+from js import document
 from puepy import t
 from runtime.portal_ui import action, ctx, value
 
@@ -80,23 +81,15 @@ def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
 
 async def approve_stage(row: dict[str, Any], publication: bool, field_id: str, node: int | None) -> None:
     """理由を入力した後、選択中の段階の承認を確認してから送信する。"""
+    if not publication:
+        await approve_access_stage(row, field_id, node)
+        return
     reason = value(field_id)
     if not reason:
-        message = "公開判断の理由を入力してください。" if publication else "理由を入力してください。"
-        raise client.FieldError({field_id: message})
-    if not publication and node is None and row.get("reviewable"):
-        node = int(value("node-" + row["id"]))
+        raise client.FieldError({field_id: "公開判断の理由を入力してください。"})
     title = row.get("name") or row.get("asset_name") or row["id"]
-    stage = f"第{node + 1}段階" if node is not None else "現在の段階"
-    if not window.confirm(
-        f"{review_kind(publication)}：{title}\n{stage}を承認しますか？\n判断理由：{reason}"
-    ):
-        ctx["keep_form"] = True
-        return
-    if publication:
+    if confirmed_approval(review_kind(True), title, node, reason):
         await review_publication(row, True, field_id, node)
-    else:
-        await decide(row, "approve", field_id, node)
 
 
 def drop_target() -> None:

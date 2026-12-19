@@ -620,7 +620,7 @@ def test_inbox_review_controls_match_current_assignee(
     original = inbox.btn
 
     def button(label: str, action: Callable[..., object], *args: Any, **attrs: Any) -> Any:
-        if (action, label) in {(inbox.approve_stage, "承認"), (inbox.decide, "却下")}:
+        if (action, label) in {(inbox.approve_access_stage, "承認"), (inbox.decide, "却下")}:
             selected.append(args[0]["reviewable"])
         return original(label, action, *args, **attrs)
 

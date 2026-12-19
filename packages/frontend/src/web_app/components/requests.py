@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-from actions.requests import decide, save_guidelines
+from actions.requests import approve_access_stage, decide, save_guidelines
 from actions.task_board import task_path
 from content.access_log_display import local_time
 from content.button_style import button_classes
@@ -22,7 +22,6 @@ from components.list_layout import result_table
 from components.operation_area import operation_area
 from components.request_progress import request_progress, request_status
 from components.review_flow import flow_editor
-from components.task_detail import approve_stage
 
 
 def personal_requests() -> None:
@@ -147,11 +146,9 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                         if review and "approve" in acts:
                             btn(
                                 REQUEST_ACTIONS["approve"].button,
-                                approve_stage,
+                                approve_access_stage,
                                 review,
-                                False,
                                 "reason-" + row["id"],
-                                None,
                                 intent="execute",
                             )
                         with operation_area("申請・利用権の変更"):
