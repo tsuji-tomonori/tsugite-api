@@ -79,6 +79,32 @@ def test_task_review_shows_requested_scope(portal_session: PortalSession, width:
         expect(row.get_by_role("button", name="承認", exact=True)).to_be_visible()
         expect(row.get_by_role("button", name="却下", exact=True)).to_be_visible()
     capture(page, "task-scope-inbox", "届いた申請の同じ2件について、環境・状態と判断入口を確認")
+    record = inbox.get_by_role("row").filter(has_text=purposes["personal"])
+    form = record.locator(f'[id="reason-{issues["personal"]}"]')
+    reason = "承認前に対象を確認"
+    writes_before = []
+
+    def notice_write(req):
+        if req.method == "POST" and "/api/requests/" in req.url:
+            writes_before.append(req.url)
+
+    page.on("request", notice_write)
+    form.fill(reason)
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    with page.expect_event("dialog") as cancelled:
+        record.get_by_role("button", name="承認", exact=True).press("Enter")
+    assert cancelled.value.type == "confirm"
+    assert (
+        FORM["name"] in cancelled.value.message
+        and "段階を承認しますか" in cancelled.value.message
+        and reason in cancelled.value.message
+    ), "[inbox-approval-confirmation]"
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(form).to_have_value(reason)
+    expect(record.get_by_text("finance · 検証 · 承認待ち", exact=True)).to_be_visible()
+    assert not writes_before, "[inbox-approval-cancel-no-write]"
+    page.remove_listener("request", notice_write)
+    capture(page, "task-scope-inbox-cancelled", "承認確認の取消で判断理由と同じ申請を保持")
     navigate(page, "自分の対応待ち")
     scope = page.get_by_label("審査タスクの表示")
     scope.select_option("project/supply")

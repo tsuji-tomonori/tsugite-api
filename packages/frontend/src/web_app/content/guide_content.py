@@ -354,7 +354,8 @@ GUIDES = (
                 ("利用目的\u3000棚卸しのため",),
             ),
             Step(
-                f"［{APPROVE.reason}］を入力します。［{APPROVE.button}］を押すと次の承認先に届き、最終承認で利用が始まります。"
+                f"［{APPROVE.reason}］を入力します。［{APPROVE.button}］を押し、対象のAPI・段階・理由を確認して確定します。"
+                "最終承認で利用が始まります。"
                 f"［{REJECT.button}］を押した場合は、確認画面で対象のAPIを確かめて却下します。",
                 "review",
                 "届いた申請（承認待ち）",

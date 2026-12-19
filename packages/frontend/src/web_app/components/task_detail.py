@@ -24,7 +24,12 @@ from runtime.portal_ui import action, ctx, value
 
 from components.controls import btn, field
 from components.operation_area import operation_area
-from components.product_views import publication_status, review_node_field, step_label
+from components.product_views import (
+    publication_status,
+    review_node_field,
+    stage_is_actionable,
+    step_label,
+)
 from components.request_progress import request_progress, request_status
 
 
@@ -79,6 +84,8 @@ async def approve_stage(row: dict[str, Any], publication: bool, field_id: str, n
     if not reason:
         message = "公開判断の理由を入力してください。" if publication else "理由を入力してください。"
         raise client.FieldError({field_id: message})
+    if not publication and node is None and row.get("reviewable"):
+        node = int(value("node-" + row["id"]))
     title = row.get("name") or row.get("asset_name") or row["id"]
     stage = f"第{node + 1}段階" if node is not None else "現在の段階"
     if not window.confirm(
@@ -175,7 +182,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
     key = row["id"]
     kind = "publication" if publication else "access"
     card_id = f"{kind}-{key}-{stage.get('node', 0)}"
-    actionable = not stage.get("subject") or stage["subject"] == ctx["me"]["subject"]
+    actionable = stage_is_actionable(stage, ctx["me"].get("subject", ""))
     drag = {"draggable": "true", "on_dragstart": drag_start, "on_dragend": drag_end}
     with t.article(classes="task-operation", id=card_id, **(drag if actionable else {})):
         t.span(review_kind(publication), classes="task-kind")

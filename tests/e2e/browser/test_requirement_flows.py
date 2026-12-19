@@ -332,6 +332,7 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     guide_page(page.get_by_label("承認・却下理由"), "review-1")
     page.get_by_label("承認・却下理由").fill("本番前確認")
     guide_page(page.get_by_role("button", name="承認", exact=True), "review-2")
+    page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="承認", exact=True).click()
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200

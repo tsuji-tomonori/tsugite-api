@@ -478,6 +478,22 @@ def test_review_handoff_refreshes_stale_detail(
     expect(detail.get_by_role("button", name="この段階を承認", exact=True)).to_have_count(0)
     capture(stale, "review-handoff-after", "新しい担当者と承認ボタンのない詳細を確認")
 
+    requests = []
+    stale.on(
+        "request", lambda item: requests.append(item.method) if "/api/requests" in item.url else None
+    )
+    navigate(stale, "届いた申請")
+    inbox = stale.get_by_role("table", name="届いた申請")
+    item = inbox.get_by_role("row").filter(has_text=name)
+    expect(item).to_have_count(1)
+    expect(item).to_contain_text("finance · 検証 · 承認待ち")
+    expect(item, "[inbox-read-only-assignment]").to_contain_text("判断できる担当段階がありません。")
+    expect(item.get_by_role("button", name="承認", exact=True)).to_have_count(0)
+    expect(item.get_by_role("button", name="却下", exact=True)).to_have_count(0)
+    expect(item.get_by_label("承認・却下理由")).to_have_count(0)
+    assert requests and set(requests) == {"GET"}
+    capture(stale, "review-handoff-inbox", "同じ担当変更後の受付を受信一覧では閲覧だけにする")
+
 
 @pytest.mark.parametrize(
     ("width", "theme"),

@@ -953,4 +953,22 @@ MUTATIONS = (
         'link("キャンセル", "home", button=True)',
         "tests/e2e/browser/test_cancel_creation.py::test_cancel_creation[notifications]",
     ),
+    Mutation(
+        "inbox-assigned-review",
+        "届いた申請で別担当の段階まで判断の選択欄に表示する",
+        "packages/frontend/src/web_app/components/requests.py",
+        "        and product_views.stage_is_actionable(stage, viewer)\n",
+        "",
+        "packages/frontend/tests/test_task_board.py::test_inbox_review_controls_match_current_assignee",
+        "inbox-available-review-nodes",
+    ),
+    Mutation(
+        "inbox-approval-confirmation",
+        "承認の確認画面に判断理由を表示しない",
+        "packages/frontend/src/web_app/components/task_detail.py",
+        r"を承認しますか？\n判断理由：{reason}",
+        "を承認しますか？",
+        "tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope[mobile-light]",
+        "inbox-approval-confirmation",
+    ),
 )
