@@ -359,14 +359,52 @@ def test_draft_keeps_settings_by_environment(
     assert writes == ["/api/apis"]
 
 
-def test_check_definition_before_publication(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+DEFINITION_VIEWPORTS = [
+    pytest.param(
+        390,
+        "light",
+        id="narrow-light",
+        marks=pytest.mark.case_detail("狭い画面の明色表示で商品定義を確認する"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="narrow-dark",
+        marks=pytest.mark.case_detail("狭い画面の暗色表示で商品定義を確認する"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("通常幅の明色表示で商品定義を確認する"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("通常幅の暗色表示で商品定義を確認する"),
+    ),
+]
+
+
+def definition_evidence_folder(width: int, mode: str) -> str:
+    """条件ごとの保存先を分け、JUnitの必須画像名は同じにそろえる。"""
+    return "publication" if (width, mode) == (1440, "light") else f"publication-{width}-{mode}"
+
+
+@pytest.mark.parametrize("width, mode", DEFINITION_VIEWPORTS)
+def test_check_definition_before_publication(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """不正な商品定義は選択直後に修正箇所を表示し、修正したYAMLと変換後のJSONで公開申請できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        owner = browser.new_page()
+        owner = browser.new_page(viewport={"width": width, "height": 900})
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
+        owner.get_by_label("表示モード").select_option(mode)
+        expect(owner.locator("html")).to_have_attribute("data-mode", mode)
         navigate(owner, "提供するAPI")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("在庫")
@@ -385,7 +423,7 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
         expect(status).to_contain_text("version")
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner.locator("#definition-editor"),
             "definition-error",
             "ファイル選択直後に表示した必須項目の不足",
@@ -408,14 +446,19 @@ def test_check_definition_before_publication(tmp_path: Path, request: pytest.Fix
         browser.close()
 
 
-def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+@pytest.mark.parametrize("width, mode", DEFINITION_VIEWPORTS)
+def test_definition_examples_keep_saved_yaml(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """入力例の不備では更新せず、修正した定義は下書きのまま再編集できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        owner = browser.new_page()
+        owner = browser.new_page(viewport={"width": width, "height": 900})
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
+        owner.get_by_label("表示モード").select_option(mode)
+        expect(owner.locator("html")).to_have_attribute("data-mode", mode)
         navigate(owner, "提供するAPI")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("入力例のある在庫")
@@ -491,7 +534,7 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         )
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner,
             "invalid-request-example",
             "入力例の不備で変更を保存できない画面",
@@ -509,19 +552,28 @@ def test_definition_examples_keep_saved_yaml(tmp_path: Path, request: pytest.Fix
         expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
         assert yaml.safe_load(field.input_value()) == spec
         capture_image(
-            request.node, "publication", owner, "saved-example-yaml", "保存後、YAMLで再編集できる画面"
+            request.node,
+            definition_evidence_folder(width, mode),
+            owner,
+            "saved-example-yaml",
+            "保存後、YAMLで再編集できる画面",
         )
         browser.close()
 
 
-def test_definition_invalid_upload_and_paste(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+@pytest.mark.parametrize("width, mode", DEFINITION_VIEWPORTS)
+def test_definition_invalid_upload_and_paste(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """不備のある定義の入力元を識別し、保存済み下書きを修正できる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        owner = browser.new_page()
+        owner = browser.new_page(viewport={"width": width, "height": 900})
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
+        owner.get_by_label("表示モード").select_option(mode)
+        expect(owner.locator("html")).to_have_attribute("data-mode", mode)
         navigate(owner, "提供するAPI")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("定義検証の在庫")
@@ -589,7 +641,7 @@ def test_definition_invalid_upload_and_paste(tmp_path: Path, request: pytest.Fix
         expect(upload).to_have_attribute("aria-invalid", "true")
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner,
             "invalid-definition-upload",
             "定義ファイルの未解決参照をアップロード欄に示す画面",

@@ -9,7 +9,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/actions/definition_preview.py",
         "control = upload if upload.files.length else field",
         "control = field",
-        "tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste",
+        "tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste[wide-light]",
         "definition-invalid-upload-control",
     ),
     Mutation(
@@ -1283,7 +1283,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/actions/definition_preview.py",
         "                status.textContent = str(exc)",
         '                status.textContent = "定義を確認してください。"',
-        "tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml",
+        "tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml[wide-light]",
         observation="definition-example-preview-feedback",
     ),
     Mutation(
@@ -1292,7 +1292,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/actions/definition_preview.py",
         'raise client.FieldError({"spec-file" if upload.files.length else "spec": str(exc)}) from exc',
         'raise client.FieldError({"spec-file" if upload.files.length else "spec": "定義を確認してください。"}) from exc',
-        "tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml",
+        "tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml[wide-light]",
         observation="definition-example-save-feedback",
     ),
     Mutation(
