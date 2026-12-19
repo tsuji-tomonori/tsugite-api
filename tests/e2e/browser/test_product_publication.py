@@ -387,9 +387,9 @@ DEFINITION_VIEWPORTS = [
 ]
 
 
-def definition_capture(name: str, width: int, mode: str) -> str:
-    # 正本で参照済みの証跡名を維持する。
-    return name if (width, mode) == (1440, "light") else f"{name}-{width}-{mode}"
+def definition_evidence_folder(width: int, mode: str) -> str:
+    """条件ごとの保存先を分け、JUnitの必須画像名は同じにそろえる。"""
+    return "publication" if (width, mode) == (1440, "light") else f"publication-{width}-{mode}"
 
 
 @pytest.mark.parametrize("width, mode", DEFINITION_VIEWPORTS)
@@ -423,9 +423,9 @@ def test_check_definition_before_publication(
         expect(status).to_contain_text("version")
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner.locator("#definition-editor"),
-            definition_capture("definition-error", width, mode),
+            "definition-error",
             "ファイル選択直後に表示した必須項目の不足",
         )
         owner.get_by_role("button", name="下書きを保存", exact=True).click()
@@ -534,9 +534,9 @@ def test_definition_examples_keep_saved_yaml(
         )
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner,
-            definition_capture("invalid-request-example", width, mode),
+            "invalid-request-example",
             "入力例の不備で変更を保存できない画面",
         )
         owner.reload()
@@ -553,9 +553,9 @@ def test_definition_examples_keep_saved_yaml(
         assert yaml.safe_load(field.input_value()) == spec
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner,
-            definition_capture("saved-example-yaml", width, mode),
+            "saved-example-yaml",
             "保存後、YAMLで再編集できる画面",
         )
         browser.close()
@@ -641,9 +641,9 @@ def test_definition_invalid_upload_and_paste(
         expect(upload).to_have_attribute("aria-invalid", "true")
         capture_image(
             request.node,
-            "publication",
+            definition_evidence_folder(width, mode),
             owner,
-            definition_capture("invalid-definition-upload", width, mode),
+            "invalid-definition-upload",
             "定義ファイルの未解決参照をアップロード欄に示す画面",
         )
         field.fill("openapi: [\n")

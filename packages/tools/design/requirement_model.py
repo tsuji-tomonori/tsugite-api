@@ -6886,12 +6886,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste` / `invalid-definition-upload.png` / `invalid-definition-upload-390-light.png` / `invalid-definition-upload-390-dark.png` / `invalid-definition-upload-1440-dark.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png` / `invalid-request-example-390-light.png` / `invalid-request-example-390-dark.png` / `invalid-request-example-1440-dark.png` / `saved-example-yaml-390-light.png` / `saved-example-yaml-390-dark.png` / `saved-example-yaml-1440-dark.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste` / `invalid-definition-upload.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_check_definition_before_publication` / `definition-error.png` / `definition-error-390-light.png` / `definition-error-390-dark.png` / `definition-error-1440-dark.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_check_definition_before_publication` / `definition-error.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_definition_preview`
 - 公開操作 `portal/previewDefinition` → `packages/backend/tests/test_definition_preview.py::test_definition_preview`
 
@@ -6903,6 +6903,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続を確認せずに公開する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-02・AC-03 規則変更なし：明暗と幅ごとに保存先を分け、全条件で同じ必須画像名の証跡を照合する。
 
 - 2026-12-19 AC-02 規則変更なし：test_check_definition_before_publication と test_definition_invalid_upload_and_paste で390・1440px幅の明暗ごとに定義の変換結果とエラー箇所を照合する。
 - 2026-12-19 AC-03 規則変更なし：test_definition_examples_keep_saved_yaml で390・1440px幅の明暗ごとに例の不備、旧定義の保持、未申請の下書きの再編集を照合する。
