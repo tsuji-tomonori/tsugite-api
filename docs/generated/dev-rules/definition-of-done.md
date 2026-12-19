@@ -1313,7 +1313,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（196項目）
+### ブラウザーE2E（197項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1368,6 +1368,7 @@
 | ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。 | — | [test_apply_demo](../../../tests/e2e/browser/test_demo_capture.py#L199) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L62) |
 | 同じメールの招待では入力を保ち、メールだけの訂正で別の利用者を一度だけ追加できる。 | 狭幅の明色で招待の重複を訂正できる。<br>狭幅の暗色で招待の重複を訂正できる。<br>広幅の明色で招待の重複を訂正できる。<br>広幅の暗色で招待の重複を訂正できる。 | [test_duplicate_invitation_keeps_input_until_corrected](../../../tests/e2e/browser/test_duplicate_member_invitation.py#L44) |
+| 同意した環境の回答だけを送り、商品共通の属性承認と明示的な手動審査を区別する。 | 狭幅・明色で申請する。<br>狭幅・暗色で申請する。<br>通常幅・明色で申請する。<br>通常幅・暗色で申請する。 | [test_environment_approval_modes](../../../tests/e2e/browser/test_environment_approval_modes.py#L29) |
 | 交換の応答理由を表示し、失敗時は呼び出さず、正常な応答に戻ると実行できる。 | — | [test_api_docs_shows_exchange_error_description](../../../tests/e2e/browser/test_exchange_error_guidance.py#L12) |
 | 商品が遅くてもガイドを選べ、後から結果が届いてもフォーカスを失わない。 | 狭幅の暗色でガイドを先に開ける<br>通常幅の明色で商品を後から挿入する<br>商品取得の失敗を案内してガイドを残す | [test_header_guide_does_not_wait_for_catalog](../../../tests/e2e/browser/test_header_guide_independent.py#L49) |
 | 旧応答より先に画面を出し、新しい商品・手順各4件と操作を旧応答の後も保つ。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_header_keeps_latest_suggestions](../../../tests/e2e/browser/test_header_search_race.py#L43) |
@@ -1460,26 +1461,26 @@
 | 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L473) |
 | 部署リーダーが配下の呼び出しだけを一覧・詳細・出力で確認し、担当解除後は再表示できない。 | — | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L520) |
 | 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L616) |
-| 提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L671) |
-| 申請者が中間承認後の現在地と、条件変更により審査が終了した段階を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L697) |
-| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L764) |
-| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L901) |
-| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L979) |
-| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L1066) |
-| 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L1099) |
-| 一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。 | 狭幅の明色で専用詳細へ進む。<br>狭幅の暗色で専用詳細へ進む。<br>通常幅の明色で一覧を左に残す。<br>通常幅の暗色で一覧を左に残す。 | [test_task_detail_keeps_paired_board](../../../tests/e2e/browser/test_requirement_flows.py#L1145) |
-| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1252) |
-| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1466) |
-| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1507) |
-| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1567) |
-| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1614) |
-| 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L1760) |
-| 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L1862) |
-| 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L1951) |
+| 商品の上限を短縮すると、再読込後も保存値が残り、発行条件では所属先と商品の短い方を示す。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L671) |
+| 申請者が中間承認後の現在地と、条件変更により審査が終了した段階を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L756) |
+| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L823) |
+| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L960) |
+| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L1038) |
+| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L1125) |
+| 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L1158) |
+| 一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。 | 狭幅の明色で専用詳細へ進む。<br>狭幅の暗色で専用詳細へ進む。<br>通常幅の明色で一覧を左に残す。<br>通常幅の暗色で一覧を左に残す。 | [test_task_detail_keeps_paired_board](../../../tests/e2e/browser/test_requirement_flows.py#L1204) |
+| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1311) |
+| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1525) |
+| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | — | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1566) |
+| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1626) |
+| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1673) |
+| 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L1819) |
+| 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L1921) |
+| 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2010) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L40) |
-| 提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L136) |
-| 公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L213) |
+| 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L136) |
+| 公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L279) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |

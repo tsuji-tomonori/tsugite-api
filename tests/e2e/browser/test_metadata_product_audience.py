@@ -91,6 +91,17 @@ def test_metadata_value_becomes_catalog_audience(
     assert not any(row["unit_id"] == "external-liaison" for row in directory["memberships"])
     capture(admin_page, "metadata-value-and-role", "公開した属性値に利用者の役割を割り当てた名簿")
 
+    api.put(
+        "/api/workspace/metadata/internal-record",
+        headers=admin,
+        json={"label": "管理用区分", "public_values": False},
+    ).raise_for_status()
+    api.put(
+        "/api/workspace/units/internal-training",
+        headers=admin,
+        json={"name": "内部確認のみ", "kind": "internal-record"},
+    ).raise_for_status()
+
     name = "公開条件の確認用API"
     asset = (
         api.post("/api/apis", headers=owner, json={**FORM, "name": name, "slug": "metadata-audience"})
@@ -112,9 +123,16 @@ def test_metadata_value_becomes_catalog_audience(
         summary = provider.get_by_text("公開範囲と承認ルール", exact=True)
         summary.click()
         provider.get_by_label("カタログの公開範囲", exact=True).select_option("restricted")
-        check = provider.get_by_role("checkbox", name="担当分野 / 外部連携", exact=True)
+        audience = provider.get_by_role(
+            "group", name="公開先のメタデータ（いずれかの値に所属）", exact=True
+        )
+        check = audience.get_by_role("checkbox", name="担当分野 / 外部連携", exact=True)
         expect(check, "[metadata-product-choice]").to_be_visible()
+        expect(provider.get_by_text("内部確認のみ", exact=False)).to_have_count(0)
+        titles = provider.get_by_label("自動承認する役職", exact=False)
+        expect(titles).to_have_value("")
         check.check()
+        expect(titles).to_have_value("")
         with provider.expect_response(
             lambda response: (
                 response.request.method == "PUT" and urlsplit(response.url).path == path + "/policy"
@@ -129,6 +147,7 @@ def test_metadata_value_becomes_catalog_audience(
         capture(provider, "metadata-selected-for-product", "提供者が公開条件に保存した任意の属性値")
         policy = api.get(path + "/policy", headers=owner).raise_for_status().json()
         assert policy["visibility"] == "restricted" and policy["metadata_values"] == ["external-liaison"]
+        assert policy["auto_departments"] == policy["auto_titles"] == []
         assert api.get(path, headers=user).raise_for_status().json()["name"] == name
         open_portal(api, reader, "利用チーム")
         reader.get_by_label("表示モード").select_option(mode)
