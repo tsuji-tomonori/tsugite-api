@@ -256,65 +256,66 @@ def flow_editor(prefix: str, nodes: list[dict[str, Any]], options: list[tuple[st
                 src=diagram(nodes, names, 0),
                 alt="承認経路図。段階を選んで編集できます",
             )
-        menu(
-            "focus",
-            "編集する段階",
-            [(i, f"{i + 1}. {names[n['reviewer']]}") for i, n in enumerate(nodes)],
-            0,
-            required=input_rule("review-focus"),
-        )
-        menu(
-            "who",
-            "この段階の承認担当",
-            names.items(),
-            node["reviewer"],
-            required=input_rule("review-who"),
-        )
-        with t.label(classes="field"):
-            t.span("先行段階（複数選択ですべての承認を待つ）")
-            t.select(
-                id=prefix + "-parents",
-                classes="form-select",
-                multiple=True,
-                size=3,
-                required=input_rule("review-parents"),
-            )
-        menu(
-            "attribute",
-            "実行条件",
-            FIELDS.items(),
-            condition.get("field", ""),
-            required=input_rule("review-attribute"),
-        )
-        with t.div(id=prefix + "-predicate", hidden=not condition):
+        with t.div(classes="flow-stage-settings"):
             menu(
-                "operator",
-                "比較方法",
-                [("eq", "一致する"), ("ne", "一致しない")],
-                "eq" if condition.get("matches", True) else "ne",
-                required=input_rule("review-operator"),
+                "focus",
+                "編集する段階",
+                [(i, f"{i + 1}. {names[n['reviewer']]}") for i, n in enumerate(nodes)],
+                0,
+                required=input_rule("review-focus"),
+            )
+            menu(
+                "who",
+                "この段階の承認担当",
+                names.items(),
+                node["reviewer"],
+                required=input_rule("review-who"),
             )
             with t.label(classes="field"):
-                t.span("比較値（環境は sandbox・staging・production、組織はID）")
-                t.input(
-                    id=prefix + "-comparison",
-                    classes="form-control",
-                    value=condition.get("value", ""),
-                    required=input_rule("review-comparison", bool(condition)),
+                t.span("先行段階（複数選択ですべての承認を待つ）")
+                t.select(
+                    id=prefix + "-parents",
+                    classes="form-select",
+                    multiple=True,
+                    size=3,
+                    required=input_rule("review-parents"),
                 )
-        with t.div(classes="btn-grouping"):
-            for key, label in [
-                ("next", "選択段階の次に追加"),
-                ("parallel", "選択段階と並列に追加"),
-                ("remove", "選択段階を削除"),
-            ]:
-                t.button(
-                    label,
-                    type="button",
-                    id=prefix + "-" + key,
-                    classes=button_classes("view"),
-                    disabled=(len(nodes) == 1 if key == "remove" else len(nodes) >= 32),
+            menu(
+                "attribute",
+                "実行条件",
+                FIELDS.items(),
+                condition.get("field", ""),
+                required=input_rule("review-attribute"),
+            )
+            with t.div(id=prefix + "-predicate", hidden=not condition):
+                menu(
+                    "operator",
+                    "比較方法",
+                    [("eq", "一致する"), ("ne", "一致しない")],
+                    "eq" if condition.get("matches", True) else "ne",
+                    required=input_rule("review-operator"),
                 )
+                with t.label(classes="field"):
+                    t.span("比較値（環境は sandbox・staging・production、組織はID）")
+                    t.input(
+                        id=prefix + "-comparison",
+                        classes="form-control",
+                        value=condition.get("value", ""),
+                        required=input_rule("review-comparison", bool(condition)),
+                    )
+            with t.div(classes="btn-grouping"):
+                for key, label in [
+                    ("next", "選択段階の次に追加"),
+                    ("parallel", "選択段階と並列に追加"),
+                    ("remove", "選択段階を削除"),
+                ]:
+                    t.button(
+                        label,
+                        type="button",
+                        id=prefix + "-" + key,
+                        classes=button_classes("view"),
+                        disabled=(len(nodes) == 1 if key == "remove" else len(nodes) >= 32),
+                    )
 
     flow_trial(prefix, names)
 

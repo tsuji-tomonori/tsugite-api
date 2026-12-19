@@ -49,20 +49,46 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.get_by_role("button", name="管理者", exact=True).click()
         page.get_by_label("表示モード").select_option(mode)
         expect(page.locator("html")).to_have_attribute("data-mode", mode)
-        navigate(page, "届いた申請")
-        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).press("Enter")
+        page.goto(url + "/#/tasks")
+        entry = page.get_by_role("link", name="公開条件・承認経路を編集", exact=True)
+        expect(entry).to_be_visible()
+        with page.expect_response(lambda res: res.url == url + "/api/publication-policy") as loaded:
+            entry.press("Enter")
+        assert loaded.value.ok
+        expect(page).to_have_url(url + "/#/inbox?settings=publication")
+        saved_revision = page.locator("#publication-saved-revision")
+        expect(saved_revision).to_contain_text("保存済みの設定")
         method = page.get_by_label("公開承認の編集方法")
         expect(method).to_be_visible()
+        expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        expect(page.locator("#publication-who option[value='member/supply']")).to_have_count(1)
         capture_image(
             request.node, "approval", page, "review-policy-before", "並列を追加する前の公開承認設定"
         )
         page.get_by_label("公開承認の編集方法").select_option("flow")
+        panes = page.locator("#publication-flow > div").evaluate_all(
+            "(columns) => columns.map(column => column.getBoundingClientRect().toJSON())"
+        )
+        diagram, settings = panes
+        assert diagram["width"] > 0 and settings["width"] > 0
+        if width >= 1100:
+            assert diagram["right"] < settings["left"] and abs(diagram["top"] - settings["top"]) < 1
+        else:
+            assert abs(diagram["left"] - settings["left"]) < 1 and diagram["bottom"] <= settings["top"]
         page.get_by_role("button", name="選択段階と並列に追加").press("Enter")
         page.get_by_label("この段階の承認担当").select_option("member/supply")
         page.get_by_label("実行条件").select_option("environment")
         page.get_by_label("比較値", exact=False).fill("production")
         page.get_by_role("button", name="選択段階の次に追加").press("Enter")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
+        before_trial = saved_revision.inner_text()
+        writes: list[tuple[str, str]] = []
+
+        def remember_edit(request) -> None:
+            if "/api/" in request.url and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+                writes.append((request.method, request.url.partition("?")[0]))
+
+        page.on("request", remember_edit)
         page.get_by_text("この承認フローを試す", exact=True).press("Enter")
         page.locator("#publication-trial-applicant").select_option("provider")
         page.locator("#publication-trial-owner").select_option("supply")
@@ -72,10 +98,14 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.locator("#publication-trial-env").select_option("production")
         page.get_by_role("button", name="経路と担当者を確認").press("Enter")
         expect(page.locator("#publication-trial-result")).to_contain_text("担当者がいません")
+        page.remove_listener("request", remember_edit)
+        assert writes == [("POST", url + "/api/review-flow-trial")] * 2
+        expect(saved_revision).to_have_text(before_trial)
         page.get_by_role("button", name="提供ガイドラインと承認順を保存").press("Enter")
         expect(page.get_by_text("提供ガイドラインと公開承認の順番を保存しました")).to_be_visible()
         page.reload()
-        page.get_by_text("提供ガイドラインと公開承認の設定", exact=True).press("Enter")
+        expect(page.get_by_label("公開承認の編集方法")).to_have_value("flow")
+        expect(saved_revision).not_to_have_text(before_trial)
         page.get_by_label("編集する段階").select_option("2")
         expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
@@ -104,6 +134,12 @@ def test_design_review_flow(tmp_path, request, width, mode):
         owner.get_by_role("button", name="提供チーム", exact=True).click()
         owner.get_by_label("表示モード").select_option(mode)
         expect(owner.locator("html")).to_have_attribute("data-mode", mode)
+        owner.goto(url + "/#/tasks")
+        expect(owner.get_by_role("heading", name="タスクボード", exact=True)).to_be_visible()
+        expect(owner.get_by_role("link", name="公開条件・承認経路を編集", exact=True)).to_have_count(0)
+        owner.goto(url + "/#/inbox?settings=publication")
+        expect(owner.get_by_role("heading", name="届いた申請", exact=True)).to_be_visible()
+        expect(owner.get_by_label("公開承認の編集方法")).to_have_count(0)
         navigate(owner, "提供するAPI")
         owner.get_by_role("link", name="在庫", exact=True).click()
         owner.get_by_role("button", name="内容を編集").click()
