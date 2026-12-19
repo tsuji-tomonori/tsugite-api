@@ -903,7 +903,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（361項目）
+### フロントエンド（362項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -983,18 +983,19 @@
 | パスワードは認証サービスへのPOST本文だけで送信し、エラーは日本語で表示する。 | — | [test_credentials_sent_to_identity_service](../../../packages/frontend/tests/test_portal_login.py#L117) |
 | PKCEのstateと検証値を一度だけ使い、画面セッションの発行に成功した場合だけログインを保存する。 | 認可コードを交換しCookieと対になる画面トークンだけを保存する。<br>別のログイン試行のstateを拒否する。<br>PKCEの検証値を失った場合は交換しない。<br>更新資格のない応答から画面セッションを作らない。<br>画面セッションの発行が拒否されたらログインを成立させない。 | [test_pkce_browser_session](../../../packages/frontend/tests/test_portal_login.py#L194) |
 | 複数の検証エラーを元の欄と制約値に対応させ、認証情報は保持する。 | — | [test_validation_response_preserves_fields](../../../packages/frontend/tests/test_portal_usability.py#L13) |
-| 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L43) |
-| 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L72) |
-| 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L105) |
-| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L131) |
-| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L163) |
-| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L208) |
-| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L243) |
-| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L267) |
-| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L325) |
-| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L362) |
-| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L381) |
-| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L404) |
+| 招待メールの422の形式不備だけを言い換え、別の制約や操作には影響させない。 | — | [test_invitation_email_feedback_is_scoped](../../../packages/frontend/tests/test_portal_usability.py#L43) |
+| 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L80) |
+| 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L109) |
+| 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L142) |
+| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L168) |
+| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L200) |
+| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L245) |
+| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L280) |
+| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L304) |
+| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L362) |
+| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L399) |
+| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L418) |
+| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L441) |
 | 表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。 | — | [test_description_uses_text_nodes](../../../packages/frontend/tests/test_product_description.py#L9) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
@@ -1313,12 +1314,12 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（197項目）
+### ブラウザーE2E（198項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | 初回の権限付与で旧管理者を残し、同名の別アカウントではなく対象だけを変更する。 | — | [test_first_admin_grant_preserves_existing_account](../../../tests/e2e/browser/test_admin_handover_identity.py#L12) |
-| ユーザー管理で別の管理者を追加し、権限の表示を確認してから剥奪できる。 | — | [test_manage_admin_role](../../../tests/e2e/browser/test_admin_roles.py#L13) |
+| 選んだ一人の管理権限だけを付与・剥奪し、同じ所属を保つ。 | 狭幅・明色で同じ所属のまま管理権限を切り替える。<br>狭幅・暗色で同じ所属のまま管理権限を切り替える。<br>通常幅・明色で同じ所属のまま管理権限を切り替える。<br>通常幅・暗色で同じ所属のまま管理権限を切り替える。 | [test_manage_admin_role](../../../tests/e2e/browser/test_admin_roles.py#L46) |
 | 履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。 | — | [test_wrapped_history_label_keeps_action_rows](../../../tests/e2e/browser/test_api_docs.py#L178) |
 | OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する | — | [test_openapi_key_console](../../../tests/e2e/browser/test_api_docs.py#L213) |
 | 3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。 | — | [test_schema_colors_and_native_copy](../../../tests/e2e/browser/test_api_docs.py#L617) |
@@ -1378,6 +1379,7 @@
 | 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
 | 受付後の応答に不備があっても本文を保持し、同じ番号で再送して履歴は一件に保つ。 | 通常幅・明色の新規問い合わせで受付番号が欠ける<br>狭幅・暗色の新規問い合わせで受付番号が欠ける<br>通常幅・暗色のチャット引き継ぎで受付後に応答が途切れる<br>狭幅・明色のチャット引き継ぎで受付後に応答が途切れる | [test_retry_inquiry_submission](../../../tests/e2e/browser/test_inquiry_retry.py#L155) |
 | 高さ572pxでは検索を隠さず、閉じた条件の結果表が画面高の70%以上を占める。 | 切替が始まる1250px幅<br>1366px幅の低いウィンドウ | [test_inventory_table_visible_in_short_desktop](../../../tests/e2e/browser/test_inventory_short_desktop.py#L25) |
+| メールの形式不備で名簿を変えず、入力を保って訂正した一件のプロフィールを確認する。 | 狭幅・明色で訂正する。<br>狭幅・暗色で訂正する。<br>通常幅・明色で訂正する。<br>通常幅・暗色で訂正する。 | [test_invalid_invitation_email_can_be_corrected](../../../tests/e2e/browser/test_invitation_format_correction.py#L33) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
 | 6種類の権限で全メニューを開き、狭幅と広幅で余白・操作領域・横あふれを検査する。 | — | [test_role_screen_layout](../../../tests/e2e/browser/test_layout.py#L369) |
 | 表内の操作を許容し、表の前後に置いた操作が境界に近すぎる場合と重なる場合を検知する。 | — | [test_table_action_clearance](../../../tests/e2e/browser/test_layout.py#L469) |
@@ -1398,8 +1400,8 @@
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
 | 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L332) |
 | 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
-| 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | — | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L12) |
-| 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L83) |
+| 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | 狭幅・明色で本人の属性値と役割を確認する。<br>狭幅・暗色で本人の属性値と役割を確認する。<br>通常幅・明色で本人の属性値と役割を確認する。<br>通常幅・暗色で本人の属性値と役割を確認する。 | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L42) |
+| 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L125) |
 | 標準項目と任意属性を区別し、任意の公開値を所属と商品の公開条件の両方に使える。 | 狭幅の明色で属性の公開条件を確認する。<br>狭幅の暗色で属性の公開条件を確認する。<br>通常幅の明色で属性の公開条件を確認する。<br>通常幅の暗色で属性の公開条件を確認する。 | [test_metadata_value_becomes_catalog_audience](../../../tests/e2e/browser/test_metadata_product_audience.py#L45) |
 | 各時間帯に幅24px以上を確保し、選んだ非ピーク時間帯のログをキーボードで開く。 | 幅390pxの明色では、グラフ内を横に動かして調査する。<br>幅390pxの暗色では表全体でなくグラフ内だけを横に動かして調査する。<br>幅1440pxの暗色では、時間帯の幅と焦点を保って調査する。<br>幅1440pxの明色では時間帯の幅を保ってキーボードで調査する。 | [test_metrics_bucket_keyboard_keeps_hit_area](../../../tests/e2e/browser/test_metric_bucket_keyboard.py#L46) |
 | 表示中に消えた属性値の代わりに別の行を選ばず、元の一覧の見出しに戻る。 | — | [test_missing_attribute_returns_to_heading](../../../tests/e2e/browser/test_missing_attribute_return.py#L12) |

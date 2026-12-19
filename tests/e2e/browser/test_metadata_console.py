@@ -2,6 +2,7 @@
 
 import os
 
+import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog_journey import navigate
@@ -9,7 +10,36 @@ from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
 
-def test_metadata_assignment_console(tmp_path, request):
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅・明色で本人の属性値と役割を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅・暗色で本人の属性値と役割を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅・明色で本人の属性値と役割を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅・暗色で本人の属性値と役割を確認する。"),
+        ),
+    ],
+)
+def test_metadata_assignment_console(tmp_path, request, width: int, mode: str) -> None:
     """本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。"""
     env = {
         **os.environ,
@@ -18,9 +48,12 @@ def test_metadata_assignment_console(tmp_path, request):
     }
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        admin = browser.new_page()
+        viewport = {"width": width, "height": 900}
+        admin = browser.new_page(viewport=viewport)
         admin.goto(url)
         admin.get_by_role("button", name="管理者", exact=True).click()
+        admin.get_by_label("表示モード").select_option(mode)
+        expect(admin.locator("html")).to_have_attribute("data-mode", mode)
         navigate(admin, "属性一覧")
         fields = admin.get_by_role("table", name="メタデータ項目")
         expect(fields.get_by_text("標準項目", exact=True)).to_have_count(2)
@@ -42,6 +75,13 @@ def test_metadata_assignment_console(tmp_path, request):
         members = admin.get_by_role("table", name="直接の所属メンバー")
         expect(members).to_contain_text("consumer")
         expect(members).to_contain_text("契約窓口")
+        capture_image(
+            request.node,
+            request.node.name,
+            admin,
+            "metadata-role-assigned",
+            "管理者が割り当てた本人の雇用区分と役割",
+        )
 
         navigate(admin, "雇用区分")
         admin.get_by_role("link", name="値を追加").click()
@@ -53,9 +93,11 @@ def test_metadata_assignment_console(tmp_path, request):
         admin.get_by_label("グループ内の役割").fill("別の連絡係")
         admin.get_by_role("button", name="所属を保存").click()
         expect(members).to_contain_text("provider")
-        user = browser.new_page()
+        user = browser.new_page(viewport=viewport)
         user.goto(url)
         user.get_by_role("button", name="利用チーム", exact=True).click()
+        user.get_by_label("表示モード").select_option(mode)
+        expect(user.locator("html")).to_have_attribute("data-mode", mode)
         navigate(user, "自分のプロフィール")
         profile = user.get_by_role("table", name="利用者のメタデータ")
         employment = profile.get_by_role("row").filter(has_text="雇用区分")
@@ -70,7 +112,7 @@ def test_metadata_assignment_console(tmp_path, request):
         expect(profile.get_by_role("row").filter(has_text="プロジェクト")).to_contain_text("finance")
         capture_image(
             request.node,
-            "metadata",
+            request.node.name,
             user,
             "user-metadata",
             "本人の雇用区分・グループ内の役割と所属プロジェクトを確認",

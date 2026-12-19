@@ -8669,6 +8669,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        (
+                            "test_invalid_invitation_email_can_be_corrected",
+                            "test_invitation_email_feedback_is_scoped",
+                        ),
+                        r"""招待メールの形式不備をその欄に日本語で案内し、名簿は変わらない。入力を保って訂正した一件だけが登録され、同じ利用者のプロフィールを開ける。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_duplicate_invitation_keeps_input_until_corrected",),
                         r"""メールアドレスの重複で拒否されても入力を維持し、メールだけを訂正すると既存利用者を変えず新規1件になることを確認する。""",
                     ),
@@ -8721,10 +8729,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/managed_profile_api_members__subject__profile_get` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/remove_member_api_members__subject__delete` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
 - 公開操作 `portal/update_managed_profile_api_members__subject__profile_patch` → `packages/backend/tests/test_required_people.py::test_invitation_profile_and_retirement`
+- 受入テスト `packages/frontend/tests/test_portal_usability.py::test_invitation_email_feedback_is_scoped`
+- 受入テスト `tests/e2e/browser/test_invitation_format_correction.py::test_invalid_invitation_email_can_be_corrected` / `invite-email-format-rejected.png` / `invite-email-corrected-roster.png` / `invite-email-corrected-profile.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_duplicate_member_invitation.py::test_duplicate_invitation_keeps_input_until_corrected` / `duplicate-invitation-error.png` / `corrected-invitation-added.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`""",
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-01 規則変更なし：招待メールの形式不備を既存の入力位置に日本語で案内する。HTTP 422と登録の規則は変えず、保持した入力を訂正すると一件だけ登録され、同じ利用者のプロフィールで確認できることを検査する。
 
 - 2026-12-18 AC-01 規則変更なし：既発行の個人トークン停止を削除の確認に明記し、取り消しても送信せず同じ利用者が残ることを検査する。削除・認可の条件は変えない。
 
@@ -8790,7 +8802,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_metadata_groups_and_visibility",
                             "test_metadata_value_becomes_catalog_audience",
                         ),
-                        r"""部署とプロジェクトの表示、任意属性とメンバーの作成、名前を公開した値の名簿とカタログ公開条件の違い、および非公開の値をカタログの候補に出さないことを、実際のAPIと画面で確認する。管理者・提供者・利用者の画面は390pxと通常幅の明暗で照合する。""",
+                        r"""部署・プロジェクトと任意属性の作成、非公開の値を公開先の候補に出さないこと、公開先の変更で自動承認を変えないことを確認する。属性値の名前が読めても名簿や制限商品は出ず、所属者が商品を見つけても利用申請は別に必要なことを、390pxと通常幅の明暗で照合する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -8809,7 +8821,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_profile_lists_assigned_values_and_roles",
                             "test_metadata_assignment_console",
                         ),
-                        r"""本人の実ブラウザーで、管理者が割り当てた属性値・役割名・リーダーの表示と、他人の値と役割が出ないことを照合する。""",
+                        r"""390pxと通常幅の明暗で管理者が割り当てた値と役割を本人のプロフィールに照合する。他人の値と役割は出ない。""",
                     ),
                 ),
             ),
@@ -8817,9 +8829,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_mobile_department_directory` / `mobile-department-directory.png`
 
 
-- 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_assignment_console` / `user-metadata.png`
+- 受入テスト `tests/e2e/browser/test_metadata_console.py::test_metadata_assignment_console` / `user-metadata.png` / `metadata-role-assigned.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_unit_input_recovery.py::test_attribute_value_recovers_from_invalid_identifier` / `attribute-invalid-390-light.png` / `attribute-corrected-390-light.png` / `attribute-invalid-390-dark.png` / `attribute-corrected-390-dark.png` / `attribute-invalid-1440-light.png` / `attribute-corrected-1440-light.png` / `attribute-invalid-1440-dark.png` / `attribute-corrected-1440-dark.png`
-- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-standard-fields.png` / `metadata-value-and-role.png` / `metadata-selected-for-product.png` / `metadata-assigned-catalog.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-standard-fields.png` / `metadata-value-and-role.png` / `metadata-selected-for-product.png` / `metadata-assigned-catalog.png` / `metadata-public-name-no-roster.png` / `metadata-unassigned-catalog.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_groups_and_visibility`
 - 受入テスト `packages/backend/tests/test_user_metadata.py::test_metadata_audience_and_transfer`
 - 受入テスト `packages/frontend/tests/test_required_people_metadata.py::test_profile_lists_assigned_values_and_roles`
@@ -8829,7 +8841,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：任意属性名の公開、名簿閲覧、商品の表示範囲と利用申請が別であることを、同じ属性と商品、所属・非所属の通常画面で比較する。
+
+- 2026-12-19 AC-02 規則変更なし：管理者が割り当てた任意の値・役割と本人のプロフィールを390pxと通常幅の明暗で照合する。
+
 - 2026-12-19 AC-01 規則変更なし：test_metadata_value_becomes_catalog_audience で非公開の属性値を提供者の商品公開候補に表示しないことを確認する。
+
 - 2026-12-18 AC-01 規則変更なし：test_metadata_value_becomes_catalog_audience で、任意属性の設定・公開条件・閲覧を390pxと通常幅の明暗で確認する。
 
 - 2026-12-16 AC-01 表示改善：属性値の作成で既存の識別子エラーを該当欄に結び、名称・識別子・上位の値を保持する。APIの形式判定や保存・権限の規則は変更しない。
@@ -9003,7 +9020,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_manage_admin_role",),
-                        r"""ブラウザーで対象の行を選択し、管理者権限の表示が変わることを確認する。""",
+                        r"""390pxと通常幅の明暗で、選んだアカウントの管理者権限を付与・剥奪して表示と元の所属を照合する。元の管理者は維持する。""",
                     ),
                 ),
             ),
@@ -9030,13 +9047,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_external_admin_handover`
 - 公開操作 `portal/update_admin_role_api_members__subject__admin_role_put` → `packages/backend/tests/test_required_member_directory.py::test_external_admin_handover`
 - 受入テスト `tests/e2e/browser/test_admin_handover_identity.py::test_first_admin_grant_preserves_existing_account` / `admin-handover-before.png` / `admin-handover-selected.png` / `admin-handover-after.png`
-- 受入テスト `tests/e2e/browser/test_admin_roles.py::test_manage_admin_role` / `multiple-admins.png`""",
+- 受入テスト `tests/e2e/browser/test_admin_roles.py::test_manage_admin_role` / `multiple-admins.png` / `admin-role-same-membership.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`""",
         rejected=r"""一つの管理者アカウントを共有すると、権限変更の実行者を識別できない。
 
 ### 変更履歴
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
+- 2026-12-19 AC-01 規則変更なし：通常の付与・剥奪で選んだ一人の所属と既存管理者を維持し、画面の結果を390pxと通常幅の明暗で確認する。
+
 - 2026-12-11 AC-02 規則変更なし：同じ氏名で別のアカウントを用い、管理画面の対象と初回の変更後に残る既存管理者を照合する。
 
 - 2026-12-09 規則変更なし：管理者権限の更新に共通の名簿接続を使い、更新後の権限を照合する。
