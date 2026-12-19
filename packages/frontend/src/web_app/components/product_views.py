@@ -62,6 +62,12 @@ def step_label(step: str) -> str:
     return dict(approval_options()).get(step, step)
 
 
+def stage_is_actionable(stage: dict[str, Any], viewer: str) -> bool:
+    """未割当か自分の担当の段階だけを操作対象にする。"""
+    assignee = stage.get("subject")
+    return assignee is None or isinstance(assignee, str) and bool(viewer) and assignee == viewer
+
+
 def review_node_field(row: dict[str, Any], publication: bool) -> None:
     """画面内で対象の申請と担当段階を一意に選べるようにする。"""
     if row.get("reviewable"):

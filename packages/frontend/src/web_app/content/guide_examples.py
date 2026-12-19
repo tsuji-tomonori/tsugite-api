@@ -55,6 +55,7 @@ REQUEST = {
     "status": "pending",
     "reason": "棚卸しのため",
     "stage": "provider",
+    "tasks": [{"node": 1, "reviewer": "provider", "subject": None}],
     "application": {
         "steps": ["department", "provider"],
         "decisions": [

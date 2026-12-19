@@ -1892,6 +1892,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-19 AC-09 規則変更なし：届いた申請と自分の申請には、そこで呼び出さない公開審査の確定APIを対応付けないことを照合する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-09 規則変更なし：所属の一括移管に伴い、4表の読取・作成・削除を各実装関数で照合する。
@@ -5047,6 +5049,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
+
 - 2026-12-18 規則変更なし：利用申請までの共通導線で、公開審査の確認を経てから利用申請できることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -5824,6 +5828,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
+
 - 2026-12-17 AC-02 規則変更なし：利用中の個人の申請と商品・所属先・対象・環境が同じときだけ再送信を防ぎ、別の組に申請しても元の申請を変えないことを確認する。
 
 - 2026-12-16 AC-02 規則変更なし：新規申請で、選んだ環境の規約に同意するまでは送信せず、選択中の環境と回答だけで一件保存することを確認する。
@@ -6342,7 +6348,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_task_review_shows_requested_scope",),
-                        r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。届いた申請とタスクボードで同じ申請の識別子、環境、状態に対応する操作を照合する。幅と明暗の4条件で、同じ詳細からドラッグで確認を開いて個人申請だけを確定し、もう一方が承認待ちのまま残ることを照合する。判断を送信せず、元の列・カード・フォーカスに戻ることを照合する。""",
+                        r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。届いた申請とタスクボードで同じ申請の識別子、環境、状態に対応する操作を照合する。幅と明暗の4条件で、同じ詳細からドラッグで確認を開いて個人申請だけを確定し、もう一方が承認待ちのまま残ることを照合する。届いた申請の承認確認を取り消すと、判断理由を保持して送信しない。""",
                     ),
                 ),
             ),
@@ -6407,9 +6413,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         (
                             "test_assign_review_from_board",
                             "test_review_handoff_refreshes_stale_detail",
+                            "test_inbox_review_controls_match_current_assignee",
                             "test_review_role_change_reloads_old_detail",
                         ),
-                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。幅390pxと通常幅の明暗で、別画面で担当を変更すると前の版は確定せず、最新の担当と審査待ちを表示し、変更前の担当には承認操作を表示しない。担当資格の解除では旧画面からの判断が拒否され、同じ申請の版と審査段階を保ち、自分の要対応としては表示しない。""",
+                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。幅390pxと通常幅の明暗で、別画面で担当を変更すると前の版は確定せず、最新の担当と審査待ちを表示し、変更前の担当にはボードと届いた申請の双方で判断操作を表示しない。担当資格の解除では旧画面からの判断が拒否され、同じ申請の版と審査段階を保ち、自分の要対応としては表示しない。""",
                     ),
                 ),
             ),
@@ -6527,7 +6534,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/confirmInquiry` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_assign_review_from_board` / `assigned-review.png` / `mobile-task-detail.png` / `review-unassigned.png`
-- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_handoff_refreshes_stale_detail` / `review-handoff-before.png` / `review-handoff-assignee.png` / `review-handoff-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_task_board.py::test_inbox_review_controls_match_current_assignee`
+- 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_handoff_refreshes_stale_detail` / `review-handoff-before.png` / `review-handoff-assignee.png` / `review-handoff-after.png` / `review-handoff-inbox.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_role_change_reloads_old_detail` / `review-role-before.png` / `review-role-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_consumer_inquiry_board`
@@ -6537,7 +6545,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/inquiryBoard` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_task_board` / `pending-tasks.png` / `completed-tasks.png` / `own-inquiry-confirmation.png`
-- 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-inbox.png` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png` / `task-scope-drag-before.png` / `task-scope-drag-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope` / `task-scope-inbox.png` / `task-scope-inbox-cancelled.png` / `task-scope-list.png` / `task-scope-personal.png` / `task-scope-project.png` / `task-scope-drag-before.png` / `task-scope-drag-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_task_review_link.py::test_task_review_link_roundtrip` / `review-link-before.png` / `review-link-copied.png` / `review-link-direct.png` / `review-link-return.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review` / `inbox-publication.png` / `board-publication.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_answer` / `answer-kept.png` / `answer-retried.png`
@@ -6549,6 +6557,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-19 AC-01・05 規則変更なし：承認前の確認だけを共有し、利用審査は利用申請の送信経路と既存の担当候補を維持する。
 
 - 2026-12-19 AC-02・09 規則変更なし：第2段階の担当者がTabキーで対象を開き、理由の入力と確認を経て1回承認し、完了履歴と戻り先のフォーカスを照合する。
 
@@ -6567,6 +6577,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-17 AC-01 規則変更なし：判断前に利用目的と承認した場合の対象を区別して表示する。審査・認可・確定の規則は変えない。
 
 - 2026-12-18 AC-09 規則変更なし：利用審査のコピー、別タブでの直接表示、元のボードへの復帰を確認する。共有URLの閲覧範囲や審査の規則は変更しない。
+
+- 2026-12-19 AC-01・05 規則変更なし：届いた申請もボードと同じ担当段階だけを操作対象とする。承認前に対象と理由を確認し、取消では入力を保って送信しない。
 
 - 2026-12-18 AC-01 規則変更なし：操作前に承認対象と理由を確認し、取り消した場合は送信しない。審査・認可・確定の規則と回答操作は変えない。
 
@@ -6755,6 +6767,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
+
 - 2026-12-19 AC-05 規則変更なし：test_product_registration_cancel_restores_inventory で幅390・1440pxの明暗ごとに入力の保持、無送信、一覧条件・フォーカスの復元を照合する。
 - 2026-12-19 規則変更なし：商品全体の委任先と環境別の接続先を同じ下書きで区別して読み戻す。
 - 2026-12-19 AC-02 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
@@ -6919,6 +6933,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続を確認せずに公開する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
 - 2026-12-19 AC-02・AC-03 規則変更なし：明暗と幅ごとに保存先を分け、全条件で同じ必須画像名の証跡を照合する。
 
@@ -7120,6 +7136,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
+
 - 2026-12-18 規則変更なし：共通の公開・利用導線で、公開承認の確認を通った後も既存の条件を照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -7169,6 +7187,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""途中の承認だけで利用権を付与する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-01 規則変更なし：test_ordered_review の届いた申請から段階の承認を確定する前に、対象と理由の確認を経る。順序と判断者は変えない。
 
 - 2026-12-19 AC-01 規則変更なし：test_provider_previews_unsaved_review で部署リーダーから提供者への順序を保存前に試し、利用条件と公開審査、申請件数が変わらないことを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -7264,6 +7284,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""申請内容が変わった後に古い判断で上書きする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
 - 2026-12-18 規則変更なし：共通のタスク導線で、公開審査の確認を操作に加え、承認後に操作欄が閉じることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -7742,6 +7764,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
+
 - 2026-12-18 規則変更なし：共通の公開・利用導線で、公開審査が確認を経てから終わることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -7805,6 +7829,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
 - 2026-12-18 規則変更なし：共通の新規登録導線で、登録後の公開審査は確認を通して確定する。
 - 2026-12-18 AC-01 規則変更なし：test_product_identifier_retry で、形式違反を保存前に欄で案内し、再ログイン後も入力した説明が残ることを確認する。

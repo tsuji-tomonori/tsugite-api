@@ -243,6 +243,7 @@ def catalog_journey(
             ).to_be_visible()
             navigate(provider, "届いた申請")
             provider.get_by_label("承認・却下理由").fill("用途を確認")
+            provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="承認", exact=True).click()
             expect(provider.get_by_role("button", name="権限を取り消す")).to_be_visible()
             capture(provider, "05-approved", "利用目的を追記した再申請に権限が付与された状態")
