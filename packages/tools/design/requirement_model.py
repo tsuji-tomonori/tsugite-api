@@ -3423,6 +3423,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：本人の個別設定を解除しても、アプリ認証の対象APIと操作の設定が変わらないことを既存の画面導線で確認する。
+
 - 2026-12-14 AC-01 規則変更なし：test_person_operation_console で、390pxの縦並びから対象APIと許可操作を横移動なしで読むことを実測する。本人とアプリの許可、転送の可否と失効の判定は維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -7128,6 +7130,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""取り消し後は次の呼び出しから拒否し、接続先へ転送しない。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_managed_grant_revocation_confirmation",),
+                        r"""提供者と担当リーダーが管理する同じ商品の利用権から、確認を経て選んだ一件だけが取消済みとなることを照合する。別環境と別担当の利用権は変わらない。呼び出しの拒否は既存試験で照合する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("grants.lifecycleTest",),
                         r"""承認、掲載停止、権限取消の区別を実際の転送回数で照合する。""",
@@ -7140,11 +7147,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `08-revoked.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation` / `grant-confirm-before.png` / `grant-confirm-cancelled.png` / `grant-confirm-managed-after.png` / `grant-confirm-applicant-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark` `department-leader-mobile-light` `department-leader-wide-dark` `project-leader-mobile-dark` `project-leader-wide-light`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `08-revoked.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`""",
         rejected=r"""発行済みの認証情報が失効するまで呼び出しを許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：担当リーダーが確定した一件だけを取り消し、別環境と別担当の利用権が維持されることを既存の管理画面で照合する。
+
+- 2026-12-19 AC-01 規則変更なし：取消後は選んだ利用権にだけ取消済みと理由を表示し、別の利用権は維持する。転送前の判定は変更しない。
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
@@ -7260,6 +7272,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 r"""提供者は担当商品の承認済み利用権を、プロジェクト・部署のリーダーは担当プロジェクト（配下を含む）に対する個人・共有の利用権と、担当組織に現在所属する人の個人専用利用権を管理画面で確認し、理由を付けて取り消せる。取消時に所属と版を再確認し、操作した人と対象を記録する。""",
                 (
                     Observation(
+                        "実装検証",
+                        ("test_managed_grant_revocation_confirmation",),
+                        r"""提供者・担当部署リーダー・担当プロジェクトリーダーの取消確認で、商品・環境・利用対象・理由を照合する。中止は入力を保ち、確定は選んだ利用権だけを取り消す。本人の一覧に反映し、別担当の利用権は維持する。狭幅と通常幅の明暗で確認する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("portalaccess.manageGrantsTest",),
                         r"""担当する提供元または組織を持つリーダーが利用権管理画面を開ける。""",
@@ -7277,7 +7294,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation` / `grant-confirm-before.png` / `grant-confirm-cancelled.png` / `grant-confirm-managed-after.png` / `grant-confirm-applicant-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark` `department-leader-mobile-light` `department-leader-wide-dark` `project-leader-mobile-dark` `project-leader-wide-light`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `05-approved.png`
@@ -7294,6 +7312,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""申請内容が変わった後に古い判断で上書きする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-03 規則変更なし：担当部署と担当プロジェクトのリーダーが、本人の通常ログインで担当する行だけを表示し、取消確認を中止または確定できることを照合する。
+
+- 2026-12-19 AC-03 規則変更なし：利用権の管理の確認で、商品・環境に加えて個人またはプロジェクト全体を示す。確認を中止すると理由を保ち、送信しない。
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
@@ -7343,12 +7365,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_person_operation_console",
                             "test_subscriber_operation_policy_is_scoped_and_resettable",
                         ),
-                        r"""個別設定の全解除と承認済み範囲の継承を確認する。""",
+                        r"""全操作を外した状態と個別設定がなく承認範囲を継承する状態を、390px・通常幅の明暗の画面で再読込後も区別する。アプリの設定は変えない。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png` / `individual-zero-390-light.png` / `approval-inherited-390-light.png` / `individual-zero-390-dark.png` / `approval-inherited-390-dark.png` / `individual-zero-1440-light.png` / `approval-inherited-1440-light.png` / `individual-zero-1440-dark.png` / `approval-inherited-1440-dark.png`
 - 受入テスト `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/set_operations_api_apis__key__operation_policy_put` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/get_operations_api_apis__key__operation_policy_get` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
@@ -7356,6 +7378,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""本人を識別できない共有キーで個別の制限を回避する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-01 規則変更なし：個別設定が0件の状態と承認範囲の継承を、390px・通常幅の明暗で再読込後も区別する。個別設定の解除で認証情報側の設定は変えない。
 
 - 2026-12-14 AC-01 規則変更なし：test_person_operation_console で、提供者の操作指定と本人の権限を照合する既存試験を維持し、390pxではアプリの設定を横移動なしで確認する。
 

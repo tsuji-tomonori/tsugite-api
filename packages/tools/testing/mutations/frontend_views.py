@@ -980,4 +980,22 @@ MUTATIONS = (
         "tests/e2e/browser/test_task_review_scope.py::test_task_review_shows_requested_scope[mobile-light]",
         "inbox-approval-confirmation",
     ),
+    Mutation(
+        "operation-policy-inherit",
+        "個別設定を解除しても承認範囲の継承を示さない",
+        "packages/frontend/src/web_app/components/operation_views.py",
+        '"APIの利用権と認証情報の範囲を継承"',
+        '"設定がありません"',
+        "tests/e2e/browser/test_operation_console.py::test_person_operation_console",
+        "operation-policy-inherit-indicator",
+    ),
+    Mutation(
+        "managed-grant-confirmation",
+        "利用権の取消確認から個人とプロジェクト全体の区別を除く",
+        "packages/frontend/src/web_app/actions/requests.py",
+        '(row["asset_name"], row["project_name"], LABEL.get(environment, environment), scope)',
+        '(row["asset_name"], row["project_name"], LABEL.get(environment, environment))',
+        "tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation[mobile-light]",
+        "grant-confirm-target",
+    ),
 )
