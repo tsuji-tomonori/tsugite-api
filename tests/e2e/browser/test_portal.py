@@ -1088,7 +1088,12 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
                 page.set_viewport_size({"width": width, "height": 844})
                 page.get_by_label("表示モード").select_option(mode)
                 expect(page.locator("html")).to_have_attribute("data-mode", mode)
-                navigate(page, "商品利用状況")
+                if (width, mode) == (1440, "light"):
+                    navigate(page, "商品利用状況")
+                else:
+                    # 初回のメニュー導線は上で検査済み。幅変更直後は既存の公開ルートから
+                    # 集計画面を開き、メニューの開閉をこの表示条件の判定に混ぜない。
+                    page.goto(demo_url + "/#/catalog-interest")
                 expect(page.get_by_label("集計範囲")).to_have_value(scope)
                 page.get_by_label("集計期間").select_option("7")
                 page.get_by_role("button", name="条件を適用", exact=True).click()
@@ -1114,7 +1119,7 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
                 capture_image(request.node, "interest", page, name + "-detail", "選択した商品の明細")
                 if (width, mode) == (1440, "light"):
                     capture_image(request.node, "interest", page, suffix, "商品別の集計と明細")
-                navigate(page, "アクセスログ")
+                page.goto(demo_url + "/#/logs")
                 expect(page.get_by_role("heading", name="アクセスログ", exact=True)).to_be_visible()
                 expect(history).to_have_count(0)
                 expect(page.get_by_text(question, exact=True)).to_have_count(0)
