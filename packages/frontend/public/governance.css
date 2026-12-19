@@ -41,6 +41,7 @@ details[open] > summary + .field { margin-top: var(--action-gap); }
 .flow-canvas {overflow: auto; padding: .75rem; border: 1px solid #91a5ac; border-radius: .5rem; background: #fff;}
 .flow-canvas img {display: block; max-width: none; margin: auto;}
 .flow-editor .flow-canvas img {cursor: pointer;}
+.publication-route-entry {margin-block-end: 12px;}
 .flow-stage-settings {min-width: 0;}
 @media (min-width: 1100px) {
     #publication-flow {display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start;}

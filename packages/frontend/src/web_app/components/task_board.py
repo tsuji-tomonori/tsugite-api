@@ -162,7 +162,8 @@ def task_board() -> None:
     board = ctx.get("board")
     page_heading("タスク詳細" if board and board.get("selected") else "タスクボード")
     if (ctx.get("me") or {}).get("admin"):
-        link("公開条件・承認経路を編集", "inbox?settings=publication", button=True)
+        with t.div(classes="publication-route-entry"):
+            link("公開条件・承認経路を編集", "inbox?settings=publication", button=True)
     if board is None:
         btn("再読み込み", load, intent="view")
         return

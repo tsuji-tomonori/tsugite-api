@@ -52,6 +52,14 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.goto(url + "/#/tasks")
         entry = page.get_by_role("link", name="公開条件・承認経路を編集", exact=True)
         expect(entry).to_be_visible()
+        if width == 390:
+            page.set_viewport_size({"width": 320, "height": 940})
+            scope = page.get_by_label("審査タスクの表示")
+            expect(scope).to_be_visible()
+            entry_box, scope_box = entry.bounding_box(), scope.bounding_box()
+            assert entry_box and scope_box
+            assert scope_box["y"] - entry_box["y"] - entry_box["height"] >= 12
+            page.set_viewport_size({"width": width, "height": 940})
         with page.expect_response(lambda res: res.url == url + "/api/publication-policy") as loaded:
             entry.press("Enter")
         assert loaded.value.ok
