@@ -21,7 +21,7 @@ from tests.support.catalog_journey import (
 )
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image, capture_screen
+from tests.support.screenshots import capture_image, capture_scene, capture_screen
 
 __all__ = ["portal_session"]
 
@@ -478,12 +478,21 @@ def test_definition_examples_keep_saved_yaml(
             }
         )
         expect(status).to_contain_text("JSONをYAMLに変換しました")
-        owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        with owner.expect_response(
+            lambda res: res.url == url + "/api/apis" and res.request.method == "POST"
+        ) as saved_draft:
+            owner.get_by_role("button", name="下書きを保存", exact=True).click()
+        assert saved_draft.value.status == 201 and saved_draft.value.json()["published"] is False
         edit = owner.get_by_role("button", name="内容を編集", exact=True)
         submit = owner.get_by_role("button", name="公開申請する", exact=True)
         withdraw = owner.get_by_role("button", name="公開申請を取り下げる", exact=True)
         expect(submit).to_be_visible()
         expect(withdraw).to_have_count(0)
+        saved_message = owner.get_by_text(
+            "下書きを保存しました。仕様を確認して公開してください。", exact=True
+        )
+        expect(saved_message).to_be_visible()
+        capture_scene(request.node, owner, 444, 27, "provider", saved_message)
         edit.click()
         expect(field).to_have_value(re.compile(r"^openapi: 3\.0\.3"))
         saved = field.input_value()

@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 from collections import Counter
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from xml.etree import ElementTree
@@ -20,7 +21,15 @@ from tests.support.screen_baseline import (
     require_registry,
     screen_cases,
 )
-from tests.support.ui_scenes import CAPTURE_THEMES, CAPTURE_WIDTHS, JOURNEYS, Journey, Scene, scene_image
+from tests.support.ui_scenes import (
+    CAPTURE_THEMES,
+    CAPTURE_WIDTHS,
+    DEFAULT_CAPTURE_CASES,
+    JOURNEYS,
+    Journey,
+    Scene,
+    scene_image,
+)
 
 BROWSER = "tests/e2e/browser"
 CASES = screen_cases("asset", "product", "log", "person")
@@ -94,6 +103,14 @@ def validate_inventory():
             assert bool(scene.capture_role) == bool(scene.capture_route)
             if scene.capture_route:
                 assert scene.case and scene.capture_route in job.routes + job.linked
+                assert all(
+                    width in CAPTURE_WIDTHS.values() and theme in CAPTURE_THEMES
+                    for _, width, theme in scene.capture_cases
+                )
+                sizes = [(width, theme) for _, width, theme in scene.capture_cases]
+                assert len(sizes) == len(set(sizes))
+            else:
+                assert not scene.capture_cases
     assert not [scene for scene in SCENES if not scene.case], (
         "[scene-unassigned] 試験の割当がない場面があります"
     )
@@ -188,10 +205,9 @@ def check_scene_captures(folder, commit, index, results, journeys=JOURNEYS):
         if scene.capture_role
     }
     expected = {
-        (issue, second, width, theme)
-        for (issue, second) in selected
-        for width in CAPTURE_WIDTHS.values()
-        for theme in CAPTURE_THEMES
+        (issue, second, width, theme): variant
+        for (issue, second), (_, scene) in selected.items()
+        for variant, width, theme in scene.capture_cases or DEFAULT_CAPTURE_CASES
     }
     captures = {}
     for test, cases in results.items():
@@ -206,10 +222,11 @@ def check_scene_captures(folder, commit, index, results, journeys=JOURNEYS):
                 key = (issue, seconds, width, theme)
                 assert key in expected and key not in captures, f"[scene-capture-id] {key}"
                 _, scene = selected[(issue, seconds)]
-                variant = next(label for label, pixels in CAPTURE_WIDTHS.items() if width == pixels)
-                assert test == index[scene.case] and property_values(case, "nodeid") == [
-                    f"{test}[{variant}-{theme}]"
-                ], f"[scene-capture-case] {key}"
+                variant = expected[key]
+                nodeid = f"{test}[{variant}]" if variant else test
+                assert test == index[scene.case] and property_values(case, "nodeid") == [nodeid], (
+                    f"[scene-capture-case] {key}"
+                )
                 assert all(case.find(state) is None for state in ("skipped", "error", "failure")), (
                     f"[scene-capture-result] {key}"
                 )
@@ -245,7 +262,9 @@ def check_scene_captures(folder, commit, index, results, journeys=JOURNEYS):
                     and marked != content
                 ), f"[scene-capture-highlight-digest] {key}"
                 captures[key] = (image, highlighted)
-    assert set(captures) == expected, f"[scene-capture-unobserved] {sorted(expected - captures.keys())}"
+    assert captures.keys() == expected.keys(), (
+        f"[scene-capture-unobserved] {sorted(expected.keys() - captures.keys())}"
+    )
     return captures
 
 
@@ -313,6 +332,11 @@ def render(index, commit, captures=None):
                 for (issue, seconds, width, theme), (raw, marked) in sorted(captures.items())
                 if issue == job.issue and seconds == scene.seconds
             ]
+            if images and scene.capture_cases:
+                missing_widths = set(CAPTURE_WIDTHS.values()) - {
+                    width for _, width, _ in scene.capture_cases
+                }
+                images.extend(f"{width}pxは未照合" for width in sorted(missing_widths))
             lines.append(
                 f"| {scene.seconds} | {scene.action} | {'あり' if scene.narrow else '未確認'} | "
                 f"{scene.key or '未確認'} | {scene.boundary or '未確認'} | {case} | "
@@ -533,6 +557,26 @@ def test_scene_captures_reject_invalid_runs(tmp_path):
     with pytest.raises(AssertionError, match="scene-capture-unobserved"):
         verify()
     results[case_name].insert(0, case)
+    subset = [item for item in properties if item[3]["width"] in (390, 1440)]
+    cases = tuple(("", row["width"], row["theme"]) for _, _, _, row, _ in subset)
+    for _, node, _, _, _ in subset:
+        node.set("value", case_name)
+    scope = (replace(journeys[0], scenes=(replace(scene, capture_cases=cases),)),)
+    assert (
+        len(
+            check_scene_captures(
+                tmp_path,
+                "current",
+                {target: case_name},
+                {case_name: [item[0] for item in subset]},
+                scope,
+            )
+        )
+        == 4
+    )
+    for _, node, _, record, _ in subset:
+        size = next(label for label, width in CAPTURE_WIDTHS.items() if width == record["width"])
+        node.set("value", f"{case_name}[{size}-{record['theme']}]")
     path.unlink()
     with pytest.raises(AssertionError, match="scene-capture-missing"):
         verify()
