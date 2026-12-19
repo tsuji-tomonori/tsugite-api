@@ -1323,6 +1323,12 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     owner, user = (headers(api, role) for role in ("provider", "consumer"))
     original = deepcopy(FORM)
     spec = original["spec"]
+    spec["components"] = {
+        "schemas": {"Inventory": {"type": "object", "properties": {"count": {"type": "integer"}}}}
+    }
+    spec["paths"]["/items"]["get"]["responses"]["200"]["content"] = {
+        "application/json": {"schema": {"$ref": "#/components/schemas/Inventory"}}
+    }
     spec["paths"]["/legacy"] = deepcopy(spec["paths"]["/items"])
     url, asset = publish(api, owner, original)
     for environment in ("sandbox", "production"):
@@ -1362,6 +1368,7 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     assert initial["access_counts"] == {"sandbox": {"approved": 1}, "production": {"pending": 1}}
     update = deepcopy(spec)
     update["info"]["version"] = "2.0"
+    update["components"]["schemas"]["Inventory"]["properties"]["count"]["type"] = "string"
     del update["paths"]["/legacy"]
     update["paths"]["/health"] = deepcopy(spec["paths"]["/items"])
     update["paths"]["/items"]["get"]["parameters"] = [
@@ -1407,6 +1414,8 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     assert differences <= set(rows)
     warning = "既存呼び出しへの注意：GET /items の必須入力追加：query.sku"
     assert warning in rows, "[listing-preview-required-input] 必須入力の追加が表示されません"
+    model_warning = "既存呼び出しへの注意：GET /items の型変更：応答200.application/json.count"
+    assert model_warning in rows, "[listing-preview-model-type] 参照先モデルの型変更が表示されません"
     assert not writes and stored() == initial, "影響の確認だけでは公開版や利用権を変更しません"
     capture(page, "environment-impact", "保存前に表示された検証・本番の終了件数とOpenAPI差分")
 
@@ -1436,7 +1445,7 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
         page.once("dialog", lambda dialog: dialog.dismiss())
         with page.expect_event("dialog") as cancelled:
             save.press("Enter")
-        assert counts | differences | {warning, "保存しますか？"} <= set(
+        assert counts | differences | {warning, model_warning, "保存しますか？"} <= set(
             cancelled.value.message.splitlines()
         )
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")

@@ -640,13 +640,29 @@ def test_cancel_confirmation_leaves_publication_and_grants(
     import js
 
     action = portal_module("actions.listing_detail")
-    monkeypatch.setattr(js.window, "confirm", lambda message: False)
-    api = AsyncMock()
+    confirmation = Mock(return_value=False)
+    monkeypatch.setattr(js.window, "confirm", confirmation)
+    api, go = AsyncMock(), AsyncMock()
     monkeypatch.setattr(portal_module("apis.client"), "api", api)
-    product = {"id": "stock", "name": "在庫", "suspended": False, "revision": 7}
+    monkeypatch.setattr(action, "go", go)
+    product = {
+        "id": "stock-old",
+        "name": "在庫",
+        "suspended": False,
+        "revision": 7,
+        "spec": {"info": {"version": "1.0"}},
+    }
     asyncio.run(action.change_suspension(product))
     asyncio.run(action.delete_listing(product))
+    message = confirmation.call_args.args[0]
+    assert "削除するAPI：在庫（ID：stock-old）" in message
+    assert "API仕様の版：1.0" in message
+    assert "既存の利用権と審査中の利用申請を終了" in message
+    assert "監査記録は保持" in message, "[delete-confirm-audit-retained]"
+    asyncio.run(action.delete_listing({**product, "spec": None}))
+    assert "API仕様の版" not in confirmation.call_args.args[0]
     api.assert_not_awaited()
+    go.assert_not_awaited()
 
 
 def test_download_preserves_original_openapi_yaml(
