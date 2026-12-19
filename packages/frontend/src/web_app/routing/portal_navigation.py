@@ -121,7 +121,7 @@ async def load(*, restore_history: bool = False) -> None:
     if page.startswith("tasks/") and target_hash != ctx.get("loaded_hash"):
         previous = str(ctx.get("loaded_hash", "")).removeprefix("#/")
         if not previous.startswith("api/"):
-            ctx["ticket_origin"] = "inbox" if previous == "inbox" else "tasks"
+            ctx["ticket_origin"] = "inbox" if previous.partition("?")[0] == "inbox" else "tasks"
     if page in ("catalog", "inventory"):
         set_catalog_location(ctx, target_hash)
     screen = resolve(page)
