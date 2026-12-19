@@ -1083,25 +1083,46 @@ def test_catalog_interest_screen(demo_url: str, request: pytest.FixtureRequest) 
             (admin, "*", "登録ユーザー 4 人　アクティブユーザー 3 人"),
             (lead, "supply", "登録ユーザー 1 人　アクティブユーザー 1 人"),
         ):
-            navigate(page, "商品利用状況")
-            expect(page.get_by_label("集計範囲")).to_have_value(scope)
-            page.get_by_label("集計期間").select_option("7")
-            page.get_by_role("button", name="条件を適用", exact=True).click()
-            expect(page.get_by_text(totals, exact=True)).to_be_visible()
-            products = page.get_by_role("table", name="商品別の利用状況")
-            item = products.get_by_role("row").filter(has_text=FORM["name"])
-            expect(item.get_by_role("cell"), "[interest-product-totals]").to_have_text(["2", "1", "1"])
-            item.get_by_role("button", name=FORM["name"], exact=True).click()
-            history = page.get_by_role("table", name="閲覧・検索履歴")
-            row = history.get_by_role("row").filter(has_text="consumer").filter(has_text="詳細閲覧")
-            expect(row).to_have_count(2)
-            expect(row.first.get_by_role("cell").nth(2), "[interest-original-project]").to_have_text(
-                "finance"
-            )
-            expect(history.get_by_role("row").filter(has_text=question)).to_contain_text("finance")
             suffix = "catalog-interest" if scope == "*" else "catalog-interest-provider"
-            title = "管理者の集計と履歴" if scope == "*" else "提供リーダーの提供商品と閲覧履歴"
-            capture_image(request.node, "interest", page, suffix, title)
+            for width, mode in ((1440, "light"), (1440, "dark"), (390, "light"), (390, "dark")):
+                page.set_viewport_size({"width": width, "height": 844})
+                page.get_by_label("表示モード").select_option(mode)
+                expect(page.locator("html")).to_have_attribute("data-mode", mode)
+                if (width, mode) == (1440, "light"):
+                    navigate(page, "商品利用状況")
+                else:
+                    # 初回のメニュー導線は上で検査済み。幅変更直後は既存の公開ルートから
+                    # 集計画面を開き、メニューの開閉をこの表示条件の判定に混ぜない。
+                    page.goto(demo_url + "/#/catalog-interest")
+                expect(page.get_by_label("集計範囲")).to_have_value(scope)
+                page.get_by_label("集計期間").select_option("7")
+                page.get_by_role("button", name="条件を適用", exact=True).click()
+                expect(page.get_by_text(totals, exact=True)).to_be_visible()
+                products = page.get_by_role("table", name="商品別の利用状況")
+                history = page.get_by_role("table", name="閲覧・検索履歴")
+                expect(history).to_have_count(0)
+                expect(products).not_to_contain_text(question)
+                item = products.get_by_role("row").filter(has_text=FORM["name"])
+                expect(item.get_by_role("cell"), "[interest-product-totals]").to_have_text(
+                    ["2", "1", "1"]
+                )
+                name = f"{suffix}-{width}-{mode}"
+                capture_image(request.node, "interest", page, name + "-summary", "商品別の集計")
+                item.get_by_role("button", name=FORM["name"], exact=True).click()
+                row = history.get_by_role("row").filter(has_text="consumer").filter(has_text="詳細閲覧")
+                expect(row).to_have_count(2)
+                expect(row.first.get_by_role("cell").nth(2), "[interest-original-project]").to_have_text(
+                    "finance"
+                )
+                expect(history.get_by_role("row").filter(has_text=question)).to_contain_text("finance")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                capture_image(request.node, "interest", page, name + "-detail", "選択した商品の明細")
+                if (width, mode) == (1440, "light"):
+                    capture_image(request.node, "interest", page, suffix, "商品別の集計と明細")
+                page.goto(demo_url + "/#/logs")
+                expect(page.get_by_role("heading", name="アクセスログ", exact=True)).to_be_visible()
+                expect(history).to_have_count(0)
+                expect(page.get_by_text(question, exact=True)).to_have_count(0)
         browser.close()
 
 
