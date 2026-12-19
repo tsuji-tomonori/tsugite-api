@@ -6817,18 +6817,19 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_provider_shortens_token_lifetime", "test_nested_token_lifetime"),
-                        r"""部署階層とログイン期限を実際のトークンに反映することを確認する。""",
+                        r"""部署階層とログイン期限を実際のトークンに反映し、発行後に短縮した上限を次の呼び出しで適用する。APIと所属先のうち短い値を発行条件に表示すること、商品設定を再読込して保存した上限と、短縮時の発行済みトークンへの説明を確認する。""",
                     ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_shortens_token_lifetime` / `api-limit.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_provider_shortens_token_lifetime` / `api-limit.png` / `api-limit-reopened.png` / `effective-token-cap-4.png` / `effective-token-cap-3.png`
 - 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""後から設定した長い上限で短い上限を上書きする方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：test_provider_shortens_token_lifetime で、商品と所属先の短い上限の表示、再読込後の設定、発行済みトークンに短縮後の上限を適用する説明を確認する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-11-26 方針ごとの検証先と観測する結果を明記した。
@@ -7153,16 +7154,23 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_ordered_review", "test_three_environments_and_ordered_reviews"),
                         r"""カスタム段階の順序と判断者を実際の申請履歴に照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_provider_previews_unsaved_review",),
+                        r"""未保存の利用審査に部署と環境を指定し、部署リーダーが最初、提供者が先行段階の完了待ちであることを確認する。試行では利用条件・公開審査の設定・申請件数を変えない。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_ordered_review` / `approved.png`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""途中の承認だけで利用権を付与する方法は採用しない。
 
 ### 変更履歴
 
+- 2026-12-19 AC-01 規則変更なし：test_provider_previews_unsaved_review で部署リーダーから提供者への順序を保存前に試し、利用条件と公開審査、申請件数が変わらないことを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_ordered_review でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -7588,11 +7596,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_restricted_catalog_accepts_each_audience",),
                         r"""部署・プロジェクト・任意属性の条件をそれぞれ一つだけ満たすと商品が表示され、どれも満たさないと検索候補に出ないことを確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_metadata_value_becomes_catalog_audience",),
+                        r"""390pxと通常幅の明暗で、名称が非公開の属性を選択候補に表示せず、公開属性の選択だけでは自動承認の部署・役職設定が変更されないことを確認する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `policy.png`
 - 受入テスト `tests/e2e/browser/test_restricted_catalog_audience.py::test_restricted_catalog_accepts_each_audience` / `catalog-matching-audience-1.png` / `catalog-matching-audience-2.png` / `catalog-matching-audience-3.png`
+- 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-selected-for-product.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/read_api_apis__key__policy_get` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 公開操作 `portal/configure_api_apis__key__policy_put` → `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
@@ -7603,6 +7617,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-02 規則変更なし：test_metadata_value_becomes_catalog_audience で非公開属性を候補に表示せず、公開範囲の変更と自動承認設定を分けることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：親部署を指定した後、子部署の利用者が商品を開けることを実画面で照合する。
@@ -7831,6 +7846,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         r"""二つの環境を行き来しても同意を流用せず、選択した環境の規約本文・改訂版・回答だけを保存する。""",
                     ),
                     Observation(
+                        "実装検証",
+                        ("test_environment_approval_modes",),
+                        r"""390pxと通常幅の明暗で、自動承認と手動審査の両方で、選択環境の必須回答と規約への同意がそろうまで申請を送らず、そろえた後に選択環境の回答だけを保存する。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("review.termsTest",),
                         r"""古い条件版、未同意、不正な追加回答による申請を拒否する。""",
@@ -7862,6 +7882,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""申請フォームの必須項目・規約版と登録値の照合を実装で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_environment_approval_modes",),
+                        r"""商品共通の所属部署・役職に一致する利用者が、環境指定の自動承認・商品共通の属性承認では承認され、明示的な手動審査では承認待ちになることを、実画面と保存した申請で区別する。""",
+                    ),
                 ),
             ),
         ),
@@ -7869,12 +7894,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 - 受入テスト `tests/e2e/browser/test_application_summary.py::test_application_consent_is_isolated_by_environment` / `environment-consent-blocked.png` / `environment-consent-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_apply_environment_requirements_before_auto_approval` / `missing-environment-answer.png` / `invalid-environment-answer.png` / `valid-environment-answer.png`
+- 受入テスト `tests/e2e/browser/test_environment_approval_modes.py::test_environment_approval_modes` / `environment-sandbox-before.png` / `environment-sandbox-after.png` / `environment-production-before.png` / `environment-production-after.png` / `environment-staging-after.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_automatic_decisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`
 
 ### 変更履歴
 
+- 2026-12-19 AC-01・AC-02 規則変更なし：test_environment_approval_modes で環境別の同意・必須回答と環境指定の自動承認、明示的な手動審査、商品共通の属性承認を実画面で照合する。
 - 2026-12-19 規則変更なし：商品全体の委任先を環境別の利用・承認条件とは別の画面で照合する。
 - 2026-12-19 AC-01 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
@@ -8471,7 +8498,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_design_review_flow",
                             "test_provider_previews_unsaved_review",
                         ),
-                        r"""表示のみ：未保存の段階を試行し、条件外、候補の有無、閲覧可能範囲と商品の保存状態を照合する。""",
+                        r"""表示のみ：未保存の段階を試行し、条件外、先行段階、候補の有無、閲覧範囲外の候補の人数表示と申請者本人の除外を照合する。利用・公開の保存済み設定と申請件数は変化しない。""",
                     ),
                 ),
             ),
@@ -8491,7 +8518,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png` / `review-policy-before.png` / `review-policy-persisted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
@@ -8509,6 +8536,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-03 規則変更なし：test_provider_previews_unsaved_review で先行段階と未到達、担当候補の人数、本人除外、試行前後の保存済み設定を照合する。
 - 2026-12-18 AC-02 規則変更なし：390・1280・1440pxの明暗で、公開承認順の追加・保存をEnterで操作し、再読込後の先行段階を照合する。
 - 2026-12-18 AC-03 規則変更なし：同じ幅と明暗で未保存の利用審査をEnterで試行し、閲覧範囲外の候補は人数だけを表示することを照合する。
 
@@ -8789,7 +8817,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_metadata_groups_and_visibility",
                             "test_metadata_value_becomes_catalog_audience",
                         ),
-                        r"""部署とプロジェクトの表示、任意属性とメンバーの作成を確認する。値の名前を読めるだけでは名簿や制限商品が出ず、所属者が商品を見つけても利用申請が別に必要なことを、390pxと通常幅の明暗の画面で照合する。""",
+                        r"""部署・プロジェクトと任意属性の作成、非公開の値を公開先の候補に出さないこと、公開先の変更で自動承認を変えないことを確認する。属性値の名前が読めても名簿や制限商品は出ず、所属者が商品を見つけても利用申請は別に必要なことを、390pxと通常幅の明暗で照合する。""",
                     ),
                     Observation(
                         "実装検証",
@@ -8831,6 +8859,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-19 AC-01 規則変更なし：任意属性名の公開、名簿閲覧、商品の表示範囲と利用申請が別であることを、同じ属性と商品、所属・非所属の通常画面で比較する。
 
 - 2026-12-19 AC-02 規則変更なし：管理者が割り当てた任意の値・役割と本人のプロフィールを390pxと通常幅の明暗で照合する。
+
+- 2026-12-19 AC-01 規則変更なし：test_metadata_value_becomes_catalog_audience で非公開の属性値を提供者の商品公開候補に表示しないことを確認する。
 
 - 2026-12-18 AC-01 規則変更なし：test_metadata_value_becomes_catalog_audience で、任意属性の設定・公開条件・閲覧を390pxと通常幅の明暗で確認する。
 

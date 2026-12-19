@@ -134,7 +134,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
 
 @pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
 def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
-    """提供者が未保存の経路を所属・環境に当てはめ、候補と除外を確認する。"""
+    """未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -149,10 +149,41 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
             data={"name": "試行部署", "kind": "department", "parent": ""},
         )
         assert department.ok
-        item = page.request.post(url + "/api/apis", headers=provider, data=FORM)
+        lead = page.request.post(
+            url + "/api/members",
+            headers=admin,
+            data={
+                "full_name": "棚卸リーダー",
+                "email": "stock-reviewer@example.org",
+                "role": "consumer",
+                "project": "finance",
+            },
+        )
+        assert lead.ok
+        assignment = page.request.put(
+            url + "/api/workspace/memberships",
+            headers=admin,
+            data={"subject": lead.json()["subject"], "unit_id": "trial-dept", "leader": True},
+        )
+        assert assignment.ok
+        publication = page.request.get(url + "/api/publication-policy", headers=admin).json()
+        item = page.request.post(
+            url + "/api/apis",
+            headers=provider,
+            data={**FORM, "offers": {"sandbox": {"route": "provider"}, "production": {"route": "auto"}}},
+        )
         assert item.ok
-        product_url = url + "/api/apis/" + item.json()["id"]
+        product_id = item.json()["id"]
+        product_url = url + "/api/apis/" + product_id
         initial = page.request.get(product_url, headers=provider).json()["offers"]
+        assert {key: value["route"] for key, value in initial.items()} == {
+            "sandbox": "provider",
+            "production": "auto",
+        }
+        requests_url = url + "/api/requests"
+        request_params = {"asset_id": product_id, "incoming": "true"}
+        initial_requests = page.request.get(requests_url, params=request_params, headers=provider)
+        assert initial_requests.ok and initial_requests.json() == []
         page.goto(url)
         page.get_by_role("button", name="提供チーム", exact=True).click()
         page.get_by_label("表示モード").select_option(mode)
@@ -204,8 +235,44 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
             "[review-editor-viewport]"
         )
+        shot_group = "approval" if (width, mode) == (1440, "light") else f"approval/trial-{width}-{mode}"
         capture_image(
-            request.node, "approval", page, "unsaved-access-review", "未保存の利用審査を試行した結果"
+            request.node, shot_group, page, "unsaved-access-review", "未保存の利用審査を試行した結果"
+        )
+
+        selected = editor.get_by_label("編集する段階")
+        reviewer = editor.get_by_label("この段階の承認担当")
+        selected.select_option("0")
+        reviewer.select_option("department")
+        selected.select_option("1")
+        reviewer.select_option("provider")
+        editor.get_by_label("先行段階", exact=False).select_option(["0"])
+        expect(trial).to_have_text("")
+        with page.expect_response("**/api/review-flow-trial") as chained:
+            button.press("Enter")
+        assert chained.value.ok
+        assert [n["after"] for n in chained.value.request.post_data_json["flow"]] == [[], [0]]
+        assert chained.value.json() == [
+            {"state": "ready", "recipients": [], "undisclosed": 1},
+            {"state": "waiting", "recipients": [], "undisclosed": 0},
+        ]
+        expect(trial).to_contain_text(
+            "1. 申請者の所属部署の上長（承認待ち） 条件指定なし　閲覧範囲外の候補 1人"
+        )
+        expect(trial).to_contain_text(
+            "2. 提供プロジェクトのメンバー（未到達） 申請者の所属部署 ＝ trial-dept、先行段階 1　担当者がいません"
+        )
+        expect(trial).not_to_contain_text("棚卸リーダー")
+        assert page.request.get(product_url, headers=provider).json()["offers"] == initial
+        assert page.request.get(url + "/api/publication-policy", headers=admin).json() == publication
+        remaining = page.request.get(requests_url, params=request_params, headers=provider)
+        assert remaining.ok and remaining.json() == initial_requests.json()
+        capture_image(
+            request.node,
+            shot_group,
+            page,
+            "unsaved-ordered-access-review",
+            "未保存の部署リーダーと提供者の順序、候補人数、本人除外を確認",
         )
         browser.close()
 
