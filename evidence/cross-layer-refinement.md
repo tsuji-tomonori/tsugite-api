@@ -52,7 +52,7 @@ Python正本から生成した。有限状態の全称検査と実装試験を�
 
 ## 受入条件から確定行と検査式をたどる
 
-検証対象 `3198a20b711c3b6f78df1eb51cc3db60d9be7f1e`。重点2条件を全件再生。SQLiteの実装試験で、一般定理の証明と本番実測は対象外。
+検証対象 `441866dd229f3eafdb2ccbf9495688c13099e23b`。重点2条件を全件再生。SQLiteの実装試験で、一般定理の証明と本番実測は対象外。
 SQLはバインド値を除外。変更行は合成データの主キーと変更列で示す。
 
 ### REQ-066/AC-01/administrators.handoverTest
@@ -112,8 +112,8 @@ SQLはバインド値を除外。変更行は合成データの主キーと変�
   - [SQL 7](#sql-7)　`packages/backend/src/app/apis/organization/profiles.py:22 existing_account`
   - [SQL 8](#sql-8)　`packages/backend/src/app/apis/organization/admin_roles.py:38 update_admin_role`
   - [SQL 9](#sql-9)　`packages/backend/src/app/apis/organization/admin_roles.py:38 update_admin_role`
-  - `audit_events('c7790350aa6446ecbd9944a23253c867',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject
-  - `directory_tree('admin_roles',)`　id: None → admin_roles, revision: None → 1, units: None → ["admin", "d05fd648e842492aa188492b3c0bcc55"]
+  - `audit_events('33b8b1cb1dd84502a92a35d928a4e605',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject
+  - `directory_tree('admin_roles',)`　id: None → admin_roles, revision: None → 1, units: None → ["1381c70982ae45238f32643126cc52a1", "admin"]
   - 検査 `test_quint_administrators.py:32`　`result.status_code == state['response']`
   - 検査 `test_quint_administrators.py:35`　`me['admin'] == state[who]`
   - 検査 `test_quint_administrators.py:40`　`{r['subject'] for r in listing.json()['items'] if r['admin']} == {subjects[name] for name in sessions if state[name]}`
@@ -144,8 +144,8 @@ SQLはバインド値を除外。変更行は合成データの主キーと変�
   - [SQL 7](#sql-7)　`packages/backend/src/app/apis/organization/profiles.py:22 existing_account`
   - [SQL 8](#sql-8)　`packages/backend/src/app/apis/organization/admin_roles.py:38 update_admin_role`
   - [SQL 10](#sql-10)　`packages/backend/src/app/apis/organization/admin_roles.py:38 update_admin_role`
-  - `audit_events('275bc6310421462fa1256683781ff590',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject
-  - `directory_tree('admin_roles',)`　revision: 1 → 2, units: ["admin", "d05fd648e842492aa188492b3c0bcc55"] → ["d05fd648e842492aa188492b3c0bcc55"]
+  - `audit_events('25545abe082046ac8e27a4e8f8fa2ed3',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject
+  - `directory_tree('admin_roles',)`　revision: 1 → 2, units: ["1381c70982ae45238f32643126cc52a1", "admin"] → ["1381c70982ae45238f32643126cc52a1"]
   - 検査 `test_quint_administrators.py:32`　`result.status_code == state['response']`
   - 検査 `test_quint_administrators.py:35`　`me['admin'] == state[who]`
   - 検査 `test_quint_administrators.py:44`　`listing.status_code == 403`
@@ -228,9 +228,9 @@ SQLはバインド値を除外。変更行は合成データの主キーと変�
   - [SQL 24](#sql-24)　`packages/backend/src/app/apis/consumer/gateway.py:227 invoke`
   - [SQL 25](#sql-25)　`packages/backend/src/app/apis/consumer/gateway.py:227 invoke`
   - `access_rights('ec7ea8016bfa5430b08e71bf06e99652/finance/sandbox',)`　revision: 2 → 3, status: approved → revoked
-  - `audit_events('80da1e28a1e24501b035e4cd54077c8f',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id
-  - `invocation_logs('56f3f71a47454ff79a2db933d0413ea6',)`　actor, asset_id, at, diagnostics, duration_ms, environment, key_id, method, operation, owner, project, request_id, status
-  - `invocation_units('56f3f71a47454ff79a2db933d0413ea6', 'finance')`　request_id, unit_id
+  - `audit_events('e21567dacc304b7c947f29f04b0a5d50',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id
+  - `invocation_logs('dfc4c6fd5f404c8384bfcfe1d9c43dd9',)`　actor, asset_id, at, diagnostics, duration_ms, environment, key_id, method, operation, owner, project, request_id, status
+  - `invocation_units('dfc4c6fd5f404c8384bfcfe1d9c43dd9', 'finance')`　request_id, unit_id
   - 検査 `test_quint_grants.py:79`　`resp.status_code == step['response']`
   - 検査 `test_quint_grants.py:80`　`upstream.call_count - before == int(step['forwarded'])`
   - 上流呼出し　期待 0 / 実測 0
@@ -245,71 +245,71 @@ SQLはバインド値を除外。変更行は合成データの主キーと変�
 - `PUT /api/members/{subject}/admin-role` → `app.apis.organization.admin_roles.update_admin_role` → REQ-066/AC-01/administrators.handoverTest
 - `access_rights('ec7ea8016bfa5430b08e71bf06e99652/finance/sandbox',)`　revision: 2 → 3, status: approved → revoked → REQ-027/AC-01/grants.handoffTest
 - `access_rights`　列 applicant, asset_id, decision_note, environment, id, project, reason, revision, stage, status, subject, submission　主キー ['id']　索引 {'ix_access_rights_asset_id_status': ['asset_id', 'status'], 'ix_access_rights_project_status': ['project', 'status'], 'ix_access_rights_status_asset_id': ['status', 'asset_id']}　移行版 001, 004, 006, 015, 020 → REQ-027/AC-01/grants.handoffTest
-- `audit_events('275bc6310421462fa1256683781ff590',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject → REQ-066/AC-01/administrators.handoverTest
-- `audit_events('80da1e28a1e24501b035e4cd54077c8f',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id → REQ-027/AC-01/grants.handoffTest
-- `audit_events('c7790350aa6446ecbd9944a23253c867',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject → REQ-066/AC-01/administrators.handoverTest
-- `directory_tree('admin_roles',)`　id: None → admin_roles, revision: None → 1, units: None → ["admin", "d05fd648e842492aa188492b3c0bcc55"] → REQ-066/AC-01/administrators.handoverTest
-- `directory_tree('admin_roles',)`　revision: 1 → 2, units: ["admin", "d05fd648e842492aa188492b3c0bcc55"] → ["d05fd648e842492aa188492b3c0bcc55"] → REQ-066/AC-01/administrators.handoverTest
+- `audit_events('25545abe082046ac8e27a4e8f8fa2ed3',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject → REQ-066/AC-01/administrators.handoverTest
+- `audit_events('33b8b1cb1dd84502a92a35d928a4e605',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id, target_subject → REQ-066/AC-01/administrators.handoverTest
+- `audit_events('e21567dacc304b7c947f29f04b0a5d50',)`　action, actor, asset_id, at, detail, environment, id, owner, project, request_id → REQ-027/AC-01/grants.handoffTest
+- `directory_tree('admin_roles',)`　id: None → admin_roles, revision: None → 1, units: None → ["1381c70982ae45238f32643126cc52a1", "admin"] → REQ-066/AC-01/administrators.handoverTest
+- `directory_tree('admin_roles',)`　revision: 1 → 2, units: ["1381c70982ae45238f32643126cc52a1", "admin"] → ["1381c70982ae45238f32643126cc52a1"] → REQ-066/AC-01/administrators.handoverTest
 - `directory_tree`　列 id, revision, units　主キー ['id']　索引 {}　移行版 004 → REQ-066/AC-01/administrators.handoverTest
-- `invocation_logs('56f3f71a47454ff79a2db933d0413ea6',)`　actor, asset_id, at, diagnostics, duration_ms, environment, key_id, method, operation, owner, project, request_id, status → REQ-027/AC-01/grants.handoffTest
-- `invocation_units('56f3f71a47454ff79a2db933d0413ea6', 'finance')`　request_id, unit_id → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/apis/consumer/gateway.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/consumer/gateway.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/apis/consumer/keys.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/consumer/keys.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/apis/discover/apply.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/discover/apply.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/apis/organization/admin_roles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/admin_roles.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/organization/alerts.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/alerts.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/apis/organization/directory.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/directory.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/organization/members.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/members.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/organization/metadata.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/metadata.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/organization/profiles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/profiles.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/organization/unit_lifecycle.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/organization/unit_lifecycle.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/apis/provider/publish.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/apis/provider/publish.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/authorization/boundary.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/authorization/boundary.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/authorization/invocation.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/authorization/invocation.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/authorization/load.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/authorization/load.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/authorization/policy.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/authorization/policy.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/access_token.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/access_token.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/admin_roles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/admin_roles.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/auth.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/auth.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/browser_session.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/browser_session.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/catalog.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/catalog.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/catalog_activity.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/catalog_activity.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/config.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/config.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/credential_policy.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/credential_policy.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/diagnostics.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/diagnostics.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/grant_decisions.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/grant_decisions.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/member_profiles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/member_profiles.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/core/openapi.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/openapi.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/spec_yaml.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/spec_yaml.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/upstream_limits.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/upstream_limits.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/version_lifecycle.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/version_lifecycle.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/src/app/core/workspace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/core/workspace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/integrations/identity.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/integrations/identity.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/src/app/integrations/upstream.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/src/app/integrations/upstream.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/backend/tests/test_quint_administrators.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/tests/test_quint_administrators.py) → REQ-066/AC-01/administrators.handoverTest
+- `invocation_logs('dfc4c6fd5f404c8384bfcfe1d9c43dd9',)`　actor, asset_id, at, diagnostics, duration_ms, environment, key_id, method, operation, owner, project, request_id, status → REQ-027/AC-01/grants.handoffTest
+- `invocation_units('dfc4c6fd5f404c8384bfcfe1d9c43dd9', 'finance')`　request_id, unit_id → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/apis/consumer/gateway.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/consumer/gateway.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/apis/consumer/keys.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/consumer/keys.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/apis/discover/apply.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/discover/apply.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/apis/organization/admin_roles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/admin_roles.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/organization/alerts.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/alerts.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/apis/organization/directory.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/directory.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/organization/members.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/members.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/organization/metadata.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/metadata.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/organization/profiles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/profiles.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/organization/unit_lifecycle.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/organization/unit_lifecycle.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/apis/provider/publish.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/apis/provider/publish.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/authorization/boundary.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/authorization/boundary.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/authorization/invocation.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/authorization/invocation.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/authorization/load.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/authorization/load.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/authorization/policy.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/authorization/policy.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/access_token.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/access_token.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/admin_roles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/admin_roles.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/auth.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/auth.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/browser_session.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/browser_session.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/catalog.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/catalog.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/catalog_activity.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/catalog_activity.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/config.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/config.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/credential_policy.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/credential_policy.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/diagnostics.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/diagnostics.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/grant_decisions.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/grant_decisions.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/member_profiles.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/member_profiles.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/core/openapi.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/openapi.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/spec_yaml.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/spec_yaml.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/upstream_limits.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/upstream_limits.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/version_lifecycle.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/version_lifecycle.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/src/app/core/workspace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/core/workspace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/integrations/identity.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/integrations/identity.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/backend/src/app/integrations/upstream.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/src/app/integrations/upstream.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/tests/test_quint_administrators.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/tests/test_quint_administrators.py) → REQ-066/AC-01/administrators.handoverTest
 - packages/backend/tests/test_quint_administrators.py::test_admin_role_handover[administrators.handoverTest] → REQ-066/AC-01/administrators.handoverTest
-- [`packages/backend/tests/test_quint_grants.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/backend/tests/test_quint_grants.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/backend/tests/test_quint_grants.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/backend/tests/test_quint_grants.py) → REQ-027/AC-01/grants.handoffTest
 - packages/backend/tests/test_quint_grants.py::test_grant_history[grants.handoffTest] → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/migrations/versions/v001_catalog.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/migrations/versions/v001_catalog.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/migrations/versions/v004_workspace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/migrations/versions/v004_workspace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/database/migrations/versions/v006_product_offers.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/migrations/versions/v006_product_offers.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/migrations/versions/v015_query_indexes.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/migrations/versions/v015_query_indexes.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/migrations/versions/v020_actionable_counts.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/migrations/versions/v020_actionable_counts.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/src/tsugite_db/models/access_rights.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/src/tsugite_db/models/access_rights.py) → REQ-027/AC-01/grants.handoffTest
-- [`packages/database/src/tsugite_db/models/directory_tree.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/src/tsugite_db/models/directory_tree.py) → REQ-066/AC-01/administrators.handoverTest
-- [`packages/database/src/tsugite_db/session.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/database/src/tsugite_db/session.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/logging/src/tsugite_logging/__init__.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/logging/src/tsugite_logging/__init__.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/tools/design/formal_case_model.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/tools/design/formal_case_model.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/tools/design/obligation_trace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/tools/design/obligation_trace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/tools/design/requirement_model.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/tools/design/requirement_model.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`packages/tools/testing/mutations/backend_routes.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/packages/tools/testing/mutations/backend_routes.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`tests/formal/administrators.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/formal/administrators.qnt) → REQ-066/AC-01/administrators.handoverTest
-- [`tests/formal/check.sh`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/formal/check.sh) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`tests/formal/grants.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/formal/grants.qnt) → REQ-027/AC-01/grants.handoffTest
-- [`tests/formal/tables/access_rights.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/formal/tables/access_rights.qnt) → REQ-027/AC-01/grants.handoffTest
-- [`tests/formal/tables/directory_tree.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/formal/tables/directory_tree.qnt) → REQ-066/AC-01/administrators.handoverTest
-- [`tests/support/item_observations.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/support/item_observations.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
-- [`tests/support/obligation_trace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/3198a20b711c3b6f78df1eb51cc3db60d9be7f1e/tests/support/obligation_trace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/database/migrations/versions/v001_catalog.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/migrations/versions/v001_catalog.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/database/migrations/versions/v004_workspace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/migrations/versions/v004_workspace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/database/migrations/versions/v006_product_offers.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/migrations/versions/v006_product_offers.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/database/migrations/versions/v015_query_indexes.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/migrations/versions/v015_query_indexes.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/database/migrations/versions/v020_actionable_counts.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/migrations/versions/v020_actionable_counts.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/database/src/tsugite_db/models/access_rights.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/src/tsugite_db/models/access_rights.py) → REQ-027/AC-01/grants.handoffTest
+- [`packages/database/src/tsugite_db/models/directory_tree.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/src/tsugite_db/models/directory_tree.py) → REQ-066/AC-01/administrators.handoverTest
+- [`packages/database/src/tsugite_db/session.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/database/src/tsugite_db/session.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/logging/src/tsugite_logging/__init__.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/logging/src/tsugite_logging/__init__.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/tools/design/formal_case_model.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/tools/design/formal_case_model.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/tools/design/obligation_trace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/tools/design/obligation_trace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/tools/design/requirement_model.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/tools/design/requirement_model.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`packages/tools/testing/mutations/backend_routes.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/packages/tools/testing/mutations/backend_routes.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`tests/formal/administrators.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/formal/administrators.qnt) → REQ-066/AC-01/administrators.handoverTest
+- [`tests/formal/check.sh`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/formal/check.sh) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`tests/formal/grants.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/formal/grants.qnt) → REQ-027/AC-01/grants.handoffTest
+- [`tests/formal/tables/access_rights.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/formal/tables/access_rights.qnt) → REQ-027/AC-01/grants.handoffTest
+- [`tests/formal/tables/directory_tree.qnt`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/formal/tables/directory_tree.qnt) → REQ-066/AC-01/administrators.handoverTest
+- [`tests/support/item_observations.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/support/item_observations.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
+- [`tests/support/obligation_trace.py`](https://github.com/tsuji-tomonori/tsugite-api/blob/441866dd229f3eafdb2ccbf9495688c13099e23b/tests/support/obligation_trace.py) → REQ-027/AC-01/grants.handoffTest, REQ-066/AC-01/administrators.handoverTest
 - 上流呼出し　期待 0 / 実測 0 → REQ-027/AC-01/grants.handoffTest
 - 変異 `admin-role`　`packages/backend/tests/test_quint_administrators.py:32` で HTTP 期待 409 / 実測 200 を検出 → REQ-066/AC-01/administrators.handoverTest
 - 変異 `invocation-handoff`　`packages/backend/tests/test_quint_grants.py:79` で HTTP 期待 403 / 実測 200 を検出 → REQ-027/AC-01/grants.handoffTest
