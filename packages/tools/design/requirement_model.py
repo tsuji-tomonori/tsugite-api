@@ -5521,7 +5521,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_migrate_to_new_version_mobile_dark",
                             "test_migrate_to_new_version_desktop_light",
                         ),
-                        r"""版別の転送、権限、通知、期限境界と移行導線を照合する。390px・通常幅の明暗両方で通知から申請し、新版の承認後に、終了した旧版と利用可能な新版の応答・版別の呼び出し記録・試用先を確認する。""",
+                        r"""390px・通常幅の明暗で、既存利用を保つ説明編集、独立した新版の登録と公開承認、旧版の環境・終了日時・移行先の指定を確認する。掲載取り下げで新規申請だけが止まることを確認し、通知から新版を別途利用申請する。旧版終了と利用可能な新版の応答・版別の呼び出し記録・試用先を照合する。""",
                     ),
                 ),
             ),
@@ -5533,10 +5533,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_trace`
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_mobile_dark` / `migration-request-mobile-dark.png` / `migration-approved-mobile-dark.png`
-- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_light` / `migration-request-desktop-light.png` / `migration-approved-desktop-light.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version` / `migration-request.png` / `migration-approved.png` / `successor-publication-pending.png` / `successor-publication-approved.png` / `legacy-intake-closed.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png` / `successor-publication-pending-desktop-dark.png` / `successor-publication-approved-desktop-dark.png` / `legacy-intake-closed-desktop-dark.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_mobile_dark` / `migration-request-mobile-dark.png` / `migration-approved-mobile-dark.png` / `successor-publication-pending-mobile-dark.png` / `successor-publication-approved-mobile-dark.png` / `legacy-intake-closed-mobile-dark.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_light` / `migration-request-desktop-light.png` / `migration-approved-desktop-light.png` / `successor-publication-pending-desktop-light.png` / `successor-publication-approved-desktop-light.png` / `legacy-intake-closed-desktop-light.png`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
@@ -5548,6 +5548,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-02 規則変更なし：版移行のブラウザー試験で新版を事前公開せず、提供者による登録と管理者の公開承認を区別する。説明編集後と新規受付停止後に既存呼び出しを維持することも照合する。
 
 - 2026-12-19 AC-02 規則変更なし：test_migrate_to_new_version_mobile_dark と test_migrate_to_new_version_desktop_light を追加し、通知から新版の承認・旧版の終了までを390pxと通常幅の明暗すべてで確かめる。
 
@@ -5921,6 +5923,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""却下の記録なし。
 
 ### 変更履歴
+
+- 2026-12-19 AC-03 規則変更なし：test_provider_reviews_impact_before_saving で参照先の応答モデルの項目と型の変更が保存前の確認に残ることを確かめる。
 
 - 2026-12-17 AC-01 規則変更なし：test_editor_keeps_input_on_error_and_session_expiry に、公開HTTPSの選択で表示したURL欄を390px幅で検証する条件を加える。欄ごとの理由、フォーカス、入力保持、未送信と操作間隔を確認する。
 
@@ -7509,7 +7513,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_preview_listing_change", "test_provider_reviews_impact_before_saving"),
-                        r"""表示のみ：編集画面で環境別の終了件数、追加・削除・変更の操作、必須入力の追加を確認し、取消と保存が公開版・申請に与える実際の結果を照合する。""",
+                        r"""表示のみ：編集画面で環境別の終了件数、追加・削除・変更の操作、必須入力の追加、参照先の応答モデルの型変更を確認し、取消と保存が公開版・申請に与える実際の結果を照合する。""",
                     ),
                 ),
             ),
@@ -7544,6 +7548,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 AC-03 規則変更なし：test_provider_reviews_impact_before_saving で参照先の応答モデルの項目・型の変更を、保存前プレビューと確定確認で照合する。
 - 2026-12-18 規則変更なし：版履歴を確認する試験で、公開承認の確定前に対象と理由を確認する操作を通る。
 - 2026-12-14 AC-01 規則変更なし：保存が失敗した時点では版・掲載・利用権を変更せず、同じ内容の再送で一度だけ更新することを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
