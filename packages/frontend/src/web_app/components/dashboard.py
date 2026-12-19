@@ -77,12 +77,16 @@ def project_dashboard(state: ProjectDashboard) -> None:
                 state.period,
                 project=state.project,
             )
-        t.h3("現在の申請・契約")
+        t.h3("利用申請の審査状況")
+        t.p(
+            "本人の個人申請と、所属先全員向けの共有申請を集計します。件数は現在の利用可否を示しません。",
+            classes="muted",
+        )
         if state.requests is None:
-            t.p("申請・契約を取得できませんでした。")
+            t.p("利用申請を取得できませんでした。")
         else:
             with t.div(classes="stat-grid"):
-                for label, status in (("承認待ち", "pending"), ("利用中の契約", "approved")):
+                for label, status in (("承認待ち", "pending"), ("承認済みの利用申請", "approved")):
                     with t.article(classes="stat"):
                         t.span(label)
                         t.strong(str(sum(row["status"] == status for row in state.requests)))

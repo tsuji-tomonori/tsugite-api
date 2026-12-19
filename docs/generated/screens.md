@@ -317,7 +317,7 @@
 
 - メニュー　利用状況
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L97)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L101)
 - 初期読込　[件数・時系列・直近ログを並行して取得する。](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L14)
 
 **入力・API応答から表示まで**
@@ -325,7 +325,7 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L210) | `access_id` | 表示先未特定 |
-| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L119) |
+| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L123) |
 | `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L121)<br>`状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L127)<br>`応答 apis.access.requests()、応答 apis.activity.logs()、応答 apis.activity.metrics()、状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L145) | `dashboard_project` | 表示先未特定 |
 | `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L130)<br>`入力 dashboard-project、状態 me` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L86) | `dashboard_project_choice` | 表示先未特定 |
 | `marker` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L105) | `dashboard_project_load` | 表示先未特定 |

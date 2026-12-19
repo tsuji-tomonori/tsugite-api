@@ -147,7 +147,12 @@ def test_dashboard_project_scope(
     expect(count_card(page, "直近24時間の呼び出し")).to_have_text("2")
     expect(count_card(page, "直近24時間のエラー")).to_have_text("0")
     expect(count_card(page, "承認待ち")).to_have_text("1")
-    expect(count_card(page, "利用中の契約")).to_have_text("1")
+    expect(count_card(page, "承認済みの利用申請")).to_have_text("1")
+    expect(count_card(page, "利用中の契約")).to_have_count(0)
+    expect(
+        page.get_by_text("本人の個人申請と、所属先全員向けの共有申請を集計します。", exact=False)
+    ).to_be_visible()
+    expect(page.get_by_text("件数は現在の利用可否を示しません。", exact=False)).to_be_visible()
     recent = page.locator(".recent-call")
     expect(recent).to_have_count(1)
     expect(recent.get_by_role("link")).to_have_attribute("href", "#/logs/finance-self")
@@ -164,9 +169,9 @@ def test_dashboard_project_scope(
     expect(page.get_by_text("メトリクスを取得できませんでした。", exact=True)).to_be_visible()
     expect(count_card(page, "直近24時間の呼び出し")).to_have_count(0)
     expect(count_card(page, "承認待ち"), "[dashboard-project-requests-after-error]").to_have_text("0")
-    expect(count_card(page, "利用中の契約"), "[dashboard-project-requests-after-error]").to_have_text(
-        "2"
-    )
+    expect(
+        count_card(page, "承認済みの利用申請"), "[dashboard-project-requests-after-error]"
+    ).to_have_text("2")
     expect(recent.get_by_role("link")).to_have_count(2)
     for key in ("dispatch-ok", "dispatch-missing"):
         expect(recent.get_by_role("link", name=re.compile(key))).to_have_attribute(
@@ -190,20 +195,35 @@ def test_dashboard_project_scope(
     )
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     capture(page, "dashboard-project-recovered", "出荷だけを読み直したUTC集計と本人ログ")
-    peak.press("Enter")
-    expect(page.get_by_role("table", name="アクセスログ一覧")).to_be_visible()
     assert ("/api/requests", {}) in queries
     metric_params = [params for endpoint, params in queries if endpoint == "/api/metrics"]
-    log_params = [params for endpoint, params in queries if endpoint == "/api/access-logs"]
+    log_params = [
+        params
+        for endpoint, params in queries
+        if endpoint == "/api/access-logs" and params.get("limit") == ["4"]
+    ]
     assert [params["project"] for params in metric_params] == [["finance"], ["dispatch"], ["dispatch"]]
-    for metric, log in zip(metric_params, log_params[:3], strict=True):
-        assert metric["minutes"] == ["60"] and log["scope"] == ["personal"]
-        assert all(metric[key] == log[key] for key in ("project", "start", "end"))
-        start, end = (datetime.fromisoformat(metric[key][0]) for key in ("start", "end"))
+    assert len(log_params) == len(metric_params)
+    assert all(metric["minutes"] == ["60"] for metric in metric_params)
+    assert all(log["scope"] == ["personal"] for log in log_params)
+
+    def period_key(params: dict[str, list[str]]) -> tuple[str, str, str]:
+        return params["project"][0], params["start"][0], params["end"][0]
+
+    assert sorted(map(period_key, metric_params)) == sorted(map(period_key, log_params))
+    for _, start_text, end_text in map(period_key, metric_params):
+        start, end = (datetime.fromisoformat(value) for value in (start_text, end_text))
         assert end - start == timedelta(hours=24)
         assert start.utcoffset() == end.utcoffset() == timedelta(0)
-    assert metric_params[0]["project"] != metric_params[1]["project"]
-    window = log_params[-1]
+    with page.expect_request(
+        lambda req: (
+            urlsplit(req.url).path == "/api/access-logs"
+            and parse_qs(urlsplit(req.url).query).get("numbered") == ["true"]
+        )
+    ) as drilldown:
+        peak.press("Enter")
+    expect(page.get_by_role("table", name="アクセスログ一覧")).to_be_visible()
+    window = parse_qs(urlsplit(drilldown.value.url).query)
     assert window["project"] == ["dispatch"] and window["scope"] == ["personal"]
     assert window["start"] == [dispatch_hour.isoformat()] and finance_hour < dispatch_hour
     assert window["end"] == [(dispatch_hour + timedelta(hours=1)).isoformat()]
