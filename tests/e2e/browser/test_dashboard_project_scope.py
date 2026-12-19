@@ -135,7 +135,9 @@ def test_dashboard_project_scope(
 
     page.on("request", observe)
     page.get_by_role("button", name="所属プロジェクトで絞る", exact=True).press("Enter")
-    selector = page.get_by_label("利用プロジェクト", exact=True)
+    selector = page.get_by_role("combobox", name="利用プロジェクト", exact=True)
+    expect(selector).to_be_visible()
+    assert not selector.evaluate("(input) => input.required")
     expect(selector.locator("option")).to_have_text(["A 会計", "B 出荷"])
     expect(selector).to_have_value("finance")
     expect(
