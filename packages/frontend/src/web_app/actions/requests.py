@@ -55,6 +55,12 @@ async def decide(
             )
             if part
         )
+    elif decision == "revoke" and "holder_name" in row:
+        environment = str(row["environment"])
+        scope = f"個人：{row['holder_name']}" if row["subject"] else "プロジェクト全体"
+        target = " · ".join(
+            (row["asset_name"], row["project_name"], LABEL.get(environment, environment), scope)
+        )
     else:
         target = " · ".join(
             str(row[k]) for k in ("asset_name", "project", "environment") if row.get(k)

@@ -15,11 +15,11 @@
 提供者が利用者ごとにメソッドとパスを選ぶ。全解除で全操作を停止し、個別設定を解除すれば承認済みの範囲を継承する。
 
 > Quint credentials.operationsTest — 利用者と認証情報の両方が許可した操作だけを実行する。
-> 実装検証 test_person_operation_console test_subscriber_operation_policy_is_scoped_and_resettable — 個別設定の全解除と承認済み範囲の継承を確認する。
+> 実装検証 test_person_operation_console test_subscriber_operation_policy_is_scoped_and_resettable — 全操作を外した状態と個別設定がなく承認範囲を継承する状態を、390px・通常幅の明暗の画面で再読込後も区別する。アプリの設定は変えない。
 
 ### 受入テスト
 
-- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png`
+- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png` / `individual-zero-390-light.png` / `approval-inherited-390-light.png` / `individual-zero-390-dark.png` / `approval-inherited-390-dark.png` / `individual-zero-1440-light.png` / `approval-inherited-1440-light.png` / `individual-zero-1440-dark.png` / `approval-inherited-1440-dark.png`
 - 受入テスト `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/set_operations_api_apis__key__operation_policy_put` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/get_operations_api_apis__key__operation_policy_get` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
@@ -30,6 +30,8 @@
 本人を識別できない共有キーで個別の制限を回避する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-01 規則変更なし：個別設定が0件の状態と承認範囲の継承を、390px・通常幅の明暗で再読込後も区別する。個別設定の解除で認証情報側の設定は変えない。
 
 - 2026-12-14 AC-01 規則変更なし：test_person_operation_console で、提供者の操作指定と本人の権限を照合する既存試験を維持し、390pxではアプリの設定を横移動なしで確認する。
 
