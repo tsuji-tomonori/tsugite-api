@@ -235,8 +235,9 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
             "[review-editor-viewport]"
         )
+        shot_group = "approval" if (width, mode) == (1440, "light") else f"approval/trial-{width}-{mode}"
         capture_image(
-            request.node, "approval", page, "unsaved-access-review", "未保存の利用審査を試行した結果"
+            request.node, shot_group, page, "unsaved-access-review", "未保存の利用審査を試行した結果"
         )
 
         selected = editor.get_by_label("編集する段階")
@@ -268,9 +269,9 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         assert remaining.ok and remaining.json() == initial_requests.json()
         capture_image(
             request.node,
-            "approval",
+            shot_group,
             page,
-            f"unsaved-ordered-access-review-{width}-{mode}",
+            "unsaved-ordered-access-review",
             "未保存の部署リーダーと提供者の順序、候補人数、本人除外を確認",
         )
         browser.close()

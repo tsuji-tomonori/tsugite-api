@@ -7148,7 +7148,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_ordered_review` / `approved.png`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-ordered-access-review-390-light.png` / `unsaved-ordered-access-review-390-dark.png` / `unsaved-ordered-access-review-1280-light.png` / `unsaved-ordered-access-review-1280-dark.png` / `unsaved-ordered-access-review-1440-light.png` / `unsaved-ordered-access-review-1440-dark.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_product_offers.py::test_three_environments_and_ordered_reviews`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""途中の承認だけで利用権を付与する方法は採用しない。
@@ -8503,7 +8503,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 - 受入テスト `packages/backend/tests/test_quint_approval_flow.py::test_invalid_review_graph`
 - 受入テスト `tests/e2e/browser/test_review_flow.py::test_design_review_flow` / `approval-graph.png` / `review-policy-before.png` / `review-policy-persisted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png` / `unsaved-ordered-access-review-390-light.png` / `unsaved-ordered-access-review-390-dark.png` / `unsaved-ordered-access-review-1280-light.png` / `unsaved-ordered-access-review-1280-dark.png` / `unsaved-ordered-access-review-1440-light.png` / `unsaved-ordered-access-review-1440-dark.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_review_flow.py::test_provider_previews_unsaved_review` / `unsaved-access-review.png` / `unsaved-ordered-access-review.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_join.py::test_publication_waits_for_required_reviewers` / `publication-join-waiting.png` / `publication-join-ready.png` / `publication-join-complete.png`
 
 - 公開操作 `portal/publication_requests_api_publication_requests_get` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
