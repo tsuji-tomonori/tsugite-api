@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "manual-e2e",
+        "図の編集で選択段階をキーボード操作から削除できない",
+        "packages/frontend/src/web_app/components/review_flow.py",
+        'elif key == "remove" and len(nodes) > 1:',
+        'elif key == "remove" and len(nodes) > 32:',
+        "tests/e2e/browser/test_review_flow.py::test_design_review_flow[mobile-light]",
+        "review-editor-keyboard-remove-stage",
+    ),
+    Mutation(
+        "manual-e2e",
         "定義ファイルのエラーを貼り付け欄に関連付ける",
         "packages/frontend/src/web_app/actions/definition_preview.py",
         "control = upload if upload.files.length else field",

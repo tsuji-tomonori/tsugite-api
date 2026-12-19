@@ -2,6 +2,7 @@
 
 import os
 import re
+from urllib.parse import unquote
 
 import httpx
 import pytest
@@ -40,16 +41,31 @@ VIEWPORTS = (
 
 @pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
 def test_design_review_flow(tmp_path, request, width, mode):
-    """図で並列・合流・条件を編集し、公開ポリシーと環境別の利用条件に保存する。"""
+    """図と設定の同期・キーボード削除と、並列・合流・条件の保存と再読込を確認する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": width, "height": 940}, color_scheme=mode)
+        page = browser.new_page(
+            base_url=url, viewport={"width": width, "height": 940}, color_scheme=mode
+        )
+        admin = headers(page.request, "admin")
+        for identifier, name in (
+            ("review-quality", "品質管理"),
+            ("review-security", "セキュリティ"),
+            ("review-release", "公開責任者"),
+        ):
+            unit = page.request.put(
+                f"{url}/api/workspace/units/{identifier}",
+                headers=admin,
+                data={"name": name, "kind": "project", "parent": ""},
+            )
+            assert unit.ok
         page.goto(url)
         page.get_by_role("button", name="管理者", exact=True).click()
         page.get_by_label("表示モード").select_option(mode)
         expect(page.locator("html")).to_have_attribute("data-mode", mode)
-        page.goto(url + "/#/tasks")
+        navigate(page, "自分の対応待ち")
+        expect(page.get_by_role("heading", name="タスクボード", exact=True)).to_be_visible()
         entry = page.get_by_role("link", name="公開条件・承認経路を編集", exact=True)
         expect(entry).to_be_visible()
         if width == 390:
@@ -66,6 +82,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(page).to_have_url(url + "/#/inbox?settings=publication")
         saved_revision = page.locator("#publication-saved-revision")
         expect(saved_revision).to_contain_text("保存済みの設定")
+        expect(page.get_by_label("提供ガイドライン", exact=True)).to_be_visible()
         method = page.get_by_label("公開承認の編集方法")
         expect(method).to_be_visible()
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
@@ -83,11 +100,13 @@ def test_design_review_flow(tmp_path, request, width, mode):
             assert diagram["right"] < settings["left"] and abs(diagram["top"] - settings["top"]) < 1
         else:
             assert abs(diagram["left"] - settings["left"]) < 1 and diagram["bottom"] <= settings["top"]
+        page.get_by_label("この段階の承認担当").select_option("member/review-quality")
         page.get_by_role("button", name="選択段階と並列に追加").press("Enter")
-        page.get_by_label("この段階の承認担当").select_option("member/supply")
+        page.get_by_label("この段階の承認担当").select_option("member/review-security")
         page.get_by_label("実行条件").select_option("environment")
         page.get_by_label("比較値", exact=False).fill("production")
         page.get_by_role("button", name="選択段階の次に追加").press("Enter")
+        page.get_by_label("この段階の承認担当").select_option("unit/review-release")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
         before_trial = saved_revision.inner_text()
         writes: list[tuple[str, str]] = []
@@ -132,6 +151,35 @@ def test_design_review_flow(tmp_path, request, width, mode):
             page.locator("#publication-flow"),
             "approval-graph",
             "保存した本番用の並列承認と全件合流",
+        )
+        stage = page.get_by_label("編集する段階")
+        image = page.locator("#publication-diagram")
+        merged_diagram = image.get_attribute("src")
+        assert merged_diagram is not None
+        for label in ("品質管理", "セキュリティ", "公開責任者"):
+            assert label in unquote(merged_diagram)
+        expect(page.get_by_label("この段階の承認担当")).to_have_value("unit/review-release")
+        # 先頭の並列段階を図から選び、編集欄が追従することを確認する。
+        image.click(position={"x": 110, "y": 70})
+        expect(stage).to_have_value("0")
+        expect(page.get_by_label("この段階の承認担当")).to_have_value("member/review-quality")
+        expect(image).not_to_have_attribute("src", merged_diagram)
+        first_diagram = image.get_attribute("src")
+        stage.press("ArrowDown")
+        expect(stage).to_have_value("1")
+        expect(image).not_to_have_attribute("src", first_diagram or "")
+        expect(page.get_by_label("この段階の承認担当")).to_have_value("member/review-security")
+        expect(page.get_by_label("実行条件")).to_have_value("environment")
+        expect(page.get_by_label("比較値", exact=False)).to_have_value("production")
+        # 中間段階をキーボードから削除。旧先行の片方だけが残り、後続を誤って孤立させない。
+        page.get_by_role("button", name="選択段階を削除").press("Enter")
+        expect(stage.locator("option"), "[review-editor-keyboard-remove-stage]").to_have_count(2)
+        expect(stage).to_have_value("1")
+        expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0"])
+        expect(page.get_by_label("実行条件")).to_have_value("")
+        expect(image).not_to_have_attribute("src", merged_diagram)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+            "[review-editor-keyboard-viewport]"
         )
         owner = browser.new_page(viewport={"width": width, "height": 940}, color_scheme=mode)
         response = owner.request.post(url + "/api/demo/provider").json()
