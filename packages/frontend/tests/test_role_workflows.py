@@ -72,13 +72,15 @@ def test_review_material_obeys_visible_operations(
     view = portal_module("components.task_detail")
     detail = {
         "id": "stock",
+        "revision": 3,
+        "environments": ["sandbox", "production"],
         "owner": "物流部",
         "publication_guidelines": "倉庫内で利用",
         "spec": {"paths": {"/stock": {"get": {"summary": "照会"}, "post": {"summary": "登録"}}}},
         "allowed_operations": allowed,
     }
     view.ctx["board"] = {"review_asset": detail, "failed_check": ("stock", "接続先が応答しません")}
-    _, dom = render(view.publication_material, {"id": "stock"})
+    _, dom = render(view.publication_material, {"id": "stock", "revision": 3})
     result = dom.toxml()
     assert all(s in result for s in ("物流部", "倉庫内で利用", "接続先が応答しません", "#/api/stock"))
     for operation in ("GET /stock", "POST /stock"):

@@ -1,12 +1,14 @@
 """管理者と提供者が図で組み立てた経路を保存して再表示する。"""
 
 import os
+import re
 
 import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from tests.support.catalog import FORM, headers
+from tests.e2e.browser.test_publication_policy_snapshot import approve_publication
+from tests.support.catalog import FORM, SPEC, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
@@ -277,8 +279,9 @@ def test_provider_previews_unsaved_review(tmp_path, request, width, mode):
         browser.close()
 
 
-def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
-    """公開審査を取り下げ・却下された提供者が、次回の並列段階と分岐条件を商品詳細で確認する。"""
+@pytest.mark.parametrize(("width", "mode"), VIEWPORTS[:2] + VIEWPORTS[-2:])
+def test_owner_reads_future_graph_after_closed_review(tmp_path, request, width, mode):
+    """提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         items = []
@@ -288,14 +291,25 @@ def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
             api.put(
                 policy,
                 headers=admin,
-                json={"flow": [{"reviewer": "admin"}, {"reviewer": "provider", "after": [0]}]},
+                json={
+                    "flow": [
+                        {"reviewer": "admin"},
+                        {"reviewer": "person/consumer"},
+                        {"reviewer": "admin", "after": [0, 1]},
+                    ]
+                },
             ).raise_for_status()
             for suffix, name in (("withdrawn", "取下げの次回審査"), ("rejected", "却下の次回審査")):
                 item = (
                     api.post(
                         "/api/apis",
                         headers=owner,
-                        json={**FORM, "name": name, "slug": f"review-{suffix}"},
+                        json={
+                            **FORM,
+                            "name": name,
+                            "slug": f"review-{suffix}",
+                            "spec": {**SPEC, "info": {**SPEC["info"], "version": "1.7.0"}},
+                        },
                     )
                     .raise_for_status()
                     .json()
@@ -318,22 +332,79 @@ def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
             ]
             api.put(policy, headers=admin, json={"revision": 1, "flow": next_flow}).raise_for_status()
             for suffix, _, path, revision in items:
-                if suffix == "withdrawn":
-                    api.put(path + "/publication?published=false", headers=owner).raise_for_status()
-                else:
+                if suffix == "rejected":
                     api.post(
                         path + "/publication-decisions",
                         headers=admin,
                         json={"node": 0, "approved": False, "revision": revision, "reason": "要修正"},
                     ).raise_for_status()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page()
+        viewport = {"width": width, "height": 900}
+        page = browser.new_page(viewport=viewport)
         page.set_default_timeout(30_000)
         page.goto(url)
         page.get_by_role("button", name="提供チーム", exact=True).click()
-        for suffix, name, _, _ in items:
+        page.get_by_label("表示モード").select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
+        evidence = f"approval/{width}-{mode}"
+        for suffix, name, path, revision in items:
             navigate(page, "提供するAPI")
-            page.get_by_role("link", name=name, exact=True).click()
+            link = page.get_by_role("table", name="API一覧").get_by_role("link", name=name, exact=True)
+            expect(link).to_have_attribute("href", "#/api/" + path.rsplit("/", 1)[1])
+            if suffix == "withdrawn":
+                row = link.locator("xpath=ancestor::tr")
+                expect(row).to_contain_text("公開承認待ち")
+                row.get_by_text("提供元・環境", exact=True).press("Enter")
+                expect(row.get_by_text("supply · 検証、本番", exact=True)).to_be_visible()
+                capture_image(
+                    request.node,
+                    evidence,
+                    page,
+                    "publication-progress-inventory",
+                    "未掲載商品の対象環境と審査状態",
+                )
+            link.click()
+            expect(page.get_by_role("heading", name=name, exact=True)).to_be_visible()
+            version = page.get_by_text("在庫 · 1.7.0 · OpenAPI 3.0.3", exact=True)
+            expect(version).to_be_visible()
+            if suffix == "withdrawn":
+                waiting = page.get_by_text("管理者（未到達）", exact=True)
+                expect(waiting).to_be_visible()
+                expect(page.get_by_role("heading", name="次回の公開申請の承認経路")).to_have_count(0)
+                admin_page = browser.new_page(viewport=viewport)
+                try:
+                    admin_page.goto(url)
+                    admin_page.get_by_role("button", name="管理者", exact=True).click()
+                    approve_publication(admin_page, name, "並列の管理者段階を確認")
+                finally:
+                    admin_page.close()
+                page.reload()
+                expect(version).to_be_visible()
+                graph = page.locator("ol").filter(has=waiting)
+                expect(graph.get_by_role("listitem")).to_have_text(
+                    [
+                        "管理者（承認済み）",
+                        re.compile(r"^(?:person/consumer|consumer（consumer）)（承認待ち）$"),
+                        "管理者（未到達）",
+                    ]
+                )
+                capture_image(
+                    request.node,
+                    evidence,
+                    page,
+                    "publication-progress-parallel",
+                    "同じ仕様版で承認済み・承認待ち・未到達を区別",
+                )
+                page.once("dialog", lambda dialog: dialog.accept())
+                with page.expect_response(
+                    lambda response: (
+                        response.request.method == "PUT"
+                        and response.url.startswith(url + path + "/publication")
+                    )
+                ) as withdrawn:
+                    page.get_by_role("button", name="公開申請を取り下げる", exact=True).click()
+                assert withdrawn.value.ok and withdrawn.value.json()["revision"] > revision
+                expect(version).to_be_visible()
             expect(page.get_by_role("heading", name="次回の公開申請の承認経路")).to_be_visible(
                 timeout=30_000
             )
@@ -344,6 +415,6 @@ def test_owner_reads_future_graph_after_closed_review(tmp_path, request):
             expect(page.get_by_text("1 → 提供プロジェクトのメンバー", exact=True)).to_be_visible()
             expect(page.get_by_role("img", name="承認経路図")).to_be_visible()
             capture_image(
-                request.node, "approval", page, f"graph-next-{suffix}", "次回の公開申請の承認経路"
+                request.node, evidence, page, f"graph-next-{suffix}", "次回の公開申請の承認経路"
             )
         browser.close()

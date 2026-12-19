@@ -622,7 +622,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/product_views.py",
         """t.th(f"第{row['number']}版", scope="row")""",
         't.th("公開済み", scope="row")',
-        "tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task",
+        "tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task[wide-light]",
         "publication-retry-one-edition",
     ),
     Mutation(

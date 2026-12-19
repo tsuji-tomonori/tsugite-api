@@ -153,6 +153,12 @@ def publication_material(row: dict[str, Any]) -> None:
     if detail.get("id") != row["id"]:
         t.p("このタスクから参照できるAPI仕様はありません。")
         return
+    if detail.get("revision") != row["revision"]:
+        t.p("審査対象の改訂と現在の資料が一致しません。タスクを読み直してください。")
+        return
+    t.p(f"審査に使う改訂番号　{row['revision']}")
+    t.p("OpenAPIに記載されたAPI版　" + (detail["spec"].get("info", {}).get("version") or "—"))
+    t.p("公開対象の環境　" + ("、".join(LABEL[env] for env in detail["environments"]) or "—"))
     t.p("公開責任者　" + (detail.get("responsible_label") or detail["owner"]))
     if detail.get("publication_guidelines"):
         t.p(detail["publication_guidelines"])
