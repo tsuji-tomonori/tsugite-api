@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from urllib.parse import urlsplit
 
 from httpx import Client
 from playwright.sync_api import Locator, Page, Request, expect
@@ -11,6 +12,16 @@ from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
 
 __all__ = ["portal_session"]
+
+
+def tab_to(page: Page, target: Locator) -> None:
+    """対象に直接フォーカスを当てず、Tabキーで到達する。"""
+    expect(target).to_be_visible()
+    for _ in range(80):
+        if target.evaluate("(element) => element === document.activeElement"):
+            return
+        page.keyboard.press("Tab")
+    expect(target, "[task-review-keyboard-focus]").to_be_focused()
 
 
 def open_review_board(api: Client, page: Page, role: str) -> None:
@@ -141,7 +152,8 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
         remaining = pending.get_by_role("button", name=re.compile("利用承認依頼.*拠点別在庫"))
         expect(period.locator(".task-owner")).to_contain_text("第2段階")
         expect(remaining).to_have_count(1)
-        period.press("Enter")
+        tab_to(provider, period)
+        provider.keyboard.press("Enter")
         detail = provider.get_by_role("region", name="タスク詳細")
         expect(detail.get_by_role("heading", name="期間別在庫", exact=True)).to_be_visible()
         expect(detail.get_by_text("第2段階　提供プロジェクトのメンバー", exact=True)).to_be_visible()
@@ -149,8 +161,22 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
             detail.get_by_text("受付番号 " + application_ids["期間別在庫"], exact=True)
         ).to_be_visible()
         reason = "利用目的を確認した"
-        detail.get_by_label("判断理由").fill(reason)
+        field = detail.get_by_label("判断理由")
+        tab_to(provider, field)
+        provider.keyboard.insert_text(reason)
+        expect(field).to_have_value(reason)
         approve = detail.get_by_role("button", name="この段階を承認", exact=True)
+        tab_to(provider, approve)
+        capture(approve, "keyboard-review-confirm", "Tabで最終承認に到達し、確定直前のフォーカスを確認")
+        target = "/api/requests/" + application_ids["期間別在庫"]
+        decisions: list[str] = []
+
+        def record_decision(outgoing: Request) -> None:
+            path = urlsplit(outgoing.url).path
+            if outgoing.method == "POST" and path.startswith("/api/requests/"):
+                decisions.append(path)
+
+        provider.on("request", record_decision)
         provider.once("dialog", lambda confirmation: confirmation.accept())
         with (
             provider.expect_event("dialog") as confirmation,
@@ -161,18 +187,29 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
                 )
             ) as response,
         ):
-            approve.press("Enter")
+            provider.keyboard.press("Enter")
         assert "期間別在庫" in confirmation.value.message and reason in confirmation.value.message
         assert response.value.ok and response.value.json()["status"] == "approved"
         expect(detail).to_have_count(0)
         expect(period).to_have_count(0)
         expect(remaining).to_have_count(1)
         expect(count).to_have_text("1件")
-        expect(
-            provider.get_by_role("region", name="完了", exact=True).get_by_role(
-                "button", name=re.compile("期間別在庫.*承認")
-            )
-        ).to_have_count(1)
+        completed = provider.get_by_role("region", name="完了", exact=True).get_by_role(
+            "button", name=re.compile("期間別在庫.*承認")
+        )
+        expect(completed).to_have_count(1)
+        tab_to(provider, completed)
+        capture(completed, "keyboard-review-complete", "キーボードで当該受付の完了カードに到達")
+        provider.keyboard.press("Enter")
+        expect(provider).to_have_url(re.compile(r"/#/tasks/REV-[a-f0-9]+$"))
+        expect(detail.get_by_role("heading", name="期間別在庫", exact=True)).to_be_visible()
+        expect(detail).to_contain_text(reason)
+        tab_to(provider, provider.get_by_role("link", name="タスクボードへ戻る"))
+        provider.keyboard.press("Enter")
+        expect(detail).to_have_count(0)
+        expect(completed, "[task-review-completed-return-focus]").to_be_focused()
+        assert decisions == [target], "[task-review-keyboard-one-request]"
+        provider.remove_listener("request", record_decision)
         mode.select_option("light")
         provider.set_viewport_size({"width": 1280, "height": 900})
 
