@@ -241,7 +241,7 @@ MUTATIONS = (
         "task-board",
         "公開審査カードから設定環境を消す",
         "packages/frontend/src/web_app/components/task_board.py",
-        'scope += " ／ 設定環境 " + environments',
+        'scope += (" ／ " if scope else "") + "設定環境 " + environments',
         'scope += ""',
         "tests/e2e/browser/test_inbox_board_identity.py::test_inbox_and_board_show_same_publication_review[mobile-light]",
         "publication-review-scope",

@@ -40,6 +40,43 @@ def test_validation_response_preserves_fields(
     store.removeItem.assert_not_called()
 
 
+def test_invitation_email_feedback_is_scoped(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """招待メールの422の形式不備だけを言い換え、別の制約や操作には影響させない。"""
+    api = portal_module("apis.client")
+    store = Mock()
+    reply = Mock(ok=False, headers={"x-request-id": "trace"})
+    monkeypatch.setattr(api, "screen_headers", lambda: {})
+    monkeypatch.setattr(api, "store", store)
+    monkeypatch.setattr(api, "pyfetch", AsyncMock(return_value=reply))
+    correction = "メールアドレスを name@example.test のような形式で入力してください。"
+    for path, method, status, kind, expected in (
+        ("/members", "POST", 422, "string_pattern_mismatch", correction),
+        ("/another", "POST", 422, "string_pattern_mismatch", "email：元の理由"),
+        ("/members", "PATCH", 422, "string_pattern_mismatch", "email：元の理由"),
+        ("/members", "POST", 400, "string_pattern_mismatch", "email：元の理由"),
+        ("/members", "POST", 422, "string_too_long", "email：150文字以内で入力してください。"),
+    ):
+        reply.status = status
+        reply.json = AsyncMock(
+            return_value={
+                "detail": [
+                    {
+                        "loc": ["body", "email"],
+                        "type": kind,
+                        "msg": "元の理由",
+                        "ctx": {"max_length": 150},
+                    }
+                ]
+            }
+        )
+        with pytest.raises(api.FieldError) as error:
+            asyncio.run(api.api(path, method, {"email": "invite-format-new"}))
+        assert error.value.fields == {"email": expected}
+    store.removeItem.assert_not_called()
+
+
 def test_session_and_general_errors(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
     """再認証、権限不足、業務上の拒否、応答形式の異常を区別する。"""
     api = portal_module("apis.client")

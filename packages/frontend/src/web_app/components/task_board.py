@@ -265,13 +265,13 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                 for row, publication, stage in cards:
                     kind = "publication" if publication else "access"
                     if publication:
-                        owner = row["owner"]
+                        owner = row.get("owner")
                         environments = "・".join(
                             LABEL.get(env, env) for env in row.get("environments", ())
                         )
-                        scope = f"提供元 {names.get(owner, owner)}"
+                        scope = f"提供元 {names.get(owner, owner)}" if owner else ""
                         if environments:
-                            scope += " ／ 設定環境 " + environments
+                            scope += (" ／ " if scope else "") + "設定環境 " + environments
                     else:
                         scope = f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}"
                     ticket(
