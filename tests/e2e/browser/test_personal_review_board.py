@@ -4,8 +4,9 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlsplit
 
+import pytest
 from httpx import Client
-from playwright.sync_api import Locator, Page, Request, expect
+from playwright.sync_api import Locator, Page, Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
@@ -176,19 +177,36 @@ def test_personal_review_board(portal_session: PortalSession) -> None:
             if outgoing.method == "POST" and path.startswith("/api/requests/"):
                 decisions.append(path)
 
+        def is_decision(url: str) -> bool:
+            return urlsplit(url).path == target
+
+        waiting: list[Route] = []
+
+        def pause_decision(route: Route) -> None:
+            waiting.append(route)
+
+        provider.route(is_decision, pause_decision)
         provider.on("request", record_decision)
         provider.once("dialog", lambda confirmation: confirmation.accept())
         with (
             provider.expect_event("dialog") as confirmation,
-            provider.expect_response(
-                lambda reply: (
-                    reply.request.method == "POST"
-                    and reply.url.endswith("/api/requests/" + application_ids["期間別在庫"])
-                )
-            ) as response,
+            provider.expect_request(
+                lambda outgoing: outgoing.method == "POST" and is_decision(outgoing.url)
+            ),
         ):
             provider.keyboard.press("Enter")
         assert "期間別在庫" in confirmation.value.message and reason in confirmation.value.message
+        expect(approve, "[task-review-busy-disabled]").to_be_disabled()
+        expect(provider.locator("#app")).to_have_attribute("aria-busy", "true")
+        provider.keyboard.press("Enter")
+        provider.keyboard.press("Enter")
+        expect(approve).to_be_disabled()
+        assert len(waiting) == 1
+        with provider.expect_response(
+            lambda reply: reply.request.method == "POST" and is_decision(reply.url)
+        ) as response:
+            waiting.pop().continue_()
+        provider.unroute(is_decision, pause_decision)
         assert response.value.ok and response.value.json()["status"] == "approved"
         expect(detail).to_have_count(0)
         expect(period).to_have_count(0)
@@ -322,3 +340,254 @@ def test_stale_review_refreshes_the_task_board(portal_session: PortalSession) ->
     expect(detail).to_contain_text(winner_reason)
     expect(detail).not_to_contain_text(stale_reason)
     expect(stale).to_have_url(detail_location)
+
+
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で担当変更後のタスクを確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色で担当変更後のタスクを確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色で担当変更後のタスクを確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色で担当変更後のタスクを確認する。"),
+        ),
+    ),
+)
+def test_review_handoff_refreshes_stale_detail(
+    portal_session: PortalSession, width: int, theme: str
+) -> None:
+    """同僚に引き継いだ申請は、変更前の画面で判断を確定せず、移管後の担当を示す。"""
+    api, stale, capture = portal_session
+    admin, owner, applicant = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    colleague = (
+        api.post(
+            "/api/members",
+            headers=admin,
+            json={"email": "review-handoff@example.test", "full_name": "引継 花子", "project": "supply"},
+        )
+        .raise_for_status()
+        .json()["subject"]
+    )
+    name = "引継ぎを行う在庫"
+    asset, _ = publish(
+        api,
+        owner,
+        {
+            **FORM,
+            "name": name,
+            "slug": "handoff-stock",
+            "offers": {"sandbox": {"route": "custom", "steps": ["provider"]}},
+        },
+    )
+    application = (
+        api.post(
+            asset + "/requests",
+            headers=applicant,
+            json={"environment": "sandbox", "project": "finance", "reason": "合成在庫を照会するため"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert application["status"] == "pending"
+    card_label = re.compile("利用承認依頼.*" + re.escape(name))
+    stale.set_viewport_size({"width": width, "height": 844})
+    open_review_board(api, stale, "提供チーム")
+    stale.get_by_label("表示モード").select_option(theme)
+    expect(stale.locator("html")).to_have_attribute("data-mode", theme)
+    pending = stale.get_by_role("region", name="要対応", exact=True)
+    pending.get_by_role("button", name=card_label).click()
+    detail = stale.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_text("受付番号 " + application["id"], exact=True)).to_be_visible()
+    detail.get_by_label("判断理由").fill("引継ぎ前に記入した理由")
+    capture(stale, "review-handoff-before", "担当変更前の審査詳細と入力中の判断理由")
+
+    browser = stale.context.browser
+    assert browser is not None
+    current = browser.new_page(viewport={"width": width, "height": 844})
+    try:
+        open_review_board(api, current, "提供チーム")
+        current.get_by_label("表示モード").select_option(theme)
+        expect(current.locator("html")).to_have_attribute("data-mode", theme)
+        current.get_by_role("region", name="要対応", exact=True).get_by_role(
+            "button", name=card_label
+        ).click()
+        current_detail = current.get_by_role("region", name="タスク詳細")
+        current_detail.get_by_role("button", name="担当者を変更").click()
+        assignee = current_detail.get_by_label("担当者", exact=True)
+        assignee.select_option(colleague)
+        save = current_detail.get_by_role("button", name="担当を保存")
+        for control in (assignee, save):
+            expect(control).to_be_visible()
+            bounds = control.bounding_box()
+            assert bounds and bounds["x"] >= -1 and bounds["x"] + bounds["width"] <= width + 1
+        assert current.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        capture(current, "review-handoff-assignee", "担当者選択欄と保存ボタンを画面内に表示")
+        with current.expect_response(
+            lambda response: (
+                response.request.method == "PUT"
+                and urlsplit(response.url).path == "/api/task-assignment"
+            )
+        ) as assigned:
+            save.click()
+        assert assigned.value.ok and assigned.value.json()["subject"] == colleague
+    finally:
+        current.close()
+
+    stale.once("dialog", lambda confirmation: confirmation.accept())
+    with stale.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and urlsplit(response.url).path == "/api/requests/" + application["id"]
+        )
+    ) as decision:
+        detail.get_by_role("button", name="この段階を承認", exact=True).press("Enter")
+    assert decision.value.status == 409
+    assert "申請状態が変わりました" in decision.value.json()["detail"]
+    expect(stale, "[review-handoff-refresh]").to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
+    expect(stale.get_by_text(re.compile("最新のタスクを表示しました。"))).to_be_visible()
+    expect(stale.get_by_text("申請状態を更新しました", exact=True)).to_have_count(0)
+    expect(detail).to_have_count(0)
+    expect(pending.get_by_role("button", name=card_label)).to_have_count(0)
+    expect(
+        stale.get_by_role("region", name="完了", exact=True).get_by_role("button", name=card_label)
+    ).to_have_count(0)
+    rows = api.get("/api/requests", headers=applicant).raise_for_status().json()
+    assert next(row for row in rows if row["id"] == application["id"])["status"] == "pending"
+    card = stale.get_by_role("region", name="担当中").get_by_role("button", name=card_label)
+    expect(card).to_be_visible()
+    card.press("Enter")
+    expect(detail).to_contain_text("引継 花子")
+    expect(detail.get_by_role("button", name="この段階を承認", exact=True)).to_have_count(0)
+    capture(stale, "review-handoff-after", "新しい担当者と承認ボタンのない詳細を確認")
+
+
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で審査担当の役割が変わった後のタスクを確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色で審査担当の役割が変わった後のタスクを確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail(
+                "通常幅の明色で審査担当の役割が変わった後のタスクを確認する。"
+            ),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail(
+                "通常幅の暗色で審査担当の役割が変わった後のタスクを確認する。"
+            ),
+        ),
+    ),
+)
+def test_review_role_change_reloads_old_detail(
+    portal_session: PortalSession, width: int, theme: str
+) -> None:
+    """審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。"""
+    api, page, capture = portal_session
+    admin, provider, applicant = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    api.put(
+        "/api/workspace/units/review",
+        headers=admin,
+        json={"name": "利用審査部", "kind": "department"},
+    ).raise_for_status()
+    for subject, leader in (("consumer", False), ("provider", True)):
+        api.put(
+            "/api/workspace/memberships",
+            headers=admin,
+            json={"subject": subject, "unit_id": "review", "leader": leader},
+        ).raise_for_status()
+    name = "部署で審査する在庫"
+    resource, _ = publish(
+        api,
+        provider,
+        {
+            **FORM,
+            "name": name,
+            "slug": "review-department-stock",
+            "offers": {"sandbox": {"route": "custom", "steps": ["unit/review", "provider"]}},
+        },
+    )
+    request = (
+        api.post(
+            resource + "/requests",
+            headers=applicant,
+            json={"environment": "sandbox", "project": "finance", "reason": "棚卸しのため"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    page.set_viewport_size({"width": width, "height": 844})
+    open_review_board(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    pending = page.get_by_role("region", name="要対応", exact=True)
+    label = re.compile("利用承認依頼.*" + re.escape(name))
+    pending.get_by_role("button", name=label).click()
+    detail = page.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_text("受付番号 " + request["id"], exact=True)).to_be_visible()
+    detail.get_by_label("判断理由").fill("担当中に記入した理由")
+    capture(page, "review-role-before", "部署リーダーの担当状態で開いた審査")
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"subject": "provider", "unit_id": "review", "leader": False},
+    ).raise_for_status()
+
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and urlsplit(response.url).path == "/api/requests/" + request["id"]
+        )
+    ) as decision:
+        detail.get_by_role("button", name="この段階を承認", exact=True).press("Enter")
+    assert decision.value.status == 403
+    expect(page, "[review-role-refresh]").to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
+    expect(page.get_by_text(re.compile("最新のタスクを表示しました。"))).to_be_visible()
+    expect(page.get_by_text("申請状態を更新しました", exact=True)).to_have_count(0)
+    expect(detail).to_have_count(0)
+    expect(pending.get_by_role("button", name=label)).to_have_count(0)
+    expect(
+        page.get_by_role("region", name="完了", exact=True).get_by_role("button", name=label)
+    ).to_have_count(0)
+    rows = api.get("/api/requests", headers=applicant).raise_for_status().json()
+    current = next(row for row in rows if row["id"] == request["id"])
+    assert (current["status"], current["stage"], current["revision"]) == (
+        "pending",
+        request["stage"],
+        request["revision"],
+    )
+    capture(page, "review-role-after", "部署リーダー解除後に更新され、旧審査を表示しない一覧")

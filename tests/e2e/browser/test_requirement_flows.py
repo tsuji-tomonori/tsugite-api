@@ -1184,7 +1184,11 @@ def test_task_detail_keeps_paired_board(portal_session: PortalSession, width: in
     first, second = [
         lane.get_by_role("button", name=re.compile(re.escape(name))) for name, _, _ in requests
     ]
-    expect(first).to_contain_text("finance")
+    for card in (first, second):
+        expect(card.locator(".task-kind")).to_have_text("利用承認依頼")
+        expect(card.locator(".task-context")).to_contain_text("申請元 finance ／ 検証")
+        expect(card.locator(".task-context")).to_contain_text(re.compile(r"\d+分前"))
+        expect(card.locator(".task-owner")).to_contain_text(re.compile(r"第1段階 · (自分の担当|未割当)"))
     mutations = []
     page.on(
         "request",

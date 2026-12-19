@@ -264,6 +264,16 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                     t.p(f"{title}のタスクはありません。", classes="task-empty")
                 for row, publication, stage in cards:
                     kind = "publication" if publication else "access"
+                    if publication:
+                        owner = row["owner"]
+                        environments = "・".join(
+                            LABEL.get(env, env) for env in row.get("environments", ())
+                        )
+                        scope = f"提供元 {names.get(owner, owner)}"
+                        if environments:
+                            scope += " ／ 設定環境 " + environments
+                    else:
+                        scope = f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}"
                     ticket(
                         f"{kind}-{row['id']}-{stage.get('node', 0)}",
                         review_kind(publication),
@@ -280,9 +290,7 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                             filter(
                                 None,
                                 (
-                                    ""
-                                    if publication
-                                    else f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}",
+                                    scope,
                                     f"申請者 {row['applicant']}" if row.get("applicant") else "",
                                     received(
                                         row.get("submitted_at")
