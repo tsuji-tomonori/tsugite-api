@@ -1,4 +1,4 @@
-"""商品説明の普通のHTMLタグが登録から再編集まで文字として残ることを確認する。"""
+"""商品説明のMarkdownとHTMLの文字表示を登録から再編集まで確認する。"""
 
 from urllib.parse import urlsplit
 
@@ -11,11 +11,16 @@ from tests.support.catalog_journey import navigate
 __all__ = ["portal_session"]
 
 
-def _expect_literal_tag(description: Locator) -> None:
+def _expect_description(description: Locator) -> None:
     expect(description.get_by_role("heading", level=2, name="商品説明の確認")).to_be_visible()
     expect(description.locator("strong")).to_have_text("Markdownの強調")
     expect(description.locator("em"), "[product-description-keeps-literal-tag]").to_have_count(0)
     expect(description).to_contain_text("<em>タグを含めて説明する</em>")
+    expect(description.get_by_role("listitem")).to_have_text(["倉庫を選ぶ", "在庫数を確認する"])
+    table = description.get_by_role("table")
+    expect(table, "[product-description-semantic-table]").to_be_visible()
+    expect(table.get_by_role("columnheader")).to_have_text(["項目", "値"])
+    expect(table.get_by_role("cell")).to_have_text(["実在庫", "12個"])
 
 
 @pytest.mark.parametrize(
@@ -25,32 +30,32 @@ def _expect_literal_tag(description: Locator) -> None:
             390,
             "light",
             id="mobile-light",
-            marks=pytest.mark.case_detail("狭幅の明色で説明のタグ文字を確認する。"),
+            marks=pytest.mark.case_detail("狭幅の明色で説明の表・リスト・タグ文字を確認する。"),
         ),
         pytest.param(
             390,
             "dark",
             id="mobile-dark",
-            marks=pytest.mark.case_detail("狭幅の暗色で説明のタグ文字を確認する。"),
+            marks=pytest.mark.case_detail("狭幅の暗色で説明の表・リスト・タグ文字を確認する。"),
         ),
         pytest.param(
             1440,
             "light",
             id="wide-light",
-            marks=pytest.mark.case_detail("広幅の明色で説明のタグ文字を確認する。"),
+            marks=pytest.mark.case_detail("広幅の明色で説明の表・リスト・タグ文字を確認する。"),
         ),
         pytest.param(
             1440,
             "dark",
             id="wide-dark",
-            marks=pytest.mark.case_detail("広幅の暗色で説明のタグ文字を確認する。"),
+            marks=pytest.mark.case_detail("広幅の暗色で説明の表・リスト・タグ文字を確認する。"),
         ),
     ],
 )
 def test_product_description_literal_tag_round_trip(
     portal_session: PortalSession, width: int, mode: str
 ) -> None:
-    """1,000文字の説明で、プレビュー・保存後・再編集に普通のタグ文字を残す。"""
+    """1,000文字の説明で、プレビュー・保存後・再編集に表・リスト・タグ文字を残す。"""
     api, page, capture = portal_session
     page.set_viewport_size({"width": width, "height": 900})
     open_portal(api, page, "提供チーム")
@@ -65,6 +70,8 @@ def test_product_description_literal_tag_round_trip(
     field = page.get_by_role("textbox", name="用途・説明", exact=True)
     synopsis = (
         "## 商品説明の確認\n\n"
+        "- 倉庫を選ぶ\n- 在庫数を確認する\n\n"
+        "| 項目 | 値 |\n| --- | --- |\n| 実在庫 | 12個 |\n\n"
         "この例では <em>タグを含めて説明する</em> と **Markdownの強調** を区別します。\n\n"
     )
     source = synopsis + "在庫照会の説明です。" * 100
@@ -74,14 +81,14 @@ def test_product_description_literal_tag_round_trip(
     page.get_by_text("説明のプレビュー", exact=True).click()
     preview = page.locator(".description-preview")
     expect(preview.get_by_text("1000 / 1,000文字", exact=True)).to_be_visible()
-    _expect_literal_tag(preview.locator(".product-description"))
+    _expect_description(preview.locator(".product-description"))
     capture(page, "description-literal-before", "保存前の文字数とタグの文字表示")
 
     page.get_by_role("button", name="下書きを保存", exact=True).click()
     edit = page.get_by_role("button", name="内容を編集", exact=True)
     expect(edit).to_be_visible()
     page.reload()
-    _expect_literal_tag(page.locator(".product-description"))
+    _expect_description(page.locator(".product-description"))
     capture(page, "description-literal-saved", "保存後のMarkdown表示とタグの文字表示")
     edit.click()
     expect(field).to_have_value(source)
@@ -89,7 +96,7 @@ def test_product_description_literal_tag_round_trip(
     if not preview.get_by_text("1000 / 1,000文字", exact=True).is_visible():
         page.get_by_text("説明のプレビュー", exact=True).click()
     expect(preview.get_by_text("1000 / 1,000文字", exact=True)).to_be_visible()
-    _expect_literal_tag(preview.locator(".product-description"))
+    _expect_description(preview.locator(".product-description"))
     capture(page, "description-literal-edit", "再編集で元のタグ文字とプレビューを保つ")
 
     writes: list[str] = []

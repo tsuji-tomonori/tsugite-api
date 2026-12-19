@@ -474,6 +474,7 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：通常幅と狭幅の明暗で箇条書きと表の構造をプレビュー、保存後、再編集で確認する。
 - 2026-12-18 AC-01 規則変更なし：test_product_description_literal_tag_round_trip で、1,001文字は欄で案内し、訂正後だけ更新することを確認する。
 
 - 2026-12-17 AC-01 規則変更なし：登録から保存・再編集まで通常のタグが文字のまま残ることを明暗・2幅で照合する。
@@ -2563,12 +2564,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `delegate.png`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-product-delegation.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_ordered_history`""",
         rejected=r"""リーダーによる自己承認は採用しない。
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：商品の委任先と環境別の承認条件を別々の画面で読み戻す試験を追加した。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_provider_policy_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -6735,6 +6738,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：商品全体の委任先と環境別の接続先を同じ下書きで区別して読み戻す。
 - 2026-12-19 AC-02 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 規則変更なし：商品を登録する共通導線の公開審査で、確定前の確認を試験の操作に加える。
 - 2026-12-19 AC-06 規則変更なし：test_provider_edit_returns_to_selected_inventory_row で公開済みと下書きのタグ・更新日・提供元・環境・公開状態を同じ提供一覧で比較する。
@@ -7849,6 +7853,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-19 規則変更なし：商品全体の委任先を環境別の利用・承認条件とは別の画面で照合する。
 - 2026-12-19 AC-01 規則変更なし：test_draft_keeps_settings_by_environment で環境別の下書きと再編集の設定を照合する。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""自動承認の場合に規約や必須入力の確認を省く方法は採用しない。

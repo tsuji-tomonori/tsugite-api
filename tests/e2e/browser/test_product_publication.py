@@ -266,7 +266,7 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
 def test_draft_keeps_settings_by_environment(
     portal_session: PortalSession, width: int, mode: str
 ) -> None:
-    """環境別の接続先と利用・承認条件を下書きに一度保存し、未申請のまま再編集で読み戻す。"""
+    """商品全体の委任先と環境別の下書き設定を、未申請のまま別々の画面で読み戻す。"""
     api, page, capture = portal_session
     page.set_viewport_size({"width": width, "height": 900})
     open_portal(api, page, "提供チーム")
@@ -328,12 +328,34 @@ def test_draft_keeps_settings_by_environment(
     ) as saved:
         page.get_by_role("button", name="下書きを保存", exact=True).click()
     assert saved.value.status == 201
-    assert not saved.value.json()["published"]
+    product = saved.value.json()
+    assert not product["published"]
+    admin, provider = (headers(api, role) for role in ("admin", "provider"))
+    for dept, name in (("stock-review", "在庫審査部"), ("stock-support", "在庫支援部")):
+        api.put(
+            "/api/workspace/units/" + dept, headers=admin, json={"kind": "department", "name": name}
+        ).raise_for_status()
+    policy = api.put(
+        f"/api/apis/{product['id']}/policy",
+        headers=provider,
+        params={"revision": product["revision"]},
+        json={"delegates": ["stock-review"]},
+    )
+    assert policy.raise_for_status().json()["delegates"] == ["stock-review"]
     expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
     page.reload()
     expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
+    page.get_by_text("公開範囲と承認ルール", exact=True).click()
+    delegates = page.get_by_role("group", name="判断を委任する部署のリーダー", exact=True)
+    expect(
+        delegates.get_by_role("checkbox", name="在庫審査部", exact=True),
+        "[provider-draft-product-delegation]",
+    ).to_be_checked()
+    expect(delegates.get_by_role("checkbox", name="在庫支援部", exact=True)).not_to_be_checked()
+    capture(delegates, "environment-product-delegation", "商品の委任先は環境別の承認方式と区別する")
     page.get_by_role("button", name="内容を編集", exact=True).click()
     inspect_editor(reopened=True)
+    expect(page.locator('[name="policy-delegates"]')).to_have_count(0)
     assert writes == ["/api/apis"]
 
 
