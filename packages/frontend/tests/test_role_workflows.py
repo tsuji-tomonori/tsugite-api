@@ -101,10 +101,12 @@ def test_review_material_obeys_visible_operations(
     assert "接続先が応答しません" not in other.toxml()
 
 
-def test_publication_connection_result_belongs_to_decision(portal_module: Module, monkeypatch) -> None:
+def test_publication_connection_result_belongs_to_decision(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """判断APIの失敗だけを同じ改訂の接続結果として扱い、取得失敗とは区別する。"""
     view = portal_module("actions.listing_data")
-    board = {}
+    board: dict[str, tuple[str, int, str]] = {}
     view.ctx.update(board=board, active_board_offsets={})
     error = view.client.ResponseError("接続できない", status=502)
     request = AsyncMock(side_effect=error)
