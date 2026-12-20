@@ -13,14 +13,21 @@ from tests.support.catalog import FORM, headers, invocation_headers
 from tests.support.catalog_journey import navigate
 
 
-def prepare_usage(api: httpx.Client) -> None:
+def prepare_usage(api: httpx.Client, *, include_child_department: bool = False) -> str:
     """通常の承認済み操作で、配下の二組織と別組織の成功・該当なしを記録する。"""
     admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
-    for key, kind, parent, name in (
+    departments = [
         ("monitor-head", "department", "", "業務本部"),
         ("monitor-dept", "department", "monitor-head", "経理部"),
+    ]
+    receiving_parent = "monitor-dept"
+    if include_child_department:
+        receiving_parent = "monitor-child"
+        departments.append((receiving_parent, "department", "monitor-dept", "入荷照合グループ"))
+    for key, kind, parent, name in (
+        *departments,
         ("finance", "project", "monitor-dept", "月次会計"),
-        ("receiving", "project", "monitor-dept", "入荷照合"),
+        ("receiving", "project", receiving_parent, "入荷照合"),
         ("outside", "project", "", "別組織の出荷"),
     ):
         api.put(
@@ -34,12 +41,13 @@ def prepare_usage(api: httpx.Client) -> None:
             headers=admin,
             json={"unit_id": project, "subject": "consumer", "leader": False},
         ).raise_for_status()
+    email = "monitor.qc@example.test"
     person = (
         api.post(
             "/api/members",
             headers=admin,
             json={
-                "email": "monitor.qc@example.test",
+                "email": email,
                 "full_name": "照合 花子",
                 "project": "finance",
             },
@@ -47,10 +55,10 @@ def prepare_usage(api: httpx.Client) -> None:
         .raise_for_status()
         .json()
     )
-    for key, title, leader in (
-        ("monitor-dept", "照合主任", True),
-        ("finance", "月次担当", False),
-    ):
+    roles = [("monitor-dept", "照合主任", True), ("finance", "月次担当", False)]
+    if include_child_department:
+        roles.append((receiving_parent, "入荷担当", False))
+    for key, title, leader in roles:
         api.put(
             "/api/workspace/memberships",
             headers=admin,
@@ -97,6 +105,7 @@ def prepare_usage(api: httpx.Client) -> None:
     assert (
         api.get("/api/invoke/warehouse-stock/sandbox/outside/items", headers=outside).status_code == 200
     )
+    return email
 
 
 def check_breakdown(page: Page, label: str, expected: dict[str, int]) -> None:
@@ -226,6 +235,155 @@ def test_workspace_monitor_uses_selected_unit(
         capture(page, f"{route}-scope-monitor", "別の組織を含めず、総数・エラー・両方の内訳を表示")
     assert [path for method, path in calls if path.endswith("/usage")] == [
         "/api/workspace/units/monitor-dept/usage",
+        "/api/workspace/units/finance/usage",
+    ]
+    assert all(method == "GET" for method, _ in calls)
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅の明色で担当範囲を切り替える。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅の暗色で担当範囲を切り替える。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色で担当範囲を切り替える。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色で担当範囲を切り替える。"),
+        ),
+    ],
+)
+def test_department_leader_switches_monitoring_scope(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。"""
+    api, page, capture = portal_session
+    email = prepare_usage(api, include_child_department=True)
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(str(api.base_url))
+    page.get_by_text("追加したユーザーでログイン", exact=True).click()
+    page.get_by_label("登録メールアドレス").fill(email)
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == "/api/me" and response.ok,
+    ) as signed_in:
+        page.get_by_role("button", name="このユーザーでログイン", exact=True).click()
+    user = signed_in.value.json()
+    assert not user["admin"] and not user["auditor"] and user["leads"] == ["monitor-dept"]
+    assert user["projects"] == ["finance"] and user["owners"] == ["finance"]
+    expect(page.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
+    page.get_by_label("表示モード", exact=True).select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+
+    calls: list[tuple[str, str]] = []
+
+    def observe(request: Request) -> None:
+        path = urlsplit(request.url).path
+        if path.startswith("/api/workspace"):
+            calls.append((request.method, path))
+
+    page.on("request", observe)
+    cases = (
+        (
+            "部署",
+            "departments",
+            "monitor-dept",
+            "経理部",
+            "業務本部",
+            "照合主任",
+            "リーダー",
+            3,
+            1,
+            {"finance": 2, "receiving": 1},
+            {"倉庫在庫": 2, "入荷集計API": 1},
+        ),
+        (
+            "部署",
+            "departments",
+            "monitor-child",
+            "入荷照合グループ",
+            "業務本部 / 経理部",
+            "入荷担当",
+            "メンバー",
+            1,
+            0,
+            {"receiving": 1},
+            {"入荷集計API": 1},
+        ),
+        (
+            "プロジェクト",
+            "projects",
+            "finance",
+            "月次会計",
+            "業務本部 / 経理部",
+            "月次担当",
+            "メンバー",
+            2,
+            1,
+            {"finance": 2},
+            {"倉庫在庫": 2},
+        ),
+    )
+    origin = str(api.base_url).rstrip("/")
+    for label, route, key, name, parent, title, role, total, errors, projects, apis in cases:
+        navigate(page, label)
+        directory = page.get_by_role("table", name=f"{label}一覧")
+        entry = directory.get_by_role("link", name=name, exact=True)
+        expect(
+            entry.locator("xpath=ancestor::tr").get_by_role("cell", name=parent, exact=True)
+        ).to_be_visible()
+        capture(page, f"lead-{key}-before", "部署・プロジェクトの既存一覧で切替対象を確認")
+        entry.press("Enter")
+        expect(page).to_have_url(f"{origin}/#/{route}/detail/{key}")
+        expect(page.get_by_role("heading", name=f"{parent} / {name}", exact=True)).to_be_visible()
+        person = (
+            page.get_by_role("table", name="直接の所属メンバー")
+            .get_by_role("row")
+            .filter(has_text="照合 花子")
+        )
+        expect(person.get_by_role("cell", name=f"{role} {title}", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name=f"{label}を編集", exact=True)).to_have_count(0)
+        capture(page, f"lead-{key}-membership", "選んだ組織の本人の所属・役職・役割を確認")
+
+        with page.expect_response(
+            lambda response: urlsplit(response.url).path == f"/api/workspace/units/{key}/usage"
+        ) as monitored:
+            page.get_by_role("link", name="モニタリング", exact=True).press("Enter")
+        assert monitored.value.ok
+        summary = monitored.value.json()
+        assert (summary["unit_id"], summary["calls"], summary["errors"]) == (key, total, errors)
+        assert {row["project"]: row["calls"] for row in summary["by_project"]} == projects
+        assert {row["name"]: row["calls"] for row in summary["by_api"]} == apis
+        expect(page).to_have_url(f"{origin}/#/{route}/monitor/{key}")
+        expect(page.get_by_role("heading", name=f"{parent} / {name}", exact=True)).to_be_visible()
+        stat = page.locator(".stat-grid")
+        for field, count in (("呼び出し", total), ("エラー", errors)):
+            expect(stat.get_by_text(field, exact=True).locator("..").locator("strong")).to_have_text(
+                f"{count} 件"
+            )
+        check_breakdown(page, "プロジェクト別の呼び出し", projects)
+        check_breakdown(page, "API別の呼び出し", apis)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        capture(page, f"lead-{key}-usage", "同一階層の呼び出し・エラー・内訳を、別組織を混ぜずに確認")
+
+    assert [path for method, path in calls if path.endswith("/usage")] == [
+        "/api/workspace/units/monitor-dept/usage",
+        "/api/workspace/units/monitor-child/usage",
         "/api/workspace/units/finance/usage",
     ]
     assert all(method == "GET" for method, _ in calls)

@@ -2517,7 +2517,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential` / `system-issue-ready.png` / `system-credential-actions.png` / `system-credential-rotated.png` / `system-credential-retired.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential` / `system-issue-ready.png` / `system-credential-actions.png` / `system-credential-rotated.png` / `system-credential-retired.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
@@ -2527,6 +2527,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""固定の失効日がないクライアント資格を業務APIのBearerとして送る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-03 規則変更なし：担当プロジェクトのリーダーが狭幅・通常幅の明暗でクライアント認証情報と短期トークンの説明・期間を確認し、発行・更新・失効の同じ合成試験を行う。秘密表示中は失敗時も撮影せず、閉じてから証跡を残す。
 
 - 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
 
@@ -2745,16 +2747,24 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""所属の一覧と利用集計値はDBと画面で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_department_leader_switches_monitoring_scope",),
+                        r"""担当の部署リーダーが部署一覧から自部署・配下部署・プロジェクトへ進み、所属と役割、呼び出し・エラー件数、内訳を明暗と狭幅・通常幅で照合する。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 公開操作 `portal/usage_api_workspace_units__key__usage_get` → `packages/backend/tests/test_required_directory_usage.py::test_department_usage_preserves_assigned_roles_and_excludes_other_projects`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `usage.png`
+- 受入テスト `tests/e2e/browser/test_workspace_monitor_scope.py::test_department_leader_switches_monitoring_scope` / `lead-monitor-dept-before.png` / `lead-monitor-dept-membership.png` / `lead-monitor-dept-usage.png` / `lead-monitor-child-before.png` / `lead-monitor-child-membership.png` / `lead-monitor-child-usage.png` / `lead-finance-before.png` / `lead-finance-membership.png` / `lead-finance-usage.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`
 - 受入テスト `packages/backend/tests/test_required_directory_usage.py::test_department_usage_preserves_assigned_roles_and_excludes_other_projects`""",
         rejected=r"""担当範囲を超えて全社のメンバーを管理する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：既存の部署一覧から担当部署、配下部署、プロジェクトを切り替えるリーダーの画面試験を登録し、所属・役割・実績を4表示の証跡に結び付ける。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
@@ -6666,6 +6676,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 AC-01・AC-05・AC-11 規則変更なし：委任された利用審査の詳細で既存応答の申請者、利用目的、現在と後続の担当段階を照合する。狭幅では横移動を承認経路の表の内側に限り、キーボードでも読める。担当変更後の再表示と審査の判定は維持する。
+
 - 2026-12-19 AC-01・05 規則変更なし：承認前の確認だけを共有し、利用審査は利用申請の送信経路と既存の担当候補を維持する。
 
 - 2026-12-19 AC-02・09 規則変更なし：第2段階の担当者がTabキーで対象を開き、理由の入力と確認を経て1回承認し、完了履歴と戻り先のフォーカスを照合する。
@@ -9548,6 +9560,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 ### 変更履歴
 
 - 2026-12-20 AC-04 規則変更なし：部署と配下プロジェクトを行き来し、所属ごとの役職と、選んだ組織だけの総数・エラー・両内訳を狭幅と通常幅の明暗で照合する。
+- 2026-12-20 AC-04 規則変更なし：管理者の組織集計試験と共有する準備手順に、リーダー試験だけが使う子部署を追加した。管理者試験の組織配置・値・照合条件は変えない。
 
 - 2026-12-15 AC-01 表示改善：作成時の識別子の形式エラーを該当欄の直下に表示し、名称・識別子・親部署を保持して修正できるようにする。APIの形式判定や保存規則は変更しない。
 

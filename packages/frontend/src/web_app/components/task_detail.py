@@ -185,7 +185,8 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
     card_id = f"{kind}-{key}-{stage.get('node', 0)}"
     actionable = stage_is_actionable(stage, ctx["me"].get("subject", ""))
     drag = {"draggable": "true", "on_dragstart": drag_start, "on_dragend": drag_end}
-    with t.article(classes="task-operation", id=card_id, **(drag if actionable else {})):
+    classes = "task-operation" if publication else "task-operation task-access-review"
+    with t.article(classes=classes, id=card_id, **(drag if actionable else {})):
         t.span(review_kind(publication), classes="task-kind")
         t.h2(row["name"] if publication else row["asset_name"])
         if stage:
@@ -208,6 +209,8 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
             request_status(row)
             request_progress(row)
             with t.section(classes="box", aria_label="利用目的と承認範囲"):
+                if row.get("applicant"):
+                    t.p("申請者　" + row["applicant"])
                 t.p("利用目的　" + row["reason"], classes="chat-text")
                 target = "申請者本人のみ" if row.get("subject") else "申請元プロジェクト全員"
                 t.p("承認した場合の対象　" + target)
