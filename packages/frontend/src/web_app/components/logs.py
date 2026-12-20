@@ -169,7 +169,7 @@ def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
     with t.div(classes="box log-detail"):
         with t.table(aria_label="呼び出しの詳細"):
             with t.tbody():
-                for label, data in detail_fields(row):
+                for label, data in detail_fields(row, show_limit=not audit):
                     with t.tr():
                         t.th(label, scope="row")
                         t.td(data)

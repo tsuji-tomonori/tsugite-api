@@ -38,7 +38,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         scope.waiting,
         scope.not_applicable,
         scope.operational_waiting,
-    ) == (98, 276, 98, 0, 0, 2)
+    ) == (98, 277, 98, 0, 0, 2)
     assert {trace.requirement.identifier for trace in scope.traces} == {
         item.identifier for item in REQUIREMENTS
     }
@@ -47,7 +47,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     )
 
     report = render_scope(scope)
-    assert "対象 98要件・276受入条件" in report
+    assert "対象 98要件・277受入条件" in report
     assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
     assert "運用実績の判断待ち 2条件" in report
     dashboard = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-028")
@@ -67,6 +67,18 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         "test_active_entitlements_follow_effective_lifecycle",
         "test_active_entitlements_ignores_unsupported_legacy_environment",
         "test_dashboard_active_entitlements",
+    }
+    alerts = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-043")
+    period = next(row for row in alerts.conditions if row.condition.key == "AC-03")
+    assert {
+        target for observation in period.observations for target in observation.observation.targets
+    } == {
+        "test_alert_windows_share_server_observation",
+        "test_project_and_shared_limits_reserve_together",
+        "test_reservation_retry_preserves_limits",
+        "test_alert_period_and_history_reason",
+        "test_log_limit_kind_only_on_personal_429",
+        "test_alert_period_release_requires_an_enabled_reached_stop",
     }
     registration = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-040")
     cancellation = next(row for row in registration.conditions if row.condition.key == "AC-05")

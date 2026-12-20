@@ -49,7 +49,13 @@ def timing(row: dict[str, Any]) -> tuple[str, str]:
     )
 
 
-def detail_fields(row: dict[str, Any]) -> list[tuple[str, str]]:
+LIMIT_LABELS = {
+    "project_period_limit": "プロジェクト別の期間上限",
+    "product_environment_shared_limit": "商品・環境の共有送信枠",
+}
+
+
+def detail_fields(row: dict[str, Any], *, show_limit: bool = False) -> list[tuple[str, str]]:
     """詳細表の項目名と値を組み立てる。"""
     start, end = timing(row)
     fields = [
@@ -61,6 +67,8 @@ def detail_fields(row: dict[str, Any]) -> list[tuple[str, str]]:
     ]
     if row["status"] >= 400:
         fields.append(("エラーコード", row["error_code"] or f"http_{row['status']}"))
+        if show_limit and row["status"] == 429:
+            fields.append(("制限の種類", LIMIT_LABELS.get(row["error_code"], "記録なし")))
     return fields + [
         ("HTTPメソッド", row["method"]),
         ("操作パス", row["operation"] or "未記録"),

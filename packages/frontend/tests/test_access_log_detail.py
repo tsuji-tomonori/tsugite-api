@@ -47,6 +47,23 @@ def test_detail_timestamps_and_answers(portal_module: Callable[[str], ModuleType
     assert "エラーコード" not in dict(display.detail_fields(measured))
 
 
+def test_log_limit_kind_only_on_personal_429(portal_module: Callable[[str], ModuleType]) -> None:
+    """本人ログの429だけに判明した制限の種別を表示し、古い429を推定しない。"""
+    display = portal_module("content.access_log_display")
+    for code, label in (
+        ("project_period_limit", "プロジェクト別の期間上限"),
+        ("product_environment_shared_limit", "商品・環境の共有送信枠"),
+        ("http_429", "記録なし"),
+        (None, "記録なし"),
+    ):
+        row = {**ROW, "status": 429, "error_code": code}
+        assert dict(display.detail_fields(row, show_limit=True))["制限の種類"] == label
+        assert "制限の種類" not in dict(display.detail_fields(row))
+    assert "制限の種類" not in dict(
+        display.detail_fields({**ROW, "status": 403, "error_code": "http_403"}, show_limit=True)
+    )
+
+
 def test_detail_link_preserves_scope_and_id(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:

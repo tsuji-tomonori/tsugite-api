@@ -175,11 +175,13 @@ def test_alert_window_and_access_logs(portal, monkeypatch, request):
     assert portal.get("/api/access-logs/download", headers=other).text == ""
     assert sum(p["calls"] for p in portal.get("/api/metrics", headers=other).json()["points"]) == 0
     denied = next(r for r in rows if r["status"] == 429)
+    assert denied["reason"] == "http_429" and "limit_kind" not in denied
     detail_path = "/api/access-logs/detail"
     params = {"request_id": denied["request_id"]}
     detail = portal.get(detail_path, params=params, headers=user).raise_for_status().json()
     assert detail["started_at"] <= detail["responded_at"]
-    assert detail["error_code"] == "http_429" and detail["request_id"] == denied["request_id"]
+    assert detail["error_code"] == "project_period_limit"
+    assert detail["request_id"] == denied["request_id"]
     assert "operator_action" not in detail
     assert portal.get(detail_path, params=params, headers=other).status_code == 404
     assert portal.get(detail_path, params={"request_id": "missing"}, headers=user).status_code == 404
@@ -202,7 +204,11 @@ def test_alert_window_and_access_logs(portal, monkeypatch, request):
         ]
     )
     monkeypatch.setattr(alerts, "time", lambda: 660.0)
-    assert portal.get(path, headers=call).status_code == 200
+    resumed = portal.get(path, headers=call)
+    assert resumed.status_code == 200
+    resumed_key = resumed.headers["X-Request-ID"]
+    history = portal.get(detail_path, params={"request_id": resumed_key}, headers=user).json()
+    assert (history["request_id"], history["status"], history["error_code"]) == (resumed_key, 200, None)
     portal.put(
         "/api/alerts", headers=admin, json={**rule, "stop": False, "threshold": 1}
     ).raise_for_status()
@@ -210,6 +216,55 @@ def test_alert_window_and_access_logs(portal, monkeypatch, request):
     assert portal.get("/api/notifications/count", headers=user).json()["unread"] == 2
     portal.put("/api/alerts", headers=admin, json={**rule, "enabled": False}).raise_for_status()
     assert portal.get(path, headers=call).status_code == 200
+
+
+def test_alert_windows_share_server_observation(portal, monkeypatch):
+    """長さが異なる2件を1つのサーバー時点で読み、UTC境界の直前と直後を区別する。"""
+    from datetime import UTC, datetime
+    from unittest.mock import Mock
+
+    from app.apis.organization import alerts
+
+    owner, user = (headers(portal, role) for role in ("provider", "consumer"))
+    first, _, short = approved(portal, owner, user)
+    second, _, long = approved(portal, owner, user, slug="second-window-stock")
+    token = invocation_headers(portal, user)
+    monkeypatch.setattr(alerts, "time", lambda: 599.75)
+    for asset, path, minutes in ((first, short, 1), (second, long, 5)):
+        portal.put(
+            "/api/alerts",
+            headers=owner,
+            json={
+                "asset_id": asset,
+                "project": "finance",
+                "environment": "sandbox",
+                "threshold": 1,
+                "minutes": minutes,
+                "stop": True,
+            },
+        ).raise_for_status()
+        assert portal.get(path, headers=token).status_code == 200
+
+    def snapshot():
+        rows = portal.get("/api/alerts", headers=owner).raise_for_status().json()
+        return {
+            row["asset_id"]: (row["calls"], datetime.fromisoformat(row["window_ends_at_utc"]))
+            for row in rows
+        }
+
+    near_boundary = Mock(side_effect=[599.75, 600])
+    monkeypatch.setattr(alerts, "time", near_boundary)
+    assert snapshot() == {
+        first: (1, datetime(1970, 1, 1, 0, 10, tzinfo=UTC)),
+        second: (1, datetime(1970, 1, 1, 0, 10, tzinfo=UTC)),
+    }, "[alert-single-utc-window]"
+    assert near_boundary.call_count == 1
+    monkeypatch.setattr(alerts, "time", lambda: 600)
+    assert snapshot() == {
+        first: (0, datetime(1970, 1, 1, 0, 11, tzinfo=UTC)),
+        second: (0, datetime(1970, 1, 1, 0, 15, tzinfo=UTC)),
+    }
+    assert portal.get(short, headers=token).status_code == 200
 
 
 def test_log_download_pages(portal):

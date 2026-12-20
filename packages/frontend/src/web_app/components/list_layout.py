@@ -31,6 +31,7 @@ def result_table(
     body_id: str | None = None,
     comparison: bool = False,
     credential_cards: bool = False,
+    stacked_rows: str = "",
     sort_first: tuple[bool, Callable[[Any], None]] | None = None,
 ) -> Iterator[None]:
     """一覧の見出しと表を描画し、比較表ではスクロールの案内を添える。"""
@@ -38,6 +39,9 @@ def result_table(
     attrs = {}
     if credential_cards:
         classes += " credential-directory"
+    if stacked_rows:
+        classes += " " + stacked_rows
+    card_roles = bool(credential_cards or stacked_rows)
     if comparison:
         classes += " catalog-comparison"
         attrs["aria_describedby"] = "catalog-comparison-help"
@@ -48,10 +52,10 @@ def result_table(
                 id="catalog-comparison-help",
                 hidden=True,
             )
-        with t.table(aria_label=label, **({"role": "table"} if credential_cards else {})):
-            group_role = {"role": "rowgroup"} if credential_cards else {}
-            row_role = {"role": "row"} if credential_cards else {}
-            header_role = {"role": "columnheader"} if credential_cards else {}
+        with t.table(aria_label=label, **({"role": "table"} if card_roles else {})):
+            group_role = {"role": "rowgroup"} if card_roles else {}
+            row_role = {"role": "row"} if card_roles else {}
+            header_role = {"role": "columnheader"} if card_roles else {}
             with t.thead(**group_role), t.tr(**row_role):
                 for index, heading in enumerate(headings):
                     if index == 0 and sort_first:

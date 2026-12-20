@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from time import monotonic
+from typing import Literal, get_args
 
 import httpx
 import yaml
@@ -10,6 +11,8 @@ from app.core.spec_yaml import load_spec
 from fastapi import HTTPException
 from tsugite_logging import write_event
 from tsugite_logging.record import INVOKE_ROUTE, log_record
+
+UsageLimitKind = Literal["project_period_limit", "product_environment_shared_limit"]
 
 
 def diagnostic_url(url):
@@ -77,7 +80,16 @@ class InvocationTimer:
         }
 
 
-def invocation_details(source, screen, status, *, started_at=None, responded_at=None, **fields):
+def invocation_details(
+    source,
+    screen,
+    status,
+    *,
+    started_at=None,
+    responded_at=None,
+    limit_kind: UsageLimitKind | None = None,
+    **fields,
+):
     record = log_record(
         "invoke.authorization" if source == "authorizer" else "http.access",
         source=source,
@@ -90,16 +102,37 @@ def invocation_details(source, screen, status, *, started_at=None, responded_at=
     }
     if started_at is not None and responded_at is not None:
         data.update(started_at=started_at.isoformat(), responded_at=responded_at.isoformat())
+    if limit_kind is not None:
+        data["limit_kind"] = limit_kind
     return json.dumps(data, ensure_ascii=False)
 
 
-def exported_invocation(row, data):
+def exported_invocation(row, data, *, personal_detail: bool = False):
+    """内部の制限種別は本人詳細だけで使い、通常の出力には渡さない。"""
     record = log_record(
         "http.access", source="api", route=INVOKE_ROUTE, actor_id=row.actor, status=row.status
     )
     if row.diagnostics:
-        record.update(json.loads(row.diagnostics))
+        diagnostics = json.loads(row.diagnostics)
+        kind = diagnostics.pop("limit_kind", None)
+        record.update(diagnostics)
+        if personal_detail and row.status == 429 and kind in get_args(UsageLimitKind):
+            record["reason"] = kind
     return {**record, **data}
+
+
+class UsageLimitExceeded(HTTPException):
+    """判明している利用上限の種類だけを既存のアクセスログへ渡す。"""
+
+    def __init__(
+        self,
+        kind: UsageLimitKind,
+        detail: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ):
+        super().__init__(429, detail, headers)
+        self.kind = kind
 
 
 class OperationalRepair(HTTPException):

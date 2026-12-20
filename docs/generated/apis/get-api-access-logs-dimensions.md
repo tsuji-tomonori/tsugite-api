@@ -6,7 +6,7 @@ GET `/api/access-logs/dimensions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:194](../../../packages/backend/src/app/apis/consumer/access_logs.py#L194)
+共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:197](../../../packages/backend/src/app/apis/consumer/access_logs.py#L197)
 
 ## 入力
 
@@ -86,7 +86,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:195](../../../packages/backend/src/app/apis/consumer/access_logs.py#L195) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:198](../../../packages/backend/src/app/apis/consumer/access_logs.py#L198) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:47](../../../packages/backend/src/app/core/log_queries.py#L47) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:326](../../../packages/backend/src/app/apis/organization/directory.py#L326) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |

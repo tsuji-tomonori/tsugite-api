@@ -740,7 +740,11 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             ) == [200, 200, 429]
             trace = denied.get_by_role("link").inner_text()
             denied.click()
-            expect(user.get_by_role("table", name="呼び出しの詳細")).to_contain_text("http_429")
+            detail = user.get_by_role("table", name="呼び出しの詳細")
+            expect(detail).to_contain_text("project_period_limit")
+            expect(detail.get_by_role("row").filter(has_text="制限の種類")).to_contain_text(
+                "プロジェクト別の期間上限"
+            )
             navigate(user, "業務操作履歴")
             user.locator("summary").filter(has_text="検索条件").click()
             guide_page(user.locator("#audit-action"), "audit-1")

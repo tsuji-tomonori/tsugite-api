@@ -1,0 +1,35 @@
+/* アラートの項目とUTCの時刻は、狭い画面で横に移動せず同じ行で読む。 */
+.alert-rule-label { display: none; }
+
+@media (max-width: 680px) {
+  .resource-table.result-table.alert-rule-cards { position: relative; }
+  .resource-table.result-table.alert-rule-cards table { display: block; min-width: 0; }
+  .alert-rule-cards thead {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    block-size: 1px;
+    inline-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .alert-rule-cards tbody { display: block; }
+  .alert-rule-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block-end: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .alert-rule-cards tbody th,
+  .alert-rule-cards .alert-rule-period,
+  .alert-rule-cards .alert-rule-action { grid-column: 1 / -1; }
+  .alert-rule-cards tbody th, .alert-rule-cards td { padding: var(--action-gap); }
+  .alert-rule-cards td:last-child, .alert-rule-cards tbody tr:last-child { border-block-end: 0; }
+  .alert-rule-cards .alert-rule-label {
+    display: block;
+    color: var(--secondary);
+    font-size: .875rem;
+    font-weight: 600;
+  }
+}

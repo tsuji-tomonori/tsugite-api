@@ -751,14 +751,14 @@
 
 - メニュー　アラート
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L41)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alerts.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L57)
 - 初期読込　[設定可能な対象と現在のルールを読み込む。](../../packages/frontend/src/web_app/pages/organization/alerts.py#L13)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `応答 apis.activity.alerts()` [代入](../../packages/frontend/src/web_app/pages/organization/alerts.py#L16) | `rules` | [components.alerts.alerts_view](../../packages/frontend/src/web_app/components/alerts.py#L56) |
+| `応答 apis.activity.alerts()` [代入](../../packages/frontend/src/web_app/pages/organization/alerts.py#L16) | `rules` | [components.alerts.alerts_view](../../packages/frontend/src/web_app/components/alerts.py#L77)<br>[components.alerts.rule_cell](../../packages/frontend/src/web_app/components/alerts.py#L98)<br>[components.alerts.rule_window](../../packages/frontend/src/web_app/components/alerts.py#L45) |
 | `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 表示先未特定 |
 
 **関連する操作例**
@@ -773,7 +773,7 @@
 
 - 親画面　`#/alerts`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alert_create.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L65)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/alert_create.py) · [描画](../../packages/frontend/src/web_app/components/alerts.py#L101)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
 **入力・API応答から表示まで**
@@ -1458,6 +1458,7 @@
 | REQ-042/AC-03 | `/guide-reference/publish.html#REQ-042-AC-03`（条件別の試験） | [`test_definition_examples_keep_saved_yaml`](../../tests/e2e/browser/test_product_publication.py) |
 | REQ-043/AC-01 | `/guide-reference/alerts.html#REQ-043-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_alert_threshold_recovery`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-043/AC-02 | `/guide-reference/publish.html#REQ-043-AC-02`（条件別の試験） | [`test_provider_changes_traffic_limits`](../../tests/e2e/browser/test_traffic_limits.py) |
+| REQ-043/AC-03 | `/guide-reference/alerts.html#REQ-043-AC-03`（条件別の試験） | [`test_alert_period_and_history_reason`](../../tests/e2e/browser/test_traffic_limits.py) |
 | REQ-044/AC-01 | `/guide-reference/visibility.html#REQ-044-AC-01`（条件別の試験） | [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py) |
 | REQ-045/AC-01 | `/guide-reference/rotate.html#REQ-045-AC-01`（条件別の試験） | [`test_managed_grant_revocation_confirmation`](../../tests/e2e/browser/test_managed_grant_revocation.py)、[`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-046/AC-01 | `/guide-reference/review.html#REQ-046-AC-01`（条件別の試験） | [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_provider_previews_unsaved_review`](../../tests/e2e/browser/test_review_flow.py) |

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from actions.alerts import save_alert
 from actions.management_targets import target_options
@@ -38,6 +40,20 @@ def rule_form(targets: Sequence[tuple[str, str]]) -> None:
     btn("ルールを保存", save_alert, intent="execute")
 
 
+def rule_window(rule: dict[str, Any]) -> None:
+    """サーバーが評価した区間と、その個別上限だけの解除予定を表示する。"""
+    t.div(f"{rule['minutes']}分")
+    if not (stamp := rule.get("window_ends_at_utc")):
+        return
+    end = datetime.fromisoformat(stamp).astimezone(UTC)
+    start = end - timedelta(minutes=rule["minutes"])
+    pattern = "%Y-%m-%d %H:%M:%S UTC"
+    boundary = end.strftime(pattern)
+    t.div(f"{start.strftime(pattern)} ～ {boundary}")
+    if rule["enabled"] and rule["stop"] and rule["calls"] >= rule["threshold"]:
+        t.div(f"この個別上限による解除予定：{boundary}")
+
+
 def alerts_view() -> None:
     """設定済みルールと編集欄を表示する。"""
     targets = target_options()
@@ -47,19 +63,39 @@ def alerts_view() -> None:
     if not ctx["rules"]:
         t.p("設定済みのルールはありません。", classes="empty")
         return
+    t.p(
+        "表示は取得時点のUTC集計期間です。個別上限が解除されても、"
+        "商品・環境の共有送信枠など他の制限は残ります。最新の状態は画面を再読み込みして確認してください。"
+    )
     with result_table(
         "設定済みのルール",
-        ("API", "プロジェクト", "環境", "集計期間", "しきい値", "現在の件数", "到達時の動作"),
+        ("API", "プロジェクト", "環境", "UTC集計期間", "しきい値", "取得時の件数", "到達時の動作"),
+        stacked_rows="alert-rule-cards",
     ):
         for r in ctx["rules"]:
-            with t.tr():
-                t.th(r["name"], scope="row")
-                t.td(r["project"])
-                t.td(LABEL[r["environment"]])
-                t.td(f"{r['minutes']}分")
-                t.td(f"{r['threshold']}件")
-                t.td(f"{r['calls']}件")
-                t.td("無効" if not r["enabled"] else "通知と停止" if r["stop"] else "通知")
+            with t.tr(role="row"):
+                t.th(r["name"], scope="row", role="rowheader")
+                rule_cell("プロジェクト", r["project"])
+                rule_cell("環境", LABEL[r["environment"]])
+                with t.td(role="cell", classes="alert-rule-period"):
+                    rule_label("UTC集計期間")
+                    rule_window(r)
+                rule_cell("しきい値", f"{r['threshold']}件")
+                rule_cell("取得時の件数", f"{r['calls']}件")
+                action = "無効" if not r["enabled"] else "通知と停止" if r["stop"] else "通知"
+                rule_cell("到達時の動作", action, classes="alert-rule-action")
+
+
+def rule_label(label: str) -> None:
+    """狭幅の表示ラベルは表の列見出しと重複して読み上げない。"""
+    t.span(label, classes="alert-rule-label", aria_hidden="true")
+
+
+def rule_cell(label: str, text: str, *, classes: str = "") -> None:
+    """表の値の手前に、狭幅で表示する対応ラベルを置く。"""
+    with t.td(role="cell", classes=classes):
+        rule_label(label)
+        t.span(text)
 
 
 def alert_create() -> None:
