@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "manual-e2e",
+        "運営あての問い合わせで先に確定した回答を表示したことを案内しない",
+        "packages/frontend/src/web_app/actions/inquiries.py",
+        'ctx.update(message="すでに回答済みです。先に確定した回答を表示しました。", error=True)',
+        'ctx.update(message="すでに回答済みです。", error=True)',
+        "tests/e2e/browser/test_inquiry_retry.py::test_operations_inquiry_list_resolves_conflict[mobile-dark]",
+        "inquiry-list-conflict-refreshed",
+    ),
+    Mutation(
         "quota-evidence",
         "通知するだけのルールにも停止の解除予定を表示する",
         "packages/frontend/src/web_app/components/alerts.py",

@@ -1,9 +1,10 @@
 """問い合わせへの回答が、応答の途切れた後も同じ受付番号に一度だけ確定することを調べる。"""
 
 import re
+from typing import Any
 
 import pytest
-from playwright.sync_api import Route, expect
+from playwright.sync_api import Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
@@ -207,3 +208,145 @@ def test_retry_inquiry_submission(
     expect(rows).to_have_count(1)
     expect(rows.get_by_role("rowheader", name=key, exact=True)).to_be_visible()
     capture(page, "submission-retried", "再送前と同じ受付番号で履歴が一件だけ残る")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("狭幅・明色の運営あて一覧")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅・暗色の運営あて一覧")
+        ),
+        pytest.param(
+            1440, "light", id="wide-light", marks=pytest.mark.case_detail("通常幅・明色の運営あて一覧")
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("通常幅・暗色の運営あて一覧")
+        ),
+    ],
+)
+def test_operations_inquiry_list_resolves_conflict(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """運営あて一覧で未回答を選ぶと、二重クリックを抑え、競合後に先に確定した回答を表示する。"""
+    from tests.recovery.test_inquiries import second_admin, submit_question
+
+    api, first, capture = portal_session
+    owner, asker = (headers(api, actor) for actor in ("admin", "consumer"))
+    peer_email = second_admin(api, owner)
+    key, other_key = (submit_question(api, asker, number) for number in (11, 12))
+    answer, draft = "承認担当の一覧をご確認ください。", "運営への連絡をお試しください。"
+    endpoint = f"/api/inquiries/{key}/reply"
+    path = str(api.base_url).rstrip("/") + endpoint
+    browser = first.context.browser
+    assert browser is not None
+    viewport = {"width": width, "height": 844}
+    first.set_viewport_size(viewport)
+    open_portal(api, first, "管理者")
+
+    def audits() -> list[dict[str, Any]]:
+        return (
+            api.get("/api/audit", headers=owner, params={"action": "inquiry.reply"})
+            .raise_for_status()
+            .json()
+        )
+
+    def sent(req: Request) -> bool:
+        return req.url == path and req.method == "PUT"
+
+    with browser.new_context(viewport=viewport, timezone_id="Asia/Tokyo") as session:
+        peer = session.new_page()
+        peer.goto(str(api.base_url))
+        peer.get_by_text("追加したユーザーでログイン").click()
+        peer.get_by_label("登録メールアドレス").fill(peer_email)
+        with peer.expect_response("**/api/me") as peer_login:
+            peer.get_by_role("button", name="このユーザーでログイン").click()
+        identity = peer_login.value.json()
+        assert identity["admin"] and identity["subject"] != "admin"
+        for tab in (first, peer):
+            tab.get_by_label("表示モード").select_option(mode)
+            expect(tab.locator("html")).to_have_attribute("data-mode", mode)
+            navigate(tab, "問い合わせ")
+            tab.get_by_label("問い合わせの表示対象").select_option("incoming")
+            expect(tab.get_by_role("table", name="運営への問い合わせ")).to_be_visible()
+
+        row, stale = (tab.get_by_role("row").filter(has_text=key) for tab in (first, peer))
+        for selected in (row, stale):
+            expect(selected.get_by_role("rowheader", name=key, exact=True)).to_be_visible()
+            expect(
+                selected.get_by_text("未回答", exact=True), "[inquiry-list-unanswered]"
+            ).to_be_visible()
+            selected.get_by_text("回答する", exact=True).click()
+        capture(first, "inquiry-list-pending", "運営一覧で未回答の受付番号と回答欄を表示")
+        row.get_by_role("textbox", name="回答", exact=True).fill(answer)
+        losing = stale.get_by_role("textbox", name="回答", exact=True)
+        losing.fill(draft)
+        send = row.get_by_role("button", name="回答を送信", exact=True)
+        other_send = stale.get_by_role("button", name="回答を送信", exact=True)
+
+        generic = "同時に更新されました。状態を再確認してください"
+        peer.route(path, lambda route: route.fulfill(status=409, json={"detail": generic}), times=1)
+        with peer.expect_response(lambda response: sent(response.request)) as unconfirmed:
+            other_send.click()
+        assert unconfirmed.value.status == 409
+        expect(stale.get_by_role("alert")).to_have_text(generic)
+        expect(losing).to_have_value(draft)
+        expect(other_send).to_be_enabled()
+        assert not audits()
+
+        held: list[Route] = []
+        sent_first: list[Request] = []
+        first.on("request", lambda req: sent_first.append(req) if sent(req) else None)
+
+        def hold_reply(route: Route) -> None:
+            held.append(route)
+
+        first.route(path, hold_reply, times=1)
+        with first.expect_response(lambda response: sent(response.request)) as committed:
+            with first.expect_request(sent):
+                send.click()
+            try:
+                expect(send).to_have_attribute("aria-busy", "true")
+                expect(send).to_be_disabled()
+                bounds = send.bounding_box()
+                assert bounds is not None and len(held) == 1
+                first.mouse.dblclick(
+                    bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
+                )
+                assert len(sent_first) == 1 and not audits()
+                capture(
+                    first, "inquiry-list-busy", "同じボタンの二重クリックを受け付けない回答送信中の状態"
+                )
+            finally:
+                if held:
+                    held[0].continue_()
+        assert committed.value.status == 200
+        receipt = committed.value.json()
+        assert (receipt["inquiry_id"], receipt["answer"]) == (key, answer)
+        expect(row.get_by_text("利用者確認待ち", exact=True)).to_be_visible()
+        expect(row.get_by_text(answer, exact=True)).to_be_visible()
+        expect(stale.get_by_text("未回答", exact=True)).to_be_visible()
+        expect(losing).to_have_value(draft)
+
+        with peer.expect_response(lambda response: sent(response.request)) as conflict:
+            other_send.click()
+        assert conflict.value.status == 409
+        expect(
+            peer.get_by_text("すでに回答済みです。先に確定した回答を表示しました。", exact=True),
+            "[inquiry-list-conflict-refreshed]",
+        ).to_be_visible()
+        expect(stale.get_by_text(answer, exact=True)).to_be_visible()
+        expect(stale.get_by_text("利用者確認待ち", exact=True)).to_be_visible()
+        expect(losing).to_have_count(0)
+        expect(peer.get_by_role("row").filter(has_text=other_key).get_by_text("未回答")).to_be_visible()
+        assert len(sent_first) == 1
+        assert [(event["actor"], event["detail"]) for event in audits()] == [("admin", key)]
+        recorded = api.get("/api/inquiries", headers=asker).raise_for_status().json()
+        expected = next(item for item in recorded if item["inquiry_id"] == key)
+        assert expected["answer"] == answer and expected["answered_at"] == receipt["answered_at"]
+        assert all(
+            tab.evaluate("document.documentElement.scrollWidth === innerWidth") for tab in (first, peer)
+        )
+        capture(peer, "inquiry-list-conflict", "同じ受付番号に先に確定した回答だけを表示")

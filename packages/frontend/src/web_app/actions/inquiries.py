@@ -31,8 +31,22 @@ async def reply_inquiry(key: str) -> None:
     answer = value("reply-" + key)
     if len(answer) < 2:
         raise client.InputError("回答を入力してください")
-    await messages_api.reply(key, {"answer": answer})
-    await load()
+    try:
+        await messages_api.reply(key, {"answer": answer})
+    except client.ResponseError as error:
+        if error.status != 409:
+            raise
+        try:
+            await load()
+        except client.ResponseError:
+            raise error from None
+        if not any(
+            row["inquiry_id"] == key and row["answer"] is not None for row in ctx.get("inquiries", ())
+        ):
+            raise
+        ctx.update(message="すでに回答済みです。先に確定した回答を表示しました。", error=True)
+    else:
+        await load()
 
 
 async def load_inquiries(_page: str) -> None:

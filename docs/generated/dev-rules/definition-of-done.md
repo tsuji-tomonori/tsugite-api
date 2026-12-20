@@ -1328,7 +1328,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（214項目）
+### ブラウザーE2E（215項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1392,9 +1392,10 @@
 | 旧応答より先に画面を出し、新しい商品・手順各4件と操作を旧応答の後も保つ。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_header_keeps_latest_suggestions](../../../tests/e2e/browser/test_header_search_race.py#L43) |
 | 管理者が二つの入口から同じ公開審査段階を選べ、別の申請と取り違えない。 | 狭幅の明色で、二つの入口が同じ審査を示す。<br>狭幅の暗色で、二つの入口が同じ審査を示す。<br>通常幅の明色で、二つの入口が同じ審査を示す。<br>通常幅の暗色で、二つの入口が同じ審査を示す。 | [test_inbox_and_board_show_same_publication_review](../../../tests/e2e/browser/test_inbox_board_identity.py#L57) |
 | 自分の一覧から同じ受付番号の回答をキー操作で開いて完了でき、他の利用者には表示しない。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_own_inquiry_receipt_status](../../../tests/e2e/browser/test_inquiry_receipt_status.py#L33) |
-| 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L22) |
-| 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L82) |
-| 受付後の応答に不備があっても本文を保持し、同じ番号で再送して履歴は一件に保つ。 | 通常幅・明色の新規問い合わせで受付番号が欠ける<br>狭幅・暗色の新規問い合わせで受付番号が欠ける<br>通常幅・暗色のチャット引き継ぎで受付後に応答が途切れる<br>狭幅・明色のチャット引き継ぎで受付後に応答が途切れる | [test_retry_inquiry_submission](../../../tests/e2e/browser/test_inquiry_retry.py#L155) |
+| 通信失敗後も本文を保持し、同じ受付番号へ再送すると回答と監査を一度だけ保存する。 | 最初の送信が届かない<br>保存後の応答だけを失う | [test_retry_inquiry_answer](../../../tests/e2e/browser/test_inquiry_retry.py#L23) |
+| 先に確定した回答を上書きできず、競合の後にボードで確定済みの本文を確認できる。 | — | [test_inquiry_conflict_refreshes_task](../../../tests/e2e/browser/test_inquiry_retry.py#L83) |
+| 受付後の応答に不備があっても本文を保持し、同じ番号で再送して履歴は一件に保つ。 | 通常幅・明色の新規問い合わせで受付番号が欠ける<br>狭幅・暗色の新規問い合わせで受付番号が欠ける<br>通常幅・暗色のチャット引き継ぎで受付後に応答が途切れる<br>狭幅・明色のチャット引き継ぎで受付後に応答が途切れる | [test_retry_inquiry_submission](../../../tests/e2e/browser/test_inquiry_retry.py#L156) |
+| 運営あて一覧で未回答を選ぶと、二重クリックを抑え、競合後に先に確定した回答を表示する。 | 狭幅・明色の運営あて一覧<br>狭幅・暗色の運営あて一覧<br>通常幅・明色の運営あて一覧<br>通常幅・暗色の運営あて一覧 | [test_operations_inquiry_list_resolves_conflict](../../../tests/e2e/browser/test_inquiry_retry.py#L230) |
 | 高さ572pxでは検索を隠さず、閉じた条件の結果表が画面高の70%以上を占める。 | 切替が始まる1250px幅<br>1366px幅の低いウィンドウ | [test_inventory_table_visible_in_short_desktop](../../../tests/e2e/browser/test_inventory_short_desktop.py#L25) |
 | メールの形式不備で名簿を変えず、入力を保って訂正した一件のプロフィールを確認する。 | 狭幅・明色で訂正する。<br>狭幅・暗色で訂正する。<br>通常幅・明色で訂正する。<br>通常幅・暗色で訂正する。 | [test_invalid_invitation_email_can_be_corrected](../../../tests/e2e/browser/test_invitation_format_correction.py#L33) |
 | プロジェクト詳細の現在地を保ち、狭幅・広幅の左ナビだけから組織・管理の末尾へ移動する。 | — | [test_project_header_scroll](../../../tests/e2e/browser/test_layout.py#L101) |
