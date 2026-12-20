@@ -1544,7 +1544,7 @@
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
 | 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L143) |
 
-### 開発ツール（335項目）
+### 開発ツール（337項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1769,6 +1769,8 @@
 | 手動起動の既定値とOIDC前の入力検査を照合する。 | — | [test_recovery_drill_workflow_only_runs_manually](../../../packages/tools/tests/test_recovery_drill.py#L152) |
 | 演習の対象・復旧点・残予算・ロールの誤りと切替の未反映を識別する。 | — | [test_recovery_drill_rejects_untrusted_inputs_and_rollbacks](../../../packages/tools/tests/test_recovery_drill.py#L171) |
 | 復元中は同じジョブを監視し、失敗・時間切れ・元クラスター上書きを完了扱いしない。 | — | [test_restore_distinguishes_failure_timeout_and_original_cluster](../../../packages/tools/tests/test_recovery_drill.py#L211) |
+| バイナリとテキストの断片を順番に保存してから完成版にする。 | — | [test_pdf_receives_bounded_chunks](../../../packages/tools/tests/test_report_pdf.py#L10) |
+| 読取途中で失敗した場合は一時ファイルだけを消し、失敗を返す。 | — | [test_pdf_stream_failure_preserves_previous_file](../../../packages/tools/tests/test_report_pdf.py#L34) |
 | PRの行カバレッジを対象ブランチの最低値と許容低下幅の両方で判定する。 | 下限と低下幅がともに境界なら合格する<br>低下がなくても最低行カバレッジ未満なら失敗する<br>下限を満たしていても低下幅を超えたら失敗する<br>低下幅の判定を無効にしたルールでは下限だけを使う<br>改善した計測は低下幅の判定に合格する | [test_branch_gate](../../../packages/tools/tests/test_required_ci_coverage.py#L77) |
 | 複数のルールから厳しい下限と有効な低下幅を選び、行数から正確な割合を得る。 | — | [test_combined_branch_rules_and_exact_measurement](../../../packages/tools/tests/test_required_ci_coverage.py#L94) |
 | 保存済みの合算結果を再利用し、取得できない場合だけ比較元コミットを計測する。 | — | [test_baseline_prefers_saved_aggregate_and_measures_missing](../../../packages/tools/tests/test_required_ci_coverage.py#L105) |
