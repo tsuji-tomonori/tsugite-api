@@ -904,7 +904,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（365項目）
+### フロントエンド（368項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -946,6 +946,9 @@
 | 停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。 | — | [test_published_api_reference_distinguishes_example_and_suspension](../../../packages/frontend/tests/test_components.py#L545) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 先の所属の通信が後着しても、選択先やログインした別人の画面を置き換えない。 | — | [test_project_dashboard_ignores_older_person_and_project](../../../packages/frontend/tests/test_dashboard_project_state.py#L12) |
+| UTC集計から調査先を示し、申請件数と同じ所属にある本人ログを別に表示する。 | 最多エラーが同数なら後の時間帯を選ぶ。<br>エラーがないとき最長応答が同じなら後の時間帯を選ぶ。 | [test_project_dashboard_summary_and_recommendation](../../../packages/frontend/tests/test_dashboard_project_view.py#L43) |
+| 取得に失敗した部分と正常に空の部分を区別し、別の情報は利用できる。 | 取得失敗をゼロ件と表示しない。<br>ゼロ件の時間帯を案内から外す。<br>空の履歴に棒の操作を出さない。 | [test_project_dashboard_distinguishes_absence_from_failure](../../../packages/frontend/tests/test_dashboard_project_view.py#L142) |
+| 所属の取得に失敗しても再試行でき、再表示は本人の同じUTC期間に限る。 | — | [test_project_dashboard_recovers_independent_sources](../../../packages/frontend/tests/test_dashboard_project_view.py#L176) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L63) |
 | 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |
@@ -1318,7 +1321,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（208項目）
+### ブラウザーE2E（209項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1368,6 +1371,7 @@
 | 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L230) |
 | 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L237) |
 | 二つの所属に独立したUTC集計を表示し、集計失敗でも選んだ所属の申請と本人ログを保つ。 | 狭幅・明色で所属を切り替える。<br>狭幅・暗色で所属を切り替える。<br>通常幅・明色で所属を切り替える。<br>通常幅・暗色で所属を切り替える。 | [test_dashboard_project_scope](../../../tests/e2e/browser/test_dashboard_project_scope.py#L117) |
+| 所属先のUTC集計で示した時間帯だけを、同じ所属の本人ログで調べられる。 | 狭幅・暗色で同値の最多エラーから直近の枠を選ぶ。<br>通常幅・明色でエラー0件なら同値の最長応答の直近を選ぶ。 | [test_dashboard_project_investigation](../../../tests/e2e/browser/test_dashboard_project_scope.py#L299) |
 | メトリクスだけ失敗しても、直近の本人呼び出しから選んだIDで問い合わせを開ける。 | 幅390pxの明色で本人ログの詳細を開く。<br>幅390pxの暗色で本人ログの詳細を開く。<br>広幅の明色で本人ログの詳細を開く。<br>広幅の暗色で本人ログの詳細を開く。 | [test_dashboard_recent_opens_same_request](../../../tests/e2e/browser/test_dashboard_recent_request.py#L44) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L141) |
@@ -1556,9 +1560,9 @@
 | AWS CLI の照会結果を読み取り、グループ追加で応答が空でも成功する。 | — | [test_cli_returns_json_and_handles_empty_responses](../../../packages/tools/tests/test_bootstrap_admin.py#L126) |
 | AWS CLI が失敗したときは操作名を示し、引数の招待先を例外に含めない。 | — | [test_cli_error_hides_invitation_address](../../../packages/tools/tests/test_bootstrap_admin.py#L139) |
 | 全要件の関係者・目的・成功条件をレビュー対象にし、運用判断待ちを分ける。 | — | [test_business_purpose_scope_covers_all_requirements_and_conditions](../../../packages/tools/tests/test_business_traceability.py#L31) |
-| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L88) |
-| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L126) |
-| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L147) |
+| 無関係・欠測・対象外・運用判断待ちを成功した業務目的として集計しない。 | — | [test_trace_rejects_unrelated_missing_and_pending_evidence](../../../packages/tools/tests/test_business_traceability.py#L95) |
+| 正例と改善対象で、関係者・目的・検証範囲・観測結果を同じ形式で示す。 | — | [test_improved_requirements_keep_actor_purpose_scope_and_observation](../../../packages/tools/tests/test_business_traceability.py#L133) |
+| 同じコミットの全要件追跡表を要件別証跡と一緒に公開する。 | — | [test_business_traceability_is_published_with_requirement_evidence](../../../packages/tools/tests/test_business_traceability.py#L154) |
 | 収集順が変わっても重複や漏れなく分割し、同じファイルの条件を同じ組に置く。 | — | [test_partition_is_complete_stable_and_keeps_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L41) |
 | 各組が全収集結果と選択結果を保存し、担当外のテストを実行しない。 | — | [test_collection_records_all_nodes_and_runs_only_its_shard](../../../packages/tools/tests/test_ci_browser_shards.py#L49) |
 | 両組のJUnit・実行分岐・画面証跡を再実行せずに既存形式へ合算する。 | — | [test_merge_preserves_all_nodes_arcs_and_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L63) |

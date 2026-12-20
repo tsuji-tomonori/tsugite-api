@@ -19,6 +19,7 @@ from runtime.portal_ui import ctx, role_title
 
 from components.activity_filters import graph
 from components.controls import btn, field
+from components.metrics import investigation_link
 
 
 def recent_calls(logs: list[dict[str, Any]] | None) -> None:
@@ -65,18 +66,29 @@ def project_dashboard(state: ProjectDashboard) -> None:
         if state.metrics is None:
             t.p("メトリクスを取得できませんでした。")
         else:
+            points = state.metrics["points"]
+            minutes = state.metrics["minutes"]
+            recorded = [point for point in points if point["calls"]]
+            calls = sum(point["calls"] for point in recorded)
+            errors = sum(point["errors"] for point in recorded)
+            denied = sum(point["denied"] for point in recorded)
+            maximum = f"{max(point['max_ms'] for point in recorded):,} ms" if recorded else "—"
             with t.div(classes="stat-grid"):
-                for label, key in (("直近24時間の呼び出し", "calls"), ("直近24時間のエラー", "errors")):
+                for label, value in (
+                    ("直近24時間の呼び出し", str(calls)),
+                    ("直近24時間のエラー", str(errors)),
+                    ("直近24時間の拒否（401・403・429）", str(denied)),
+                    ("直近24時間の最大応答時間", maximum),
+                ):
                     with t.article(classes="stat"):
                         t.span(label)
-                        t.strong(str(sum(point[key] for point in state.metrics["points"])))
-            graph(
-                state.metrics["points"],
-                "calls",
-                state.metrics["minutes"],
-                state.period,
-                project=state.project,
-            )
+                        t.strong(value)
+            if recorded:
+                investigation_link(recorded, errors, minutes, state.period, project=state.project)
+            else:
+                t.p("直近24時間に呼び出しはありません。別の所属プロジェクトを選べます。")
+            if points:
+                graph(points, "calls", minutes, state.period, project=state.project)
         t.h3("利用申請の審査状況")
         t.p(
             "本人の個人申請と、所属先全員向けの共有申請を集計します。件数は現在の利用可否を示しません。",

@@ -1529,6 +1529,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-20 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、所属プロジェクトの調査時間帯を扱う REQ-028 AC-05 とその実画面の検証先を加え、98要件・275受入条件を照合する。
+
 - 2026-12-18 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、提供一覧へ戻る追加検証が対応表に含まれることを照合する。
 
 - 2026-12-17 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、ブラウザーの所要時間を表示する REQ-009 AC-07 を含め、98要件・274受入条件を照合する。
@@ -2268,6 +2270,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-028 AC-05 の画面表示を実装適合性に分類し、有限モデル91条件と実装適合性184条件を照合する。
 
 - 2026-12-18 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、提供一覧に戻る追加検証を同じ実行可能な契約として照合する。
 
@@ -5116,8 +5120,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_dashboard_recent_opens_same_request",
                             "test_dashboard_project_scope",
                             "test_project_dashboard_ignores_older_person_and_project",
+                            "test_project_dashboard_summary_and_recommendation",
+                            "test_project_dashboard_distinguishes_absence_from_failure",
+                            "test_project_dashboard_recovers_independent_sources",
                         ),
-                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示する。承認済みの利用申請と呼び出し可否を区別し、集計失敗でも選択先の利用申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。""",
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示する。承認済みの利用申請と呼び出し可否を区別し、集計失敗でも選択先の利用申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。UTC集計と本人ログを別に描画し、取得失敗・正常な0件・候補なしを見分け、所属・申請・本人ログを再取得できることを単体でも照合する。""",
                     ),
                 ),
             ),
@@ -5153,11 +5160,23 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""利用者が「利用状況」で所属プロジェクトを選んだときも、AC-04と同じ順序で調査する時間帯を示す。案内の集計値はプロジェクト全体、移動先は同じプロジェクトの同じUTC区間に含まれる本人ログに限る。正常に集計できた呼び出しゼロと集計失敗を区別し、どちらにも調査先を表示しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        ("test_dashboard_project_investigation",),
+                        r"""表示のみ：最多呼び出し・最多エラー・最長応答を別の時間帯に置き、エラーがあれば最多エラー、なければ最長応答、同値なら直近を選ぶことを実画面で確認する。移動先の同じプロジェクト・UTC区間と本人ログのIDを照合し、正常な呼び出しゼロと合成した集計失敗を区別する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 - 受入テスト `tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area` / `metrics-keyboard-bucket.png` / `metrics-keyboard-logs.png`
+- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_investigation` / `dashboard-project-investigation.png` / `dashboard-project-investigation-logs.png`　必須条件 `mobile-dark` `wide-light`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5174,6 +5193,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request` / `dashboard-recent-request.png` / `dashboard-recent-inquiry.png`
 - 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope` / `dashboard-project-finance.png` / `dashboard-project-metrics-failure.png` / `dashboard-project-recovered.png` / `dashboard-project-own-window.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_dashboard_project_state.py::test_project_dashboard_ignores_older_person_and_project`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_summary_and_recommendation`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_distinguishes_absence_from_failure`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_recovers_independent_sources`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5186,6 +5208,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 AC-02 規則変更なし：本人の所属先で集計・申請・ログを分けて表示し、候補なしと一時障害を区別して再取得できることを単体で照合する。
+
 - 2026-12-20 AC-02 規則変更なし：利用状況で有効な本人所属に切り替え、同じUTC期間の集計と本人の直近ログを区別する。集計だけ失敗しても選んだ所属の申請・契約と本人ログを表示する。既存の認可・集計規則は変えない。
 
 - 2026-12-20 AC-02 規則変更なし：所属先で絞った件数を審査状態として表示し、承認済みの利用申請を現時点の利用可否と区別する。通常の利用状況、利用権の状態・認可条件は変更しない。 並列取得の到着順ではなく、所属先とUTC範囲の組・件数で一致を照合し、時間帯選択時のログ通信を別に確認する。
@@ -5193,6 +5217,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-20 AC-02 規則変更なし：所属の絞り込みを任意とし、入力名と必須属性が付かないことを実画面で確認する。通常の利用状況に業務メニューを誤って表示した場合も、既存の再読み込み試験で検出する。
 
 - 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
+
+- 2026-12-20 AC-05 追加：所属プロジェクトで絞った利用状況に調査時間帯を案内し、集計と同じUTC区間の本人ログを開けるようにする。正常な呼び出しゼロと集計失敗を区別する。AC-04の優先順位と既存の閲覧権限は変更しない。
 
 - 2026-12-17 AC-04 規則変更なし：時間帯ボタンの幅とキーボードでの絞り込みを画面で検証する。
 
