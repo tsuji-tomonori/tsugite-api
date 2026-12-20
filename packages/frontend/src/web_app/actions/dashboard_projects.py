@@ -27,6 +27,7 @@ class ProjectDashboard:
     metrics: dict[str, Any] | None = None
     requests: list[dict[str, Any]] | None = None
     logs: list[dict[str, Any]] | None = None
+    entitlements: dict[str, Any] | None = None
 
 
 def can_filter_dashboard(user: dict[str, Any]) -> bool:
@@ -131,15 +132,16 @@ async def load_project_dashboard(page: str) -> bool:
     now = datetime.now(UTC)
     start, end = (now - timedelta(hours=24)).isoformat(), now.isoformat()
     params = {"project": project, "start": start, "end": end}
-    metrics, requests, logs = await asyncio.gather(
+    metrics, requests, logs, entitlements = await asyncio.gather(
         activity_api.metrics({**params, "minutes": 60}),
         access_api.requests(),
         activity_api.logs({**params, "scope": "personal", "limit": 4}),
+        activity_api.active_access_right_count(project),
         return_exceptions=True,
     )
     if not current():
         return True
-    for result in (metrics, requests, logs):
+    for result in (metrics, requests, logs, entitlements):
         if isinstance(result, ResponseError) and result.status == 401:
             raise result
     ctx["dashboard_project"] = ProjectDashboard(
@@ -150,5 +152,6 @@ async def load_project_dashboard(page: str) -> bool:
         metrics if isinstance(metrics, dict) else None,
         [row for row in requests if row["project"] == project] if isinstance(requests, list) else None,
         logs if isinstance(logs, list) else None,
+        entitlements if isinstance(entitlements, dict) else None,
     )
     return True

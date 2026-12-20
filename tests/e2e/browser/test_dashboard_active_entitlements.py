@@ -1,0 +1,122 @@
+"""選んだ所属の利用権と承認済み申請を実ブラウザーで区別する。"""
+
+import re
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from playwright.sync_api import expect
+
+from tests.e2e.browser.test_dashboard_project_scope import count_card, prepare_projects
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
+from tests.support.catalog import headers
+from tests.support.catalog_journey import navigate
+
+__all__ = ["portal_session"]
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅・明色で有効な利用権と承認を区別する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅・暗色で有効な利用権と承認を区別する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅・明色で有効な利用権と承認を区別する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅・暗色で有効な利用権と承認を区別する。"),
+        ),
+    ),
+)
+def test_dashboard_active_entitlements(
+    portal_session: PortalSession, tmp_path: Path, width: int, mode: str
+) -> None:
+    """現在有効な環境数を申請と区別し、所属切り替えと一時失敗後も本人の情報だけを表示する。"""
+    api, page, capture = portal_session
+    prepare_projects(api, tmp_path / "portal.db")
+    admin, reader = (headers(api, role) for role in ("admin", "consumer"))
+    requests = api.get("/api/requests", headers=reader).raise_for_status().json()
+    stopped_asset = next(
+        item["asset_id"]
+        for item in requests
+        if item["project"] == "finance" and item["status"] == "approved"
+    )
+    api.put(
+        f"/api/apis/{stopped_asset}/suspension", headers=admin, params={"suspended": True}
+    ).raise_for_status()
+
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "利用状況")
+    endpoint = "/api/dashboard/active-entitlements"
+    with page.expect_response(lambda item: urlsplit(item.url).path == endpoint) as loaded:
+        page.get_by_role("button", name="所属プロジェクトで絞る", exact=True).press("Enter")
+    assert parse_qs(urlsplit(loaded.value.url).query) == {"project": ["finance"]}
+    assert loaded.value.ok and set(loaded.value.json()) == {"active_count", "as_of"}
+    selector = page.get_by_label("利用プロジェクト", exact=True)
+    expect(selector).to_have_value("finance")
+    entitlement = count_card(page, "有効なAPI・環境")
+    approval = count_card(page, "承認済みの利用申請")
+    expect(entitlement, "[dashboard-entitlement-not-approval]").to_have_text("0")
+    expect(approval).to_have_text("1")
+    expect(
+        page.get_by_text(re.compile(r"^確認時刻：\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC$"))
+    ).to_be_visible()
+    capture(page, "dashboard-effective-zero", "一時停止した商品は承認済みでも有効な利用権0件")
+
+    page.route(
+        "**/api/metrics?**",
+        lambda route: route.fulfill(status=503, json={"detail": "合成の集計失敗"}),
+        times=1,
+    )
+    selector.select_option("dispatch")
+    choose = page.get_by_role("button", name="選んだプロジェクトを表示", exact=True)
+    with page.expect_request(lambda item: urlsplit(item.url).path == endpoint) as changed:
+        choose.press("Enter")
+    assert changed.value.method == "GET"
+    assert parse_qs(urlsplit(changed.value.url).query) == {"project": ["dispatch"]}
+    expect(page.get_by_text("メトリクスを取得できませんでした。", exact=True)).to_be_visible()
+    expect(approval).to_have_text("2")
+    expect(entitlement, "[dashboard-entitlement-scoped-value]").to_have_text("1")
+    expect(page.locator(".recent-call")).to_have_count(2)
+    capture(
+        page, "dashboard-effective-independent", "UTC利用統計が失敗しても同じ所属の承認と有効件数を保持"
+    )
+
+    page.route(
+        "**/api/dashboard/active-entitlements?**",
+        lambda route: route.fulfill(status=503, json={"detail": "合成の利用権取得失敗"}),
+        times=1,
+    )
+    choose.press("Enter")
+    expect(page.get_by_text("有効な利用権を取得できませんでした。", exact=True)).to_be_visible()
+    expect(entitlement).to_have_count(0)
+    expect(approval).to_have_text("2")
+    expect(count_card(page, "直近24時間の呼び出し")).to_have_text("3")
+    expect(page.locator(".recent-call")).to_have_count(2)
+    capture(page, "dashboard-effective-unavailable", "有効件数の取得失敗を0とは表示せず、他の情報は残す")
+
+    page.get_by_role("button", name="利用状況を再読み込み", exact=True).press("Enter")
+    expect(entitlement).to_have_text("1")
+    expect(approval).to_have_text("2")
+    expect(selector).to_have_value("dispatch")
+    expect(page.get_by_text("有効な利用権を取得できませんでした。", exact=True)).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

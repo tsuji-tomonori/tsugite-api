@@ -95,6 +95,7 @@ def test_project_dashboard_summary_and_recommendation(
                     "at": points[2]["at"],
                 }
             ],
+            {"active_count": 2, "as_of": PERIOD[1]},
         ),
     )
     _, dom = render(dashboard.dashboard_view)
@@ -109,7 +110,9 @@ def test_project_dashboard_summary_and_recommendation(
         "直近24時間の最大応答時間" + ("1,800 ms" if errors else "730 ms"),
         "承認待ち1",
         "承認済みの利用申請1",
+        "有効なAPI・環境2",
     ]
+    assert "確認時刻：2026-02-12 00:15:00 UTC" in content
     assert "件数は現在の利用可否を示しません。" in content
     assert "この時間帯の本人ログを開く" in content
     assert [link.getAttribute("href") for link in dom.getElementsByTagName("a")] == ["#/logs/own-23"]
@@ -157,6 +160,7 @@ def test_project_dashboard_distinguishes_absence_from_failure(
         metrics,
         [{"status": "pending"}] if unavailable else None,
         [] if unavailable else None,
+        {"active_count": 0, "as_of": PERIOD[1]} if unavailable else None,
     )
     monkeypatch.setitem(actions.ctx, "dashboard_project", state)
     _, dom = render(dashboard.dashboard_view)
@@ -169,6 +173,8 @@ def test_project_dashboard_distinguishes_absence_from_failure(
     assert ("直近24時間の呼び出しはありません。" in content) is unavailable
     assert ("最近の呼び出しを取得できませんでした。" in content) is not unavailable
     assert ("利用申請を取得できませんでした。" in content) is not unavailable
+    assert ("有効なAPI・環境0" in content) is unavailable
+    assert ("有効な利用権を取得できませんでした。" in content) is not unavailable
     bars = [b for b in dom.getElementsByTagName("button") if "time-bar" in b.getAttribute("class")]
     assert len(bars) == int(mode == "zero")
 
@@ -194,10 +200,12 @@ def test_project_dashboard_recovers_independent_sources(
         ]
     )
     logs = AsyncMock(side_effect=[error, []])
+    entitlements = AsyncMock(side_effect=[error, {"active_count": 0, "as_of": PERIOD[1]}])
     monkeypatch.setattr(actions.organization_api, "workspace", affiliation)
     monkeypatch.setattr(actions.activity_api, "metrics", metrics)
     monkeypatch.setattr(actions.access_api, "requests", requests)
     monkeypatch.setattr(actions.activity_api, "logs", logs)
+    monkeypatch.setattr(actions.activity_api, "active_access_right_count", entitlements)
     monkeypatch.setattr(actions, "load", AsyncMock())
     subject = actions.viewer()
 
@@ -216,11 +224,13 @@ def test_project_dashboard_recovers_independent_sources(
         await actions.load_project_dashboard("dashboard")
         partial = actions.current_project_dashboard()
         assert partial.metrics == {"points": [], "minutes": 60}
-        assert partial.requests is None and partial.logs is None
+        assert partial.requests is None and partial.logs is None and partial.entitlements is None
         await actions.load_project_dashboard("dashboard")
         recovered = actions.current_project_dashboard()
         assert recovered and recovered.options == OPTIONS and recovered.logs == []
         assert recovered.requests == [{"project": "finance", "status": "approved"}]
+        assert recovered.entitlements == {"active_count": 0, "as_of": PERIOD[1]}
+        assert [call.args for call in entitlements.await_args_list] == [("finance",), ("finance",)]
         start, end = recovered.period
         assert datetime.fromisoformat(end) - datetime.fromisoformat(start) == timedelta(hours=24)
         query = {"project": "finance", "start": start, "end": end}

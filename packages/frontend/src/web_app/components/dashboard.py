@@ -102,11 +102,26 @@ def project_dashboard(state: ProjectDashboard) -> None:
                     with t.article(classes="stat"):
                         t.span(label)
                         t.strong(str(sum(row["status"] == status for row in state.requests)))
+    with t.section(classes="box", aria_label="選択したプロジェクトの有効な利用権"):
+        t.h2("有効な利用権")
+        if state.entitlements is None:
+            t.p("有効な利用権を取得できませんでした。")
+        else:
+            with t.div(classes="stat-grid"), t.article(classes="stat"):
+                t.span("有効なAPI・環境")
+                t.strong(str(state.entitlements["active_count"]))
+            checked = state.entitlements["as_of"][:19].replace("T", " ")
+            t.p(f"確認時刻：{checked} UTC")
+            t.p(
+                "本人分と共有分の同じAPIの版・環境は1件です。"
+                "認証情報の期限や一時的な呼び出し制限は含みません。",
+                classes="muted",
+            )
     with t.section(classes="box", aria_label="選択したプロジェクト内の本人の最近の呼び出し"):
         t.h2("このプロジェクトでの自分の最近の呼び出し")
         t.p("実行時刻は端末の時間帯で表示します。", classes="muted")
         recent_calls(state.logs)
-    if state.metrics is None or state.requests is None or state.logs is None:
+    if any(part is None for part in (state.metrics, state.requests, state.logs, state.entitlements)):
         btn("利用状況を再読み込み", load, intent="view")
 
 

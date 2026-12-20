@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "active-entitlements",
+        "集計できた有効な利用権を常に0と表示する",
+        "packages/frontend/src/web_app/components/dashboard.py",
+        't.strong(str(state.entitlements["active_count"]))',
+        't.strong("0")',
+        "tests/e2e/browser/test_dashboard_active_entitlements.py::test_dashboard_active_entitlements[mobile-dark]",
+        "dashboard-entitlement-scoped-value",
+    ),
+    Mutation(
         "catalog-page-size-reset",
         "表示件数の変更時に入力中の検索条件を破棄する",
         "packages/frontend/src/web_app/actions/catalog.py",

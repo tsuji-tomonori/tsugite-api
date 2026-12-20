@@ -54,6 +54,7 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | POST `/api/credentials/{key_id}/token` | ポータルから短期アクセストークンを取得する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/credentials/{key_id}/token-exchange` | 利用者のログイン情報を選択した認証情報の短期トークンに交換する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/dashboard` | ダッシュボードの件数を集計する | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/dashboard/active-entitlements` | 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/definition-preview` | 商品に掲載するOpenAPI定義を検証する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/demo/{persona}` | デモ利用者としてログインする | デモ限定 | [`http.access`](#event-http-access) | — |
 | GET `/api/health` | サービスの稼働状態を確認する | 本番 | [`http.access`](#event-http-access) | — |
