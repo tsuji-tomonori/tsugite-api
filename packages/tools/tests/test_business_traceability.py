@@ -38,7 +38,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         scope.waiting,
         scope.not_applicable,
         scope.operational_waiting,
-    ) == (98, 275, 98, 0, 0, 2)
+    ) == (98, 276, 98, 0, 0, 2)
     assert {trace.requirement.identifier for trace in scope.traces} == {
         item.identifier for item in REQUIREMENTS
     }
@@ -47,7 +47,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     )
 
     report = render_scope(scope)
-    assert "対象 98要件・275受入条件" in report
+    assert "対象 98要件・276受入条件" in report
     assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
     assert "運用実績の判断待ち 2条件" in report
     dashboard = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-028")
@@ -57,6 +57,17 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         for observation in investigation.observations
         for target in observation.observation.targets
     } == {"test_dashboard_project_investigation"}
+    active_entitlements = next(row for row in dashboard.conditions if row.condition.key == "AC-06")
+    assert {
+        target
+        for observation in active_entitlements.observations
+        for target in observation.observation.targets
+    } == {
+        "test_active_entitlements_follow_current_project_and_person",
+        "test_active_entitlements_follow_effective_lifecycle",
+        "test_active_entitlements_ignores_unsupported_legacy_environment",
+        "test_dashboard_active_entitlements",
+    }
     registration = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-040")
     cancellation = next(row for row in registration.conditions if row.condition.key == "AC-05")
     assert any(
