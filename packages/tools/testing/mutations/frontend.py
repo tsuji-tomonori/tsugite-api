@@ -1764,4 +1764,13 @@ MUTATIONS = (
         "tests/e2e/browser/test_workspace_directory_context.py::test_workspace_directory_context[mobile-light]",
         "directory-own-affiliations",
     ),
+    Mutation(
+        "manual-e2e",
+        "監査のダウンロード開始時に実際のファイル件数を表示しない",
+        "packages/frontend/src/web_app/runtime/portal_download.py",
+        "（{notice.row_count} 件）",
+        "",
+        "tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice[mobile-light]",
+        "audit-access-download-notice",
+    ),
 )

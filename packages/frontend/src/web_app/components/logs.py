@@ -11,6 +11,7 @@ from actions.logs import (
     can_audit,
     detail_path,
     download_logs,
+    log_export_selection,
     log_page,
 )
 from content.access_log_display import detail_fields, local_time, result_label
@@ -18,6 +19,7 @@ from content.portal_labels import DEVICE_TIME
 from puepy import t
 from routing.audit_navigation import trace_lookup
 from routing.portal_navigation import go, load
+from runtime.portal_download import download_notice
 from runtime.portal_ui import action, ctx, render, route
 
 from components import chat_views
@@ -67,6 +69,10 @@ def logs_view(scope: str = "personal") -> None:
         filters_view(False, scope=scope)
         if ctx["log_rows"]:
             download_button("アクセスログをダウンロード", action(download_logs))
+    if scope == "audit" and (
+        notice := download_notice(ctx.get("access_download_notice"), log_export_selection())
+    ):
+        t.p(notice, role="status")
     rows = ctx["log_rows"]
     if not rows:
         t.p("条件に一致するアクセスログはありません。", classes="empty")
@@ -173,6 +179,11 @@ def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
                     with t.tr():
                         t.th(label, scope="row")
                         t.td(data)
+        if audit:
+            t.p(
+                "API IDは呼び出し先の識別子です。この履歴には呼び出し時点の公開版番号や、"
+                "審査・承認との対応は記録されていません。"
+            )
     with t.div(classes="btn-grouping log-links"):
         for label, target in (("このIDで問い合わせる", "inquiry"), ("このIDでチャットに質問", "chat")):
             btn(label, go, detail_path(key, unit, target, audit=audit), intent="view")

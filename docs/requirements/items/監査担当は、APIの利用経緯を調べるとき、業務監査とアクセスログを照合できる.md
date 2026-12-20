@@ -15,6 +15,7 @@
 **業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。
 
 > 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable test_audit_attribution_and_reason — HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。
+> 実装検証 test_audit_export_notice — 表示のみ：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。
 
 <!-- AC-02 -->
 管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。
@@ -42,6 +43,7 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
@@ -70,6 +72,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。出力形式や監査の閲覧範囲は変更しない。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 

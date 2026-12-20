@@ -909,7 +909,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（372項目）
+### フロントエンド（373項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -921,6 +921,7 @@
 | 同じ全体監査の利用者が取得済みページから選んだ場合にだけ詳細と一覧を組み合わせる。 | 監査担当の取得済みページの選択を保つ。<br>管理者の取得済みページの選択を保つ。<br>担当リーダーは元の詳細だけを表示する。<br>別の利用者が取得したページを使わない。<br>一覧を選ばない直URLでは詳細だけを読み込む。<br>選択が今のページになければ左側に一覧を出さない。 | [test_audit_pair_uses_only_the_selected_page](../../../packages/frontend/tests/test_access_log_detail.py#L200) |
 | 古い詳細の応答で選択を上書きせず、新しい検索結果を別の詳細に混ぜない。 | — | [test_audit_pair_ignores_old_detail_and_replaced_list](../../../packages/frontend/tests/test_access_log_detail.py#L230) |
 | ログ取得に失敗したときも認証ヘッダーを送り、ダウンロードを中止して理由を表示する。 | — | [test_failed_log_download_reports_error](../../../packages/frontend/tests/test_access_log_download.py#L13) |
+| 監査ログの全ページが揃ったときだけ、渡したファイルの正しい件数を通知する。 | 取得できた2ページの実ファイル3行を数える。<br>2ページ目の失敗で保存と以前の通知を出さない。 | [test_audit_download_counts_only_handed_off_file](../../../packages/frontend/tests/test_access_log_download.py#L54) |
 | 承認済みの申請だけを候補にし、失効した商品の直接指定では仕様を取得しない。 | — | [test_console_reads_only_approved_spec](../../../packages/frontend/tests/test_api_client.py#L15) |
 | 本人に許可された操作と承認環境を選べ、操作制限のある委任認証は候補から外れる。 | — | [test_only_allowed_operations_and_environments](../../../packages/frontend/tests/test_api_client.py#L36) |
 | ログインだけの実行を拒否し、選択した委任認証でOAuth交換した短期トークンを送る。 | — | [test_identity_and_delegated_token](../../../packages/frontend/tests/test_api_client.py#L67) |
@@ -1330,7 +1331,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（217項目）
+### ブラウザーE2E（218項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1347,6 +1348,7 @@
 | 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
 | 承認済み操作の通信から本文を読むまでの時間を、成功と上流失敗の両方で表示する。 | 狭い明色の画面で成功・失敗の計測を確認する<br>狭い暗色の画面で成功・失敗の計測を確認する<br>広い明色の画面で成功・失敗の計測を確認する<br>広い暗色の画面で成功・失敗の計測を確認する | [test_approved_api_measures_response_body](../../../tests/e2e/browser/test_approved_response_time.py#L44) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
+| アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。 | 390px明色の監査ファイル確認。<br>390px暗色の監査ファイル確認。<br>1440px明色の監査ファイル確認。<br>1440px暗色の監査ファイル確認。 | [test_audit_export_notice](../../../tests/e2e/browser/test_audit_export_notice.py#L55) |
 | 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L75) |
 | ホームから5操作で指定した呼び出しの200応答と開始・終了だけを確認できる。 | PC幅で照合する<br>スマートフォン幅で照合する | [test_five_action_trace](../../../tests/e2e/browser/test_audit_shortcut.py#L21) |
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |

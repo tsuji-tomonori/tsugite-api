@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, quote, unquote, urlencode
 from apis import activity as activity_api
 from apis.client import ResponseError
 from js import window
-from runtime.portal_download import save_blob
+from runtime.portal_download import DownloadNotice, audit_reader, save_blob
 from runtime.portal_ui import ctx, route, viewer
 
 from actions.activity import load_dimensions, time_params
@@ -29,20 +29,40 @@ def can_audit(me: dict[str, Any]) -> bool:
     return bool(me.get("admin") or me.get("auditor") or me.get("leads"))
 
 
+def log_export_selection() -> tuple[object, ...]:
+    """監査履歴に適用した期間と条件を取得する。"""
+    return (
+        audit_reader(ctx.get("me") or {}),
+        ctx.get("log_period", {}).copy(),
+        ctx.get("access_id", ""),
+    )
+
+
 async def download_logs() -> None:
     """検索結果を最後のカーソルまでダウンロードする。"""
+    ctx.pop("access_download_notice", None)
+    selection = log_export_selection()
     params = {**ctx["log_period"], "request_id": ctx.get("access_id", "")}
+    audit = params.get("scope") == "audit"
+    count = 0
     parts = window.Array.new()
     while True:
         res = await activity_api.download_chunk(params)
         if not res.ok:
             raise ValueError("ログを取得できませんでした")
-        parts.push(await res.js_response.blob())
+        chunk = await res.js_response.blob()
+        if audit:
+            # サーバーのJSON Linesは、行の内部に改行を入れず、各行を改行で終える。
+            count += str(await chunk.text()).count("\n")
+        parts.push(chunk)
         cursor = res.js_response.headers.get("x-next-cursor")
         if not cursor:
             break
         params["cursor"] = str(cursor)
-    save_blob(window.Blob.new(parts), "access-log.jsonl")
+    filename = "access-log.jsonl"
+    save_blob(window.Blob.new(parts), filename)
+    if audit:
+        ctx["access_download_notice"] = DownloadNotice(selection, filename, count)
 
 
 async def log_page(offset: int) -> None:
