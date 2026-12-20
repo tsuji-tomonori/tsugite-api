@@ -1328,7 +1328,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（211項目）
+### ブラウザーE2E（212項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1430,10 +1430,10 @@
 | 管理者でも本人分を20件ずつ表示し、次ページで選んだエラーの情報とIDを引き継ぐ。 | — | [test_admin_pages_only_personal_logs](../../../tests/e2e/browser/test_personal_log_pagination.py#L62) |
 | 本人ログは31日を超えると検索せず、終了時刻を訂正すれば同じ条件で検索する。 | — | [test_personal_log_rejects_more_than_31_days](../../../tests/e2e/browser/test_personal_log_pagination.py#L121) |
 | 狭幅の初期位置で商品・対象環境・審査状況を読め、見出しが折り返さず隣の列にも重ならない。 | 幅320pxのダーク表示<br>幅390pxのライト表示 | [test_personal_request_keeps_title_and_status_readable](../../../tests/e2e/browser/test_personal_request_layout.py#L21) |
-| 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L110) |
-| 別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。 | — | [test_stale_review_refreshes_the_task_board](../../../tests/e2e/browser/test_personal_review_board.py#L270) |
-| 同僚に引き継いだ申請は、変更前の画面で判断を確定せず、移管後の担当を示す。 | 狭幅の明色で担当変更後のタスクを確認する。<br>狭幅の暗色で担当変更後のタスクを確認する。<br>通常幅の明色で担当変更後のタスクを確認する。<br>通常幅の暗色で担当変更後のタスクを確認する。 | [test_review_handoff_refreshes_stale_detail](../../../tests/e2e/browser/test_personal_review_board.py#L374) |
-| 審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。 | 狭幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>狭幅の暗色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の暗色で審査担当の役割が変わった後のタスクを確認する。 | [test_review_role_change_reloads_old_detail](../../../tests/e2e/browser/test_personal_review_board.py#L531) |
+| 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L111) |
+| 別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。 | — | [test_stale_review_refreshes_the_task_board](../../../tests/e2e/browser/test_personal_review_board.py#L271) |
+| 同僚に引き継いだ申請は、変更前の画面で判断を確定せず、移管後の担当を示す。 | 狭幅の明色で担当変更後のタスクを確認する。<br>狭幅の暗色で担当変更後のタスクを確認する。<br>通常幅の明色で担当変更後のタスクを確認する。<br>通常幅の暗色で担当変更後のタスクを確認する。 | [test_review_handoff_refreshes_stale_detail](../../../tests/e2e/browser/test_personal_review_board.py#L375) |
+| 審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。 | 狭幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>狭幅の暗色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の暗色で審査担当の役割が変わった後のタスクを確認する。 | [test_review_role_change_reloads_old_detail](../../../tests/e2e/browser/test_personal_review_board.py#L532) |
 | デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
 | ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
 | 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L166) |
@@ -1507,7 +1507,7 @@
 | 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L436) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
-| 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | — | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L13) |
+| 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | 狭幅の明色でリーダーのシステム認証を確認する。<br>狭幅の暗色でリーダーのシステム認証を確認する。<br>通常幅の明色でリーダーのシステム認証を確認する。<br>通常幅の暗色でリーダーのシステム認証を確認する。 | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L44) |
 | 提供者は利用審査の共有リンクを別タブで開け、元のタスク位置を失わない。 | 狭幅の明色で共有リンクを確認する。<br>狭幅の暗色で共有リンクを確認する。<br>通常幅の明色で共有リンクを確認する。<br>通常幅の暗色で共有リンクを確認する。 | [test_task_review_link_roundtrip](../../../tests/e2e/browser/test_task_review_link.py#L44) |
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
@@ -1542,7 +1542,8 @@
 | 名簿に残る人だけを所属に追加し、編集中に退会した人への付与を保存しない。 | — | [test_membership_uses_current_directory](../../../tests/e2e/browser/test_workspace_console.py#L636) |
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
-| 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L143) |
+| 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L152) |
+| 担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。 | 狭幅の明色で担当範囲を切り替える。<br>狭幅の暗色で担当範囲を切り替える。<br>通常幅の明色で担当範囲を切り替える。<br>通常幅の暗色で担当範囲を切り替える。 | [test_department_leader_switches_monitoring_scope](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L272) |
 
 ### 開発ツール（337項目）
 

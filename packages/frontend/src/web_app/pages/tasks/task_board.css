@@ -64,6 +64,8 @@
 .task-detail { max-width: 64rem; min-width: 0; overflow-wrap: anywhere; }
 .task-detail > *, .task-operation > * { margin-block: 0; }
 .task-detail, .task-operation { display: grid; gap: var(--space-1rem); }
+/* 利用審査の承認経路は表の中だけで横スクロールし、詳細全体を広げない。 */
+.task-detail .task-access-review { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
 .task-detail .btn { justify-self: start; }
 .task-operation { padding: var(--task-panel-padding); background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; }
 .task-sharing { align-items: center; padding-top: var(--space-1rem); border-top: 1px solid var(--line); }

@@ -1,5 +1,6 @@
 """タスクボードが本人の最終判断を途中段階・自動承認と区別することを確かめる。"""
 
+import json
 import re
 from collections.abc import Callable
 from urllib.parse import urlsplit
@@ -529,7 +530,7 @@ def test_review_handoff_refreshes_stale_detail(
     ),
 )
 def test_review_role_change_reloads_old_detail(
-    portal_session: PortalSession, width: int, theme: str
+    portal_session: PortalSession, width: int, theme: str, record_property: Callable[[str, object], None]
 ) -> None:
     """審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。"""
     api, page, capture = portal_session
@@ -574,6 +575,52 @@ def test_review_role_change_reloads_old_detail(
     pending.get_by_role("button", name=label).click()
     detail = page.get_by_role("region", name="タスク詳細")
     expect(detail.get_by_text("受付番号 " + request["id"], exact=True)).to_be_visible()
+    review_scope = detail.get_by_role("region", name="利用目的と承認範囲")
+    expect(review_scope.get_by_text("申請者　consumer", exact=True)).to_be_visible()
+    expect(review_scope.get_by_text("利用目的　棚卸しのため", exact=True)).to_be_visible()
+    detail.get_by_text("承認経路", exact=True).click()
+    route = detail.get_by_role("table", name="承認経路")
+    sizing = route.evaluate("""table => {
+        const size = element => ({
+            client: element.clientWidth, scroll: element.scrollWidth,
+            width: Math.round(element.getBoundingClientRect().width),
+        });
+        const region = table.closest('.result-table');
+        const disclosure = table.closest('details');
+        const card = table.closest('.task-operation');
+        const panel = table.closest('.task-detail');
+        return {
+            viewport: window.innerWidth, document: size(document.documentElement),
+            panel: size(panel), card: size(card), details: size(disclosure),
+            region: size(region), table: size(table),
+        };
+    }""")
+    record_property("delegated_review_layout", json.dumps(sizing, sort_keys=True))
+    assert sizing["viewport"] == width
+    assert (
+        sizing["document"]["scroll"] <= width
+        and sizing["card"]["width"] <= sizing["panel"]["width"]
+        and sizing["region"]["width"] <= sizing["card"]["width"]
+    ), "[delegated-review-no-horizontal-overflow] " + str(sizing)
+    if width == 390:
+        assert sizing["region"]["scroll"] > sizing["region"]["client"], sizing
+        details_toggle = detail.get_by_text("承認経路", exact=True)
+        details_toggle.focus()
+        page.keyboard.press("Tab")
+        scroll_region = detail.get_by_role("region", name="承認経路", exact=True)
+        expect(scroll_region).to_be_focused()
+        handle = scroll_region.element_handle()
+        assert handle is not None
+        page.keyboard.press("ArrowRight")
+        page.wait_for_function("element => element.scrollLeft > 0", arg=handle)
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_function("element => element.scrollLeft === 0", arg=handle)
+    current = route.get_by_role("row").filter(has=page.get_by_role("rowheader", name="1", exact=True))
+    expect(current).to_contain_text("reviewのリーダー")
+    expect(current).to_contain_text("承認待ち")
+    following = route.get_by_role("row").filter(has=page.get_by_role("rowheader", name="2", exact=True))
+    expect(following).to_contain_text("提供プロジェクトのメンバー")
+    expect(following).to_contain_text("未到達")
     detail.get_by_label("判断理由").fill("担当中に記入した理由")
     capture(page, "review-role-before", "部署リーダーの担当状態で開いた審査")
     api.put(

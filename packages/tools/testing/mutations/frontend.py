@@ -435,7 +435,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/credential_views.py",
         'if mode in ("app", "system") and (leader or creator_can_rotate):',
         'if mode == "app" and (leader or creator_can_rotate):',
-        "tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential",
+        "tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential[wide-light]",
         "system-credential-can-rotate",
     ),
     Mutation(
