@@ -5139,7 +5139,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-04",
-                r"""メトリクスを見た利用者・提供者・管理者が、対象期間の呼び出し・エラー・拒否件数と最大応答時間を見て調べる時間帯を決める。エラー件数が最多の時間帯を示し、エラーがなければ最大応答時間を使う。同値なら直近の呼び出しのある枠を示す。選択期間内の閲覧可能なログへ進める。呼び出しがなければ条件変更を案内する。""",
+                r"""メトリクスを見た利用者・提供者・管理者が、対象期間の呼び出し・エラー・拒否件数と最大応答時間を見て調べる時間帯を決める。エラー件数が最多の時間帯を示し、エラーがなければ最大応答時間を使う。同値なら直近の呼び出しのある枠を示す。選択期間内の閲覧可能なログへ進める。呼び出しがなければ条件変更を案内する。 所属先で絞った利用状況でも同じ優先順位で選ぶ。プロジェクト全体の集計と、移動先に表示する本人のログを区別し、通知する区間はUTCで示す。集計が失敗したときは呼び出しゼロと区別し、どちらも調査先を出さない。""",
                 (
                     Observation(
                         "実装検証",
@@ -5148,8 +5148,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_zero_error_window_is_not_idle",
                             "test_metrics_open_latest_matching_log_window",
                             "test_metrics_bucket_keyboard_keeps_hit_area",
+                            "test_dashboard_project_investigation",
                         ),
-                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内、呼び出しなしとエラー0件の区別を確認する。幅390pxと通常幅の明暗で、グラフの全時間帯の操作領域が幅24px以上あり、キーボードで選んだ時間帯のUTC範囲をログへ引き継ぐことを確認する。""",
+                        r"""表示のみ：件数と最大値、エラーまたは最大応答時間が同値の場合の直近の枠、照合する期間、記録がない場合の案内、呼び出しなしとエラー0件の区別を確認する。幅390pxと通常幅の明暗で、グラフの全時間帯の操作領域が幅24px以上あり、キーボードで選んだ時間帯のUTC範囲をログへ引き継ぐことを確認する。 所属先で最多呼び出し・最多エラー・最長応答が別の枠にあり、同値では直近を選ぶことも確認する。同じUTC区間と所属だけを本人ログへ引き継ぎ、集計0件と取得失敗を区別する。""",
                     ),
                 ),
             ),
@@ -5158,6 +5159,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 - 受入テスト `tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area` / `metrics-keyboard-bucket.png` / `metrics-keyboard-logs.png`
+- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_investigation` / `dashboard-project-investigation.png` / `dashboard-project-investigation-logs.png`　必須条件 `mobile-dark` `wide-light`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5193,6 +5195,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-20 AC-02 規則変更なし：所属の絞り込みを任意とし、入力名と必須属性が付かないことを実画面で確認する。通常の利用状況に業務メニューを誤って表示した場合も、既存の再読み込み試験で検出する。
 
 - 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
+
+- 2026-12-20 AC-04 規則変更なし：既存の最多エラー・最長応答・同値なら直近の判定を所属先で絞った利用状況でも使う。案内はプロジェクト全体、遷移先は同じUTC枠の本人ログとし、記録0件と集計失敗は区別する。
 
 - 2026-12-17 AC-04 規則変更なし：時間帯ボタンの幅とキーボードでの絞り込みを画面で検証する。
 

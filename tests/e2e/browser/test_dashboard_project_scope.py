@@ -228,3 +228,146 @@ def test_dashboard_project_scope(
     assert window["start"] == [dispatch_hour.isoformat()] and finance_hour < dispatch_hour
     assert window["end"] == [(dispatch_hour + timedelta(hours=1)).isoformat()]
     capture(page, "dashboard-project-own-window", "同じ出荷の時間帯で本人ログに移動")
+
+
+def prepare_investigation(api: httpx.Client, db_path: Path) -> tuple[datetime, datetime]:
+    """最多呼び出し・最多エラー・最長応答を別の時間帯に置く。"""
+    finance, dispatch = prepare_projects(api, db_path)
+    admin = headers(api, "admin")
+    api.put(
+        "/api/workspace/units/quiet",
+        headers=admin,
+        json={"kind": "project", "name": "D 記録なし"},
+    ).raise_for_status()
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "quiet", "subject": "consumer", "leader": False},
+    ).raise_for_status()
+    with sqlite3.connect(db_path) as db:
+        assets = dict(db.execute("SELECT project, asset_id FROM invocation_logs"))
+        dispatch_calls = dispatch - timedelta(hours=2)
+        dispatch_earlier_errors = dispatch - timedelta(hours=3)
+        rows = [
+            *((f"high-volume-{i}", "dispatch", dispatch_calls, 200, 20) for i in range(5)),
+            ("dispatch-e2", "dispatch", dispatch, 500, 25),
+            ("dispatch-earlier-1", "dispatch", dispatch_earlier_errors, 429, 20),
+            ("dispatch-earlier-2", "dispatch", dispatch_earlier_errors, 404, 20),
+            ("dispatch-slow", "dispatch", dispatch - timedelta(hours=1), 200, 1200),
+            ("finance-slow-old", "finance", finance + timedelta(hours=1), 200, 900),
+            ("finance-slow-new", "finance", finance + timedelta(hours=5), 200, 900),
+        ]
+        db.executemany(
+            """INSERT INTO invocation_logs (
+                   request_id, at, actor, owner, project, asset_id, environment, method,
+                   operation, status, duration_ms
+               ) VALUES (?, ?, 'consumer', 'supply', ?, ?, 'sandbox', 'GET', '/items', ?, ?)""",
+            [
+                (
+                    key,
+                    (at + timedelta(minutes=15)).replace(tzinfo=None).isoformat(sep=" "),
+                    project,
+                    assets[project],
+                    status,
+                    elapsed,
+                )
+                for key, project, at, status, elapsed in rows
+            ],
+        )
+    return finance + timedelta(hours=5), dispatch
+
+
+@pytest.mark.parametrize(
+    ("width", "mode", "metric"),
+    (
+        pytest.param(
+            390,
+            "dark",
+            "errors",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅・暗色で同値の最多エラーから直近の枠を選ぶ。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            "latency",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅・明色でエラー0件なら同値の最長応答の直近を選ぶ。"),
+        ),
+    ),
+)
+def test_dashboard_project_investigation(
+    portal_session: PortalSession, tmp_path: Path, width: int, mode: str, metric: str
+) -> None:
+    """所属先のUTC集計で示した時間帯だけを、同じ所属の本人ログで調べられる。"""
+    api, page, capture = portal_session
+    finance, dispatch = prepare_investigation(api, tmp_path / "portal.db")
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "利用状況")
+    page.get_by_role("button", name="所属プロジェクトで絞る", exact=True).press("Enter")
+    selector = page.get_by_role("combobox", name="利用プロジェクト", exact=True)
+    show = page.get_by_role("button", name="選んだプロジェクトを表示", exact=True)
+    link = page.get_by_role("button", name="この時間帯の本人ログを開く", exact=True)
+    info = page.get_by_role("region", name="プロジェクトの利用集計", exact=True)
+
+    if metric == "errors":
+        selector.select_option("quiet")
+        show.press("Enter")
+        expect(page.get_by_text("現在の絞り込み：D 記録なし", exact=True)).to_be_visible()
+        expect(info.get_by_text("直近24時間に呼び出しはありません。", exact=False)).to_be_visible()
+        expect(count_card(page, "直近24時間の呼び出し")).to_have_text("0")
+        expect(count_card(page, "直近24時間の最大応答時間")).to_have_text("—")
+        expect(link).to_have_count(0)
+        capture(page, "dashboard-quiet-project", "正常な集計の呼び出しゼロには調査枠を出さない")
+        page.route(
+            lambda url: urlsplit(url).path == "/api/metrics" and "project=quiet" in url,
+            lambda route: route.fulfill(status=503, json={"detail": "合成の集計失敗"}),
+            times=1,
+        )
+        show.press("Enter")
+        expect(info.get_by_text("メトリクスを取得できませんでした。", exact=True)).to_be_visible()
+        expect(info.get_by_text("直近24時間に呼び出しはありません。", exact=False)).to_have_count(0)
+        expect(count_card(page, "直近24時間の呼び出し")).to_have_count(0)
+        expect(count_card(page, "承認済みの利用申請")).to_have_text("0")
+        expect(link).to_have_count(0)
+        capture(page, "dashboard-project-investigation-failed", "取得失敗を正常な呼び出しゼロと区別")
+        selector.select_option("dispatch")
+        show.press("Enter")
+        project, peak = "dispatch", dispatch
+        title, detail = "エラーが最も多い時間帯", "エラー 2 件"
+        counts, requests = (
+            ("12", "4", "1", "1,200 ms"),
+            {"dispatch-ok", "dispatch-missing", "dispatch-e2"},
+        )
+    else:
+        project, peak = "finance", finance
+        title, detail = "応答に最も時間がかかった時間帯", "最大応答時間 900 ms"
+        counts, requests = ("4", "0", "0", "900 ms"), {"finance-slow-new"}
+    for label, expected in zip(
+        ("呼び出し", "エラー", "拒否（401・403・429）", "最大応答時間"), counts, strict=True
+    ):
+        expect(count_card(page, "直近24時間の" + label)).to_have_text(expected)
+    expect(info.get_by_role("heading", name=title, exact=True)).to_be_visible()
+    end = peak + timedelta(hours=1)
+    period = " ～ ".join(stamp.strftime("%Y-%m-%d %H:%M:%S UTC") for stamp in (peak, end))
+    expect(
+        info.get_by_text(f"{period} · {detail}", exact=True), "[dashboard-project-recommended-window]"
+    ).to_be_visible()
+    capture(page, "dashboard-project-investigation", title)
+    with page.expect_request(lambda req: urlsplit(req.url).path == "/api/access-logs") as consulted:
+        link.press("Enter")
+    query = parse_qs(urlsplit(consulted.value.url).query)
+    assert {key: query[key] for key in ("project", "scope", "start", "end")} == {
+        "project": [project],
+        "scope": ["personal"],
+        "start": [peak.isoformat()],
+        "end": [end.isoformat()],
+    }
+    table = page.get_by_role("table", name="アクセスログ一覧")
+    expect(table.locator("tbody").get_by_role("row")).to_have_count(len(requests))
+    for request_id in requests:
+        expect(table.get_by_role("link", name=request_id, exact=True)).to_be_visible()
+    capture(page, "dashboard-project-investigation-logs", "選んだ時間帯・所属の本人ログだけを表示")
