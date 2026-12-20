@@ -1070,8 +1070,11 @@ MUTATIONS = (
         "manual-e2e",
         "メトリクスだけを取得できない場合に直近の呼び出しを隠す",
         "packages/frontend/src/web_app/components/dashboard.py",
-        "for row in (logs or [])[:4]:",
-        "for row in ((logs or [])[:4] if data is not None else []):",
+        '            logs = ctx.get("recent_logs")\n'
+        "            recent_calls(logs)",
+        '            logs = ctx.get("recent_logs")\n'
+        "            if data is not None:\n"
+        "                recent_calls(logs)",
         "tests/e2e/browser/test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure",
         "dashboard-recent-retained",
     ),
