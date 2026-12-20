@@ -3,9 +3,10 @@
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+from actions.decision_confirmation import confirmed_approval
 from actions.inquiries import reply_inquiry
 from actions.listing_data import review_publication
-from actions.requests import decide
+from actions.requests import approve_access_stage, decide
 from actions.task_board import (
     choose_assignee,
     confirm_answer,
@@ -18,13 +19,19 @@ from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import resolve
 from content.portal_labels import ACTIONS, LABEL
-from js import document, window
+from js import document
 from puepy import t
 from runtime.portal_ui import action, ctx, value
 
 from components.controls import btn, field
 from components.operation_area import operation_area
-from components.product_views import publication_status, review_node_field, step_label
+from components.product_views import (
+    publication_progress,
+    publication_status,
+    review_node_field,
+    stage_is_actionable,
+    step_label,
+)
 from components.request_progress import request_progress, request_status
 
 
@@ -75,21 +82,15 @@ def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
 
 async def approve_stage(row: dict[str, Any], publication: bool, field_id: str, node: int | None) -> None:
     """理由を入力した後、選択中の段階の承認を確認してから送信する。"""
+    if not publication:
+        await approve_access_stage(row, field_id, node)
+        return
     reason = value(field_id)
     if not reason:
-        message = "公開判断の理由を入力してください。" if publication else "理由を入力してください。"
-        raise client.FieldError({field_id: message})
+        raise client.FieldError({field_id: "公開判断の理由を入力してください。"})
     title = row.get("name") or row.get("asset_name") or row["id"]
-    stage = f"第{node + 1}段階" if node is not None else "現在の段階"
-    if not window.confirm(
-        f"{review_kind(publication)}：{title}\n{stage}を承認しますか？\n判断理由：{reason}"
-    ):
-        ctx["keep_form"] = True
-        return
-    if publication:
+    if confirmed_approval(review_kind(True), title, node, reason):
         await review_publication(row, True, field_id, node)
-    else:
-        await decide(row, "approve", field_id, node)
 
 
 def drop_target() -> None:
@@ -146,13 +147,20 @@ def publication_material(row: dict[str, Any]) -> None:
     """閲覧可能な仕様と公開審査時点で確認できる接続状態を表示する。"""
     detail = (ctx.get("board") or {}).get("review_asset", {})
     failed = (ctx.get("board") or {}).get("failed_check")
-    if failed and failed[0] == row["id"]:
-        t.p("直前の最終承認時に接続を確認できませんでした。" + failed[1])
+    if failed and failed[:2] == (row["id"], row.get("revision")):
+        t.p("直前の最終承認時に接続を確認できませんでした。" + failed[2])
     else:
         t.p("接続確認は最終承認時に実行します。成功した結果はまだ記録されていません。")
     if detail.get("id") != row["id"]:
         t.p("このタスクから参照できるAPI仕様はありません。")
         return
+    if detail.get("revision") != row["revision"]:
+        t.p("審査対象の改訂と現在の資料が一致しません。タスクを読み直してください。")
+        return
+    t.p(f"審査に使う改訂番号　{row['revision']}")
+    t.p("OpenAPIに記載されたAPI版　" + (detail["spec"].get("info", {}).get("version") or "—"))
+    t.p("公開対象の環境　" + ("、".join(LABEL[env] for env in detail["environments"]) or "—"))
+    publication_progress(detail)
     t.p("公開責任者　" + (detail.get("responsible_label") or detail["owner"]))
     if detail.get("publication_guidelines"):
         t.p(detail["publication_guidelines"])
@@ -175,7 +183,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
     key = row["id"]
     kind = "publication" if publication else "access"
     card_id = f"{kind}-{key}-{stage.get('node', 0)}"
-    actionable = not stage.get("subject") or stage["subject"] == ctx["me"]["subject"]
+    actionable = stage_is_actionable(stage, ctx["me"].get("subject", ""))
     drag = {"draggable": "true", "on_dragstart": drag_start, "on_dragend": drag_end}
     with t.article(classes="task-operation", id=card_id, **(drag if actionable else {})):
         t.span(review_kind(publication), classes="task-kind")

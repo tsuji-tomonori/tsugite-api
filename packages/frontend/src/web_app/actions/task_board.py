@@ -115,8 +115,6 @@ async def process_card(
     try:
         await operation(*args)
     except client.ResponseError as exc:
-        if exc.status == 502 and args and isinstance(args[0], dict):
-            board["failed_check"] = (args[0].get("id"), str(exc))
         if exc.status not in (403, 409):
             raise
         offsets = board["offsets"]

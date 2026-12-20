@@ -40,6 +40,14 @@ def test_workspace_actions_and_manual_destinations():
     assert ("/api/requests", "GET") in calls["catalog"] - calls["inventory"]
     assert ("/api/credentials", "POST") in calls["console"] & calls["api/"]
     assert ("/api/task-assignment", "PUT") in calls["tasks"] & calls["tasks/"]
+    publication_decision = ("/api/apis/{key}/publication-decisions", "POST")
+    assert publication_decision in calls["tasks/"]
+    assert publication_decision not in calls["inbox"] | calls["mine"]
+    for use_decision in (
+        ("/api/requests/{key}/{project}/{environment}", "POST"),
+        ("/api/requests/{key}/{project}/{environment}/{principal}", "POST"),
+    ):
+        assert use_decision in calls["inbox"] & calls["mine"]
     manual = {
         (kind, detail): pages
         for (scope, _, kind, detail), pages in dynamic.items()

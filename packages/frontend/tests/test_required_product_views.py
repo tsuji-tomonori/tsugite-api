@@ -469,8 +469,10 @@ def test_incoming_pending_request_shows_review_evidence(
         "stage": "provider",
         "subject": "u1",
         "application": application,
+        "tasks": [{"node": 1, "reviewer": "provider", "subject": None}],
     }
-    doc = render(portal_module("components.requests").rights_page, True, [request])[1]
+    requests = portal_module("components.requests")
+    doc = render(lambda: requests.rights_page(True, [request], subject="provider"))[1]
     text = visible(doc)
     assert all(term in text for term in ("finance", "年度末の棚卸", "Q2", "部署内で確認"))
     labels = {visible(b) for b in doc.getElementsByTagName("button")}

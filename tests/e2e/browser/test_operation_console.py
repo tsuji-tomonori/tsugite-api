@@ -6,7 +6,7 @@ from pathlib import Path
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Response, expect, sync_playwright
 
 from tests.e2e.browser.test_api_docs import delivery_service, delivery_spec
 from tests.support.catalog import headers, publish_asset
@@ -235,6 +235,95 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                     "app-scope",
                     "本人の権限と区別して、アプリの対象API・設定した2操作・有効状態を確認",
                 )
+                policy_url = f"/api/apis/{asset}/operation-policy"
+
+                def own_policy() -> dict:
+                    return api.get(policy_url, headers=provider).raise_for_status().json()["permissions"]
+
+                def app_configuration() -> dict:
+                    rows = api.get("/api/keys", headers=consumer).raise_for_status().json()
+                    return next(row for row in rows if row["id"] == credential["id"])
+
+                app_before = app_configuration()
+                assert set(app_before["operations"]) == {asset}
+                assert set(app_before["operations"][asset]) == {"DELETE " + path, "POST " + path}
+                assert not app_before["revoked"]
+                other_policies = {key: value for key, value in own_policy().items() if key != "consumer"}
+                operations = [
+                    panel.get_by_role("checkbox", name=method + " " + path, exact=True)
+                    for method in ("GET", "POST", "DELETE")
+                ]
+                inherit = panel.get_by_role("button", name="個別設定を解除して継承", exact=True)
+
+                def policy_is_put(response: Response) -> bool:
+                    return response.request.method == "PUT" and response.url.endswith(policy_url)
+
+                def reload_subject(mode: str) -> None:
+                    owner.reload()
+                    expect(panel).to_be_visible(timeout=30000)
+                    expect(owner.locator("html")).to_have_attribute("data-mode", mode)
+                    open_policy()
+                    panel.get_by_label("対象の利用者").select_option(label="consumer（佐藤 花子）")
+                    panel.get_by_role("button", name="権限を表示", exact=True).click()
+
+                for width, mode in ((390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")):
+                    owner.set_viewport_size({"width": width, "height": 980})
+                    owner.get_by_label("表示モード", exact=True).select_option(mode)
+                    expect(owner.locator("html")).to_have_attribute("data-mode", mode)
+                    open_policy()
+                    if (width, mode) != (390, "light"):
+                        panel.get_by_role("button", name="すべて外す", exact=True).click()
+                        with owner.expect_response(policy_is_put) as stopped:
+                            panel.get_by_role("button", name="選んだ操作を保存", exact=True).click()
+                        assert stopped.value.status == 200
+                        assert stopped.value.request.post_data_json == {
+                            "subject": "consumer",
+                            "operations": [],
+                        }
+                    reload_subject(mode)
+                    expect(panel.get_by_text("現在の設定　個別設定 · 0 操作を許可")).to_be_visible()
+                    expect(
+                        panel.get_by_text(
+                            "選択をすべて外して保存すると、この利用者の呼び出しを停止します。"
+                        )
+                    ).to_be_visible()
+                    for checkbox in operations:
+                        expect(checkbox).not_to_be_checked()
+                    assert own_policy() == {**other_policies, "consumer": []}
+                    suffix = f"{width}-{mode}"
+                    inherit.scroll_into_view_if_needed()
+                    capture(
+                        owner, "individual-zero-" + suffix, "0操作を個別設定し、呼び出しを停止した状態"
+                    )
+                    with owner.expect_response(policy_is_put) as restored:
+                        inherit.click()
+                    assert restored.value.status == 200
+                    assert restored.value.request.post_data_json == {
+                        "subject": "consumer",
+                        "operations": None,
+                    }
+                    expect(
+                        panel.get_by_text("現在の設定　APIの利用権と認証情報の範囲を継承"),
+                        "[operation-policy-inherit-indicator]",
+                    ).to_be_visible()
+                    reload_subject(mode)
+                    expect(
+                        panel.get_by_text("現在の設定　APIの利用権と認証情報の範囲を継承"),
+                        "[operation-policy-inherit-after-reload]",
+                    ).to_be_visible()
+                    expect(inherit).to_have_count(0)
+                    for checkbox in operations:
+                        expect(checkbox).to_be_checked()
+                    assert own_policy() == other_policies
+                    assert app_configuration() == app_before
+                    panel.get_by_text(
+                        "現在の設定　APIの利用権と認証情報の範囲を継承"
+                    ).scroll_into_view_if_needed()
+                    capture(
+                        owner,
+                        "approval-inherited-" + suffix,
+                        "再読込後も個別設定はなく、承認済みの範囲を継承",
+                    )
                 user.once("dialog", lambda dialog: dialog.accept())
                 app.get_by_role("button", name="APIキーを失効").click()
                 expect(app.get_by_text("失効済み", exact=True)).to_be_visible()

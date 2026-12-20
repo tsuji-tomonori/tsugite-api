@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-from actions.requests import decide, save_guidelines
+from actions.requests import approve_access_stage, decide, save_guidelines
 from actions.task_board import task_path
 from content.access_log_display import local_time
 from content.button_style import button_classes
@@ -14,7 +14,7 @@ from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS
 from js import document
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, route_params
 
 from components import product_views
 from components.controls import btn, field
@@ -39,6 +39,29 @@ def personal_requests() -> None:
                 rights_page(False, shared, subject=subject)
 
 
+def pending_review(row: dict[str, Any], viewer: str) -> dict[str, Any] | None:
+    """担当が分かる段階に絞り、判断できない申請は閲覧だけにする。"""
+    if not viewer:
+        return None
+    stages = row.get("tasks")
+    if not isinstance(stages, list):
+        return None
+    allowed = {
+        stage["node"]
+        for stage in stages
+        if isinstance(stage, dict)
+        and type(stage.get("node")) is int
+        and "subject" in stage
+        and product_views.stage_is_actionable(stage, viewer)
+    }
+    if not allowed:
+        return None
+    if row.get("reviewable") or row.get("application", {}).get("flow"):
+        reviewable = [node for node in row.get("reviewable", []) if node in allowed]
+        return {**row, "reviewable": reviewable} if reviewable else None
+    return row
+
+
 def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | None = None) -> None:
     """申請の向きに応じて状態と判断欄を描画する。"""
     if not rows:
@@ -60,6 +83,9 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
     ):
         for row in rows:
             is_applicant = bool(subject and (row.get("applicant") or row.get("subject")) == subject)
+            review = (
+                pending_review(row, subject or "") if incoming and row["status"] == "pending" else None
+            )
             with t.tr():
                 t.th(row.get("asset_name") or row["asset_id"], scope="row")
                 context = f"{row['project']} · {LABEL[row['environment']]}"
@@ -77,8 +103,8 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                             + row["applicant"]
                         )
                     t.p("利用目的　" + row["reason"])
-                    if incoming and row.get("reviewable"):
-                        product_views.review_node_field(row, False)
+                    if review and review.get("reviewable"):
+                        product_views.review_node_field(review, False)
                     elif incoming and (stage := row.get("stage")):
                         t.p(product_views.step_label(stage) + "の承認待ち")
                     evidence = row.get("application", {})
@@ -101,11 +127,13 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                     if row.get("decision_reason"):
                         t.p("判断理由　" + row["decision_reason"], classes="decision")
                 with t.td():
+                    acts: tuple[str, ...]
                     if incoming:
-                        acts = {
-                            "pending": ("approve", "reject"),
-                            "approved": ("revoke",),
-                        }.get(row["status"], ())
+                        acts = ("approve", "reject") if review else ()
+                        if row["status"] == "approved":
+                            acts = ("revoke",)
+                        elif row["status"] == "pending" and not review:
+                            t.p("判断できる担当段階がありません。", classes="muted")
                     else:
                         acts = ("withdraw",) if is_applicant and row["status"] == "pending" else ()
                     if acts:
@@ -115,18 +143,24 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                             "reason-" + row["id"],
                             required=input_rule("decision-reason"),
                         )
-                        if "approve" in acts:
+                        if review and "approve" in acts:
                             btn(
                                 REQUEST_ACTIONS["approve"].button,
-                                decide,
-                                row,
-                                "approve",
+                                approve_access_stage,
+                                review,
+                                "reason-" + row["id"],
                                 intent="execute",
                             )
                         with operation_area("申請・利用権の変更"):
                             for op in acts:
                                 if op != "approve":
-                                    btn(REQUEST_ACTIONS[op].button, decide, row, op, intent="danger")
+                                    btn(
+                                        REQUEST_ACTIONS[op].button,
+                                        decide,
+                                        review or row,
+                                        op,
+                                        intent="danger",
+                                    )
                     if not incoming and is_applicant and row["status"] == "rejected":
                         t.a(
                             "内容を修正して再申請",
@@ -160,8 +194,14 @@ def inbox() -> None:
             document.getElementById("publication-visual").hidden = not visual
             document.getElementById("publication-serial").hidden = visual
 
-        with t.details(classes="box", on_click=manage, on_change=product_views.change_step_target):
+        with t.details(
+            classes="box",
+            open=route_params().get("settings") == "publication",
+            on_click=manage,
+            on_change=product_views.change_step_target,
+        ):
             t.summary("提供ガイドラインと公開承認の設定")
+            t.p(f"保存済みの設定：版 {policy.get('revision', 0)}", id="publication-saved-revision")
             field(
                 "提供ガイドライン",
                 "publication-guidelines",
@@ -212,4 +252,4 @@ def inbox() -> None:
     if not ctx.get("publication_requests"):
         t.p("現在、判断を待っている公開申請はありません。")
     t.h2("利用申請")
-    rights_page(True, ctx["rows"])
+    rights_page(True, ctx["rows"], subject=ctx["me"].get("subject"))

@@ -12,7 +12,7 @@ SCREENS = (
         inbox,
         load_requests,
         examples={
-            "review": lambda: rights_page(True, [example.REQUEST]),
+            "review": lambda: rights_page(True, [example.REQUEST], subject=example.USER["subject"]),
             "review-approved": lambda: rights_page(True, [{**example.REQUEST, "status": "approved"}]),
         },
         group="APIを提供する",

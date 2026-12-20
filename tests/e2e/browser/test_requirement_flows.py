@@ -332,6 +332,7 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     guide_page(page.get_by_label("承認・却下理由"), "review-1")
     page.get_by_label("承認・却下理由").fill("本番前確認")
     guide_page(page.get_by_role("button", name="承認", exact=True), "review-2")
+    page.once("dialog", lambda dialog: dialog.accept())
     page.get_by_role("button", name="承認", exact=True).click()
     expect(page.get_by_text("申請状態を更新しました")).to_be_visible()
     assert api.get(path, headers=call).status_code == 200
@@ -669,9 +670,9 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
 
 
 def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None:
-    """提供者が商品ごとのトークンの上限を短縮すると、利用者による上限超過の発行を拒否する。"""
+    """商品の上限を短縮すると、再読込後も保存値が残り、発行条件では所属先と商品の短い方を示す。"""
     api, page, capture = portal_session
-    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    owner, user, admin = (headers(api, role) for role in ("provider", "consumer", "admin"))
     asset, _, _ = approved(api, owner, user)
     open_portal(api, page, "提供チーム")
     navigate(page, "提供するAPI")
@@ -692,6 +693,65 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
     assert api.post("/api/credentials", headers=user, json=data).status_code == 422
     assert api.post("/api/credentials", headers=user, json={**data, "ttl_minutes": 5}).is_success
     capture(page, "api-limit", "提供者が商品に設定した有効期限の上限")
+
+    api.put(
+        "/api/credential-limits/units/finance", headers=admin, json={"max_minutes": 4}
+    ).raise_for_status()
+    browser = page.context.browser
+    assert browser is not None
+    consumer = browser.new_page(viewport={"width": 390, "height": 844})
+    try:
+        open_portal(api, consumer, "利用チーム")
+
+        def confirm_effective_cap(minutes: int) -> None:
+            navigate(consumer, "APIキー")
+            consumer.get_by_role("link", name="APIキーを作成", exact=True).click()
+            consumer.get_by_label("発行先プロジェクト").select_option("finance")
+            consumer.get_by_role("button", name="発行条件を確認").click()
+            consumer.get_by_label("対象APIの選び方").select_option("selected")
+            consumer.locator("#cred-api-list").get_by_label("在庫", exact=True).check()
+            expect(consumer.get_by_label("トークンの有効期限（分）")).to_have_attribute(
+                "max", str(minutes)
+            )
+            expect(consumer.locator("#cred-policy-cap")).to_have_text(
+                f"この範囲で選べる有効期限　最長{minutes}分"
+            )
+            capture(
+                consumer,
+                f"effective-token-cap-{minutes}",
+                f"所属先と商品の上限のうち短い{minutes}分を表示",
+            )
+            consumer.get_by_role("link", name="キャンセル", exact=True).click()
+
+        confirm_effective_cap(4)
+        page.get_by_label("この範囲の上限（分）").fill("3")
+        with page.expect_response(
+            lambda response: (
+                response.request.method == "PUT"
+                and urlsplit(response.url).path == f"/api/credential-limits/apis/{asset}"
+            )
+        ) as saved:
+            page.get_by_role("button", name="有効期限の上限を保存").click()
+        assert saved.value.ok
+        expect(page.get_by_text("有効期限の上限を保存しました")).to_be_visible()
+        page.reload()
+        page.get_by_role("button", name="アクセストークンの上限を設定").click()
+        expect(page.get_by_label("この範囲の上限（分）")).to_have_value("3")
+        expect(
+            page.get_by_text("対象APIと利用者の所属先に設定された上限のうち最も短い値", exact=False)
+        ).to_be_visible()
+        expect(
+            page.get_by_text("発行済みのトークンにも次のAPI呼び出しから適用", exact=False)
+        ).to_be_visible()
+        expect(
+            page.get_by_text(
+                "発行から新しい上限以上の時間が経ったトークンでは呼び出せません", exact=False
+            )
+        ).to_be_visible()
+        capture(page, "api-limit-reopened", "再読込した上限と、短縮時の発行済みトークンへの影響")
+        confirm_effective_cap(3)
+    finally:
+        consumer.close()
 
 
 def test_applicant_tracks_review(portal_session: PortalSession) -> None:
@@ -1184,7 +1244,11 @@ def test_task_detail_keeps_paired_board(portal_session: PortalSession, width: in
     first, second = [
         lane.get_by_role("button", name=re.compile(re.escape(name))) for name, _, _ in requests
     ]
-    expect(first).to_contain_text("finance")
+    for card in (first, second):
+        expect(card.locator(".task-kind")).to_have_text("利用承認依頼")
+        expect(card.locator(".task-context")).to_contain_text("申請元 finance ／ 検証")
+        expect(card.locator(".task-context")).to_contain_text(re.compile(r"\d+分前"))
+        expect(card.locator(".task-owner")).to_contain_text(re.compile(r"第1段階 · (自分の担当|未割当)"))
     mutations = []
     page.on(
         "request",
@@ -1259,6 +1323,12 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     owner, user = (headers(api, role) for role in ("provider", "consumer"))
     original = deepcopy(FORM)
     spec = original["spec"]
+    spec["components"] = {
+        "schemas": {"Inventory": {"type": "object", "properties": {"count": {"type": "integer"}}}}
+    }
+    spec["paths"]["/items"]["get"]["responses"]["200"]["content"] = {
+        "application/json": {"schema": {"$ref": "#/components/schemas/Inventory"}}
+    }
     spec["paths"]["/legacy"] = deepcopy(spec["paths"]["/items"])
     url, asset = publish(api, owner, original)
     for environment in ("sandbox", "production"):
@@ -1298,6 +1368,7 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     assert initial["access_counts"] == {"sandbox": {"approved": 1}, "production": {"pending": 1}}
     update = deepcopy(spec)
     update["info"]["version"] = "2.0"
+    update["components"]["schemas"]["Inventory"]["properties"]["count"]["type"] = "string"
     del update["paths"]["/legacy"]
     update["paths"]["/health"] = deepcopy(spec["paths"]["/items"])
     update["paths"]["/items"]["get"]["parameters"] = [
@@ -1343,6 +1414,8 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
     assert differences <= set(rows)
     warning = "既存呼び出しへの注意：GET /items の必須入力追加：query.sku"
     assert warning in rows, "[listing-preview-required-input] 必須入力の追加が表示されません"
+    model_warning = "既存呼び出しへの注意：GET /items の型変更：応答200.application/json.count"
+    assert model_warning in rows, "[listing-preview-model-type] 参照先モデルの型変更が表示されません"
     assert not writes and stored() == initial, "影響の確認だけでは公開版や利用権を変更しません"
     capture(page, "environment-impact", "保存前に表示された検証・本番の終了件数とOpenAPI差分")
 
@@ -1372,7 +1445,7 @@ def test_provider_reviews_impact_before_saving(portal_session: PortalSession) ->
         page.once("dialog", lambda dialog: dialog.dismiss())
         with page.expect_event("dialog") as cancelled:
             save.press("Enter")
-        assert counts | differences | {warning, "保存しますか？"} <= set(
+        assert counts | differences | {warning, model_warning, "保存しますか？"} <= set(
             cancelled.value.message.splitlines()
         )
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")

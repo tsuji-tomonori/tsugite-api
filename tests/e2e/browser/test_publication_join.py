@@ -58,6 +58,7 @@ def test_publication_waits_for_required_reviewers(portal_session: PortalSession)
     expect(first).to_be_visible()
     expect(waiting, "[publication-join-not-ready]").to_be_visible()
     expect(skipped).to_contain_text("（条件対象外）")
+    expect(provider_page.get_by_role("button", name="公開申請を承認")).to_have_count(0)
     capture(provider_page, "publication-join-waiting", "旧経路の必要な並列審査と条件対象外を区別")
 
     browser = provider_page.context.browser
@@ -78,6 +79,15 @@ def test_publication_waits_for_required_reviewers(portal_session: PortalSession)
         ]
         assert not after_member["published"]
 
+        navigate(admin_page, "届いた申請")
+        admin_page.get_by_role("link", name=name, exact=True).click()
+        reviewer = admin_page.get_by_role("region", name="タスク詳細")
+        expect(reviewer.get_by_text("第1段階　管理者", exact=True)).to_be_visible()
+        expect(reviewer.get_by_text("管理者（未到達）", exact=True)).to_be_visible()
+        expect(reviewer.get_by_text("管理者（承認待ち）", exact=True)).to_be_visible()
+        expect(reviewer.get_by_role("button", name="この段階を承認")).to_have_count(1)
+        expect(reviewer.get_by_text("第4段階　管理者", exact=True)).to_have_count(0)
+        capture(admin_page, "publication-join-admin-pending", "最初の審査では最終段階は未到達")
         approve_publication(admin_page, name, "公開規約を確認")
         provider_page.reload()
         expect(first).to_be_visible(timeout=30_000)
@@ -92,6 +102,13 @@ def test_publication_waits_for_required_reviewers(portal_session: PortalSession)
         assert not after_both["published"]
         capture(provider_page, "publication-join-ready", "二つが承認済みになり最終確認が開いた")
 
+        navigate(admin_page, "届いた申請")
+        admin_page.get_by_role("link", name=name, exact=True).click()
+        expect(reviewer.get_by_text("第4段階　管理者", exact=True)).to_be_visible()
+        expect(reviewer.get_by_text("管理者（承認済み）", exact=True)).to_be_visible()
+        expect(reviewer.get_by_text("管理者（承認待ち）", exact=True)).to_be_visible()
+        expect(reviewer.get_by_text("管理者（未到達）", exact=True)).to_have_count(0)
+        capture(admin_page, "publication-join-admin-final", "確定前に済んだ審査と残る最終段階を表示")
         approve_publication(admin_page, name, "最終確認を完了")
         done = api.get(path, headers=owner).raise_for_status().json()
         assert done["published"] and [release["number"] for release in done["releases"]] == [1]

@@ -2,7 +2,8 @@
 
 import re
 
-from playwright.sync_api import Route, expect
+import pytest
+from playwright.sync_api import Page, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers
@@ -11,8 +12,25 @@ from tests.support.catalog_journey import navigate
 __all__ = ["portal_session"]
 
 
-def test_retry_publication_check_from_task(portal_session: PortalSession) -> None:
-    """接続確認の502で同じ申請・理由を保ち、再試行で一版だけ公開して履歴に表示する。"""
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    [
+        pytest.param(
+            390, "light", id="mobile-light", marks=pytest.mark.case_detail("狭幅の明色で復旧する。")
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅の暗色で復旧する。")
+        ),
+        pytest.param(
+            1440, "light", id="wide-light", marks=pytest.mark.case_detail("通常幅の明色で復旧する。")
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("通常幅の暗色で復旧する。")
+        ),
+    ],
+)
+def test_retry_publication_check_from_task(portal_session: PortalSession, width: int, mode: str) -> None:
+    """接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。"""
     api, page, capture = portal_session
     owner, reader = (headers(api, role) for role in ("provider", "consumer"))
     item = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
@@ -23,12 +41,16 @@ def test_retry_publication_check_from_task(portal_session: PortalSession) -> Non
         .json()
     )
     endpoint = path + "/publication-decisions"
+    page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "管理者")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "自分の対応待ち")
     pending = page.get_by_role("region", name="要対応", exact=True)
     card = pending.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
     card.click()
     detail = page.get_by_role("region", name="タスク詳細")
+    expect(detail.get_by_text(re.compile("成功した結果はまだ記録されていません"))).to_be_visible()
     reason = "検証環境の接続先と仕様を確認した"
     field = detail.get_by_label("判断理由")
     field.fill(reason)
@@ -54,34 +76,85 @@ def test_retry_publication_check_from_task(portal_session: PortalSession) -> Non
         assert held[key] == submitted[key]
     capture(page, "publication-check-failed", "接続確認の失敗と、再試行できる同じ申請・入力内容")
 
-    with page.expect_response(lambda response: response.url.endswith(endpoint)) as retried:
-        page.once("dialog", lambda dialog: dialog.accept())
-        approve.press("Enter")
-    winner = retried.value
-    assert winner.ok and winner.request.post_data_json == failed.value.request.post_data_json
-    assert winner.request.post_data_json["revision"] == submitted["revision"]
-    assert winner.json()["published"]
-    published = api.get(path, headers=reader).raise_for_status().json()
-    assert [row["number"] for row in published["releases"]] == [1]
-    expect(card).to_have_count(0)
-    done = page.get_by_role("region", name="完了", exact=True)
-    finished = done.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
-    expect(finished).to_have_count(1)
-    capture(page, "publication-check-retried", "再試行した公開申請が完了列に一件だけ表示")
-
     browser = page.context.browser
     assert browser is not None
-    catalog = browser.new_page()
-    try:
-        open_portal(api, catalog, "利用チーム")
-        navigate(catalog, "APIカタログ")
-        catalog.get_by_role("link", name="在庫", exact=True).click()
-        catalog.get_by_text("公開版の変更履歴", exact=True).click()
-        history = catalog.get_by_role("table", name="公開版の変更履歴")
-        expect(
-            history.get_by_role("rowheader", name="第1版"), "[publication-retry-one-edition]"
-        ).to_have_count(1)
+    viewport = {"width": width, "height": 844}
+    inventory, catalog = (browser.new_page(viewport=viewport) for _ in range(2))
+    href = "#/api/" + item["id"]
+
+    def show_release(details: Page) -> tuple[str, str]:
+        details.get_by_text("公開版の変更履歴", exact=True).click()
+        history = details.get_by_role("table", name="公開版の変更履歴")
+        version = history.get_by_role("rowheader", name="第1版", exact=True)
+        expect(version, "[publication-retry-one-edition]").to_have_count(1)
         expect(history.get_by_role("row")).to_have_count(2)
-        capture(catalog, "publication-check-one-release", "利用者が公開版の変更履歴で確認した第1版")
+        cells = version.locator("..").get_by_role("cell")
+        return cells.nth(1).inner_text(), cells.nth(2).inner_text()
+
+    try:
+        for panel, role in ((inventory, "提供チーム"), (catalog, "利用チーム")):
+            open_portal(api, panel, role)
+            panel.get_by_label("表示モード").select_option(mode)
+            expect(panel.locator("html")).to_have_attribute("data-mode", mode)
+        navigate(inventory, "提供するAPI")
+        owner_link = inventory.get_by_role("table", name="API一覧").get_by_role(
+            "link", name="在庫", exact=True
+        )
+        expect(owner_link).to_have_attribute("href", href)
+        row = owner_link.locator("xpath=ancestor::tr")
+        expect(row).to_contain_text("公開承認待ち")
+        capture(inventory, "publication-retry-inventory-pending", "提供一覧には同じ申請が承認待ちで表示")
+        owner_link.click()
+        expect(inventory.get_by_text("supply · 未掲載", exact=True)).to_be_visible()
+        expect(inventory.get_by_text("公開版の変更履歴", exact=True)).to_have_count(0)
+        capture(inventory, "publication-retry-detail-unlisted", "失敗中の商品詳細は未掲載で公開版がない")
+        navigate(catalog, "APIカタログ")
+        expect(catalog.get_by_text("該当するAPIはありません。", exact=True)).to_be_visible()
+        expect(catalog.get_by_role("link", name="在庫", exact=True)).to_have_count(0)
+        capture(catalog, "publication-retry-catalog-unlisted", "失敗中は利用者のカタログに掲載されない")
+
+        with page.expect_response(lambda response: response.url.endswith(endpoint)) as retried:
+            page.once("dialog", lambda dialog: dialog.accept())
+            approve.press("Enter")
+        winner = retried.value
+        assert winner.ok and winner.request.post_data_json == failed.value.request.post_data_json
+        assert winner.request.post_data_json["revision"] == submitted["revision"]
+        assert winner.json()["published"]
+        published = api.get(path, headers=reader).raise_for_status().json()
+        assert [row["number"] for row in published["releases"]] == [1]
+        expect(card).to_have_count(0)
+        done = page.get_by_role("region", name="完了", exact=True)
+        finished = done.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
+        expect(finished).to_have_count(1)
+        capture(page, "publication-check-retried", "再試行した公開申請が完了列に一件だけ表示")
+
+        navigate(inventory, "提供するAPI")
+        inventory.reload()
+        expect(row.get_by_role("cell", name="公開中", exact=True)).to_be_visible()
+        expect(owner_link).to_have_attribute("href", href)
+        capture(
+            inventory,
+            "publication-retry-inventory-published",
+            "再読込した提供一覧は同じ商品を公開中と表示",
+        )
+        owner_link.click()
+        inventory.reload()
+        expect(inventory.get_by_text("supply · 公開中", exact=True)).to_be_visible()
+        owner_release = show_release(inventory)
+        capture(inventory, "publication-retry-detail-release", "再読込した提供者の商品詳細の第1版")
+        catalog.reload()
+        public_link = catalog.get_by_role("table", name="API一覧").get_by_role(
+            "link", name="在庫", exact=True
+        )
+        expect(public_link).to_have_attribute("href", href)
+        public_link.click()
+        catalog.reload()
+        catalog_release = show_release(catalog)
+        release = published["releases"][0]
+        assert owner_release == catalog_release == (release["api_version"], release["openapi"])
+        capture(
+            catalog, "publication-check-one-release", "利用者が同じ商品の公開版の変更履歴で確認した第1版"
+        )
     finally:
+        inventory.close()
         catalog.close()

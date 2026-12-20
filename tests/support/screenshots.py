@@ -3,6 +3,7 @@
 import json
 import subprocess
 from functools import cache
+from hashlib import sha256
 from urllib.parse import urlsplit
 from weakref import WeakSet
 
@@ -10,6 +11,7 @@ import pytest
 from playwright.sync_api import BrowserContext, Locator, Page
 
 from tests.support.portal_server import ROOT
+from tests.support.ui_scenes import CAPTURE_THEMES, CAPTURE_WIDTHS, scene_image
 
 PRIVATE_CONTEXTS: WeakSet[BrowserContext] = WeakSet()
 SENSITIVE = (
@@ -48,6 +50,58 @@ def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str,
 def source_sha() -> str:
     """撮影したチェックアウトのコミットを記録する。"""
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
+def capture_scene(
+    case: pytest.Item, page: Page, issue: int, seconds: float, role: str, target: Locator
+) -> None:
+    """隔離ブラウザーの場面と撮影条件を同じJUnitケースに結び付ける。"""
+    # 変異試験の一時コピーにはGitの版がないため、実画面の判定だけを残す。
+    if not (ROOT / ".git").exists():
+        return
+    url = urlsplit(page.url)
+    assert page.context not in PRIVATE_CONTEXTS and url.hostname == "127.0.0.1"
+    assert page.viewport_size
+    width = page.viewport_size["width"]
+    theme = page.locator("html").get_attribute("data-mode")
+    assert width in CAPTURE_WIDTHS.values() and theme in CAPTURE_THEMES
+    name = scene_image(issue, seconds, role, width, theme)
+    capture_image(case, "ui-scenes", page, name, f"#{issue} {seconds:g}秒・{role}・{width}px・{theme}")
+    image = f"screenshots/ui-scenes/{name}.png"
+    assert target.is_visible(), f"撮影する場面の操作対象が表示されません: #{issue} {seconds:g}秒"
+    selected = target.element_handle()
+    assert selected is not None
+    original = selected.evaluate("(el) => el.getAttribute('style')")
+    selected.evaluate(
+        """(el) => {
+            el.style.setProperty('outline', '3px solid #cf2638', 'important');
+            el.style.setProperty('outline-offset', '2px', 'important');
+        }"""
+    )
+    try:
+        capture_image(
+            case, "ui-scenes", page, name + "-highlight", f"#{issue} {seconds:g}秒・対象に赤枠"
+        )
+    finally:
+        selected.evaluate(
+            "(el, style) => style === null ? el.removeAttribute('style') : el.setAttribute('style', style)",
+            original,
+        )
+    highlighted = f"screenshots/ui-scenes/{name}-highlight.png"
+    metadata = {
+        "issue": issue,
+        "seconds": seconds,
+        "role": role,
+        "screen": url.fragment.partition("?")[0],
+        "width": width,
+        "theme": theme,
+        "sha": source_sha(),
+        "image": image,
+        "image_sha256": sha256((ROOT / "artifacts" / image).read_bytes()).hexdigest(),
+        "highlight": highlighted,
+        "highlight_sha256": sha256((ROOT / "artifacts" / highlighted).read_bytes()).hexdigest(),
+    }
+    case.user_properties.append(("ui_scene", json.dumps(metadata, ensure_ascii=False, sort_keys=True)))
 
 
 def capture_screen(case: pytest.Item, page: Page, role: str, phase: str, name: str) -> None:

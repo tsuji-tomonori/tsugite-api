@@ -158,6 +158,8 @@ def test_screen_api_usage_in_both_directions(tmp_path):
         ("/api/dashboard", "GET"),
         ("/api/metrics", "GET"),
         ("/api/access-logs", "GET"),
+        ("/api/requests", "GET"),
+        ("/api/workspace", "GET"),
     }
     assert screens["使い方ガイド（`guide`）"] == set()
     assert screens["自分のプロフィール（`profile`）"] == {

@@ -66,14 +66,7 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
                 with t.article(classes="stat"):
                     t.span(label)
                     t.strong(value)
-        focus = "errors" if errors else "max_ms"
-        peak = max(recorded, key=lambda p: (p[focus], p["at"]))
-        start, end = bucket_interval(peak["at"], minutes, period)
-        t.h3("エラーが最も多い時間帯" if errors else "応答に最も時間がかかった時間帯")
-        detail = f"エラー {peak['errors']:,} 件" if errors else f"最大応答時間 {maximum:,} ms"
-        t.p(f"{local_time(start)} ～ {local_time(end)} · {detail}")
-        t.p("閲覧できるログで、呼び出し先と応答結果を確認できます。", classes="muted")
-        btn("この時間帯のログを開く", inspect_bucket, peak["at"], minutes, period, intent="view")
+        investigation_link(recorded, errors, minutes, period)
     with t.section(classes="box"):
         t.h2(MEASURES[key])
         graph(pts, key, minutes, period)
@@ -92,6 +85,42 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
                                 btn(
                                     "ログを見る", inspect_bucket, p["at"], minutes, period, intent="view"
                                 )
+
+
+def investigation_link(
+    recorded: list[dict[str, Any]],
+    errors: int,
+    minutes: int,
+    period: tuple[str, str],
+    *,
+    project: str = "",
+) -> None:
+    """記録済みの時間帯から、エラー最多または応答最長の枠を選ぶ。"""
+    focus = "errors" if errors else "max_ms"
+    peak = max(recorded, key=lambda p: (p[focus], p["at"]))
+    start, end = bucket_interval(peak["at"], minutes, period)
+    t.h3("エラーが最も多い時間帯" if errors else "応答に最も時間がかかった時間帯")
+    detail = f"エラー {peak['errors']:,} 件" if errors else f"最大応答時間 {peak['max_ms']:,} ms"
+    if project:
+        start_utc, end_utc = (
+            datetime.fromisoformat(stamp).astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+            for stamp in (start, end)
+        )
+        t.p(f"{start_utc} ～ {end_utc} · {detail}")
+        t.p("プロジェクト集計から選んだ時間帯です。表示先は本人のログです。", classes="muted")
+        btn(
+            "この時間帯の本人ログを開く",
+            inspect_bucket,
+            peak["at"],
+            minutes,
+            period,
+            project,
+            intent="view",
+        )
+    else:
+        t.p(f"{local_time(start)} ～ {local_time(end)} · {detail}")
+        t.p("閲覧できるログで、呼び出し先と応答結果を確認できます。", classes="muted")
+        btn("この時間帯のログを開く", inspect_bucket, peak["at"], minutes, period, intent="view")
 
 
 async def measure_month() -> None:

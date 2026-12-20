@@ -13,7 +13,19 @@ from js import document
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value
 
-from actions.decision_confirmation import confirmed_reason
+from actions.decision_confirmation import confirmed_approval, confirmed_reason
+
+
+async def approve_access_stage(row: dict[str, Any], field_id: str, node: int | None = None) -> None:
+    """選択された利用審査だけを、確定前の確認を経て承認する。"""
+    reason = value(field_id)
+    if not reason:
+        raise client.FieldError({field_id: "理由を入力してください。"})
+    if node is None and row.get("reviewable"):
+        node = int(value("node-" + row["id"]))
+    title = row.get("name") or row.get("asset_name") or row["id"]
+    if confirmed_approval("利用承認依頼", title, node, reason):
+        await decide(row, "approve", field_id, node)
 
 
 async def decide(
@@ -42,6 +54,12 @@ async def decide(
                 scope,
             )
             if part
+        )
+    elif decision == "revoke" and "holder_name" in row:
+        environment = str(row["environment"])
+        scope = f"個人：{row['holder_name']}" if row["subject"] else "プロジェクト全体"
+        target = " · ".join(
+            (row["asset_name"], row["project_name"], LABEL.get(environment, environment), scope)
         )
     else:
         target = " · ".join(

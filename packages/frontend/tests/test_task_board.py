@@ -160,6 +160,11 @@ def test_assigned_review_scope(portal_module: Callable[[str], ModuleType]) -> No
 
     all_rows = cards("all")
     assert len(all_rows) == 3
+    assert all("提供元" not in card and "設定環境" not in card for card in all_rows)
+    board["publications"][0]["environments"] = ["sandbox"]
+    assert all("設定環境 検証" in card and "提供元" not in card for card in cards("all"))
+    board["publications"][0]["owner"] = "supply"
+    assert all("提供元 supply ／ 設定環境 検証" in card for card in cards("all"))
     assert len(cards("mine")) == 2 and not any("同僚" in card for card in cards("mine"))
     (peer,) = cards("project/all")
     assert "担当者を変更" not in peer and "第1段階 · 同僚" in peer
@@ -604,3 +609,58 @@ def test_personal_requests_groups_own_before_shared(
     assert "所属プロジェクトの申請・利用権（1件）" in dom.toxml()
     view.ctx["rows"] = own
     assert "所属プロジェクトの申請・利用権" not in render(view.personal_requests)[1].toxml()
+
+
+def test_inbox_review_controls_match_current_assignee(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """受信一覧は他人の担当を閲覧だけにし、混合段階では未割当と本人だけを選べる。"""
+    inbox = portal_module("components.requests")
+    selected: list[list[int]] = []
+    original = inbox.btn
+
+    def button(label: str, action: Callable[..., object], *args: Any, **attrs: Any) -> Any:
+        if (action, label) in {(inbox.approve_access_stage, "承認"), (inbox.decide, "却下")}:
+            selected.append(args[0]["reviewable"])
+        return original(label, action, *args, **attrs)
+
+    monkeypatch.setattr(inbox, "btn", button)
+    base = {
+        "id": "review-1",
+        "asset_name": "在庫",
+        "project": "finance",
+        "environment": "sandbox",
+        "status": "pending",
+        "reason": "検証",
+        "application": {"flow": [{"reviewer": "admin"} for _ in range(3)]},
+        "reviewable": [0, 1, 2],
+    }
+
+    def assignee(node: int, subject: str | None) -> dict[str, int | str | None]:
+        return {"node": node, "subject": subject}
+
+    row = {**base, "tasks": [assignee(0, "colleague"), assignee(1, None), assignee(2, "me")]}
+
+    def draw(data: dict[str, Any]) -> Any:
+        return render(lambda: inbox.rights_page(True, [data], subject="me"))[1]
+
+    dom = draw(row)
+    options = [op.getAttribute("value") for op in dom.getElementsByTagName("option")]
+    assert options == ["1", "2"], "[inbox-available-review-nodes]"
+    assert selected == [[1, 2], [1, 2]]
+    assert row["reviewable"] == [0, 1, 2]
+
+    for stages in ([assignee(0, "colleague")], [], None, [{"node": 0}], [assignee(0, "")]):
+        selected.clear()
+        denied = draw({**base, "tasks": stages}).toxml()
+        assert "在庫" in denied and "承認待ち" in denied
+        assert "判断できる担当段階がありません。" in denied, "[inbox-read-only-assignment]"
+        assert "reason-review-1" not in denied and "判断する段階" not in denied
+        assert not selected
+
+    legacy = {**base, "application": {}, "reviewable": [], "tasks": [assignee(0, None)]}
+    result = draw(legacy).toxml()
+    assert "reason-review-1" in result and "判断する段階" not in result
+    assert selected == [[], []]
+    active = draw({**legacy, "status": "approved", "tasks": []}).toxml()
+    assert "権限を取り消す" in active and "reason-review-1" in active

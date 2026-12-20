@@ -11,20 +11,22 @@ from playwright.sync_api import Dialog, Request, expect, sync_playwright
 from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
 
 
 def test_product_registration_cancel_restores_inventory(
     tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    """小さく低い画面も含む三つの幅で入力保持と中止後の復帰を確かめる。"""
-    for width in (320, 390, 1440):
-        isolated = tmp_path / str(width)
+    """三つの画面幅と明暗表示で、入力保持と中止後の復帰を確かめる。"""
+    for width, mode in ((320, "dark"), (390, "dark"), (1440, "light"), (390, "light"), (1440, "dark")):
+        isolated = tmp_path / f"{width}-{mode}"
         isolated.mkdir()
-        verify_registration_cancel(isolated, request, width)
+        verify_registration_cancel(isolated, request, width, mode)
 
 
-def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, width: int) -> None:
+def verify_registration_cancel(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """入力破棄を拒否すると編集を継続でき、承認すると更新せず元の検索結果に戻る。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path / 'cancel.db'}"}
     with serve_portal(env) as url, sync_playwright() as pw:
@@ -34,9 +36,8 @@ def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, w
         page = browser.new_page(viewport={"width": width, "height": 640 if width == 320 else 850})
         page.goto(url)
         page.get_by_role("button", name="提供チーム", exact=True).click(timeout=30000)
-        page.get_by_role("combobox", name="表示モード").select_option(
-            "dark" if width <= 390 else "light"
-        )
+        page.get_by_role("combobox", name="表示モード").select_option(mode)
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
         navigate(page, "提供するAPI")
         query = page.get_by_label("キーワードで検索")
         query.fill("札幌")
@@ -89,6 +90,8 @@ def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, w
             cancel.press("Enter")
         expect(page).to_have_url(f"{url}/#/register")
         expect(name).to_have_value("保存しない在庫API")
+        if width in (390, 1440):
+            capture_scene(request.node, page, 444, 3, "provider", cancel)
         with page.expect_event("dialog"):
             cancel.press("Enter")
         assert len(dialogs) == 2
@@ -106,14 +109,17 @@ def verify_registration_cancel(tmp_path: Path, request: pytest.FixtureRequest, w
         expect(page.get_by_text("2 / 2 ページ")).to_be_visible()
         assert table.get_by_role("row").all_inner_texts() == rows
         assert writes == []
+        if width in (390, 1440):
+            capture_scene(request.node, page, 444, 6, "provider", entry)
+        primary = mode == ("dark" if width <= 390 else "light")
         capture_image(
             request.node,
             "publication",
             page,
-            f"registration-cancel-{width}",
+            f"registration-cancel-{width}" + ("" if primary else f"-{mode}"),
             "登録を中止して元の提供一覧に復帰",
         )
-        if width == 1440:
+        if width == 1440 and primary:
             direct = browser.new_page()
             direct.goto(f"{url}/#/register")
             direct.get_by_role("button", name="提供チーム", exact=True).click(timeout=30000)

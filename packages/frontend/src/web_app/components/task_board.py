@@ -19,7 +19,7 @@ from puepy import t
 from routing.portal_navigation import load
 from runtime.portal_ui import action, ctx
 
-from components.controls import btn, field
+from components.controls import btn, field, link
 from components.page_heading import page_heading
 from components.pagination import page_limit, pagination
 from components.task_detail import history_detail, inquiry_detail, review_detail, review_kind
@@ -161,6 +161,9 @@ def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
     page_heading("タスク詳細" if board and board.get("selected") else "タスクボード")
+    if (ctx.get("me") or {}).get("admin"):
+        with t.div(classes="publication-route-entry"):
+            link("公開条件・承認経路を編集", "inbox?settings=publication", button=True)
     if board is None:
         btn("再読み込み", load, intent="view")
         return
@@ -264,6 +267,16 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                     t.p(f"{title}のタスクはありません。", classes="task-empty")
                 for row, publication, stage in cards:
                     kind = "publication" if publication else "access"
+                    if publication:
+                        owner = row.get("owner")
+                        environments = "・".join(
+                            LABEL.get(env, env) for env in row.get("environments", ())
+                        )
+                        scope = f"提供元 {names.get(owner, owner)}" if owner else ""
+                        if environments:
+                            scope += (" ／ " if scope else "") + "設定環境 " + environments
+                    else:
+                        scope = f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}"
                     ticket(
                         f"{kind}-{row['id']}-{stage.get('node', 0)}",
                         review_kind(publication),
@@ -280,9 +293,7 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                             filter(
                                 None,
                                 (
-                                    ""
-                                    if publication
-                                    else f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}",
+                                    scope,
                                     f"申請者 {row['applicant']}" if row.get("applicant") else "",
                                     received(
                                         row.get("submitted_at")

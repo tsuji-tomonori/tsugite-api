@@ -97,6 +97,7 @@ GROUPS = {
         "catalog-tags",
         "credential-check",
         "credential-project-filter",
+        "dashboard-project",
         "f-hours",
         "f-measure",
         "f-minutes",

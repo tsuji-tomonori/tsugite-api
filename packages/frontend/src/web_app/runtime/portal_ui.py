@@ -77,7 +77,7 @@ def route() -> str:
     return (
         clean
         if clean.split("/", 1)[0]
-        in ("catalog", "inventory", "console", "apply", "inquiries", "tasks", "register")
+        in ("catalog", "inventory", "console", "apply", "inquiries", "tasks", "register", "inbox")
         else path
     )
 

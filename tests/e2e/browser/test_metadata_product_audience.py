@@ -91,6 +91,17 @@ def test_metadata_value_becomes_catalog_audience(
     assert not any(row["unit_id"] == "external-liaison" for row in directory["memberships"])
     capture(admin_page, "metadata-value-and-role", "公開した属性値に利用者の役割を割り当てた名簿")
 
+    api.put(
+        "/api/workspace/metadata/internal-record",
+        headers=admin,
+        json={"label": "管理用区分", "public_values": False},
+    ).raise_for_status()
+    api.put(
+        "/api/workspace/units/internal-training",
+        headers=admin,
+        json={"name": "内部確認のみ", "kind": "internal-record"},
+    ).raise_for_status()
+
     name = "公開条件の確認用API"
     asset = (
         api.post("/api/apis", headers=owner, json={**FORM, "name": name, "slug": "metadata-audience"})
@@ -102,7 +113,29 @@ def test_metadata_value_becomes_catalog_audience(
     browser = admin_page.context.browser
     assert browser is not None
     viewport = {"width": width, "height": 844}
-    provider, reader = browser.new_page(viewport=viewport), browser.new_page(viewport=viewport)
+    public_name = "一般公開の照合用API"
+    public = (
+        api.post(
+            "/api/apis",
+            headers=owner,
+            json={**FORM, "name": public_name, "slug": "metadata-reference"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    publish_asset(api, "/api/apis/" + public["id"], owner, admin).raise_for_status()
+    api.put(
+        "/api/workspace/units/audience-control",
+        headers=admin,
+        json={"name": "対照のプロジェクト", "kind": "project"},
+    ).raise_for_status()
+    observer_email = "audience-observer@example.test"
+    api.post(
+        "/api/members",
+        headers=admin,
+        json={"email": observer_email, "full_name": "合成 対照利用者", "project": "audience-control"},
+    ).raise_for_status()
+    provider, reader, observer = (browser.new_page(viewport=viewport) for _ in range(3))
     try:
         open_portal(api, provider, "提供チーム")
         provider.get_by_label("表示モード").select_option(mode)
@@ -112,9 +145,16 @@ def test_metadata_value_becomes_catalog_audience(
         summary = provider.get_by_text("公開範囲と承認ルール", exact=True)
         summary.click()
         provider.get_by_label("カタログの公開範囲", exact=True).select_option("restricted")
-        check = provider.get_by_role("checkbox", name="担当分野 / 外部連携", exact=True)
+        audience = provider.get_by_role(
+            "group", name="公開先のメタデータ（いずれかの値に所属）", exact=True
+        )
+        check = audience.get_by_role("checkbox", name="担当分野 / 外部連携", exact=True)
         expect(check, "[metadata-product-choice]").to_be_visible()
+        expect(provider.get_by_text("内部確認のみ", exact=False)).to_have_count(0)
+        titles = provider.get_by_label("自動承認する役職", exact=False)
+        expect(titles).to_have_value("")
         check.check()
+        expect(titles).to_have_value("")
         with provider.expect_response(
             lambda response: (
                 response.request.method == "PUT" and urlsplit(response.url).path == path + "/policy"
@@ -129,6 +169,7 @@ def test_metadata_value_becomes_catalog_audience(
         capture(provider, "metadata-selected-for-product", "提供者が公開条件に保存した任意の属性値")
         policy = api.get(path + "/policy", headers=owner).raise_for_status().json()
         assert policy["visibility"] == "restricted" and policy["metadata_values"] == ["external-liaison"]
+        assert policy["auto_departments"] == policy["auto_titles"] == []
         assert api.get(path, headers=user).raise_for_status().json()["name"] == name
         open_portal(api, reader, "利用チーム")
         reader.get_by_label("表示モード").select_option(mode)
@@ -136,6 +177,40 @@ def test_metadata_value_becomes_catalog_audience(
         navigate(reader, "APIカタログ")
         expect(reader.get_by_role("link", name=name, exact=True)).to_be_visible()
         capture(reader, "metadata-assigned-catalog", "指定した属性値の所属者が開いたカタログ")
+        reader.get_by_role("link", name=name, exact=True).click()
+        expect(reader.get_by_role("link", name="利用申請へ進む", exact=True)).to_be_visible()
+
+        observer.goto(str(api.base_url))
+        observer.get_by_text("追加したユーザーでログイン", exact=True).click()
+        observer.get_by_label("登録メールアドレス").fill(observer_email)
+        observer.get_by_role("button", name="このユーザーでログイン").click()
+        observer.get_by_label("表示モード").select_option(mode)
+        expect(observer.locator("html")).to_have_attribute("data-mode", mode)
+        navigate(observer, "担当分野")
+        observer.get_by_role("link", name="外部連携", exact=True).click()
+        expect(observer.get_by_role("heading", name="外部連携", exact=True)).to_be_visible()
+        expect(observer.get_by_role("heading", name="直接の所属メンバー", exact=True)).to_be_visible()
+        expect(
+            observer.get_by_text("表示できるメンバーはいません。", exact=True),
+            "[metadata-public-value-without-roster]",
+        ).to_be_visible()
+        expect(observer.get_by_role("table", name="直接の所属メンバー")).to_have_count(0)
+        capture(
+            observer,
+            "metadata-public-name-no-roster",
+            "別の所属では公開された属性名だけを読み、名簿は表示しない",
+        )
+
+        navigate(observer, "APIカタログ")
+        expect(observer.get_by_role("link", name=public_name, exact=True)).to_be_visible()
+        expect(
+            observer.get_by_role("link", name=name, exact=True),
+            "[metadata-unassigned-catalog-excludes-restricted-product]",
+        ).to_have_count(0)
+        capture(
+            observer, "metadata-unassigned-catalog", "一般公開の商品はあり、属性で制限した商品は対象外"
+        )
     finally:
         provider.close()
         reader.close()
+        observer.close()

@@ -211,7 +211,7 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
-    assert "受入条件 274件（有限状態モデル 91件、実装適合性 183件）" in report
+    assert "受入条件 275件（有限状態モデル 91件、実装適合性 184件）" in report
     assert "名前付きケース 65件、35領域、409状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
@@ -230,8 +230,11 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         scope.formal_cases,
         scope.formal_domains,
         scope.formal_states,
-    ) == (274, 91, 183, 107, 65, 35, 409)
+    ) == (275, 91, 184, 107, 65, 35, 409)
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
+    investigation = next(item for item in items if item.identifier == "REQ-028/AC-05")
+    assert investigation.kind == VerificationKind.EXECUTABLE_CONTRACT
+    assert investigation.targets == ("test_dashboard_project_investigation",)
     cancellation = next(item for item in items if item.identifier == "REQ-040/AC-05")
     assert cancellation.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert cancellation.targets == ("test_product_registration_cancel_restores_inventory",)
