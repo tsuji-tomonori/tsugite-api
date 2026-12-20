@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
+from playwright.sync_api import Locator, Page, Request, Route, expect, sync_playwright
 
 from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.deployed.test_portal import verify_board_snapshot
@@ -2176,3 +2176,316 @@ def test_inventory_detail_keeps_selected_results(portal_session: PortalSession) 
         assert "/api/catalog-page" not in direct_reads
     finally:
         direct.close()
+
+
+@pytest.fixture
+def notice_project(portal_session: PortalSession) -> str:
+    """管理者が二人の合成利用者を同じ通知確認プロジェクトに所属させる。"""
+    api, _, _ = portal_session
+    credential = headers(api, "admin")
+    project = "notice-read-team"
+    api.put(
+        f"/api/workspace/units/{project}",
+        headers=credential,
+        json={"name": "通知確認チーム", "kind": "project"},
+    ).raise_for_status()
+    for subject in ("consumer", "provider"):
+        api.put(
+            "/api/workspace/memberships",
+            headers=credential,
+            json={"subject": subject, "unit_id": project},
+        ).raise_for_status()
+    return project
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅・明色で通知を再送する。"),
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅・暗色で通知を再送する。")
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅・明色で通知を再送する。"),
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("通常幅・暗色で通知を再送する。")
+        ),
+    ),
+)
+def test_notification_retry_keeps_audience_and_message(
+    portal_session: PortalSession, notice_project: str, width: int, mode: str
+) -> None:
+    """配信前の失敗時は宛先と入力を残し、再試行すると二人の受信箱に同じ通知を一件だけ記録する。"""
+    api, page, capture = portal_session
+    admin = headers(api, "admin")
+    recipients = [headers(api, role) for role in ("consumer", "provider")]
+    unaffected = headers(api, "auditor")
+    body_text = "合成通知です。\n作業は予定の時刻に再開します。"
+    draft = {
+        "project": notice_project,
+        "asset_id": "",
+        "title": "再試行の配信結果を確認",
+        "body": body_text,
+    }
+    endpoint = str(api.base_url).rstrip("/") + "/api/notifications"
+
+    def sent(request: Request) -> bool:
+        return request.url == endpoint and request.method == "POST"
+
+    def inbox(credential: dict[str, str]) -> dict[str, Any]:
+        return api.get("/api/notifications", headers=credential).raise_for_status().json()
+
+    def audit() -> list[dict[str, Any]]:
+        return (
+            api.get("/api/audit", headers=admin, params={"action": "notify"}).raise_for_status().json()
+        )
+
+    baseline = [inbox(credential) for credential in recipients]
+    outside_baseline = inbox(unaffected)
+    audit_baseline = audit()
+    attempts: list[object] = []
+
+    def track(request: Request) -> None:
+        if sent(request):
+            attempts.append(request.post_data_json)
+
+    page.on("request", track)
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "通知")
+    compose = page.get_by_role("link", name="利用者に通知を送る", exact=True)
+    recipient = page.get_by_label("送信先", exact=True)
+    title = page.get_by_label("件名", exact=True)
+    body = page.get_by_label("お知らせ本文", exact=True)
+
+    def fill() -> None:
+        compose.click()
+        recipient.select_option(notice_project)
+        title.fill(draft["title"])
+        body.fill(body_text)
+
+    fill()
+    page.get_by_role("link", name="キャンセル", exact=True).click()
+    expect(compose).to_be_visible()
+    assert attempts == [] and audit() == audit_baseline
+
+    fill()
+    send = page.get_by_role("button", name="通知を送信", exact=True)
+    failure = "現在通知を配信できません。時間をおいて再度お試しください。"
+
+    def fail_before_write(route: Route) -> None:
+        if sent(route.request):
+            route.fulfill(status=503, json={"detail": failure})
+        else:
+            route.continue_()
+
+    page.route(endpoint, fail_before_write)
+    try:
+        with page.expect_response(lambda response: sent(response.request)) as rejected:
+            send.press("Enter")
+        assert rejected.value.status == 503
+        expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        expect(page).to_have_url(re.compile(r"#/notifications/create$"))
+        expect(page.get_by_role("alert")).to_have_text(failure)
+        expect(page.get_by_role("region", name="通知の送信結果")).to_have_count(0)
+        expect(send).to_be_enabled()
+        expect(send).to_be_focused()
+        expect(recipient).to_have_value(notice_project)
+        expect(title, "[notice-retry-keeps-title]").to_have_value(draft["title"])
+        expect(body).to_have_value(body_text)
+        assert attempts == [draft] and audit() == audit_baseline
+        assert [inbox(credential) for credential in recipients] == baseline
+        assert inbox(unaffected) == outside_baseline
+        capture(page, "notice-send-retry", "配信失敗と、変更されなかった送信先・件名・本文")
+    finally:
+        page.unroute(endpoint, fail_before_write)
+
+    with page.expect_response(lambda response: sent(response.request)) as delivered:
+        send.press("Enter")
+    response = delivered.value
+    assert response.status == 201
+    notice_id = response.json()["id"]
+    expect(page.get_by_text("通知を送信しました", exact=True)).to_be_visible()
+    receipt = page.get_by_role("region", name="通知の送信結果")
+    expect(
+        receipt.get_by_text("通知ID " + notice_id, exact=True), "[notice-result-matches-id]"
+    ).to_be_visible()
+    expect(
+        receipt.get_by_text("配信範囲：通知確認チーム", exact=True), "[notice-result-matches-project]"
+    ).to_be_visible()
+    expect(receipt.get_by_text("商品：", exact=False)).to_have_count(0)
+    expect(page).to_have_url(re.compile(r"#/notifications$"))
+    row = page.get_by_role("row").filter(has=page.get_by_text(draft["title"], exact=True))
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("作業は予定の時刻に再開します。")
+    assert attempts == [draft, draft]
+    events = audit()
+    assert events[1:] == audit_baseline
+    assert events[0]["request_id"] == response.headers["x-request-id"]
+    assert (events[0]["actor"], events[0]["project"], events[0]["detail"]) == (
+        "admin",
+        notice_project,
+        draft["title"],
+    )
+    for credential, before in zip(recipients, baseline, strict=True):
+        after = inbox(credential)
+        assert after["total"] == before["total"] + 1 and after["unread"] == before["unread"] + 1
+        assert after["items"][1:] == before["items"]
+        saved = after["items"][0]
+        assert (saved["id"], saved["sender"], saved["project"], saved["title"], saved["body"]) == (
+            notice_id,
+            "admin",
+            notice_project,
+            draft["title"],
+            body_text,
+        )
+        assert saved["unread"] is True
+    assert inbox(unaffected) == outside_baseline
+    capture(page, "notice-send-result", "再試行して記録した通知の識別子と所属先だけを表示")
+    compose.click()
+    expect(recipient).to_be_visible()
+    page.get_by_role("link", name="キャンセル", exact=True).click()
+    expect(compose).to_be_visible()
+    expect(receipt).to_have_count(0)
+    assert attempts == [draft, draft]
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("狭幅・明色で送信結果を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("狭幅・暗色で送信結果を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅・明色で送信結果を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅・暗色で送信結果を確認する。"),
+        ),
+    ),
+)
+def test_notification_result_distinguishes_global_and_product(
+    portal_session: PortalSession, width: int, mode: str
+) -> None:
+    """全体と商品付き申請元を別の結果として表示し、提供環境を受信範囲と混同しない。"""
+    api, page, capture = portal_session
+    owner, consumer = (headers(api, persona) for persona in ("provider", "consumer"))
+    asset, _, _ = approved(api, owner, consumer)
+    outside_project = headers(api, "auditor")
+    browser = page.context.browser
+    assert browser is not None
+    viewport = {"width": width, "height": 844}
+    page.set_viewport_size(viewport)
+    provider = browser.new_page(viewport=viewport)
+    audience = page.get_by_role("region", name="通知の送信結果")
+    try:
+        for screen, role, field, target, title, range_label, asset_id in (
+            (page, "管理者", "送信先", "*", "全体への確認通知", "全体（プロジェクトの指定なし）", ""),
+            (
+                provider,
+                "提供チーム",
+                "送信先のAPIと利用プロジェクト",
+                f"{asset}/finance/sandbox",
+                "申請元への確認通知",
+                "名称未登録（finance）",
+                asset,
+            ),
+        ):
+            open_portal(api, screen, role)
+            screen.get_by_label("表示モード").select_option(mode)
+            expect(screen.locator("html")).to_have_attribute("data-mode", mode)
+            navigate(screen, "通知")
+            result = screen.get_by_role("region", name="通知の送信結果")
+            expect(result).to_have_count(0)
+            screen.get_by_role("link", name="利用者に通知を送る", exact=True).click()
+            recipient = screen.get_by_label(field, exact=True)
+            recipient.select_option(target)
+            if asset_id:
+                expect(recipient.locator("option:checked")).to_have_text(
+                    "在庫 · 名称未登録（finance） · 検証"
+                )
+            body = "合成環境の案内です。"
+            screen.get_by_label("件名", exact=True).fill(title)
+            screen.get_by_label("お知らせ本文", exact=True).fill(body)
+            with screen.expect_response(
+                lambda response: (
+                    response.request.method == "POST"
+                    and urlsplit(response.url).path == "/api/notifications"
+                )
+            ) as sent:
+                screen.get_by_role("button", name="通知を送信", exact=True).click()
+            response = sent.value
+            notice_id = response.json()["id"]
+            project = "finance" if asset_id else "*"
+            assert response.status == 201 and response.request.post_data_json == {
+                "asset_id": asset_id,
+                "project": project,
+                "title": title,
+                "body": body,
+            }
+            expect(screen.get_by_text("通知を送信しました", exact=True)).to_be_visible()
+            expect(result.get_by_text("通知ID " + notice_id, exact=True)).to_be_visible()
+            expect(result.get_by_text("配信範囲：" + range_label, exact=True)).to_be_visible()
+            product = result.get_by_text("商品：在庫", exact=True)
+            if asset_id:
+                expect(product).to_be_visible()
+                expect(result.get_by_text("環境で宛先は絞りません。", exact=True)).to_be_visible()
+                expect(result.get_by_text("検証", exact=True)).to_have_count(0)
+                capture(screen, "notice-result-provider", "申請元のプロジェクトと商品を示した送信結果")
+            else:
+                expect(product).to_have_count(0)
+                capture(screen, "notice-result-global", "全体（プロジェクトの指定なし）への送信結果")
+            inbox = api.get("/api/notifications", headers=consumer).raise_for_status().json()
+            received = [item for item in inbox["items"] if item["id"] == notice_id]
+            assert len(received) == 1
+            assert (received[0]["project"], received[0].get("asset_id", ""), received[0]["body"]) == (
+                project,
+                asset_id,
+                body,
+            )
+            outside_inbox = (
+                api.get("/api/notifications", headers=outside_project).raise_for_status().json()
+            )
+            assert any(item["id"] == notice_id for item in outside_inbox["items"]) == (project == "*")
+            assert screen.evaluate("document.documentElement.scrollWidth") == width
+        consumer_page = browser.new_page(viewport=viewport)
+        try:
+            open_portal(api, consumer_page, "利用チーム")
+            navigate(consumer_page, "通知")
+            expect(consumer_page.get_by_role("region", name="通知の送信結果")).to_have_count(0)
+            expect(
+                consumer_page.get_by_role("row").filter(has_text="申請元への確認通知")
+            ).to_be_visible()
+        finally:
+            consumer_page.close()
+        expect(
+            audience.get_by_text("配信範囲：全体（プロジェクトの指定なし）", exact=True)
+        ).to_be_visible()
+    finally:
+        provider.close()

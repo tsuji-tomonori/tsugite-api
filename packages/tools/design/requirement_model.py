@@ -8821,6 +8821,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""管理者の全体・所属先への配信と提供者の申請元への配信、ベルの件数、二人の受信者それぞれの既読状態を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_notification_retry_keeps_audience_and_message",
+                            "test_notification_result_distinguishes_global_and_product",
+                            "test_send_notice_to_selected_audience",
+                        ),
+                        r"""送信前の取消や失敗では保存せず、再試行では宛先と入力内容を保つ。全体・所属先・申請元への送信後、既存の通知IDと宛先を送信者の結果と受信箱で照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -8836,12 +8845,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""表示のみ：管理者・提供者の実画面で登録名と親部署、商品名と環境、未登録時の識別子を確認し、選択した値を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_notification_result_distinguishes_global_and_product",),
+                        r"""提供者の選択肢は商品・プロジェクト・環境を表示し、送信結果は商品と実際の配信範囲であるプロジェクトを示す。環境で宛先は絞らない。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal` / `notification-own-read.png` / `notification-other-unread.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id` / `notice-admin-project-fallback.png` / `notice-provider-project-fallback.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_retry_keeps_audience_and_message` / `notice-send-retry.png` / `notice-send-result.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_result_distinguishes_global_and_product` / `notice-result-global.png` / `notice-result-provider.png`
+- 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_send_notice_to_selected_audience`
 - 受入テスト `packages/frontend/tests/test_notification_recipients.py::test_notification_recipient_dropdown_uses_display_names`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_read_history`
 - 受入テスト `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`
@@ -8849,6 +8866,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""一人が読んだ時点で全員を既読にする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：既存の送信応答が返す通知IDと配信範囲を送信者本人に表示する。取消・配信前失敗の無送信、再試行の入力保持、同じ通知の一回の記録を照合する。
+- 2026-12-20 AC-02 規則変更なし：提供者は選択した商品と申請元を送信結果で確認できる。環境は選択用の文脈であり、受信者を絞る条件ではない。
 
 - 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。通知の送受信と本人の既読は変えない。
 

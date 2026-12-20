@@ -1113,14 +1113,14 @@
 | 利用上限を保存すると選択したAPI・環境・プロジェクトの件数、期間と動作を送る。 | 通知のみのルールを保存する<br>到達後は利用を止めるルールを保存する<br>指定したルールを無効にする | [test_save_alert](../../../packages/frontend/tests/test_required_people_governance.py#L147) |
 | 監査担当は業務操作の対象と判断理由、記録日時、リクエストIDを同じ行で照合できる。 | — | [test_audit_row_contains_correlation](../../../packages/frontend/tests/test_required_people_governance.py#L179) |
 | 管理者は登録済み利用者の名前・所属を確認し、氏名と表示名を添えて招待できる。 | — | [test_member_directory_and_invitation](../../../packages/frontend/tests/test_required_people_governance.py#L209) |
-| 通知送信時に件名・本文と選んだ配信対象をその役割で指定できる形にして送信する。 | 管理者が選択した所属先に件名と本文を配信する<br>提供者は選んだAPIの申請元に案内を配信する | [test_send_notice_to_selected_audience](../../../packages/frontend/tests/test_required_people_governance.py#L253) |
-| 未読の通知を既読にすると通知一覧を再取得し、次ページの取得位置を更新できる。 | — | [test_read_and_change_notice_page](../../../packages/frontend/tests/test_required_people_governance.py#L283) |
-| 管理者が招待を確定すると、指定した氏名・表示名・所属で登録し名簿を再取得する。 | — | [test_invite_and_show_members](../../../packages/frontend/tests/test_required_people_governance.py#L302) |
-| 管理者が確認した場合だけ、選択した対象者の在籍終了を反映する。 | 在籍終了を確定すると選択した利用者を削除する<br>削除を取りやめると利用者を残す | [test_confirm_member_removal](../../../packages/frontend/tests/test_required_people_governance.py#L354) |
-| 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L378) |
-| 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L406) |
-| 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L428) |
-| 不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。 | 空欄のまま保存する。<br>整数でない値で保存する。<br>下限を下回る値で保存する。<br>上限を超える値で保存する。 | [test_invalid_alert_threshold_does_not_call_api](../../../packages/frontend/tests/test_required_people_governance.py#L478) |
+| 通知送信時に件名・本文と選んだ配信対象をその役割で指定できる形にして送信する。 | 管理者が選択した所属先に件名と本文を配信する<br>管理者は全体への送信結果に商品の名前を含めない<br>提供者は選んだAPIの申請元に案内を配信する | [test_send_notice_to_selected_audience](../../../packages/frontend/tests/test_required_people_governance.py#L261) |
+| 未読の通知を既読にすると通知一覧を再取得し、次ページの取得位置を更新できる。 | — | [test_read_and_change_notice_page](../../../packages/frontend/tests/test_required_people_governance.py#L301) |
+| 管理者が招待を確定すると、指定した氏名・表示名・所属で登録し名簿を再取得する。 | — | [test_invite_and_show_members](../../../packages/frontend/tests/test_required_people_governance.py#L320) |
+| 管理者が確認した場合だけ、選択した対象者の在籍終了を反映する。 | 在籍終了を確定すると選択した利用者を削除する<br>削除を取りやめると利用者を残す | [test_confirm_member_removal](../../../packages/frontend/tests/test_required_people_governance.py#L372) |
+| 氏名のない利用者もログイン名とメールで識別でき、所属プロジェクトを確認できる。 | — | [test_identify_members_without_optional_names](../../../packages/frontend/tests/test_required_people_governance.py#L396) |
+| 既読通知の後続ページには前の通知に戻る操作と各通知の状態が表示される。 | — | [test_later_notification_page_offers_previous_page](../../../packages/frontend/tests/test_required_people_governance.py#L424) |
+| 業務監査の次ページではリクエストIDと操作の条件を保ち、対象の記録を表示する。 | — | [test_audit_history_paginates_filtered_records](../../../packages/frontend/tests/test_required_people_governance.py#L446) |
+| 不正なしきい値を項目名と理由を持つエラーにし、設定の書き込みを行わない。 | 空欄のまま保存する。<br>整数でない値で保存する。<br>下限を下回る値で保存する。<br>上限を超える値で保存する。 | [test_invalid_alert_threshold_does_not_call_api](../../../packages/frontend/tests/test_required_people_governance.py#L496) |
 | 監査ログの全項目をページ上に置き、参照先をリンク、相談と照合をボタンで示す。 | — | [test_log_detail_navigation_and_actions](../../../packages/frontend/tests/test_required_people_logs.py#L33) |
 | ログの詳細は共通のリクエストIDと主体・対象、時刻、処理時間、結果を確認できる。 | 正常な記録に開始・応答時刻とHTTP 200を示す<br>接続先が利用できなかった記録にHTTP 503と理由を示す | [test_access_log_detail](../../../packages/frontend/tests/test_required_people_logs.py#L71) |
 | 詳細画面で選択中の実行について質問すると、その記録に基づく答えを読める。 | 処理時間を聞くと選んだ呼び出しのミリ秒数がわかる<br>実行者を聞くと選んだ呼び出しの主体がわかる | [test_question_about_selected_log](../../../packages/frontend/tests/test_required_people_logs.py#L110) |
@@ -1328,7 +1328,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（212項目）
+### ブラウザーE2E（214項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1501,6 +1501,8 @@
 | 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L1907) |
 | 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L2009) |
 | 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2098) |
+| 配信前の失敗時は宛先と入力を残し、再試行すると二人の受信箱に同じ通知を一件だけ記録する。 | 狭幅・明色で通知を再送する。<br>狭幅・暗色で通知を再送する。<br>通常幅・明色で通知を再送する。<br>通常幅・暗色で通知を再送する。 | [test_notification_retry_keeps_audience_and_message](../../../tests/e2e/browser/test_requirement_flows.py#L2224) |
+| 全体と商品付き申請元を別の結果として表示し、提供環境を受信範囲と混同しない。 | 狭幅・明色で送信結果を確認する。<br>狭幅・暗色で送信結果を確認する。<br>通常幅・明色で送信結果を確認する。<br>通常幅・暗色で送信結果を確認する。 | [test_notification_result_distinguishes_global_and_product](../../../tests/e2e/browser/test_requirement_flows.py#L2393) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図と設定の同期・キーボード削除と、並列・合流・条件の保存と再読込を確認する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L43) |
 | 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L291) |

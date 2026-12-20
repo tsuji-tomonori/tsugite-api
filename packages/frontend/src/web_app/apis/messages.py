@@ -59,9 +59,9 @@ async def reply(key: str, data: dict[str, Any]) -> None:
     await client.api("/inquiries/" + key + "/reply", "PUT", data)
 
 
-async def notice(data: dict[str, Any]) -> None:
-    """通知を配信する。"""
-    await client.api("/notifications", "POST", data)
+async def notice(data: dict[str, Any]) -> dict[str, Any]:
+    """通知を配信し、送信した通知の識別子を受け取る。"""
+    return await client.request_object("/notifications", "POST", data)
 
 
 async def read(key: str) -> None:
