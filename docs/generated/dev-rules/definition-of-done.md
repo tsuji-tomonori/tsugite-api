@@ -909,7 +909,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（370項目）
+### フロントエンド（372項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1278,6 +1278,8 @@
 | 共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。 | — | [test_shared_task_opens_matching_detail](../../../packages/frontend/tests/test_task_board.py#L567) |
 | 本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。 | — | [test_personal_requests_groups_own_before_shared](../../../packages/frontend/tests/test_task_board.py#L596) |
 | 受信一覧は他人の担当を閲覧だけにし、混合段階では未割当と本人だけを選べる。 | — | [test_inbox_review_controls_match_current_assignee](../../../packages/frontend/tests/test_task_board.py#L614) |
+| 選択者の既知の部署とプロジェクトだけを表示し、見えない所属や他人の情報を混ぜない。 | — | [test_workspace_affiliation_shows_only_visible_rows](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L10) |
+| 所属や階層の取得がない場合も0件と断定せず、選択前の案内と区別する。 | — | [test_workspace_affiliation_empty_means_not_visible](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L47) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |
@@ -1328,7 +1330,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（216項目）
+### ブラウザーE2E（217項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1546,6 +1548,7 @@
 | 名簿に残る人だけを所属に追加し、編集中に退会した人への付与を保存しない。 | — | [test_membership_uses_current_directory](../../../tests/e2e/browser/test_workspace_console.py#L636) |
 | 管理画面から既存プロジェクトを移管しても、承認済みの利用者が従来のURLと新しいURLを使える。 | — | [test_project_transfer_keeps_usage_from_the_legacy_url](../../../tests/e2e/browser/test_workspace_console.py#L710) |
 | 提供者のログインを保ったまま所属を外すと、再読み込みで現在の権限に切り替わる。 | — | [test_reload_uses_current_provider_navigation](../../../tests/e2e/browser/test_workspace_console.py#L774) |
+| 編集取消は一覧のページと行に戻り、所属追加で対象者の見える兼務と部署階層だけを出す。 | 390px明色の組織編集と所属追加。<br>390px暗色の組織編集と所属追加。<br>1440px明色の組織編集と所属追加。<br>1440px暗色の組織編集と所属追加。 | [test_workspace_directory_context](../../../tests/e2e/browser/test_workspace_directory_context.py#L144) |
 | 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L152) |
 | 担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。 | 狭幅の明色で担当範囲を切り替える。<br>狭幅の暗色で担当範囲を切り替える。<br>通常幅の明色で担当範囲を切り替える。<br>通常幅の暗色で担当範囲を切り替える。 | [test_department_leader_switches_monitoring_scope](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L272) |
 

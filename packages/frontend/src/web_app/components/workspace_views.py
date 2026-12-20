@@ -167,6 +167,9 @@ def unit_editor(
         await go(url(root, "detail", key))
         ctx["message"] = label + "を保存しました"
 
+    cancel = url(root, "detail", unit["id"]) if unit else root
+    if not unit or root in ("departments", "projects"):
+        cancel = ctx.get("directory_origin", cancel)
     with t.section(classes="box"):
         field("名称", "org-unit-name", text=draft.get("name", ""))
         if not unit:
@@ -196,11 +199,7 @@ def unit_editor(
         )
         with t.div(classes="btn-grouping unit-form-actions"):
             btn("保存", save, intent="execute")
-            link(
-                "キャンセル",
-                url(root, "detail", unit["id"]) if unit else ctx.get("directory_origin", root),
-                button=True,
-            )
+            link("キャンセル", cancel, button=True)
 
 
 def retirement_form(

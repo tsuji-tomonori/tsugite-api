@@ -9525,6 +9525,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_workspace_directory_context",),
+                        r"""表示のみ：部署とプロジェクトの編集取消では一覧の同じページと行へ戻り、一覧を経ない直接URLでは詳細に戻る。編集内容は保存しない。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         ("test_unit_input_recovery",),
                         r"""表示のみ：390pxの明暗で部署とプロジェクトの名称・識別子のエラーを項目直下で区別し、入力を保持して修正後だけ選んだ親部署に保存する。""",
                     ),
@@ -9576,10 +9581,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""直接名簿の氏名・メール・役割・管理操作の列と、選択した部署・プロジェクトの実績・役職・管理権限を照合する。総数、エラー、プロジェクト別とAPI別の内訳に別組織の呼び出しを混ぜない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_workspace_directory_context",),
+                        r"""表示のみ：所属追加前に選択者について閲覧できる部署階層、現在の所属・兼務と役割を示す。取得できていない所属を全件や0件と断定せず、同じフォームの入力を保つ。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_unit_input_recovery.py::test_unit_input_recovery` / `unit-invalid-light.png` / `unit-corrected-light.png` / `unit-invalid-dark.png` / `unit-corrected-dark.png`　必須条件 `department` `project`
+- 受入テスト `tests/e2e/browser/test_workspace_directory_context.py::test_workspace_directory_context` / `departments-edit-return.png` / `projects-edit-return.png` / `departments-membership-preview.png` / `projects-membership-preview.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_workspace_affiliation_preview.py::test_workspace_affiliation_shows_only_visible_rows`
+- 受入テスト `packages/frontend/tests/test_workspace_affiliation_preview.py::test_workspace_affiliation_empty_means_not_visible`
 - 受入テスト `packages/backend/tests/test_required_member_directory.py::test_unknown_cognito_member_cannot_be_assigned`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_membership_uses_current_directory` / `membership-retired-user-rejected.png` / `membership-current-user-saved.png`
 
@@ -9599,6 +9612,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：部署・プロジェクトの編集を取り消すと、起点があれば一覧の同じ位置に戻る。編集直リンクからの取消は詳細へ戻り、保存処理は変えない。
+- 2026-12-21 AC-04 規則変更なし：部署・プロジェクトの所属追加では、既存の応答で確認できる選択者の所属・兼務と役割、閲覧できる部署階層を表示する。未取得は0件とせず、名簿の閲覧範囲や保存の契約は変えない。
 
 - 2026-12-20 AC-04 規則変更なし：部署と配下プロジェクトを行き来し、所属ごとの役職と、選んだ組織だけの総数・エラー・両内訳を狭幅と通常幅の明暗で照合する。
 - 2026-12-20 AC-04 規則変更なし：管理者の組織集計試験と共有する準備手順に、リーダー試験だけが使う子部署を追加した。管理者試験の組織配置・値・照合条件は変えない。
