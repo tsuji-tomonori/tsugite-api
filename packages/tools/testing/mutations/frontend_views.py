@@ -820,11 +820,11 @@ MUTATIONS = (
         "frontend",
         "利用状況に業務メニューを表示する",
         "packages/frontend/src/web_app/components/dashboard.py",
-        '        btn("利用状況を再読み込み", load, intent="view")',
-        '        btn("利用状況を再読み込み", load, intent="view")\n'
+        "    if summary is None or data is None or logs is None:",
         '    with t.div(classes="box"):\n'
         '        t.h2("業務メニュー")\n'
-        '        btn("APIを探す", go, "catalog", intent="view")',
+        '        btn("APIを探す", go, "catalog", intent="view")\n'
+        "    if summary is None or data is None or logs is None:",
         "packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure",
     ),
     Mutation(
@@ -1014,5 +1014,14 @@ MUTATIONS = (
         '("エラー", "calls")',
         "tests/e2e/browser/test_workspace_monitor_scope.py::test_workspace_monitor_uses_selected_unit[mobile-light]",
         "workspace-monitor-error-count",
+    ),
+    Mutation(
+        "dashboard-project",
+        "利用状況で選んだプロジェクト名を表示しない",
+        "packages/frontend/src/web_app/components/dashboard.py",
+        'f"現在の絞り込み：{name}"',
+        '"現在の絞り込み：選択なし"',
+        "tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope[mobile-light]",
+        "dashboard-project-label",
     ),
 )

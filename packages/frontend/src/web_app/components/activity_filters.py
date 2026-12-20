@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from typing import Any
 
+from actions.dashboard_projects import current_project_dashboard
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.input_rules import input_rule
@@ -195,8 +196,15 @@ def bucket_interval(at: str, minutes: int, period: tuple[str, str] | None) -> tu
     return begin.isoformat(), end.isoformat()
 
 
-async def inspect_bucket(at: str, minutes: int, period: tuple[str, str] | None = None) -> None:
+async def inspect_bucket(
+    at: str, minutes: int, period: tuple[str, str] | None = None, project: str = ""
+) -> None:
     """選択した時間帯のログを開く。"""
+    if project:
+        state = current_project_dashboard()
+        if state is None or state.project != project or state.period != period:
+            return
+        ctx["filters"].update(project=project, unit="", asset="", env="", status="")
     start, end = bucket_interval(at, minutes, period)
     ctx["filters"].update(start=start, end=end)
     ctx["access_id"] = ""
@@ -206,9 +214,20 @@ async def inspect_bucket(at: str, minutes: int, period: tuple[str, str] | None =
 
 
 def graph(
-    pts: list[dict[str, Any]], key: str, minutes: int, period: tuple[str, str] | None = None
+    pts: list[dict[str, Any]],
+    key: str,
+    minutes: int,
+    period: tuple[str, str] | None = None,
+    *,
+    project: str = "",
 ) -> None:
     """時間帯別の集計値を棒グラフで描画する。"""
+
+    def bucket_time(at: str) -> str:
+        if project:
+            return datetime.fromisoformat(at).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
+        return local_time(at)
+
     maximum = max([1] + [p[key] for p in pts])
     t.small("最大目盛 " + str(maximum))
     if any(not point["calls"] for point in pts):
@@ -223,7 +242,7 @@ def graph(
             with t.div(classes="time-chart"):
                 for p in pts:
                     detail = f"{MEASURES[key]} {p[key]}" if p["calls"] else "呼び出しなし"
-                    label = local_time(p["at"]) + " · " + detail
+                    label = bucket_time(p["at"]) + " · " + detail
                     mark = "—" if not p["calls"] else "0" if p[key] == 0 else ""
                     t.button(
                         mark,
@@ -232,8 +251,8 @@ def graph(
                         aria_label=label,
                         classes="time-bar",
                         style=f"--height:{100 * p[key] / maximum:.2f}%",
-                        on_click=action(inspect_bucket, p["at"], minutes, period),
+                        on_click=action(inspect_bucket, p["at"], minutes, period, project),
                     )
             with t.div(classes="chart-axis"):
                 for p in (pts[0], pts[len(pts) // 2], pts[-1]):
-                    t.span(local_time(p["at"]), title=p["at"])
+                    t.span(bucket_time(p["at"]), title=p["at"])

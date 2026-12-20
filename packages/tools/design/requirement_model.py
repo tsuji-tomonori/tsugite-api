@@ -1892,6 +1892,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-20 AC-09 規則変更なし：利用状況で所属先を絞る際に使う既存の利用申請と所属先のGETを、画面・API対応の双方向検査で独立して照合する。
+
 - 2026-12-19 AC-09 規則変更なし：届いた申請と自分の申請には、そこで呼び出さない公開審査の確定APIを対応付けないことを照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -4688,6 +4690,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
+- 2026-12-20 規則変更なし：形式モデル compositions/inputlabels.qnt に利用状況の所属プロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
+
 - 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -5102,7 +5106,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
             Policy(
                 "AC-02",
-                r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。メトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。""",
+                r"""「利用状況」には直近24時間の呼び出し・エラー、申請・契約件数、本人の最近の呼び出しを表示する。通常の画面ではメトリクスだけの取得に失敗しても件数・ログを表示し、再読み込みできる。利用者が現在の本人所属からプロジェクトを選ぶと、同じUTCの24時間でプロジェクトの1時間ごとの集計と本人の呼び出しを区別する。利用申請は選んだプロジェクトで見られる本人の個人申請と所属先全員向けの共有申請の審査状態を集計し、承認待ちと承認済みの件数を表示する。この件数を現在の呼び出し可否とは扱わない。プロジェクトの集計に失敗した場合も、利用申請と本人の呼び出しは表示し、集計が不明な件数を0として表示しない。""",
                 (
                     Observation(
                         "実装検証",
@@ -5110,8 +5114,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_dashboard_recovers_from_metrics_failure",
                             "test_dashboard_recovers_after_metrics_only_failure",
                             "test_dashboard_recent_opens_same_request",
+                            "test_dashboard_project_scope",
+                            "test_project_dashboard_ignores_older_person_and_project",
                         ),
-                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。""",
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示する。承認済みの利用申請と呼び出し可否を区別し、集計失敗でも選択先の利用申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。""",
                     ),
                 ),
             ),
@@ -5166,6 +5172,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_dashboard.py::test_dashboard_recovers_from_metrics_failure`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_dashboard_recovers_after_metrics_only_failure` / `dashboard-metrics-unavailable.png` / `dashboard-metrics-recovered.png`
 - 受入テスト `tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request` / `dashboard-recent-request.png` / `dashboard-recent-inquiry.png`
+- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope` / `dashboard-project-finance.png` / `dashboard-project-metrics-failure.png` / `dashboard-project-recovered.png` / `dashboard-project-own-window.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_state.py::test_project_dashboard_ignores_older_person_and_project`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5177,6 +5185,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-02 規則変更なし：利用状況で有効な本人所属に切り替え、同じUTC期間の集計と本人の直近ログを区別する。集計だけ失敗しても選んだ所属の申請・契約と本人ログを表示する。既存の認可・集計規則は変えない。
+
+- 2026-12-20 AC-02 規則変更なし：所属先で絞った件数を審査状態として表示し、承認済みの利用申請を現時点の利用可否と区別する。通常の利用状況、利用権の状態・認可条件は変更しない。 並列取得の到着順ではなく、所属先とUTC範囲の組・件数で一致を照合し、時間帯選択時のログ通信を別に確認する。
+
+- 2026-12-20 AC-02 規則変更なし：所属の絞り込みを任意とし、入力名と必須属性が付かないことを実画面で確認する。通常の利用状況に業務メニューを誤って表示した場合も、既存の再読み込み試験で検出する。
 
 - 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
 
