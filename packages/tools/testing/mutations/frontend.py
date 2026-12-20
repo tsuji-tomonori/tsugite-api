@@ -1054,7 +1054,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/actions/notifications.py",
         "    await messages_api.read(key)\n    await load()",
         "    await messages_api.read(key)",
-        "tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal",
+        "tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal[mobile-light]",
         "notice-own-read-display",
     ),
     Mutation(
