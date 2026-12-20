@@ -1420,7 +1420,7 @@
 | 提供者が利用者の操作を選び、送料1,400円のHTTPS応答と権限変更直後の転送停止を照合する | — | [test_person_operation_console](../../../tests/e2e/browser/test_operation_console.py#L18) |
 | 担当が重なる並列審査も段階番号で区別し、未到達や承認済みを現在地に含めない。 | — | [test_applicant_identifies_parallel_review_stages](../../../tests/e2e/browser/test_parallel_request_progress.py#L12) |
 | 管理者でも本人分を20件ずつ表示し、次ページで選んだエラーの情報とIDを引き継ぐ。 | — | [test_admin_pages_only_personal_logs](../../../tests/e2e/browser/test_personal_log_pagination.py#L62) |
-| 本人ログは31日を超えると検索せず、終了時刻を訂正すれば同じ条件で検索する。 | — | [test_personal_log_rejects_more_than_31_days](../../../tests/e2e/browser/test_personal_log_pagination.py#L111) |
+| 本人ログは31日を超えると検索せず、終了時刻を訂正すれば同じ条件で検索する。 | — | [test_personal_log_rejects_more_than_31_days](../../../tests/e2e/browser/test_personal_log_pagination.py#L121) |
 | 狭幅の初期位置で商品・対象環境・審査状況を読め、見出しが折り返さず隣の列にも重ならない。 | 幅320pxのダーク表示<br>幅390pxのライト表示 | [test_personal_request_keeps_title_and_status_readable](../../../tests/e2e/browser/test_personal_request_layout.py#L21) |
 | 中間承認と本人の最終承認・却下を別に表示し、他人の判断・自動承認・掲載操作は載せない。 | — | [test_personal_review_board](../../../tests/e2e/browser/test_personal_review_board.py#L110) |
 | 別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。 | — | [test_stale_review_refreshes_the_task_board](../../../tests/e2e/browser/test_personal_review_board.py#L270) |
@@ -1437,7 +1437,7 @@
 | 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L864) |
 | 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L923) |
 | 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1000) |
-| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1108) |
+| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1266) |
 | 1,000文字の説明で、プレビュー・保存後・再編集に表・リスト・タグ文字を残す。 | 狭幅の明色で説明の表・リスト・タグ文字を確認する。<br>狭幅の暗色で説明の表・リスト・タグ文字を確認する。<br>広幅の明色で説明の表・リスト・タグ文字を確認する。<br>広幅の暗色で説明の表・リスト・タグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L55) |
 | 形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。 | 狭幅の明色表示で識別名の重複を訂正する<br>狭幅の暗色表示で識別名の重複を訂正する<br>通常幅の明色表示で識別名の重複を訂正する<br>通常幅の暗色表示で識別名の重複を訂正する | [test_product_identifier_retry](../../../tests/e2e/browser/test_product_identifier_retry.py#L44) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L29) |

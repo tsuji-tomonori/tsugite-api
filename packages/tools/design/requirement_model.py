@@ -4104,20 +4104,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_access_log_calendar_period",
                             "test_personal_log_rejects_more_than_31_days",
                         ),
-                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われ、本人ログの31日境界で検索を制御することを確認する。""",
+                        r"""3つの画面幅で保存ボタンの座標を比較し、カレンダーで選んだ期間が検索に使われ、本人ログの31日境界では幅390pxと通常幅の明暗で、超過した場合は検索せず、訂正後は本人範囲で一度だけ検索することを確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_layout.py::test_role_screen_layout` / `log-buttons.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_calendar_period` / `log-period.png`
-- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days` / `personal-log-over-31-days.png` / `personal-log-31-day-boundary.png`
+- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_personal_log_rejects_more_than_31_days` / `personal-log-over-31-days.png` / `personal-log-31-day-boundary.png`　必須条件 `390-light` `390-dark` `1440-light` `1440-dark`
 
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png` / `log-request-column.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_table_initial_disclosure`""",
         rejected=r"""少ない件数を空の行で水増しして表の高さを確保する方式は、実際の件数を分かりにくくするため採用しない。
 
 ### 変更履歴
+
+- 2026-12-19 AC-03 規則変更なし：本人ログの31日境界と訂正後の検索を幅390px・通常幅の明暗で照合する。
 
 - 2026-12-18 AC-03 規則変更なし：本人ログの実ブラウザーで31日1分は送らず、31日ちょうどに直すと本人範囲で一度だけ検索することを確認する。
 
@@ -5167,7 +5169,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_dashboard_project_investigation",),
-                        r"""表示のみ：最多呼び出し・最多エラー・最長応答を別の時間帯に置き、エラーがあれば最多エラー、なければ最長応答、同値なら直近を選ぶことを実画面で確認する。移動先の同じプロジェクト・UTC区間と本人ログのIDを照合し、正常な呼び出しゼロと合成した集計失敗を区別する。""",
+                        r"""表示のみ：最多呼び出し・最多エラー・最長応答を別の時間帯に置き、エラーがあれば最多エラー、なければ最長応答、同値なら直近を選ぶことを実画面で確認する。移動先の同じプロジェクト・UTC区間と本人ログのIDを照合し、正常な呼び出しゼロと合成した集計失敗を区別する。本人ログから選んだ同じIDを問い合わせ本文へ引き継ぎ、受付番号で同じ記録を確認する。""",
                     ),
                 ),
             ),
@@ -5176,12 +5178,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 - 受入テスト `tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area` / `metrics-keyboard-bucket.png` / `metrics-keyboard-logs.png`
-- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_investigation` / `dashboard-project-investigation.png` / `dashboard-project-investigation-logs.png`　必須条件 `mobile-dark` `wide-light`
+- 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_investigation` / `dashboard-project-investigation.png` / `dashboard-project-investigation-logs.png` / `dashboard-project-investigation-detail.png` / `dashboard-project-investigation-receipt.png`　必須条件 `mobile-dark` `wide-light`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
-- 受入テスト `tests/e2e/browser/test_portal.py::test_catalog_interest_screen` / `catalog-interest.png` / `catalog-interest-provider.png` / `interest-department-policy.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_catalog_interest_screen` / `catalog-interest.png` / `catalog-interest-provider.png` / `interest-department-policy.png` / `interest-audit-separation.png` / `interest-member-members-390-dark.png` / `interest-member-leaders-390-dark.png` / `interest-member-off-390-dark.png`
 
 - 受入テスト `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
 - 受入テスト `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5215,6 +5217,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-20 AC-02 規則変更なし：所属先で絞った件数を審査状態として表示し、承認済みの利用申請を現時点の利用可否と区別する。通常の利用状況、利用権の状態・認可条件は変更しない。 並列取得の到着順ではなく、所属先とUTC範囲の組・件数で一致を照合し、時間帯選択時のログ通信を別に確認する。
 
 - 2026-12-20 AC-02 規則変更なし：所属の絞り込みを任意とし、入力名と必須属性が付かないことを実画面で確認する。通常の利用状況に業務メニューを誤って表示した場合も、既存の再読み込み試験で検出する。
+
+- 2026-12-20 AC-05 規則変更なし：test_dashboard_project_investigation で、調べる時間帯から本人ログに進み、同じリクエストIDで送信して受付番号まで追えることを照合する。
+
+- 2026-12-20 AC-03 規則変更なし：test_catalog_interest_screen で、別商品の質問を明細から除き、別の呼び出し監査と質問が相互に混在しないことを実画面で照合する。 部署の所属者全員・リーダーのみと属性値の非公開を切り替え、選択できる範囲、実際に記録した商品閲覧、集計前の所属による質問の除外を明暗と2つの幅で確認する。
+
+- 2026-12-19 AC-03 規則変更なし：商品別の集計と選択後の明細を分け、管理者と提供リーダーの画面で、幅390px・通常幅の明暗と本人ログへの移動を照合する。
 
 - 2026-12-17 AC-02 規則変更なし：メトリクス取得に失敗しても直近の本人呼び出しから同じIDで詳細と問い合わせを開ける導線を整える。
 

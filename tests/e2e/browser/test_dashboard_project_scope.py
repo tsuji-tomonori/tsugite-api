@@ -371,3 +371,41 @@ def test_dashboard_project_investigation(
     for request_id in requests:
         expect(table.get_by_role("link", name=request_id, exact=True)).to_be_visible()
     capture(page, "dashboard-project-investigation-logs", "選んだ時間帯・所属の本人ログだけを表示")
+
+    selected, status_text = (
+        ("dispatch-missing", "クライアントエラー（HTTP 404）")
+        if metric == "errors"
+        else ("finance-slow-new", "成功（HTTP 200）")
+    )
+    table.get_by_role("link", name=selected, exact=True).press("Enter")
+    detail_table = page.get_by_role("table", name="呼び出しの詳細")
+    expect(detail_table).to_contain_text(status_text)
+    expect(
+        detail_table.get_by_role("row").filter(
+            has=page.get_by_role("rowheader", name="リクエストID", exact=True)
+        )
+    ).to_contain_text(selected)
+    capture(page, "dashboard-project-investigation-detail", "調査枠から開いた本人の呼び出し詳細")
+    page.get_by_role("button", name="このIDで問い合わせる", exact=True).press("Enter")
+    expect(page.locator("p.mono").filter(has_text=selected)).to_be_visible()
+    draft = "この時間帯の呼び出しを確認してください"
+    page.get_by_label("問い合わせ内容").fill(draft)
+    prior_receipts = api.get("/api/inquiries", headers=headers(api, "consumer")).raise_for_status()
+    assert prior_receipts.json() == []
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST" and urlsplit(response.url).path == "/api/inquiries"
+        )
+    ) as submitted:
+        page.get_by_role("button", name="問い合わせを送信", exact=True).press("Enter")
+    assert submitted.value.status == 201
+    receipt = submitted.value.json()["inquiry_id"]
+    question = f"リクエストID　{selected}\n{draft}"
+    assert submitted.value.request.post_data_json["question"] == question
+    assert submitted.value.json()["question"] == question
+    expect(page.get_by_text("受付番号 " + receipt, exact=True)).to_be_visible()
+    capture(page, "dashboard-project-investigation-receipt", "選んだ呼び出しIDの問い合わせ受付")
+    page.get_by_role("link", name="自分の問い合わせ", exact=True).click()
+    record = page.get_by_role("row").filter(has_text=receipt)
+    expect(record).to_contain_text(selected)
+    expect(record).to_contain_text(draft)
