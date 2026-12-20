@@ -1,8 +1,10 @@
 """運用アラートを取得・更新する。"""
 
+from datetime import UTC, datetime
 from time import time
 
 from app.core.catalog import event, record, right_id
+from app.core.diagnostics import UsageLimitExceeded
 from app.dependencies import DB, User
 from app.outputs.common import Identifier
 from app.schemas.alerts import Rule, RuleResult
@@ -70,14 +72,21 @@ def rules(actor: User, db: DB):
     )
     if not actor.admin:
         stmt = stmt.where(or_(Asset.owner.in_(actor.owners), AlertRule.project.in_(actor.projects)))
-    return [
-        {
-            **{k: getattr(rule, k) for k in Rule.model_fields},
-            "name": name,
-            "calls": rule.calls if rule.window == int(time()) // (60 * rule.minutes) else 0,
-        }
-        for rule, name in db.execute(stmt.order_by(Asset.name, AlertRule.project))
-    ]
+    rows = db.execute(stmt.order_by(Asset.name, AlertRule.project)).all()
+    observed_at = int(time())
+    result = []
+    for rule, name in rows:
+        interval = 60 * rule.minutes
+        window = observed_at // interval
+        result.append(
+            {
+                **{k: getattr(rule, k) for k in Rule.model_fields},
+                "name": name,
+                "calls": rule.calls if rule.window == window else 0,
+                "window_ends_at_utc": datetime.fromtimestamp((window + 1) * interval, UTC),
+            }
+        )
+    return result
 
 
 def admit(db, request, actor, asset, project, env):
@@ -107,7 +116,7 @@ def admit(db, request, actor, asset, project, env):
     )
     calls = db.scalar(stmt)
     if calls is None:
-        raise HTTPException(429, "この期間の利用上限に達しました")
+        raise UsageLimitExceeded("project_period_limit", "この期間の利用上限に達しました")
     if calls == rule.threshold:
         note = f"{asset.name}（{env}）が{rule.minutes}分間の上限{calls}件に達しました。" + (
             "次の集計期間まで利用を停止します。" if rule.stop else "引き続き利用できます。"

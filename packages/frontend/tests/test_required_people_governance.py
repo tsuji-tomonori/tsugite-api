@@ -96,6 +96,32 @@ def test_alert_rule_table(portal_module: Module) -> None:
         assert text in stopping
 
 
+def test_alert_period_release_requires_an_enabled_reached_stop(portal_module: Module) -> None:
+    """UTC終了時刻を使い、停止しない設定や終了時刻がない旧応答を解除予定と扱わない。"""
+    ui = portal_module("runtime.portal_ui")
+    alerts = portal_module("components.alerts")
+    baseline = dict(
+        target(),
+        window_ends_at_utc="2026-12-20T00:05:00Z",
+        minutes=5,
+        enabled=True,
+        stop=True,
+        calls=2,
+        threshold=2,
+    )
+
+    def row(overrides: Record) -> str:
+        ui.ctx.update(targets=[target()], rules=[{**baseline, **overrides}])
+        return content(row_with(render(alerts.alerts_view)[1], "在庫照会"))
+
+    active = row({})
+    assert "2026-12-20 00:00:00 UTC ～ 2026-12-20 00:05:00 UTC" in active
+    assert "この個別上限による解除予定：2026-12-20 00:05:00 UTC" in active
+    for inactive in ({"enabled": False}, {"stop": False}, {"calls": 1}, {"window_ends_at_utc": None}):
+        view = row(inactive)
+        assert "5分" in view and "解除予定" not in view
+
+
 @pytest.mark.parametrize(
     ("action", "stop", "enabled"),
     [

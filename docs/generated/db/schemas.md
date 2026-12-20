@@ -6805,6 +6805,7 @@
 | 監視ルールが有効か | enabled | 任意 | 真偽値、既定値 `true` |
 | API名 | name | 必須 | 文字列 |
 | 呼び出し件数 | calls | 必須 | 整数 |
+| 現在のUTC固定集計区間が終了する時刻（この時刻を含まない） | window_ends_at_utc | 必須 | 文字列、形式 `"date-time"` |
 
 <details><summary>JSON Schema</summary>
 
@@ -6862,6 +6863,11 @@
       "minimum": 1.0,
       "title": "通知・停止の判定に使う呼び出し件数",
       "type": "integer"
+    },
+    "window_ends_at_utc": {
+      "format": "date-time",
+      "title": "現在のUTC固定集計区間が終了する時刻（この時刻を含まない）",
+      "type": "string"
     }
   },
   "required": [
@@ -6872,7 +6878,8 @@
     "minutes",
     "stop",
     "name",
-    "calls"
+    "calls",
+    "window_ends_at_utc"
   ],
   "title": "呼び出し件数の監視設定と実績",
   "type": "object"

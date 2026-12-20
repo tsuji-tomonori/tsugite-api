@@ -9,7 +9,7 @@ from app.authorization.invocation import authorize
 from app.core.auth import Actor
 from app.core.catalog import event, record
 from app.core.credential_policy import check_operation
-from app.core.diagnostics import InvocationTimer, OperationalRepair, asset_object
+from app.core.diagnostics import InvocationTimer, OperationalRepair, UsageLimitExceeded, asset_object
 from app.core.openapi import path_items
 from app.core.upstream_limits import reserve_upstream
 from app.core.workspace import (
@@ -223,7 +223,10 @@ async def invoke(
             environment,
             str(exc.status_code),
         )
-        log_result(exc.status_code, **(exc.fields if isinstance(exc, OperationalRepair) else {}))
+        if isinstance(exc, UsageLimitExceeded):
+            log_result(exc.status_code, limit_kind=exc.kind)
+        else:
+            log_result(exc.status_code, **(exc.fields if isinstance(exc, OperationalRepair) else {}))
         db.commit()
         raise
     except Exception as exc:

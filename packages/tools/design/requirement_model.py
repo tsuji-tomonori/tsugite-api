@@ -1529,6 +1529,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-20 AC-07 規則変更なし：利用上限の確定時刻・履歴を区別する REQ-043 AC-03 の結合・画面検証を追加し、98要件・277受入条件を照合する。
+
 - 2026-12-20 AC-07 規則変更なし：有効な利用権を表示する REQ-028 AC-06 の結合・画面試験を追跡表に照合し、98要件・276受入条件を確認する。
 
 - 2026-12-20 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、所属プロジェクトの調査時間帯を扱う REQ-028 AC-05 とその実画面の検証先を加え、98要件・275受入条件を照合する。
@@ -2274,6 +2276,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：REQ-043 AC-03 の画面と既存の履歴詳細を結ぶ実装検証を加え、全277受入条件（有限91、実装186）を照合する。
 
 - 2026-12-20 AC-01 規則変更なし：REQ-028 AC-06 の読み取り表示を新たな実装適合性として追跡し、全276条件の有限モデル91条件・実装適合性185条件を照合する。
 
@@ -5071,6 +5075,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 AC-01 規則変更なし：既存5操作の転送前に判明した件数制限の種別を呼び出し記録に残す。許可・拒否およびHTTPの本文とヘッダーは変えない。
+
 - 2026-12-20 AC-01 規則変更なし：利用権集計と転送前で共通の判定を使う。GET・POST・PUT・PATCH・DELETEの許可・拒否と上流への転送回数は従来の結合試験で照合する。
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
@@ -5242,6 +5248,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。メトリクスから同じ時間帯の履歴へ進む手順は変えない。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -7119,12 +7127,37 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""上限一覧は対象API・利用プロジェクト・環境と、サーバーが同じ時点で評価したUTC固定集計期間を表示する。通知と停止が有効でしきい値に達した個別上限にだけ、その上限が解除される予定時刻を示す。他の停止や共有枠が解除されるとは扱わない。本人の呼び出し履歴の詳細では、サーバーで原因を判別できた429についてプロジェクト別の期間上限と商品・環境の共有送信枠を区別する。監査スコープの詳細と既存のNDJSON出力では従来のコードを維持する。過去の429、上流からの429と予約競合をどちらかと推定しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_alert_windows_share_server_observation",
+                            "test_project_and_shared_limits_reserve_together",
+                            "test_reservation_retry_preserves_limits",
+                            "test_alert_period_and_history_reason",
+                            "test_log_limit_kind_only_on_personal_429",
+                            "test_alert_period_release_requires_an_enabled_reached_stop",
+                        ),
+                        r"""表示のみ：既存の許可、停止、HTTP応答を変えず、同じサーバー時点のUTC境界と点検時の件数、個別/共有の理由と未記録の区別を、合成の正規操作・狭幅と通常幅の明暗で照合する。同じ要求IDを使って、本人詳細だけに種別が出ることも確認する。狭幅で対象・件数・期間を横移動せず読める。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation`
+- 公開操作 `portal/rules_api_alerts_get` → `packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation`
+- 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_alert_period_release_requires_an_enabled_reached_stop`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_log_limit_kind_only_on_personal_429`
+- 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_alert_period_and_history_reason` / `alert-utc-stop.png` / `alert-utc-notify.png` / `alert-history-project-limit.png` / `alert-history-shared-limit.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 公開操作 `portal/configureTrafficLimit` → `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 公開操作 `portal/trafficLimits` → `packages/backend/tests/test_quint_upstream_quota.py::test_shared_traffic_history`
 - 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_atomic_traffic_reservations`
 - 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_project_and_shared_limits_reserve_together`
+- 公開操作 `portal/access_log_detail_api_access_logs_detail_get` → `packages/backend/tests/test_quint_upstream_quota.py::test_project_and_shared_limits_reserve_together`
+- 公開操作 `portal/download_api_access_logs_download_get` → `packages/backend/tests/test_quint_upstream_quota.py::test_project_and_shared_limits_reserve_together`
 - 受入テスト `packages/backend/tests/test_quint_upstream_quota.py::test_reservation_retry_preserves_limits`
 - 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits` / `shared-traffic-limit.png`
 
@@ -7136,6 +7169,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""上限内の最後の1件を拒否する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-03 上限一覧にUTC集計期間と個別上限の解除予定を追加し、本人の履歴詳細だけに確定した429の種類を示す。監査の詳細・出力値、既存の上限、通知、429応答、予約、閲覧権限は変えない。
 
 - 2026-12-16 AC-01 規則変更なし：しきい値の入力誤りを項目直下に示し、設定を保つ。従来の上下限、通知と停止の規則は変えず、有効な値だけで保存されることを確認する。
 
@@ -7666,6 +7701,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。商品説明の更新と利用権の維持は変えない。
+
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-19 AC-03 規則変更なし：test_provider_reviews_impact_before_saving で参照先の応答モデルの項目・型の変更を、保存前プレビューと確定確認で照合する。
@@ -7828,6 +7865,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""商品とともに監査記録を消去する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。商品を削除する場合の既存条件は変えない。
 
 - 2026-12-19 規則変更なし：削除の確認に対象のAPIと仕様の版、利用権と審査中の申請の終了、監査記録の保持を表示する。確認を取り消すと削除は送信されない。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -8799,6 +8838,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。通知の送受信と本人の既読は変えない。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-11 AC-01 規則変更なし：管理者から全体と所属先に配信し、別々の実ブラウザーセッションで受信者ごとの未読数と既読状態を照合する。
@@ -8922,6 +8963,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。名簿と利用者の管理は変えない。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 

@@ -6,7 +6,7 @@ GET `/api/alerts`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `rules_api_alerts_get` · [rules:65](../../../packages/backend/src/app/apis/organization/alerts.py#L65)
+共通 · `rules_api_alerts_get` · [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67)
 
 ## 入力
 
@@ -40,6 +40,7 @@ GET `/api/alerts`
 | 監視ルールが有効か | [].enabled | 任意 | 真偽値、既定値 `true` |
 | API名 | [].name | 必須 | 文字列 |
 | 呼び出し件数 | [].calls | 必須 | 整数 |
+| 現在のUTC固定集計区間が終了する時刻（この時刻を含まない） | [].window_ends_at_utc | 必須 | 文字列、形式 `"date-time"` |
 
 ### 403 application/json の項目
 
@@ -71,10 +72,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | テーブルを結合 | join | [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | テーブルを結合 | join | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

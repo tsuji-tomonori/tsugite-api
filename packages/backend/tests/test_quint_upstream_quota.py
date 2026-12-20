@@ -1,5 +1,6 @@
 """Quintの共有送信枠と実際の転送・通知・DB予約を照合する。"""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from unittest.mock import Mock
@@ -11,6 +12,7 @@ from app.core.workspace import private_project
 from fastapi import HTTPException
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
+from starlette.responses import Response
 from tsugite_db.models import UpstreamLimit
 from tsugite_db.session import engine
 
@@ -109,6 +111,31 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
 
     owner, user = headers(portal, "provider"), headers(portal, "consumer")
     asset, url, path = approved(portal, owner, user)
+    admin = headers(portal, "admin")
+    project = "other-quota-team"
+    portal.put(
+        f"/api/workspace/units/{project}",
+        headers=admin,
+        json={"name": "別の利用チーム", "kind": "project"},
+    ).raise_for_status()
+    portal.put(
+        "/api/workspace/memberships", headers=admin, json={"subject": "consumer", "unit_id": project}
+    ).raise_for_status()
+    right = (
+        portal.post(
+            url + "/requests",
+            headers=user,
+            json={"project": project, "environment": "sandbox", "reason": "別の利用チームで確認"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    portal.post(
+        "/api/requests/" + right["id"],
+        headers=owner,
+        json={"action": "approve", "revision": right["revision"], "reason": "確認"},
+    ).raise_for_status()
+    other_token = invocation_headers(portal, user, project)
     token = invocation_headers(portal, user)
     now = 120
     monkeypatch.setattr(alerts, "time", lambda: now)
@@ -127,16 +154,70 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
         "threshold": 2,
     }
     portal.put("/api/alerts", headers=owner, json=rule).raise_for_status()
+
+    def detail(response, *, audit=False):
+        params = {"request_id": response.headers["X-Request-ID"]}
+        if audit:
+            params["scope"] = "audit"
+        return (
+            portal.get("/api/access-logs/detail", headers=admin if audit else user, params=params)
+            .raise_for_status()
+            .json()
+        )
+
+    def same_public_history(response):
+        own = detail(response)
+        audited = detail(response, audit=True)
+        assert audited == {**own, "error_code": "http_429"}, "[audit-429-projection]"
+        exports = []
+        for caller, scope in ((user, "personal"), (admin, "audit")):
+            data = (
+                portal.get(
+                    "/api/access-logs/download",
+                    headers=caller,
+                    params={"request_id": own["request_id"], "scope": scope},
+                )
+                .raise_for_status()
+                .text
+            )
+            record = json.loads(data)
+            assert record["request_id"] == own["request_id"] and record["status"] == 429
+            assert record["reason"] == "http_429" and "limit_kind" not in record, (
+                "[export-429-projection]"
+            )
+            exports.append(record)
+        assert exports[0] == exports[1]
+
     assert portal.get(path, headers=token).status_code == 200
-    assert portal.get(path, headers=token).status_code == 429
+    shared = portal.get(path, headers=token)
+    assert shared.status_code == 429 and shared.headers["Retry-After"] == "1"
+    assert shared.json()["detail"] == "この環境への呼び出しが集中しています"
+    assert detail(shared)["error_code"] == "product_environment_shared_limit", "[shared-limit-reason]"
+    same_public_history(shared)
+    other = portal.get(f"/api/invoke/{asset}/sandbox/{project}/items", headers=other_token)
+    assert other.status_code == 429 and detail(other)["project"] == project
+    assert detail(other)["error_code"] == "product_environment_shared_limit"
     assert portal.get("/api/alerts", headers=owner).json()[0]["calls"] == 1
     now += 1
     assert portal.get(path, headers=token).status_code == 200
     now += 1
-    assert portal.get(path, headers=token).status_code == 429
+    project = portal.get(path, headers=token)
+    assert project.status_code == 429 and "Retry-After" not in project.headers
+    assert project.json()["detail"] == "この期間の利用上限に達しました"
+    assert detail(project)["error_code"] == "project_period_limit", "[project-limit-reason]"
+    same_public_history(project)
     portal.put("/api/alerts", headers=owner, json={**rule, "enabled": False}).raise_for_status()
     assert portal.get(path, headers=token).status_code == 200
     assert dispatch.call_count == 3
+
+    now += 1
+    upstream = Mock(return_value=Response("上流の429", status_code=429, headers={"Retry-After": "20"}))
+    monkeypatch.setattr(gateway, "dispatch", upstream)
+    forwarded = portal.get(path, headers=token)
+    assert forwarded.status_code == 429 and forwarded.headers["Retry-After"] == "20"
+    assert forwarded.text == "上流の429" and upstream.call_count == 1
+    assert detail(forwarded)["error_code"] == "http_429"
+    same_public_history(forwarded)
 
 
 @pytest.mark.parametrize(
@@ -196,6 +277,16 @@ def test_reservation_retry_preserves_limits(portal, monkeypatch, reason, failure
     assert reserve.call_count == attempts
     if status == 429:
         assert response.headers["Retry-After"] == "1"
+        detail = (
+            portal.get(
+                "/api/access-logs/detail",
+                headers=user,
+                params={"request_id": response.headers["X-Request-ID"]},
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert detail["error_code"] == "http_429"
     committed = int(status == 200)
     assert dispatch.call_count == committed
     assert portal.get("/api/alerts", headers=owner).json()[0]["calls"] == committed

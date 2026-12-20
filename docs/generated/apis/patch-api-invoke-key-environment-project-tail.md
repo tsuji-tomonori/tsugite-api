@@ -82,8 +82,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:28](../../../packages/backend/src/app/authorization/invocation.py#L28) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:36](../../../packages/backend/src/app/authorization/invocation.py#L36) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:85](../../../packages/backend/src/app/apis/organization/alerts.py#L85) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:91](../../../packages/backend/src/app/apis/organization/alerts.py#L91) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:94](../../../packages/backend/src/app/apis/organization/alerts.py#L94) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:100](../../../packages/backend/src/app/apis/organization/alerts.py#L100) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:176](../../../packages/backend/src/app/apis/consumer/keys.py#L176) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:30](../../../packages/backend/src/app/authorization/invocation.py#L30) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
@@ -99,7 +99,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:111](../../../packages/backend/src/app/apis/consumer/gateway.py#L111) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | C | レコードを追加 | db.add | [attribute:166](../../../packages/backend/src/app/core/workspace.py#L166) |
-| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:115](../../../packages/backend/src/app/apis/organization/alerts.py#L115) |
+| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:124](../../../packages/backend/src/app/apis/organization/alerts.py#L124) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 主キーで取得 | db.get | [reserve_upstream:13](../../../packages/backend/src/app/core/upstream_limits.py#L13) |

@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "quota-evidence",
+        "通知するだけのルールにも停止の解除予定を表示する",
+        "packages/frontend/src/web_app/components/alerts.py",
+        'if rule["enabled"] and rule["stop"] and rule["calls"] >= rule["threshold"]:',
+        'if rule["enabled"] and rule["calls"] >= rule["threshold"]:',
+        "tests/e2e/browser/test_traffic_limits.py::test_alert_period_and_history_reason[mobile-light]",
+        "alerts-notify-no-stop",
+    ),
+    Mutation(
         "manual-e2e",
         "図の編集で選択段階をキーボード操作から削除できない",
         "packages/frontend/src/web_app/components/review_flow.py",

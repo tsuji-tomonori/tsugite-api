@@ -1,5 +1,6 @@
 """alerts のAPIで扱う入出力モデルを定義する。"""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import Field
@@ -32,6 +33,8 @@ class RuleResult(Rule):
     name: str
     #: 呼び出し件数
     calls: int
+    #: 現在のUTC固定集計区間が終了する時刻（この時刻を含まない）
+    window_ends_at_utc: datetime
 
 
 #: 商品・環境の送信枠

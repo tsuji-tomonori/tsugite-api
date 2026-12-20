@@ -1,12 +1,14 @@
 """提供者が画面で利用件数ルールと共有送信枠を設定できることを確認する。"""
 
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, time, timedelta
 from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
-from tests.support.catalog import approved, headers
+from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.catalog_journey import navigate
 
 __all__ = ["portal_session"]
@@ -170,3 +172,124 @@ def test_alert_threshold_recovery(
     table = page.get_by_role("table", name="設定済みのルール", exact=True)
     expect(table.get_by_text(f"{valid}件", exact=True)).to_be_visible()
     capture(page, "alert-threshold-saved", "正しい境界値に直すと同じ対象の設定が一件保存される")
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390pxの明色でUTC期間と個別・共有の履歴を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390pxの暗色でUTC期間と個別・共有の履歴を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("通常幅の明色でUTC期間と個別・共有の履歴を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("通常幅の暗色でUTC期間と個別・共有の履歴を確認する。"),
+        ),
+    ),
+)
+def test_alert_period_and_history_reason(portal_session: PortalSession, width: int, mode: str) -> None:
+    """提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。"""
+    api, provider, capture = portal_session
+    owner, consumer = (headers(api, role) for role in ("provider", "consumer"))
+    asset, url, path = approved(api, owner, consumer)
+    token = invocation_headers(api, consumer)
+    rule = {
+        "asset_id": asset,
+        "project": "finance",
+        "environment": "sandbox",
+        "minutes": 1440,
+        "threshold": 1,
+        "stop": True,
+    }
+    api.put("/api/alerts", headers=owner, json=rule).raise_for_status()
+    viewport = {"width": width, "height": 900}
+    provider.set_viewport_size(viewport)
+    open_portal(api, provider, "提供チーム")
+    provider.get_by_label("表示モード").select_option(mode)
+    expect(provider.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(provider, "アラート")
+    table = provider.get_by_role("table", name="設定済みのルール", exact=True)
+    rollover = table.get_by_text("この個別上限による解除予定", exact=False)
+    expect(table).to_contain_text("finance")
+    expect(table).to_contain_text("検証")
+    expect(rollover).to_have_count(0)
+    notices = api.get("/api/notifications/count", headers=consumer).raise_for_status().json()["unread"]
+    assert api.get(path, headers=token).status_code == 200
+    stopped = api.get(path, headers=token)
+    assert stopped.status_code == 429 and "Retry-After" not in stopped.headers
+    assert api.get("/api/notifications/count", headers=consumer).json()["unread"] == notices + 1
+
+    observed_day = datetime.now(UTC).date()
+    provider.reload()
+    expect(rollover).to_be_visible(timeout=30_000)
+    start = datetime.combine(observed_day, time(), UTC)
+    start_text = start.strftime("%Y-%m-%d 00:00:00 UTC")
+    boundary = (start + timedelta(days=1)).strftime("%Y-%m-%d 00:00:00 UTC")
+    expect(table.get_by_text(f"{start_text} ～ {boundary}", exact=True)).to_be_visible()
+    expect(rollover).to_have_text(f"この個別上限による解除予定：{boundary}")
+    expect(provider.get_by_text("他の制限は残ります", exact=False)).to_be_visible()
+    assert table.evaluate(
+        "table => table.parentElement.scrollWidth <= table.parentElement.clientWidth + 1"
+    ), "[alerts-period-no-horizontal-scroll]"
+    labels = table.get_by_role("row").last.locator(".alert-rule-label")
+    for label in labels.all():
+        if width == 390:
+            expect(label).to_be_visible()
+        else:
+            expect(label).to_be_hidden()
+    capture(provider, "alert-utc-stop", "停止中の個別上限だけにサーバー基準のUTC解除予定を示す")
+
+    api.put("/api/alerts", headers=owner, json={**rule, "stop": False}).raise_for_status()
+    assert api.get(path, headers=token).status_code == 200
+    assert api.get(path, headers=token).status_code == 200
+    provider.reload()
+    expect(table.get_by_role("cell", name="通知", exact=True)).to_be_visible(timeout=30_000)
+    expect(table.get_by_role("cell", name="2件", exact=True)).to_be_visible()
+    expect(rollover, "[alerts-notify-no-stop] 通知のみは解除予定を表示しない").to_have_count(0)
+    capture(provider, "alert-utc-notify", "上限以上でも通知のみでは停止の解除予定を表示しない")
+
+    api.put(
+        url + "/traffic-limits/sandbox", headers=owner, json={"rate": 1, "burst": 1}
+    ).raise_for_status()
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        responses = list(workers.map(lambda _: api.get(path, headers=token), range(2)))
+    assert sorted(result.status_code for result in responses) == [200, 429]
+    shared = next(result for result in responses if result.status_code == 429)
+    assert shared.headers["Retry-After"] == "1"
+
+    browser = provider.context.browser
+    assert browser is not None
+    user = browser.new_page(viewport=viewport)
+    try:
+        open_portal(api, user, "利用チーム")
+        user.get_by_label("表示モード").select_option(mode)
+        expect(user.locator("html")).to_have_attribute("data-mode", mode)
+        for response, label, name in (
+            (stopped, "プロジェクト別の期間上限", "alert-history-project-limit"),
+            (shared, "商品・環境の共有送信枠", "alert-history-shared-limit"),
+        ):
+            key = response.headers["X-Request-Id"]
+            navigate(user, "アクセスログ")
+            user.get_by_role("link", name=key, exact=True).click()
+            detail = user.get_by_role("table", name="呼び出しの詳細", exact=True)
+            expect(detail).to_contain_text(key)
+            expect(detail.get_by_role("row").filter(has_text="制限の種類")).to_contain_text(label)
+            capture(user, name, f"同じ呼び出しIDの429履歴で「{label}」と区別する")
+    finally:
+        user.close()

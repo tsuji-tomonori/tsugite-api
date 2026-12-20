@@ -4,13 +4,31 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
-        "active-entitlements",
-        "同じAPI版と環境の本人付与と共有付与を二重に数える",
-        "packages/backend/src/app/apis/consumer/dashboard.py",
-        "        .distinct()\n        .subquery()",
-        "        .subquery()",
-        "packages/backend/tests/test_active_entitlements.py::test_active_entitlements_follow_current_project_and_person",
-        "entitlement-deduplicates-scope",
+        "quota-evidence",
+        "固定UTC期間の終了時刻に現在の区間の開始を返す",
+        "packages/backend/src/app/apis/organization/alerts.py",
+        "datetime.fromtimestamp((window + 1) * interval, UTC)",
+        "datetime.fromtimestamp(window * interval, UTC)",
+        "packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation",
+        "alert-single-utc-window",
+    ),
+    Mutation(
+        "quota-evidence",
+        "商品と環境の共有送信枠による429をプロジェクト別の期間上限と記録する",
+        "packages/backend/src/app/core/upstream_limits.py",
+        '"product_environment_shared_limit",',
+        '"project_period_limit",',
+        "packages/backend/tests/test_quint_upstream_quota.py::test_project_and_shared_limits_reserve_together",
+        "shared-limit-reason",
+    ),
+    Mutation(
+        "quota-evidence",
+        "本人向けの429種別を監査詳細にも表示してしまう",
+        "packages/backend/src/app/core/diagnostics.py",
+        "if personal_detail and row.status == 429 and kind in get_args(UsageLimitKind):",
+        "if row.status == 429 and kind in get_args(UsageLimitKind):",
+        "packages/backend/tests/test_quint_upstream_quota.py::test_project_and_shared_limits_reserve_together",
+        "audit-429-projection",
     ),
     Mutation(
         "approval-flow",

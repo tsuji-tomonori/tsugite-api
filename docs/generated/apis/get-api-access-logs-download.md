@@ -6,7 +6,7 @@ GET `/api/access-logs/download`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `download_api_access_logs_download_get` · [download:156](../../../packages/backend/src/app/apis/consumer/access_logs.py#L156)
+共通 · `download_api_access_logs_download_get` · [download:159](../../../packages/backend/src/app/apis/consumer/access_logs.py#L159)
 
 ## 入力
 

@@ -14,7 +14,7 @@ from app.dependencies import DB, User
 from app.outputs.observability import AccessLog as AccessLogOutput
 from app.outputs.observability import AccessLogDetail, Dimension
 from app.schemas.errors import domain_errors
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import select, true, tuple_
 from sqlalchemy.sql.elements import ColumnElement
@@ -113,6 +113,7 @@ def access_logs(
     "/access-logs/detail", responses={**domain_errors(403, 404), 200: {"model": AccessLogDetail}}
 )
 def access_log_detail(
+    request: Request,
     condition: LogCondition,
     db: DB,
     #: リクエスト識別子
@@ -123,7 +124,9 @@ def access_log_detail(
     if row is None:
         raise HTTPException(404, "アクセスログが見つかりません")
     data = log_data(row)
-    record = exported_invocation(row, data)
+    # 行の閲覧可否は既存のLogConditionで判定済み。ここでは表示する項目だけを選ぶ。
+    personal_detail = request.query_params.get("scope", "personal") == "personal"
+    record = exported_invocation(row, data, personal_detail=personal_detail)
     return {
         **data,
         "started_at": record.get("started_at"),

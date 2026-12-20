@@ -2,7 +2,7 @@
 
 from time import time_ns
 
-from fastapi import HTTPException
+from app.core.diagnostics import UsageLimitExceeded
 from sqlalchemy import case, select, update
 from tsugite_db.models import UpstreamLimit
 
@@ -41,6 +41,8 @@ def reserve_upstream(db, asset_id, environment):
         if scheduled is None:
             return
         wait = max(1, (scheduled - latest + SECOND - 1) // SECOND)
-        raise HTTPException(
-            429, "この環境への呼び出しが集中しています", headers={"Retry-After": str(wait)}
+        raise UsageLimitExceeded(
+            "product_environment_shared_limit",
+            "この環境への呼び出しが集中しています",
+            headers={"Retry-After": str(wait)},
         )
