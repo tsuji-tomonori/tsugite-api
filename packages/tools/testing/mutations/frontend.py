@@ -1746,4 +1746,22 @@ MUTATIONS = (
         "tests/e2e/browser/test_personal_review_board.py::test_personal_review_board",
         observation="task-review-completed-return-focus",
     ),
+    Mutation(
+        "manual-e2e",
+        "組織の編集取消で起点の一覧に戻らない",
+        "packages/frontend/src/web_app/components/workspace_views.py",
+        'cancel = ctx.get("directory_origin", cancel)',
+        "cancel = cancel",
+        "tests/e2e/browser/test_workspace_directory_context.py::test_workspace_directory_context[mobile-light]",
+        "directory-edit-return-page",
+    ),
+    Mutation(
+        "manual-e2e",
+        "所属の確認欄で既存の役職を表示しない",
+        "packages/frontend/src/web_app/components/workspace_members.py",
+        'title = f"・{row[\'title\']}" if row.get("title") else ""',
+        'title = ""',
+        "tests/e2e/browser/test_workspace_directory_context.py::test_workspace_directory_context[mobile-light]",
+        "directory-own-affiliations",
+    ),
 )

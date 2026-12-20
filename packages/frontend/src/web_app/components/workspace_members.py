@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import nullcontext
 from typing import Any
 from urllib.parse import urlencode
 
 from apis import client
 from apis import organization as organization_api
-from js import window
+from js import document, window
 from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
 from components.controls import btn, field, link
 from components.member_identity import full_name_cell, person_label
-from components.workspace_views import url
+from components.workspace_views import unit_paths, url
 
 
 def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
@@ -71,6 +73,63 @@ def members_view(root: str, unit: dict[str, Any], data: dict[str, Any]) -> None:
                                 btn("所属を解除", remove, row, intent="danger")
 
 
+def affiliation_labels(
+    selected: str, rows: list[dict[str, Any]], units: dict[str, dict[str, Any]], paths: dict[str, str]
+) -> list[str]:
+    """対象者について取得できた所属だけを、階層と役割で表示する。"""
+    labels = []
+    for row in rows:
+        unit = units.get(row["unit_id"])
+        if row["subject"] != selected or not unit or unit["kind"] not in ("department", "project"):
+            continue
+        kind = "部署" if unit["kind"] == "department" else "プロジェクト"
+        role = "リーダー" if row["leader"] else "メンバー"
+        title = f"・{row['title']}" if row.get("title") else ""
+        labels.append(f"{kind}：{paths[unit['id']]}（{role}{title}）")
+    return sorted(labels)
+
+
+def affiliation_preview(
+    data: dict[str, Any], selected: str
+) -> tuple[Callable[[], None], Callable[[Any], None]]:
+    """準備した部署階層で所属追加の参照欄を描画し、選択者の表示だけを更新する。"""
+    units = {u["id"]: u for u in data.get("units", ())}
+    paths = unit_paths(units)
+    departments = sorted(paths[k] for k, unit in units.items() if unit["kind"] == "department")
+
+    def labels(subject: str) -> list[str]:
+        if not subject:
+            return ["ユーザーを選ぶと、確認できる所属を表示します。"]
+        return affiliation_labels(subject, data["memberships"], units, paths) or [
+            "この画面で確認できる所属はありません。"
+        ]
+
+    def update(event: Any) -> None:
+        items = []
+        for text in labels(str(event.target.value)):
+            item = document.createElement("li")
+            item.textContent = text
+            items.append(item)
+        document.getElementById("org-current-affiliations").replaceChildren(*items)
+
+    def draw() -> None:
+        with t.aside(classes="box", aria_label="所属追加の参考"):
+            t.h3("現在の所属・兼務")
+            t.p("確認できる所属だけを表示します。外部で管理される所属などは表示されない場合があります。")
+            with t.ul(id="org-current-affiliations", aria_live="polite"):
+                for text in labels(selected):
+                    t.li(text)
+            t.h3("閲覧できる部署階層")
+            if departments:
+                with t.ul():
+                    for path in departments:
+                        t.li(path)
+            else:
+                t.p("この画面で確認できる部署はありません。")
+
+    return draw, update
+
+
 def affiliation_editor(
     root: str,
     unit: dict[str, Any],
@@ -119,36 +178,48 @@ def affiliation_editor(
         await go(detail)
         ctx["message"] = "所属と役職を保存しました"
 
-    with t.section(classes="box"):
-        if subject is None:
-            choices = sorted(((s, n) for s, n in names.items() if s not in members), key=lambda p: p[1])
+    selected = draft.get("subject", "")
+    preview, update = (
+        affiliation_preview(data, selected)
+        if subject is None and root in ("departments", "projects")
+        else (None, None)
+    )
+    with t.section(classes="box paired-layout" if preview else "box"):
+        with t.div() if preview else nullcontext():
+            if subject is None:
+                choices = sorted(
+                    ((s, n) for s, n in names.items() if s not in members), key=lambda p: p[1]
+                )
+                field(
+                    "ユーザー",
+                    "org-subject",
+                    options=[("", "選択してください"), *choices],
+                    text=selected,
+                    on_change=update,
+                )
+                if "next" not in draft or draft["next"]:
+                    with t.div(classes="field-actions"):
+                        btn(
+                            "ユーザーをさらに読み込む" if draft else "登録ユーザーを読み込む",
+                            more,
+                            intent="view",
+                        )
+            else:
+                t.p("ユーザー　" + names.get(subject, person_label(row)))
             field(
-                "ユーザー",
-                "org-subject",
-                options=[("", "選択してください"), *choices],
-                text=draft.get("subject", ""),
+                "グループ内の役割" if root.startswith("attributes/") else "役職",
+                "org-title",
+                text=draft.get("title", row.get("title", "")),
+                placeholder="例　課長",
             )
-            if "next" not in draft or draft["next"]:
-                with t.div(classes="field-actions"):
-                    btn(
-                        "ユーザーをさらに読み込む" if draft else "登録ユーザーを読み込む",
-                        more,
-                        intent="view",
-                    )
-        else:
-            t.p("ユーザー　" + names.get(subject, person_label(row)))
-        field(
-            "グループ内の役割" if root.startswith("attributes/") else "役職",
-            "org-title",
-            text=draft.get("title", row.get("title", "")),
-            placeholder="例　課長",
-        )
-        field(
-            "メンバーの閲覧権限" if root.startswith("attributes/") else "管理権限",
-            "org-leader",
-            options=[("no", "メンバー"), ("yes", "リーダー")],
-            text=draft.get("role", "yes" if row.get("leader") else "no"),
-        )
-        with t.div(classes="btn-grouping"):
-            btn("所属を保存", save, intent="execute")
-            link("キャンセル", detail, button=True)
+            field(
+                "メンバーの閲覧権限" if root.startswith("attributes/") else "管理権限",
+                "org-leader",
+                options=[("no", "メンバー"), ("yes", "リーダー")],
+                text=draft.get("role", "yes" if row.get("leader") else "no"),
+            )
+            with t.div(classes="btn-grouping"):
+                btn("所属を保存", save, intent="execute")
+                link("キャンセル", detail, button=True)
+        if preview:
+            preview()
