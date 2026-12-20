@@ -249,6 +249,41 @@
 
 </details>
 
+<a id="activeentitlements"></a>
+
+## 選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数（ActiveEntitlements）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 本人付与と所属先の共有付与を重複させない有効件数 | active_count | 必須 | 整数 |
+| 判定に用いたサーバーのUTC日時 | as_of | 必須 | 文字列、形式 `"date-time"` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "active_count": {
+      "title": "本人付与と所属先の共有付与を重複させない有効件数",
+      "type": "integer"
+    },
+    "as_of": {
+      "format": "date-time",
+      "title": "判定に用いたサーバーのUTC日時",
+      "type": "string"
+    }
+  },
+  "required": [
+    "active_count",
+    "as_of"
+  ],
+  "title": "選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="adminrole"></a>
 
 ## 個人の管理者ロール（AdminRole）

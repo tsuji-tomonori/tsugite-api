@@ -19,6 +19,13 @@ async def dashboard() -> dict[str, Any]:
     return await client.request_object("/dashboard")
 
 
+async def active_entitlements(project: str) -> dict[str, Any]:
+    """本人の選んだ所属先について現在有効なAPI版・環境の件数を取得する。"""
+    return await client.request_object(
+        "/dashboard/active-entitlements?" + urlencode({"project": project})
+    )
+
+
 async def hourly_metrics() -> dict[str, Any]:
     """一時間区切りの集計を取得する。"""
     return await client.request_object("/metrics?minutes=60")

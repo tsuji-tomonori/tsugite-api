@@ -124,6 +124,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.consumer.keys.invoker`
 - `app.apis.organization.alerts.admit`
 - `app.authorization.invocation.authorize`
+- `app.authorization.invocation.permits_entitlement`
 - `app.authorization.load.policies`
 - `app.core.access_token.machine_actor`
 - `app.core.access_token.may_use`

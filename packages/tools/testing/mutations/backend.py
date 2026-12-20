@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "active-entitlements",
+        "同じAPI版と環境の本人付与と共有付与を二重に数える",
+        "packages/backend/src/app/apis/consumer/dashboard.py",
+        "        .distinct()\n        .subquery()",
+        "        .subquery()",
+        "packages/backend/tests/test_active_entitlements.py::test_active_entitlements_follow_current_project_and_person",
+        "entitlement-deduplicates-scope",
+    ),
+    Mutation(
         "approval-flow",
         "本人が担当プロジェクトに所属すると公開判断を許す",
         "packages/backend/src/app/core/publication.py",

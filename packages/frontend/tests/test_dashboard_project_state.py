@@ -41,6 +41,11 @@ def test_project_dashboard_ignores_older_person_and_project(
     )
     monkeypatch.setattr(actions.activity_api, "logs", AsyncMock(return_value=[]))
 
+    async def active(project: str) -> dict[str, Any]:
+        return {"active_count": 2 if project == "two" else 1, "as_of": "2026-12-20T00:00:00Z"}
+
+    monkeypatch.setattr(actions.activity_api, "active_entitlements", active)
+
     async def exercise() -> None:
         started, release = asyncio.Event(), asyncio.Event()
 
@@ -64,6 +69,7 @@ def test_project_dashboard_ignores_older_person_and_project(
         await actions.load_project_dashboard("dashboard")
         selected = actions.current_project_dashboard()
         assert selected and selected.project == "two" and selected.requests == [{"project": "two"}]
+        assert selected.entitlements["active_count"] == 2
         release.set()
         await stale
         assert actions.current_project_dashboard() is selected, "[dashboard-project-latest]"
@@ -80,6 +86,7 @@ def test_project_dashboard_ignores_older_person_and_project(
         await actions.load_project_dashboard("dashboard")
         person = actions.current_project_dashboard()
         assert person and (person.subject, person.project) == ("next", "one")
+        assert person.entitlements["active_count"] == 1
         release.set()
         await stale
         assert actions.current_project_dashboard() is person, "[dashboard-person-latest]"

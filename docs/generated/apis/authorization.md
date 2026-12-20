@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 85操作と画面 56件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 86操作と画面 56件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -224,6 +224,7 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | `GET /api/credential-limits/{kind}/{key}` | [API・組織単位のトークン有効期間上限を確認する](get-api-credential-limits-kind-key.md) |
 | `GET /api/credentials/options` | [認証情報の発行時に選べる対象と上限を取得する](get-api-credentials-options.md) |
 | `GET /api/dashboard` | [ダッシュボードの件数を集計する](get-api-dashboard.md) |
+| `GET /api/dashboard/active-entitlements` | [選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える](get-api-dashboard-active-entitlements.md) |
 | `GET /api/inquiries` | [問い合わせ履歴を取得する](get-api-inquiries.md) |
 | `GET /api/inquiry-board` | [タスクボードの問い合わせを状態別に同時取得する](get-api-inquiry-board.md) |
 | `GET /api/key-assets` | [認証情報の対象に選べるAPIを一覧する](get-api-key-assets.md) |

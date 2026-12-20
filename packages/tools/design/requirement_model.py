@@ -1894,6 +1894,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-20 AC-09 規則変更なし：利用状況で本人の有効な件数を取得するGETも、画面とAPIの対応を両方向から照合する。
+
 - 2026-12-20 AC-09 規則変更なし：利用状況で所属先を絞る際に使う既存の利用申請と所属先のGETを、画面・API対応の双方向検査で独立して照合する。
 
 - 2026-12-19 AC-09 規則変更なし：届いた申請と自分の申請には、そこで呼び出さない公開審査の確定APIを対応付けないことを照合する。
@@ -2270,6 +2272,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-01 規則変更なし：REQ-028 AC-06 の読み取り表示を新たな実装適合性として追跡し、全276条件の有限モデル91条件・実装適合性185条件を照合する。
 
 - 2026-12-20 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-028 AC-05 の画面表示を実装適合性に分類し、有限モデル91条件と実装適合性184条件を照合する。
 
@@ -3016,6 +3020,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
@@ -4860,6 +4866,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
 - 2026-12-14 AC-04 規則変更なし：認証処理に触れず、test_login_route_baseline で初回設定と再設定の段階を画面幅に合わせて確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -5173,6 +5181,22 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-06",
+                r"""利用者が現在の本人所属から選んだプロジェクトについて、現在有効な利用権を承認済みの利用申請とは別に表示する。本人に付与された権利と所属先全員向けの共有権利を含め、同じAPIの版と提供環境は一件にまとめる。他人の個人付与、他の所属先、個人専用の利用先は集計しない。既存の公開範囲、商品の一時停止、所属の停止、環境ごとの提供終了、本人の許可操作と、対応する提供環境の設定に従い、申請の取消や削除済み商品を含めない。掲載を取り下げただけでは既存の権利を失効させない。サーバーのUTC確認時刻と件数だけを返し、取得失敗は0件にしない。個別の認証情報の期限や一時的な送信制限で、実行の成否は変わる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_active_entitlements_follow_current_project_and_person",
+                            "test_active_entitlements_follow_effective_lifecycle",
+                            "test_active_entitlements_ignores_unsupported_legacy_environment",
+                            "test_dashboard_active_entitlements",
+                        ),
+                        r"""表示のみ：既存の実行認可と利用権の状態を変えず、選んだ本人所属についてAPI版・環境の件数を追加表示する。合成の本人付与と共有付与の重複、他人・他所属・所属解除、環境別の終了境界、商品と非公開の親部署の停止、取消、操作制限、公開範囲、掲載取り下げ、未対応環境が残った過去データの除外を照合する。4表示条件で申請数との区別と確認時刻、正常な0件と取得失敗、他の情報を保った再読み込みを確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
@@ -5198,6 +5222,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_summary_and_recommendation`
 - 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_distinguishes_absence_from_failure`
 - 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_recovers_independent_sources`
+- 受入テスト `packages/backend/tests/test_active_entitlements.py::test_active_entitlements_follow_current_project_and_person`
+- 受入テスト `packages/backend/tests/test_active_entitlements.py::test_active_entitlements_follow_effective_lifecycle`
+- 受入テスト `packages/backend/tests/test_active_entitlements.py::test_active_entitlements_ignores_unsupported_legacy_environment`
+- 受入テスト `tests/e2e/browser/test_dashboard_active_entitlements.py::test_dashboard_active_entitlements` / `dashboard-effective-zero.png` / `dashboard-effective-independent.png` / `dashboard-effective-unavailable.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 公開操作 `portal/dashboardActiveEntitlements` → `packages/backend/tests/test_active_entitlements.py::test_active_entitlements_follow_current_project_and_person`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5209,6 +5238,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
+- 2026-12-20 AC-06 追加：利用状況に選んだ本人所属の有効なAPI版・環境の件数とUTC確認時刻を表示する。既存の利用権・停止・終了・操作の判断を読み取るだけで、付与条件と実行認可、他の役割の画面、承認済み申請数は変更しない。
+- 2026-12-20 AC-02 規則変更なし：集計の再試行と本人・所属の後着応答を検証するとき、別取得する有効件数の隔離と正常な0件も照合する。本人ログの通信はブラウザーの転送時点で記録し、既存と同じ件数・UTC範囲を照合する。
 
 - 2026-12-20 AC-02 規則変更なし：本人の所属先で集計・申請・ログを分けて表示し、候補なしと一時障害を区別して再取得できることを単体で照合する。
 
@@ -5598,6 +5632,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-19 AC-02 規則変更なし：版移行のブラウザー試験で新版を事前公開せず、提供者による登録と管理者の公開承認を区別する。説明編集後と新規受付停止後に既存呼び出しを維持することも照合する。
 
@@ -6827,6 +6863,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
 - 2026-12-20 AC-05 規則変更なし：新規登録のキャンセルと一覧復帰を390・1440pxの明暗で撮影し、第10編の個別場面に割り当てる。
@@ -7363,6 +7401,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
 - 2026-12-20 AC-03 規則変更なし：担当部署と担当プロジェクトのリーダーが、本人の通常ログインで担当する行だけを表示し、取消確認を中止または確定できることを照合する。
 
 - 2026-12-19 AC-03 規則変更なし：利用権の管理の確認で、商品・環境に加えて個人またはプロジェクト全体を示す。確認を中止すると理由を保ち、送信しない。
@@ -7621,6 +7661,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続先を変えても以前の承認を引き継ぐ方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-19 AC-03 規則変更なし：test_provider_reviews_impact_before_saving で参照先の応答モデルの項目・型の変更を、保存前プレビューと確定確認で照合する。
 - 2026-12-18 規則変更なし：版履歴を確認する試験で、公開承認の確定前に対象と理由を確認する操作を通る。
@@ -8167,6 +8209,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
 - 2026-12-17 AC-05 規則変更なし：test_audit_list_retries_return で二ページ目から開いた詳細の復帰時にHTTP 503の一時障害と検索0件を区別し、明示的な再試行または見出しに戻る場合を確認する。
 
 - 2026-12-16 AC-05 規則変更なし：詳細を開いた広幅で監査結果を選び直せるようにし、狭幅・共有URL・担当範囲のみは既存の専用詳細を保つ。四条件の個別画像と一覧に戻る操作を記録する。
@@ -8652,6 +8696,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
 - 2026-12-19 AC-01 規則変更なし：管理者の審査詳細で承認済み・承認待ち・未到達を分け、前提を満たす前に最終段階を操作せず、提出者には承認操作を表示しないことを照合する。
 - 2026-12-19 AC-03 規則変更なし：test_provider_previews_unsaved_review で先行段階と未到達、担当候補の人数、本人除外、試行前後の保存済み設定を照合する。
 - 2026-12-20 AC-02・AC-03 規則変更なし：管理者の公開承認を第19編の6場面として撮影する。環境別の公開試行2件はJSONと画面を比較し、保存は成功直後を記録する。原画と赤枠の案内画像を同じ版のJUnitに照合する。
@@ -8872,6 +8918,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-19 AC-01 規則変更なし：招待メールの形式不備を既存の入力位置に日本語で案内する。HTTP 422と登録の規則は変えず、保持した入力を訂正すると一件だけ登録され、同じ利用者のプロフィールで確認できることを検査する。
 

@@ -90,6 +90,14 @@ class Dashboard(Unread):
     errors: int
 
 
+#: 選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数
+class ActiveEntitlements(TypedDict):
+    #: 本人付与と所属先の共有付与を重複させない有効件数
+    active_count: int
+    #: 判定に用いたサーバーのUTC日時
+    as_of: datetime
+
+
 #: 利用統計の集計対象
 class Dimension(TypedDict):
     #: カタログ掲載APIの識別子

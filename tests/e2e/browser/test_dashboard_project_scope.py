@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import Locator, Page, Request, expect
+from playwright.sync_api import Locator, Page, Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, publish
 from tests.e2e.browser.test_requirement_flows import portal_session as portal_session
@@ -129,11 +129,18 @@ def test_dashboard_project_scope(
 
     def observe(request: Request) -> None:
         endpoint = urlsplit(request.url)
-        if endpoint.path in {"/api/metrics", "/api/access-logs", "/api/requests"}:
+        if endpoint.path in {"/api/metrics", "/api/requests"}:
             assert request.method == "GET"
             queries.append((endpoint.path, parse_qs(endpoint.query)))
 
+    def record_log(route: Route) -> None:
+        assert route.request.method == "GET"
+        endpoint = urlsplit(route.request.url)
+        queries.append((endpoint.path, parse_qs(endpoint.query)))
+        route.continue_()
+
     page.on("request", observe)
+    page.route(re.compile(r"/api/access-logs\?"), record_log)
     page.get_by_role("button", name="所属プロジェクトで絞る", exact=True).press("Enter")
     selector = page.get_by_role("combobox", name="利用プロジェクト", exact=True)
     expect(selector).to_be_visible()

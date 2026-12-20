@@ -1,17 +1,25 @@
 """利用者のダッシュボードを集計する。"""
 
 from datetime import UTC, datetime, timedelta
+from typing import get_args
 
 from app.apis.organization.directory import visible
 from app.apis.tasks.notifications import unread
-from app.core.workspace import allowed_audience
+from app.authorization.invocation import permits_entitlement
+from app.core.access_visibility import own_grants
+from app.core.credential_policy import individual, operations
+from app.core.diagnostics import asset_object
+from app.core.metadata import PROJECT
+from app.core.version_lifecycle import expired
+from app.core.workspace import allowed_audience, resolve_target, stopped, units, workspace_targets
 from app.dependencies import DB, User
-from app.outputs.observability import Dashboard
+from app.outputs.observability import ActiveEntitlements, Dashboard
+from app.schemas.catalog.fields import Env
 from app.schemas.errors import domain_errors
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import load_only
-from tsugite_db.models import Access, AccessLog, Asset
+from tsugite_db.models import Access, AccessLog, Asset, now
 
 router = APIRouter()
 
@@ -56,3 +64,65 @@ def dashboard(actor: User, db: DB):
         "errors": db.scalar(calls.where(AccessLog.status >= 400)),
         "unread": unread(db, actor),
     }
+
+
+#: 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える
+@router.get(
+    "/dashboard/active-entitlements",
+    response_model=ActiveEntitlements,
+    responses=domain_errors(403),
+    operation_id="dashboardActiveEntitlements",
+)
+def active_entitlements(
+    actor: User,
+    db: DB,
+    #: 本人が現在所属している利用プロジェクトの識別子
+    project: str = Query(min_length=1, max_length=64),
+) -> ActiveEntitlements:
+    if project not in actor.projects or units(db).get(project, {}).get("kind") != PROJECT:
+        raise HTTPException(403, "現在所属するプロジェクトを選んでください")
+    as_of = now()
+    organization_stopped = stopped(db, actor, project)
+    candidates = (
+        select(Access.asset_id, Access.environment)
+        .where(
+            Access.project == project,
+            Access.status == "approved",
+            Access.environment.in_(get_args(Env)),
+            own_grants(actor),
+        )
+        .distinct()
+        .subquery()
+    )
+    rows = db.execute(
+        select(Asset, candidates.c.environment)
+        .join(candidates, candidates.c.asset_id == Asset.id)
+        .where(Asset.removed_at.is_(None), Asset.suspended.is_not(True))
+        .order_by(Asset.id)
+        .options(
+            load_only(Asset.id, Asset.owner, Asset.policy, Asset.retirements, Asset.targets, Asset.spec)
+        )
+    )
+    targets = workspace_targets(db)
+    active_count = 0
+    previous = ""
+    can_use = False
+    for asset, environment in rows:
+        if asset.id != previous:
+            previous = asset.id
+            can_use = permits_entitlement(
+                asset, project, actor, approved=True, organization_stopped=organization_stopped
+            )
+            if can_use:
+                allowed = individual(db, asset.id, actor.subject)
+                available = operations(asset)
+                can_use = bool(available) if allowed is None else not set(available).isdisjoint(allowed)
+        if (
+            can_use
+            and not expired(asset, environment, at=as_of)
+            and resolve_target(
+                targets, asset_object(asset, "targets").get(environment), asset.owner, environment
+            )
+        ):
+            active_count += 1
+    return {"active_count": active_count, "as_of": as_of}

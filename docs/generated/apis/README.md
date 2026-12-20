@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-97操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+98操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -48,6 +48,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | ポータルから短期アクセストークンを取得する | [POST `/api/credentials/{key_id}/token`](post-api-credentials-key_id-token.md) | 共通 | portal_token_api_credentials__key_id__token_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 利用者のログイン情報を選択した認証情報の短期トークンに交換する | [POST `/api/credentials/{key_id}/token-exchange`](post-api-credentials-key_id-token-exchange.md) | 共通 | oauth_exchange_api_credentials__key_id__token_exchange_post | ログイン時に発行したブラウザーCookieと、フォームのsubject_tokenに指定した同じ画面用アクセストークンを照合して交換します。 |
 | ダッシュボードの件数を集計する | [GET `/api/dashboard`](get-api-dashboard.md) | 共通 | dashboard_api_dashboard_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える | [GET `/api/dashboard/active-entitlements`](get-api-dashboard-active-entitlements.md) | 共通 | dashboardActiveEntitlements | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 商品に掲載するOpenAPI定義を検証する | [POST `/api/definition-preview`](post-api-definition-preview.md) | 共通 | previewDefinition | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | デモ利用者としてログインする | [POST `/api/demo/{persona}`](post-api-demo-persona.md) | デモ限定 | local_login_api_demo__persona__post | 認証不要 |
 | サービスの稼働状態を確認する | [GET `/api/health`](get-api-health.md) | 共通 | health_api_health_get | 認証不要 |

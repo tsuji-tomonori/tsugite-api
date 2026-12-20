@@ -317,7 +317,7 @@
 
 - メニュー　利用状況
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L113)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/consumer/dashboard.py) · [描画](../../packages/frontend/src/web_app/components/dashboard.py#L128)
 - 初期読込　[件数・時系列・直近ログを並行して取得する。](../../packages/frontend/src/web_app/pages/consumer/dashboard.py#L14)
 
 **入力・API応答から表示まで**
@@ -325,10 +325,10 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L210) | `access_id` | 表示先未特定 |
-| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L135) |
-| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L121)<br>`状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L127)<br>`応答 apis.access.requests()、応答 apis.activity.logs()、応答 apis.activity.metrics()、状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L145) | `dashboard_project` | 表示先未特定 |
-| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L130)<br>`入力 dashboard-project、状態 me` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L86) | `dashboard_project_choice` | 表示先未特定 |
-| `marker` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L105) | `dashboard_project_load` | 表示先未特定 |
+| この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L150) |
+| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L122)<br>`状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L128)<br>`応答 apis.access.requests()、応答 apis.activity.active_entitlements()、応答 apis.activity.logs()、応答 apis.activity.metrics()、状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L147) | `dashboard_project` | 表示先未特定 |
+| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L131)<br>`入力 dashboard-project、状態 me` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L87) | `dashboard_project_choice` | 表示先未特定 |
+| `marker` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L106) | `dashboard_project_load` | 表示先未特定 |
 | この経路で代入未特定 | `home_metrics` | [components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L232) |
 | `0` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L211) | `log_offset` | 表示先未特定 |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
@@ -1421,6 +1421,7 @@
 | REQ-028/AC-03 | `/guide-reference/metrics.html#REQ-028-AC-03`（条件別の試験） | [`test_catalog_interest_screen`](../../tests/e2e/browser/test_portal.py) |
 | REQ-028/AC-04 | `/guide-reference/metrics.html#REQ-028-AC-04`（条件別の試験） | [`test_metrics_bucket_keyboard_keeps_hit_area`](../../tests/e2e/browser/test_metric_bucket_keyboard.py)、[`test_metrics_open_latest_matching_log_window`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-028/AC-05 | `/guide-reference/metrics.html#REQ-028-AC-05`（条件別の試験） | [`test_dashboard_project_investigation`](../../tests/e2e/browser/test_dashboard_project_scope.py) |
+| REQ-028/AC-06 | `/guide-reference/metrics.html#REQ-028-AC-06`（条件別の試験） | [`test_dashboard_active_entitlements`](../../tests/e2e/browser/test_dashboard_active_entitlements.py) |
 | REQ-029/AC-01 | `/guide-reference/status.html#REQ-029-AC-01`（条件別の試験） | [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-029/AC-02 | `/guide-reference/status.html#REQ-029-AC-02`（条件別の試験） | [`test_project_reapplication_requires_fresh_consent`](../../tests/e2e/browser/test_reapply_shortcut.py)、[`test_reapply_shortcut`](../../tests/e2e/browser/test_reapply_shortcut.py)、[`test_stale_reapplication_after_another_session`](../../tests/e2e/browser/test_reapply_shortcut.py) |
 | REQ-029/AC-03 | `/guide-reference/status.html#REQ-029-AC-03`（条件別の試験） | [`test_withdraw_confirmation_distinguishes_target`](../../tests/e2e/browser/test_withdraw_request_target.py) |

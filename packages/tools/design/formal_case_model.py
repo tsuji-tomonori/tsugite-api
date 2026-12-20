@@ -3051,6 +3051,7 @@ CASES: Final[dict[str, list[CaseState]]] = {
                     "GET /api/credential-limits/{kind}/{key}",
                     "GET /api/credentials/options",
                     "GET /api/dashboard",
+                    "GET /api/dashboard/active-entitlements",
                     "GET /api/inquiries",
                     "GET /api/inquiry-board",
                     "GET /api/key-assets",

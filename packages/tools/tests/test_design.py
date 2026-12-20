@@ -156,6 +156,7 @@ def test_screen_api_usage_in_both_directions(tmp_path):
     assert screens["ホーム（`home`）"] == set()
     assert screens["利用状況（`dashboard`）"] == {
         ("/api/dashboard", "GET"),
+        ("/api/dashboard/active-entitlements", "GET"),
         ("/api/metrics", "GET"),
         ("/api/access-logs", "GET"),
         ("/api/requests", "GET"),
