@@ -8174,6 +8174,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_audit_export_notice",),
+                        r"""表示のみ：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -8244,7 +8249,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_ignores_old_detail_and_replaced_list`
@@ -8269,6 +8275,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。出力形式や監査の閲覧範囲は変更しない。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -8332,6 +8340,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_auditor_cross_checks_exports",),
                         r"""業務画面：監査担当がリクエストIDで絞り込んだアクセスログと業務監査をダウンロードし、JSON Linesの行、呼び出しの主体と結果、開始と終了を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_audit_export_notice", "test_audit_download_counts_only_handed_off_file"),
+                        r"""出力の表示確認：実際にブラウザーへ渡したアクセスログと業務監査それぞれのファイル名・件数を照合する。取得が途中で止まった場合は開始を案内しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -8355,13 +8368,17 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `access-export.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_access_log_download.py::test_audit_download_counts_only_handed_off_file`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `access-export.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`""",
         rejected=r"""記録を全件一括でしか保存できない方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：実際にブラウザーへ渡したアクセスログと業務監査それぞれのファイル名・件数を照合する。取得が途中で止まった場合は開始を案内しない。出力形式や監査の閲覧範囲は変更しない。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

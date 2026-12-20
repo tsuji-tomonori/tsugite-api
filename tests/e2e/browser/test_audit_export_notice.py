@@ -1,0 +1,129 @@
+"""監査の2種類のダウンロード開始と、実行・承認を区別する案内を確認する。"""
+
+import json
+from typing import Any
+
+import pytest
+from playwright.sync_api import Locator, Page, expect
+
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, headers, invocation_headers
+from tests.support.catalog_journey import navigate
+
+__all__ = ["portal_session"]
+
+
+def read_download(page: Page, button: str, filename: str) -> list[dict[str, Any]]:
+    """ブラウザーに渡ったファイルの名前と実際の行を読む。"""
+    with page.expect_download() as download:
+        page.get_by_role("button", name=button, exact=True).click()
+    assert download.value.suggested_filename == filename
+    lines = download.value.path().read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def notice(page: Page, filename: str, count: int) -> Locator:
+    """ダウンロード開始だけを伝える、そのファイルの通知を取得する。"""
+    return page.get_by_role("status").filter(
+        has_text=f"{filename}（{count} 件）のダウンロードを開始しました。"
+    )
+
+
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390px明色の監査ファイル確認。"),
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390px暗色の監査ファイル確認。")
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440px明色の監査ファイル確認。"),
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("1440px暗色の監査ファイル確認。")
+        ),
+    ),
+)
+def test_audit_export_notice(portal_session: PortalSession, width: int, theme: str) -> None:
+    """アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。"""
+    api, page, capture = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    url, asset = publish(api, owner, FORM)
+    application = (
+        api.post(
+            url + "/requests",
+            headers=user,
+            json={"project": "finance", "environment": "sandbox", "reason": "月末の棚卸し"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    reason = "棚卸しの用途を確認しました"
+    approval = (
+        api.post(
+            "/api/requests/" + application["id"],
+            headers=owner,
+            json={"action": "approve", "revision": application["revision"], "reason": reason},
+        )
+        .raise_for_status()
+        .headers["x-request-id"]
+    )
+    path = "/api/invoke/stock-lookup/sandbox/finance/items"
+    credentials = invocation_headers(api, user)
+    trace, other = [
+        api.get(path, headers=credentials).raise_for_status().headers["x-request-id"] for _ in range(2)
+    ]
+    assert len({approval, trace, other}) == 3
+
+    page.set_viewport_size({"width": width, "height": 900})
+    open_portal(api, page, "監査担当")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "監査履歴")
+    page.get_by_label("照合するリクエストID").fill(trace)
+    page.get_by_role("button", name="IDで検索", exact=True).click()
+    table = page.get_by_role("table", name="監査履歴一覧")
+    selected = table.get_by_role("row").filter(has_text=trace)
+    access = read_download(page, "アクセスログをダウンロードして保存", "access-log.jsonl")
+    assert [(r["request_id"], r["asset_id"], r["status"]) for r in access] == [(trace, asset["id"], 200)]
+    expect(notice(page, "access-log.jsonl", 1), "[audit-access-download-notice]").to_be_visible()
+    expect(notice(page, "audit-log.jsonl", 1)).to_have_count(0)
+    capture(page, "audit-access-download-notice", "アクセスログの名前と実際の1件を確認する")
+
+    selected.get_by_role("link", name=trace, exact=True).click()
+    expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
+    expect(
+        page.get_by_text(
+            "呼び出し時点の公開版番号や、審査・承認との対応は記録されていません。", exact=False
+        )
+    ).to_be_visible()
+    capture(page, "audit-recorded-fields-only", "実行IDを保ち、版や審査の対応を推定しない")
+    page.get_by_role("button", name="業務操作履歴で照合", exact=True).click()
+    expect(page.get_by_text(f"照合中のリクエストID：{trace}", exact=False)).to_be_visible()
+    events = read_download(page, "業務監査をダウンロードして保存", "audit-log.jsonl")
+    assert len(events) == 2 and {r["request_id"] for r in events} == {trace}
+    assert {r["action"] for r in events} == {"invoke.start", "invoke.end"}
+    expect(notice(page, "audit-log.jsonl", 2), "[audit-event-download-notice]").to_be_visible()
+    expect(notice(page, "access-log.jsonl", 1)).to_have_count(0)
+    capture(page, "audit-execution-download-notice", "実行IDの開始と応答2件を業務監査として保存開始")
+
+    page.get_by_text("検索条件", exact=True).click()
+    page.get_by_label("リクエストID", exact=True).fill(approval)
+    page.get_by_role("button", name="絞り込む", exact=True).click()
+    history = page.get_by_role("table", name="業務操作履歴一覧")
+    expect(history.get_by_role("row").filter(has_text=approval)).to_contain_text(reason)
+    expect(notice(page, "audit-log.jsonl", 2)).to_have_count(0)
+    decisions = read_download(page, "業務監査をダウンロードして保存", "audit-log.jsonl")
+    assert [(r["request_id"], r["action"], r["detail"]) for r in decisions] == [
+        (approval, "approve", reason)
+    ]
+    expect(notice(page, "audit-log.jsonl", 1)).to_be_visible()
+    capture(page, "audit-approval-download-notice", "別IDの承認1件を実行側の2件と混ぜない")

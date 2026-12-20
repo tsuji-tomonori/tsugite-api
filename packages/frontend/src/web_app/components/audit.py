@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from actions.audit import audit_filter, audit_page, download_audit
+from actions.audit import audit_export_selection, audit_filter, audit_page, download_audit
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.portal_labels import ACTIONS, DEVICE_TIME, LABEL
 from puepy import t
+from runtime.portal_download import download_notice
 from runtime.portal_ui import action, ctx
 
 from components.controls import field
@@ -40,6 +41,13 @@ def audit_view() -> None:
         ):
             audit_search(ctx["audit_id"], ctx["audit_action"])
         audit_download_button()
+    if ctx["audit_id"]:
+        t.p(
+            f"照合中のリクエストID：{ctx['audit_id']}。利用申請の承認や公開審査は、実行とは別のIDで検索します。",
+            classes="audit-correlation-note",
+        )
+    if notice := download_notice(ctx.get("audit_download_notice"), audit_export_selection()):
+        t.p(notice, role="status")
     if not ctx["rows"]:
         t.p("条件に一致する記録はありません。", classes="empty")
     else:
