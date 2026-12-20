@@ -38,8 +38,14 @@ def page_title() -> str:
 
 def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
     """利用停止と有効期限の編集操作を表示する。"""
-    with t.section(classes="box"):
+    with t.section(classes="box", aria_label="利用設定"):
         t.h3("利用設定")
+        if unit["kind"] == "department":
+            t.p("対象：この部署と配下に所属する利用者、および配下のプロジェクトのAPI呼び出し")
+            t.p("部署の所属により、兼務先での呼び出しにも影響することがあります。")
+        else:
+            t.p("対象：このプロジェクトのAPI呼び出し")
+        t.p("対象内の定期処理にも影響します。別の部署・プロジェクトの設定は変更しません。")
         with t.div(classes="btn-grouping"):
             btn(
                 "利用を再開" if unit["stopped"] else "利用を停止",

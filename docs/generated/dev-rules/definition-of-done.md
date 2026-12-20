@@ -1328,7 +1328,7 @@
 | 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L123) |
 | 各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L212) |
 
-### ブラウザーE2E（215項目）
+### ブラウザーE2E（216項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1510,6 +1510,7 @@
 | 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L436) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
+| 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | 狭幅の明色でリーダーのシステム認証を確認する。<br>狭幅の暗色でリーダーのシステム認証を確認する。<br>通常幅の明色でリーダーのシステム認証を確認する。<br>通常幅の暗色でリーダーのシステム認証を確認する。 | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L44) |
 | 提供者は利用審査の共有リンクを別タブで開け、元のタスク位置を失わない。 | 狭幅の明色で共有リンクを確認する。<br>狭幅の暗色で共有リンクを確認する。<br>通常幅の明色で共有リンクを確認する。<br>通常幅の暗色で共有リンクを確認する。 | [test_task_review_link_roundtrip](../../../tests/e2e/browser/test_task_review_link.py#L44) |
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |

@@ -259,6 +259,9 @@ def detail_body(a: dict[str, Any]) -> None:
         t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
         with operation_area("呼び出しの停止・再開"):
+            t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
+            t.p("停止中は、有効な利用権があっても呼び出せません。")
+            t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
             btn(
                 "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
                 change_suspension,
