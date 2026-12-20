@@ -904,7 +904,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（365項目）
+### フロントエンド（368項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -946,6 +946,9 @@
 | 停止中のAPIでも仕様だけを閲覧でき、未対応メソッドや模擬応答例なしを識別できる。 | — | [test_published_api_reference_distinguishes_example_and_suspension](../../../packages/frontend/tests/test_components.py#L545) |
 | メトリクス取得が失敗しても件数とログを表示し、再読み込みで業務メニューのない利用状況が表示される。 | — | [test_dashboard_recovers_from_metrics_failure](../../../packages/frontend/tests/test_dashboard.py#L20) |
 | 先の所属の通信が後着しても、選択先やログインした別人の画面を置き換えない。 | — | [test_project_dashboard_ignores_older_person_and_project](../../../packages/frontend/tests/test_dashboard_project_state.py#L12) |
+| UTC集計から調査先を示し、申請件数と同じ所属にある本人ログを別に表示する。 | 最多エラーが同数なら後の時間帯を選ぶ。<br>エラーがないとき最長応答が同じなら後の時間帯を選ぶ。 | [test_project_dashboard_summary_and_recommendation](../../../packages/frontend/tests/test_dashboard_project_view.py#L43) |
+| 取得に失敗した部分と正常に空の部分を区別し、別の情報は利用できる。 | 取得失敗をゼロ件と表示しない。<br>ゼロ件の時間帯を案内から外す。<br>空の履歴に棒の操作を出さない。 | [test_project_dashboard_distinguishes_absence_from_failure](../../../packages/frontend/tests/test_dashboard_project_view.py#L142) |
+| 所属の取得に失敗しても再試行でき、再表示は本人の同じUTC期間に限る。 | — | [test_project_dashboard_recovers_independent_sources](../../../packages/frontend/tests/test_dashboard_project_view.py#L176) |
 | 新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。 | — | [test_definition_editor_uses_latest_input](../../../packages/frontend/tests/test_definition_editor.py#L12) |
 | 選び直したYAMLの読込中は進捗を示し、過去のエラーを片付けて検証済みの本文を表示する。 | — | [test_reselect_yaml_replaces_invalid_upload](../../../packages/frontend/tests/test_definition_editor.py#L63) |
 | 上限を超える貼り付けと保存直前の再編集を拒否し、別の内容の検証結果を登録に渡さない。 | — | [test_save_rechecks_changed_or_oversized_definition](../../../packages/frontend/tests/test_definition_editor.py#L117) |

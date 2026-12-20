@@ -5120,8 +5120,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_dashboard_recent_opens_same_request",
                             "test_dashboard_project_scope",
                             "test_project_dashboard_ignores_older_person_and_project",
+                            "test_project_dashboard_summary_and_recommendation",
+                            "test_project_dashboard_distinguishes_absence_from_failure",
+                            "test_project_dashboard_recovers_independent_sources",
                         ),
-                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示する。承認済みの利用申請と呼び出し可否を区別し、集計失敗でも選択先の利用申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。""",
+                        r"""表示のみ：メトリクスだけの取得を一度失敗させ、件数と直近の呼び出しが残り、画面から再読み込みするとグラフが表示されることを確認する。直近の呼び出しを選び、同じIDの本人ログ詳細と問い合わせへ移動できることを確認する。二つの所属で別々のUTC時間帯・件数を表示する。承認済みの利用申請と呼び出し可否を区別し、集計失敗でも選択先の利用申請と本人ログを保つ。選んだ時間帯とプロジェクトを本人ログへ引き継ぎ、以前の選択や利用者の後着応答は表示しない。UTC集計と本人ログを別に描画し、取得失敗・正常な0件・候補なしを見分け、所属・申請・本人ログを再取得できることを単体でも照合する。""",
                     ),
                 ),
             ),
@@ -5190,6 +5193,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_dashboard_recent_request.py::test_dashboard_recent_opens_same_request` / `dashboard-recent-request.png` / `dashboard-recent-inquiry.png`
 - 受入テスト `tests/e2e/browser/test_dashboard_project_scope.py::test_dashboard_project_scope` / `dashboard-project-finance.png` / `dashboard-project-metrics-failure.png` / `dashboard-project-recovered.png` / `dashboard-project-own-window.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_dashboard_project_state.py::test_project_dashboard_ignores_older_person_and_project`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_summary_and_recommendation`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_distinguishes_absence_from_failure`
+- 受入テスト `packages/frontend/tests/test_dashboard_project_view.py::test_project_dashboard_recovers_independent_sources`
 
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/me` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
@@ -5201,6 +5207,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-20 AC-02 規則変更なし：本人の所属先で集計・申請・ログを分けて表示し、候補なしと一時障害を区別して再取得できることを単体で照合する。
 
 - 2026-12-20 AC-02 規則変更なし：利用状況で有効な本人所属に切り替え、同じUTC期間の集計と本人の直近ログを区別する。集計だけ失敗しても選んだ所属の申請・契約と本人ログを表示する。既存の認可・集計規則は変えない。
 
