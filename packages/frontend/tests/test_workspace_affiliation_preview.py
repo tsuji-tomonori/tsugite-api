@@ -3,11 +3,14 @@
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
 from test_components import render
 from test_required_people_support import Module, unit, workspace
 
 
-def test_workspace_affiliation_shows_only_visible_rows(portal_module: Module, monkeypatch) -> None:
+def test_workspace_affiliation_shows_only_visible_rows(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """選択者の既知の部署とプロジェクトだけを表示し、見えない所属や他人の情報を混ぜない。"""
     view = portal_module("components.workspace_members")
     displayed = [
