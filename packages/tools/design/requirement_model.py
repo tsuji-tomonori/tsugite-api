@@ -9382,6 +9382,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_submit_from_inquiries",),
                         r"""業務画面：管理者が「運営あて」から受付番号で照合して回答し、送信者が自分の一覧で回答を読み戻す。第三者の拒否は既存のAPI・形式検証にも対応する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_operations_inquiry_list_resolves_conflict",),
+                        r"""運営あて一覧の未回答を同じ受付番号で選ぶ。回答の送信中に押し直しても送信を増やさず、別の管理者が先に確定したときはその回答だけを再表示する。未確定の競合では入力を維持する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -9399,12 +9404,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
 
 - 受入テスト `tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status` / `inquiry-awaiting.png` / `inquiry-completed.png`
+- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_operations_inquiry_list_resolves_conflict` / `inquiry-list-pending.png` / `inquiry-list-busy.png` / `inquiry-list-conflict.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 - 公開操作 `portal/reply_to_inquiry_api_inquiries__inquiry_id__reply_put` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：運営あて一覧で未回答と確認待ちを区別し、回答送信中の二重クリックと、別の管理者による確定を受けたときの最新表示を検証する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 AC-02 規則変更なし：保存済みの回答確認状態を一覧に表示し、既存のタスク詳細へ進める。

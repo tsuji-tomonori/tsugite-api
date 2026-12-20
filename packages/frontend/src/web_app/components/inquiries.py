@@ -53,13 +53,11 @@ def inquiries() -> None:
                             )
                     t.td(record["question"], classes="chat-text")
                     with t.td():
-                        if record["answer"]:
-                            if not admin_view:
-                                t.strong(
-                                    "利用者確認待ち" if record.get("awaiting_confirmation") else "完了"
-                                )
+                        if record["answer"] is not None:
+                            t.strong("利用者確認待ち" if record.get("awaiting_confirmation") else "完了")
                             t.div(record["answer"], classes="chat-text")
                         elif admin_view:
+                            t.strong("未回答")
                             with disclosure("回答する"):
                                 with t.label(classes="field"):
                                     t.span("回答")
