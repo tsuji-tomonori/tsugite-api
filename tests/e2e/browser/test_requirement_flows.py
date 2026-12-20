@@ -519,7 +519,50 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     expect(toggle).to_contain_text("過去1時間")
 
 
-def test_lead_access_audit(portal_session: PortalSession, request: pytest.FixtureRequest) -> None:
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390px・明色で部署の監査履歴を確認する。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390px・暗色で部署の監査履歴を確認する。"),
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280px・明色で部署の監査履歴を確認する。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280px・暗色で部署の監査履歴を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440px・明色で部署の監査履歴を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("1440px・暗色で部署の監査履歴を確認する。"),
+        ),
+    ),
+)
+def test_lead_access_audit(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
     """部署リーダーが配下の呼び出しだけを一覧・詳細・出力で確認し、担当解除後は再表示できない。"""
     api, page, capture = portal_session
     admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
@@ -543,7 +586,7 @@ def test_lead_access_audit(portal_session: PortalSession, request: pytest.Fixtur
         headers=admin,
         json={"subject": "consumer", "unit_id": "receiving", "leader": False},
     ).raise_for_status()
-    _, asset_url, path = approved(api, owner, user)
+    asset, asset_url, path = approved(api, owner, user)
     separate = (
         api.post(
             asset_url + "/requests",
@@ -569,7 +612,12 @@ def test_lead_access_audit(portal_session: PortalSession, request: pytest.Fixtur
     trace = (
         api.get(path, headers=invocation_headers(api, user)).raise_for_status().headers["x-request-id"]
     )
+    scope = api.get("/api/me", headers=owner).raise_for_status().json()
+    assert scope["leads"] == ["sales"] and not scope["admin"] and not scope["auditor"]
+    page.set_viewport_size({"width": width, "height": 940})
     open_portal(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
     navigate(page, "アクセスログ")
     expect(page.get_by_text("条件に一致するアクセスログはありません。")).to_be_visible()
     expect(page.get_by_role("link", name=trace, exact=True)).to_have_count(0)
@@ -603,6 +651,68 @@ def test_lead_access_audit(portal_session: PortalSession, request: pytest.Fixtur
     table.get_by_role("link", name=trace).click()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
     expect(page.get_by_role("region", name="選択できる監査履歴")).to_have_count(0)
+    # 第15編21秒は人間の呼び出しでなく、配下の定期バッチの実行結果を確認する場面。
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "finance", "subject": "consumer", "leader": True},
+    ).raise_for_status()
+    key = (
+        api.post(
+            "/api/credentials",
+            headers=user,
+            json={
+                "project": "finance",
+                "name": "定期在庫バッチ",
+                "kind": "shared",
+                "mode": "system",
+                "api_ids": [asset],
+                "ttl_minutes": 2,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    client_id = key["client_id"]
+    token = (
+        api.post(
+            "/api/auth/token",
+            json={"client_id": client_id, "client_secret": key["client_secret"]},
+        )
+        .raise_for_status()
+        .json()["access_token"]
+    )
+    batch = api.get(path, headers={"Authorization": "Bearer " + token}).raise_for_status()
+    assert batch.status_code == 200
+    batch_trace = batch.headers["x-request-id"]
+
+    navigate(page, "監査履歴")
+    filters = page.locator("details").filter(has=page.locator("summary").filter(has_text="検索条件"))
+    if filters.get_attribute("open") is None:
+        filters.locator("summary").click()
+    page.get_by_label("集計する部署・プロジェクト").select_option("sales")
+    page.get_by_label("期間", exact=True).select_option("24")
+    with page.expect_response(
+        lambda response: (
+            urlsplit(response.url).path == "/api/access-logs"
+            and parse_qs(urlsplit(response.url).query).get("unit") == ["sales"]
+        )
+    ) as applied:
+        page.get_by_role("button", name="条件を適用").click()
+    assert applied.value.ok
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    expect(filters.get_by_label("期間", exact=True)).to_be_hidden()
+    expect(filters.locator("summary")).to_contain_text("過去24時間")
+    batch_link = page.get_by_role("link", name=batch_trace, exact=True)
+    batch_row = table.get_by_role("row").filter(has=batch_link)
+    result = batch_row.get_by_role("cell", name="200 成功", exact=True)
+    expect(result).to_be_visible()
+    for label in ("system-" + client_id, "finance", "在庫", "GET /items"):
+        expect(batch_row.get_by_role("cell", name=label, exact=True)).to_be_visible()
+    expect(table.get_by_role("link", name=separate_trace, exact=True)).to_have_count(0)
+    capture_scene(request.node, page, 449, 21, "leader", result)
+    table.get_by_role("link", name=trace, exact=True).click()
+    expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
     api.delete(
         "/api/workspace/memberships", headers=admin, params={"subject": "provider", "unit_id": "sales"}
     ).raise_for_status()

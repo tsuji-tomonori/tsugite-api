@@ -564,7 +564,7 @@ MUTATIONS = (
         "packages/frontend/src/web_app/components/logs.py",
         'download_button("アクセスログをダウンロード", action(download_logs))',
         'if scope != "audit":\n                download_button("アクセスログをダウンロード", action(download_logs))',
-        "tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit",
+        "tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit[wide-light]",
         "department-audit-download-button",
     ),
     Mutation(
