@@ -23,6 +23,7 @@ from tests.support.catalog_journey import approve_in_browser, browser_evidence, 
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
+from tests.support.screenshots import capture_scene
 
 PortalSession = tuple[httpx.Client, Page, Callable[[Page | Locator, str, str], None]]
 
@@ -1577,7 +1578,44 @@ def test_unregistered_notice_recipient_shows_project_id(portal_session: PortalSe
         provider_page.close()
 
 
-def test_notification_read_state_is_personal(portal_session: PortalSession) -> None:
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390pxの明色で通知を確認する。"),
+        ),
+        pytest.param(
+            390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390pxの暗色で通知を確認する。")
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280pxの明色で通知を確認する。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280pxの暗色で通知を確認する。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440pxの明色で通知を確認する。"),
+        ),
+        pytest.param(
+            1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("1440pxの暗色で通知を確認する。")
+        ),
+    ),
+)
+def test_notification_read_state_is_personal(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。"""
     api, admin, capture = portal_session
     credential = headers(api, "admin")
@@ -1594,23 +1632,52 @@ def test_notification_read_state_is_personal(portal_session: PortalSession) -> N
             json={"subject": subject, "unit_id": project},
         ).raise_for_status()
 
+    viewport = {"width": width, "height": 940}
+    admin.set_viewport_size(viewport)
     open_portal(api, admin, "管理者")
+    admin.get_by_label("表示モード").select_option(mode)
+    expect(admin.locator("html")).to_have_attribute("data-mode", mode)
     navigate(admin, "通知")
     titles = ("全体通知の案内", "通知確認チームの案内")
     for recipient, title in zip(("*", project), titles, strict=True):
         admin.get_by_role("link", name="利用者に通知を送る", exact=True).click()
-        admin.get_by_label("送信先", exact=True).select_option(recipient)
-        admin.get_by_label("件名", exact=True).fill(title)
-        admin.get_by_label("お知らせ本文").fill("合成の確認用通知です。")
-        admin.get_by_role("button", name="通知を送信", exact=True).click()
-        expect(admin.get_by_text("通知を送信しました", exact=True)).to_be_visible()
+        destination = admin.get_by_label("送信先", exact=True)
+        destination.select_option(recipient)
+        subject = admin.get_by_label("件名", exact=True)
+        subject.fill(title)
+        message = "合成の確認用通知です。"
+        admin.get_by_label("お知らせ本文").fill(message)
+        send = admin.get_by_role("button", name="通知を送信", exact=True)
+        if recipient == project:
+            expect(destination.locator("option:checked")).to_have_text("通知確認チーム")
+            expect(subject).to_have_value(title)
+            capture_scene(request.node, admin, 454, 25.5, "admin", send)
+        with admin.expect_response(
+            lambda response: (
+                response.request.method == "POST" and urlsplit(response.url).path == "/api/notifications"
+            )
+        ) as sent:
+            send.click()
+        assert sent.value.status == 201
+        assert sent.value.request.post_data_json == {
+            "asset_id": "",
+            "project": recipient,
+            "title": title,
+            "body": message,
+        }
+        success = admin.get_by_text("通知を送信しました", exact=True)
+        expect(success).to_be_visible()
+        if recipient == project:
+            capture_scene(request.node, admin, 454, 29.5, "admin", success)
 
     browser = admin.context.browser
     assert browser is not None
-    first, second = browser.new_page(), browser.new_page()
+    first, second = (browser.new_page(viewport=viewport) for _ in range(2))
     try:
         for page, role in ((first, "利用チーム"), (second, "提供チーム")):
             open_portal(api, page, role)
+            page.get_by_label("表示モード").select_option(mode)
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
             page.get_by_role("button", name=re.compile(r"^通知を開く（未読2件")).click()
             expect(page.get_by_text("未読通知 2件", exact=True)).to_be_visible()
             for title in titles:
@@ -1618,6 +1685,10 @@ def test_notification_read_state_is_personal(portal_session: PortalSession) -> N
                 expect(notice.get_by_role("cell", name="未読", exact=True)).to_be_visible()
 
         first_notice = first.get_by_role("row").filter(has_text=titles[1])
+        expect(first_notice).to_contain_text("合成の確認用通知です。")
+        capture_scene(
+            request.node, first, 454, 32.5, "consumer", first_notice.get_by_role("cell", name="未読")
+        )
         first_notice.get_by_role("button", name="既読にする", exact=True).click()
         expect(
             first_notice.get_by_role("cell", name="既読", exact=True),
@@ -1625,6 +1696,9 @@ def test_notification_read_state_is_personal(portal_session: PortalSession) -> N
         ).to_be_visible()
         expect(first.get_by_text("未読通知 1件", exact=True)).to_be_visible()
         expect(first.get_by_role("button", name=re.compile(r"^通知を開く（未読1件"))).to_be_visible()
+        capture_scene(
+            request.node, first, 454, 36.5, "consumer", first_notice.get_by_role("cell", name="既読")
+        )
 
         second.reload()
         other_notice = second.get_by_role("row").filter(has_text=titles[1])
