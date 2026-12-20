@@ -9,10 +9,11 @@ from collections import Counter
 from datetime import datetime
 from html import escape
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "artifacts"
@@ -435,6 +436,48 @@ def build():
     return not missing and not any(counts[v] for v in ("失敗", "エラー", "スキップ"))
 
 
+def write_pdf(page: Page, path: Path) -> None:
+    """ChromiumからPDFを小分けに読み、成功後にだけ完成版へ置き換える。"""
+    session = page.context.new_cdp_session(page)
+    try:
+        margin = 12 / 25.4
+        handle = session.send(
+            "Page.printToPDF",
+            {
+                "transferMode": "ReturnAsStream",
+                "printBackground": True,
+                "paperWidth": 8.27,
+                "paperHeight": 11.7,
+                "marginTop": margin,
+                "marginBottom": margin,
+                "marginLeft": 13 / 25.4,
+                "marginRight": 13 / 25.4,
+            },
+        )["stream"]
+        temp = None
+        try:
+            try:
+                with NamedTemporaryFile(dir=path.parent, suffix=".pdf", delete=False) as output:
+                    temp = Path(output.name)
+                    while True:
+                        part = session.send("IO.read", {"handle": handle, "size": 256 * 1024})
+                        data = part["data"]
+                        output.write(
+                            base64.b64decode(data) if part.get("base64Encoded", False) else data.encode()
+                        )
+                        if part["eof"]:
+                            break
+            finally:
+                session.send("IO.close", {"handle": handle})
+            assert temp is not None
+            temp.replace(path)
+        finally:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
+    finally:
+        session.detach()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdf", action="store_true", help="印刷用PDFも作成する")
@@ -453,11 +496,6 @@ if __name__ == "__main__":
                 await Promise.all(Array.from(document.images, img => img.decode()));
                 await document.fonts.ready;
             }""")
-            page.pdf(
-                path=OUT / "test-report.pdf",
-                format="A4",
-                print_background=True,
-                margin={"top": "12mm", "bottom": "12mm", "left": "13mm", "right": "13mm"},
-            )
+            write_pdf(page, OUT / "test-report.pdf")
             browser.close()
     raise SystemExit(0 if complete else 1)
