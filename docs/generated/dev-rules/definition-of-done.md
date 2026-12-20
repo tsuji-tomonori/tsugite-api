@@ -613,13 +613,14 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（289項目）
+### バックエンド（290項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
-| 本人・共有の重複を除き、兼務先・他人・個人専用の利用権を混ぜず、所属解除後は参照しない。 | — | [test_active_entitlements_follow_current_project_and_person](../../../packages/backend/tests/test_active_entitlements.py#L61) |
-| 掲載取り下げでは維持し、版期限・商品と親部署の停止・操作制限・利用権取消を件数に反映する。 | — | [test_active_entitlements_follow_effective_lifecycle](../../../packages/backend/tests/test_active_entitlements.py#L114) |
-| 過去の記録に残った未対応環境は、現在の環境別利用権に数えない。 | — | [test_active_entitlements_ignores_unsupported_legacy_environment](../../../packages/backend/tests/test_active_entitlements.py#L212) |
+| 本人・共有の重複を除き、兼務先・他人・個人専用の利用権を混ぜず、所属解除後は参照しない。 | — | [test_active_entitlements_follow_current_project_and_person](../../../packages/backend/tests/test_active_entitlements.py#L63) |
+| 掲載取り下げでは維持し、版期限・商品と親部署の停止・操作制限・利用権取消を件数に反映する。 | — | [test_active_entitlements_follow_effective_lifecycle](../../../packages/backend/tests/test_active_entitlements.py#L116) |
+| 過去の記録に残った未対応環境は、現在の環境別利用権に数えない。 | — | [test_active_entitlements_ignores_unsupported_legacy_environment](../../../packages/backend/tests/test_active_entitlements.py#L214) |
+| 集計時点と実行時点が同じなら、期限境界の判断も一致する。 | — | [test_snapshot_expiry_matches_gateway_at_inclusive_boundary](../../../packages/backend/tests/test_active_entitlements.py#L244) |
 | 条件を満たさないアクセストークンを401で拒否する | 発行元が設定値と異なる<br>IDトークンを送った場合<br>未登録クライアントから送信<br>有効期限を過ぎている<br>システム用トークンに呼び出しスコープがない | [test_invalid_token](../../../packages/backend/tests/test_auth.py#L72) |
 | 人とシステムを識別し、システムのポータル利用を拒否する | — | [test_people_and_machines](../../../packages/backend/tests/test_auth.py#L79) |
 | 署名が有効な同じ利用者トークンで、正規入口の本人照会は成功し、直接の本人照会は403になる。 | 入口ヘッダーがない場合は403<br>入口ヘッダーが一致しない場合は403 | [test_portal_origin_with_valid_access_token](../../../packages/backend/tests/test_auth.py#L101) |

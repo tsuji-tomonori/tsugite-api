@@ -2,8 +2,10 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 from app.apis.consumer import dashboard, gateway
+from app.core import version_lifecycle
 from app.core.auth import DEMO_GROUPS
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -237,3 +239,16 @@ def test_active_entitlements_ignores_unsupported_legacy_environment(portal):
         .json()["active_count"]
         == 1
     )
+
+
+def test_snapshot_expiry_matches_gateway_at_inclusive_boundary(monkeypatch):
+    """集計時点と実行時点が同じなら、期限境界の判断も一致する。"""
+    deadline = datetime(2026, 12, 20, 4, 30, tzinfo=UTC)
+    asset = SimpleNamespace(retirements=json.dumps({"sandbox": {"ends_at": deadline.isoformat()}}))
+    for offset, expected in ((-1, False), (0, True), (1, True)):
+        instant = deadline + timedelta(microseconds=offset)
+        monkeypatch.setattr(version_lifecycle, "now", lambda instant=instant: instant)
+        assert version_lifecycle.expired(asset, "sandbox") is expected
+        assert version_lifecycle.expired_at_snapshot(asset, "sandbox", at=instant) is expected
+        assert version_lifecycle.expired(asset, "production") is False
+        assert version_lifecycle.expired_at_snapshot(asset, "production", at=instant) is False

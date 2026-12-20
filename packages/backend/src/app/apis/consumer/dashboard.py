@@ -10,7 +10,7 @@ from app.core.access_visibility import own_grants
 from app.core.credential_policy import individual, operations
 from app.core.diagnostics import asset_object
 from app.core.metadata import PROJECT
-from app.core.version_lifecycle import expired
+from app.core.version_lifecycle import expired_at_snapshot
 from app.core.workspace import allowed_audience, resolve_target, stopped, units, workspace_targets
 from app.dependencies import DB, User
 from app.outputs.observability import ActiveEntitlements, Dashboard
@@ -119,7 +119,7 @@ def active_entitlements(
                 can_use = bool(available) if allowed is None else not set(available).isdisjoint(allowed)
         if (
             can_use
-            and not expired(asset, environment, at=as_of)
+            and not expired_at_snapshot(asset, environment, at=as_of)
             and resolve_target(
                 targets, asset_object(asset, "targets").get(environment), asset.owner, environment
             )
