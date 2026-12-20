@@ -11,6 +11,7 @@ SCREENS = (
         notice_create,
         load_targets,
         parent="notifications",
+        clear_on_load=("notice_receipt",),
         purpose="通知先と本文を指定して利用者に通知を送ります。",
     ),
 )

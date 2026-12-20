@@ -241,6 +241,14 @@ def test_member_directory_and_invitation(portal_module: Module) -> None:
             marks=pytest.mark.case_detail("管理者が選択した所属先に件名と本文を配信する"),
         ),
         pytest.param(
+            True,
+            "*",
+            "*",
+            "",
+            id="global",
+            marks=pytest.mark.case_detail("管理者は全体への送信結果に商品の名前を含めない"),
+        ),
+        pytest.param(
             False,
             "inventory/stock/sandbox",
             "stock",
@@ -278,6 +286,16 @@ def test_send_notice_to_selected_audience(
     body = send.await_args.args[0]
     assert body["title"] == "点検日" and body["body"] == "日曜に点検します"
     assert body["project"] == expected_project and body.get("asset_id", "") == expected_asset
+    actions.go.assert_awaited_once_with("notifications")
+    assert ui.ctx["message"] == "通知を送信しました"
+    ui.ctx["notices"] = {"items": []}
+    view = portal_module("components.notifications")
+    receipt = content(render(view.notices_view)[1])
+    expected_scope = "全体（プロジェクトの指定なし）" if destination == "*" else "在庫管理"
+    assert "通知ID notice-1" in receipt and f"配信範囲：{expected_scope}" in receipt
+    assert ("商品：在庫照会" in receipt) == bool(expected_asset)
+    ui.ctx["me"] = {**ui.ctx["me"], "subject": "another-synthetic-viewer"}
+    assert "通知ID notice-1" not in content(render(view.notices_view)[1])
 
 
 def test_read_and_change_notice_page(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:

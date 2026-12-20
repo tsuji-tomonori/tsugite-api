@@ -665,12 +665,13 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `pending` [代入](../../packages/frontend/src/web_app/app.py#L39)<br>`応答 apis.messages.unread().actionable` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L141) | `actionable` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L47)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L198) |
-| `count` [代入](../../packages/frontend/src/web_app/app.py#L39)<br>`応答 apis.messages.unread().unread` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L140) | `badge` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L46)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L198) |
+| `pending` [代入](../../packages/frontend/src/web_app/app.py#L39)<br>`応答 apis.messages.unread().actionable` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L141) | `actionable` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L56)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L198) |
+| `count` [代入](../../packages/frontend/src/web_app/app.py#L39)<br>`応答 apis.messages.unread().unread` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L140) | `badge` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L55)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L198) |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| `offset` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L36) | `notice_offset` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L69)<br>[pages.tasks.notifications.load_notices](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) |
-| `応答 apis.messages.notices()` [代入](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) | `notices` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L58) |
-| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L49) |
+| `offset` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L52) | `notice_offset` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L78)<br>[pages.tasks.notifications.load_notices](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) |
+| この経路で代入未特定 | `notice_receipt` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L49) |
+| `応答 apis.messages.notices()` [代入](../../packages/frontend/src/web_app/pages/tasks/notifications.py#L16) | `notices` | [components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L67) |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notices_view](../../packages/frontend/src/web_app/components/notifications.py#L58) |
 
 **関連する操作例**
 
@@ -683,7 +684,7 @@
 
 - 親画面　`#/notifications`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L80)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/notice_create.py) · [描画](../../packages/frontend/src/web_app/components/notifications.py#L89)
 - 初期読込　[管理できる申請を取得する。](../../packages/frontend/src/web_app/actions/management_targets.py#L18)
 
 **入力・API応答から表示まで**
@@ -691,8 +692,9 @@
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.notifications.notice_form](../../packages/frontend/src/web_app/components/notifications.py#L24)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| `'通知を送信しました'` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L25)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notice_create](../../packages/frontend/src/web_app/components/notifications.py#L84) |
+| `'通知を送信しました'` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L41)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `入力 notify-target、応答 apis.messages.notice().id、状態 me、状態 targets` [代入](../../packages/frontend/src/web_app/actions/notifications.py#L40) | `notice_receipt` | 表示先未特定 |
+| `応答 apis.activity.targets()` [代入](../../packages/frontend/src/web_app/actions/management_targets.py#L20) | `targets` | 描画処理で参照　[components.notifications.notice_create](../../packages/frontend/src/web_app/components/notifications.py#L93) |
 
 <a name="screen-tasks"></a>
 
@@ -1497,8 +1499,8 @@
 | REQ-059/AC-01 | `/guide-reference/suspend.html#REQ-059-AC-01`（条件別の試験） | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-060/AC-01 | 操作ガイド対象外（運用コマンドによる外部名簿の補完） | 直接の参照なし |
 | REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（条件別の試験） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
-| REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py) |
-| REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_result_distinguishes_global_and_product`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_retry_keeps_audience_and_message`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-062/AC-02 | `/guide-reference/notice.html#REQ-062-AC-02`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_result_distinguishes_global_and_product`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_unregistered_notice_recipient_shows_project_id`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-063/AC-01 | `/guide-reference/member.html#REQ-063-AC-01`（条件別の試験） | [`test_duplicate_invitation_keeps_input_until_corrected`](../../tests/e2e/browser/test_duplicate_member_invitation.py)、[`test_invalid_invitation_email_can_be_corrected`](../../tests/e2e/browser/test_invitation_format_correction.py)、[`test_member_removal_warns_about_issued_tokens`](../../tests/e2e/browser/test_member_removal_confirmation.py)、[`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
 | REQ-063/AC-02 | `/guide-reference/member.html#REQ-063-AC-02`（条件別の試験） | [`test_member_cursor_restores_row`](../../tests/e2e/browser/test_member_cursor_return.py)、[`test_member_cursor_retries_return_without_losing_row`](../../tests/e2e/browser/test_member_cursor_return.py) |
 | REQ-064/AC-01 | `/guide-reference/organization.html#REQ-064-AC-01`（条件別の試験） | [`test_metadata_value_becomes_catalog_audience`](../../tests/e2e/browser/test_metadata_product_audience.py)、[`test_attribute_value_recovers_from_invalid_identifier`](../../tests/e2e/browser/test_unit_input_recovery.py) |

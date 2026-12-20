@@ -4,16 +4,30 @@ from __future__ import annotations
 
 from apis import messages as messages_api
 from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, value, viewer
 
 
 async def send_notice() -> None:
     """選択した対象に通知を送る。"""
-    if ctx["me"]["admin"]:
+    sender = viewer()
+    me = ctx["me"]
+    if me["admin"]:
         project, asset = value("notify-project"), ""
+        project_label = (
+            "全体（プロジェクトの指定なし）"
+            if project == "*"
+            else me.get("known_project_labels", {}).get(project, project)
+        )
+        asset_label = ""
     else:
-        asset, project, _ = value("notify-target").split("/")
-    await messages_api.notice(
+        selection = value("notify-target")
+        asset, project, _ = selection.split("/")
+        target: dict[str, str] = next(
+            (row for row in ctx.get("targets", ()) if row["id"] == selection), {}
+        )
+        project_label = target.get("project_label", project)
+        asset_label = target.get("name", asset)
+    receipt = await messages_api.notice(
         {
             "title": value("notify-title"),
             "body": value("notify-body"),
@@ -22,7 +36,9 @@ async def send_notice() -> None:
         }
     )
     await go("notifications")
-    ctx["message"] = "通知を送信しました"
+    if sender and viewer() == sender:
+        ctx["notice_receipt"] = (sender, receipt["id"], project_label, asset_label)
+        ctx["message"] = "通知を送信しました"
 
 
 async def read_notice(key: str) -> None:

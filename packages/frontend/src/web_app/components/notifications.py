@@ -10,7 +10,7 @@ from actions.notifications import more_notices, read_notice, send_notice
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from puepy import t
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, viewer
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
@@ -42,6 +42,15 @@ def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
     me = ctx["me"]
     rows = ctx["notices"]["items"]
+    if (receipt := ctx.get("notice_receipt")) and receipt[0] == viewer():
+        _, notice_id, project_label, asset_label = receipt
+        with t.section(aria_label="通知の送信結果"):
+            t.h2("通知の送信結果")
+            t.p("通知ID " + notice_id)
+            t.p("配信範囲：" + project_label)
+            if asset_label:
+                t.p("商品：" + asset_label)
+                t.p("環境で宛先は絞りません。")
     with t.div(classes="list-tools"), t.div(classes="btn-grouping"):
         t.span(f"未読通知 {ctx.get('badge', 0)}件")
         t.a(f"自分が対応できるタスク {ctx.get('actionable', 0)}件", href="#/tasks?scope=actionable")
