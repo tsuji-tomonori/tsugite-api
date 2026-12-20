@@ -35,7 +35,7 @@ def authorize(db, asset, project, environment, actor):
     if not permitted and not actor.machine and not actor.key_shared:
         own = db.get(Access, right_id(asset.id, project, environment, actor.subject))
         permitted = own is not None and own.status == "approved"
-    if not permits_entitlement(
+    if not permits_access_right(
         asset, project, actor, approved=permitted, organization_stopped=stopped(db, actor, project)
     ):
         raise HTTPException(403, "この環境での利用が許可されていません")
@@ -43,7 +43,7 @@ def authorize(db, asset, project, environment, actor):
         raise HTTPException(410, "この環境での旧版の提供は終了しました")
 
 
-def permits_entitlement(asset, project, actor, *, approved: bool, organization_stopped: bool) -> bool:
+def permits_access_right(asset, project, actor, *, approved: bool, organization_stopped: bool) -> bool:
     """承認、所属、公開範囲と所属の停止を、呼び出しと利用権集計で同じ規則に照合する。"""
     context = {
         "approved": approved,

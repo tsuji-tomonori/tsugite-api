@@ -6,7 +6,7 @@ GET `/api/dashboard/active-entitlements`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `dashboardActiveEntitlements` · [active_entitlements:76](../../../packages/backend/src/app/apis/consumer/dashboard.py#L76)
+共通 · `dashboardActiveEntitlements` · [active_access_right_count:76](../../../packages/backend/src/app/apis/consumer/dashboard.py#L76)
 
 ## 入力
 
@@ -24,7 +24,7 @@ GET `/api/dashboard/active-entitlements`
 
 | ステータス | 説明 | 形式・条件 | スキーマ |
 | --- | --- | --- | --- |
-| 200 | 正常に処理できました | application/json | [選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数（ActiveEntitlements）](../db/schemas.md#activeentitlements) |
+| 200 | 正常に処理できました | application/json | [選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数（ActiveAccessRightCount）](../db/schemas.md#activeaccessrightcount) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
 | 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
@@ -78,10 +78,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [active_entitlements:87](../../../packages/backend/src/app/apis/consumer/dashboard.py#L87) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [active_access_right_count:87](../../../packages/backend/src/app/apis/consumer/dashboard.py#L87) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [active_entitlements:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [active_entitlements:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
@@ -98,11 +98,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 <details><summary>解析した関数・依存</summary>
 
-- `app.apis.consumer.dashboard.active_entitlements`
+- `app.apis.consumer.dashboard.active_access_right_count`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`
-- `app.authorization.invocation.permits_entitlement`
+- `app.authorization.invocation.permits_access_right`
 - `app.authorization.load.policies`
 - `app.authorization.policy.access_request`
 - `app.authorization.policy.allowed`

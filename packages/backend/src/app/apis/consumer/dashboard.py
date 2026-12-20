@@ -5,7 +5,7 @@ from typing import get_args
 
 from app.apis.organization.directory import visible
 from app.apis.tasks.notifications import unread
-from app.authorization.invocation import permits_entitlement
+from app.authorization.invocation import permits_access_right
 from app.core.access_visibility import own_grants
 from app.core.credential_policy import individual, operations
 from app.core.diagnostics import asset_object
@@ -13,7 +13,7 @@ from app.core.metadata import PROJECT
 from app.core.version_lifecycle import expired_at_snapshot
 from app.core.workspace import allowed_audience, resolve_target, stopped, units, workspace_targets
 from app.dependencies import DB, User
-from app.outputs.observability import ActiveEntitlements, Dashboard
+from app.outputs.observability import ActiveAccessRightCount, Dashboard
 from app.schemas.catalog.fields import Env
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Query
@@ -69,16 +69,16 @@ def dashboard(actor: User, db: DB):
 #: 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える
 @router.get(
     "/dashboard/active-entitlements",
-    response_model=ActiveEntitlements,
+    response_model=ActiveAccessRightCount,
     responses=domain_errors(403),
     operation_id="dashboardActiveEntitlements",
 )
-def active_entitlements(
+def active_access_right_count(
     actor: User,
     db: DB,
     #: 本人が現在所属している利用プロジェクトの識別子
     project: str = Query(min_length=1, max_length=64),
-) -> ActiveEntitlements:
+) -> ActiveAccessRightCount:
     if project not in actor.projects or units(db).get(project, {}).get("kind") != PROJECT:
         raise HTTPException(403, "現在所属するプロジェクトを選んでください")
     as_of = now()
@@ -110,7 +110,7 @@ def active_entitlements(
     for asset, environment in rows:
         if asset.id != previous:
             previous = asset.id
-            can_use = permits_entitlement(
+            can_use = permits_access_right(
                 asset, project, actor, approved=True, organization_stopped=organization_stopped
             )
             if can_use:

@@ -136,7 +136,7 @@ async def load_project_dashboard(page: str) -> bool:
         activity_api.metrics({**params, "minutes": 60}),
         access_api.requests(),
         activity_api.logs({**params, "scope": "personal", "limit": 4}),
-        activity_api.active_entitlements(project),
+        activity_api.active_access_right_count(project),
         return_exceptions=True,
     )
     if not current():

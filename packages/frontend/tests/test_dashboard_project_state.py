@@ -44,7 +44,7 @@ def test_project_dashboard_ignores_older_person_and_project(
     async def active(project: str) -> dict[str, Any]:
         return {"active_count": 2 if project == "two" else 1, "as_of": "2026-12-20T00:00:00Z"}
 
-    monkeypatch.setattr(actions.activity_api, "active_entitlements", active)
+    monkeypatch.setattr(actions.activity_api, "active_access_right_count", active)
 
     async def exercise() -> None:
         started, release = asyncio.Event(), asyncio.Event()

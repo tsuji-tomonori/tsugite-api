@@ -326,7 +326,7 @@
 | --- | --- | --- |
 | `''` [代入](../../packages/frontend/src/web_app/components/activity_filters.py#L210) | `access_id` | 表示先未特定 |
 | この経路で代入未特定 | `dashboard` | [components.dashboard.dashboard_view](../../packages/frontend/src/web_app/components/dashboard.py#L150) |
-| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L122)<br>`状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L128)<br>`応答 apis.access.requests()、応答 apis.activity.active_entitlements()、応答 apis.activity.logs()、応答 apis.activity.metrics()、状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L147) | `dashboard_project` | 表示先未特定 |
+| `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L122)<br>`状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L128)<br>`応答 apis.access.requests()、応答 apis.activity.active_access_right_count()、応答 apis.activity.logs()、応答 apis.activity.metrics()、状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L147) | `dashboard_project` | 表示先未特定 |
 | `状態 dashboard_project_choice` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L131)<br>`入力 dashboard-project、状態 me` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L87) | `dashboard_project_choice` | 表示先未特定 |
 | `marker` [代入](../../packages/frontend/src/web_app/actions/dashboard_projects.py#L106) | `dashboard_project_load` | 表示先未特定 |
 | この経路で代入未特定 | `home_metrics` | [components.activity_filters.graph](../../packages/frontend/src/web_app/components/activity_filters.py#L232) |

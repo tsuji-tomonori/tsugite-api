@@ -205,7 +205,7 @@ def test_project_dashboard_recovers_independent_sources(
     monkeypatch.setattr(actions.activity_api, "metrics", metrics)
     monkeypatch.setattr(actions.access_api, "requests", requests)
     monkeypatch.setattr(actions.activity_api, "logs", logs)
-    monkeypatch.setattr(actions.activity_api, "active_entitlements", entitlements)
+    monkeypatch.setattr(actions.activity_api, "active_access_right_count", entitlements)
     monkeypatch.setattr(actions, "load", AsyncMock())
     subject = actions.viewer()
 

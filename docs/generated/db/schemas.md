@@ -249,9 +249,9 @@
 
 </details>
 
-<a id="activeentitlements"></a>
+<a id="activeaccessrightcount"></a>
 
-## 選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数（ActiveEntitlements）
+## 選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数（ActiveAccessRightCount）
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
