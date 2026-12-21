@@ -3016,7 +3016,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                     Observation(
                         "実装検証",
-                        ("test_catalog_tag_selection", "test_publish_and_apply_from_product_page"),
+                        (
+                            "test_catalog_tag_selection",
+                            "test_publish_and_apply_from_product_page",
+                            "test_catalog_demo_search_tags_comparison",
+                        ),
                         r"""表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。""",
                     ),
                 ),
@@ -3070,7 +3074,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_demo_scenes.py::test_catalog_demo_search_tags_comparison` / `catalog-demo-compared.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_tag_preview`
@@ -3104,6 +3109,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：第2編9・13秒のタグの完全一致と、絞った二件の提供環境・利用状態を同じ実画面で確認する。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 
@@ -4263,6 +4270,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         "実装検証",
                         (
                             "test_header_search_suggestions",
+                            "test_catalog_demo_search_tags_comparison",
                             "test_superseded_suggestions",
                             "test_header_keeps_latest_suggestions",
                             "test_header_guide_does_not_wait_for_catalog",
@@ -4287,7 +4295,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_demo_scenes.py::test_catalog_demo_search_tags_comparison` / `catalog-demo-header.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_superseded_suggestions`
 - 受入テスト `tests/e2e/browser/test_header_guide_independent.py::test_header_guide_does_not_wait_for_catalog` / `guide-before.png` / `guide-after.png`　必須条件 `mobile-dark` `desktop-light` `desktop-unavailable`
 - 受入テスト `tests/e2e/browser/test_header_search_race.py::test_header_keeps_latest_suggestions` / `header-local.png` / `header-new.png`　必須条件 `mobile-dark` `desktop-light`
@@ -4296,6 +4305,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""入力のたびにカタログ画面へ移ると、今の作業を続けながら候補を確認できない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：第2編0秒の横断検索で、同じ入力に実商品の候補とガイドを並べて表示する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-01 規則変更なし：遅れて届いた応答の検証でも、現在の候補に旧結果が入らないことを確かめる。商品候補の挿入先は応答時の候補一覧から取得する。
@@ -5428,7 +5439,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_withdraw_pending", "test_reapply"),
+                        ("test_withdraw_pending", "test_reapply", "test_request_demo_scenes"),
                         r"""申請者の取下げと再申請を実際の申請APIで確認する。""",
                     ),
                 ),
@@ -5439,7 +5450,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 (
                     Observation(
                         "実装検証",
-                        ("test_reapply_shortcut", "test_project_reapplication_requires_fresh_consent"),
+                        (
+                            "test_reapply_shortcut",
+                            "test_project_reapplication_requires_fresh_consent",
+                            "test_request_demo_scenes",
+                        ),
                         r"""表示のみ：PC幅とスマートフォン幅で個人申請の3操作と重複拒否を確認する。明暗両方で右側または入力前の却下理由が、利用目的の入力中にも読めることを確認する。プロジェクト申請は390pxと通常幅の明暗で未同意なら送信なし、再同意後は一度だけ送信し、同じ申請に新しい規約の版・本文・同意を保存したことを読み直して照合する。""",
                     ),
                     Observation(
@@ -5461,7 +5476,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project` `desktop-project-dark` `mobile-project-light` `mobile-project-dark`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_request_demo_scenes.py::test_request_demo_scenes` / `request-demo-resubmitted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_withdraw_request_target.py::test_withdraw_confirmation_distinguishes_target` / `withdraw-target-before.png` / `withdraw-target-after.png`　必須条件 `mobile-personal` `desktop-project` `desktop-project-dark` `mobile-project-light` `mobile-project-dark`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_reapply_shortcut` / `reapply-review.png` / `reapply-input-light.png` / `reapply-input-dark.png`　必須条件 `desktop` `mobile`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_project_reapplication_requires_fresh_consent` / `reapply-consent.png` / `reapply-accepted.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_stale_reapplication_after_another_session` / `reapply-stale-before.png` / `reapply-stale-blocked.png` / `reapply-stale-current.png`　必須条件 `desktop-light` `desktop-dark` `mobile-light` `mobile-dark`
@@ -5472,6 +5488,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01・02 規則変更なし：第5編の本人による取下げと別の個人申請の入力復元・規約再同意・再提出後の状態を実画面で照合する。
 
 - 2026-12-17 AC-02 規則変更なし：別セッションで同じ申請が先に再提出されたとき、古い却下行からの再開不可を表示し、送信せずに同じ行の最新状態を確かめる。
 
@@ -9722,7 +9740,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/frontend/tests/test_workspace_preview.py::test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated` / `workspace-preview-spacing.png`　必須条件 `department` `project`
-- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-delete-blocked.png` / `workspace-preview-delete-cancelled.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-delete-blocked.png` / `workspace-preview-delete-cancelled.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/delete_unit_api_workspace_units__key__delete` → `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
 - 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
@@ -9736,6 +9754,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_in_use_department_requires_transfer`
 
 ### 変更履歴
+
+- 2026-12-21 AC-02 規則変更なし：第18編25秒の未使用確認を6表示で試し、対象の所属・配下・利用権・商品・接続設定がいずれも0で、読み取り後も取消なら変更しないと照合する。確認ダイアログと整理完了は撮影済みにしない。
 
 - 2026-12-21 AC-02 規則変更なし：320pxで事前確認と確定ボタンの間隔を共通基準どおり保ち、誤操作を防ぐ。
 
@@ -9867,7 +9887,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceUnitSummaries` → `packages/backend/tests/test_unit_summaries.py::test_unit_summaries_uses_active_direct_memberships`
 - 受入テスト `packages/backend/tests/test_unit_summaries.py::test_unit_summaries_uses_active_direct_memberships`
 - 受入テスト `packages/backend/tests/test_unit_summaries.py::test_unit_summaries_requires_complete_external_directory`
-- 受入テスト `tests/e2e/browser/test_workspace_summary.py::test_workspace_summary_pages` / `workspace-summary-department.png` / `workspace-summary-project.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_workspace_summary.py::test_workspace_summary_pages` / `workspace-summary-department.png` / `workspace-summary-project.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 - 受入テスト `tests/e2e/browser/test_unit_input_recovery.py::test_unit_input_recovery` / `unit-invalid-light.png` / `unit-corrected-light.png` / `unit-invalid-dark.png` / `unit-corrected-dark.png`　必須条件 `department` `project`
 - 受入テスト `tests/e2e/browser/test_workspace_directory_context.py::test_workspace_directory_context` / `departments-edit-return.png` / `projects-edit-return.png` / `departments-membership-preview.png` / `projects-membership-preview.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
@@ -9892,6 +9912,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""部署とプロジェクトを同じ一覧に表示し、画面上部の共通フォームで編集する方式は、操作対象を見失いやすいため採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-05 規則変更なし：第18編0・8秒の部署・プロジェクトの最初の一覧と現在の直接所属人数・リーダーを6表示で撮影し、別ページの分離も引き続き確認する。
 
 - 2026-12-21 AC-05 条件追加：部署・プロジェクト一覧の一ページに、確かめられた直接所属人数とリーダーを管理者にだけ表示する。
 
@@ -9987,7 +10009,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_stopped_ancestor`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated` / `workspace-preview-spacing.png`　必須条件 `department` `project`
-- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-stopped.png` / `workspace-preview-transfer.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-stopped.png` / `workspace-preview-transfer.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/transfer_unit_api_workspace_units__key__transfer_post` → `packages/backend/tests/test_unit_lifecycle.py::test_project_transfer`
 - 実装原本 `packages/backend/src/app/apis/organization/unit_lifecycle.py`
@@ -10001,6 +10023,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retirement_history`
 
 ### 変更履歴
+
+- 2026-12-21 AC-02 規則変更なし：第18編12秒の対象と後継の選択、既存の影響内訳、確定前に書き込まないことを6表示で照合する。統合確認ダイアログと件数の結果画面は撮影済みにしない。
 
 - 2026-12-21 AC-02 規則変更なし：320pxで事前確認と確定ボタンの間隔を共通基準どおり保ち、誤操作を防ぐ。
 
@@ -10045,13 +10069,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
-                        ("test_workspace_key_console", "test_direct_and_concurrent_memberships"),
+                        (
+                            "test_workspace_key_console",
+                            "test_direct_and_concurrent_memberships",
+                            "test_workspace_summary_pages",
+                        ),
                         r"""兼務・祖先部署と役割を実データで確認する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `hierarchy.png`
+- 受入テスト `tests/e2e/browser/test_workspace_summary.py::test_workspace_summary_pages` / `workspace-child-affiliation-saved.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_membership_history`
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_direct_and_concurrent_memberships`
 - 公開操作 `portal/unit_api_workspace_units__key__put` → `packages/backend/tests/test_required_workspace.py::test_direct_and_concurrent_memberships`
@@ -10060,6 +10089,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""固定階層や一人一部署に限る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：第18編4秒は test_workspace_summary_pages で、上位所属を保つ同じ利用者を子部署に役職付きで追加し、確定前の入力と確定後の新旧の所属を6表示で照合する。
 
 - 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 

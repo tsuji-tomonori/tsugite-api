@@ -15,7 +15,7 @@
 提供者は登録・編集時に複数のタグを入力できる。カタログと提供一覧には、閲覧できる検索結果のタグを候補として表示する。タグを選ぶと、キーワードと提供環境の条件も満たす完全一致の商品だけを表示する。
 
 > Quint portalaccess.providerTest — 提供者が登録・編集画面と保存前のプレビューを利用できる。
-> 実装検証 test_catalog_tag_selection test_publish_and_apply_from_product_page — 表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。
+> 実装検証 test_catalog_tag_selection test_publish_and_apply_from_product_page test_catalog_demo_search_tags_comparison — 表示のみ：商品メタデータを保存し、選んだタグと一致する一覧・候補・件数をAPI応答と画面で確認する。
 
 <!-- AC-02 -->
 提供者がタグを入力しなかった商品は、最終承認時に商品名・説明・OpenAPIと分類辞書の説明を照合して複数のタグを付ける。該当がなければ空欄にする。自動タグは再公開時に再分類し、手動指定は保持する。管理者は属性一覧でタグ名と代表語を版管理し、公開済み商品の検索結果は次の公開まで維持する。
@@ -37,6 +37,7 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_catalog_demo_scenes.py::test_catalog_demo_search_tags_comparison` / `catalog-demo-compared.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
@@ -71,6 +72,8 @@
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：第2編9・13秒のタグの完全一致と、絞った二件の提供環境・利用状態を同じ実画面で確認する。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 
