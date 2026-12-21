@@ -13,7 +13,8 @@ from playwright.sync_api import expect, sync_playwright
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers
 from tests.support.catalog_journey import approve_in_browser
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 
 def test_migrate_to_new_version(tmp_path, request):
@@ -36,7 +37,56 @@ def test_migrate_to_new_version_desktop_light(tmp_path, request):
     migrate_to_new_version(tmp_path, request, width=1440, mode="light", suffix="-desktop-light")
 
 
-def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
+VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色で提供者が説明を更新し旧版の移行先を予約する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_provider_edits_description_and_schedules_successor(tmp_path, request, width, theme):
+    """提供者が説明だけを編集し、既存の利用権を保ったまま同じ商品の新版へ案内する。"""
+    migrate_to_new_version(
+        tmp_path, request, width=width, mode=theme, suffix=f"-scene-{width}-{theme}", scene_only=True
+    )
+
+
+def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only=False):
     """隔離データで利用申請から旧版の終了までを操作し、条件ごとの画像を採取する。"""
     database = tmp_path / "versions.db"
     env = {
@@ -60,6 +110,9 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
         provider.get_by_role("button", name="提供チーム", exact=True).click()
         expect(provider.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
         expect(provider.locator("#app")).not_to_have_attribute("aria-busy", "true")
+        if scene_only:
+            provider.get_by_label("表示モード").select_option(mode)
+            expect(provider.locator("html")).to_have_attribute("data-mode", mode)
         provider.goto(url + "/#/api/" + old)
         expect(provider.locator("#app")).not_to_have_attribute("aria-busy", "true")
         auth = invocation_headers(api, user)
@@ -72,7 +125,18 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
             row["status"] == "approved" and row["environment"] == "sandbox" for row in grants_before
         )
         provider.get_by_role("button", name="内容を編集", exact=True).click()
-        provider.locator("#summary").fill("旧版の説明だけを更新します")
+        summary = provider.locator("#summary")
+        summary.fill("旧版の説明だけを更新します")
+        if scene_only:
+            expect(summary).to_have_value("旧版の説明だけを更新します")
+            capture_scene(request.node, provider, 447, 0, "provider", summary)
+            capture_image(
+                request.node,
+                f"version-scenes/{width}-{mode}",
+                provider,
+                "provider-edits-description",
+                "提供者が旧版の説明だけを変更",
+            )
         provider.get_by_role("button", name="変更を保存", exact=True).click()
         expect(provider.get_by_text("掲載内容を保存しました", exact=True)).to_be_visible()
         old_after = api.get(old_url, headers=owner).raise_for_status().json()
@@ -129,8 +193,22 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
         provider.get_by_role("link", name="旧版の提供終了を予約").press("Enter")
         expect(provider).to_have_url(url + "/#/version-retirement/" + old)
         provider.get_by_label("終了する環境").select_option("sandbox")
-        provider.get_by_label("移行先のAPI識別名").fill("stock-v2")
-        provider.get_by_label("終了日時").fill((datetime.now(UTC) + timedelta(days=1)).isoformat())
+        successor = provider.get_by_label("移行先のAPI識別名")
+        successor.fill("stock-v2")
+        deadline = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+        provider.get_by_label("終了日時").fill(deadline)
+        if scene_only:
+            expect(successor).to_have_value("stock-v2")
+            expect(provider.get_by_label("終了する環境")).to_have_value("sandbox")
+            expect(provider.get_by_label("終了日時")).to_have_value(deadline)
+            capture_scene(request.node, provider, 447, 14, "provider", successor)
+            capture_image(
+                request.node,
+                f"version-scenes/{width}-{mode}",
+                provider,
+                "provider-schedules-successor",
+                "選択した検証環境、移行先の新版と終了日時",
+            )
         provider.once("dialog", lambda dialog: dialog.accept())
         provider.get_by_role("button", name="提供終了を予約").click()
         expect(provider.get_by_role("heading", name="検証の提供終了予定")).to_be_visible()
@@ -143,6 +221,13 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix):
         expect(provider.get_by_role("link", name="移行先の版を開く")).to_have_attribute(
             "href", "#/api/" + new
         )
+        if scene_only:
+            assert datetime.fromisoformat(ends_at) == datetime.fromisoformat(deadline)
+            saved = api.get(old_url, headers=owner).raise_for_status().json()
+            assert saved["published"] and set(saved["retirements"]) == {"sandbox"}
+            assert api.get(legacy, headers=auth).status_code == 200
+            browser.close()
+            return
         with provider.expect_event("dialog") as removal:
             provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="掲載を取り下げる", exact=True).click()

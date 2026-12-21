@@ -2755,6 +2755,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `org-before-stop-プロジェクト.png` / `org-before-stop-部署.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_leader_stops_and_resumes_selected_project` / `project-before-stop.png` / `project-awaits-resume.png` / `project-resumed.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`
@@ -2769,6 +2770,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""担当外の部署・プロジェクトまで変更する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01・02 規則変更なし：test_leader_stops_and_resumes_selected_project で、担当プロジェクトの影響表示・確定停止・再開を3画面幅の明暗で照合し、別対象は変えず確定した停止にだけ理由を送ることを確認する。
 
 - 2026-12-21 規則変更なし：既存受入テスト test_stop_scope_before_confirmation、test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 
@@ -5768,6 +5771,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_dark` / `migration-request-desktop-dark.png` / `migration-approved-desktop-dark.png` / `successor-publication-pending-desktop-dark.png` / `successor-publication-approved-desktop-dark.png` / `legacy-intake-closed-desktop-dark.png`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_mobile_dark` / `migration-request-mobile-dark.png` / `migration-approved-mobile-dark.png` / `successor-publication-pending-mobile-dark.png` / `successor-publication-approved-mobile-dark.png` / `legacy-intake-closed-mobile-dark.png`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version_desktop_light` / `migration-request-desktop-light.png` / `migration-approved-desktop-light.png` / `successor-publication-pending-desktop-light.png` / `successor-publication-approved-desktop-light.png` / `legacy-intake-closed-desktop-light.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_provider_edits_description_and_schedules_successor` / `provider-edits-description.png` / `provider-schedules-successor.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/inbox_api_notifications_get` → `tests/e2e/browser/test_version_migration.py::test_migrate_to_new_version`
 - 公開操作 `portal/schedule_retirement_api_apis__key__version_retirement__environment__put` → `packages/backend/tests/test_quint_versions.py::test_version_migration_preserves_isolation`
 
@@ -5785,6 +5789,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
+
+- 2026-12-21 AC-02 規則変更なし：test_provider_edits_description_and_schedules_successor で、提供者による説明だけの変更と、環境・移行先・終了日時を指定した提供終了予約を3画面幅の明暗で照合する。
 
 - 2026-12-19 AC-02 規則変更なし：版移行のブラウザー試験で新版を事前公開せず、提供者による登録と管理者の公開承認を区別する。説明編集後と新規受付停止後に既存呼び出しを維持することも照合する。
 
@@ -7326,6 +7332,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_changes_traffic_limits` / `shared-traffic-limit.png`
 
 - 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_invalid_alert_threshold_does_not_call_api`
+- 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_provider_sets_daily_project_limit_from_alert_form` / `daily-project-limit.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_alert_threshold_recovery` / `alert-threshold-invalid.png` / `alert-threshold-saved.png`　必須条件 `mobile-light` `mobile-dark` `desktop-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `alert.png`
 - 受入テスト `packages/backend/tests/test_governance.py::test_alert_window_and_access_logs`
@@ -7337,6 +7344,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-21 AC-03 規則変更なし：上流まで転送した429と転送前の429を、監査詳細に記録した公開版・利用承認の有無でも照合する。上限の判定、本人詳細、エクスポートは変えない。
 
 - 2026-12-20 AC-03 上限一覧にUTC集計期間と個別上限の解除予定を追加し、本人の履歴詳細だけに確定した429の種類を示す。監査の詳細・出力値、既存の上限、通知、429応答、予約、閲覧権限は変えない。
+
+- 2026-12-22 AC-01 規則変更なし：test_provider_sets_daily_project_limit_from_alert_form で、提供者が本番の共有利用にUTCの日次1,000件の通知・停止を指定して保存し、同じ商品・所属・環境の設定だけが残ることを3画面幅の明暗で確認する。
 
 - 2026-12-16 AC-01 規則変更なし：しきい値の入力誤りを項目直下に示し、設定を保つ。従来の上下限、通知と停止の規則は変えず、有効な値だけで保存されることを確認する。
 
@@ -9520,7 +9529,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-restarted.png` / `rejected-restarted.png`
-- 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png` / `publication-retry-inventory-pending.png` / `publication-retry-detail-unlisted.png` / `publication-retry-catalog-unlisted.png` / `publication-retry-inventory-published.png` / `publication-retry-detail-release.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png` / `publication-retry-inventory-pending.png` / `publication-retry-detail-unlisted.png` / `publication-retry-catalog-unlisted.png` / `publication-retry-inventory-published.png` / `publication-retry-detail-release.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_stale_approval.py::test_stale_publication_tab_keeps_one_release` / `publication-stale-before.png` / `publication-stale-refreshed.png` / `publication-stale-history.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_review_material.py::test_publication_task_shows_only_matching_review_material` / `review-material-matching.png` / `review-material-stale.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_policy_snapshot.py::test_publication_keeps_submitted_order` / `saved-next-review-policy.png` / `old-review-order-kept.png` / `original-order-published.png`
@@ -9535,6 +9544,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-19 AC-04 規則変更なし：test_stale_publication_tab_keeps_one_release で古い審査タブを最新の一覧に戻し、先の判断理由と単一の公開版が保たれることを照合する。
 - 2026-12-19 AC-01 規則変更なし：test_publication_task_shows_only_matching_review_material で同じ改訂の定義版と対象環境を示し、再申請の資料を前の改訂のタスクへ混ぜないことを確認する。
+- 2026-12-21 AC-04 規則変更なし：test_retry_publication_check_from_task の承認理由と合成接続エラーの再試行を、3画面幅の明暗で撮影し、同じ提供商品の公開まで照合する。
+
 - 2026-12-19 AC-04 規則変更なし：test_retry_publication_check_from_task で、接続確認の失敗中と復旧後を提供一覧・商品詳細・カタログで読み直し、同じ商品と単一の公開版を照合する。
 - 2026-12-19 AC-04 規則変更なし：接続未確認からの失敗表示を同じ申請・改訂に結び付け、別の改訂の結果として表示しない。
 - 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",

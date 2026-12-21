@@ -8,6 +8,7 @@ from playwright.sync_api import Page, Route, expect
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
 
@@ -22,6 +23,15 @@ __all__ = ["portal_session"]
             390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("狭幅の暗色で復旧する。")
         ),
         pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("幅1280pxの明色で復旧する。"),
+        ),
+        pytest.param(
+            1280, "dark", id="standard-dark", marks=pytest.mark.case_detail("幅1280pxの暗色で復旧する。")
+        ),
+        pytest.param(
             1440, "light", id="wide-light", marks=pytest.mark.case_detail("通常幅の明色で復旧する。")
         ),
         pytest.param(
@@ -29,7 +39,9 @@ __all__ = ["portal_session"]
         ),
     ],
 )
-def test_retry_publication_check_from_task(portal_session: PortalSession, width: int, mode: str) -> None:
+def test_retry_publication_check_from_task(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
     """接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。"""
     api, page, capture = portal_session
     owner, reader = (headers(api, role) for role in ("provider", "consumer"))
@@ -55,6 +67,10 @@ def test_retry_publication_check_from_task(portal_session: PortalSession, width:
     field = detail.get_by_label("判断理由")
     field.fill(reason)
     approve = detail.get_by_role("button", name="この段階を承認")
+    expect(field).to_have_value(reason)
+    expect(approve).to_be_enabled()
+    expect(detail).to_contain_text(item["id"])
+    capture_scene(request.node, page, 446, 8, "admin", field)
     alert = "接続先または接続権限を確認してください"
 
     def first_check_failed(route: Route) -> None:
@@ -74,6 +90,8 @@ def test_retry_publication_check_from_task(portal_session: PortalSession, width:
     assert not held["published"] and not held["releases"]
     for key in ("id", "revision", "publication_stage", "publication_position"):
         assert held[key] == submitted[key]
+    expect(approve).to_be_enabled()
+    capture_scene(request.node, page, 446, 12, "admin", detail.get_by_role("alert"))
     capture(page, "publication-check-failed", "接続確認の失敗と、再試行できる同じ申請・入力内容")
 
     browser = page.context.browser
