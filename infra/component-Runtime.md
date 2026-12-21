@@ -9,10 +9,10 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2acd185b3e1914cadeafc5338c5b221798) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a5c196bfb8d5028674518498f803e9131) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bee18bb243b7c94967164556d29d2c682) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4bd89159dd9ef6f8ab4727c4099a035fb3) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Runtime-Logging`](#r-runtimelogging8545714b) | `AWS::Lambda::LayerVersion` |
@@ -67,7 +67,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Access` |
 
-<a id="r-runtimeaccesscurrentversionbe034e2acd185b3e1914cadeafc5338c5b221798"></a>
+<a id="r-runtimeaccesscurrentversionbe034e2a5c196bfb8d5028674518498f803e9131"></a>
 
 ## `TsugiteApi-Runtime-Access-CurrentVersion`
 
@@ -81,7 +81,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2Acd185b3e1914cadeafc5338c5b221798Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A5c196bfb8d5028674518498f803e9131Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -131,7 +131,7 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `5e71af382b620b5efebab8002dacb3716c15afec08750f63fe36d6f853ed0688.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `5da2c7cf3e0c20fbbc3a63b5bc63d68c6c017e33f079be1ca2bbe16c7301d9cd.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
@@ -161,7 +161,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapicurrentversion898cca4bee18bb243b7c94967164556d29d2c682"></a>
+<a id="r-runtimeapicurrentversion898cca4bd89159dd9ef6f8ab4727c4099a035fb3"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -175,7 +175,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bee18bb243b7c94967164556d29d2c682Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4Bd89159dd9ef6f8ab4727c4099a035fb3Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -246,7 +246,7 @@
 | `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
 | `CompatibleRuntimes[1]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
 | `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `11d69440b4e7ced05dd93a0106857d69eb0a447e274542eecb91212f31bdde30.zip` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `03033d996efe18745b2970ad2788c53e008cd074ef26e5c2d49be883905e6517.zip` |
 
 ### タグ
 
