@@ -9,6 +9,7 @@ from playwright.sync_api import Locator, Page, expect
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, invocation_headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
 
@@ -42,6 +43,18 @@ def notice(page: Page, filename: str, count: int) -> Locator:
             390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390px暗色の監査ファイル確認。")
         ),
         pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280px明色の監査ファイル確認。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280px暗色の監査ファイル確認。"),
+        ),
+        pytest.param(
             1440,
             "light",
             id="wide-light",
@@ -52,7 +65,9 @@ def notice(page: Page, filename: str, count: int) -> Locator:
         ),
     ),
 )
-def test_audit_export_notice(portal_session: PortalSession, width: int, theme: str) -> None:
+def test_audit_export_notice(
+    portal_session: PortalSession, width: int, theme: str, request: pytest.FixtureRequest
+) -> None:
     """アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。"""
     api, page, capture = portal_session
     owner, user = (headers(api, role) for role in ("provider", "consumer"))
@@ -84,7 +99,10 @@ def test_audit_export_notice(portal_session: PortalSession, width: int, theme: s
     assert len({approval, trace, other}) == 3
 
     page.set_viewport_size({"width": width, "height": 900})
-    open_portal(api, page, "監査担当")
+    with page.expect_response(lambda response: response.ok and response.url.endswith("/api/me")) as me:
+        open_portal(api, page, "監査担当")
+    identity = me.value.json()
+    assert identity["auditor"] and not identity["admin"]
     page.get_by_label("表示モード").select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
     navigate(page, "監査履歴")
@@ -125,5 +143,19 @@ def test_audit_export_notice(portal_session: PortalSession, width: int, theme: s
     assert [(r["request_id"], r["action"], r["detail"]) for r in decisions] == [
         (approval, "approve", reason)
     ]
-    expect(notice(page, "audit-log.jsonl", 1)).to_be_visible()
+    approval_record = decisions[0]
+    assert tuple(
+        approval_record[name]
+        for name in ("actor", "target_subject", "asset_id", "project", "environment")
+    ) == ("provider", "consumer", asset["id"], "finance", "sandbox")
+    confirmation = notice(page, "audit-log.jsonl", 1)
+    expect(confirmation).to_be_visible()
     capture(page, "audit-approval-download-notice", "別IDの承認1件を実行側の2件と混ぜない")
+    capture_scene(request.node, page, 450, 18, "auditor", confirmation)
+    request.node.user_properties.append(
+        (
+            "finding",
+            "別の利用申請承認IDの業務操作だけをブラウザーが受け取り、JSON Lines 1行を照合。"
+            "画面はアクセスログと別のaudit-log.jsonlの開始通知で、OSでの保存完了は確認していない。",
+        )
+    )
