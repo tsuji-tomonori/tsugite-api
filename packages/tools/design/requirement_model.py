@@ -645,15 +645,16 @@ REQUIREMENTS = (
             ),
             Policy(
                 "AC-02",
-                r"""各移行版でデータの入った表を進め、直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
+                r"""各移行版で既存表にデータを入れて進め、取消ができる場合は直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。移行022は停止理由表が空なら往復し、停止理由がある場合は取消を拒否してスキーマ・データ・版番号を保持する。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
                 (
                     Observation(
                         "実装検証",
                         (
                             "test_each_revision_preserves_data_and_restores_schema",
+                            "test_recorded_stop_reasons_refuse_downgrade_without_changing_database",
                             "test_migrated_tables_match_quint",
                         ),
-                        r"""開発工程：SQLiteとPostgreSQLでスキーマと実データを移行の前後で比較する。""",
+                        r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由を破棄する取消では失敗後の版も照合する。""",
                     ),
                 ),
             ),
@@ -707,10 +708,13 @@ REQUIREMENTS = (
 - 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations`
 - 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_stop_reasons_refuse_downgrade_without_changing_database`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`""",
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-02：tables/stop_reasons.qnt と移行022を照合する。既存行がある状態で空の停止理由表を往復し、理由が記録済みなら取消を拒否してスキーマ・データ・版番号を保持することを確認する。
 
 - 2026-12-12 AC-05 規則変更なし：層間検証の参照先は、ファイルの有無だけでなく、参照する関数または所属クラスのメソッドが定義されていることまで受入テストで照合する。
 
