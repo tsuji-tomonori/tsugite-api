@@ -56,7 +56,10 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         target
         for observation in investigation.observations
         for target in observation.observation.targets
-    } == {"test_dashboard_project_investigation"}
+    } == {
+        "test_dashboard_project_investigation",
+        "test_dashboard_follows_selected_failure_to_personal_log",
+    }
     active_entitlements = next(row for row in dashboard.conditions if row.condition.key == "AC-06")
     assert {
         target

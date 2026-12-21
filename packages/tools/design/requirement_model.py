@@ -1542,6 +1542,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-22 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-028 AC-05 の既存調査と、選択した失敗から本人ログに進む実画面検証の両方を業務目的に照合する。
 - 2026-12-21 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、組織の所属集計と移管・廃止の事前確認を含む監査条件を含む98要件・283受入条件を照合する。
 - 2026-12-21 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査の実行時に記録する公開版・承認根拠を含む98要件・280受入条件が業務目的に照合されることを確認する。
 
@@ -2297,6 +2298,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-22 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-028 AC-05 の既存調査と本人ログへの実画面検証の両方を実装適合性として照合する。
 - 2026-12-21 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、組織管理に追加した3条件の管理者境界と、実装で確認する所属集計・影響の検査先を照合する。
 - 2026-12-21 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains、test_quality_scope_covers_every_acceptance_condition_and_formal_domain、test_complete_replay_and_mutation_scope_passes で、監査の記録が変更後も不変であることを調べる形式ケースを追加し、全280条件・67ケース・37領域・429状態を照合する。
 
@@ -4281,6 +4283,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""表示のみ：ブラウザー上の候補と遷移先、遅い商品検索によらないガイドの選択とフォーカス、入力変更後の旧応答を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_catalog_keyboard_repeat_keeps_focus",),
+                        r"""表示のみ：検索候補からEscapeで検索欄に戻り、候補を開かず検索語とフォーカスを維持する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4301,6 +4308,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_catalog_demo_scenes.py::test_catalog_demo_search_tags_comparison` / `catalog-demo-header.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_header_search_suggestions` / `suggestions.png`
+- 受入テスト `tests/e2e/browser/test_catalog_keyboard_return.py::test_catalog_keyboard_repeat_keeps_focus` / `candidate-closed.png`　必須条件 `mobile-light` `desktop-dark`
 - 受入テスト `packages/frontend/tests/test_header_search.py::test_superseded_suggestions`
 - 受入テスト `tests/e2e/browser/test_header_guide_independent.py::test_header_guide_does_not_wait_for_catalog` / `guide-before.png` / `guide-after.png`　必須条件 `mobile-dark` `desktop-light` `desktop-unavailable`
 - 受入テスト `tests/e2e/browser/test_header_search_race.py::test_header_keeps_latest_suggestions` / `header-local.png` / `header-new.png`　必須条件 `mobile-dark` `desktop-light`
@@ -4310,6 +4318,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-01 規則変更なし：検索候補からEscapeで検索欄に戻り、候補を開かず検索語とフォーカスを維持する。
 - 2026-12-21 AC-01 規則変更なし：第2編0秒の横断検索で、同じ入力に実商品の候補とガイドを並べて表示する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -5294,6 +5303,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_dashboard_project_investigation",),
                         r"""表示のみ：最多呼び出し・最多エラー・最長応答を別の時間帯に置き、エラーがあれば最多エラー、なければ最長応答、同値なら直近を選ぶことを実画面で確認する。移動先の同じプロジェクト・UTC区間と本人ログのIDを照合し、正常な呼び出しゼロと合成した集計失敗を区別する。本人ログから選んだ同じIDを問い合わせ本文へ引き継ぎ、受付番号で同じ記録を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_dashboard_follows_selected_failure_to_personal_log",),
+                        r"""表示のみ：第8編のプロジェクト集計から同じUTC時間帯の本人ログを開き、同じ502の記録を選んで応答時間・時刻・エラーコードを3画面幅の明暗で照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5313,7 +5327,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `selected-failure-detail.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
 - 受入テスト `tests/e2e/browser/test_metric_bucket_keyboard.py::test_metrics_bucket_keyboard_keeps_hit_area` / `metrics-keyboard-bucket.png` / `metrics-keyboard-logs.png`
@@ -5353,6 +5368,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-05 規則変更なし：調査枠から同じ時間帯の本人ログへ進み、記録した502・応答時刻・処理時間・エラーコードを3画面幅の明暗で照合する。
 
 - 2026-12-21 AC-06 規則変更なし：test_dashboard_active_entitlements は所属の選択前から送信を観測し、表示の確定によって選んだ所属だけを取得することと、失敗後の再試行を照合する。
 
@@ -6379,6 +6396,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                     Observation(
                         "実装検証",
+                        ("test_catalog_keyboard_repeat_keeps_focus",),
+                        r"""表示のみ：同じ検索語で検索・詳細・一覧復帰をキーボードで二巡し、再入力・書込みがなく、商品詳細と比較用の検索を分けて件数を確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
                         (
                             "test_provider_inventory_states",
                             "test_catalog_retries_read_with_the_same_filters",
@@ -6437,6 +6459,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_detail_side.py::test_catalog_detail_keeps_current_results` / `catalog-detail-desktop.png` / `catalog-detail-mobile.png`
 - 受入テスト `tests/e2e/browser/test_catalog_detail_width_focus.py::test_resize_keeps_keyboard_position` / `catalog-focus-wide.png` / `catalog-focus-narrow.png`
 - 受入テスト `tests/e2e/browser/test_catalog_detail_delay.py::test_catalog_detail_does_not_wait_for_results` / `detail-before-results.png` / `detail-outcome.png`　必須条件 `mobile-leave` `desktop-leave` `desktop-show` `desktop-expire`
+- 受入テスト `tests/e2e/browser/test_catalog_keyboard_return.py::test_catalog_keyboard_repeat_keeps_focus` / `second-return.png`　必須条件 `mobile-light` `desktop-dark`
 - 受入テスト `tests/e2e/browser/test_provider_inventory_states.py::test_provider_inventory_states` / `inventory-first-registration.png` / `inventory-read-failed.png` / `inventory-retry-matched-none.png`
 - 受入テスト `tests/e2e/browser/test_catalog_read_states.py::test_catalog_retries_read_with_the_same_filters` / `catalog-read-failed.png` / `catalog-read-recovered.png`　必須条件 `desktop-light` `mobile-dark`
 - 公開操作 `portal/catalogPage` → `tests/e2e/browser/test_portal.py::test_large_catalog`
@@ -6446,6 +6469,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 AC-02 規則変更なし：同じ検索語で検索・詳細・一覧復帰をキーボードで二巡し、再入力・書込みがなく、商品詳細と比較用の検索を分けて件数を確認する。
 - 2026-12-15 AC-04 規則変更なし：一覧由来の商品詳細URLを検索履歴のない画面で開き、同じ商品に対応する公開中の環境別利用条件と一覧への戻り先を明暗両方で確認する。
 
 - 2026-12-15 AC-02 規則変更なし：二商品の行でタグと更新日時を公開カタログのAPI応答と照合し、狭幅で横に移した後も対応を保つことを確認する。
@@ -6580,6 +6604,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         ("test_task_review_shows_requested_scope",),
                         r"""表示のみ：同じ商品・環境の個人申請とプロジェクト申請で、判断前に目的と対象を読み分ける。届いた申請とタスクボードで同じ申請の識別子、環境、状態に対応する操作を照合する。幅と明暗の4条件で、同じ詳細からドラッグで確認を開いて個人申請だけを確定し、もう一方が承認待ちのまま残ることを照合する。届いた申請の承認確認を取り消すと、判断理由を保持して送信しない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_provider_review_reason_and_confirmation",),
+                        r"""表示のみ：提供者が同じ受付の目的・承認対象を読み、判断理由を記入してからEnterで一件を承認する。確定前に送信せず、別申請は要対応のまま維持されることを3画面幅の明暗で確認する。""",
                     ),
                 ),
             ),
@@ -6733,7 +6762,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_review_reason_and_confirmation` / `approved-same-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
 - 受入テスト `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
@@ -6788,6 +6818,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-21 AC-01 規則変更なし：第9編の判断理由入力と承認直前の操作を、同じ受付の目的と対象を確かめた3画面幅の明暗で撮影する。
+- 2026-12-21 AC-02 規則変更なし：提供者が確定した同じ受付を完了列から開き、保存した判断理由を照合する。
 
 - 2026-12-20 AC-01・AC-05・AC-11 規則変更なし：委任された利用審査の詳細で既存応答の申請者、利用目的、現在と後続の担当段階を照合する。狭幅では横移動を承認経路の表の内側に限り、キーボードでも読める。担当変更後の再表示と審査の判定は維持する。
 
@@ -7939,6 +7972,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `policy.png`
+- 受入テスト `tests/e2e/browser/test_restricted_catalog_audience.py::test_provider_preserves_parent_department_audience` / `saved-parent-department.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_restricted_catalog_audience.py::test_restricted_catalog_accepts_each_audience` / `catalog-matching-audience-1.png` / `catalog-matching-audience-2.png` / `catalog-matching-audience-3.png`
 - 受入テスト `tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience` / `metadata-selected-for-product.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
@@ -7951,6 +7985,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 AC-01 規則変更なし：test_provider_preserves_parent_department_audience で、提供者が親部署だけを公開先に保存し、再読込した画面に親部署と子孫部署を含む説明が残ることを3画面幅の明暗で確認する。
 - 2026-12-19 AC-02 規則変更なし：test_metadata_value_becomes_catalog_audience で非公開属性を候補に表示せず、公開範囲の変更と自動承認設定を分けることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
