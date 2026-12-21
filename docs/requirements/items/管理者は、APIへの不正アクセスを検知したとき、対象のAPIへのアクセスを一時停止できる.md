@@ -32,6 +32,7 @@
 - 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_limited_stop_reason` / `api-stop-reason.png`
 - 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
 - 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_is_never_in_standard_records`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_legacy_events_do_not_reuse_older_text`
 - 受入テスト `packages/backend/tests/test_quint_stop_reasons.py::test_stop_reason_history`
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_suspension_controls_all_environments`
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_cancel_confirmation_leaves_publication_and_grants`
