@@ -696,8 +696,8 @@ MUTATIONS = (
         "log-detail",
         "ログ詳細を高さ制限のあるスクロール枠に戻す",
         "packages/frontend/src/web_app/components/logs.py",
-        'classes="box log-detail"',
-        'classes="box table-scroll log-detail"',
+        'with t.div(classes="box log-detail"):',
+        'with t.div(classes="box table-scroll log-detail"):',
         "packages/frontend/tests/test_required_people_logs.py::test_log_detail_navigation_and_actions",
     ),
     Mutation(
