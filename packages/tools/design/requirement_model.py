@@ -1542,6 +1542,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-22 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、REQ-028 AC-05 の既存調査と、選択した失敗から本人ログに進む実画面検証の両方を業務目的に照合する。
 - 2026-12-21 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、組織の所属集計と移管・廃止の事前確認を含む監査条件を含む98要件・283受入条件を照合する。
 - 2026-12-21 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査の実行時に記録する公開版・承認根拠を含む98要件・280受入条件が業務目的に照合されることを確認する。
 
@@ -2297,6 +2298,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-22 AC-01 規則変更なし：test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、REQ-028 AC-05 の既存調査と本人ログへの実画面検証の両方を実装適合性として照合する。
 - 2026-12-21 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains と test_quality_scope_covers_every_acceptance_condition_and_formal_domain で、組織管理に追加した3条件の管理者境界と、実装で確認する所属集計・影響の検査先を照合する。
 - 2026-12-21 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains、test_quality_scope_covers_every_acceptance_condition_and_formal_domain、test_complete_replay_and_mutation_scope_passes で、監査の記録が変更後も不変であることを調べる形式ケースを追加し、全280条件・67ケース・37領域・429状態を照合する。
 
