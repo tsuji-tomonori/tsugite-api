@@ -109,7 +109,7 @@
 - 主操作　利用対象ごとに、未申請は利用申請、承認待ちは審査状況、承認済みは試行、却下後は再申請へ進む。複数の対象で権限・状態が異なる場合は対象ごとに案内する。提供一覧から来た担当者は商品の編集または公開申請に進む。
 - 親画面　`#/catalog`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L200)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [描画](../../packages/frontend/src/web_app/components/listing_detail.py#L201)
 - 初期読込　[詳細・権限・利用申請を読み込む。](../../packages/frontend/src/web_app/actions/listing_data.py#L80)
 
 **入力・API応答から表示まで**
@@ -118,21 +118,22 @@
 | --- | --- | --- |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L191) | `api_list_origin` | [runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L135) |
 | `状態 detail` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L71) | `board` | 表示先未特定 |
-| `状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L180)<br>`catalog_origin` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L186) | `catalog_detail_origin` | 描画処理で参照　[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L223) |
+| `状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L180)<br>`catalog_origin` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L186) | `catalog_detail_origin` | 描画処理で参照　[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L224) |
 | `応答 apis.products.catalog().items` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L129) | `catalog_detail_rows` | 表示先未特定 |
 | `応答 apis.access.limits()、状態 detail、状態 me` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L131) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L152)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
-| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L82)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L95) | `detail` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L270)<br>[components.api_docs.view](../../packages/frontend/src/web_app/components/api_docs.py#L708)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L61)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L259)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L227)<br>[components.listing_detail.docs_actions](../../packages/frontend/src/web_app/components/listing_detail.py#L161)<br>[components.page_heading.page_heading](../../packages/frontend/src/web_app/components/page_heading.py#L12)<br>[components.product_views.publication_progress](../../packages/frontend/src/web_app/components/product_views.py#L106)<br>[components.product_views.release_history](../../packages/frontend/src/web_app/components/product_views.py#L463)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L75)<br>[components.product_views.usage_conditions](../../packages/frontend/src/web_app/components/product_views.py#L371)<br>[components.review_flow.flow_preview](../../packages/frontend/src/web_app/components/review_flow.py#L113)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L51) |
+| `None` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L82)<br>`応答 apis.products.asset()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L95) | `detail` | [components.api_docs.option_list](../../packages/frontend/src/web_app/components/api_docs.py#L270)<br>[components.api_docs.view](../../packages/frontend/src/web_app/components/api_docs.py#L708)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L61)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L260)<br>[components.listing_detail.detail_page](../../packages/frontend/src/web_app/components/listing_detail.py#L228)<br>[components.listing_detail.docs_actions](../../packages/frontend/src/web_app/components/listing_detail.py#L162)<br>[components.page_heading.page_heading](../../packages/frontend/src/web_app/components/page_heading.py#L12)<br>[components.product_views.publication_progress](../../packages/frontend/src/web_app/components/product_views.py#L106)<br>[components.product_views.release_history](../../packages/frontend/src/web_app/components/product_views.py#L463)<br>[components.product_views.review_node_field](../../packages/frontend/src/web_app/components/product_views.py#L75)<br>[components.product_views.usage_conditions](../../packages/frontend/src/web_app/components/product_views.py#L371)<br>[components.review_flow.flow_preview](../../packages/frontend/src/web_app/components/review_flow.py#L113)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L51) |
 | `入力 op-person、状態 detail` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L40) | `edit_operations` | [components.operation_views.provider_view](../../packages/frontend/src/web_app/components/operation_views.py#L66) |
 | `True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L116)<br>`True` [代入](../../packages/frontend/src/web_app/app.py#L32) | `error` | 描画処理で参照　[runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L47) |
 | `InventorySelection('api/' + asset_id, listing)` [代入](../../packages/frontend/src/web_app/routing/inventory_selection.py#L93) | `inventory_target` | 表示先未特定 |
-| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L31)<br>`True` [代入](../../packages/frontend/src/web_app/components/traffic_limits.py#L32) | `keep_form` | 表示先未特定 |
-| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L86) | `keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L94)<br>[components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L325) |
+| `True` [代入](../../packages/frontend/src/web_app/actions/decision_confirmation.py#L12)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L31)<br>`True` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L31)<br>`True` [代入](../../packages/frontend/src/web_app/components/traffic_limits.py#L32) | `keep_form` | 表示先未特定 |
+| `応答 apis.access.keys()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L86) | `keys` | 描画処理で参照　[components.api_docs.available_bindings](../../packages/frontend/src/web_app/components/api_docs.py#L94)<br>[components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L329) |
 | `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
-| `str(error)` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L116)<br>`'掲載状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L37)<br>`'公開申請の判断を記録しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L77)<br>`'APIへのアクセスを' + action + 'しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L25)<br>`'APIを削除しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L55)<br>`'公開範囲と承認ルールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L39)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`状態 op_policy` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L64) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `str(error)` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L116)<br>`'掲載状態を更新しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L37)<br>`'公開申請の判断を記録しました'` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L77)<br>`'APIへのアクセスを' + action + 'しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L29)<br>`'APIを削除しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L61)<br>`'公開範囲と承認ルールを保存しました'` [代入](../../packages/frontend/src/web_app/actions/listing_detail.py#L45)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`状態 op_policy` [代入](../../packages/frontend/src/web_app/components/operation_views.py#L64) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
 | `応答 apis.products.operations()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L88) | `op_policy` | [components.credential_views.checkbox](../../packages/frontend/src/web_app/components/credential_views.py#L187)<br>[components.operation_views.provider_view](../../packages/frontend/src/web_app/components/operation_views.py#L77) |
-| `応答 apis.products.policy()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L89) | `policy` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L43) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L89) | `policy_directory` | [components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L60) |
-| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L94) | `rights` | [components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L314) |
+| `応答 apis.products.policy()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L89) | `policy` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L44) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L89) | `policy_directory` | [components.listing_detail.policy_form](../../packages/frontend/src/web_app/components/listing_detail.py#L61) |
+| `応答 apis.access.asset_requests()` [代入](../../packages/frontend/src/web_app/actions/listing_data.py#L94) | `rights` | [components.listing_detail.detail_body](../../packages/frontend/src/web_app/components/listing_detail.py#L318) |
+| `応答 apis.activity.stop_reason().stop_reason` [代入](../../packages/frontend/src/web_app/actions/stop_reason.py#L37) | `stop_reason_result` | [components.stop_reason.stop_reason_reference](../../packages/frontend/src/web_app/components/stop_reason.py#L23) |
 | `応答 apis.products.traffic_limits()、状態 detail` [代入](../../packages/frontend/src/web_app/components/traffic_limits.py#L22) | `traffic_editor` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.traffic_limits.limits_form](../../packages/frontend/src/web_app/components/traffic_limits.py#L52) |
 
 **関連する操作例**
@@ -792,11 +793,11 @@
 
 ### 属性値の画面を定義する　`#/attributes/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
-- メニュー　[閲覧者に応じて項目を生成](../../packages/frontend/src/web_app/actions/workspace.py#L31)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
+- メニュー　[閲覧者に応じて項目を生成](../../packages/frontend/src/web_app/actions/workspace.py#L33)
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/attributes.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -805,10 +806,12 @@
 | `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L131) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L152)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
+| `True` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L74) | `keep_form` | 表示先未特定 |
 | `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L158) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
-| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L166)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L72)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `応答 apis.activity.stop_reason().stop_reason` [代入](../../packages/frontend/src/web_app/actions/stop_reason.py#L37) | `stop_reason_result` | [components.stop_reason.stop_reason_reference](../../packages/frontend/src/web_app/components/stop_reason.py#L23) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L170)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-audit"></a>
 
@@ -816,18 +819,20 @@
 
 - メニュー　業務操作履歴
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [描画](../../packages/frontend/src/web_app/components/audit.py#L36)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [描画](../../packages/frontend/src/web_app/components/audit.py#L37)
 - 初期読込　[現在のページの操作履歴を取得する。](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L11)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `入力 audit-action` [代入](../../packages/frontend/src/web_app/actions/audit.py#L18) | `audit_action` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L22)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72) |
-| `DownloadNotice(selection, filename, count)` [代入](../../packages/frontend/src/web_app/actions/audit.py#L55) | `audit_download_notice` | [components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L50) |
-| `入力 audit-id` [代入](../../packages/frontend/src/web_app/actions/audit.py#L18) | `audit_id` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L21)<br>[components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L45)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72) |
+| `入力 audit-action` [代入](../../packages/frontend/src/web_app/actions/audit.py#L18) | `audit_action` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L23)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72) |
+| `DownloadNotice(selection, filename, count)` [代入](../../packages/frontend/src/web_app/actions/audit.py#L55) | `audit_download_notice` | [components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L51) |
+| `入力 audit-id` [代入](../../packages/frontend/src/web_app/actions/audit.py#L18) | `audit_id` | [components.audit.audit_search](../../packages/frontend/src/web_app/components/audit.py#L22)<br>[components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L46)<br>[components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72) |
 | `0` [代入](../../packages/frontend/src/web_app/actions/audit.py#L18)<br>`offset` [代入](../../packages/frontend/src/web_app/actions/audit.py#L24) | `audit_offset` | 描画処理で参照　[pages.organization.operation_history.load_audit](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L17) |
-| `応答 apis.activity.audit()` [代入](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L13) | `rows` | [components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L60) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L135)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L139)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L18) | `me` | [runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L209)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L132) |
+| `応答 apis.activity.audit()` [代入](../../packages/frontend/src/web_app/pages/organization/operation_history.py#L13) | `rows` | [components.audit.audit_view](../../packages/frontend/src/web_app/components/audit.py#L61) |
+| `応答 apis.activity.stop_reason().stop_reason` [代入](../../packages/frontend/src/web_app/actions/stop_reason.py#L37) | `stop_reason_result` | [components.stop_reason.stop_reason_reference](../../packages/frontend/src/web_app/components/stop_reason.py#L23) |
 
 **関連する操作例**
 
@@ -911,24 +916,24 @@
 - メニュー　部署
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/departments.py) · [描画](../../packages/frontend/src/web_app/pages/organization/departments.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L136)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L140)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
 
 <a name="screen-departments/"></a>
 
 ### 部署詳細画面の部品とルートを定義する　`#/departments/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -937,20 +942,22 @@
 | `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L131) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L152)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
+| `True` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L74) | `keep_form` | 表示先未特定 |
 | `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L158) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
-| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L166)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L72)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `応答 apis.activity.stop_reason().stop_reason` [代入](../../packages/frontend/src/web_app/actions/stop_reason.py#L37) | `stop_reason_result` | [components.stop_reason.stop_reason_reference](../../packages/frontend/src/web_app/components/stop_reason.py#L23) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L170)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-departments/create"></a>
 
 ### 部署の作成画面を組み立てる　`#/departments/create`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/departments`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -959,17 +966,17 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L194) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L194) |
 
 <a name="screen-departments/edit/"></a>
 
 ### 部署の編集画面を組み立てる　`#/departments/edit/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_edit.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -978,17 +985,17 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
 
 <a name="screen-departments/member/"></a>
 
 ### 部署の所属設定画面を組み立てる　`#/departments/member/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_membership.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -997,25 +1004,25 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L158) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
 
 <a name="screen-departments/monitor/"></a>
 
 ### 部署のモニタリング画面を組み立てる　`#/departments/monitor/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/department_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/department_monitor.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-workspace"></a>
 
@@ -1023,15 +1030,15 @@
 
 - 親画面　`#/departments`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/workspace.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L136)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L140)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
 
 **関連する操作例**
 
@@ -1160,14 +1167,14 @@
 - メニュー　属性一覧
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L19)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'商品タグの分類辞書を保存しました'` [代入](../../packages/frontend/src/web_app/components/metadata.py#L82) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47)<br>`応答 apis.organization.save_asset_tags()` [代入](../../packages/frontend/src/web_app/components/metadata.py#L81) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.metadata.asset_tag_editor](../../packages/frontend/src/web_app/components/metadata.py#L86)<br>[components.metadata.field_list](../../packages/frontend/src/web_app/components/metadata.py#L41) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49)<br>`応答 apis.organization.save_asset_tags()` [代入](../../packages/frontend/src/web_app/components/metadata.py#L81) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.metadata.asset_tag_editor](../../packages/frontend/src/web_app/components/metadata.py#L86)<br>[components.metadata.field_list](../../packages/frontend/src/web_app/components/metadata.py#L41) |
 
 <a name="screen-metadata/"></a>
 
@@ -1176,15 +1183,15 @@
 - 親画面　`#/metadata`
 - 閲覧権限　[admin](apis/authorization.md#admin)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/metadata_editor.py) · [描画](../../packages/frontend/src/web_app/components/metadata.py#L106)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'メタデータ項目を保存しました'` [代入](../../packages/frontend/src/web_app/components/metadata.py#L137) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.metadata.field_editor](../../packages/frontend/src/web_app/components/metadata.py#L141) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | 表示先未特定 |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.metadata.field_editor](../../packages/frontend/src/web_app/components/metadata.py#L141) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | 表示先未特定 |
 
 <a name="screen-metrics"></a>
 
@@ -1240,24 +1247,24 @@
 - メニュー　プロジェクト
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/projects.py) · [描画](../../packages/frontend/src/web_app/pages/organization/projects.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L136)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | 描画処理で参照　[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L140)<br>[components.workspace_views.ancestors](../../packages/frontend/src/web_app/components/workspace_views.py#L39)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L90) |
 
 <a name="screen-projects/"></a>
 
 ### プロジェクト詳細画面の部品とルートを定義する　`#/projects/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_detail.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -1266,20 +1273,22 @@
 | `応答 apis.access.limits()、状態 me、状態 workspace` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L131) | `credential_limit` | [components.credential_views.limit_view](../../packages/frontend/src/web_app/components/credential_views.py#L152)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L47) |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
+| `True` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L74) | `keep_form` | 表示先未特定 |
 | `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L158) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
-| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L66)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L166)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+| `'API利用を' + verb + 'しました'` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L72)<br>`str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'有効期限の上限を保存しました'` [代入](../../packages/frontend/src/web_app/components/credential_views.py#L141)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179)<br>`'所属を解除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L35)<br>`label + 'を削除しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L220)<br>`label + 'を移管しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L229)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
+| `応答 apis.activity.stop_reason().stop_reason` [代入](../../packages/frontend/src/web_app/actions/stop_reason.py#L37) | `stop_reason_result` | [components.stop_reason.stop_reason_reference](../../packages/frontend/src/web_app/components/stop_reason.py#L23) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.credential_views.number](../../packages/frontend/src/web_app/components/credential_views.py#L46)<br>[components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace.view](../../packages/frontend/src/web_app/components/workspace.py#L170)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193)<br>[components.workspace_members.members_view](../../packages/frontend/src/web_app/components/workspace_members.py#L63)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72)<br>[components.workspace_views.retirement_form](../../packages/frontend/src/web_app/components/workspace_views.py#L238)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 <a name="screen-projects/create"></a>
 
 ### プロジェクトの作成画面を組み立てる　`#/projects/create`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/projects`
 - 閲覧権限　[admin](apis/authorization.md#admin)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L132)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_create.py) · [描画](../../packages/frontend/src/web_app/components/workspace.py#L136)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -1288,17 +1297,17 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L194) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L194) |
 
 <a name="screen-projects/edit/"></a>
 
 ### プロジェクトの編集画面を組み立てる　`#/projects/edit/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_edit.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_edit.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -1307,17 +1316,17 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `状態 api_list_origin、状態 loaded_hash` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L210) | `directory_origin` | [components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`label + 'を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L168) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_views.unit_editor](../../packages/frontend/src/web_app/components/workspace_views.py#L174) |
 
 <a name="screen-projects/member/"></a>
 
 ### プロジェクトの所属設定画面を組み立てる　`#/projects/member/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_membership.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_membership.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
@@ -1326,25 +1335,25 @@
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
 | `入力 org-leader、入力 org-subject、入力 org-title、応答 apis.organization.members().next、状態 workspace` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L158) | `member_form` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
 | `str(exc)` [代入](../../packages/frontend/src/web_app/app.py#L32)<br>`'所属と役職を保存しました'` [代入](../../packages/frontend/src/web_app/components/workspace_members.py#L179) | `message` | [runtime.portal_shell.result_banner](../../packages/frontend/src/web_app/runtime/portal_shell.py#L48) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.controls.field](../../packages/frontend/src/web_app/components/controls.py#L72)<br>[components.controls.link](../../packages/frontend/src/web_app/components/controls.py#L38)<br>[components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_members.affiliation_editor](../../packages/frontend/src/web_app/components/workspace_members.py#L193) |
 
 <a name="screen-projects/monitor/"></a>
 
 ### プロジェクトのモニタリング画面を組み立てる　`#/projects/monitor/…`
 
-- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L23)
+- 表示時の見出し　[見出しの決定処理](../../packages/frontend/src/web_app/components/workspace.py#L24)
 - 親画面　`#/projects`
 - 閲覧権限　[member](apis/authorization.md#member)
 - 実装　[画面定義](../../packages/frontend/src/web_app/pages/organization/project_monitor.py) · [描画](../../packages/frontend/src/web_app/pages/organization/project_monitor.py#L11)
-- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L40)
+- 初期読込　[閲覧できる組織情報と集計を読み込む。](../../packages/frontend/src/web_app/actions/workspace.py#L42)
 
 **入力・API応答から表示まで**
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
 | `状態 directory_descending` [代入](../../packages/frontend/src/web_app/components/workspace_views.py#L84) | `directory_descending` | 描画処理で参照　[components.workspace_views.directory_rows](../../packages/frontend/src/web_app/components/workspace_views.py#L65)<br>[components.workspace_views.list_view](../../packages/frontend/src/web_app/components/workspace_views.py#L81) |
-| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L47) | `workspace` | [components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L80)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
-| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L56) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
+| `応答 apis.organization.workspace()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L49) | `workspace` | [components.workspace.unit_heading](../../packages/frontend/src/web_app/components/workspace.py#L84)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L72) |
+| `応答 apis.organization.unit_usage()` [代入](../../packages/frontend/src/web_app/actions/workspace.py#L58) | `workspace_usage` | [components.member_identity.full_name_cell](../../packages/frontend/src/web_app/components/member_identity.py#L12)<br>[components.workspace_monitor.breakdown](../../packages/frontend/src/web_app/components/workspace_monitor.py#L28)<br>[components.workspace_monitor.monitoring_view](../../packages/frontend/src/web_app/components/workspace_monitor.py#L51) |
 
 ## 受入条件別の操作ガイドと画面試験
 
@@ -1359,6 +1368,7 @@
 | REQ-003/AC-01 | `/guide-reference/audit.html#REQ-003-AC-01`（条件別の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-003/AC-02 | `/guide-reference/audit.html#REQ-003-AC-02`（条件別の試験） | [`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-004/AC-01 | `/guide-reference/suspend.html#REQ-004-AC-01`（条件別の試験） | [`test_stop_scope_before_confirmation`](../../tests/e2e/browser/test_stop_scope_preview.py)、[`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py) |
+| REQ-004/AC-02 | `/guide-reference/suspend.html#REQ-004-AC-02`（条件別の試験） | [`test_limited_stop_reason`](../../tests/e2e/browser/test_stop_reasons.py) |
 | REQ-005/AC-01 | `/guide-reference/organization.html#REQ-005-AC-01`（条件別の試験） | [`test_workspace_key_console`](../../tests/e2e/browser/test_workspace_console.py)、[`test_department_leader_switches_monitoring_scope`](../../tests/e2e/browser/test_workspace_monitor_scope.py) |
 | REQ-006/AC-01 | `/guide-reference/credential.html#REQ-006-AC-01`（条件別の試験） | [`test_credentials_console`](../../tests/e2e/browser/test_credentials_console.py) |
 | REQ-007/AC-01 | `/guide-reference/invoke.html#REQ-007-AC-01`（条件別の試験） | [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py) |
@@ -1502,6 +1512,7 @@
 | REQ-058/AC-06 | 操作ガイド対象外（運用ログ定義の型と項目表） | 直接の参照なし |
 | REQ-058/AC-07 | 操作ガイド対象外（運用ログ一覧の自動生成） | 直接の参照なし |
 | REQ-059/AC-01 | `/guide-reference/suspend.html#REQ-059-AC-01`（条件別の試験） | [`test_admin_stops_target_after_denial`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_stop_scope_before_confirmation`](../../tests/e2e/browser/test_stop_scope_preview.py) |
+| REQ-059/AC-02 | `/guide-reference/suspend.html#REQ-059-AC-02`（条件別の試験） | [`test_limited_stop_reason`](../../tests/e2e/browser/test_stop_reasons.py) |
 | REQ-060/AC-01 | 操作ガイド対象外（運用コマンドによる外部名簿の補完） | 直接の参照なし |
 | REQ-061/AC-01 | `/guide-reference/organization.html#REQ-061-AC-01`（条件別の試験） | [`test_metadata_supervisor_console`](../../tests/e2e/browser/test_metadata_console.py) |
 | REQ-062/AC-01 | `/guide-reference/notice.html#REQ-062-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_notification_read_state_is_personal`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_result_distinguishes_global_and_product`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_notification_retry_keeps_audience_and_message`](../../tests/e2e/browser/test_requirement_flows.py) |

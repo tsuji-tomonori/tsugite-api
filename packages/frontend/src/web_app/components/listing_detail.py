@@ -26,6 +26,7 @@ from components.controls import btn, field, link
 from components.operation_area import operation_area
 from components.page_heading import page_heading
 from components.product_description import asset_description
+from components.stop_reason import stop_reason_field, stop_reason_reference
 from components.traffic_limits import limits_form
 
 
@@ -262,6 +263,9 @@ def detail_body(a: dict[str, Any]) -> None:
             t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
             t.p("停止中は、有効な利用権があっても呼び出せません。")
             t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
+            if not a["suspended"]:
+                stop_reason_field()
+            stop_reason_reference("asset", a["id"])
             btn(
                 "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
                 change_suspension,

@@ -23,10 +23,11 @@ from app.integrations.upstream import probe
 from app.schemas.catalog.listings import Listing, ReviewListing
 from app.schemas.catalog.publication import PublicationDecision, PublicationPolicy
 from app.schemas.errors import domain_errors
+from app.schemas.stop_reasons import StopReasonInput
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import defer
-from tsugite_db.models import Asset, DirectoryTree, now
+from tsugite_db.models import Asset, DirectoryTree, StopReason, now
 
 router = APIRouter()
 
@@ -41,11 +42,21 @@ def set_suspension(
     request: Request,
     actor: User,
     db: DB,
+    data: StopReasonInput | None = None,
 ):
     asset = record(db, key)
     if bool(asset.suspended) != suspended:
         asset.suspended = suspended
         event(db, request, actor, asset, "invoke.suspend" if suspended else "invoke.resume")
+        if suspended:
+            db.add(
+                StopReason(
+                    kind="asset",
+                    target=asset.id,
+                    request_id=request.state.request_id,
+                    reason=data.stop_reason if data else None,
+                )
+            )
         db.commit()
     return listing(asset)
 

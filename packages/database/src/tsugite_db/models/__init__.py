@@ -22,4 +22,5 @@ from .notices import Notice as Notice
 from .portal_member_profiles import MemberProfile as MemberProfile
 from .portal_members import Member as Member
 from .spec_releases import SpecRelease as SpecRelease
+from .stop_reasons import StopReason as StopReason
 from .upstream_limits import UpstreamLimit as UpstreamLimit

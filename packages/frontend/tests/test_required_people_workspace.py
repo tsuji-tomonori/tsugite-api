@@ -306,10 +306,12 @@ def test_workspace_use_state(
     save = AsyncMock(return_value={})
     monkeypatch.setattr(org, "unit_state", save)
     monkeypatch.setattr(actions, "load", AsyncMock())
+    monkeypatch.setattr(actions, "entered_stop_reason", lambda: "合成の保守")
     asyncio.run(actions.toggle(unit("logistics", "物流部", stopped=before)))
     assert save.await_args is not None
     endpoint, state = save.await_args.args
-    assert "logistics" in endpoint and state == {"stopped": expected}
+    body = {"stop_reason": "合成の保守"} if expected else {}
+    assert "logistics" in endpoint and state == {"stopped": expected, **body}
 
 
 @pytest.mark.parametrize(

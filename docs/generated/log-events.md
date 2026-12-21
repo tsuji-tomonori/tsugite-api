@@ -38,6 +38,7 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | PUT `/api/apis/{key}/traffic-limits/{environment}` | 商品の環境別の共有送信枠を設定または解除する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/apis/{key}/version-retirement/{environment}` | 同一商品の新版を指定し、環境別の提供終了を予約する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/audit` | 監査履歴を検索する | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/audit/stop-reason` | 対象を管理・監査できる場合に限り、確定済みの停止理由を確認する | 本番 | [`http.access`](#event-http-access) | — |
 | DELETE `/api/auth/session` | ブラウザーの画面用セッションを終了する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/auth/session` | ログインしたブラウザーに画面用セッションを発行する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/auth/token` | クライアント認証情報をアクセストークンに交換する | 本番 | [`http.access`](#event-http-access) | — |
@@ -347,7 +348,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [request_logs.py:78](../../packages/backend/src/app/core/request_logs.py#L78) | `source='api', status=result.status_code, operation=getattr(request.state, 'operation', None)` |
+| [request_logs.py:106](../../packages/backend/src/app/core/request_logs.py#L106) | `source='api', status=result.status_code, operation=getattr(request.state, 'operation', None)` |
 | [main.py:105](../../packages/sample_api/src/sample_api/main.py#L105) | `source='sample', status=result.status_code` |
 
 <a id="event-invoke-authorization"></a>

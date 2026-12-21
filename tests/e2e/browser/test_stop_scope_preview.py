@@ -98,7 +98,9 @@ def test_stop_scope_before_confirmation(portal_session: PortalSession, width: in
     expect(panel).to_contain_text("このAPIの版を呼び出す、全環境のすべての利用者")
     expect(panel).to_contain_text("掲載状態や個別の利用権は変更せず、通知も送信しません。")
     capture(admin_page, "api-before-stop", "APIの版全体への一時停止の影響")
+    panel.get_by_label("停止理由").fill("合成の商品保守")
     dismiss(admin_page, panel.get_by_role("button", name="APIへのアクセスを一時停止"), "在庫")
+    expect(panel.get_by_label("停止理由")).to_have_value("合成の商品保守")
     assert not admin_writes
     listing = api.get(asset, headers=admin).raise_for_status().json()
     assert not listing["suspended"] and listing["published"]
@@ -122,7 +124,9 @@ def test_stop_scope_before_confirmation(portal_session: PortalSession, width: in
             expect(settings).to_contain_text("対象内の定期処理にも影響します。")
             expect(settings).to_contain_text("別の部署・プロジェクトの設定は変更しません。")
             capture(leader, "org-before-stop-" + label, "担当リーダーが既存確認の手前で確認する影響")
+            settings.get_by_label("停止理由").fill("合成の組織保守")
             dismiss(leader, settings.get_by_role("button", name="利用を停止"), name)
+            expect(settings.get_by_label("停止理由")).to_have_value("合成の組織保守")
         assert not leader_writes
     finally:
         leader.close()

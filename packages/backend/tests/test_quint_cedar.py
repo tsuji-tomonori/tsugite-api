@@ -146,6 +146,8 @@ def portal_request(portal, action, key, mask, flags):
             return portal.get("/api/members")
         case "interest":
             return portal.get("/api/catalog-interest")
+        case "audit":
+            return portal.get("/api/audit/stop-reason", params={"kind": "unit", "key": "team"})
         case "asset_owner":
             return portal.get(f"/api/apis/{key}/policy")
         case "provider":
@@ -179,23 +181,19 @@ def test_portal_permissions_integration(states, portal, monkeypatch):
         .raise_for_status()
         .json()["id"]
     )
+    units = {
+        "readers": {
+            "id": "readers",
+            "name": "閲覧部",
+            "kind": "department",
+            "parent": "",
+            "interest_access": "members",
+        },
+    }
+    if action == "audit":
+        units["team"] = {"id": "team", "name": "担当部署", "kind": "department", "parent": ""}
     with Session(engine()) as db:
-        db.merge(
-            DirectoryTree(
-                id="tree",
-                units=json.dumps(
-                    {
-                        "readers": {
-                            "id": "readers",
-                            "name": "閲覧部",
-                            "kind": "department",
-                            "parent": "",
-                            "interest_access": "members",
-                        },
-                    }
-                ),
-            )
-        )
+        db.merge(DirectoryTree(id="tree", units=json.dumps(units)))
         db.commit()
     probe_routes(portal, routes, state, key, monkeypatch)
     monkeypatch.setitem(portal.app.dependency_overrides, current, lambda: actor)

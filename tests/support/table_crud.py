@@ -24,6 +24,11 @@ BACKEND = "packages/backend/tests/"
 
 # 受入条件を観測するHTTP操作と、そこで必要となる各表の操作。準備用の直接SQLは含めない。
 CONTRACTS = {
+    "test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions": {
+        "PUT /api/apis/{key}/suspension": {"stop_reasons": "C"},
+        "PUT /api/workspace/units/{key}/state": {"stop_reasons": "C"},
+        "GET /api/audit/stop-reason": {"stop_reasons": "R"},
+    },
     "test_quint_upstream_quota.py::test_shared_traffic_history": {
         "PUT /api/apis/{key}/traffic-limits/{environment}": {"upstream_limits": "CRUD"},
         "GET /api/apis/{key}/traffic-limits": {"upstream_limits": "R"},

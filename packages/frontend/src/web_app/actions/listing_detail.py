@@ -9,20 +9,26 @@ from js import document, window
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
 
+from actions.stop_reason import entered_stop_reason
+
 
 async def change_suspension(asset: dict[str, Any]) -> None:
     """商品の利用停止状態を切り替える。"""
     suspended = not asset["suspended"]
     action = "一時停止" if suspended else "再開"
+    reason = entered_stop_reason() if suspended else None
     if window.confirm(
         asset["name"]
         + "への全環境のアクセスを"
         + action
         + "しますか？\n既存の利用権は保持され、設定を再変更できます。"
     ):
-        await products_api.suspend(asset["id"], suspended)
+        await products_api.suspend(asset["id"], suspended, reason)
+        ctx.pop("stop_reason_result", None)
         await load()
         ctx["message"] = "APIへのアクセスを" + action + "しました"
+    else:
+        ctx["keep_form"] = True
 
 
 async def save_policy(asset: dict[str, Any]) -> None:

@@ -17,18 +17,36 @@
 > Quint entitlement.stopTest — 有効な利用権でも停止・公開範囲外・キー失効時は拒否する。
 > 実装検証 test_workspace_key_console test_project_pause_and_resume_preserves_active_key test_stop_scope_before_confirmation — 担当範囲の停止・再開を実際の所属と照合する。
 
+<!-- AC-02 -->
+新しい確認画面では、担当リーダーが対象部署・プロジェクトの停止を確定するときに、空白を除き1〜500文字の停止理由を入力する。停止していない状態から停止に変わるときにだけ、その操作と同じトランザクションで専用の記録を残す。理由なしの既存クライアントは引き続き使え、その理由は未記録とし、過去分も補わない。取消・処理失敗・再開・同じ状態の指定では新たな停止理由を残さない。理由を表示するのは、対象と停止イベントの識別子が専用記録と一致するときだけとする。直近の停止イベントに理由がなければ以前の理由を表示しない。理由を取得できるのは管理者・監査担当と現在その対象を管理するリーダーに限る。通常の監査、通知、通常ログとエクスポートには理由を出さない。従来の停止と再開の権限・効果は変えない。
+
+> Quint stopreasons.stopReasonTest — 停止への遷移だけが専用記録を増やし、現在の役割と担当に応じて専用読取に限り理由を返すことを照合する。
+> 実装検証 test_limited_stop_reason test_stop_reasons_follow_confirmed_transitions test_stop_reason_is_never_in_standard_records test_stop_reason_legacy_events_do_not_reuse_older_text test_workspace_use_state — 停止確認の取消、理由の保存と未記録、対象別の限定取得および通常の記録への非露出を確認する。
+
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `org-before-stop-プロジェクト.png` / `org-before-stop-部署.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`
+- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_limited_stop_reason` / `department-stop-reason.png`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_is_never_in_standard_records`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_legacy_events_do_not_reuse_older_text`
+- 受入テスト `packages/backend/tests/test_quint_stop_reasons.py::test_stop_reason_history`
+- 受入テスト `packages/frontend/tests/test_required_people_workspace.py::test_workspace_use_state`
+- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 公開操作 `portal/stop_reason_api_audit_stop_reason_get` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
 
 ## 却下した方針
 
 担当外の部署・プロジェクトまで変更する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：既存受入テスト test_stop_scope_before_confirmation、test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
+
+- 2026-12-21 AC-02 追加：確定した停止への遷移について理由を専用記録に保存し、現在の対象管理・監査資格に限り表示する。通常の監査と出力には理由を加えない。 停止時の入力・DB障害では例外の分類だけを診断に渡し、理由・原因オブジェクト・SQLパラメーターが通常ログへ出ないことを確認する。
 
 - 2026-12-21 AC-01 規則変更なし：部署とプロジェクトの利用設定で停止前に呼び出しの影響範囲を示し、確認を取り消すと対象も別組織も変更しないことを確認する。
 

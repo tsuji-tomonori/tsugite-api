@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-98操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+99操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -32,6 +32,7 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 商品の環境別の共有送信枠を設定または解除する | [PUT `/api/apis/{key}/traffic-limits/{environment}`](put-api-apis-key-traffic-limits-environment.md) | 共通 | configureTrafficLimit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 同一商品の新版を指定し、環境別の提供終了を予約する | [PUT `/api/apis/{key}/version-retirement/{environment}`](put-api-apis-key-version-retirement-environment.md) | 共通 | schedule_retirement_api_apis__key__version_retirement__environment__put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 監査履歴を検索する | [GET `/api/audit`](get-api-audit.md) | 共通 | audit | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 対象を管理・監査できる場合に限り、確定済みの停止理由を確認する | [GET `/api/audit/stop-reason`](get-api-audit-stop-reason.md) | 共通 | stop_reason_api_audit_stop_reason_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | ブラウザーの画面用セッションを終了する | [DELETE `/api/auth/session`](delete-api-auth-session.md) | 共通 | close_browser_session_api_auth_session_delete | 認証不要 |
 | ログインしたブラウザーに画面用セッションを発行する | [POST `/api/auth/session`](post-api-auth-session.md) | 共通 | open_browser_session_api_auth_session_post | ログイン直後の更新トークンをAuthorizationのRefresh方式で送信する。 |
 | クライアント認証情報をアクセストークンに交換する | [POST `/api/auth/token`](post-api-auth-token.md) | 共通 | exchange_api_auth_token_post | ボディのclient_id・client_secretが必須。appでは本人のAuthorization: Bearerが必須。systemではAuthorizationを送信すると400。 |

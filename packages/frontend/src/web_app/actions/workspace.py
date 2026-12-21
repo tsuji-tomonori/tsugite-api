@@ -11,6 +11,8 @@ from routing.portal_navigation import load
 from routing.workspace_path import split_location
 from runtime.portal_ui import ctx, route
 
+from actions.stop_reason import entered_stop_reason
+
 KINDS = {"departments": ("department", "部署"), "projects": ("project", "プロジェクト")}
 
 
@@ -60,7 +62,13 @@ async def toggle(unit: dict[str, Any]) -> None:
     """選択した組織の利用停止状態を切り替える。"""
     stopped = not unit["stopped"]
     verb = "停止" if stopped else "再開"
+    data: dict[str, Any] = {"stopped": stopped}
+    if stopped:
+        data["stop_reason"] = entered_stop_reason()
     if window.confirm(unit["name"] + " のAPI利用を" + verb + "しますか？"):
-        await organization_api.unit_state(directory.endpoint(unit), {"stopped": stopped})
+        await organization_api.unit_state(directory.endpoint(unit), data)
+        ctx.pop("stop_reason_result", None)
         await load()
         ctx["message"] = "API利用を" + verb + "しました"
+    else:
+        ctx["keep_form"] = True

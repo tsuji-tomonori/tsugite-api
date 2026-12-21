@@ -239,8 +239,10 @@ def test_suspension_controls_all_environments(
     backend = AsyncMock()
     monkeypatch.setattr(portal_module("apis.client"), "api", backend)
     monkeypatch.setattr(action, "load", AsyncMock())
+    inputs["stop-reason"] = "合成の保守"
     asyncio.run(action.change_suspension({"id": "stock", "name": "在庫", "suspended": initial}))
-    backend.assert_awaited_once_with(f"/apis/stock/suspension?suspended={requested}", "PUT")
+    body = ({"stop_reason": "合成の保守"},) if not initial else ()
+    backend.assert_awaited_once_with(f"/apis/stock/suspension?suspended={requested}", "PUT", *body)
 
 
 def test_delete_listing_sends_seen_revision(
@@ -652,7 +654,9 @@ def test_cancel_confirmation_leaves_publication_and_grants(
         "revision": 7,
         "spec": {"info": {"version": "1.0"}},
     }
+    inputs["stop-reason"] = "合成の保守"
     asyncio.run(action.change_suspension(product))
+    assert confirmation.call_count == 1
     asyncio.run(action.delete_listing(product))
     message = confirmation.call_args.args[0]
     assert "削除するAPI：在庫（ID：stock-old）" in message

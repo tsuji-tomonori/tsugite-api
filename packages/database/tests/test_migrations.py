@@ -84,3 +84,49 @@ def test_schema_upgrade_can_resume_after_all_ddl(tmp_path, monkeypatch):
     finally:
         engine().dispose()
         engine.cache_clear()
+
+
+def test_stop_reason_upgrade_keeps_old_events_and_protects_recorded_reasons(tmp_path, monkeypatch):
+    """旧イベントに理由を補わず、理由を書いた後は破棄する移行を拒否する。"""
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Event, StopReason
+
+    cfg = Config("packages/database/alembic.ini")
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///" + str(tmp_path / "stop-reasons.db"))
+    engine.cache_clear()
+    try:
+        command.upgrade(cfg, "021")
+        with Session(engine()) as session, session.begin():
+            session.add(
+                Event(
+                    actor="admin",
+                    owner="",
+                    asset_id="",
+                    environment="",
+                    project="project",
+                    action="unit.stop",
+                    detail="旧プロジェクト名",
+                    request_id="old",
+                )
+            )
+        command.upgrade(cfg, "022")
+        command.stamp(cfg, "021")
+        command.upgrade(cfg, "022")
+        with engine().connect() as conn:
+            assert conn.execute(text("SELECT detail, request_id FROM audit_events")).one() == (
+                "旧プロジェクト名",
+                "old",
+            )
+            assert conn.scalar(text("SELECT count(*) FROM stop_reasons")) == 0
+        command.downgrade(cfg, "021")
+        command.upgrade(cfg, "022")
+        with Session(engine()) as session, session.begin():
+            session.add(StopReason(kind="unit", target="project", request_id="new", reason="合成保守"))
+        with pytest.raises(RuntimeError, match="記録済みの停止理由"):
+            command.downgrade(cfg, "021")
+        with engine().connect() as conn:
+            assert conn.scalar(text("SELECT reason FROM stop_reasons")) == "合成保守"
+            assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "022"
+    finally:
+        engine().dispose()
+        engine.cache_clear()

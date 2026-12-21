@@ -20,6 +20,8 @@ from tests.support.database_schema import isolated_url
 
 MODELS = Path("tests/formal/tables")
 VERSION = "alembic_version"
+STOP_REASONS = "stop_reasons"
+STOP_REASONS_REVISION = "022"
 
 
 DIALECTS = [pytest.param("sqlite", marks=pytest.mark.case_detail("SQLiteで全移行を検証する"))]
@@ -178,9 +180,11 @@ def marker(column, position):
             raise ValueError(f"試験値を定義してください: {column}")
 
 
-def fill_new_fields(db, previous):
+def fill_new_fields(db, previous, *, leave_empty=None):
     with db.begin() as conn:
         for name, table in tables(db).items():
+            if name == leave_empty:
+                continue
             old_columns = previous.get(name, {}).get("columns", {})
             values = {
                 c.name: marker(c, position)
@@ -210,7 +214,7 @@ def check_upgrade_data(db, before, specs, revision, started):
 
 
 def test_each_revision_preserves_data_and_restores_schema(database):
-    """各版を一段ずつ適用・取消・再適用し、既存値の保持と追加表・列の値の破棄を確認する。"""
+    """全版で往復し、移行022では新表が空の場合の取消でも既存行を保つ。"""
     cfg, db, _ = database
     scripts = ScriptDirectory.from_config(cfg)
     specs = contracts()
@@ -222,7 +226,13 @@ def test_each_revision_preserves_data_and_restores_schema(database):
         upgraded = schema(db)
         assert_schema_contract(upgraded, specs, int(step.revision))
         check_upgrade_data(db, before_data, specs, step.revision, started)
-        fill_new_fields(db, before_schema)
+        if step.revision == STOP_REASONS_REVISION:
+            # 以前の全表の試験データは保ったまま、反対側の試験で理由ありの取消を検査する。
+            assert STOP_REASONS not in before_schema and STOP_REASONS in upgraded
+            fill_new_fields(db, before_schema, leave_empty=STOP_REASONS)
+            assert rows(db)[STOP_REASONS] == []
+        else:
+            fill_new_fields(db, before_schema)
         command.downgrade(cfg, step.down_revision or "base")
         restored = schema(db)
         assert {k: v for k, v in restored.items() if k != VERSION} == {
@@ -238,3 +248,34 @@ def test_each_revision_preserves_data_and_restores_schema(database):
         fill_new_fields(db, before_schema)
         with db.connect() as conn:
             assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == step.revision
+
+
+def test_recorded_stop_reasons_refuse_downgrade_without_changing_database(database):
+    """停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。"""
+    cfg, db, _ = database
+    step = ScriptDirectory.from_config(cfg).get_revision(STOP_REASONS_REVISION)
+    command.upgrade(cfg, step.down_revision)
+    fill_new_fields(db, {})
+    legacy_data = rows(db)
+    assert legacy_data and all(legacy_data.values())
+    command.upgrade(cfg, STOP_REASONS_REVISION)
+    target = tables(db)[STOP_REASONS]
+    with db.begin() as conn:
+        conn.execute(
+            target.insert().values(
+                kind="unit",
+                target="fictitious-project",
+                request_id="synthetic-stop",
+                reason="合成の定期保守",
+            )
+        )
+    before_schema, before_data = schema(db), rows(db)
+    assert {name: items for name, items in before_data.items() if name != STOP_REASONS} == legacy_data
+    assert before_data[STOP_REASONS][0]["reason"] == "合成の定期保守"
+    with pytest.raises(RuntimeError, match="記録済みの停止理由があるため"):
+        command.downgrade(cfg, step.down_revision)
+    # 失敗した移行トランザクションの外から、スキーマと全行を改めて読む。
+    assert schema(db) == before_schema
+    assert rows(db) == before_data
+    with db.connect() as conn:
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == STOP_REASONS_REVISION

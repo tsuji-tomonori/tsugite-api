@@ -81,6 +81,7 @@ GROUPS = {
         "review-node",
         "review-operator",
         "spec",
+        "stop-reason",
         "review-who",
         "terms-consent",
         "trial-binding",

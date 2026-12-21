@@ -26,6 +26,7 @@
 | [利用者プロフィール](#portal_member_profiles) | portal_member_profiles | 利用者1人のプロフィール | MemberProfile |
 | [ポータル利用者](#portal_members) | portal_members | 利用者アカウント | Member |
 | [商品別API仕様の公開履歴](#spec_releases) | spec_releases | 商品API仕様の公開版 | SpecRelease |
+| [限定閲覧の停止理由](#stop_reasons) | stop_reasons | 既存の確定停止イベントに対応する対象別の理由。 | StopReason |
 | [上流への送信枠](#upstream_limits) | upstream_limits | 商品・環境全体で共有する送信枠 | UpstreamLimit |
 
 <a id="access_rights"></a>
@@ -431,6 +432,23 @@
 | 保存したOpenAPI文書の内容を識別するハッシュ値 | digest | VARCHAR(64) | — | 不可 |
 | 操作・構成要素と内容のハッシュ値の対応（JSON） | manifest | TEXT | — | 不可 |
 | 公開時の変更内容と版情報（JSON） | summary | TEXT | — | 不可 |
+
+<a id="stop_reasons"></a>
+
+## 限定閲覧の停止理由（stop_reasons）
+
+[テーブルの形式仕様](../../../tests/formal/tables/stop_reasons.qnt)
+
+**1レコードの意味**　API版または組織を実際に停止したイベントにつき一行。
+
+レコード名は「既存の確定停止イベントに対応する対象別の理由。」です。
+
+| カラムの和名 | 物理名 | SQL型 | 主キー | NULL |
+| --- | --- | --- | --- | --- |
+| API版または組織の区別 | kind | VARCHAR(8) | ○ | 不可 |
+| 停止したAPI版または部署・プロジェクトの識別子 | target | VARCHAR(64) | ○ | 不可 |
+| 対象の停止を確定した監査イベントと同じリクエスト識別子 | request_id | VARCHAR(40) | ○ | 不可 |
+| 閲覧資格を確認した場合にのみ返す、入力された停止理由 | reason | VARCHAR(500) | — | 可 |
 
 <a id="upstream_limits"></a>
 

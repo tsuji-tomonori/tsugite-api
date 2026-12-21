@@ -13,6 +13,7 @@ from runtime.portal_ui import action, ctx
 from components.controls import field
 from components.list_layout import disclosure, download_button, result_table
 from components.pagination import page_limit, pagination
+from components.stop_reason import stop_reason_reference
 
 
 def audit_search(request_id: str, selected_action: str) -> None:
@@ -68,7 +69,16 @@ def audit_view() -> None:
                         t.div("API " + row["asset_id"], classes="mono")
                         if row.get("target_subject"):
                             t.div("対象利用者 " + row["target_subject"], classes="mono")
-                    t.td(row["detail"])
+                    with t.td():
+                        t.span(row["detail"])
+                        me = ctx.get("me") or {}
+                        global_audit = me.get("admin") or me.get("auditor")
+                        if row["action"] == "invoke.suspend" and global_audit:
+                            stop_reason_reference("asset", row["asset_id"], row["request_id"])
+                        if row["action"] == "unit.stop" and (
+                            global_audit or row["project"] in me.get("leads", ())
+                        ):
+                            stop_reason_reference("unit", row["project"], row["request_id"])
                     t.td(row["request_id"], classes="mono")
     rows = ctx["rows"]
     offset = ctx["audit_offset"]

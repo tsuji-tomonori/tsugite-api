@@ -23,7 +23,16 @@ from app.schemas.directory import Membership, State, UnitData
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, or_, select
-from tsugite_db.models import AccessLog, Affiliation, Asset, DirectoryTree, Event, LogUnit, Member
+from tsugite_db.models import (
+    AccessLog,
+    Affiliation,
+    Asset,
+    DirectoryTree,
+    Event,
+    LogUnit,
+    Member,
+    StopReason,
+)
 
 router = APIRouter()
 
@@ -259,8 +268,15 @@ def change_state(
     tree = units(db)
     if not manages(actor, tree, key):
         raise HTTPException(403)
+    newly_stopped = data.stopped and not tree[key]["stopped"]
     tree[key]["stopped"] = data.stopped
     audit(db, actor, request, "unit.stop" if data.stopped else "unit.resume", key, tree[key]["name"])
+    if newly_stopped:
+        db.add(
+            StopReason(
+                kind="unit", target=key, request_id=request.state.request_id, reason=data.stop_reason
+            )
+        )
     save_tree(db, tree)
     return tree[key]
 

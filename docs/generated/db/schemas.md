@@ -6894,6 +6894,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 既存呼び出しとの互換のため省略できる、空白を除いた停止理由 | stop_reason | 任意 | 文字列、最小文字数 `1`、最大文字数 `500` または 空値 |
 | 組織の利用を停止中か | stopped | 必須 | 真偽値 |
 
 <details><summary>JSON Schema</summary>
@@ -6902,6 +6903,19 @@
 {
   "additionalProperties": false,
   "properties": {
+    "stop_reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "既存呼び出しとの互換のため省略できる、空白を除いた停止理由"
+    },
     "stopped": {
       "title": "組織の利用を停止中か",
       "type": "boolean"
@@ -6911,6 +6925,76 @@
     "stopped"
   ],
   "title": "組織の利用停止設定",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="stopreasoninput"></a>
+
+## 停止を確定するときに人が入力した理由（StopReasonInput）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 既存呼び出しとの互換のため省略できる、空白を除いた停止理由 | stop_reason | 任意 | 文字列、最小文字数 `1`、最大文字数 `500` または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "stop_reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "既存呼び出しとの互換のため省略できる、空白を除いた停止理由"
+    }
+  },
+  "title": "停止を確定するときに人が入力した理由",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="stopreasonreading"></a>
+
+## 管理・監査を許可された対象の停止理由（StopReasonReading）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 確定した停止理由。以前の記録に理由がなければnull | stop_reason | 必須 | 文字列 または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "stop_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "確定した停止理由。以前の記録に理由がなければnull"
+    }
+  },
+  "required": [
+    "stop_reason"
+  ],
+  "title": "管理・監査を許可された対象の停止理由",
   "type": "object"
 }
 ```
