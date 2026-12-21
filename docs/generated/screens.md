@@ -1502,6 +1502,7 @@
 | REQ-056/AC-03 | `/guide-reference/audit.html#REQ-056-AC-03`（条件別の試験） | [`test_five_action_trace`](../../tests/e2e/browser/test_audit_shortcut.py) |
 | REQ-056/AC-04 | `/guide-reference/audit.html#REQ-056-AC-04`（条件別の試験） | [`test_audit_list_area`](../../tests/e2e/browser/test_audit_list_area.py) |
 | REQ-056/AC-05 | `/guide-reference/audit.html#REQ-056-AC-05`（条件別の試験） | [`test_audit_detail_keeps_paired_history`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_audit_list_retries_return`](../../tests/e2e/browser/test_requirement_flows.py) |
+| REQ-056/AC-06 | `/guide-reference/audit.html#REQ-056-AC-06`（条件別の試験） | [`test_audit_export_notice`](../../tests/e2e/browser/test_audit_export_notice.py) |
 | REQ-057/AC-01 | `/guide-reference/audit.html#REQ-057-AC-01`（条件別の試験） | [`test_audit_export_notice`](../../tests/e2e/browser/test_audit_export_notice.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-057/AC-02 | `/guide-reference/audit.html#REQ-057-AC-02`（条件別の試験） | [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_lead_access_audit`](../../tests/e2e/browser/test_requirement_flows.py) |
 | REQ-058/AC-01 | 操作ガイド対象外（運用ログ分類の規約） | 直接の参照なし |

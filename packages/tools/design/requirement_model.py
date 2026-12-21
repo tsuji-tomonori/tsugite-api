@@ -8231,13 +8231,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         conditions=(
             Policy(
                 "AC-01",
-                r"""**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。新規の転送は確定時の公開仕様と、実際に利用を許可した承認根拠を、根拠を確認できる場合に限り記録する。人による最終承認は別の監査IDで、現在その承認を閲覧できる場合だけ開く。自動承認は種別を明示し、過去の記録・不一致・転送前の拒否は推定せず未記録とする。本人詳細、一覧、JSON Linesに新しい項目は出さない。""",
+                r"""**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。""",
                 (
-                    Observation(
-                        "Quint",
-                        ("invocationevidence.invocationEvidenceTest",),
-                        r"""新版の公開や再観測で以前の実行記録を書き換えず、未転送の拒否では公開版と承認根拠を記録しない。""",
-                    ),
                     Observation(
                         "実装検証",
                         (
@@ -8250,17 +8245,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_audit_export_notice",),
-                        r"""監査担当の画面で、実行IDと実行時の公開版、実際に適用した別IDの承認から対象と判断理由を確認する。通常のJSON Linesには詳細用の新項目を含めない。""",
-                    ),
-                    Observation(
-                        "実装検証",
-                        (
-                            "test_invocation_audit_uses_the_executed_release_and_final_approval",
-                            "test_invocation_audit_distinguishes_automatic_unknown_and_missing_release",
-                            "test_audit_detail_only_links_an_approval_within_current_business_scope",
-                            "test_audit_detail_displays_only_recorded_provenance",
-                        ),
-                        r"""正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。""",
+                        r"""表示のみ：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。""",
                     ),
                 ),
             ),
@@ -8331,6 +8316,32 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-06",
+                r"""新規の転送は確定時の公開仕様と、実際に利用を許可した承認根拠を、根拠を確認できる場合に限り記録する。人による最終承認は別の監査IDで、現在その承認を閲覧できる場合だけ開く。自動承認は種別を明示し、過去の記録・不一致・転送前の拒否は推定せず未記録とする。本人詳細、一覧、JSON Linesに新しい項目は出さない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("invocationevidence.invocationEvidenceTest",),
+                        r"""新版の公開や再観測で以前の実行記録を書き換えず、未転送の拒否では公開版と承認根拠を記録しない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_audit_export_notice",),
+                        r"""監査担当の画面で、実行IDと実行時の公開版、実際に適用した別IDの承認から対象と判断理由を確認する。通常のJSON Linesには詳細用の新項目を含めない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_invocation_audit_uses_the_executed_release_and_final_approval",
+                            "test_invocation_audit_distinguishes_automatic_unknown_and_missing_release",
+                            "test_audit_detail_only_links_an_approval_within_current_business_scope",
+                            "test_audit_detail_displays_only_recorded_provenance",
+                        ),
+                        r"""正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
@@ -8364,7 +8375,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
-- 2026-12-21 AC-01：新規転送時に照合した公開版と適用された承認根拠を記録する。旧記録は推定せず、判断の参照は既存の業務監査の閲覧範囲で再判定する。
+- 2026-12-21 AC-06：新規転送時に照合した公開版と適用された承認根拠を記録する。旧記録は推定せず、判断の参照は既存の業務監査の閲覧範囲で再判定する。
 
 - 2026-12-21 AC-01 規則変更なし：監査担当が実行とは別の利用申請承認IDを選び、判断者と対象を実際の業務ファイルで照合する。第16編18秒の原画と赤枠を6条件で残す。
 
