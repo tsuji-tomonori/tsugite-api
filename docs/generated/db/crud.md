@@ -110,8 +110,10 @@
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | — | C/R/U | — | — | — | — | R | C | — | — | — | R | — | — | — | — | — | — | R | — | — | — |
 | メタデータ項目の表示名と選択肢の公開範囲を設定する<br>[PUT `/api/workspace/metadata/{key}`](../apis/put-api-workspace-metadata-key.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — | — |
 | 商品の公開時に使う分類タグと代表語を設定する<br>[PUT `/api/workspace/product-tags`](../apis/put-api-workspace-product-tags.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — | — |
+| 一覧に表示中の組織の直接所属人数とリーダーを確認する<br>[GET `/api/workspace/unit-summaries`](../apis/get-api-workspace-unit-summaries.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | R | R | — | — | — |
 | 未使用の部署・プロジェクトを削除する<br>[DELETE `/api/workspace/units/{key}`](../apis/delete-api-workspace-units-key.md) | R | R | — | R | R | — | R/U | C | — | — | R | C/R/U | — | — | — | — | — | — | R | — | — | — |
 | 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}`](../apis/put-api-workspace-units-key.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | — | — |
+| 部署・プロジェクトの移管・廃止の影響を確定前に確認する<br>[GET `/api/workspace/units/{key}/lifecycle-preview`](../apis/get-api-workspace-units-key-lifecycle-preview.md) | R | R | — | R | R | — | R | — | — | — | R | R | — | — | — | — | — | R | R | — | — | — |
 | 部署・プロジェクトの利用を停止または再開する<br>[PUT `/api/workspace/units/{key}/state`](../apis/put-api-workspace-units-key-state.md) | — | R | — | — | — | — | R | C | — | — | — | C/R/U | — | — | — | — | — | — | R | — | C | — |
 | 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | C/R/U/D | C/R/D | — | C/R/D | R/U | — | R/U | C | — | — | C/R/D | C/R/U | — | — | — | — | — | — | R | — | — | — |
 | 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | R | R | — | — | R | R | — | — | — |
@@ -218,8 +220,10 @@
 | 利用者の所属・役職・管理権限を設定する<br>[PUT `/api/workspace/memberships`](../apis/put-api-workspace-memberships.md) | R | — | — | — | R |
 | メタデータ項目の表示名と選択肢の公開範囲を設定する<br>[PUT `/api/workspace/metadata/{key}`](../apis/put-api-workspace-metadata-key.md) | — | — | — | — | R |
 | 商品の公開時に使う分類タグと代表語を設定する<br>[PUT `/api/workspace/product-tags`](../apis/put-api-workspace-product-tags.md) | — | — | — | — | R |
+| 一覧に表示中の組織の直接所属人数とリーダーを確認する<br>[GET `/api/workspace/unit-summaries`](../apis/get-api-workspace-unit-summaries.md) | R | — | — | — | R |
 | 未使用の部署・プロジェクトを削除する<br>[DELETE `/api/workspace/units/{key}`](../apis/delete-api-workspace-units-key.md) | — | — | — | — | R |
 | 部署・プロジェクトを登録または更新する<br>[PUT `/api/workspace/units/{key}`](../apis/put-api-workspace-units-key.md) | — | — | — | — | R |
+| 部署・プロジェクトの移管・廃止の影響を確定前に確認する<br>[GET `/api/workspace/units/{key}/lifecycle-preview`](../apis/get-api-workspace-units-key-lifecycle-preview.md) | R | — | — | — | R |
 | 部署・プロジェクトの利用を停止または再開する<br>[PUT `/api/workspace/units/{key}/state`](../apis/put-api-workspace-units-key-state.md) | — | — | — | — | R |
 | 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する<br>[POST `/api/workspace/units/{key}/transfer`](../apis/post-api-workspace-units-key-transfer.md) | — | — | — | — | R |
 | 部署・プロジェクトの所属者とAPI利用実績を取得する<br>[GET `/api/workspace/units/{key}/usage`](../apis/get-api-workspace-units-key-usage.md) | R | — | — | — | R |

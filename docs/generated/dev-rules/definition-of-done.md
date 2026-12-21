@@ -613,7 +613,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（295項目）
+### バックエンド（299項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -909,11 +909,15 @@
 | 再申請の同じ段階を別キーで開き、以前のリンクでは本人が確定した判断だけを表示する。 | プロジェクトの申請を再提出する。<br>個人の申請を再提出する。 | [test_shared_review_lifecycle](../../../packages/backend/tests/test_task_links.py#L33) |
 | 管理者だけが空の部署を子から削除でき、廃止した識別子は再作成できない。 | — | [test_unit_retirement](../../../packages/backend/tests/test_unit_lifecycle.py#L6) |
 | 提供・利用を既存プロジェクトへ移管し、公開状態・旧URLと新URLでの認証済み呼び出しを確認する。 | — | [test_project_transfer](../../../packages/backend/tests/test_unit_lifecycle.py#L26) |
+| 配下・解除済み・削除済みを除き、兼務は所属ごとに一度。リーダーは名簿の表示名だけ。 | — | [test_unit_summaries_uses_active_direct_memberships](../../../packages/backend/tests/test_unit_summaries.py#L24) |
+| 取得済みのページを重複排除して数え、途中で失敗した対象は部分件数を表示しない。 | — | [test_unit_summaries_requires_complete_external_directory](../../../packages/backend/tests/test_unit_summaries.py#L79) |
 | 任意属性は所属単位で閲覧でき、グループのリーダーや役職を業務権限に引き継がない。 | — | [test_metadata_groups_and_visibility](../../../packages/backend/tests/test_user_metadata.py#L6) |
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
+| 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
+| 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
 
-### フロントエンド（373項目）
+### フロントエンド（377項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1285,6 +1289,10 @@
 | 受信一覧は他人の担当を閲覧だけにし、混合段階では未割当と本人だけを選べる。 | — | [test_inbox_review_controls_match_current_assignee](../../../packages/frontend/tests/test_task_board.py#L614) |
 | 選択者の既知の部署とプロジェクトだけを表示し、見えない所属や他人の情報を混ぜない。 | — | [test_workspace_affiliation_shows_only_visible_rows](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L11) |
 | 所属や階層の取得がない場合も0件と断定せず、選択前の案内と区別する。 | — | [test_workspace_affiliation_empty_means_not_visible](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L50) |
+| 管理者の現在ページのみ取得し、未知を人数ゼロやリーダーなしと混同しない。 | — | [test_summary_counts_use_only_the_admin_current_page](../../../packages/frontend/tests/test_workspace_preview.py#L16) |
+| 同じページに戻っても、古い応答で現在の所属集計を置き換えない。 | — | [test_summary_rejects_an_older_request_for_the_same_page](../../../packages/frontend/tests/test_workspace_preview.py#L42) |
+| 移管先変更後の古い影響を表示せず、件数が不明な拒否理由は隠さない。 | — | [test_unavailable_lifecycle_preview_preserves_blocker_and_rejects_stale_result](../../../packages/frontend/tests/test_workspace_preview.py#L83) |
+| 内部記録に削除を妨げる人がいなくても、外部も含めた現在人数を0人と断定しない。 | — | [test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members](../../../packages/frontend/tests/test_workspace_preview.py#L139) |
 | 部署を10件ずつ表示し、次ページとプロジェクト一覧では該当する対象だけを開ける。 | — | [test_directory_pages_filter_before_paginating](../../../packages/frontend/tests/test_workspace_screens.py#L50) |
 | 直接所属の利用者をユーザー名・氏名・メールアドレス・担当ロールに分け、管理者にだけ操作列を表示する。 | — | [test_direct_members_have_aligned_table_columns](../../../packages/frontend/tests/test_workspace_screens.py#L68) |
 | 権限と種類が一致する対象だけの利用統計を取得し、管理者専用の編集フォームを分離する。 | — | [test_scoped_monitor_and_edit_routes](../../../packages/frontend/tests/test_workspace_screens.py#L123) |
@@ -1337,7 +1345,7 @@
 | 全版で往復し、移行022では新表が空の場合の取消でも既存行を保つ。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L216) |
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L253) |
 
-### ブラウザーE2E（219項目）
+### ブラウザーE2E（221項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1560,6 +1568,8 @@
 | 編集取消は一覧のページと行に戻り、所属追加で対象者の見える兼務と部署階層だけを出す。 | 390px明色の組織編集と所属追加。<br>390px暗色の組織編集と所属追加。<br>1440px明色の組織編集と所属追加。<br>1440px暗色の組織編集と所属追加。 | [test_workspace_directory_context](../../../tests/e2e/browser/test_workspace_directory_context.py#L144) |
 | 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L152) |
 | 担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。 | 狭幅の明色で担当範囲を切り替える。<br>狭幅の暗色で担当範囲を切り替える。<br>通常幅の明色で担当範囲を切り替える。<br>通常幅の暗色で担当範囲を切り替える。 | [test_department_leader_switches_monitoring_scope](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L272) |
+| 合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。 | — | [test_workspace_lifecycle_previews](../../../tests/e2e/browser/test_workspace_preflight.py#L18) |
+| 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L47) |
 
 ### 開発ツール（337項目）
 
@@ -1675,17 +1685,17 @@
 | 全APIの入出力を出力し、再生成時に不要な文書を取り除く | — | [test_all_routes_inputs_outputs_and_cleanup](../../../packages/tools/tests/test_design.py#L14) |
 | 各ルートと画面を一度だけ掲載し、各アクションのCedar条件がOpenAPIの定義と一致する。 | — | [test_cedar_permissions_match_openapi_and_routes](../../../packages/tools/tests/test_design.py#L61) |
 | 全画面と全APIを掲載し、画面固有の取得・送信・未特定の通信を両方向から確認できる。 | — | [test_screen_api_usage_in_both_directions](../../../packages/tools/tests/test_design.py#L124) |
-| 各テーブルの定義から同じ物理名のQuint仕様を開ける。 | — | [test_database_definitions_link_each_table_model](../../../packages/tools/tests/test_design.py#L179) |
-| CRUD表の全APIを個別設計書の根拠と照合できる | — | [test_crud_matrices_cover_all_routes_and_match_per_api_evidence](../../../packages/tools/tests/test_design.py#L190) |
-| ORMの操作と条件付きAWS書き込みを設計解析で追跡できる | — | [test_sqlalchemy_and_conditional_aws_writes](../../../packages/tools/tests/test_design.py#L227) |
-| 相対インポートと再帰をたどり、動的SQLを識別できる | — | [test_sql_sources_relative_import_recursion_and_dynamic_sql](../../../packages/tools/tests/test_design.py#L249) |
-| UTF-8の正常な文書を許可し、異常な符号化や改行を検出する | — | [test_text_policy](../../../packages/tools/tests/test_design.py#L269) |
-| OpenAPIの通信上の項目名を保ち、用途に応じた和名を表示する | — | [test_openapi_preserves_wire_names_and_labels_them_in_context](../../../packages/tools/tests/test_design.py#L276) |
-| 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L302) |
-| 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L327) |
-| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L352) |
-| 通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。 | — | [test_route_proofs_distinguish_fallbacks_from_explicit_contracts](../../../packages/tools/tests/test_design.py#L364) |
-| 複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。 | — | [test_security_and_schema_docs_preserve_alternatives](../../../packages/tools/tests/test_design.py#L411) |
+| 各テーブルの定義から同じ物理名のQuint仕様を開ける。 | — | [test_database_definitions_link_each_table_model](../../../packages/tools/tests/test_design.py#L190) |
+| CRUD表の全APIを個別設計書の根拠と照合できる | — | [test_crud_matrices_cover_all_routes_and_match_per_api_evidence](../../../packages/tools/tests/test_design.py#L201) |
+| ORMの操作と条件付きAWS書き込みを設計解析で追跡できる | — | [test_sqlalchemy_and_conditional_aws_writes](../../../packages/tools/tests/test_design.py#L238) |
+| 相対インポートと再帰をたどり、動的SQLを識別できる | — | [test_sql_sources_relative_import_recursion_and_dynamic_sql](../../../packages/tools/tests/test_design.py#L260) |
+| UTF-8の正常な文書を許可し、異常な符号化や改行を検出する | — | [test_text_policy](../../../packages/tools/tests/test_design.py#L280) |
+| OpenAPIの通信上の項目名を保ち、用途に応じた和名を表示する | — | [test_openapi_preserves_wire_names_and_labels_them_in_context](../../../packages/tools/tests/test_design.py#L287) |
+| 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L313) |
+| 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L338) |
+| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L376) |
+| 通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。 | — | [test_route_proofs_distinguish_fallbacks_from_explicit_contracts](../../../packages/tools/tests/test_design.py#L388) |
+| 複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。 | — | [test_security_and_schema_docs_preserve_alternatives](../../../packages/tools/tests/test_design.py#L435) |
 | 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | 同じ検査の正常な2例を合格2件として記録する。<br>1例がスキップされた検査は未実行の理由を記録して不合格とする。<br>準備中のエラーを通常のアサーション失敗と区別する。<br>1例でも期待と異なれば、最初の理由を記録して不合格とする。<br>別の検査が成功しても、登録した検査が見つからなければ不合格とする。<br>適用対象が0件の検査を実例の合格と区別して記録する。 | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L63) |
 | 開発要件の欠番、分類・対象・理由や数値の根拠の欠落、索引や参照の破損を拒否する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L104) |
 | アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。 | — | [test_architecture_checks_have_development_rules](../../../packages/tools/tests/test_dev_rules.py#L266) |
@@ -1889,8 +1899,8 @@
 | 全登録ルートの権限、親画面、認証手順、ガイド手順を掲載し、再生成すると同じ仕様書になる。 | — | [test_screen_specs_cover_registered_routes_and_guide_steps](../../../packages/tools/tests/test_screen_specs.py#L9) |
 | 検索入力と検索結果、並列取得した本人情報と所属の対応を、それぞれの描画部品まで照合する。 | — | [test_screen_state_sources_and_components](../../../packages/tools/tests/test_screen_specs.py#L31) |
 | 部署・プロジェクトの各画面で許可される操作と手動送信の条件を実装から区別する。 | — | [test_workspace_actions_and_manual_destinations](../../../packages/tools/tests/test_screen_usage.py#L12) |
-| 共有部品が登録したハンドラーだけに呼び出し元の引数とクロージャーを引き継ぐ。 | — | [test_only_registered_callback_keeps_captured_arguments](../../../packages/tools/tests/test_screen_usage.py#L64) |
-| 同一オリジンとの前方一致が正常復帰の必要条件である場合だけ経路を限定する。 | — | [test_manual_prefix_requires_unconditional_rejection](../../../packages/tools/tests/test_screen_usage.py#L83) |
+| 共有部品が登録したハンドラーだけに呼び出し元の引数とクロージャーを引き継ぐ。 | — | [test_only_registered_callback_keeps_captured_arguments](../../../packages/tools/tests/test_screen_usage.py#L70) |
+| 同一オリジンとの前方一致が正常復帰の必要条件である場合だけ経路を限定する。 | — | [test_manual_prefix_requires_unconditional_rejection](../../../packages/tools/tests/test_screen_usage.py#L89) |
 | テーマ生成はCSSの文字列とコメントを除外し、入れ子の変数と代替値を取得する。 | — | [test_stylesheet_uses_only_variable_references](../../../packages/tools/tests/test_stylesheet.py#L6) |
 | メール補完はドライランで保存せず、確認したsubだけのメールを更新し氏名を保持する。 | — | [test_sync_uses_verified_subject_and_preserves_names](../../../packages/tools/tests/test_sync_member_emails.py#L19) |
 | 境界値を許容し、片方だけが基準未満なら表示上の丸めで合格にしない。 | — | [test_coverage_compares_exact_line_and_branch_counts](../../../packages/tools/tests/test_unit_coverage.py#L6) |

@@ -108,8 +108,10 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | PUT `/api/workspace/memberships` | 利用者の所属・役職・管理権限を設定する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/workspace/metadata/{key}` | メタデータ項目の表示名と選択肢の公開範囲を設定する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/workspace/product-tags` | 商品の公開時に使う分類タグと代表語を設定する | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/workspace/unit-summaries` | 一覧に表示中の組織の直接所属人数とリーダーを確認する | 本番 | [`http.access`](#event-http-access) | — |
 | DELETE `/api/workspace/units/{key}` | 未使用の部署・プロジェクトを削除する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/workspace/units/{key}` | 部署・プロジェクトを登録または更新する | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/workspace/units/{key}/lifecycle-preview` | 部署・プロジェクトの移管・廃止の影響を確定前に確認する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/workspace/units/{key}/state` | 部署・プロジェクトの利用を停止または再開する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/workspace/units/{key}/transfer` | 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/workspace/units/{key}/usage` | 部署・プロジェクトの所属者とAPI利用実績を取得する | 本番 | [`http.access`](#event-http-access) | — |

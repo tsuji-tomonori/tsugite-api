@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 87操作と画面 56件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 89操作と画面 56件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -45,6 +45,8 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 | `DELETE /api/workspace/units/{key}` | [未使用の部署・プロジェクトを削除する](delete-api-workspace-units-key.md) |
 | `GET /api/members` | [ポータルの利用者を一覧する](get-api-members.md) |
 | `GET /api/members/{subject}/profile` | [管理者が指定した利用者のプロフィールを取得する](get-api-members-subject-profile.md) |
+| `GET /api/workspace/unit-summaries` | [一覧に表示中の組織の直接所属人数とリーダーを確認する](get-api-workspace-unit-summaries.md) |
+| `GET /api/workspace/units/{key}/lifecycle-preview` | [部署・プロジェクトの移管・廃止の影響を確定前に確認する](get-api-workspace-units-key-lifecycle-preview.md) |
 | `PATCH /api/members/{subject}/profile` | [管理者が指定した利用者の氏名と表示名を更新する](patch-api-members-subject-profile.md) |
 | `POST /api/members` | [ポータルに利用者を招待する](post-api-members.md) |
 | `POST /api/workspace/units/{key}/transfer` | [関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する](post-api-workspace-units-key-transfer.md) |

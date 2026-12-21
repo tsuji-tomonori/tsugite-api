@@ -17,8 +17,11 @@ def test_workspace_actions_and_manual_destinations():
     unit = "/api/workspace/units/{key}"
     save = (unit, "PUT")
     usage = (unit + "/usage", "GET")
+    summaries = ("/api/workspace/unit-summaries", "GET")
+    preview = (unit + "/lifecycle-preview", "GET")
     for root in ("departments", "projects"):
-        assert calls[root] == {load}
+        assert calls[root] == {load, summaries}
+        assert roles[root, summaries] == {ADMIN}
         for page in (root + "/create", root + "/edit/"):
             assert calls[page] == {load, save}
             assert roles[page, save] == {ADMIN}
@@ -28,15 +31,18 @@ def test_workspace_actions_and_manual_destinations():
         member = root + "/member/"
         assert calls[member] == {load, ("/api/members", "GET"), ("/api/workspace/memberships", "PUT")}
         detail = root + "/"
+        assert roles[detail, summaries] == {ADMIN}  # 同じ接頭辞のページ送り
         for op in (
+            preview,
             (unit, "DELETE"),
             (unit + "/transfer", "POST"),
             ("/api/workspace/memberships", "DELETE"),
         ):
             assert roles[detail, op] == {ADMIN}
         assert roles[detail, (unit + "/state", "PUT")] == {ADMIN, LEAD}
-    assert usage not in calls["attributes/"]
-    assert calls["workspace"] == {load}
+    assert not {usage, summaries, preview} & calls["attributes/"]
+    assert calls["workspace"] == {load, summaries}
+    assert roles["workspace", summaries] == {ADMIN}
     assert ("/api/requests", "GET") in calls["catalog"] - calls["inventory"]
     assert ("/api/credentials", "POST") in calls["console"] & calls["api/"]
     assert ("/api/task-assignment", "PUT") in calls["tasks"] & calls["tasks/"]

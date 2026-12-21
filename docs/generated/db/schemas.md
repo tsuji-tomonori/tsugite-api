@@ -3783,6 +3783,179 @@
 
 </details>
 
+<a id="lifecycleimpacts"></a>
+
+## 移管・廃止の対象になる記録の種類ごとの件数（LifecycleImpacts）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移管対象の所属記録、または既存の廃止判定が参照する内部記録上の有効な直接所属者 | memberships | 必須 | 整数 |
+| 直下の部署・プロジェクト | child_units | 必須 | 整数 |
+| 提供元または公開・審査設定が変わるAPI商品 | products | 必須 | 整数 |
+| 移管元を参照する承認経路の設定 | review_routes | 必須 | 整数 |
+| 移管元の利用申請または移管元を参照する承認待ち申請 | pending_requests | 必須 | 整数 |
+| 移管元の承認済み利用権の記録 | approved_grants | 必須 | 整数 |
+| 移管元で未失効として登録された認証情報 | credentials | 必須 | 整数 |
+| 接続先として設定されたプロジェクトの有無（0または1） | connection_settings | 必須 | 整数 |
+| 有効な監視設定 | monitoring_rules | 必須 | 整数 |
+| 組織のトークン上限設定 | credential_limits | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "approved_grants": {
+      "title": "移管元の承認済み利用権の記録",
+      "type": "integer"
+    },
+    "child_units": {
+      "title": "直下の部署・プロジェクト",
+      "type": "integer"
+    },
+    "connection_settings": {
+      "title": "接続先として設定されたプロジェクトの有無（0または1）",
+      "type": "integer"
+    },
+    "credential_limits": {
+      "title": "組織のトークン上限設定",
+      "type": "integer"
+    },
+    "credentials": {
+      "title": "移管元で未失効として登録された認証情報",
+      "type": "integer"
+    },
+    "memberships": {
+      "title": "移管対象の所属記録、または既存の廃止判定が参照する内部記録上の有効な直接所属者",
+      "type": "integer"
+    },
+    "monitoring_rules": {
+      "title": "有効な監視設定",
+      "type": "integer"
+    },
+    "pending_requests": {
+      "title": "移管元の利用申請または移管元を参照する承認待ち申請",
+      "type": "integer"
+    },
+    "products": {
+      "title": "提供元または公開・審査設定が変わるAPI商品",
+      "type": "integer"
+    },
+    "review_routes": {
+      "title": "移管元を参照する承認経路の設定",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "memberships",
+    "child_units",
+    "products",
+    "review_routes",
+    "pending_requests",
+    "approved_grants",
+    "credentials",
+    "connection_settings",
+    "monitoring_rules",
+    "credential_limits"
+  ],
+  "title": "移管・廃止の対象になる記録の種類ごとの件数",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="lifecyclepreview"></a>
+
+## 組織の移管・廃止の読み取り専用プレビュー（LifecyclePreview）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移管元または廃止対象の識別子 | source | 必須 | 文字列 |
+| 移管先の識別子。廃止の確認では未指定 | destination | 必須 | 文字列 または 空値 |
+| 対象に直接所属する現在の人数。確認できない場合はnull | source_member_count | 必須 | 整数 または 空値 |
+| 移管先に直接所属する現在の人数。対象外または確認できない場合はnull | destination_member_count | 必須 | 整数 または 空値 |
+| 影響範囲の集計。無効な移管先では集計しない | impacts | 必須 | [移管・廃止の対象になる記録の種類ごとの件数（LifecycleImpacts）](#lifecycleimpacts) または 空値 |
+| 確定前の確認で見つかった阻害理由 | blockers | 必須 | 配列 / 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "確定前の確認で見つかった阻害理由",
+      "type": "array"
+    },
+    "destination": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "移管先の識別子。廃止の確認では未指定"
+    },
+    "destination_member_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "移管先に直接所属する現在の人数。対象外または確認できない場合はnull"
+    },
+    "impacts": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LifecycleImpacts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "影響範囲の集計。無効な移管先では集計しない"
+    },
+    "source": {
+      "title": "移管元または廃止対象の識別子",
+      "type": "string"
+    },
+    "source_member_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "対象に直接所属する現在の人数。確認できない場合はnull"
+    }
+  },
+  "required": [
+    "source",
+    "destination",
+    "source_member_count",
+    "destination_member_count",
+    "impacts",
+    "blockers"
+  ],
+  "title": "組織の移管・廃止の読み取り専用プレビュー",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="lifetime"></a>
 
 ## 有効期間上限の設定値（Lifetime）
@@ -7631,6 +7804,94 @@
     "minutes"
   ],
   "title": "組織ごとのトークン有効期間上限",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="unitsummaries"></a>
+
+## 一覧ページで選んだ組織の所属集計（UnitSummaries）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 表示中の組織の所属集計 | units | 必須 | 配列 / [確認対象の組織ごとの直接所属とリーダー（UnitSummary）](#unitsummary) |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "units": {
+      "items": {
+        "$ref": "#/components/schemas/UnitSummary"
+      },
+      "title": "表示中の組織の所属集計",
+      "type": "array"
+    }
+  },
+  "required": [
+    "units"
+  ],
+  "title": "一覧ページで選んだ組織の所属集計",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="unitsummary"></a>
+
+## 確認対象の組織ごとの直接所属とリーダー（UnitSummary）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 部署・プロジェクトの識別子 | unit_id | 必須 | 文字列 |
+| 有効な直接所属の人数。不明な場合はnull | member_count | 必須 | 整数 または 空値 |
+| リーダーの表示名。不明な場合はnull | leaders | 必須 | 配列 / 文字列 または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "leaders": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "リーダーの表示名。不明な場合はnull"
+    },
+    "member_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "有効な直接所属の人数。不明な場合はnull"
+    },
+    "unit_id": {
+      "title": "部署・プロジェクトの識別子",
+      "type": "string"
+    }
+  },
+  "required": [
+    "unit_id",
+    "member_count",
+    "leaders"
+  ],
+  "title": "確認対象の組織ごとの直接所属とリーダー",
   "type": "object"
 }
 ```

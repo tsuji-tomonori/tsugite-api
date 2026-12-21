@@ -11,11 +11,12 @@ from apis import organization as organization_api
 from js import window
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import action, ctx, value
+from runtime.portal_ui import action, ctx, route, value, viewer
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.pagination import pagination
+from components.workspace_lifecycle import LifecyclePreview
 
 PAGE_SIZE = 10
 
@@ -66,6 +67,29 @@ def directory_rows(
     )
 
 
+def directory_slice(rows: list[dict[str, Any]], number: int) -> tuple[int, int, list[dict[str, Any]]]:
+    """描画と人数取得が同じページの組織だけを使うようにする。"""
+    pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
+    number = max(1, min(pages, number))
+    start = (number - 1) * PAGE_SIZE
+    return number, pages, rows[start : start + PAGE_SIZE]
+
+
+def summary_cells(row: dict[str, Any]) -> None:
+    """未確認と、確認できた0人やリーダーなしを分ける。"""
+    count, leaders = row.get("member_count"), row.get("leaders")
+    t.td(f"{count}人" if type(count) is int and count >= 0 else "未確認")
+    with t.td():
+        if not isinstance(leaders, list) or not all(isinstance(name, str) and name for name in leaders):
+            t.span("未確認")
+        elif not leaders:
+            t.span("なし")
+        else:
+            with t.ul(classes="workspace-leaders"):
+                for name in leaders:
+                    t.li(name)
+
+
 def list_view(
     root: str,
     label: str,
@@ -84,8 +108,7 @@ def list_view(
         ctx.setdefault("directory_descending", {})[root] = not descending
         await go(root)
 
-    pages = max(1, (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE)
-    number = max(1, min(pages, number))
+    number, pages, displayed = directory_slice(rows, number)
     start = (number - 1) * PAGE_SIZE
     own = set(data["my_units"])
     description = {
@@ -101,13 +124,26 @@ def list_view(
     if not rows:
         t.p(label + "は登録されていません。")
         return
-    columns = (
+    columns: tuple[str, ...] = (
         ("名称", "識別子", "上位の値", "自分の所属")
         if custom
         else ("名称", "識別子", "親部署", "利用状態", "自分の所属")
     )
+    snapshot: tuple[str, str | None, tuple[str, ...], dict[str, Any]] | tuple[()] = ctx.get(
+        "workspace_summaries", ()
+    )
+    show_summary = not custom and data["admin"] and (ctx.get("me") or {}).get("admin") is True
+    summaries = (
+        snapshot[3]
+        if show_summary
+        and snapshot
+        and snapshot[:3] == (route(), viewer(), tuple(row["id"] for row in displayed))
+        else {}
+    )
+    if show_summary:
+        columns += ("人数", "リーダー")
     with result_table(label + "一覧", columns, sort_first=(descending, action(change_order))):
-        for row in rows[start : start + PAGE_SIZE]:
+        for row in displayed:
             with t.tr():
                 with t.th(scope="row"):
                     if root == "departments" and row.get("parent") in by_id:
@@ -118,6 +154,8 @@ def list_view(
                 if not custom:
                     t.td(unit_state(row, by_id))
                 t.td("所属" if row["id"] in own else "—")
+                if show_summary:
+                    summary_cells(summaries.get(row["id"], {}))
     pagination(
         label + "一覧のページ",
         number,
@@ -228,14 +266,27 @@ def retirement_form(
             await go(url(root, "detail", destination))
             ctx["message"] = label + "を移管しました"
 
-    with t.details(classes="box"):
+    preview = (
+        None
+        if (ctx.get("me") or {}).get("admin") is not True or route().startswith("attributes/")
+        else LifecyclePreview(key, paths, candidates)
+    )
+    with t.details(classes="box", **({"open": True} if preview and preview.expanded else {})):
         t.summary("移管・削除")
         if root.startswith("attributes/"):
             t.p("同じ項目の別の値に、所属者と下位の値を移管します。")
         else:
             t.p("移管すると、所属者・配下の組織・API商品・利用権・認証情報を移管先に引き継ぎます。")
             t.p("移管先の所属者にも共有の利用権が適用されます。監査履歴には当時の識別子が残ります。")
-        field("移管先", "unit-destination", options=[("", "選択してください"), *candidates])
+        field(
+            "移管先",
+            "unit-destination",
+            options=[("", "選択してください"), *candidates],
+            text=preview.destination if preview else "",
+            on_change=preview.change if preview else None,
+        )
+        if preview:
+            preview.controls()
         btn(label + "を移管", transfer, intent="danger")
         t.p("所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。")
         btn(label + "を削除", remove, intent="danger")

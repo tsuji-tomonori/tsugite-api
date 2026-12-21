@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from apis import client
 from apis import organization as organization_api
 from components import workspace_views as directory
 from js import window
 from routing.portal_navigation import load
-from routing.workspace_path import split_location
-from runtime.portal_ui import ctx, route
+from routing.workspace_path import directory_page, split_location
+from runtime.portal_ui import ctx, route, viewer
 
 from actions.stop_reason import entered_stop_reason
 
@@ -41,20 +42,64 @@ def attribute_menu(user: dict[str, Any]) -> list[tuple[str, str]]:
 
 async def load_workspace(page: str) -> None:
     """閲覧できる組織情報と集計を読み込む。"""
-    for key in ("workspace", "workspace_usage", "member_form"):
+    request, subject = object(), viewer()
+    ctx["workspace_request"] = request
+
+    def current() -> bool:
+        return page == route() and viewer() == subject and ctx.get("workspace_request") is request
+
+    for key in (
+        "workspace",
+        "workspace_usage",
+        "workspace_summaries",
+        "workspace_lifecycle",
+        "member_form",
+    ):
         ctx.pop(key, None)
     data = await organization_api.workspace()
-    if page != route():
+    if not current():
         return
     ctx["workspace"] = data
     root, parts = location()
+    if (
+        root in KINDS
+        and data["admin"]
+        and (ctx.get("me") or {}).get("admin") is True
+        and (not parts or (parts[0] == "page" and directory_page(parts) is not None))
+    ):
+        by_id = {unit["id"]: unit for unit in data["units"]}
+        rows = directory.directory_rows(root, KINDS[root][0], by_id, directory.unit_paths(by_id))
+        _, _, displayed = directory.directory_slice(rows, directory_page(parts) or 1)
+        keys = [unit["id"] for unit in displayed]
+        if not keys:
+            return
+        try:
+            response = await organization_api.unit_summaries(keys)
+        except client.ResponseError as exc:
+            if current() and exc.status == 401:
+                raise
+            return
+        if (
+            current()
+            and (ctx.get("me") or {}).get("admin") is True
+            and isinstance(response, dict)
+            and isinstance(response.get("units"), list)
+        ):
+            matches = {
+                row["unit_id"]: row
+                for row in response["units"]
+                if isinstance(row, dict)
+                and isinstance(row.get("unit_id"), str)
+                and row["unit_id"] in keys
+            }
+            ctx["workspace_summaries"] = (page, subject, tuple(keys), matches)
     if root in KINDS and len(parts) == 2 and parts[0] == "monitor":
         unit = next(
             (u for u in data["units"] if u["id"] == parts[1] and u["kind"] == KINDS[root][0]), None
         )
         if unit and (data["admin"] or unit["id"] in data["leads"]):
             usage = await organization_api.unit_usage(directory.endpoint(unit))
-            if page == route():
+            if current():
                 ctx["workspace_usage"] = usage
 
 

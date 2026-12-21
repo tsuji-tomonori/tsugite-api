@@ -6,7 +6,7 @@ DELETE `/api/workspace/units/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `delete_unit_api_workspace_units__key__delete` · [delete_unit:216](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L216)
+共通 · `delete_unit_api_workspace_units__key__delete` · [delete_unit:261](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L261)
 
 ## 入力
 
@@ -78,27 +78,27 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [migrate_references:117](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L117) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [pending_steps:104](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L104) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [migrate_references:149](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L149) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [pending_steps:120](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L120) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [migrate_references:124](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L124) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [migrate_references:130](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L130) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [asset_references:81](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L81) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [migrate_references:156](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L156) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [migrate_references:162](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L162) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [asset_references:97](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L97) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [asset_references:100](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L100) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [asset_references:116](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L116) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [migrate_references:134](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L134) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [migrate_references:166](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L166) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_tree:168](../../../packages/backend/src/app/apis/organization/directory.py#L168) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [retire:197](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L197) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [asset_references:76](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L76) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retire:194](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L194) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [retire:242](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L242) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [asset_references:92](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L92) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retire:239](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L239) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_tree:169](../../../packages/backend/src/app/apis/organization/directory.py#L169) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [asset_references:80](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L80) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [retire:198](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L198) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [asset_references:96](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L96) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [retire:243](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L243) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -115,14 +115,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.organization.directory.roster`
 - `app.apis.organization.directory.save_tree`
 - `app.apis.organization.members.projects`
+- `app.apis.organization.unit_lifecycle.active_source_members`
 - `app.apis.organization.unit_lifecycle.asset_references`
+- `app.apis.organization.unit_lifecycle.configured_connection`
 - `app.apis.organization.unit_lifecycle.conflict`
 - `app.apis.organization.unit_lifecycle.delete_unit`
+- `app.apis.organization.unit_lifecycle.destination_problem`
 - `app.apis.organization.unit_lifecycle.migrate_references`
+- `app.apis.organization.unit_lifecycle.missing_destination`
+- `app.apis.organization.unit_lifecycle.movable_grant`
 - `app.apis.organization.unit_lifecycle.move_review_route`
 - `app.apis.organization.unit_lifecycle.pending_steps`
 - `app.apis.organization.unit_lifecycle.require_destination`
 - `app.apis.organization.unit_lifecycle.retire`
+- `app.apis.organization.unit_lifecycle.review_references`
 - `app.authorization.boundary.portal_access`
 - `app.authorization.boundary.required_action`
 - `app.authorization.boundary.submitted_scope`

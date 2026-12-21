@@ -16,6 +16,7 @@ from . import (
     profiles,
     stop_reasons,
     unit_lifecycle,
+    unit_summaries,
 )
 
 router = APIRouter()
@@ -32,3 +33,4 @@ router.include_router(metrics.router)
 router.include_router(profiles.router)
 router.include_router(stop_reasons.router)
 router.include_router(unit_lifecycle.router)
+router.include_router(unit_summaries.router)
