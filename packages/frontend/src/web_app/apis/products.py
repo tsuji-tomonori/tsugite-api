@@ -43,9 +43,13 @@ async def save_policy(asset_id: str, revision: int, data: dict[str, Any]) -> Non
     await client.api("/apis/" + asset_id + "/policy?revision=" + str(revision), "PUT", data)
 
 
-async def suspend(asset_id: str, suspended: bool) -> None:
-    """商品の利用停止状態を保存する。"""
-    await client.api("/apis/" + asset_id + "/suspension?suspended=" + str(suspended).lower(), "PUT")
+async def suspend(asset_id: str, suspended: bool, reason: str | None = None) -> None:
+    """商品の利用停止状態を保存し、一時停止の場合だけ理由を送る。"""
+    path = "/apis/" + asset_id + "/suspension?suspended=" + str(suspended).lower()
+    if suspended and reason:
+        await client.api(path, "PUT", {"stop_reason": reason})
+    else:
+        await client.api(path, "PUT")
 
 
 async def delete_asset(asset_id: str, revision: int) -> None:

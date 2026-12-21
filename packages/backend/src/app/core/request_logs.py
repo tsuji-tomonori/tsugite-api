@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from typing import Any
 from uuid import uuid4
 
 from app.core.auth import identify
@@ -16,6 +17,30 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.routing import Match
 from tsugite_logging import parameters, resource_id
+
+
+def stop_write(request: Request) -> bool:
+    """停止理由が入力される、既存の二つの更新経路を識別する。"""
+    return request.method == "PUT" and getattr(request.scope.get("route"), "name", "") in {
+        "set_suspension",
+        "change_state",
+    }
+
+
+def record_error(request: Request, exc: Exception, *, cause: bool = False, **fields: Any) -> None:
+    """停止の診断には例外の本文・原因・DBパラメーターを含めず、分類だけ残す。"""
+    if stop_write(request):
+        safe = {"reason": type(exc).__name__}
+        request.state.stop_diagnostics = {
+            **safe,
+            **({"failed": fields["failed"]} if "failed" in fields else {}),
+        }
+        return
+    request.state.diagnostics = {
+        **getattr(request.state, "diagnostics", {}),
+        **fields,
+        "exception": (exc.__cause__ or exc) if cause else exc,
+    }
 
 
 def install_request_logs(app):
@@ -34,7 +59,9 @@ def install_request_logs(app):
             else:
                 result = await call_next(request)
         except Exception as exc:
-            fields.update(reason=type(exc).__name__, failed=True, exception=exc)
+            fields.update(reason=type(exc).__name__, failed=True)
+            if not stop_write(request):
+                fields["exception"] = exc
             result = JSONResponse(
                 {"error_code": "INTERNAL_ERROR", "detail": "サーバーでエラーが発生しました"}, 500
             )
@@ -58,7 +85,8 @@ def install_request_logs(app):
                 ("/api/apis/{key}", "/api/invoke/{key}", "/api/requests/{key}")
             ):
                 fields["asset_id"] = resource_id(params.get("key"))
-            fields.update(getattr(request.state, "diagnostics", {}))
+            diagnostics = "stop_diagnostics" if stop_write(request) else "diagnostics"
+            fields.update(getattr(request.state, diagnostics, {}))
             actor_id = getattr(request.state, "actor_id", None)
             trace_id = getattr(request.state, "trace_id", None)
             if (
@@ -101,46 +129,46 @@ def install_request_logs(app):
 
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):
-        request.state.diagnostics = {
-            **getattr(request.state, "diagnostics", {}),
-            "exception": exc.__cause__ or exc,
-        }
+        record_error(request, exc, cause=True)
         return await http_exception_handler(request, exc)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
-        request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "exception": exc}
+        record_error(request, exc)
+        if stop_write(request):
+            # 将来の入力検証の自由記述も、理由本文と一緒に返さない。
+            known = {"body", "path", "query", "key", "suspended", "stopped", "stop_reason"}
+            details = [
+                {
+                    "type": error["type"],
+                    "loc": [part for part in error["loc"] if part in known],
+                    "msg": "停止設定の入力内容を確認してください",
+                }
+                for error in exc.errors()
+            ]
+            return JSONResponse({"detail": details}, 422)
         return await request_validation_exception_handler(request, exc)
 
     @app.exception_handler(OperationalRepair)
     async def repair(request, exc):
-        request.state.diagnostics = {
-            **getattr(request.state, "diagnostics", {}),
-            **exc.fields,
-            "exception": exc,
-        }
+        record_error(request, exc, **exc.fields)
         return JSONResponse({"detail": exc.detail}, exc.status_code)
 
     @app.exception_handler(StaleDataError)
     @app.exception_handler(IntegrityError)
     async def conflict(request, exc):
         code = getattr(getattr(exc, "orig", None), "sqlstate", None)
-        request.state.diagnostics = {
-            **getattr(request.state, "diagnostics", {}),
-            "exception": exc,
-            "reason": type(exc).__name__,
-            "failed": isinstance(exc, IntegrityError) and code not in (None, "23505"),
-        }
+        record_error(
+            request,
+            exc,
+            reason=type(exc).__name__,
+            failed=isinstance(exc, IntegrityError) and code not in (None, "23505"),
+        )
         return JSONResponse({"detail": "同時に更新されました。状態を再確認してください"}, 409)
 
     @app.exception_handler(OperationalError)
     async def db_error(request, exc):
         code = getattr(exc.orig, "sqlstate", "")
-        request.state.diagnostics = {
-            **getattr(request.state, "diagnostics", {}),
-            "reason": "database_" + (code or "unavailable"),
-            "failed": True,
-        }
+        record_error(request, exc, reason="database_" + (code or "unavailable"), failed=True)
         status = 409 if code in {"40001", "OC000", "OC001"} else 503
-        request.state.diagnostics["exception"] = exc
         return JSONResponse({"detail": "状態を再確認してから再実行してください"}, status)

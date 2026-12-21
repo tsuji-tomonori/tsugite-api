@@ -41,7 +41,7 @@ module portalaccess {
         "PUT /api/apis/{key}/version-retirement/{environment}",
         "PUT /api/apis/{key}/publication"
       ), screens: Set()},
-    "audit" -> {apis: Set(), screens: Set("audit-logs", "audit-logs/")},
+    "audit" -> {apis: Set("GET /api/audit/stop-reason"), screens: Set("audit-logs", "audit-logs/")},
     "interest" -> {apis: Set("GET /api/catalog-interest"), screens: Set("catalog-interest")},
     "manage_grants" -> {apis: Set(), screens: Set("managed-grants")},
     "member" -> {apis: Set(

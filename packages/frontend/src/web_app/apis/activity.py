@@ -53,6 +53,12 @@ async def audit(params: dict[str, Any]) -> list[dict[str, Any]]:
     return await client.request_rows("/audit?" + urlencode(params))
 
 
+async def stop_reason(kind: str, key: str, request_id: str) -> dict[str, Any]:
+    """通常の監査明細とは別に許可された対象の停止理由だけを取得する。"""
+    params = urlencode({"kind": kind, "key": key, "request_id": request_id})
+    return await client.request_object("/audit/stop-reason?" + params)
+
+
 async def metrics(params: dict[str, Any]) -> dict[str, Any]:
     """指定期間のメトリクスを取得する。"""
     return await client.request_object("/metrics?" + urlencode(params))

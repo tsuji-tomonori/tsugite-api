@@ -1529,6 +1529,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：停止理由の受入条件2件を対象件数に含め、全条件との照合を維持する。
+
 - 2026-12-20 AC-07 規則変更なし：利用上限の確定時刻・履歴を区別する REQ-043 AC-03 の結合・画面検証を追加し、98要件・277受入条件を照合する。
 
 - 2026-12-20 AC-07 規則変更なし：有効な利用権を表示する REQ-028 AC-06 の結合・画面試験を追跡表に照合し、98要件・276受入条件を確認する。
@@ -2277,6 +2279,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：停止理由の形式領域を追加し、有限モデル・再生・実装観測の全件照合を維持する。
+
 - 2026-12-20 AC-01 規則変更なし：REQ-043 AC-03 の画面と既存の履歴詳細を結ぶ実装検証を加え、全277受入条件（有限91、実装186）を照合する。
 
 - 2026-12-20 AC-01 規則変更なし：REQ-028 AC-06 の読み取り表示を新たな実装適合性として追跡し、全276条件の有限モデル91条件・実装適合性185条件を照合する。
@@ -2702,14 +2706,47 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""新しい確認画面では、担当リーダーが対象部署・プロジェクトの停止を確定するときに、空白を除き1〜500文字の停止理由を入力する。停止していない状態から停止に変わるときにだけ、その操作と同じトランザクションで専用の記録を残す。理由なしの既存クライアントは引き続き使え、その理由は未記録とし、過去分も補わない。取消・処理失敗・再開・同じ状態の指定では新たな停止理由を残さない。理由を表示するのは、対象と停止イベントの識別子が専用記録と一致するときだけとする。直近の停止イベントに理由がなければ以前の理由を表示しない。理由を取得できるのは管理者・監査担当と現在その対象を管理するリーダーに限る。通常の監査、通知、通常ログとエクスポートには理由を出さない。従来の停止と再開の権限・効果は変えない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("stopreasons.stopReasonTest",),
+                        r"""停止への遷移だけが専用記録を増やし、現在の役割と担当に応じて専用読取に限り理由を返すことを照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_limited_stop_reason",
+                            "test_stop_reasons_follow_confirmed_transitions",
+                            "test_stop_reason_is_never_in_standard_records",
+                            "test_stop_reason_legacy_events_do_not_reuse_older_text",
+                            "test_workspace_use_state",
+                        ),
+                        r"""停止確認の取消、理由の保存と未記録、対象別の限定取得および通常の記録への非露出を確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `org-before-stop-プロジェクト.png` / `org-before-stop-部署.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
-- 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`""",
+- 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`
+- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_limited_stop_reason` / `department-stop-reason.png`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_is_never_in_standard_records`
+- 受入テスト `packages/backend/tests/test_quint_stop_reasons.py::test_stop_reason_history`
+- 受入テスト `packages/frontend/tests/test_required_people_workspace.py::test_workspace_use_state`
+- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 公開操作 `portal/stop_reason_api_audit_stop_reason_get` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`""",
         rejected=r"""担当外の部署・プロジェクトまで変更する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：既存受入テスト test_stop_scope_before_confirmation、test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
+
+- 2026-12-21 AC-02 追加：確定した停止への遷移について理由を専用記録に保存し、現在の対象管理・監査資格に限り表示する。通常の監査と出力には理由を加えない。 停止時の入力・DB障害では例外の分類だけを診断に渡し、理由・原因オブジェクト・SQLパラメーターが通常ログへ出ないことを確認する。
 
 - 2026-12-21 AC-01 規則変更なし：部署とプロジェクトの利用設定で停止前に呼び出しの影響範囲を示し、確認を取り消すと対象も別組織も変更しないことを確認する。
 
@@ -2769,6 +2806,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""担当範囲を超えて全社のメンバーを管理する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 
 - 2026-12-20 AC-01 規則変更なし：既存の部署一覧から担当部署、配下部署、プロジェクトを切り替えるリーダーの画面試験を登録し、所属・役割・実績を4表示の証跡に結び付ける。
 
@@ -3042,6 +3081,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_http_contract.py::test_health_config_and_suspension`
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -3908,6 +3949,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
+
 - 2026-12-14 AC-02 規則変更なし：test_credentials_console で発行処理の完了後に秘密を閉じ、390pxの一覧でアプリの利用者・操作・期限を確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -4724,6 +4767,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
+- 2026-12-21 規則変更なし：形式モデル compositions/inputlabels.qnt に停止確認時の必須理由を登録する。
+
 - 2026-12-20 規則変更なし：形式モデル compositions/inputlabels.qnt に利用状況の所属プロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
 
 - 2026-12-14 規則変更なし：形式モデル compositions/inputlabels.qnt に認証情報一覧のプロジェクト絞り込みを任意入力として登録し、すべての条件で必須にならないことを照合する。
@@ -4887,6 +4932,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部の汎用ログイン画面への転送は、ログイン中に表示や操作の言語が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -5264,6 +5311,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。メトリクスから同じ時間帯の履歴へ進む手順は変えない。
 
@@ -5660,6 +5709,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -6893,6 +6944,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
+
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
@@ -7458,6 +7511,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
+
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
 - 2026-12-20 AC-03 規則変更なし：担当部署と担当プロジェクトのリーダーが、本人の通常ログインで担当する行だけを表示し、取消確認を中止または確定できることを照合する。
@@ -7718,6 +7773,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""接続先を変えても以前の承認を引き継ぐ方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。商品説明の更新と利用権の維持は変えない。
 
@@ -8310,6 +8367,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-04 AC-02 認可の要件から生成した同じ判定を単体と結合で再生する。
 - 2026-12-04 受入テスト「auditor_cross_checks_exports」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 AC-03 規則変更なし：既存の監査範囲で一覧から対象の業務操作を直接選べるようにした。
+- 2026-12-21 規則変更なし：認可モデル portalaccess.auditTest の既存監査入口に停止理由の専用取得を登録する。対象ごとの資格は停止理由の形式モデルで別に照合する。
 - 2026-12-05 月間p95の取得を認証済み利用者の経路に追加し、共有する認可モデルの portalaccess.auditTest で権限境界を照合する。
 - 2026-12-05 商品の共有送信枠の参照・設定を提供元の経路に追加し、portalaccess.auditTest の許可範囲を照合する。
 - 2026-12-05 作成専用画面に対応する認可対象を追加し、既存の利用者と管理者の権限で検証する。
@@ -8575,14 +8633,49 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""新しい確認画面では、管理者が対象API版の停止を確定するときに、空白を除き1〜500文字の停止理由を入力する。停止していない状態から停止に変わるときにだけ、その操作と同じトランザクションで専用の記録を残す。理由なしの既存クライアントは引き続き使え、その理由は未記録とし、過去分も補わない。取消・処理失敗・再開・同じ状態の指定では新たな停止理由を残さない。理由を表示するのは、対象と停止イベントの識別子が専用記録と一致するときだけとする。直近の停止イベントに理由がなければ以前の理由を表示しない。理由を取得できるのは管理者・監査担当に限る。通常の監査、通知、通常ログとエクスポートには理由を出さない。従来の停止と再開の権限・効果は変えない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("stopreasons.stopReasonTest",),
+                        r"""停止への遷移だけが専用記録を増やし、現在の役割と担当に応じて専用読取に限り理由を返すことを照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_limited_stop_reason",
+                            "test_stop_reasons_follow_confirmed_transitions",
+                            "test_stop_reason_is_never_in_standard_records",
+                            "test_stop_reason_legacy_events_do_not_reuse_older_text",
+                            "test_suspension_controls_all_environments",
+                            "test_cancel_confirmation_leaves_publication_and_grants",
+                        ),
+                        r"""停止確認の取消、理由の保存と未記録、対象別の限定取得および通常の記録への非露出を確認する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `api-before-stop.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_admin_stops_target_after_denial` / `suspended.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_lifecycle`
-- 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`""",
+- 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
+- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_limited_stop_reason` / `api-stop-reason.png`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_is_never_in_standard_records`
+- 受入テスト `packages/backend/tests/test_quint_stop_reasons.py::test_stop_reason_history`
+- 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_suspension_controls_all_environments`
+- 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_cancel_confirmation_leaves_publication_and_grants`
+- 公開操作 `portal/set_suspension` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
+- 公開操作 `portal/stop_reason_api_audit_stop_reason_get` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`""",
         rejected=r"""検知後に通知するだけで人が停止できない運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：既存受入テスト test_stop_scope_before_confirmation、test_admin_stops_target_after_denial は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
+
+- 2026-12-21 AC-02 追加：確定した停止への遷移について理由を専用記録に保存し、現在の対象管理・監査資格に限り表示する。通常の監査と出力には理由を加えない。 停止時の入力・DB障害では例外の分類だけを診断に渡し、理由・原因オブジェクト・SQLパラメーターが通常ログへ出ないことを確認する。
 
 - 2026-12-21 AC-01 規則変更なし：一時停止前に対象APIの全環境・全利用者への影響と、掲載変更・個別取消・通知送信ではないことを案内する。確認の取消では送信しないことを確かめる。
 
@@ -8780,6 +8873,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/requests` → `packages/backend/tests/test_quint_approval_flow.py::test_parallel_review_integration`
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
@@ -9026,6 +9121,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
 
 - 2026-12-20 規則変更なし：共通の test_governance_console で、同じ429の履歴がプロジェクト別の期間上限と表示されることを確認する。名簿と利用者の管理は変えない。
 
@@ -9630,6 +9727,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
+
 - 2026-12-21 AC-01 規則変更なし：部署・プロジェクトの編集を取り消すと、起点があれば一覧の同じ位置に戻る。編集直リンクからの取消は詳細へ戻り、保存処理は変えない。
 - 2026-12-21 AC-04 規則変更なし：部署・プロジェクトの所属追加では、既存の応答で確認できる選択者の所属・兼務と役割、閲覧できる部署階層を表示する。未取得は0件とせず、名簿の閲覧範囲や保存の契約は変えない。
 
@@ -9760,6 +9859,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""固定階層や一人一部署に限る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。

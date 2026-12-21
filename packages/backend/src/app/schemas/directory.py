@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import Input
+from app.schemas.stop_reasons import StopReasonInput
 
 
 #: 部署・プロジェクトの編集内容
@@ -32,6 +33,6 @@ class Membership(Input):
 
 
 #: 組織の利用停止設定
-class State(Input):
+class State(StopReasonInput):
     #: 組織の利用を停止中か
     stopped: bool

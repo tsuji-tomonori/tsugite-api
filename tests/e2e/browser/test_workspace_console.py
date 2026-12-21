@@ -170,6 +170,7 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
             capture(leader, "usage", "本部リーダーがプロジェクト別・API別の利用件数を確認")
             leader.get_by_role("link", name="詳細に戻る").click()
             guide_page(leader.get_by_role("button", name="利用を停止"), "suspend-2")
+            leader.get_by_label("停止理由").fill("合成の定期保守")
             leader.get_by_role("button", name="利用を停止").click()
             expect(leader.get_by_role("button", name="利用を再開")).to_be_visible()
             menu(leader, "部署")

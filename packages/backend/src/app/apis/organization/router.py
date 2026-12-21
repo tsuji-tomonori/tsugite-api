@@ -14,6 +14,7 @@ from . import (
     metadata,
     metrics,
     profiles,
+    stop_reasons,
     unit_lifecycle,
 )
 
@@ -29,4 +30,5 @@ router.include_router(members.router)
 router.include_router(metadata.router)
 router.include_router(metrics.router)
 router.include_router(profiles.router)
+router.include_router(stop_reasons.router)
 router.include_router(unit_lifecycle.router)

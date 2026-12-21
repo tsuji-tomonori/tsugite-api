@@ -72,6 +72,7 @@ MANDATORY = {
     "review-operator",
     "review-who",
     "spec",
+    "stop-reason",
     "terms-consent",
     "trial-binding",
     "unit-destination",

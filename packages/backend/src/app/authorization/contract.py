@@ -85,6 +85,7 @@ PORTAL = {
     "audit": Permission(
         "管理者、監査担当者、組織のリーダーが監査履歴を閲覧できます。",
         either(either(principal("admin"), principal("auditor")), principal("leader")),
+        apis=("GET /api/audit/stop-reason",),
         screens=(
             "audit-logs",
             "audit-logs/",

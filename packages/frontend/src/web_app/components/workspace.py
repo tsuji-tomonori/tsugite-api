@@ -16,6 +16,7 @@ from components import credential_views
 from components import workspace_views as directory
 from components.controls import btn, field, link
 from components.page_heading import page_heading
+from components.stop_reason import stop_reason_field, stop_reason_reference
 from components.workspace_members import affiliation_editor, members_view
 from components.workspace_monitor import monitoring_view
 
@@ -46,6 +47,9 @@ def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
         else:
             t.p("対象：このプロジェクトのAPI呼び出し")
         t.p("対象内の定期処理にも影響します。別の部署・プロジェクトの設定は変更しません。")
+        if not unit["stopped"]:
+            stop_reason_field()
+        stop_reason_reference("unit", unit["id"])
         with t.div(classes="btn-grouping"):
             btn(
                 "利用を再開" if unit["stopped"] else "利用を停止",

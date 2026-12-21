@@ -6,7 +6,7 @@ PUT `/api/apis/{key}/suspension`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `set_suspension` · [set_suspension:36](../../../packages/backend/src/app/apis/provider/publish.py#L36)
+共通 · `set_suspension` · [set_suspension:37](../../../packages/backend/src/app/apis/provider/publish.py#L37)
 
 ## 入力
 
@@ -19,7 +19,17 @@ PUT `/api/apis/{key}/suspension`
 
 ### リクエストボディ
 
-なし。
+任意。
+
+| Content-Type | スキーマ |
+| --- | --- |
+| application/json | [停止を確定するときに人が入力した理由（StopReasonInput）](../db/schemas.md#stopreasoninput) または 空値 |
+
+#### application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 既存呼び出しとの互換のため省略できる、空白を除いた停止理由 | (StopReasonInput).stop_reason | 任意 | 文字列、最小文字数 `1`、最大文字数 `500` または 空値 |
 
 ## レスポンス
 
@@ -92,13 +102,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 管理者による全環境の呼び出し停止を設定 | suspended に代入 | [set_suspension:47](../../../packages/backend/src/app/apis/provider/publish.py#L47) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 管理者による全環境の呼び出し停止を設定 | suspended に代入 | [set_suspension:49](../../../packages/backend/src/app/apis/provider/publish.py#L49) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [限定閲覧の停止理由](../db/database.md#stop_reasons) | stop_reasons | C | レコードを追加 | db.add | [set_suspension:52](../../../packages/backend/src/app/apis/provider/publish.py#L52) |
 
 ### AWSサービス
 

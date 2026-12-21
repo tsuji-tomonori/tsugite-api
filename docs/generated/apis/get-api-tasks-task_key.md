@@ -160,7 +160,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_publications:153](../../../packages/backend/src/app/apis/provider/publish.py#L153) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_publications:164](../../../packages/backend/src/app/apis/provider/publish.py#L164) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |

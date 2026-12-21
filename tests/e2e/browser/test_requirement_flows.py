@@ -393,6 +393,7 @@ def test_admin_stops_target_after_denial(portal_session: PortalSession) -> None:
     page.get_by_role("link", name="対象APIを開く").click()
     stop = page.get_by_role("button", name=re.compile(r"API.*一時停止|全アクセス.*停止"))
     expect(stop).to_be_visible()
+    page.get_by_label("停止理由").fill("合成の対象API保守")
     page.on(
         "dialog",
         lambda dialog: (
