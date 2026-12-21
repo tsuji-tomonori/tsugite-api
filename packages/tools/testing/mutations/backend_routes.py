@@ -15,8 +15,8 @@ MUTATIONS = (
         "invocation-handoff",
         "最初の認可後に確定した利用権取消を見落とす",
         "packages/backend/src/app/apis/consumer/gateway.py",
-        "                authorize(db, asset, project, environment, actor)\n                check_operation(",
-        "                check_operation(",
+        "                effective = authorize(db, asset, project, environment, actor)\n                check_operation(",
+        "                effective = None\n                check_operation(",
         "packages/backend/tests/test_quint_grants.py::test_grant_history[grants.handoffTest]",
     ),
     Mutation(
